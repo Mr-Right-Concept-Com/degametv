@@ -71,3 +71,8 @@ Yes, you can!
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+
+
+## Product governance
+
+The product-specific control index is `docs/governance/CONTROL_INDEX.md`. Read it before implementation. It links the product constitution, ADR register, verification protocol, roadmap, ordered queue, state and evidence ledger. Governance records do not certify implementation or production readiness; follow the verification protocol and record exact-commit evidence.
