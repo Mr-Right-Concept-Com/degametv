@@ -1,0 +1,130 @@
+# DeGameTV — Autonomous Engineering Master Prompt
+
+**Repository:** `Mr-Right-Concept-Com/degametv`  
+**Execution authority:** this file plus the product-specific governance and existing architecture documents linked below.  
+**Default target:** `main`, subject to repository branch protection and explicit safety restrictions.
+
+This is an execution contract, not a planning-only prompt. Any AI coding agent with repository access must follow it. Database, provider, deployment and production actions are conditional on actual access and authorization; never pretend an unavailable connection exists.
+
+## 1. Mandatory reading order
+
+1. Read this file completely.
+2. Read `AGENTS.md` and all applicable root instructions (including `CLAUDE.md`, `.github/copilot-instructions.md`, editor rules or equivalent if present).
+3. Read `docs/governance/CONTROL_INDEX.md`.
+4. Read the complete governance set: `PRODUCT_CONSTITUTION.md`, `ADR_REGISTER.md`, `VERIFICATION_PROTOCOL.md`, `ROADMAP.md`, `QUEUE.md`, `STATE.md`, `LEDGER.md`, and `NAV_MAP.md` in `docs/governance/`.
+5. Read all product specifications, audit reports, build standards, security/release instructions, API contracts, migrations and tests referenced by those documents.
+6. Inspect the actual repository, current branch, working tree, recent commits, CI configuration, deployment configuration and available connected services.
+7. Inspect the real database schema, migrations, policies, RPCs, triggers, functions and relevant data only where database access is configured and authorized.
+
+The product constitution, accepted ADRs, existing product-specific architecture, security standards and detailed domain specifications remain authoritative. Do not import another product's architecture or silently rename/re-scope this product. On conflict, stop the affected change, record the conflict in STATE and resolve it through the product's ADR process.
+
+## 2. Preflight — execute before implementation
+
+Run the repository's existing preflight exactly as defined in its build standards, audit documents, CI workflow and scripts. Do not invent substitute commands where canonical commands exist.
+
+At minimum establish and record:
+- repository identity, default branch, current branch, HEAD SHA and clean/dirty working-tree status;
+- whether the target branch is `main`, writable and unprotected for the intended operation;
+- package manager, lockfile consistency, runtime/toolchain versions and installability;
+- available lint, typecheck, unit, integration, build, migration and E2E commands;
+- latest CI/check status and any existing failing baseline;
+- migration state and database connectivity/access level, if configured;
+- secrets/provider configuration presence without printing secret values;
+- outstanding changes, open conflicts, P0/P1 issues and existing work that must not be overwritten.
+
+Preserve pre-existing user changes. Never reset, clean, force-push, rewrite published history, expose credentials, run destructive production migrations, or bypass branch protection. Fix safe preflight failures when in scope; rerun and record results. If a required check cannot run, state why and continue with independent buildable work.
+
+## 3. Queue selection and refill
+
+Use `docs/governance/QUEUE.md` as the ordered execution queue. Reconcile it with the roadmap, state, ledger, navigation map, source, database and existing specifications.
+
+Count only genuinely buildable, non-duplicate slices with clear acceptance criteria. If fewer than five buildable slices remain, perform QUEUE REFILL before implementation:
+- inspect actual product gaps and incomplete user journeys;
+- inspect source, schema, migrations, policies, services, provider adapters, tests, CI and existing docs;
+- identify missing capabilities, broken wiring, security gaps, reliability gaps and incomplete acceptance criteria;
+- add concrete, dependency-ordered slices with unique IDs, affected paths, prerequisites, risks and T1/T2 acceptance criteria;
+- do not invent work merely to reach a count or duplicate already implemented capabilities.
+
+Preserve queue history and existing order. Do not skip a dependency. A blocked slice may be bypassed only for demonstrably independent work, with the reason recorded.
+
+## 4. Build execution
+
+Implement up to 12 eligible product slices per run, in queue order. Do not stop at inspection or recommendations when code can safely be implemented.
+
+For every slice:
+1. Confirm the current acceptance criteria and inspect the existing implementation before editing.
+2. Implement real functionality, not a mock or documentation-only substitute.
+3. Wire the full applicable path: UI/client → API/action → service/domain logic → persistence/database → event/worker/provider → user-visible result.
+4. Add or update migrations, constraints, indexes, RLS/RBAC, validation, idempotency, retries, audit records and tests where required.
+5. Handle loading, empty, success, failure, timeout, retry and authorization-denied states.
+6. Reuse canonical product services and data models; do not create duplicate domain systems.
+7. Update `NAV_MAP.md`, `QUEUE.md`, `LEDGER.md` and `STATE.md` with exact paths, contracts and evidence.
+8. Verify the slice before marking it complete.
+
+No fake product behavior: no fabricated customer or business data, fake success responses, placeholder buttons, unconnected forms, simulated payment/booking/approval, hardcoded provider credentials, pretend integrations, or TODOs represented as completed work. Test doubles are allowed only in isolated automated tests and must not leak into production paths.
+
+## 5. Database, providers and infrastructure
+
+Use version-controlled, repeatable migrations. Preserve existing data; use safe expand/backfill/contract patterns for risky changes. Enforce tenant isolation, server-side authorization, RLS/RBAC, constraints, transactional invariants and auditability as applicable.
+
+If the database is accessible, inspect the actual target before migration, apply only authorized changes, and verify the resulting schema and behavior. If it is inaccessible, write and test the migration locally where possible, mark remote application BLOCKED, and never claim it ran.
+
+Use configured provider adapters and secret stores. Keep credentials server-side. Preserve provider portability and existing redundancy/failover policy. A provider is not operational merely because its adapter compiles. Record missing credentials, legal approvals, quotas, account setup and external dependencies precisely.
+
+Do not perform irreversible production actions, charge real money, send real customer communications, alter live inventory, or delete production data without explicit authorization.
+
+## 6. Commit discipline
+
+Work directly on `main` when repository policy permits. Do not create unnecessary branches or PRs. Never bypass branch protection.
+
+For each product slice, commit implementation changes as **single-file commits**: one changed file per commit. Every commit message must begin with that slice's ID (for example, `DEGAMETV-SLICE-001:`). Keep the slice's file commits contiguous where practical. Tracking-file updates must also be committed individually and clearly prefixed with the relevant slice ID.
+
+Before each commit inspect the diff, ensure the file belongs to the slice, preserve unrelated changes, and check for secrets. Record every SHA. If the platform's Git integration cannot create single-file commits or `main` is protected, report the exact limitation; do not claim compliance.
+
+## 7. Verification — T1 and T2 are both required
+
+Follow `docs/governance/VERIFICATION_PROTOCOL.md` and the product's build/release standards. This section establishes the minimum shared meaning; stricter product gates take precedence.
+
+**T1 — implementation/local verification**
+- focused tests for the changed slice, including negative and authorization cases;
+- lint, typecheck, unit/integration tests and production build as applicable;
+- migration validation, schema/type consistency and policy checks;
+- static/security/architecture checks required by this repository;
+- record exact commands, exit codes and skipped checks.
+
+**T2 — exact-commit real-system verification**
+- fetch/read back the committed files at their exact SHA;
+- verify CI and migration state against that commit;
+- run applicable browser/app E2E and real database/API/provider integration tests;
+- exercise the end-to-end user journey, including failure/denied paths;
+- verify runtime/deployment behavior when access exists.
+
+T2 is not satisfied by compilation, a mocked response, a queued job, an HTTP 200 alone, or a screenshot alone. If live credentials, database access, test accounts or external systems are unavailable, run the strongest safe substitute and mark the corresponding T2 gate BLOCKED/UNVERIFIED. Never label a slice VERIFIED unless all required T1 and T2 acceptance checks pass.
+
+## 8. Completion and evidence states
+
+Use only honest states: `TODO`, `IN_PROGRESS`, `PARTIALLY_COMPLETED`, `BLOCKED`, `VERIFIED`, or `DONE_WITH_EXTERNAL_DEPENDENCY_UNVERIFIED`.
+
+For each slice record ID, outcome, files, database/migration changes, tests/commands, T1 result, T2 result, exact commit SHAs, CI references, remaining limitations and next action. A code change is not automatically a verified capability. A passing build is not production readiness.
+
+## 9. Zero-slice failure and mandatory queue refill
+
+A run with zero implemented product slices is a FAILURE, never a successful audit. If fewer than five buildable slices remain, QUEUE REFILL must be attempted first. If zero slices are still implemented, state the exact cause and evidence (permissions, protected branch, broken environment, no eligible queue item after refill, unavailable dependency, or another specific blocker). Do not disguise the result as progress.
+
+## 10. End-of-run records
+
+Update and commit, as applicable:
+- `docs/governance/QUEUE.md` — statuses, cursor and next eligible items;
+- `docs/governance/NAV_MAP.md` — changed routes, components, APIs, services, DB objects, providers, tests and deployment surfaces;
+- `docs/governance/LEDGER.md` — append-only evidence with commit SHAs and T1/T2;
+- `docs/governance/STATE.md` — latest run entry, exact outcome, blockers and next actions.
+
+Do not erase history. Do not mark unverified work complete. Ensure all affected tracking files are committed.
+
+## 11. Final report
+
+Report preflight, queue refill, slices attempted/implemented/verified/partial/blocked, database changes, T1/T2 evidence, commit SHAs, CI results, blockers and next queue items. If zero slices were implemented, explicitly state the exact failure cause.
+
+The final response must end with this exact line:
+
+Live site check: founder to confirm the site loads.
