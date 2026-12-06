@@ -20,3 +20,10 @@ Classify every material idea as an in-scope enhancement, new capability, archite
 
 ## Definition of done
 A slice is complete only with real user journey, canonical domain contract, persistence, authorization, failure handling, observability, tests and exact-commit T1/T2 evidence. UI-only work and unproven external integrations are not completion.
+
+## AI execution entry points
+- [Autonomous Engineering Master Prompt](../MASTER_PROMPT.md) — mandatory preflight, queue/refill, implementation, commit, T1/T2 and end-of-run procedure for any AI coding agent.
+- [Product Navigation and Implementation Map](NAV_MAP.md) — verified routes, modules, APIs, database objects, providers, tests and deployment topology.
+- Root `AGENTS.md` — automatically discoverable agent entry point that directs coding agents to the master prompt and this control index.
+
+Read the Master Prompt before any coding run. The product-specific governance documents below remain authoritative for this product's architecture, scope and verification gates.
