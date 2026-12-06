@@ -1,0 +1,3 @@
+# Gemini CLI Instructions
+
+Mandatory before coding: read `docs/MASTER_PROMPT.md`, root `AGENTS.md`, and `docs/governance/CONTROL_INDEX.md` and its linked product-specific governance/specification files. Execute the defined preflight and ordered queue/refill process; implement real buildable slices (up to 12); verify T1 and T2; use one-file-per-commit with slice-prefixed messages; update QUEUE, STATE, LEDGER and NAV_MAP. Do not deliver an audit-only run when implementation is possible. Zero product slices is a failure with an exact cause. Preserve product-specific rules, existing changes, security and data; do not fabricate functionality or verification.
