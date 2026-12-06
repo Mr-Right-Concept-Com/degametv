@@ -76,3 +76,10 @@ Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/c
 ## Product governance
 
 The product-specific control index is `docs/governance/CONTROL_INDEX.md`. Read it before implementation. It links the product constitution, ADR register, verification protocol, roadmap, ordered queue, state and evidence ledger. Governance records do not certify implementation or production readiness; follow the verification protocol and record exact-commit evidence.
+
+
+## AI-assisted development and autonomous execution
+- Start with [Autonomous Engineering Master Prompt](docs/MASTER_PROMPT.md) before asking any AI coding agent to inspect or change this repository.
+- Follow the [Product Governance Control Index](docs/governance/CONTROL_INDEX.md) for product-specific scope, architecture, decisions, queue, state, ledger and verification.
+- Keep the [Product Navigation Map](docs/governance/NAV_MAP.md) current as routes, services, database objects, providers, tests and deployments change.
+- Root [AGENTS.md](AGENTS.md) is the agent-discovery entry point and preserves repository-specific instructions.
