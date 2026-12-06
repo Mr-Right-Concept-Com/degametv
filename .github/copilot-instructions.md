@@ -1,0 +1,3 @@
+# GitHub Copilot Instructions
+
+For all work in this repository, first read `docs/MASTER_PROMPT.md` in full, then `AGENTS.md`, `docs/governance/CONTROL_INDEX.md`, and all product-specific documents linked there. The Master Prompt governs preflight, queue order/refill, real implementation, T1/T2 verification, slice-prefixed single-file commits, and QUEUE/STATE/LEDGER/NAV_MAP updates. Implement when buildable; do not stop at recommendations. Zero implemented product slices is a failure and must state the exact cause. Preserve product architecture, user changes, security and data; never fabricate functionality or claim unverified work.
