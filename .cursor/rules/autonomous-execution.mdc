@@ -1,0 +1,5 @@
+---
+description: Mandatory product execution contract for all repository work
+alwaysApply: true
+---
+Before coding, read `docs/MASTER_PROMPT.md` in full, then `AGENTS.md`, `docs/governance/CONTROL_INDEX.md`, and its linked product-specific documents. Follow preflight, queue order/refill, real implementation, T1/T2 verification, one-file-per-commit with slice-prefixed messages, and QUEUE/STATE/LEDGER/NAV_MAP updates. Implement buildable work instead of stopping at an audit. Zero implemented product slices is a failure with the exact cause. Preserve product architecture, existing user changes, security and data; do not fabricate functionality or verification.
