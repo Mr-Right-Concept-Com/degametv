@@ -1,0 +1,3 @@
+# Claude Code Instructions
+
+Before any implementation, read `docs/MASTER_PROMPT.md` completely, then root `AGENTS.md` and `docs/governance/CONTROL_INDEX.md` plus every product-specific document it links. Follow the repository's exact preflight, ordered queue and QUEUE REFILL rule, implement up to 12 buildable slices, verify T1 and T2, commit each changed file separately with the slice ID prefix, and update QUEUE, STATE, LEDGER and NAV_MAP. Do not stop at an audit when buildable work exists. Zero implemented slices is a failure requiring the exact cause. Preserve all existing product-specific architecture and user changes; never fake functionality or claim unverified work.
