@@ -39,6 +39,9 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - Main code fix: `ece5b9cdea569512a845c126fc0145dcf655e74f` (`media-ingest-worker` nullable owner guard); exact-commit lint/typecheck/build/a11y/Deno checks passed. E2E: 1 passed, 5 skipped; DB SQL tests skipped. This does not close the baseline.
 - Current connected DB: 82 public tables, all RLS-enabled; 272 recorded migrations. Repository: 274 migration files, including three duplicate version prefixes. **Do not run `supabase db push`, migration repair or remote DDL until exact migration content/version mapping is complete.**
 - Payment, email and video provider capabilities are not live-enabled; real provider E2E remains blocked.
+- Guest VOD playback code exists without login, but ticket email delivery is blocked by a private Lovable preview `public_site_url` and disabled Resend. Guest live playback requires sign-in; no-login live entry is a P0 gap.
+- Vercel has no `degame.tv` custom domain; only a generated Vercel domain is verified and SSO-protected. Latest READY production deployment found is from 2026-11-18. The canonical `degame.tv` metadata has been committed in source but is not deployed.
+- DeGame brand metadata/UI fallbacks were updated in source; the public branding registry still stores a legacy label (normalized client-side), and the old SVG wordmark/social handle remain pending a dedicated brand-asset review.
 - PR #2 is a draft, not mergeable, based on an older main commit. Reconcile feature-by-feature; do not merge wholesale.
 
 ## Queue rules
