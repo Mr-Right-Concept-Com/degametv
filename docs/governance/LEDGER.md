@@ -57,6 +57,10 @@
 - **Readback:** All 15 target/control files were fetched from `main` after writes. Product/domain markers and expected file contents were present. The fetched blob SHAs were inspected.
 - **Limit:** This was documentation readback, not a full code audit, build, test, migration, provider or deployment verification.
 
+## Final state readback
+- `docs/governance/STATE.md` was refreshed after the initial ledger entry to record the documentation readback and current baseline cursor; state update commit: `e69d5b65299e5e8bb1e1803fab93d742eccbff35`.
+- The final state and ledger files were fetched again from `main` after that update; their returned blob SHAs were inspected.
+
 ## Ledger rules
 
 1. Append new entries; do not erase historical evidence.
