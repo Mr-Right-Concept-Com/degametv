@@ -30,10 +30,10 @@ async function verifyProviderPayment(admin:TypedSupabaseClient,reference:string,
  const baseUrl=binding.base_url;
  const path=endpoints.payment_verify;
  if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//"))return {state:"pending" as const};
- let verificationRequest;
+ let verificationRequest:ReturnType<typeof buildPaymentVerificationRequest>;
  try {
   verificationRequest=buildPaymentVerificationRequest({
-   providerKey:order.provider,
+   providerKey:String(order.provider??""),
    settings,
    baseUrl,
    endpoint:path,
