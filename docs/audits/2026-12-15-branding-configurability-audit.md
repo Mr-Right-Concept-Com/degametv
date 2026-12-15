@@ -53,3 +53,7 @@ Do not apply the proposal to production until the migration-history discrepancie
 7. Run lint, typecheck, build, Edge Function checks, accessibility and authenticated admin E2E on the exact main commit.
 
 **Status:** Runtime display-name pivot is implemented in source; capability-backed platform-admin CRUD is implemented as source plus an unapplied SQL proposal, not yet production-verified. DEG-BASE-001 remains in progress.
+
+## Visual asset fallback correction
+
+The live registry's logo/favicon paths still reference legacy `degametv` asset filenames. The runtime parser now refuses to render those legacy assets after the rename: it displays the configured platform name as text and uses a neutral platform icon until a new asset is configured. The neutral PWA icon is also used in the static document shell and manifest. The stored legacy paths remain untouched pending an audited registry update.
