@@ -88,6 +88,26 @@ BEGIN
     RAISE EXCEPTION 'branding_crud_rpcs_must_not_be_client_executable';
   END IF;
 
+  IF NOT has_function_privilege('service_role','public.create_platform_branding(text,jsonb,boolean,uuid,text)','EXECUTE')
+     OR NOT has_function_privilege('service_role','public.update_platform_branding(text,jsonb,boolean,integer,uuid,text)','EXECUTE')
+     OR NOT has_function_privilege('service_role','public.delete_platform_branding(text,integer,uuid,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'branding_crud_service_role_grants_missing';
+  END IF;
+
+  IF EXISTS (
+    SELECT lower(domain_name)
+    FROM public.platform_branding_registry r
+    CROSS JOIN LATERAL unnest(array[
+      nullif(r.brand_config->>'customDomain',''),
+      nullif(r.brand_config->>'controlDomain',''),
+      nullif(r.brand_config->>'releaseDomain','')
+    ]) AS domains(domain_name)
+    WHERE r.is_public AND domain_name IS NOT NULL
+    GROUP BY lower(domain_name) HAVING count(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'public_branding_domain_collision';
+  END IF;
+
   IF position('default_branding_cannot_be_deleted' in pg_get_functiondef(
     'public.delete_platform_branding(text,integer,uuid,text)'::regprocedure
   )) = 0 THEN
