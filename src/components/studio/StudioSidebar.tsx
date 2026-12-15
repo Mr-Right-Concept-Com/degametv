@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Film, LayoutDashboard, DollarSign, ExternalLink, BarChart3, Megaphone, Users, PlusCircle, CalendarDays, UserRound } from 'lucide-react';
+import { Film, LayoutDashboard, DollarSign, ExternalLink, BarChart3, Megaphone, Users, PlusCircle, CalendarDays, UserRound, Radio } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useBranding } from '@/components/branding/BrandingProvider';
 
@@ -9,6 +9,7 @@ const navItems = [
   { label: 'Create', href: '/studio/create', icon: PlusCircle },
   { label: 'My Catalogue', href: '/studio/movies', icon: Film },
   { label: 'Events & Screenings', href: '/studio/screenings', icon: CalendarDays },
+  { label: 'Live Control Room', href: '/studio/live', icon: Radio },
   { label: 'Team & Promotion', href: '/studio/team', icon: Users },
   { label: 'Fan Blast', href: '/studio/fan-blast', icon: Megaphone },
   { label: 'Analytics', href: '/studio/analytics', icon: BarChart3 },
@@ -23,7 +24,7 @@ export function StudioSidebar({ onNavigate }: StudioSidebarProps) {
   return (
     <aside className="fixed left-0 top-0 bottom-0 w-64 bg-card border-r border-border z-40 flex flex-col">
       <div className="flex h-16 items-center border-b border-border px-5">
-        <Link to="/" aria-label="DeGameTV home"><img src={branding.logoUrl || '/brand/degametv-lockup.svg'} alt={branding.platformName || 'DeGameTV'} className="h-auto w-[172px] max-w-full object-contain" /></Link>
+        <Link to="/" aria-label="DeGame home"><img src={branding.logoUrl || '/brand/degametv-lockup.svg'} alt={branding.platformName || 'DeGame'} className="h-auto w-[172px] max-w-full object-contain" /></Link>
       </div>
       <nav className="flex-1 py-4 px-3 space-y-1">
         <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-3 mb-2">Studio</p>
