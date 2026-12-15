@@ -42,5 +42,18 @@ jobs:
         run: npm run build
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+      - name: Require authenticated E2E fixtures
+        env:
+          E2E_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          E2E_PUBLIC_SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          missing=()
+          for key in E2E_PUBLIC_SUPABASE_URL E2E_PUBLIC_SUPABASE_KEY DEGAMETV_E2E_CREATOR_EMAIL DEGAMETV_E2E_CREATOR_PASSWORD DEGAMETV_E2E_ADMIN_EMAIL DEGAMETV_E2E_ADMIN_PASSWORD DEGAMETV_E2E_IDENTITY_VERIFICATION_ID; do
+            if [ -z "${!key}" ]; then missing+=("$key"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf '::error::Authenticated E2E cannot be silently skipped. Configure these dedicated test-project secrets: %s\n' "${missing[*]}"
+            exit 1
+          fi
       - name: Playwright end-to-end suite
         run: npm run test:e2e
