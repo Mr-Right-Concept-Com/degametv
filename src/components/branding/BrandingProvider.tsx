@@ -115,6 +115,20 @@ function hsl(hex: string): string {
   return `${Math.round(hue * 360)} ${Math.round(saturation * 100)}% ${Math.round(lightness * 100)}%`;
 }
 
+
+function contrastForeground(hex: string): string {
+  const raw = hex.replace('#', '');
+  if (!/^[0-9a-f]{6}$/i.test(raw)) return '0 0% 100%';
+  const channels = [0, 2, 4].map(index => Number.parseInt(raw.slice(index, index + 2), 16) / 255);
+  const linear = channels.map(channel =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  const contrastWithWhite = 1.05 / (luminance + 0.05);
+  const contrastWithBlack = (luminance + 0.05) / 0.05;
+  return contrastWithBlack >= contrastWithWhite ? '0 0% 0%' : '0 0% 100%';
+}
+
 export function BrandingProvider({ children }: { children: ReactNode }) {
   const [brand, setBrand] = useState<PlatformBranding>(defaults);
 
@@ -187,6 +201,8 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     const secondary = hsl(brand.secondaryColor);
     const primary = hsl(brand.primaryColor);
     const accent = hsl(brand.accentColor);
+    const primaryForeground = contrastForeground(brand.primaryColor);
+    const accentForeground = contrastForeground(brand.accentColor);
 
     root.classList.add('dark');
     root.style.colorScheme = 'dark';
@@ -197,13 +213,14 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--popover', secondary);
     root.style.setProperty('--popover-foreground', '0 0% 96%');
     root.style.setProperty('--primary', primary);
-    root.style.setProperty('--primary-foreground', '0 0% 100%');
+    root.style.setProperty('--primary-foreground', primaryForeground);
+    root.style.setProperty('--sidebar-primary-foreground', primaryForeground);
     root.style.setProperty('--secondary', secondary);
     root.style.setProperty('--secondary-foreground', '0 0% 96%');
     root.style.setProperty('--muted', secondary);
     root.style.setProperty('--muted-foreground', '0 0% 68%');
     root.style.setProperty('--accent', accent);
-    root.style.setProperty('--accent-foreground', '0 0% 8%');
+    root.style.setProperty('--accent-foreground', accentForeground);
     root.style.setProperty('--border', '0 0% 24%');
     root.style.setProperty('--input', '0 0% 24%');
     root.style.setProperty('--ring', primary);
