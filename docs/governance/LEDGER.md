@@ -404,6 +404,7 @@
 - **Provider state:** canonical registry has one disabled/non-live/health-unknown `payments/paystack` binding; no active email/AI/storage binding. Legacy `payment_gateways` rows marked enabled are non-live and not authoritative.
 - **Regression guard:** `supabase/tests/provider_boundary_baseline.sql` temporarily allowlists only those four routines and two constraints and fails if new DB provider hardcoding appears.
 - **T2:** SQL baseline test not executed; GitHub Actions lacks `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. No DDL, migration, provider activation or secret rotation performed.
+- **Prepared proposal:** `docs/architecture/sql/DB-ADAPTER-001-create-guest-payment-order.sql` removes the fixed provider allowlist in favor of an enabled/healthy/non-removed `payments` binding with configured currency support. It is a review-only SQL artifact, not a migration, and was not applied.
 
 ## DEG-ADAPTER-002 — AI, object storage, provider health and webhook adapter completion
 - **Status:** Implemented in source; exact-commit code verification passed. External provider operations remain unverified.
