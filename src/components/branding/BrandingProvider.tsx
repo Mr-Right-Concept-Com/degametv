@@ -71,6 +71,8 @@ function parseBranding(value: unknown): PlatformBranding {
     : '';
 
   const configuredPlatformName = safeText(value.platformName, defaults.platformName, 80);
+  const configuredLogoUrl = safeAssetUrl(value.logoUrl, defaults.logoUrl);
+  const configuredFaviconUrl = safeAssetUrl(value.faviconUrl, defaults.faviconUrl);
 
   return {
     // Normalize the legacy platform label while preserving custom white-label names.
@@ -83,8 +85,8 @@ function parseBranding(value: unknown): PlatformBranding {
     fontFamily: safeText(value.fontFamily, defaults.fontFamily, 80).replace(/[;{}]/g, ''),
     customDomain,
     supportEmail,
-    logoUrl: safeAssetUrl(value.logoUrl, defaults.logoUrl),
-    faviconUrl: safeAssetUrl(value.faviconUrl, defaults.faviconUrl),
+    logoUrl: /degametv/i.test(configuredLogoUrl) ? '' : configuredLogoUrl,
+    faviconUrl: /degametv/i.test(configuredFaviconUrl) ? defaults.faviconUrl : configuredFaviconUrl,
   };
 }
 
