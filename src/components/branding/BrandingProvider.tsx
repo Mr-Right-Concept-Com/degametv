@@ -258,6 +258,9 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     setMeta('meta[name="author"]', brand.platformName);
     setMeta('meta[property="og:site_name"]', brand.platformName);
     setMeta('meta[property="og:title"]', brand.platformName);
+    const socialImage = brand.logoUrl || brand.pwaIconUrl || brand.faviconUrl;
+    setMeta('meta[property="og:image"]', socialImage);
+    setMeta('meta[name="twitter:image"]', socialImage);
     setMeta('meta[name="twitter:title"]', brand.platformName);
     setMeta('meta[name="description"]', brand.tagline);
     setMeta('meta[property="og:description"]', brand.tagline);
