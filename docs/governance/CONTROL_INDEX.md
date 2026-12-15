@@ -15,13 +15,15 @@
 6. `../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md` — official UX and visual design baseline.
 7. `../product/COMPETITOR_BENCHMARK.md` — capability parity targets and DeGame differentiation.
 8. `../product/ARCHITECTURE_DOMAIN_CONTRACTS.md` — canonical domain boundaries and reconciliation rules.
-9. `VERIFICATION_PROTOCOL.md` — evidence and release gates.
-10. `ROADMAP.md` — strategic phases.
-11. `QUEUE.md` — ordered execution and current cursor.
-12. `STATE.md` — verified state, blockers and owner decisions.
-13. `LEDGER.md` — append-only implementation and verification evidence.
-14. `NAV_MAP.md` — verified current routes, modules, APIs, database objects, providers, tests and deployment topology.
-15. `../audits/2026-12-15-degame-baseline-audit.md` — current connected GitHub/Supabase/CI baseline findings, limitations and hard stops.
+9. `../product/PROVIDER_FABRIC_CONTRACT.md` — mandatory zero-hardcoded-provider, swappable adapter and routing architecture.
+10. `../product/FRONTEND_BACKEND_BRIDGE.md` — independently deployable frontend/backend surfaces and CMS/API bridge.
+11. `VERIFICATION_PROTOCOL.md` — evidence and release gates.
+12. `ROADMAP.md` — strategic phases.
+13. `QUEUE.md` — ordered execution and current cursor.
+14. `STATE.md` — verified state, blockers and owner decisions.
+15. `LEDGER.md` — append-only implementation and verification evidence.
+16. `NAV_MAP.md` — verified current routes, modules, APIs, database objects, providers, tests and deployment topology.
+17. `../audits/2026-12-15-degame-baseline-audit.md` — current connected GitHub/Supabase/CI baseline findings, limitations and hard stops.
 16. Existing detailed product specifications, migrations, policies, build standards and tests remain authoritative in their domain unless explicitly superseded by an ADR.
 
 ## Authority and conflict resolution
@@ -53,3 +55,8 @@ A slice is complete only with a real user journey, canonical domain contract, pe
 - Root `AGENTS.md` — automatically discoverable agent entry point.
 
 Every coding agent must read the Master Prompt and the complete control set before acting.
+
+
+## Founder execution rule (2026-12-15)
+
+All future implementation is main-only: commit directly to `main`; do not create new branches or pull requests. Existing PRs/branches are legacy reconciliation inputs only. Frontend, backend and marketing surfaces must remain independently deployable through DeGame-owned API/event contracts. All external vendors are isolated behind the canonical Provider Fabric.
