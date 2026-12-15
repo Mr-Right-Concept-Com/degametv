@@ -5,7 +5,7 @@ import { defaultCorsHeaders as corsHeaders } from "../_shared/cors.ts";
 const secretKeys = [
   "publishableKey", "databaseUrl", "creatorEmail", "creatorPassword",
   "adminEmail", "adminPassword", "identityVerificationId",
-  "providerReference", "webhookSecret",
+  "providerReference", "webhookSecret", "storefrontHost",
 ] as const;
 const configSchema = z.object({
   name: z.string().trim().min(2).max(120),
