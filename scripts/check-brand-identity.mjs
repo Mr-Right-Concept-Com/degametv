@@ -20,6 +20,8 @@ const adminBranding = readFileSync("supabase/functions/admin-platform-branding/i
 const brandSql = readFileSync("docs/architecture/sql/DEG-BRAND-002-platform-branding-capabilities.sql", "utf8");
 const brandSecurityTest = readFileSync("supabase/tests/platform_branding_capabilities_security.sql", "utf8");
 const brandingProvider = readFileSync("src/components/branding/BrandingProvider.tsx", "utf8");
+const manifestApi = readFileSync("api/manifest.js", "utf8");
+const htmlShell = readFileSync("index.html", "utf8");
 
 for (const path of runtimeIdentityFiles) {
   if (hardcodedBrand.test(readFileSync(path, "utf8"))) {
@@ -48,6 +50,10 @@ const compatibilityFiles = [
     path: "supabase/functions/send-watch-email/index.ts",
     required: 'subject:"Your "+brandName+" ticket',
   },
+  {
+    path: "api/manifest.js",
+    required: 'configuredName === "DeGameTV" ? "DeGame" : configuredName',
+  },
 ];
 
 for (const { path, required } of compatibilityFiles) {
@@ -70,6 +76,7 @@ if (!brandSql.includes("id uuid primary key default gen_random_uuid()") ||
   failures.push("UUID capability-backed branding CRUD proposal is incomplete.");
 }
 if (!brandingProvider.includes("domainProfile") || !brandingProvider.includes("customDomain") || !brandSql.includes("branding_domain_already_assigned")) failures.push("Runtime domain-to-brand profile selection or domain uniqueness guard is missing.");
+if (!brandingProvider.includes("pwaIconUrl") || !htmlShell.includes('href="/api/manifest"') || !manifestApi.includes("getPublicBrandProfiles")) failures.push("Runtime-configured PWA manifest and icon routing are missing.");
 if (!brandSecurityTest.includes("licensee_admin_must_not_receive_platform_branding_capabilities")) {
   failures.push("Branding capability security acceptance test is incomplete.");
 }
@@ -80,6 +87,7 @@ const compatibilityAllowlist = new Set([
   "src/components/branding/BrandingProvider.tsx",
   "src/pages/admin/settings/WhiteLabel.tsx",
   "supabase/functions/send-watch-email/index.ts",
+  "api/manifest.js",
 ]);
 const literalBrand = /(?:['"`])\s*(?:DeGameTV|DeGame\s+TV|DeGame)\s*(?:['"`])/i;
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".html", ".json", ".webmanifest"]);
@@ -96,7 +104,7 @@ function walk(directory) {
     }
   }
 }
-for (const root of ["src", "supabase/functions", "public"]) walk(root);
+for (const root of ["src", "supabase/functions", "public", "api"]) walk(root);
 
 if (failures.length) {
   console.error("Runtime brand identity guard failed:");
