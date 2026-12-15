@@ -1,25 +1,48 @@
-# DeGameTV Ordered Execution Queue
+# DeGame Ordered Execution Queue
 
-**Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.
-**Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.
-**Current cursor:** Item 1 — repository baseline audit.
+**Product:** DeGame | **Domain:** `degame.tv`  
+**Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
+**Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
+**Current cursor:** Item 1 — repository baseline audit.  
+**Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
+
+## Authoritative scope
+
+Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, design system, competitor benchmark and architecture contracts before selecting work.
+
+## Ordered execution queue
 
 | Order | ID | Work item | Depends on | Status | Exit evidence |
 |---:|---|---|---|---|---|
-| 1 | DEG-BASE-001 | Audit repo, schema, migrations, functions, clients, providers, CI and existing product docs; reconcile the consolidated implementation register. | Governance baseline | todo | Exact-commit T1+T2 evidence |
-| 2 | DEG-IDENTITY-001 | Verify ordinary-user registration, creator application, verification, approval, Studio grants and RBAC. | DEG-BASE-001 | todo | Exact-commit T1+T2 evidence |
-| 3 | DEG-CATALOG-001 | Audit canonical catalogue, media ingestion, assets, rights, QC and publication contracts. | DEG-BASE-001 | todo | Exact-commit T1+T2 evidence |
-| 4 | DEG-LIVE-001 | Verify live provisioning, provider lifecycle, webhooks, retries, failover and recording/replay. | DEG-BASE-001; DEG-CATALOG-001 | todo | Exact-commit T1+T2 evidence |
-| 5 | DEG-COMMERCE-001 | Verify tickets, paid access, checkout, payment reconciliation, entitlements and ledger invariants. | DEG-BASE-001; DEG-LIVE-001 | todo | Exact-commit T1+T2 evidence |
-| 6 | DEG-PLAYBACK-001 | Verify protected playback, entitlement enforcement, storage, DRM/geo policy and delivery. | DEG-CATALOG-001; DEG-COMMERCE-001 | todo | Exact-commit T1+T2 evidence |
-| 7 | DEG-CREATOR-001 | Verify Studio, storefront, creator tools, analytics and notifications against canonical services. | DEG-IDENTITY-001; DEG-CATALOG-001 | todo | Exact-commit T1+T2 evidence |
-| 8 | DEG-OPS-001 | Verify provider registry/Vault, monitoring, backups, native clients, incident response and production release. | Prior applicable items | todo | Exact-commit T1+T2 evidence |
+| 1 | DEG-BASE-001 | Full baseline audit: repo, routes, UI, schema, migrations, RLS/RBAC, functions, jobs, clients, providers/Vault, CI, tests, deployments, PRs, secrets exposure and existing product docs; map all current journeys and reconcile target specs. | Governance baseline | todo | Exact-commit current-state inventory, severity register, duplicate map, T1+T2 evidence where runnable |
+| 2 | DEG-IDENTITY-001 | Verify ordinary-user identity, guest/account claim, one Creator/Business application journey, KYC/KYB evidence, unified review queue, approval policy, Studio grants, teams and RBAC. | DEG-BASE-001 | todo | E2E identity/verification/permission evidence and safe migration plan |
+| 3 | DEG-CATALOG-001 | Audit and reconcile canonical catalogue, title/event/series/episode/clip contracts, media ingestion/assets, rights, QC, metadata, accessibility and publishing lifecycle. | DEG-BASE-001 | todo | Canonical map and publish journey evidence |
+| 4 | DEG-LIVE-001 | Verify live provisioning, browser/encoder/mobile ingest, provider lifecycle, signed webhooks, retries, failover, health, recording and replay processing. | DEG-BASE-001; DEG-CATALOG-001 | todo | Real provider-backed live/record/replay evidence or explicit external blocker |
+| 5 | DEG-COMMERCE-001 | Verify checkout orchestration, guest email purchase, canonical tickets, payment reconciliation, refunds, entitlements, wallet/immutable ledger, gifts/tips and settlement invariants. | DEG-BASE-001; DEG-LIVE-001 | todo | Purchase-to-entry and financial reconciliation evidence; no duplicate ledger |
+| 6 | DEG-PLAYBACK-001 | Verify unified player, protected playback, entitlement enforcement, storage/CDN, DRM/geo/age/device policy, viewing windows and expiry. | DEG-CATALOG-001; DEG-COMMERCE-001 | todo | Allowed/denied playback E2E, expiry and route-alias evidence |
+| 7 | DEG-CREATOR-001 | Verify Studio, guided Create, storefront, content lifecycle, teams, audience, analytics, notifications and creator/business journeys against canonical services. | DEG-IDENTITY-001; DEG-CATALOG-001 | todo | Approved creator/business create-to-publish E2E evidence |
+| 8 | DEG-OPS-001 | Verify provider registry/Vault, observability, backups, security operations, incident response, runtime configuration, native clients and deployment foundations. | Prior applicable items | todo | Operational control evidence and dependency register |
+| 9 | DEG-DESIGN-001 | Reconcile current UI against The Premiere Night design system: brand tokens, responsive shell, adaptive Home, time/state components, ticket card, checkout sheet, microsites, screening room and three modes. Reuse existing components; no visual-only fake flows. | DEG-BASE-001; DEG-IDENTITY-001 | todo | Route/component inventory, design QA and E2E interaction evidence |
+| 10 | DEG-VIEWER-001 | Complete My Seats, canonical pass presentation, guest ticket recovery/claim, Following, continue watching, memberships, wallet, receipts/refunds and notification journeys. | DEG-COMMERCE-001; DEG-PLAYBACK-001 | todo | Guest and registered viewer E2E across email/web/mobile |
+| 11 | DEG-COMMUNITY-001 | Complete broadcast chat, moderation, polls, gifts UI/ledger integration, reports/appeals and chat replay; preserve separation from support chat. | DEG-LIVE-001; DEG-IDENTITY-001; DEG-COMMERCE-001 | todo | Multi-role live community and abuse/safety tests |
+| 12 | DEG-DISCOVERY-001 | Complete live directory, premiere calendar, categories, search, channels, follows, clips, recommendations, trending and sponsored-placement disclosure. | DEG-CATALOG-001; DEG-CREATOR-001; DEG-LIVE-001 | todo | Discovery-to-follow-to-watch tests and metric provenance |
+| 13 | DEG-MONETIZE-001 | Complete recurring memberships, tiers, gifted memberships, perks, purchased coins vs rewards, channel rewards, ads/sponsorship and creator/business settlement reporting. | DEG-COMMERCE-001; DEG-CREATOR-001; DEG-COMMUNITY-001 | todo | Financial, renewal, cancellation, refund and payout reconciliation evidence |
+| 14 | DEG-INTEGRATIONS-001 | Implement/verify Twitch, Kick, YouTube and future OAuth/event/multistream adapters; enforce capability declarations, scopes, refresh/revoke, per-destination health and external metric provenance. | DEG-LIVE-001; DEG-OPS-001 | todo | Sandbox/approved integration evidence and explicit platform capability matrix |
+| 15 | DEG-AI-001 | Verify and extend AI-guided Create, accessibility assistance, moderation triage, clip suggestions, discovery and verification pre-checks with human review, privacy, audit and cost controls. | DEG-CREATOR-001; DEG-COMMUNITY-001; DEG-DISCOVERY-001; DEG-IDENTITY-001 | todo | Safety/permission/privacy tests; no autonomous regulated decisions |
+| 16 | DEG-ADMIN-001 | Complete Mission Control: platform pulse, alerts, verification queue, entity management, controlled impersonation, providers, branding, modules, fees, policies, domains and homepage curation. | DEG-IDENTITY-001; DEG-OPS-001; DEG-COMMERCE-001 | todo | RBAC, audit, step-up and rollback E2E evidence |
+| 17 | DEG-MOBILE-001 | Complete PWA/native cross-device experience, mobile player, swipe-up panel, ticket wallet, deep links, push and shared API/entitlement contracts. | DEG-VIEWER-001; DEG-PLAYBACK-001; DEG-OPS-001 | todo | Cross-device identity, ticket and playback E2E evidence |
+| 18 | DEG-RELEASE-001 | Full acceptance E2E, accessibility, security, performance, resilience, backup/restore, payment reconciliation, provider failure, legal/rights, operations and production GO/NO-GO. | All applicable prior items | todo | Exact-commit T1+T2 release evidence; no unresolved P0/P1 |
 
 ## Queue rules
-1. First reconcile existing docs, code, migrations and integrations before implementation.
+
+1. Reconcile existing docs, code, migrations, connected services and integrations before implementation.
 2. Never create parallel domain models to avoid understanding an existing contract.
 3. New ideas are classified and appended; dependencies and ordering are preserved.
 4. Every completion records commit SHA, T1, exact-SHA T2, tests, limitations and external dependency status.
 5. Do not activate unproven providers or regulated flows.
-6. Refine the queue after the baseline audit using actual repository findings.
-7. This queue is a starting point, not a claim that the listed capabilities are missing or implemented.
+6. Refine the queue after baseline audit using actual repository findings.
+7. A UI route or database table does not prove a working user journey.
+8. Preserve one canonical identity, ticket, entitlement, payment, wallet, immutable ledger, settlement, gifting, notification and provider system.
+9. Preserve The Premiere Night design system and DeGame's own differentiators while benchmarking capability parity.
+10. A blocked external dependency must be named; independent native work may proceed only when queue dependencies permit.
+11. Queue order is authoritative; do not attempt broad simultaneous rewrites.
