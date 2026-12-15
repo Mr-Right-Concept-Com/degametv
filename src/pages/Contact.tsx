@@ -7,6 +7,7 @@ import { Mail, MapPin, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useBranding } from '@/components/branding/BrandingProvider';
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100),
@@ -18,6 +19,7 @@ export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   usePageTitle('Contact Us');
+  const { platformName, supportEmail } = useBranding();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +50,7 @@ export default function Contact() {
               <Mail className="w-5 h-5 text-primary mt-0.5" />
               <div>
                 <p className="font-medium text-sm">Email</p>
-                <a href="mailto:support@degametv.net" className="text-sm text-muted-foreground hover:text-primary">support@degametv.net</a>
+                {supportEmail ? <a href={`mailto:${supportEmail}`} className="text-sm text-muted-foreground hover:text-primary">{supportEmail}</a> : <span className="text-sm text-muted-foreground">Support email not configured</span>}
               </div>
             </div>
             <div className="flex items-start gap-3">
