@@ -60,10 +60,10 @@ Verified inventory:
 
 ## 3.1 Latest control-document commit pointers
 
-- Baseline audit: `706bd065bf3100da4bc1c53c27db4e846806c3ab`.
+- Baseline audit: `167bf6386022bf643d127223f5d26db132eaf81f`.
 - Ordered queue: `fe2fd9e96a5c2b0a36dd9542496ab34158da08ae`.
 - Navigation map: `131d373abe27718f869639666efd03f46287a323`.
-- Evidence ledger: `a158defdae5d66a66c7bc13fd9576cf4ab851d41`.
+- Evidence ledger: `b25bff45e511033db3221ae79bd4057fddeb0510`.
 - Control index: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
 
 ## 4. P0 blockers — no shortcuts
