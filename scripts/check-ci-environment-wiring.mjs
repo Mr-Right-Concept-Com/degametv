@@ -24,6 +24,7 @@ const checks = [
   ["CI responses are not cached", ciFunction.includes("no-store")],
   ["Quality Gate retrieves dynamic values through OIDC", workflow.includes("Load admin-managed test environment using GitHub OIDC") && workflow.includes("ACTIONS_ID_TOKEN_REQUEST_TOKEN")],
   ["Phase 2 Certification also retrieves dynamic values through OIDC", phase2Workflow.includes("Load admin-managed test environment using GitHub OIDC") && phase2Workflow.includes("ACTIONS_ID_TOKEN_REQUEST_TOKEN")],
+  ["Phase 2 Certification runs this wiring guard", phase2Workflow.includes("node scripts/check-ci-environment-wiring.mjs")],
   ["CI uses no committed placeholder key or direct DB secret fallback", !workflow.includes("ci-placeholder-public-key") && !workflow.includes("secrets.SUPABASE_TEST_DB_URL") && !phase2Workflow.includes("ci-placeholder-public-key") && !phase2Workflow.includes("secrets.SUPABASE_TEST_DB_URL")],
   ["CI function uses custom OIDC validation while admin API requires Supabase JWT", config.includes("[functions.ci-test-environment]\nverify_jwt = false") && config.includes("[functions.admin-test-environment]\nverify_jwt = true")],
   ["security acceptance test is present and required", securityTest.includes("relforcerowsecurity") && workflow.includes("platform_test_environment_security.sql")],
