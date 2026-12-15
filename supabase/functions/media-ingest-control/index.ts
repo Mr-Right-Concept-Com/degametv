@@ -40,8 +40,8 @@ Deno.serve(async req=>{
   const {data:studio,error:studioError}=await db.from("studio_accounts").select("id,base_currency").eq("user_id",user.id).eq("status","approved").maybeSingle();
   if(studioError||!studio)return json(403,{error:"An approved creator account is required."});
   if(p.contentId){const {data:content,error}=await db.from("content").select("id").eq("id",p.contentId).eq("creator_id",user.id).maybeSingle();if(error||!content)return json(404,{error:"Content not found or not owned by this creator."});}
-  const totalParts=Math.ceil(p.sizeBytes/p.chunkSizeBytes);if(totalParts>storage.maxMultipartParts)return json(413,{error:"The selected part size exceeds the configured multipart upload limit."});
   let storage:ObjectStorageAdapter;try{storage=await getStorage(db);}catch(e){return json(503,{error:e instanceof Error?e.message:"Media storage provider is unavailable."});}
+  const totalParts=Math.ceil(p.sizeBytes/p.chunkSizeBytes);if(totalParts>storage.maxMultipartParts)return json(413,{error:"The selected part size exceeds the configured multipart upload limit."});
   const origin=req.headers.get("origin")??"";
   if(!storage.allowedOrigins.includes(origin))return json(403,{error:"This application origin is not permitted for direct multipart uploads."});
   try{await storage.ensureCors(storage.bucket);await storage.ensureCors(storage.deliveryBucket);}catch(e){return json(503,{error:e instanceof Error?e.message:"Private media bucket CORS could not be configured."});}
@@ -50,7 +50,7 @@ Deno.serve(async req=>{
   if(insertError||!session)return json(503,{error:"Upload session could not be initialized."});
   const init=await storage.initiateMultipart(objectPath);
   if(!init.ok){await db.from("media_upload_sessions").update({status:"FAILED"}).eq("id",id);return json(502,{error:"Storage provider could not initialize multipart upload.",providerStatus:init.status});}
-  const uploadId=xmlValue(await init.text(),"UploadId");if(!uploadId){await db.from("media_upload_sessions").update({status:"FAILED"}).eq("id",id);return json(502,{error:"Storage provider returned no multipart upload identifier."});}
+  const uploadId=storage.extractMultipartUploadId(await init.text());if(!uploadId){await db.from("media_upload_sessions").update({status:"FAILED"}).eq("id",id);return json(502,{error:"Storage provider returned no multipart upload identifier."});}
   const {error:saveError}=await db.from("media_upload_sessions").update({storage_upload_id:uploadId,status:"UPLOADING",updated_at:new Date().toISOString()}).eq("id",id);
   if(saveError){await storage.abortMultipart(objectPath,uploadId);return json(503,{error:"Multipart session could not be persisted."});}
   return json(201,{sessionId:id,status:"UPLOADING",objectPath,partSizeBytes:p.chunkSizeBytes,totalParts,expiresAt:new Date(Date.now()+24*3600000).toISOString(),transport:"multipart_presigned",provider:"configured"});
