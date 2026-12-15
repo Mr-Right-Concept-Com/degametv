@@ -233,9 +233,19 @@
 
 
 ## DEG-CI-006 — Phase 2 workflow E2E parity
-- **Status:** Implemented; replacement run pending.
+- **Status:** Verified.
 - **Workflow:** `.github/workflows/phase2-certification.yml`.
 - **Commit:** `a395ef7e4ab3488f8185a69a00406e52ec5f5852`.
-- **Reason:** Phase 2 Certification run `49558241785` failed because its workflow still supplied empty Vite Supabase variables, while Quality Gate already had the isolated public-shell fallback. The workflow now uses the same test-only fallback. Replacement run `49558837668` was in progress at last check.
+- **Reason:** Phase 2 Certification run `49558241785` failed because its workflow still supplied empty Vite Supabase variables, while Quality Gate already had the isolated public-shell fallback. The workflow now uses the same test-only fallback.
+- **Verification:** replacement run `49558837668` passed; Playwright 4 passed, 4 credential-dependent tests skipped.
 - **No production backend:** fallback uses a local placeholder only; no Supabase credentials or data are supplied.
+
+
+
+## DEG-A11Y-004 — Non-blocking axe reporting
+- **Status:** Implemented; current audit run pending.
+- **File:** `scripts/a11y-audit.mjs`.
+- **Commit:** `53bce5be27aa09980fb411c0436a35e535c2a5b6`.
+- **Change:** the audit now logs all non-blocking violations with impact, rule ID, help URL and target selectors while continuing to fail only on serious/critical findings. This makes the two existing non-blocking `/cinema` findings actionable.
+- **Latest Quality Gate run:** `49559112229` was in progress at last check.
 
