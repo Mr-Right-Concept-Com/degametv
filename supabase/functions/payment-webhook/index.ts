@@ -1,7 +1,7 @@
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import type { Json } from "../_shared/database.types.ts";
-import { buildPaymentVerificationRequest, expectedPaymentSuccessEvent, parsePaymentVerificationResponse, verifyPaymentWebhookSignature } from "../_shared/payment-verification-adapter.ts";
+import { buildPaymentVerificationRequest, expectedPaymentSuccessEvent, extractPaymentWebhookReference, normalizePaymentWebhookEvent, parsePaymentVerificationResponse, verifyPaymentWebhookSignature } from "../_shared/payment-verification-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const isRecord=(value:unknown):value is Record<string,unknown> =>
@@ -36,14 +36,7 @@ serve(async(req:Request)=>{
  try{
   const admin=createServiceClient(url,service);
   const parsedEvent:unknown=JSON.parse(raw);
-  const event=isRecord(parsedEvent)?parsedEvent:{};
-  const eventDataValue=isRecord(event.data)
-   ? (isRecord(event.data.object)?event.data.object:event.data)
-   : event;
-  const eventData=isRecord(eventDataValue)?eventDataValue:{};
-  const eventMetadata=isRecord(eventData.metadata)?eventData.metadata:{};
-  const reference=eventData.reference??eventData.tx_ref??eventMetadata.reference??
-   eventData.client_reference_id??event.reference??(isRecord(event.data)?event.data.reference:undefined);
+  const reference=extractPaymentWebhookReference(parsedEvent);
   if(typeof reference!=="string"||(!/^DTV_[A-Za-z0-9]+$/.test(reference)&&!/^DTVL_[A-Za-z0-9]+$/.test(reference)&&!/^DTVG_[A-Za-z0-9]+$/.test(reference)&&!/^DTVW_[A-Za-z0-9]+$/.test(reference)))return json(400,{error:"Invalid payment reference."});
   const liveOrder=reference.startsWith("DTVL_");
   const contributionOrder=reference.startsWith("DTVG_");
@@ -88,7 +81,9 @@ serve(async(req:Request)=>{
   if(!signatureValid)return json(401,{error:"Invalid webhook signature."});
   if(liveOrder&&orderLookup.status==="paid"&&orderLookup.email_sent_at)return json(200,{received:true,verified:true,alreadyPaid:true,emailSent:true});
 
-  const eventName=String(event.event||event.type||"");
+  const normalizedEvent=normalizePaymentWebhookEvent(settings,String(orderLookup.provider??""),parsedEvent);
+  if(normalizedEvent.reference!==reference)return json(400,{error:"Webhook reference does not match the selected payment adapter."});
+  const eventName=normalizedEvent.eventName;
   let successEvent:string;
   try {
    successEvent=expectedPaymentSuccessEvent(settings,String(orderLookup.provider??""));
