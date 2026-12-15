@@ -4,7 +4,8 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Branch:** `main`  
-**Audited HEAD:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
+**Code baseline SHA:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
+**Latest brand source SHA:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
 **Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY, eu-west-1)  
 **Audit type:** Connected GitHub + Supabase read-only baseline, plus one safe source-level CI blocker fix.  
 **Status:** PARTIAL BASELINE — implementation and production certification remain NOT VERIFIED.
@@ -125,6 +126,20 @@ These counts show that the connected database has seed/test-like catalogue and a
 - The Resend email provider is also disabled/non-live with no live secret reference. Therefore ticket email, guest watch links and invitation email are not production-ready even though their source paths exist.
 
 **Launch dependency:** register/verify `degame.tv`, attach it to the DeGame Vercel project, configure DNS/TLS, verify public routing, then publish `public_site_url=https://degame.tv` with `is_public=true` and activate/test the email provider. Do not publish the Lovable preview URL as the canonical public site. No domain or Supabase runtime setting was changed in this audit.
+
+### Brand implementation performed in source
+
+The canonical DeGame name and intended domain have now been applied to the primary public metadata and shared UI fallbacks, in separate single-file commits:
+- `index.html`: `7b30ca0f095ff795a2bd25c5569237c05d0ef6e9` — title, description, author, Open Graph and canonical URL now use DeGame / `https://degame.tv`.
+- `public/manifest.webmanifest`: `d5bcdc2e4099da1e140ecba4a4723509d1f90f10` — app display name and dark cinema theme.
+- `src/hooks/usePageTitle.ts`: `c01f242e265bffb036954ff3980181e20cd2d243` — page title suffix is DeGame.
+- `src/pages/Auth.tsx`: `ad011fcaad75f420f1793803a6d284286b8eef27` — auth display name is DeGame.
+- `src/components/layout/Navbar.tsx`: `5abe15f8ba4233942987ccdf6dd1defc620287dc` — accessible fallback brand name is DeGame.
+- `src/components/branding/BrandingProvider.tsx`: `c38b675734c41d07ff50f1c156740297b0449ac3` — default is DeGame and legacy `DeGameTV` platform registry labels are normalized to DeGame without overwriting custom white-label names.
+
+The connected public branding registry still stores the legacy `DeGameTV` name; the frontend compatibility normalization handles it. No database setting was changed. Existing SVG asset filenames/visual lockup and the social metadata handle `@DeGameTV` remain legacy assets/handles pending a dedicated brand-asset and social-handle review. The new canonical domain metadata is an intended target only; Vercel/DNS activation remains pending.
+
+The Vercel deployment generated for frontend commit `c38b675734c41d07ff50f1c156740297b0449ac3` was also cancelled by the project's ignored-build-step configuration. Thus these source changes passed local CI checks but have not been deployed to the public site.
 
 ## 6. Current route and UX findings
 
