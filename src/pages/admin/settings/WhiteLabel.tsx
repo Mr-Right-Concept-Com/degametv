@@ -25,6 +25,7 @@ export default function WhiteLabel() {
     supportEmail: '',
     logoUrl: '',
     faviconUrl: '',
+    pwaIconUrl: '',
   });
   const [domains, setDomains] = useState({ controlDomain: '', releaseDomain: '' });
   const [expectedVersion, setExpectedVersion] = useState(1);
@@ -86,6 +87,7 @@ export default function WhiteLabel() {
           supportEmail: textValue('supportEmail', previous.supportEmail),
           logoUrl: /degametv/i.test(textValue('logoUrl', previous.logoUrl)) ? '' : textValue('logoUrl', previous.logoUrl),
           faviconUrl: /degametv/i.test(textValue('faviconUrl', previous.faviconUrl)) ? '/brand/platform-icon.svg' : textValue('faviconUrl', previous.faviconUrl),
+          pwaIconUrl: textValue('pwaIconUrl', previous.pwaIconUrl),
         }));
       }
 
@@ -240,6 +242,10 @@ export default function WhiteLabel() {
                   <div className="space-y-2">
                     <Label>Favicon URL</Label>
                     <Input value={branding.faviconUrl} onChange={e => setBranding({ ...branding, faviconUrl: e.target.value })} placeholder="https://..." />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>PWA App Icon URL</Label>
+                    <Input value={branding.pwaIconUrl} onChange={e => setBranding({ ...branding, pwaIconUrl: e.target.value })} placeholder="https://.../app-icon.png" />
                   </div>
                 </CardContent>
               </Card>
