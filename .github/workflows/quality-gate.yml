@@ -88,10 +88,12 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
+      - name: Setup Supabase CLI (pinned v2 stable channel)
+        uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: v2.stable
+      - name: Report Supabase CLI version
+        run: supabase --version
       - name: Verify SQL security test files
         run: |
           test -n "$(find supabase/tests -maxdepth 1 -type f -name 'phase1_*.sql' -print -quit)"
