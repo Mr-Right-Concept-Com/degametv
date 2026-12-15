@@ -16,7 +16,7 @@ const checks = [
   ["admin verification route is wired", app.includes('path="/admin/settings/verification"') && sidebar.includes("/admin/settings/verification")],
   ["admin UI calls the authenticated environment API", adminPage.includes("admin-test-environment")],
   ["admin API verifies a user and platform capability", adminFunction.includes("auth.getUser()") && adminFunction.includes("platform.ci_environment.manage")],
-  ["Vault is used for secret create and rotation", migration.includes("vault.create_secret") && migration.includes("vault.update_secret")],
+  ["Secret storage is behind replaceable adapter functions", ["platform_secret_adapter_store", "platform_secret_adapter_update", "platform_secret_adapter_resolve", "vault.create_secret", "vault.update_secret"].every(value => migration.includes(value))],
   ["CI environment table is FORCE RLS and client-inaccessible", migration.includes("force row level security") && migration.includes("revoke all on public.platform_test_environments from public, anon, authenticated")],
   ["CI secrets are delivered only through the server-side retrieval RPC", migration.includes("get_platform_ci_environment") && migration.includes("vault.decrypted_secrets")],
   ["GitHub OIDC issuer and JWKS are verified", ciFunction.includes("token.actions.githubusercontent.com/.well-known/jwks") && ciFunction.includes('issuer: "https://token.actions.githubusercontent.com"')],
