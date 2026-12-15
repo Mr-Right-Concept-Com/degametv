@@ -296,3 +296,13 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 - 48/48 deployed Edge Functions are reported ACTIVE, but deployed/source byte parity remains unverified. 82/82 public tables have RLS enabled; policy correctness remains a separate verification requirement.
 
 **Baseline:** `DEG-BASE-001` remains IN_PROGRESS. Exact migration hashes are mapped, but the 29/29 unmatched records and full source/SQL/frontend consumer map remain unresolved.
+
+
+## 11. Provider/DB boundary hardening — 2026-12-15
+
+- **Static boundary:** `scripts/check-provider-boundaries.mjs` covers source/Edge Function provider protocols and now also rejects provider identifiers/protocol markers in SQL migration files changed by the current commit.
+- **DB acceptance test:** `supabase/tests/provider_boundary_baseline.sql` requires zero provider-specific public routines, constraints, views and enum labels. Current four routines/two constraints remain legacy debt and are not considered compliant.
+- **Canonical provider registry:** `public.service_provider_bindings` remains the sole intended registry; provider-specific HTTP, webhook, SDK and secret handling belongs in code-owned adapters.
+- **Compatibility proposal:** `docs/architecture/sql/DB-ADAPTER-002-email-provider-compatibility.sql` bridges legacy email function signatures to the generic registry without naming a vendor; it remains unapplied until live dependency review.
+- **Migration gate:** exact content inventory remains 274 local / 272 remote with 29/29 unmatched content records classified but not replay-safe. No production migration is mapped as safe until semantic/schema dependency verification occurs against the actual DeGame database.
+- **External access:** repo config targets DeGame project ref `dxijsbbdtwtbwdaajiyn`, but the currently connected Supabase management integration exposes AEELATO instead; live DeGame SQL T2 is therefore blocked rather than fabricated.
