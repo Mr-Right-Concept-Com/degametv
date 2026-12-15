@@ -152,3 +152,16 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - Run `49613044560`: Edge type checks, lint, typecheck, production build and accessibility passed; DB and authenticated E2E correctly failed closed due missing `SUPABASE_TEST_DB_URL` and test identity secrets.
 - Run `49613395858`: migration guard, inventory, provider guard, npm install, lint and Edge contract tests passed at last inspection; remaining checks were still running. DB test target remains unconfigured.
 - Main remains open on migration history (26 same-name mismatches, three local-only, three remote-only) and provider DB retirement (five routines, two allowlist constraints, two legacy provider config tables plus archived tenant gateway handling). DB-ADAPTER-003 is a proposal only.
+
+
+### DEG-BRAND-002 — configurable DeGame identity and platform-admin branding CRUD — IN_PROGRESS
+
+- Public name is **DeGame**. Display strings must resolve from runtime branding; `DeGameTV` remains only a legacy value/technical identifier and must not be displayed. Repository/project IDs and immutable historical migration names are not branding strings.
+- Runtime provider, page title hook, Navbar, Footer, static HTML metadata and pre-install manifest now use runtime branding or a neutral fallback. Legacy stored `DeGameTV` normalizes to `DeGame`.
+- White Label now reads `platform_branding_registry` first and calls `admin-platform-branding` instead of writing only to the stale legacy `platform_settings.branding` row.
+- Added authenticated Edge Function source with JWT verification and UUID capability lookup. Added forward-only SQL proposal `docs/architecture/sql/DEG-BRAND-002-platform-branding-capabilities.sql` for UUID identifiers, platform capability CRUD, role grants, optimistic concurrency and audited RPCs. Platform admins and super admins receive all branding CRUD capabilities; tenant/licensee admins do not by default.
+- Live database read-only audit confirms the current brand row still stores `DeGameTV`, role enum includes `platform_admin`, but no UUID capability tables exist and the existing branding RPC is super-admin-only/service-role-only. No production schema/data mutation was performed.
+- **Blocker:** the SQL proposal is not applied, the Edge Function is not deployed, and there is no disposable DeGame database. Therefore the new platform-admin write path is source-complete but not runtime-enabled or certified. Rehearse and deploy the migration/function as one reviewed slice after migration semantic reconciliation.
+- Remaining brand work: profile CRUD UI beyond the default profile; dynamic installed-PWA manifest/SEO across independently hosted surfaces; exhaustive scan of legal copy, email templates, old logos/social handles and remaining user-facing DeGameTV strings.
+- Latest source SHA at queue update: `d992f652c0f3034fef6281543d89e98832f3b910`. No new GitHub Actions run was returned for these commits; Vercel status is blocked by the project build-rate-limit gate.
+- Prior note saying the DeGame Supabase project was not accessible is superseded: connected read-only SQL access to project `dxijsbbdtwtbwdaajiyn` has now been confirmed. No migration has been applied.
