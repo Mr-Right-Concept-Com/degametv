@@ -31,6 +31,7 @@ type ScreeningRow = z.infer<typeof screeningRowSchema>;
 
 function CinemaContent() {
   const [searchParams] = useSearchParams();
+  const isScheduleView = searchParams.get('view') === 'schedule';
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [screenings, setScreenings] = useState<ScreeningRow[]>([]);
   const [titles, setTitles] = useState<ContentRow[]>([]);
@@ -94,7 +95,7 @@ function CinemaContent() {
         </div>
 
         {loadError && <p role="alert" className="mb-5 rounded-xl border border-destructive/30 p-4 text-sm text-destructive">{loadError}</p>}
-        {!loading && (
+        {!isScheduleView && !loading && (
           <section className="mb-12">
             <div className="mb-5 flex items-end justify-between gap-3">
               <div><h2 className="text-xl font-semibold">Explore the catalogue</h2><p className="text-sm text-muted-foreground">Films, series, episodes, shorts, trailers and on-demand titles from approved creators.</p></div>
@@ -109,7 +110,7 @@ function CinemaContent() {
           </section>
         )}
         <section>
-          <div className="mb-5"><h2 className="text-xl font-semibold">Premieres & scheduled screenings</h2><p className="text-sm text-muted-foreground">Book a seat or live pass for upcoming cinema events.</p></div>
+          <div className="mb-5"><h2 className="text-xl font-semibold">{isScheduleView ? 'Upcoming schedule' : 'Premieres & scheduled screenings'}</h2><p className="text-sm text-muted-foreground">{isScheduleView ? 'Browse published events in chronological order.' : 'Book a seat or live pass for upcoming cinema events.'}</p></div>
         {loading ? (
           <div className="flex justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
