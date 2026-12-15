@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { PromoBanner } from '@/components/cinema/PromoBanner';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FeatureGate } from '@/components/auth/FeatureGate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Calendar, Clock, Search, Ticket, Film, Star } from 'lucide-react';
@@ -28,7 +29,7 @@ const screeningRowSchema = z.object({
 }).passthrough();
 type ScreeningRow = z.infer<typeof screeningRowSchema>;
 
-export default function Cinema() {
+function CinemaContent() {
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [screenings, setScreenings] = useState<ScreeningRow[]>([]);
@@ -73,7 +74,7 @@ export default function Cinema() {
   };
 
   return (
-    <MainLayout>
+    <>
       <PromoBanner placement="cinema" />
       <div className="container mx-auto px-4 py-7 sm:px-5 sm:py-12">
         <div className="mb-7 rounded-[2rem] border border-border/60 bg-gradient-to-br from-card via-card to-primary/10 p-6 shadow-sm sm:mb-10 sm:p-10">
@@ -194,6 +195,26 @@ export default function Cinema() {
         )}
         </section>
       </div>
+    </>
+  );
+}
+
+ 
+export default function Cinema() {
+  return (
+    <MainLayout>
+      <FeatureGate
+        featureKey="cinema.catalogue"
+        fallback={(
+          <section className="container mx-auto px-4 py-16" aria-labelledby="cinema-unavailable-heading">
+            <h1 id="cinema-unavailable-heading" className="text-2xl font-bold tracking-tight">Cinema is temporarily unavailable</h1>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">The DeGame cinema catalogue is being prepared. Please check back shortly.</p>
+            <Link to="/" className="mt-5 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline">Return to DeGame</Link>
+          </section>
+        )}
+      >
+        <CinemaContent />
+      </FeatureGate>
     </MainLayout>
   );
 }
