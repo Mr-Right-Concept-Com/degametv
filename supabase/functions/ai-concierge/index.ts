@@ -1,106 +1,166 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createServiceClient } from "../_shared/supabase.ts";
+import { isJsonObject } from "../_shared/json.ts";
+import { buildAIInferenceRequest, parseAIInferenceResponse } from "../_shared/ai-inference-adapter.ts";
+import { z } from "npm:zod@3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+  "Cache-Control": "no-store",
+};
+const Message = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(4000),
+}).strict();
+const Body = z.object({ messages: z.array(Message).min(1).max(20) }).strict();
+const respond = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+const validBaseUrl = (value: string) => {
+  const url = new URL(value);
+  if (url.protocol !== "https:" && url.hostname !== "localhost") throw new Error("AI provider base URL must use HTTPS.");
+  return url;
 };
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return respond({ error: "Method not allowed." }, 405);
+
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return respond({ error: "A valid concierge message is required." }, 400);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return respond({ error: "AI concierge is temporarily unavailable." }, 503);
 
   try {
-    const { messages } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
-
-    // Fetch current screenings for context
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const sb = createClient(supabaseUrl, supabaseKey);
-
-    const { data: screenings } = await sb
-      .from("screenings")
-      .select("title, slug, description, screening_date, duration, location_pricing, status, star_rating, age_rating")
-      .eq("status", "published")
-      .order("screening_date", { ascending: true })
-      .limit(10);
-
-    const screeningContext = screenings && screenings.length > 0
-      ? screenings.map(s => {
-          const pricing = typeof s.location_pricing === "string" ? JSON.parse(s.location_pricing) : s.location_pricing;
-          return `- "${s.title}" (${s.status}) — Nigeria: ₦${pricing?.nigeria || 'N/A'}, International: $${pricing?.international || 'N/A'}${s.screening_date ? `, Date: ${new Date(s.screening_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : ''}${s.duration ? `, ${s.duration}min` : ''}${s.star_rating ? `, Rating: ${s.star_rating}/5` : ''}${s.age_rating ? `, Age: ${s.age_rating}` : ''}`;
-        }).join("\n")
-      : "No screenings currently available.";
-
-    const systemPrompt = `You are the DeGameTV AI Concierge — a friendly, knowledgeable assistant for a virtual cinema platform specializing in Nollywood and African films.
-
-Your job is to help users with:
-- Information about current screenings, prices, and showtimes
-- How to buy tickets and watch movies
-- Filmmaker submission process
-- General platform questions
-
-CURRENT SCREENINGS:
-${screeningContext}
-
-PLATFORM INFO:
-- Ticket purchase flow: Choose location (Nigeria/International) → Enter email → Apply promo code → Pay → Receive watch link via email
-- Watch window: 90 days from purchase
-- Payment methods: Stripe, Paystack, Flutterwave, Bank Transfer
-- Filmmakers can submit via the Studio Dashboard after signing up
-- Support email: support@degametv.net
-
-RULES:
-- Keep responses concise (2-3 sentences max)
-- Be warm, helpful, and professional
-- If you don't know something, direct users to support@degametv.net
-- Never make up screening information — only use what's provided above
-- Use ₦ for Nigerian pricing, $ for international`;
-
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...(messages || []),
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limited, please try again shortly." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
-      return new Response(JSON.stringify({ error: "AI service error" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const db = createServiceClient(supabaseUrl, serviceKey);
+    const [{ data: screenings, error: screeningError }, { data: policy, error: policyError }] = await Promise.all([
+      db.from("screenings")
+        .select("title,slug,description,screening_date,duration,location_pricing,status,star_rating,age_rating")
+        .eq("status", "published")
+        .order("screening_date", { ascending: true })
+        .limit(10),
+      db.from("platform_ai_policies")
+        .select("*")
+        .eq("workflow_key", "public.concierge")
+        .eq("enabled", true)
+        .maybeSingle(),
+    ]);
+    if (screeningError) return respond({ error: "Current screening information is unavailable." }, 503);
+    if (policyError || !policy) return respond({ error: "The AI concierge workflow is not enabled by platform policy." }, 503);
+    if (!policy.allowed_data_classes?.includes("public")) {
+      return respond({ error: "The AI concierge policy does not permit public catalogue context." }, 403);
     }
 
-    const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content || "I'm not sure how to help with that. Please contact support@degametv.net.";
+    const screeningContext = screenings?.length
+      ? screenings.map((screening) => {
+          const pricing = typeof screening.location_pricing === "string"
+            ? (() => { try { return JSON.parse(screening.location_pricing); } catch { return {}; } })()
+            : isJsonObject(screening.location_pricing) ? screening.location_pricing : {};
+          return "- " + screening.title + " — Nigeria: ₦" + String(pricing.nigeria ?? "N/A")
+            + ", International: " + String(pricing.international ?? "N/A")
+            + (screening.screening_date ? ", Date: " + new Date(screening.screening_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "")
+            + (screening.duration ? ", " + screening.duration + "min" : "")
+            + (screening.star_rating ? ", Rating: " + screening.star_rating + "/5" : "")
+            + (screening.age_rating ? ", Age: " + screening.age_rating : "");
+        }).join("\n")
+      : "No screenings are currently published.";
 
-    return new Response(JSON.stringify({ reply }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (e) {
-    console.error("ai-concierge error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const systemPolicy = String(policy.system_policy ?? "")
+      + "\n\nCURRENT PUBLISHED SCREENINGS:\n" + screeningContext
+      + "\n\nPLATFORM GUIDANCE: Help users understand DeGame, ticket purchase and viewing. Tell users to check the event/ticket page for the current access window and available payment methods. Do not invent screening, pricing, availability, account, payment, refund or ticket status. Direct unsupported questions to the platform support contact. Keep answers concise, warm and professional."
+      + "\n\nNON-OVERRIDABLE SAFETY: You are advisory only. Never assert or decide payment, refund, chargeback, payout, bank, identity, KYC, KYB, age-verification or account status. Never execute actions. State uncertainty and require authorized human review.";
+
+    const userInput = parsed.data.messages.map((message) => message.role.toUpperCase() + ": " + message.content).join("\n");
+    if (userInput.length > Number(policy.max_input_chars ?? 0)) {
+      return respond({ error: "The concierge message exceeds the configured input limit." }, 413);
+    }
+
+    const { data: bindings, error: bindingError } = await db.from("service_provider_bindings")
+      .select("provider_key,base_url,endpoints,settings,is_live,priority")
+      .eq("capability", policy.capability)
+      .eq("enabled", true)
+      .eq("health_status", "healthy")
+      .is("removed_at", null)
+      .order("priority", { ascending: true })
+      .order("provider_key", { ascending: true });
+    if (bindingError) return respond({ error: "AI provider routing is unavailable." }, 503);
+
+    const allowed = (bindings ?? []).filter((binding) => policy.provider_allowlist?.includes(binding.provider_key));
+    if (!allowed.length) return respond({ error: "No policy-approved AI provider is active for the concierge." }, 503);
+
+    for (const binding of allowed) {
+      try {
+        if (!binding.base_url) throw new Error("Provider base URL is missing.");
+        const endpointPath = binding.endpoints?.completion;
+        if (typeof endpointPath !== "string" || !endpointPath.startsWith("/") || endpointPath.startsWith("//")) {
+          throw new Error("Provider completion endpoint is not configured.");
+        }
+        const base = validBaseUrl(binding.base_url);
+        const target = new URL(endpointPath, base);
+        if (target.origin !== base.origin) throw new Error("Provider endpoint host mismatch.");
+
+        const { data: secretRows, error: secretError } = await db.rpc("get_service_provider_admin_secret", {
+          p_capability: policy.capability,
+          p_provider_key: binding.provider_key,
+        });
+        const secret = Array.isArray(secretRows) ? secretRows[0] : null;
+        const credential = binding.is_live ? secret?.live_credential : secret?.test_credential;
+        if (secretError || !credential) throw new Error("Provider credential is unavailable.");
+
+        const protocol = binding.settings?.protocol;
+        if (protocol !== "openai_compatible" && protocol !== "anthropic_messages") {
+          throw new Error("Provider protocol is not supported by the configured adapter.");
+        }
+        const model = policy.model_key || binding.settings?.model;
+        if (typeof model !== "string" || !model.trim()) throw new Error("AI model is not configured.");
+
+        const inferenceRequest = buildAIInferenceRequest({
+          protocol,
+          operation: "text",
+          model,
+          maxOutputTokens: policy.max_output_tokens,
+          systemPolicy,
+          input: userInput,
+          credential,
+          authHeader: typeof binding.settings?.auth_header === "string" ? binding.settings.auth_header : "Authorization",
+          authPrefix: typeof binding.settings?.auth_prefix === "string" ? binding.settings.auth_prefix : "Bearer ",
+        });
+        const upstream = await fetch(target, {
+          method: "POST",
+          headers: inferenceRequest.headers,
+          body: inferenceRequest.body,
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!upstream.ok) throw new Error("AI provider returned HTTP " + upstream.status);
+
+        const response: unknown = await upstream.json();
+        const responsePath = typeof binding.settings?.response_path === "string" ? binding.settings.response_path : "";
+        const output = parseAIInferenceResponse(protocol, "text", response, responsePath);
+        if (typeof output !== "string" || !output.trim()) throw new Error("AI provider returned no text output.");
+
+        await db.from("service_provider_bindings").update({
+          health_status: "healthy",
+          health_checked_at: new Date().toISOString(),
+          health_error: null,
+        }).eq("capability", policy.capability).eq("provider_key", binding.provider_key);
+
+        return respond({ reply: output.trim() });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "AI provider failure";
+        await db.from("service_provider_bindings").update({
+          health_status: "unhealthy",
+          health_checked_at: new Date().toISOString(),
+          health_error: message.slice(0, 500),
+        }).eq("capability", policy.capability).eq("provider_key", binding.provider_key);
+      }
+    }
+
+    return respond({ error: "All policy-approved AI providers failed." }, 503);
+  } catch (error) {
+    console.error("ai-concierge error:", error);
+    return respond({ error: "AI concierge is temporarily unavailable." }, 503);
   }
 });
