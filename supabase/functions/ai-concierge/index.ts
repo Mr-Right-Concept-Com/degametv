@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
       + "\n\nNON-OVERRIDABLE SAFETY: You are advisory only. Never assert or decide payment, refund, chargeback, payout, bank, identity, KYC, KYB, age-verification or account status. Never execute actions. State uncertainty and require authorized human review.";
 
     const userInput = parsed.data.messages.map((message) => message.role.toUpperCase() + ": " + message.content).join("\n");
-    if (userInput.length > Number(policy.max_input_chars ?? 0)) {
+    if (userInput.length > Number(policy.max_input_chars ?? 4000)) {
       return respond({ error: "The concierge message exceeds the configured input limit." }, 413);
     }
 
