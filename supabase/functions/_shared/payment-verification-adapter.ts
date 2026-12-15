@@ -256,3 +256,14 @@ export function extractPaymentWebhookReference(payload: unknown): string | null 
   }
   return null;
 }
+
+export function isPaymentProtocolAdapterKey(value: unknown): value is PaymentProtocolAdapterKey {
+  return typeof value === "string" && ["paystack", "stripe", "flutterwave", "generic"].includes(value.trim().toLowerCase());
+}
+
+export function isPaymentSignatureAlgorithm(value: unknown): boolean {
+  return typeof value === "string" && [
+    "paystack_hmac_sha512", "stripe_hmac_sha256", "flutterwave_verif_hash",
+    "hmac_sha256", "SHA-256", "SHA-512",
+  ].includes(value);
+}
