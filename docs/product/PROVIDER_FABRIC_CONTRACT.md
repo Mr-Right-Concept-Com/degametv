@@ -185,3 +185,37 @@ A capability is provider-agnostic only when:
 - observability identifies binding/adapter/version without leaking sensitive data.
 
 “Zero hardcoded providers” is an enforceable architecture invariant, not a documentation-only preference. Existing integrations are not considered compliant until they are inventoried, migrated and covered by the architecture guard.
+
+
+## 13. Persistence, database and platform-service adapters
+
+Database and platform infrastructure are providers too. Supabase, Postgres hosting, authentication, object storage, realtime, queues/workflows and secret management must not leak into DeGame domain workflows or frontend surfaces.
+
+Required DeGame-owned ports include:
+- **Persistence:** domain repositories, transactions/unit-of-work, optimistic concurrency, idempotent writes, pagination and durable outbox operations.
+- **Relational database:** connection/transaction execution, migrations/schema capabilities, advisory/row locks and health. A configured database adapter must declare SQL dialect, isolation/locking semantics, supported constraints/indexes, backup/restore and migration capabilities.
+- **Identity/session:** user lookup, credential/session verification, refresh/revoke, claims and step-up signals.
+- **Object storage:** upload sessions, multipart/resume, signed read/write, copy, delete, lifecycle and retention.
+- **Realtime:** authenticated subscriptions, publish, presence and delivery cursors.
+- **Queue/workflow:** enqueue, claim/lease/heartbeat, retry, dead-letter, schedule and durable workflow state.
+- **Secrets/Vault:** resolve opaque secret references, rotate/version, revoke and audit without exposing secret values to domain callers.
+
+### Database-specific rules
+
+1. The database stores DeGame domain facts, opaque provider keys, capability bindings and secret references. It must not contain vendor-specific API payloads, signature algorithms, fixed provider allowlists, provider URL construction, provider-specific business branches or vendor-specific success semantics in domain functions/triggers/constraints/policies.
+2. SQL functions and triggers enforce DeGame invariants only: ownership, authorization, state transitions, idempotency, transactional financial rules, inventory and referential integrity. A provider adapter performs vendor-specific translation before/after the domain operation.
+3. Provider registry rows may identify an adapter by opaque key, but the DB value must resolve only through a code-owned allowlisted adapter catalogue. Never dynamically import code or execute arbitrary SQL from a DB value.
+4. A configured relational database is selected per environment, not per business operation. Do not fail over an in-flight financial transaction to another database. Database replacement requires schema compatibility, consistent snapshots, migration rehearsal, backup/restore and cutover/rollback evidence.
+5. Keep PostgreSQL/Supabase-specific persistence implementation inside the Supabase/Postgres adapter and platform bootstrap. Use portable domain contracts and explicit dialect-specific migration adapters where true portability is possible. Do not claim every SQL migration is portable merely because the repository has a database port.
+6. Never weaken RLS, RBAC, tenant isolation, transaction isolation or immutable ledger guarantees to accommodate an adapter abstraction. Preserve existing Postgres invariants during the migration.
+7. Frontend packages must not import database clients for business operations. They call versioned DeGame APIs. Temporary direct reads may remain only as a documented compatibility exception with least-privilege grants, RLS and a removal owner/date.
+
+### Current known non-conformance (2026-12-15)
+
+- Payment checkout/verify/webhook/refund provider branches remain inline in domain Edge Functions.
+- Email provider request/response handling remains inline in the dispatcher.
+- AWS-specific media/storage logic and Gemini-specific assistant routing remain in non-adapter workflow functions.
+- Four connected database routines contain fixed provider names/allowlists: `admin_configure_email_provider`, `admin_configure_payment_provider`, `create_guest_payment_order` and `get_email_provider_runtime_config`. `create_guest_payment_order` is used by the current cinema checkout path.
+- Frontend and Edge Functions still use Supabase client, Auth, PostgREST/RPC, Storage and Realtime directly. The Supabase persistence/platform adapter boundary is not yet complete.
+
+These are confirmed migration tasks, not acceptable permanent exceptions. The detailed source/database inventory is in `docs/audits/2026-12-15-provider-migration-reconciliation.md`. Do not mark the Provider Fabric complete until all call sites are migrated and static architecture checks enforce the boundary.
