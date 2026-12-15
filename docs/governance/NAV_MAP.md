@@ -206,3 +206,52 @@
 - Missing/uncertified requirements remain mapped to `DEG-COMMERCE-001`, `DEG-IDENTITY-001`, `DEG-LIVE-001`, `DEG-PLAYBACK-001`, `DEG-CREATOR-001` and `DEG-OPS-001`: atomic reservation/capacity enforcement, invitation claim/revoke invariants, delivery-backed settlement, outbox leases/retries, ticket validity/session controls and credential-backed E2E.
 - PR's 20 migration files are not part of the current schema map. Migration history is still blocked; no PR migration has been applied or certified. Do not infer database objects from the PR branch.
 - PR's deploy workflow is not part of deployment topology; it performs broad migration/function deployment and is rejected until migration reconciliation, pinned CLI and approval controls exist.
+
+
+## 11. Provider and persistence adapter audit — 2026-12-15
+
+### Current main source findings
+
+The current registry/Vault control plane is present, but provider-specific protocol logic is still embedded in business workflow functions. These are migration targets, not approved permanent exceptions:
+
+| Capability | Current workflow paths with inline provider handling | Required adapter boundary |
+|---|---|---|
+| Payment checkout | `process-payment`, `process-live-payment`, `process-event-contribution`, `personal-wallet-topup` | Checkout request encoding, auth headers, response parsing and normalized errors inside payment adapters |
+| Payment verification/webhooks | `payment-status`, `payment-webhook` | Verification request/response, signature validation, event normalization and deduplication inside payment adapters |
+| Refund | `process-refund` | Provider refund payload, response/status mapping and idempotency inside payment adapters |
+| Email | `dispatch-email` | Provider payload and delivery response mapping inside email adapters |
+| Media/storage | `media-ingest-control`, `media-ingest-worker` | AWS-specific storage behavior isolated behind media storage adapters |
+| AI | `ai-concierge` | Gemini-specific model routing isolated behind AI inference adapter |
+| Provider administration | `admin-provider-control` | Adapter catalogue/capability test contracts; DB settings cannot select arbitrary code |
+
+### Connected DB provider-specific routines
+
+Read-only inspection found:
+- `public.admin_configure_email_provider`: fixed Resend row and Vault secret naming.
+- `public.admin_configure_payment_provider`: fixed Paystack/Flutterwave/Stripe allowlist; only Paystack can be enabled in this legacy routine.
+- `public.create_guest_payment_order`: fixed Paystack/Flutterwave/Stripe allowlist; current cinema checkout calls it.
+- `public.get_email_provider_runtime_config`: fixed Resend row and decrypted API-key return.
+
+The inspected EXECUTE grants were postgres/service_role only. The routines are still DB-layer vendor hardcoding and must be replaced after caller mapping and safe migration rehearsal. Do not apply SQL while migration history is blocked.
+
+### Current provider records (safe metadata only)
+
+- `service_provider_bindings`: one Payments/Paystack binding; disabled, non-live, health unknown; credential/webhook Vault references exist.
+- `payment_provider_configs`: Paystack, Flutterwave and Stripe rows disabled/non-live; test references only, no live or webhook refs.
+- `email_provider_configs`: Resend disabled/non-live; test reference only.
+- `payment_gateways`: legacy Stripe/Paystack/Flutterwave rows have enabled flags but no inspected plaintext test/live/webhook credentials. Treat as legacy configuration, not active provider readiness.
+- No provider activation or secret retrieval occurred.
+
+### Persistence/database adapter boundary
+
+Frontend and Edge Functions still depend directly on Supabase client/PostgREST/RPC/Auth/Storage/Realtime. ADR-016 now requires DeGame-owned persistence, relational DB, identity/session, object storage, realtime, queue/workflow and Vault ports. The Supabase/Postgres implementation remains the current adapter during staged migration. No blanket client rewrite; preserve RLS, transactions, tenant isolation and immutable ledger invariants.
+
+### Migration and verification status
+
+- Remote DB migration inventory: 272 records; local repository inventory: 274 SQL files.
+- Three duplicate local timestamp prefixes; selected exact/renamed mappings and local-only/remote-only exceptions are recorded in `docs/audits/2026-12-15-provider-migration-reconciliation.md`. Full local SQL content-hash map is not complete.
+- 82/82 public tables have RLS enabled. This is not proof that policies are correct.
+- 48/48 deployed Edge Functions are reported ACTIVE; deployed bundle parity with main source is not proven.
+- No production DB mutation, provider activation, secret rotation, function deploy or domain change.
+
+Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md`. Queue item `DEG-BASE-001` remains IN_PROGRESS; provider adapter refactoring and migration application are not complete.
