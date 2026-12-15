@@ -118,7 +118,7 @@ export default function WhiteLabel() {
 
   const handleSave = async () => {
     const validDomain = (value: string) => !value.trim() ||
-      /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test(value.trim());
+      /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(value.trim());
     if (!validDomain(domains.controlDomain) || !validDomain(domains.releaseDomain)) {
       toast.error('Enter valid domain names without https:// or paths.');
       return;
