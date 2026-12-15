@@ -248,7 +248,7 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Four public routines still contain provider-specific logic: `create_guest_payment_order`, `admin_configure_payment_provider`, `admin_configure_email_provider`, `get_email_provider_runtime_config`.
 - Two legacy table constraints still contain provider allowlists: `payment_provider_configs_provider_check` and `email_provider_configs_provider_check`.
 - Public views and public enum labels had no provider identifiers in the read-only scan. Generic `get_service_provider_runtime_config` and `get_service_provider_admin_secret` remain vendor-neutral.
-- Full plan and live configuration evidence: `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`.
+- Full plan and live configuration evidence: `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`. Review-only SQL proposal for the guest payment order binding check: `docs/architecture/sql/DB-ADAPTER-001-create-guest-payment-order.sql` (not in migrations; not applied).
 - `supabase/tests/provider_boundary_baseline.sql` temporarily allowlists only these four routines/two constraints and rejects new DB hardcoding. It has not been executed against the linked DB because CI database credentials are absent.
 - Provider identifiers in `service_provider_bindings.settings` are configuration data consumed by code-owned adapters, not SQL branches. No provider API payload or secret should be stored in ordinary business records.
 
