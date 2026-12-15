@@ -19,6 +19,14 @@ const screeningSchema = z.object({
 type Screening = Omit<z.infer<typeof screeningSchema>, 'location_pricing'> & { location_pricing: { nigeria?: number | string } | null };
 
 
+function getTicketPriceLabel(screening: Screening): string | null {
+  const rawPrice = screening.location_pricing?.nigeria;
+  if (rawPrice === undefined || rawPrice === null || rawPrice === '') return null;
+  const price = Number(rawPrice);
+  if (!Number.isFinite(price) || price < 0) return null;
+  return price === 0 ? 'Free' : `₦${price.toLocaleString()}`;
+}
+
 function formatStartsIn(target: Date, now: number): string {
   const totalMinutes = Math.max(0, Math.floor((target.getTime() - now) / 60_000));
   if (totalMinutes === 0) return 'Starting soon';
@@ -104,15 +112,13 @@ function PremiereWeekStrip({ screenings }: { screenings: Screening[] }) {
                             {date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
                           </span>
                           <span className="font-semibold text-amber-300">
-                            {screening.location_pricing?.nigeria
-                              ? `₦${Number(screening.location_pricing.nigeria).toLocaleString()}`
-                              : 'View details'}
+                            {getTicketPriceLabel(screening) || 'View details'}
                           </span>
                         </div>
                         <div className="mt-2 flex items-center justify-between gap-2">
                           <span className="text-[10px] font-medium text-white/45">{formatStartsIn(date, now)}</span>
-                          <Link to={`/buy/${screening.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:text-amber-200">
-                            Get ticket <ArrowRight className="h-3 w-3" />
+                          <Link to={getTicketPriceLabel(screening) ? `/buy/${screening.slug}` : `/movie/${screening.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:text-amber-200">
+                            {getTicketPriceLabel(screening) ? 'Get ticket' : 'Details'} <ArrowRight className="h-3 w-3" />
                           </Link>
                         </div>
                       </article>
@@ -215,7 +221,7 @@ export default function Index() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-transparent to-black/20" />
         <div className="container relative z-10 mx-auto flex min-h-[560px] flex-col items-start justify-center px-5 py-16 sm:min-h-[620px] sm:py-20">
           <Badge className="mb-5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-semibold tracking-[.18em] text-white backdrop-blur sm:mb-7 sm:text-xs">
-            🎬 DEGAMe PREMIERE
+            🎬 DEGAME PREMIERE
           </Badge>
 
           {loading ? (
@@ -230,6 +236,7 @@ export default function Index() {
               </p>
 
               {/* Countdown */}
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-amber-300">Starts in</p>
               <div className="mb-7 inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur sm:gap-3 sm:px-6">
                 {[
                   { val: countdown.days, label: 'd' },
@@ -246,9 +253,9 @@ export default function Index() {
 
               <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
                 <Button size="lg" className="h-12 w-full gap-2 rounded-full bg-primary px-7 font-semibold text-white shadow-xl shadow-primary/20 hover:bg-primary/90 tap-scale sm:w-auto" asChild>
-                  <Link to={`/buy/${featuredScreening.slug}`}>
+                  <Link to={getTicketPriceLabel(featuredScreening) ? `/buy/${featuredScreening.slug}` : `/movie/${featuredScreening.slug}`}>
                     <Ticket className="w-5 h-5" />
-                    Get Ticket{featuredScreening.location_pricing?.nigeria ? ` — ₦${Number(featuredScreening.location_pricing.nigeria).toLocaleString()}` : ''}
+                    {getTicketPriceLabel(featuredScreening) ? (getTicketPriceLabel(featuredScreening) === 'Free' ? 'Get Free Ticket' : `Get Ticket — ${getTicketPriceLabel(featuredScreening)}`) : 'View Details'}
                   </Link>
                 </Button>
                 <Button size="lg" variant="ghost" className="h-12 w-full gap-2 rounded-full border border-white/20 bg-white/10 font-semibold text-white hover:bg-white/15 tap-scale sm:w-auto" asChild>
@@ -312,7 +319,7 @@ export default function Index() {
                   <div className="aspect-[2/3] relative rounded-2xl overflow-hidden bg-secondary mb-2 sm:mb-3">
                     <img src={s.poster_url || ''} alt={s.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
                     <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-primary text-primary-foreground text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full">
-                      {s.location_pricing?.nigeria ? `₦${Number(s.location_pricing.nigeria).toLocaleString()}` : 'Price unavailable'}
+                      {getTicketPriceLabel(s) || 'View details'}
                     </div>
                     <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors flex items-center justify-center">
                       <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-primary-foreground/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
