@@ -54,6 +54,12 @@ Deno.serve(async req => {
   const missing = required.filter(key => typeof secrets[key] !== "string" || secrets[key].length === 0);
   if (missing.length) return json({ error: "Test environment is incomplete.", missing }, 409);
 
+  if (!/^([a-zA-Z0-9_-]{20,}|sb_publishable_[A-Za-z0-9_-]{10,})$/.test(secrets.publishableKey) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(secrets.identityVerificationId) ||
+      Object.values(secrets).some(value => typeof value === "string" && /[\\r\\n]/.test(value))) {
+    return json({ error: "Test key, identity fixture or secret formatting is invalid." }, 409);
+  }
+
   let database: URL;
   try {
     database = new URL(secrets.databaseUrl);
