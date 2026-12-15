@@ -29,6 +29,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Enforce runtime brand identity
+        run: node scripts/check-brand-identity.mjs
+      - name: Validate dynamic manifest adapter syntax
+        run: node --check api/_adapters/platform-branding.js && node --check api/manifest.js
+      - name: Enforce admin-managed CI environment wiring
+        run: node scripts/check-ci-environment-wiring.mjs
       - name: Load admin-managed test environment using GitHub OIDC
         run: |
           set -euo pipefail
@@ -44,14 +52,6 @@ jobs:
             echo "::add-mask::${value}"
             printf '%s=%s\n' "$key" "$value" >> "$GITHUB_ENV"
           done < <(jq -r '.values | to_entries[] | "\(.key)=\(.value)"' <<< "$RESPONSE")
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Enforce runtime brand identity
-        run: node scripts/check-brand-identity.mjs
-      - name: Validate dynamic manifest adapter syntax
-        run: node --check api/_adapters/platform-branding.js && node --check api/manifest.js
-      - name: Enforce admin-managed CI environment wiring
-        run: node scripts/check-ci-environment-wiring.mjs
       - name: Lint
         run: npm run lint
       - name: Typecheck
