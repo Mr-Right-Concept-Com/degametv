@@ -1,8 +1,8 @@
 {
-  "name": "DeGameTV — African Cinema & Live Events",
-  "short_name": "DeGameTV",
-  "description": "Discover African cinema, ticketed premieres and live experiences.",
-  "theme_color": "#ed1c18",
+  "name": "DeGame — African Cinema & Live Events",
+  "short_name": "DeGame",
+  "description": "Find your show, get your pass and take your seat. Discover African cinema, premieres and live experiences.",
+  "theme_color": "#090909",
   "background_color": "#090909",
   "display": "standalone",
   "display_override": [
