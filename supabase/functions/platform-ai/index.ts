@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { buildAIInferenceRequest, parseAIInferenceResponse } from "../_shared/ai-inference-adapter.ts";
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
@@ -15,14 +16,6 @@ const Body = z.object({
   dataClass: z.enum(["public","user_content","user_generated_content","support_knowledge","aggregate_metrics","operational_telemetry"]),
 }).strict();
 const respond = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers });
-const readPath = (value: unknown, path: string): unknown => path.split(".").reduce<unknown>((current,key) => {
-  if (Array.isArray(current)) {
-    const index = Number(key);
-    return Number.isInteger(index) && index >= 0 ? current[index] : undefined;
-  }
-  if (!current || typeof current !== "object") return undefined;
-  return (current as Record<string,unknown>)[key];
-}, value);
 const validBaseUrl = (value: string) => {
   const url = new URL(value);
   if (url.protocol !== "https:" && url.hostname !== "localhost") throw new Error("AI provider base URL must use HTTPS.");
@@ -214,34 +207,33 @@ Deno.serve(async req => {
       const authHeader = typeof binding.settings?.auth_header === "string" ? binding.settings.auth_header : "Authorization";
       const authPrefix = typeof binding.settings?.auth_prefix === "string" ? binding.settings.auth_prefix : "Bearer ";
       const protocol = binding.settings?.protocol;
-      const model = policy.model_key || binding.settings?.model;
-      if (typeof model !== "string" || !model.trim()) throw new Error("AI model is not configured.");
-      let payload: Record<string,unknown>;
-      if (request.operation === "embedding") {
-        if (protocol !== "openai_compatible") throw new Error("Embedding adapter requires the openai_compatible protocol.");
-        payload = {model,input:request.input};
-      } else if (protocol === "anthropic_messages") {
-        payload = {model,max_tokens:policy.max_output_tokens,system:policy.system_policy+"\n\nNON-OVERRIDABLE PLATFORM SAFETY: You are advisory only. Never assert or decide payment, refund, chargeback, payout, bank, identity, KYC, KYB, age-verification, or account status. Never execute actions. State uncertainty and require authorized human review.",
-          messages:[{role:"user",content:effectiveInput}]};
-      } else if (protocol === "openai_compatible") {
-        payload = {model,max_tokens:policy.max_output_tokens,
-          messages:[{role:"system",content:policy.system_policy+"\n\nNON-OVERRIDABLE PLATFORM SAFETY: You are advisory only. Never assert or decide payment, refund, chargeback, payout, bank, identity, KYC, KYB, age-verification, or account status. Never execute actions. State uncertainty and require authorized human review."},{role:"user",content:effectiveInput}]};
-      } else {
+      if (protocol !== "openai_compatible" && protocol !== "anthropic_messages") {
         throw new Error("Provider protocol is not supported by the configured adapter.");
       }
+      const model = policy.model_key || binding.settings?.model;
+      if (typeof model !== "string" || !model.trim()) throw new Error("AI model is not configured.");
+      const systemPolicy = policy.system_policy + "\n\nNON-OVERRIDABLE PLATFORM SAFETY: You are advisory only. Never assert or decide payment, refund, chargeback, payout, bank, identity, KYC, KYB, age-verification, or account status. Never execute actions. State uncertainty and require authorized human review.";
+      const inferenceRequest = buildAIInferenceRequest({
+        protocol,
+        operation: request.operation,
+        model,
+        maxOutputTokens: policy.max_output_tokens,
+        systemPolicy,
+        input: effectiveInput,
+        credential,
+        authHeader: typeof binding.settings?.auth_header === "string" ? binding.settings.auth_header : "Authorization",
+        authPrefix: typeof binding.settings?.auth_prefix === "string" ? binding.settings.auth_prefix : "Bearer ",
+      });
       const upstream = await fetch(target,{
         method:"POST",
-        headers:{[authHeader]:authPrefix+credential,"Content-Type":"application/json",Accept:"application/json"},
-        body:JSON.stringify(payload),
+        headers:inferenceRequest.headers,
+        body:inferenceRequest.body,
         signal:AbortSignal.timeout(30000),
       });
       if (!upstream.ok) throw new Error("Provider returned HTTP "+upstream.status);
       const response: unknown = await upstream.json();
       const responsePath = typeof binding.settings?.response_path === "string" ? binding.settings.response_path : "";
-      const output = responsePath ? readPath(response,responsePath) : request.operation === "embedding"
-        ? readPath(response,"data.0.embedding")
-        : protocol === "anthropic_messages" ? readPath(response,"content.0.text")
-        : readPath(response,"choices.0.message.content");
+      const output = parseAIInferenceResponse(protocol,request.operation,response,responsePath);
       if (request.operation === "embedding") {
         if (!Array.isArray(output) || output.length === 0 || output.some(v => typeof v !== "number" || !Number.isFinite(v))) {
           throw new Error("Provider returned an invalid embedding vector.");
