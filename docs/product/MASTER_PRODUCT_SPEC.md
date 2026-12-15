@@ -1,0 +1,566 @@
+# DeGame — Master Product Specification
+
+**Product:** DeGame  
+**Primary domain:** `degame.tv`  
+**Repository:** `Mr-Right-Concept-Com/degametv` (repository slug remains a technical identifier; it does not define the public brand).  
+**Product experience:** **The Premiere Night**  
+**Design direction:** Afro-modern cinematic premium, with restrained electric-live energy.  
+**Document status:** Founder-approved product and experience baseline, 2026-12-15.  
+**Implementation status:** NOT VERIFIED. This specification records target behavior and acceptance criteria; it does not claim that current code, database, providers or deployments already implement them.
+
+## 1. Product definition
+
+DeGame is a unified digital entertainment, virtual cinema, live-broadcasting, creator-economy and media-distribution platform. The primary web destination is `degame.tv`. The product name is **DeGame**, not “DeGame TV”; the `.tv` domain is a distribution address and must not be treated as part of the canonical product name.
+
+DeGame combines:
+- Cinema-style films, series, episodes, premieres, rentals and replays.
+- Free and paid live broadcasts, events, concerts, sports and other entertainment.
+- Creator and business channels, storefronts and audience communities.
+- Browser, professional encoder and mobile broadcasting.
+- Ticketing, guest email access, memberships, gifts, tips and other creator monetisation.
+- Creator/business onboarding, identity and business verification, payouts and analytics.
+- White-label title/event microsites, custom domains and distribution.
+- A unified viewer experience, Creator Studio and privileged Admin/Mission Control.
+- Provider-independent infrastructure, governed by a configurable control plane.
+
+DeGame must feel like an entertainment event happening now, where the viewer has a seat—not merely a static content catalogue, gaming arcade or ticket checkout page.
+
+## 2. Mission, positioning and unique value
+
+### Mission
+Make digital entertainment feel like attending an occasion, while giving creators and businesses the infrastructure to publish, broadcast, monetise, distribute and grow an audience in one connected platform.
+
+### DeGame's differentiators
+1. **Premiere-to-live-to-replay commerce:** one lifecycle and entitlement system connects cinema premieres, live events, replay windows and VOD.
+2. **Guest-first access:** email → payment → ticket/pass → entry, without mandatory registration before purchase.
+3. **One visible ticket everywhere:** the same canonical pass is represented in email, viewer dashboard, event page and supported mobile clients.
+4. **Creator-owned presentation:** each title/event can carry its own key art, brand colours and microsite identity within a consistent DeGame frame.
+5. **Creator and business infrastructure:** identity/KYC/KYB, teams, content rights, audience, monetisation, settlement and analytics—not just streaming.
+6. **Emerging-market-ready commerce:** local currency, Paystack, Flutterwave, Stripe and mobile-money adapters where configured, legally available and verified.
+7. **Provider independence:** replaceable video, payment, identity, email, storage, CDN, analytics and other providers behind capability-based adapters and server-side secret management.
+8. **Unified entertainment and creator economy:** cinema, live, channels, clips, memberships, gifts, tips, paid access and distribution share consistent identity and domain contracts.
+9. **Configurable platform operations:** branding, fees, policies, providers, homepage curation and feature modules are governed through Admin/Mission Control.
+10. **Portability and ownership:** preserve customer content/data portability and avoid making the product's domain logic dependent on a single vendor.
+
+### Positioning statement
+**DeGame — The Premiere Night.** A destination where entertainment happens, creators build audiences and businesses, and everyone has a seat.
+
+## 3. Product principles
+
+- **Time is a primary interface.** Every relevant content object communicates its state and time: Live Now, Starts in…, On Sale, Replay Until…, Available to Watch or Ended.
+- **One ticket, everywhere.** A canonical ticket/pass remains consistent across channels.
+- **Guest-first, account-optional checkout.** Do not force account creation before payment.
+- **Creator brand leads; DeGame frames.** Microsites can be distinctive without fragmenting the platform.
+- **One connected product.** Watching, Studio and Admin are modes in one application shell, not unrelated applications.
+- **One source of truth per domain.** Reuse canonical catalogue, event, identity, ticket, payment, entitlement, wallet/ledger, notification, provider and lifecycle services.
+- **Secure by default.** Server-side authorization, RLS/RBAC, protected playback, signed webhook verification, idempotency and auditability.
+- **No fake functionality.** No fake payments, fabricated views/revenue, placeholder success, pretend provider connections or unconnected controls.
+- **Evidence before claims.** Implemented, partially implemented, blocked, unverified and production-certified are distinct states.
+- **Mobile-first viewing; desktop-first operations.** Viewers get a polished mobile experience; Studio and Admin optimise for desktop while remaining usable on mobile.
+
+## 4. Audience and account modes
+
+### Public visitor / guest viewer
+Can discover public content, view title/event pages, purchase eligible passes using email, receive a secure access link, enter entitled screenings and optionally create/claim an account afterward. Guest access must not bypass payment, territory, age, device, expiry or content policy.
+
+### Registered viewer
+Can access My Seats, claim eligible guest purchases, follow channels, continue watching, manage memberships, wallet/coins, receipts, refunds, notifications and profile.
+
+### Creator
+Must complete ordinary registration, application, required identity verification and approval before Studio permissions are granted. Can create/publish permitted content, schedule and operate broadcasts, manage channel/community, teams, audience, monetisation and analytics according to permissions.
+
+### Business
+Uses the same platform and Studio foundations with business verification, authorised representatives, business documents, business payout details, teams and appropriate business controls.
+
+### Studio team member
+Uses role-scoped access. Existing role concepts to reconcile include OWNER, ADMIN, PRODUCER, BROADCASTER, FINANCE_VIEWER and MODERATOR; exact role names and permission mappings must be verified against the live schema and existing implementation before changes.
+
+### Platform administrator / operator
+Uses Admin/Mission Control with explicit RBAC, step-up controls for sensitive actions, audit history and least privilege. God Mode is not an unrestricted security bypass.
+
+## 5. Application information architecture
+
+### Public navigation
+- Home — “Tonight on DeGame”.
+- Explore — unified discovery and search.
+- Cinema — films, series, episodes and premieres.
+- Live — live now and scheduled broadcasts.
+- Channels — creator and business storefronts.
+- Following — followed channels and activity, personalised when signed in.
+- Clips — short highlights and shareable moments.
+- Search — cross-platform search.
+- My Seats / account entry — optional sign-in and ticket access.
+
+Public discovery and eligible guest purchase must work without login.
+
+### Unified authenticated application shell
+One persistent shell with a mode switcher:
+- **Watching** — viewer dashboard and entertainment.
+- **Studio** — creator/business workspace.
+- **Admin** — Mission Control.
+
+Only entitled modes are visible. Switching mode must not create a second identity, duplicate data system or disconnected visual product. Desktop uses a consistent sidebar; mobile uses an appropriate bottom tab/navigation pattern.
+
+### Viewer dashboard — My Seats
+- Up Next: next ticketed event with countdown and Enter action.
+- My Passes: Live, Upcoming, Replay and Expired, with remaining validity window.
+- Continue Watching.
+- Following: who is live, upcoming and newly published.
+- Memberships and perks.
+- Coins and Wallet.
+- Receipts, transactions and refunds.
+- Notifications and account/profile controls.
+- Persistent but non-blocking Become a Creator entry.
+
+### Creator Studio — Control Room
+- Overview.
+- Create.
+- Content Library.
+- Live Control Room.
+- Events and schedule.
+- Channels/storefront.
+- Audience/CRM.
+- Community and moderation.
+- Clips/highlights.
+- Monetisation.
+- Wallet, earnings and withdrawals.
+- Analytics.
+- Promotions/Fan Blast.
+- Team and roles.
+- Distribution.
+- Channel and account settings.
+
+### Admin — Mission Control
+- Platform pulse and alert queue.
+- Users, identities, creators and businesses.
+- Verification and review queue.
+- Content, rights and moderation.
+- Live streams and video pipeline.
+- Tickets, checkout, payments, wallet, ledger, settlement and payouts.
+- Community and safety.
+- Providers, credentials/configuration and health.
+- Domains, microsites and release routing.
+- Branding, modules and feature gates.
+- Fees, pricing, policies and territory rules.
+- Homepage rails, hero and promoted slots.
+- AI configuration, analytics, notifications and audit logs.
+
+## 6. Public experience and “The Premiere Night”
+
+### Home — Tonight on DeGame
+- Full-width panoramic hero that adaptively prioritises live now, a major upcoming premiere or a balanced mix based on actual schedule, curation and event state.
+- Hero CTA changes with entitlement and lifecycle: Watch Now, Get Ticket, Notify Me or Enter.
+- Live Now rail with previews, viewer counts where verified, and a red live indicator.
+- “Premieres this week” horizontal timeline grouped by day; this is a signature DeGame component.
+- Rails for Films, Series, Events & Concerts, Sports, Replays and Free to Watch.
+- Promoted creators and Fan Blast placements, clearly labelled as promoted.
+- “Because you follow…” for signed-in users, with appropriate consent and privacy controls.
+- Empty, quiet-period and failed-data states that remain useful; never fabricate viewer counts or live events.
+
+### Adaptive hero policy
+The homepage is data-driven, not hard-coded:
+- Major live moment: prioritise Live Now.
+- Major premiere approaching: prioritise Coming Soon / Premiere countdown.
+- Several important moments: balanced adaptive hero or curated sequence.
+- Quiet period: catalogue, upcoming schedule, replays and creator discovery.
+- Returning signed-in viewer: personalised recommendations and followed channels.
+Admin can curate and configure eligible placements. Automated ranking must respect safety, editorial controls, sponsorship disclosure and user preferences.
+
+### Title/event microsite
+A title/event has a dedicated public page and may support a custom domain such as `title.degame.tv` or an approved creator-owned domain. Proposed canonical route patterns include `/title/:slug`, `/event/:slug`, `/live/:slug` and `/@:handle`; these are target route concepts, not claims about current routes. Existing routes must be mapped and preserved through aliases/redirects during migration.
+
+The page supports:
+- Creator/title key art, artwork palette and approved brand customisation.
+- Trailer/preview, muted loop where appropriate and user-controlled playback.
+- Synopsis, details, categories, metadata, cast/crew and rights attribution.
+- Multi-day schedule where relevant.
+- Creator/channel details and follow action.
+- Ticket tiers, availability, sale windows and access rules.
+- Viewing window, territory availability, device/concurrent stream limits, age/content guidance and refund policy shown clearly before purchase.
+- Post-release reviews, clips and community elements where enabled.
+- Sticky lifecycle CTA: Notify Me → Buy Ticket → Enter Live → Watch Replay → Ended / Notify for Re-release.
+- Share links, QR code and calendar actions.
+
+### Checkout — contextual sheet
+Checkout should remain in context where practical, using a responsive sheet/drawer or equivalent accessible flow:
+1. Email.
+2. Ticket quantity/tier and any permitted add-ons.
+3. Currency determined from supported locale/region and payment availability; user can see and confirm the charged currency.
+4. Available payment methods: configured Paystack, Flutterwave, Stripe and/or mobile money adapters.
+5. Payment confirmation and ticket issuance.
+
+Do not trust client prices, fees, discounts, currency conversions or entitlement parameters. Recalculate and validate server-side. Use idempotency and reconcile asynchronous payment status before issuing paid access. Do not expose provider secrets.
+
+Success experience: tasteful ticket-tear animation, ticket details and an appropriate action: Enter Now if available/live, or Add to Calendar / View Event if upcoming. The canonical ticket is also sent by email. Email failure must not lose a confirmed purchase; retry and expose a safe retrieval route.
+
+## 7. Ticket, checkout and entitlement contracts
+
+### Canonical ticket
+A ticket/pass is a persistent access credential/reference, not merely a QR image. It should include:
+- Stable ticket identifier and event/content reference.
+- Buyer/guest email association and optional account claim.
+- Ticket tier/quantity relationship.
+- Payment/fulfilment state.
+- Valid-from and valid-until timestamps.
+- Territory, age and policy constraints where applicable.
+- Device/concurrent-view limits where applicable.
+- Redemption/access state and audit history.
+- QR code or secure entry token that does not expose sensitive data.
+
+Email, dashboard, event page and mobile must render the same canonical ticket. Secure links must be scoped, revocable/rotatable where appropriate, rate-limited and resistant to enumeration and replay abuse.
+
+### Guest and signed-in flows
+- Guest: email → payment → confirmed ticket → secure email link → eligible watch access.
+- Signed-in: purchase associates with the account and appears in My Seats.
+- Guest claim: user verifies control of email and claims/links the ticket to an account without duplicating ticket or entitlement.
+- Existing-account collision: do not silently merge identities; use verified account recovery/claim process.
+- Email failure: preserve paid entitlement and offer safe resend/recovery.
+- Refund/reversal: revoke or adjust access according to policy and ledger reconciliation; retain audit evidence.
+
+### Entitlement enforcement
+Every playback attempt must evaluate payment/entitlement status, title/event lifecycle, time window, territory, age policy, device/concurrency limits, ticket status, creator/platform restrictions and any suspension/revocation. UI visibility is not authorisation. Enforce on the server at playback-token issuance and relevant playback/session checks.
+
+### Availability and lifecycle automation
+Target lifecycle: Draft → Scheduled/Upcoming → On Sale → Pre-show → Live → Processing → Replay Available → VOD/Available → Expired/Delisted, with cancellation, postponement, failure and re-release branches. Exact state model must be reconciled with existing database contracts before implementation.
+
+A scheduler/worker must transition availability, notify entitled users, publish replay when ready, delist when windows expire and recover safely after job failure. All transitions must be idempotent, observable and auditable.
+
+## 8. Creator and Business onboarding
+
+One public/dashboard entry: **Become a Creator**. No parallel application journeys.
+
+### Guided flow
+1. Choose Creator or Business with a side-by-side explanation of eligibility, capabilities and requirements.
+2. Identity details and identity evidence.
+3. Selfie video, liveness and face-match where legally and technically supported.
+4. Business registration/details and required documents for Business.
+5. Payout account and beneficial-owner/representative details as required.
+6. Review and submit.
+7. Status tracker: Submitted → Checking → Needs Information → Approved / Rejected / Appeal / Suspended, with plain-language updates and email/notification.
+
+### Verification operations
+- One canonical verification case-management system and one unified review queue, with KYC, KYB, content-rights and payout review categories and specialised workflows.
+- Manual, automatic and hybrid approval policies configurable by authorised administrators.
+- AI may assist with document completeness, duplicate detection, risk flags and reviewer summaries; AI cannot grant regulated approval or bypass human/policy gates unless an explicitly approved lawful policy permits it.
+- Sensitive documents and bank/tax details stored in protected storage/Vault patterns, not public profile fields or client-readable secrets.
+- Preserve evidence, consent, retention/deletion policies, reviewer decisions, reasons, appeal and audit history.
+- Migrate legacy verification records only after mapping, reconciliation, backups and rollback design.
+
+## 9. Studio Create and content lifecycle
+
+One prominent **+ Create** entry with a chooser:
+- Go Live Now.
+- Schedule Live Event.
+- Film Premiere.
+- Series / Episode.
+- Clip.
+- Post / Announcement.
+
+Every flow is guided, contextual and resumable. Layout target: left step list, central form and live public-page preview to the right on desktop; mobile uses progressive steps and preview access.
+
+Suggested steps, adapted by content type:
+1. Basic information.
+2. Artwork, trailer and media assets.
+3. Category, metadata, cast/crew and accessibility.
+4. Rights, ownership and distribution territories.
+5. Monetisation and ticket tiers.
+6. Availability, scheduling and replay windows.
+7. Access, age, device and territory restrictions.
+8. Preview and quality checks.
+9. Readiness checklist and publish/schedule.
+
+AI assistance may draft synopsis, descriptions, tags, promotional copy, accessibility suggestions and pricing guidance. It must be advisory, clearly labelled, editable and permission-bounded. It cannot fabricate rights, attest to compliance, set final commercial prices without creator confirmation or publish without explicit user action.
+
+Publishing readiness checks should include applicable rights, media/QC, artwork, metadata, pricing, access policy, schedule/window, captions/accessibility, and legal/safety checks. Success screen provides shareable link, QR code and supported social share actions.
+
+## 10. Live broadcasting and video infrastructure
+
+### Broadcast modes
+- Browser camera/microphone for beginners, using an appropriate WebRTC/WHIP-compatible path.
+- Professional encoder support including OBS and vMix through supported RTMP/RTMPS and SRT ingest paths.
+- Native mobile broadcasting.
+- Provider-backed ingest and simulcast destinations.
+
+### Creator Go Live console
+- Preview and stream state.
+- Bitrate, FPS, dropped frames, latency and connection health.
+- Viewer counts only from authoritative measured telemetry.
+- Destination selection: DeGame and configured external destinations such as Twitch, Kick and YouTube.
+- Recording status and stream markers.
+- Chat and moderation panel.
+- Scene/overlay controls where supported.
+- Monetisation controls.
+- Stream key management, secure rotation and revocation.
+- Clear preflight, connection, live, reconnecting, ending, processing and failure states.
+
+### Media pipeline
+Target pipeline: INGEST → VALIDATE → TRANSCODE → PACKAGE → DELIVER → RECORD → PROCESS → REPLAY/VOD → EXPIRE/ARCHIVE.
+Capabilities include adaptive bitrate ladders, low-latency modes, recording, replay generation, thumbnails, captions/transcripts where supported, storage lifecycle, CDN delivery, failover, observability and playback authorisation.
+
+Provider-specific capabilities (for example low-latency modes, SRT, DRM, simulcast, recording or analytics) must be capability-declared and tested. No UI may imply an unavailable provider capability.
+
+### Stream lifecycle
+Provisioning, stream-key issue, ingest confirmation, live state, heartbeat/health, reconnect, graceful end, recording finalisation, replay processing, publication and failure recovery must be reconciled against provider webhooks/status APIs. Verify signatures, deduplicate events, use idempotent transitions and reconcile missed/out-of-order events.
+
+### Simulcasting
+Support multiple configured destinations via the provider registry and `simulcast_targets` if confirmed in the current schema. Show per-destination state and distinguish DeGame metrics from external platform metrics. Respect each destination's OAuth scopes, API terms, content policy and technical limitations.
+
+## 11. Live room and community
+
+### Screening room
+Desktop: video/player as primary area with a right-side panel switching among Chat, Polls, Gifts and Info. Mobile: full-screen player with accessible swipe-up panel and persistent essential controls.
+
+Pre-show lobby supports countdown, early chat where allowed, sponsor placement and event information. After the broadcast, show replay availability until its actual expiry, follow creator and next-event recommendations.
+
+### Chat and moderation
+- Realtime live chat, messages, replies/mentions, reactions, emotes, badges, pinned messages and announcements.
+- Moderators and scoped permissions.
+- Delete, timeout, ban, slow mode, followers-only and members-only modes.
+- Blocked terms, spam/rate controls, reporting, appeals and audit.
+- Chat replay where rights, privacy and retention policy allow.
+- Bots/commands only through sandboxed, permissioned integrations.
+- AI-assisted moderation with transparent policy, escalation and human review; no unaccountable automatic severe enforcement.
+- Age, safety and regional compliance controls.
+
+Support-centre chat is a separate business domain. Reuse common realtime infrastructure only where appropriate; do not merge support conversations with public broadcast chat data or permissions.
+
+### Engagement
+Polls, predictions, questions, voting, challenges, reactions, channel rewards, stream markers, raids and shoutouts are capabilities to phase and permission individually. Gambling-like mechanics require legal review and may not be enabled by default.
+
+Gifts and tips appear as tasteful, configurable overlays—not disruptive slot-machine effects. User controls should include reduced motion and optional visual/audio suppression.
+
+## 12. Channels, discovery and social graph
+
+### Channel storefront
+Creator/business channel includes banner, avatar, verified/earned/merit badges where justified, follow and Join Membership actions, live indicator, and tabs:
+- Home.
+- Upcoming.
+- Replays.
+- Films / Series.
+- Clips.
+- About.
+- Community / Membership where enabled.
+
+Channel is both storefront and community destination.
+
+### Discovery
+- Live directory and categories.
+- Premiere and event calendar.
+- Films, series, sports, concerts, replays and free content.
+- Following feed and creator updates.
+- Trending and editorially curated lists.
+- Search across titles, people, channels and events.
+- Recommendations based on permitted signals, user controls and transparent sponsored placement.
+- Viewer counts and trending claims only when backed by real metrics.
+- Clips/highlights and creator leaderboards subject to safety and manipulation controls.
+- Notifications for followed creator going live, upcoming events, ticket reminders and replay expiry, with frequency/preferences.
+
+## 13. Monetisation and financial integrity
+
+Supported business models may include:
+- Free and paid live events.
+- Film/series tickets, rentals and paid VOD.
+- Paid replay windows.
+- Recurring channel memberships and tiers.
+- Gifted memberships and creator perks.
+- Tips and gifts.
+- Purchased virtual coins and promotional/earned rewards.
+- Channel points/rewards.
+- Advertising, sponsorships and Fan Blast placements.
+- Creator/business packages and other approved commerce.
+
+### Financial invariants
+- One canonical wallet per applicable owner/account context.
+- One immutable, append-only financial ledger as the accounting source of truth.
+- One settlement, commission, escrow and payout engine.
+- No duplicate financial journals, balances or parallel wallet implementations.
+- Tickets, gifts, tips, memberships, ads and other commercial products remain distinct transaction/entitlement types while reconciling through canonical payment and ledger contracts.
+- Distinguish purchased currency from promotional/earned rewards; do not treat promotional rewards as withdrawable cash.
+- Server-side pricing, fees, taxes, commissions, FX and entitlement decisions.
+- Idempotent payment webhooks, refunds, reversals, chargebacks, settlements and payout operations.
+- Reconciliation reports per event/creator/business, including gross, fees, refunds, chargebacks, taxes where applicable, net payable and settlement state.
+- No payout without required verification, risk controls and available cleared balance.
+- Real-money payment and payout tests must use approved sandbox/test accounts until explicit live-operation approval.
+
+### Advertising and sponsorship
+Support labelled promoted slots, sponsorship packages, pre/mid/post-roll and live ad breaks only where the rights, provider capability, user experience and applicable law permit. Advertisements must be distinguishable from organic recommendations and controllable through Admin policies.
+
+## 14. External platform integrations
+
+Twitch, Kick, YouTube and future platforms are optional integrations, not DeGame dependencies.
+
+Required architecture:
+- OAuth connection and secure token lifecycle.
+- Minimal scopes and clear consent.
+- Provider capability discovery.
+- Normalised internal event model where permitted: stream started/ended, chat message, follow, subscription, gift, reward and moderation event.
+- Destination state, retry and error visibility.
+- Distinguish external followers/subscriptions/revenue/viewers from DeGame-native metrics.
+- Respect external API quotas, terms, branding and data restrictions.
+- Revoke/refresh credentials safely.
+- Never promise parity where external APIs do not provide the capability.
+
+DeGame's own broadcast, ticketing, viewer entitlement, chat, wallet and analytics experience must remain useful when an external integration is disconnected.
+
+## 15. AI capabilities and governance
+
+Potential AI-assisted capabilities:
+- Guided Create and synopsis/metadata drafting.
+- Pricing and promotional suggestions.
+- Accessibility/caption review assistance.
+- Chat spam and safety triage.
+- Clip/highlight suggestions.
+- Discovery ranking and personalised recommendations.
+- Verification document completeness and reviewer summaries.
+- Creator analytics explanations and operational support.
+
+AI is assistive, not an authority for identity approval, financial movement, legal/rights claims, account suspension or publication without explicit policy and permission. Maintain human review, audit, privacy boundaries, model/provider governance, cost controls and fallback behavior.
+
+## 16. God Mode / Mission Control
+
+Admin is the control plane for:
+- Platform pulse: active streams, verified concurrent viewers, revenue and transaction health, provider health and alerts.
+- Users, identities, creators, businesses, teams and permissions.
+- Unified verification queue for KYC/KYB, content rights and payout reviews.
+- Content catalogue, event lifecycle, publication and takedowns.
+- Video ingest, transcoding, recording, CDN and playback health.
+- Checkout, tickets, refunds, wallet, ledger, settlement and payouts.
+- Chat, safety, reports, moderation and appeals.
+- Providers, capabilities, test/live configuration and secret references.
+- Domains, custom microsites, SSL and release routing.
+- Branding, themes, modules and feature gates.
+- Fees, commissions, policies, territory, age, access and refund settings.
+- Homepage hero, rails, calendar curation and promoted placements.
+- Notifications, AI, analytics, incident response and audit.
+
+Sensitive actions require appropriate permissions, reason capture, confirmation/step-up where appropriate, immutable audit and recovery controls. Impersonation is view-only by default, clearly indicated, time-limited and audited; privileged mutation while impersonating is prohibited unless a separately approved secure workflow explicitly permits it.
+
+## 17. Provider and infrastructure architecture
+
+Use capability-based provider adapters for video ingest, transcoding, storage, CDN, email, payments, KYC/KYB, OAuth integrations, push, analytics, anti-abuse and other external capabilities.
+
+- Keep credentials server-side in the configured Vault/secret manager.
+- No hardcoded provider names, keys or secrets in application logic.
+- Provider selection, priorities, fallback and health are runtime configuration.
+- Define capability contracts and provider conformance tests.
+- Keep domain logic independent from provider payloads.
+- Normalise provider events at the boundary.
+- Support primary/secondary/fallback where commercially and technically viable.
+- Preserve customer data portability and export.
+- Document vendor lock-in, quotas, cost, regions, data residency and failure modes.
+- Never activate a provider merely because code exists; require credentials, account setup, terms/legal clearance and end-to-end proof.
+
+## 18. Security, privacy, compliance and reliability
+
+Required controls include:
+- Server-side authorization and least privilege.
+- RLS and tenant isolation wherever applicable.
+- Secure authentication, account recovery and guest claim.
+- Secure signed/expiring playback tokens and access links.
+- Rate limiting, abuse detection, bot resistance and anti-enumeration.
+- Signed webhook validation, replay protection, deduplication and reconciliation.
+- Payment idempotency and ledger integrity.
+- Secret isolation, rotation and no secret exposure in logs/client bundles.
+- Encryption in transit and at rest according to platform/provider capabilities.
+- Sensitive KYC/KYB document handling, consent, access logs, retention and deletion policies.
+- Content rights, takedown, moderation, reporting and appeals.
+- Age and territory restrictions as legally applicable.
+- Backup, restore, disaster recovery, incident response and operational runbooks.
+- Accessibility, privacy and security testing.
+- Clear service degradation when a provider fails; never silently grant access.
+
+## 19. Notifications and support
+
+Use one notification orchestration service with channel adapters for email, in-app and push where configured. Templates and preferences must support purchase confirmation, ticket/pass delivery, event reminders, creator application status, verification requests, live notifications, replay availability/expiry, payment/refund/settlement and security events.
+
+A notification failure must not corrupt the underlying transaction. Retry safely, record delivery state and provide user-initiated recovery where possible.
+
+Support remains an integrated platform service with tickets, help centre, attachments, SLA/escalation and support-agent access controls. Keep support records separate from public community/chat and financial ledger records.
+
+## 20. Mobile and cross-device
+
+Mobile-first public viewing:
+- Bottom navigation where suitable.
+- Full-screen player.
+- Swipe-up interaction panels.
+- Touch-friendly ticket cards and checkout.
+- PWA installability and deep links.
+- Native mobile app continuity where already present or planned.
+- Secure ticket wallet and playback access.
+- Push notifications only with consent and configured provider.
+
+Desktop-first Studio/Admin:
+- Dense but legible dashboards.
+- Responsive fallbacks for essential operations.
+- Browser camera and encoder setup flows.
+- Secure stream-key management.
+- No desktop-only action that strands a mobile user in a critical account or ticket flow.
+
+Web, PWA and Flutter/native clients must use shared backend contracts and entitlement decisions; clients must not invent their own financial or access logic.
+
+## 21. Competitor benchmark framework
+
+Benchmark capabilities against:
+- Netflix and major VOD services: discovery, catalogue, playback quality, profiles, watch continuity and recommendations.
+- Twitch: live creator workflows, chat, moderation, channel communities, clips, memberships and live discovery.
+- Kick: creator-led live experience, channel monetisation and low-friction streaming workflows.
+- Spixie: ticketed digital events, creator/event microsites, guest access, purchase-to-watch and replay-window commerce.
+- YouTube Live: creator broadcasting, discovery, moderation, replay, clips and external distribution patterns.
+
+The objective is **capability parity where relevant**, not imitation of proprietary UI, branding, algorithms, business terms or unavailable APIs. DeGame's differentiators—Premiere Night, guest-first ticketing, unified live-to-cinema lifecycle, creator/business commerce, local payments and provider portability—must remain intact. See `COMPETITOR_BENCHMARK.md`.
+
+## 22. Non-functional requirements
+
+- Responsive, accessible and performant across supported devices and network conditions.
+- Graceful degradation under weak or interrupted connectivity.
+- Observable services with actionable logs, metrics, traces and alerting.
+- Idempotent background jobs and durable lifecycle transitions.
+- Scalable media delivery and independently scalable application services.
+- Cost-aware video, storage, email, AI and payment operations.
+- Testable provider adapters and documented fallback behavior.
+- Data export and migration portability.
+- Privacy, retention and security controls appropriate to jurisdiction and content type.
+- No performance, uptime or latency promise until measured and operationally supported.
+
+## 23. End-to-end acceptance journeys
+
+At minimum, test:
+1. Guest discovers a premiere, checks viewing terms, pays, receives canonical ticket email and enters the entitled event.
+2. Guest purchases upcoming event, receives ticket, adds to calendar and enters when live.
+3. Guest claims an existing ticket into a verified account without duplication.
+4. Registered viewer purchases and sees pass in My Seats.
+5. Email delivery fails after successful payment; ticket remains retrievable and resend works.
+6. Payment is pending, fails, succeeds late, duplicates, reverses or refunds; no false entitlement or ledger drift.
+7. Viewer hits expired, refunded, revoked, wrong-territory, wrong-age or device-limit condition; access is denied correctly with clear UX.
+8. Creator applies, completes required verification, receives status updates and gets Studio access only after approval.
+9. Business applies with KYB and representative verification; role and payout boundaries are enforced.
+10. Creator creates film/series/event/clip using guided Create, sees live preview, passes readiness checks and publishes.
+11. Creator schedules a live event, broadcasts through browser and professional encoder, handles reconnect and ends successfully.
+12. Recording becomes replay/VOD, appears within its sale/access window, and is delisted after expiry.
+13. Viewer participates in chat, poll and gifts; moderation and financial controls work.
+14. Moderator uses permissions; user report, appeal and audit trail are preserved.
+15. Viewer follows channel, receives opted-in notifications and discovers next content.
+16. Membership renewal, gifted membership, cancellation and payment failure reconcile correctly.
+17. Gift/tip/coin flows reconcile to the single ledger and settlement engine.
+18. Twitch/Kick/YouTube connection is consented, scoped, revocable and capability-aware; external metrics remain distinct.
+19. Admin configures brand, providers, fees, policies, homepage and modules with permissions and audit.
+20. Mobile/PWA/native user sees the same tickets, entitlements and lifecycle as web.
+21. Provider outage, webhook delay, job retry, storage failure, CDN degradation and email failure recover without duplicate charges or access leaks.
+22. Support workflow handles a customer issue without exposing private data or modifying financial truth.
+
+## 24. Completion and release rules
+
+Each capability must be classified as:
+- DOCUMENTED.
+- IMPLEMENTED (source evidence).
+- PARTIALLY IMPLEMENTED.
+- BLOCKED (named dependency).
+- UNVERIFIED.
+- VERIFIED (exact-commit T1 and T2 evidence).
+- PRODUCTION-CERTIFIED (release gates, operations, legal/commercial dependencies and real-system evidence all satisfied).
+
+A route, component, schema object, mocked test or passing build alone is not proof of a complete feature. Never report competitor parity or production readiness without explicit acceptance evidence.
+
+## 25. Change control
+
+This is the authoritative founder-approved target specification as of 2026-12-15. Existing implementation and domain-specific documents must be reconciled against it before changes. If a current canonical data model, migration, policy or security boundary conflicts with this target, stop the affected slice, document the conflict and resolve it through an ADR. Do not create duplicate systems to make the target appear implemented.
