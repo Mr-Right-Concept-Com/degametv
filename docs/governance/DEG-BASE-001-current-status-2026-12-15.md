@@ -49,3 +49,11 @@
 8. Only after all exact-commit gates pass, consider separately approved production rollout.
 
 **Overall status: IN_PROGRESS.** No production database retirement or full authenticated E2E completion is claimed.
+
+
+## Follow-up source work
+- Completed the platform brand profile UI for list/create/update/delete, including generated UUID display, audit reason, optimistic versioning, and delete confirmation. Public profile routing now selects by configured custom/control/release hostname.
+- Added the runtime PWA manifest endpoint `/api/manifest` and a replaceable public-branding adapter. Admin-configured platform name, theme/background colors and PWA icon are served at request time; metadata, canonical host, favicon, Apple touch icon and social share image update from runtime branding.
+- Added a generic secret-storage adapter envelope to the CI environment SQL proposal. The current adapter implementation is Supabase Vault; admin UI and CI do not handle Vault UUID internals.
+- Quality Gate and Phase 2 run static migration, provider, brand and wiring checks before attempting to fetch CI credentials, so those checks are not blocked by the missing test environment.
+- These are source-only changes. No schema proposal has been applied, no Edge Function deployed, no disposable database branch created, and no successful exact-commit Actions/build result has been observed.
