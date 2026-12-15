@@ -3,9 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users, Film, Tag, TrendingUp, CreditCard, Building2,
-  Palette, Mail, Upload, ExternalLink, LogOut, Ticket, ShieldAlert, LifeBuoy, BookOpen
+  Palette, Mail, Upload, ExternalLink, LogOut, Ticket, ShieldAlert, LifeBuoy, BookOpen, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useBranding } from '@/components/branding/BrandingProvider';
 import { Button } from '@/components/ui/button';
 
 interface NavItem {
@@ -60,6 +61,7 @@ const sections: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Branding', href: '/admin/settings/branding', icon: Palette },
       { label: 'Email Settings', href: '/admin/settings/email', icon: Mail },
+      { label: 'Verification Environment', href: '/admin/settings/verification', icon: ShieldCheck },
     ],
   },
   {
@@ -78,6 +80,7 @@ interface AdminSidebarProps {
 export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   const location = useLocation();
   const { signOut, user } = useAuth();
+  const { platformName } = useBranding();
 
   const isActive = (href: string) => {
     if (href === '/admin') return location.pathname === '/admin';
@@ -97,7 +100,7 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
           <span className="text-sm font-bold text-white">D</span>
         </div>
         <div className="flex flex-col">
-          <span className="font-display font-semibold text-sidebar-foreground">DeGameTV</span>
+          <span className="font-display font-semibold text-sidebar-foreground">{platformName}</span>
           <span className="text-xs text-muted-foreground">Admin</span>
         </div>
       </div>
