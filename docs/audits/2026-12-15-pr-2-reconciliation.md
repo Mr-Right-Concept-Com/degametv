@@ -136,3 +136,10 @@ Disposition: test scenarios retained as acceptance requirements, not copied verb
 ## Final disposition
 
 Close PR #2 without merging. Preserve the head branch as historical evidence; do not delete it or use it for further work. Continue exclusively on current `main`, in small verified slices, under the Master Prompt's single-file commit discipline and production safety gates.
+
+
+## Clarification after connected database migration inspection — 2026-12-15
+
+The statement that the 20 PR migration files were not imported/applied refers to those exact PR branch file bodies and filenames. It must **not** be read as meaning that the connected database lacks all of those capabilities. The current connected DB has evolved mainline equivalents for several PR capabilities, including `event_early_bird_reservations`, `event_notification_outbox`, `event_settlement_holds`, `event_contributions`, settlement/delivery functions and playback-session controls. Current main migration names include `20261120005608_atomic_early_bird_capacity_reservations`, `20261120010000_event_notification_outbox_worker_claim`, `20261120010320_event_contribution_payment_and_settlement` and `20261120020218_unify_screening_playback_concurrency_limits`. The detailed baseline comparison is in `docs/audits/2026-12-15-degame-baseline-audit.md` and the current provider/migration reconciliation is in `docs/audits/2026-12-15-provider-migration-reconciliation.md`.
+
+No PR-specific migration file was copied into main or applied as part of PR closure. The presence of an evolved equivalent in the remote schema is evidence to reuse, not permission to replay the old PR migration. Remaining differences (general capacity reservation, lease timestamp/heartbeat, lifecycle notification coverage, legacy ticket revocation and dedicated E2E) remain explicit verification gaps.
