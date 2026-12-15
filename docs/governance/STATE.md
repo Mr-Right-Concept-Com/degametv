@@ -169,3 +169,27 @@ No product domain phase is yet certified complete. Do not skip to a broad rewrit
 ## 8. State discipline
 
 Record exact source SHA, migration IDs, provider version, test command, result, skipped tests, database status and runtime limitations. Never claim a capability is complete because it has a route, table, function or design. Keep the evidence ledger append-only.
+
+
+## 9. Founder execution governance — main-only and decoupled deployment
+
+**Effective:** 2026-12-15. This rule supersedes the previous branch/PR workflow for all future work.
+
+- All future implementation, tests, migrations, configuration proposals and control-document changes are committed directly to `main` in small, verified slices. Do not create new branches or pull requests.
+- Existing PR #3 was closed without merge after its provider-fabric contract was committed directly to main as `3e1fcb8346a366c18a77ab49be21aa0b15e71acc`. Its draft branch is legacy and must not be used for future work.
+- Existing PR #2 remains a legacy draft with 144 commits / 55 changed files and is not mergeable. It must be reconciled feature-by-feature against current main, not merged wholesale. Preserve unique useful work only after proving no duplicate domain model, security regression, migration conflict or CI failure.
+- `docs/product/PROVIDER_FABRIC_CONTRACT.md` defines the mandatory vendor-neutral capability ports, central registry/router, adapters, safe routing/failover, webhook normalisation, Vault references and architecture enforcement.
+- `docs/product/FRONTEND_BACKEND_BRIDGE.md` defines independently hosted marketing, viewer, Studio and Admin surfaces, a versioned DeGame API/event bridge, runtime public configuration, secure identity/CORS and CMS integration. Current frontend remains a Vite SPA with direct Supabase client usage; separation is a migration target, not yet an implemented or certified state.
+- Existing frontend package currently includes `@supabase/supabase-js` and the generated `src/integrations/supabase/client.ts` creates a browser client from build-time `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Do not edit the generated client blindly. Inventory all imports and migrate privileged/business-critical operations behind backend APIs while preserving auth and approved least-privilege reads.
+- Vite frontend can be built as static assets, but current runtime/API configuration and backend coupling must be decoupled before independent-hosting acceptance. Do not claim the marketing CMS bridge exists until API contracts and E2E integration tests are implemented.
+
+### Immediate architecture execution order
+1. Complete source-level inventory of browser Supabase usage, Edge Function calls, secrets, provider SDKs/endpoints, auth, realtime and storage.
+2. Define/reconcile typed API contracts against existing Edge Functions and domain services; avoid duplicate endpoints.
+3. Implement runtime public configuration and typed DeGame API client; add CORS/client-origin registry and contract tests.
+4. Move financial, ticket, entitlement, playback, verification, wallet, admin and provider operations behind backend domain APIs.
+5. Implement Provider Fabric capability ports/router/adapters using the existing registry, service bindings and Vault.
+6. Migrate public catalogue/schedule reads for independent marketing/CMS clients.
+7. Verify separate static frontend hosting and backend deployment with real authenticated/public E2E.
+
+**No production database mutation, provider activation, secret rotation, DNS change or deployment is implied by these architecture documents.**
