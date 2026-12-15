@@ -100,7 +100,7 @@ Deno.serve(async req => {
     if(p.capability==="ai_moderation"&&!endpoint("completion"))return json({error:"AI moderation adapters require a completion endpoint."},400);
     if(p.capability==="ai_embeddings"&&!endpoint("embeddings"))return json({error:"AI embedding adapters require an embeddings endpoint."},400);
     if(["ai_text","ai_moderation"].includes(p.capability)&&!isAIInferenceProtocol(p.settings.protocol))return json({error:"AI text adapters require an explicit supported protocol setting."},400);
-    if(p.capability==="ai_embeddings"&&!isAIEmbeddingProtocol(p.settings.protocol))return json({error:"Embedding adapters require the openai_compatible protocol."},400);
+    if(p.capability==="ai_embeddings"&&!isAIEmbeddingProtocol(p.settings.protocol))return json({error:"Embedding adapters require a registered embedding protocol."},400);
   }
   if(p.action==="list"){
     const [{data,error},{data:versions,error:versionError}]=await Promise.all([
