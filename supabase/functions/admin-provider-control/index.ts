@@ -1,6 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { defaultCorsHeaders as corsHeaders } from "../_shared/cors.ts";
 import { z } from "npm:zod@3";
+import { isPaymentCheckoutAdapterKey } from "../_shared/payment-checkout-adapter.ts";
+import { isPaymentProtocolAdapterKey, isPaymentSignatureAlgorithm } from "../_shared/payment-verification-adapter.ts";
+import { isPaymentRefundAdapterKey } from "../_shared/payment-refund-adapter.ts";
+import { isEmailDeliveryAdapterKey } from "../_shared/email-delivery-adapter.ts";
+import { isAIInferenceProtocol } from "../_shared/ai-inference-adapter.ts";
+import { isObjectStorageAdapterKey } from "../_shared/s3-compatible-storage-adapter.ts";
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
@@ -72,25 +78,27 @@ Deno.serve(async req => {
       const origins: unknown[] = Array.isArray(p.settings.allowed_checkout_origins) ? p.settings.allowed_checkout_origins : [];
       if(!endpoint("checkout_initialize")||!endpoint("payment_verify")||!endpoint("refund")||!Array.isArray(currencies)||currencies.length===0||currencies.some((value: unknown)=>typeof value!=="string"||!/^[A-Z]{3}$/.test(value))||!Array.isArray(origins)||origins.length===0||origins.some((value: unknown)=>{if(typeof value!=="string")return true;try{const u=new URL(value);return u.protocol!=="https:"||u.origin!==value;}catch{return true;}}))
         return json({error:"Payment adapters require checkout_initialize, payment_verify and refund endpoints, ISO supported_currencies, and HTTPS allowed_checkout_origins."},400);
-      const adapters=["paystack","stripe","flutterwave","generic"];
-      const configuredAdapters=["checkout_adapter","verification_adapter","refund_adapter","webhook_adapter"];
-      if(!adapters.includes(adapter)||configuredAdapters.some(key=>p.settings[key]!==undefined&&!adapters.includes(String(p.settings[key]).toLowerCase())))
-        return json({error:"Payment adapters must use paystack, stripe, flutterwave or generic for each configured operation."},400);
-      const signatureAlgorithm=String(p.settings.signature_algorithm??"");
-      if(signatureAlgorithm&&!["paystack_hmac_sha512","stripe_hmac_sha256","flutterwave_verif_hash","hmac_sha256","SHA-256","SHA-512"].includes(signatureAlgorithm))
-        return json({error:"Unsupported payment webhook signature algorithm."},400);
+      const checkoutAdapter=p.settings.checkout_adapter??adapter;
+      const verificationAdapter=p.settings.verification_adapter??adapter;
+      const refundAdapter=p.settings.refund_adapter??adapter;
+      const webhookAdapter=p.settings.webhook_adapter??adapter;
+      if(!isPaymentCheckoutAdapterKey(checkoutAdapter)||!isPaymentProtocolAdapterKey(verificationAdapter)
+        ||!isPaymentRefundAdapterKey(refundAdapter)||!isPaymentProtocolAdapterKey(webhookAdapter))
+        return json({error:"One or more payment operation adapters are not registered."},400);
+      if(p.settings.signature_algorithm!==undefined&&!isPaymentSignatureAlgorithm(p.settings.signature_algorithm))
+        return json({error:"The configured payment signature adapter is not registered."},400);
     }
     if(p.capability==="email"){
       const sender=String(p.settings.from_email??"");
-      if(!endpoint("send_email")||!/^\S+@\S+\.\S+$/.test(sender)||!["resend","sendgrid","postmark","generic"].includes(adapter))
-        return json({error:"Email adapters require send_email, a verified from_email, and a supported adapter (resend, sendgrid, postmark or generic)."},400);
+      if(!endpoint("send_email")||!/^\S+@\S+\.\S+$/.test(sender)||!isEmailDeliveryAdapterKey(adapter))
+        return json({error:"Email delivery requires send_email, a verified sender, and a registered delivery adapter."},400);
     }
     if(p.capability==="fx_rates"&&!endpoint("rates"))return json({error:"FX adapters require a relative rates endpoint."},400);
     if(p.capability==="live_streaming"&&(!endpoint("create_live")||!endpoint("stop_live")))return json({error:"Live streaming adapters require create_live and stop_live endpoints."},400);
     if(p.capability==="identity"&&!endpoint("verify"))return json({error:"Identity adapters require a verify endpoint."},400);
     if(p.capability==="bank_verification"&&!endpoint("verify"))return json({error:"Bank verification adapters require a verify endpoint."},400);
     if(p.capability==="video_delivery"&&!endpoint("playback_authorize"))return json({error:"Video delivery adapters require a playback_authorize endpoint."},400);
-    if(p.capability==="storage"&&(!endpoint("upload_init")||!endpoint("upload_complete")||!endpoint("signed_url")||!endpoint("delete")))return json({error:"Storage adapters require upload_init, upload_complete, signed_url and delete endpoints."},400);
+    if(p.capability==="storage"&&(!isObjectStorageAdapterKey(adapter)||!endpoint("upload_init")||!endpoint("upload_complete")||!endpoint("signed_url")||!endpoint("delete")))return json({error:"The configured object storage adapter is not registered or its required endpoints are missing."},400);
     if(p.capability==="cdn"&&(!endpoint("sign_url")||!endpoint("purge")))return json({error:"CDN adapters require sign_url and purge endpoints."},400);
     if(p.capability==="drm"&&!endpoint("license"))return json({error:"DRM adapters require a license endpoint."},400);
     if(p.capability==="sms"&&!endpoint("send_sms"))return json({error:"SMS adapters require a send_sms endpoint."},400);
@@ -100,7 +108,7 @@ Deno.serve(async req => {
     if(p.capability==="ai_text"&&!endpoint("completion"))return json({error:"AI text adapters require a completion endpoint."},400);
     if(p.capability==="ai_moderation"&&!endpoint("completion"))return json({error:"AI moderation adapters require a completion endpoint."},400);
     if(p.capability==="ai_embeddings"&&!endpoint("embeddings"))return json({error:"AI embedding adapters require an embeddings endpoint."},400);
-    if(["ai_text","ai_moderation"].includes(p.capability)&&!["openai_compatible","anthropic_messages"].includes(String(p.settings.protocol??"")))return json({error:"AI text adapters require an explicit supported protocol setting."},400);
+    if(["ai_text","ai_moderation"].includes(p.capability)&&!isAIInferenceProtocol(p.settings.protocol))return json({error:"AI text adapters require an explicit supported protocol setting."},400);
     if(p.capability==="ai_embeddings"&&p.settings.protocol!=="openai_compatible")return json({error:"Embedding adapters require the openai_compatible protocol."},400);
   }
   if(p.action==="list"){
