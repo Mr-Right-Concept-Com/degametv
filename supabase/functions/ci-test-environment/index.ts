@@ -86,5 +86,6 @@ Deno.serve(async req => {
   };
   if (secrets.providerReference) values.DEGAMETV_E2E_PROVIDER_REFERENCE = secrets.providerReference;
   if (secrets.webhookSecret) values.DEGAMETV_E2E_WEBHOOK_SECRET = secrets.webhookSecret;
+  if (secrets.storefrontHost) values.DEGAMETV_E2E_STOREFRONT_HOST = secrets.storefrontHost;
   return json({ environmentId: data.id, values });
 });
