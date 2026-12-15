@@ -244,3 +244,39 @@ After the source audit, implementation began under the accepted adapter contract
 - The local/remote migration content-hash map remains incomplete; do not apply DB migrations.
 
 **Updated implementation status:** payment checkout, email dispatch, payment verification/webhook and refund wire-format handling have been moved out of eight domain workflows into isolated code-owned adapters. This is a verified source-level structural change, not yet T2-certified or a claim of complete Provider Fabric conformance.
+
+
+## 10. Provider adapter implementation progress — 2026-12-15
+
+The provider boundary was extended beyond payment/email into AI inference, object storage, provider health and webhook envelope parsing. These changes are code-only and remain behind DeGame-owned adapter contracts.
+
+- **Payment:** checkout, verification, webhook-envelope normalization, signature verification and refund requests are handled in the shared payment adapters. `payment-webhook` now calls `extractPaymentWebhookReference` and `normalizePaymentWebhookEvent`; Paystack `reference`, Flutterwave `tx_ref`, Stripe session fields, event names and transaction IDs are parsed only inside the verification adapter.
+- **Email:** dispatch uses the email delivery adapter and normalized sender/message result; no direct provider API call in the dispatch workflow.
+- **AI:** `platform-ai` and `ai-concierge` use the AI inference adapter. Direct Lovable/Gemini endpoint and key logic was removed. `ai-concierge` is fail-closed until a public concierge policy and enabled AI binding exist; no AI provider was activated.
+- **Media storage:** `media-ingest-control` and `media-ingest-worker` use the DeGame `ObjectStorageAdapter` port. Multipart initiate/complete/abort, part signing, object copy/head/delete, read/write signing, CORS and upload limits are adapter operations. S3/AWS signature/header/XML details are confined to the storage adapter; no media storage binding is active.
+- **Provider control plane:** adapter key validation is imported from the code-owned adapter modules. Generic health checks now run through `provider-health-adapter.ts`; `admin-provider-control` no longer performs the provider health HTTP request itself or keeps vendor allowlists/signature algorithm lists.
+- **Static enforcement:** `scripts/check-provider-boundaries.mjs` is part of Quality Gate. It scans `src` and Edge Function source for direct provider endpoints, SDK imports, provider wire formats and provider identifiers outside adapter modules. The run at source commit `9a9726e...` passed the guard; shared Deno adapter/contract tests passed **33/33**, and every Edge Function type-check passed.
+- **Database exception:** static source guard does not certify database functions. Live DB scan found exactly four public routines and two table constraints still containing provider-specific logic; see `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`. A temporary SQL baseline guard is now in `supabase/tests/provider_boundary_baseline.sql` to prevent additional DB hardcoding. It is not yet executed because DB CI credentials are absent.
+
+### 10.1 Current runtime configuration limits
+
+- Canonical `service_provider_bindings` contains only one disabled `payments/paystack` binding (test secret refs only; no live refs). Legacy payment gateway rows marked enabled are test-mode legacy records, not active canonical bindings.
+- No active email, AI or media-storage binding was found.
+- No provider activation, credential rotation, DNS change, production DB mutation or deployment occurred.
+
+## 11. Migration content-hash audit supersedes filename-only mapping
+
+The exact local/remote content-hash reconciliation is recorded in `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`.
+
+- 274 local SQL files and 272 remote migration records.
+- 245 local files match exact normalized SQL content, mapping to 243 unique remote versions.
+- 29 local files and 29 remote records remain unmatched by exact content hash, including 26 same-name content mismatches, three local/remote exceptional candidates and duplicate-content mappings.
+- The prior 257 filename-level matches are not proof of exact SQL equivalence.
+- Migration history remains blocked. No `db push`, migration repair, remote DDL or history rewrite is authorized or performed.
+
+### 11.1 Verification status
+
+- Quality Gate `49578809543`: success — provider boundary guard passed, 33 shared Deno tests passed, all Edge Functions type-checked; main lint/typecheck/build/accessibility/E2E job succeeded. Authenticated E2E and linked DB SQL tests remain skipped without credentials.
+- Quality Gate `49581267364`: provider health and adapter registry source checks passed (33 shared Deno tests and all Edge Function type-checks); full main job was still running at last step inspection.
+- Latest docs-only workflow run: `49581453113` — success.
+- The new database baseline SQL test has not been executed against the linked project. No production mutation has occurred.
