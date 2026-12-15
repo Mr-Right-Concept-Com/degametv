@@ -42,6 +42,10 @@ const compatibilityFiles = [
   },
   {
     path: "supabase/functions/send-watch-email/index.ts",
+    required: "const domainBrand=(brandRows??[]).find",
+  },
+  {
+    path: "supabase/functions/send-watch-email/index.ts",
     required: 'subject:"Your "+brandName+" ticket',
   },
 ];
