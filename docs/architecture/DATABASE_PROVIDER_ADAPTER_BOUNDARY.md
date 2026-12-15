@@ -115,3 +115,12 @@ The current Edge Function paths use the generic provider registry, but frontend,
 - Added `supabase/tests/provider_boundary_baseline.sql`. It temporarily allowlists only those four known legacy routines and two constraints and fails if any new provider-specific public SQL routine/constraint appears; it also asserts that the generic runtime/secret RPCs remain vendor-neutral. After DB-ADAPTER-001/002, change this test to expect zero exceptions.
 - The code-side provider guard now scans Edge Function source for vendor keys as well as direct endpoints, SDK imports and provider wire formats. Provider health probes and adapter-key validation are now in code-owned adapter modules; the admin control plane no longer contains the payment/email adapter allowlists or direct provider health fetch.
 - Database SQL tests remain **NOT RUN** in CI because the linked DB credentials are absent. The baseline SQL test has not been claimed as executed.
+
+
+### Prepared SQL proposal — not applied
+
+- Exact forward-only replacement proposal for `create_guest_payment_order`: `docs/architecture/sql/DB-ADAPTER-001-create-guest-payment-order.sql`.
+- It removes the fixed Paystack/Flutterwave/Stripe allowlist and validates the opaque provider key against an enabled, healthy, non-removed `payments` binding whose `settings.supported_currencies` includes the normalized currency.
+- It preserves the service-role guard, screening ownership/status check, ticket insert and guest order insert.
+- It deliberately retains the current `NGN/USD` restriction for this slice because the function converts minor units by dividing by 100. Moving currency support and exponent rules into the canonical currency registry must be a separate verified change; do not silently expand currencies here.
+- The proposal is under `docs/architecture/sql/`, not `supabase/migrations/`; it has not been applied, linked, or used to mutate the database. It still requires review against the 29/29 migration mismatch set and disposable DB tests before any production approval.
