@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { buildPaymentRefundRequest, parsePaymentRefundResponse } from "../_shared/payment-refund-adapter.ts";
 const Body=z.object({ticketId:z.string().uuid().optional(),contributionId:z.string().uuid().optional(),reason:z.string().trim().min(3).max(500),requestedBy:z.string().uuid().optional()}).strict().refine(v=>Boolean(v.ticketId)!==Boolean(v.contributionId));
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
@@ -100,42 +101,47 @@ Deno.serve(async(req)=>{
    refundId = refund.id;
   }
 
-  const adapter=String(binding.settings?.refund_adapter??binding.settings?.adapter??order.provider).toLowerCase();
   const transactionId=order.provider_transaction_id||order.provider_reference;
-  const targetPath=refundPath.replace("{transaction_id}",encodeURIComponent(transactionId)).replace("{reference}",encodeURIComponent(order.provider_reference));
-  const target=new URL(targetPath,binding.base_url);
-  if(target.origin!==new URL(binding.base_url).origin){await admin.from("payment_refunds").update({status:"failed",error_code:"refund_host_mismatch"}).eq("id",refundId);return json({error:"Refund endpoint host mismatch."},400);}
-  const header=typeof binding.settings?.credential_header==="string"?binding.settings.credential_header:"Authorization";
-  const prefix=typeof binding.settings?.credential_prefix==="string"?binding.settings.credential_prefix:"Bearer ";
   const amountMajor=contributionOrder?Number(contribution?.amount_major??(Number(order.amount_minor)/100)):liveOrder?Number(order.amount_major??(Number(order.amount_minor)/100)):Number(ticket?.price??liveTicket?.price??(Number(order.amount_minor)/100));
-  let requestBody:Record<string,unknown>;
-  if(adapter==="paystack")requestBody={transaction:transactionId,amount:order.amount_minor,customer_note:parsed.data.reason};
-  else if(adapter==="stripe")requestBody={payment_intent:transactionId,amount:order.amount_minor,reason:"requested_by_customer",metadata:{degame_ticket_id:parsed.data.ticketId??null,degame_contribution_id:parsed.data.contributionId??null,reason:parsed.data.reason}};
-  else if(adapter==="flutterwave")requestBody={amount:amountMajor,reason:parsed.data.reason};
-  else requestBody={reference:order.provider_reference,transaction_id:transactionId,amount_minor:order.amount_minor,currency:order.currency,reason:parsed.data.reason};
-  const response=await fetch(target,{method:"POST",headers:{[header]:prefix+credential,"Content-Type":"application/json",Accept:"application/json","Idempotency-Key":refundId},body:JSON.stringify(requestBody),signal:AbortSignal.timeout(20000)}).catch(()=>null);
+  const providerSettings=binding.settings&&typeof binding.settings==="object"&&!Array.isArray(binding.settings)
+   ? binding.settings as Record<string,unknown>
+   : {};
+  let refundRequest:ReturnType<typeof buildPaymentRefundRequest>;
+  try {
+   refundRequest=buildPaymentRefundRequest({
+    providerKey:order.provider,
+    settings:providerSettings,
+    baseUrl:binding.base_url,
+    endpoint:refundPath,
+    credential,
+    reference:order.provider_reference,
+    transactionId,
+    amountMinor:order.amount_minor,
+    amountMajor,
+    currency:order.currency,
+    reason:parsed.data.reason,
+    refundId,
+    ticketId:parsed.data.ticketId,
+    contributionId:parsed.data.contributionId,
+   });
+  } catch {
+   await admin.from("payment_refunds").update({status:"failed",error_code:"refund_adapter_unavailable"}).eq("id",refundId);
+   return json({error:"The original payment adapter cannot process this refund. Ticket access was not changed."},503);
+  }
+  const response=await fetch(refundRequest.url,{
+   method:"POST",
+   headers:refundRequest.headers,
+   body:refundRequest.body,
+   signal:AbortSignal.timeout(20000),
+  }).catch(()=>null);
   if(!response){await admin.from("payment_refunds").update({error_code:"provider_outcome_unknown"}).eq("id",refundId);return json({error:"Refund provider timed out. The request remains safely pending with the same idempotency key; retry reconciliation before issuing another refund."},202);}
   const payload=await response.json().catch(()=>null);
   if(!response.ok||!payload){
    await admin.from("payment_refunds").update({status:"failed",error_code:"provider_http_"+response.status}).eq("id",refundId);
    return json({error:"Refund provider rejected the request. Ticket access was not changed."},502);
   }
-  let succeeded=false,pending=false,providerRefundId:string|null=null;
-  if(adapter==="paystack"){
-   const state=String(payload.data?.status??"").toLowerCase();
-   succeeded=payload.status===true&&state==="processed";pending=payload.status===true&&state==="pending";
-   providerRefundId=payload.data?.id?String(payload.data.id):null;
-  }else if(adapter==="stripe"){
-   succeeded=payload.status==="succeeded";pending=payload.status==="pending";
-   providerRefundId=typeof payload.id==="string"?payload.id:null;
-  }else if(adapter==="flutterwave"){
-   const state=String(payload.data?.status??payload.status??"").toLowerCase();
-   succeeded=payload.status==="success"&&state==="success";pending=state==="pending";
-   providerRefundId=payload.data?.id?String(payload.data.id):null;
-  }else{
-   succeeded=payload.refunded===true&&payload.status==="succeeded";pending=payload.status==="pending";
-   providerRefundId=typeof payload.refund_id==="string"?payload.refund_id:null;
-  }
+  const normalized=parsePaymentRefundResponse(refundRequest.adapter,response.ok,payload);
+  const {succeeded,pending,providerRefundId}=normalized;
   if(pending){
    await admin.from("payment_refunds").update({provider_refund_id:providerRefundId}).eq("id",refundId);
    return json({success:false,pending:true,refundId:refundId,message:"Provider accepted the refund for processing. Ticket access remains active until the refund is confirmed."},202);
