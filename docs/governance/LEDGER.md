@@ -139,3 +139,26 @@
 - State: `2d662a8a63c27990743ede37c050b9f81704c388`.
 - Navigation map: `5d3a8ce8a48d044e1562995958e56181a25fb73c`.
 - Control index audit link: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
+
+
+## BASE-001-EXTENDED — Migration, ticket projection and provider path reconciliation
+- **Status:** PARTIAL; exact migration map still open.
+- **Migration evidence:** 257 local migration filenames match remote names after normalizing embedded timestamp prefixes. 12 legacy UUID-named local migrations plus one timestamp-prefixed UUID migration were compared to remote `schema_migrations.statements`; all 13 matched exactly after SQL comment/whitespace normalization. Three duplicate local version prefixes map to distinct remote versions. Three renamed/combined migration mismatches were investigated (two exact SQL matches, one partial/combined match). Two local migrations have no direct remote record: one stale/superseded provider-secret migration and one whose Realtime publication effect is already present. One remote-only migration configures the canonical payment return origin. Remaining name-matched migrations still require content-hash certification.
+- **Hard stop:** no `supabase db push`, migration repair, remote DDL or rewriting of applied migration history until the full 274-file mapping and safe directory strategy are complete.
+- **Ticket projection:** `user_ticket_entitlements` exists as `security_invoker=true`, authenticated SELECT-only view, unioning `screening_tickets` and canonical `tickets`. `UserDashboard` still queries only `screening_tickets`; the view omits `watch_code), and all 10 current screening-ticket rows have different `ticket_code` and `watch_code` values. My Seats requires a source-specific secure lookup or reviewed view extension.
+- **Provider path correction:** current Admin `ProviderRegistryPanel` and checkout/webhook/status/refund functions use `service_provider_bindings` + Vault. `payment_provider_configs` and `payment_gateways` are legacy/compatibility stores; do not collapse distinct provider account, routing and tenant-config responsibilities.
+
+## DEG-BRAND-001 — Guest ticket email copy
+- **Status:** SOURCE UPDATED; runtime delivery BLOCKED.
+- **File:** `supabase/functions/send-watch-email/index.ts`.
+- **Commit:** `a84abd0ea3fb7e89995559f877f9608254a75b5c`.
+- **Change:** legacy DeGameTV strings in guest watch email copy changed to DeGame.
+- **Verification:** Quality Gate run `49554334881` and Phase 2 Certification run `49554334978` both SUCCESS at this commit. Playwright 1/6 passed, 5 skipped; database SQL tests skipped because required secrets are absent.
+- **Limit:** email provider Resend disabled/non-live and canonical public origin not configured; source copy change does not enable delivery.
+
+## Final 2026-12-15 control-document readback references
+- Baseline audit latest commit: `706bd065bf3100da4bc1c53c27db4e846806c3ab`.
+- Queue latest commit: `fe2fd9e96a5c2b0a36dd9542496ab34158da08ae`.
+- State latest commit before this ledger update: `3f03cd9c25bb6d01c6863e7d6d7309bec769f3c0`.
+- Navigation map latest commit: `131d373abe27718f869639666efd03f46287a323`.
+- Control index audit link commit: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
