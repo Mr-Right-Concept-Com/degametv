@@ -63,7 +63,7 @@ Verified inventory:
 - Baseline audit: `21a98dd5f83b07adf3eaa956e350318bf2fd415a`.
 - Ordered queue: `8f13034c397d28c93df9d5b586ab75f8f6066a7a`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
-- Evidence ledger: `33652efbb31b4e5ea7f967839d1a143b004a233f`.
+- Evidence ledger: `46d09267e540de0a785d8a512749074110f65829`.
 - Control index: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
 
 ### DEG-CI-001 — Supabase CLI setup rate-limit fix
