@@ -168,3 +168,7 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 
 - **Follow-up:** old stored logo/favicon paths are now suppressed at runtime; the neutral platform icon is used until replacement assets are configured. The PWA manifest remains neutral rather than dynamically branded, and an already-installed PWA will not automatically inherit runtime title/meta changes.
 - Latest branding implementation SHA before this control update: `b2f55e8ace4b8e94dc009f44732dd78a4f1bf62e`. No live DB branding row or schema was changed.
+
+- Added `scripts/check-brand-identity.mjs` to both Quality Gate and Phase 2 workflows; it blocks hardcoded display-name literals in the core shell/metadata surfaces. It is a focused guard, not a complete repository-wide brand-string audit.
+- Quality Gate workflow label now says **DeGame Quality Gate**. Technical secret names/project IDs remain unchanged for compatibility.
+- Latest source implementation SHA before this control update: `307915174e847e2c8f66320ed239c58e4bfb8fb5`. CI has not yet reported an exact-commit result.
