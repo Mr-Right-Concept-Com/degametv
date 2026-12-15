@@ -12,6 +12,7 @@ const directEndpoint = /https?:\/\/(?:api\.paystack\.co|api\.flutterwave\.com|ap
 const vendorSdk = /from\s+["'](?:stripe|@stripe\/stripe-js|@aws-sdk\/[^"']+|resend|@google\/generative-ai|@anthropic-ai\/sdk|mux-embed|@mux\/mux-node)["']/i;
 const protocolWire = /\b(?:x-paystack-signature|tx_ref|authorization_url|checkout\.session\.completed|charge\.success|payment_intent|AWS4-HMAC-SHA256|x-amz-|HtmlBody|personalizations)\b/i;
 const providerKeys = /\b(?:paystack|stripe|flutterwave|resend|sendgrid|postmark|lovable|gemini|openai|anthropic)\b/i;
+const legacyDbProviderApi = /\b(?:admin_configure_payment_provider|admin_configure_email_provider|get_email_provider_runtime_config|payment_provider_configs|email_provider_configs|payment_gateways)\b/i;
 
 async function walk(directory) {
   const output = [];
@@ -33,6 +34,7 @@ for (const scanRoot of scanRoots) {
     const patterns = [
       ["direct provider endpoint", directEndpoint],
       ["direct provider SDK import", vendorSdk],
+      ["legacy provider-specific DB API/table reference", legacyDbProviderApi],
     ];
     if (path.startsWith("supabase/functions/")) patterns.push(["provider wire format outside adapter", protocolWire], ["provider key outside adapter", providerKeys]);
     for (const [label, pattern] of patterns) {
