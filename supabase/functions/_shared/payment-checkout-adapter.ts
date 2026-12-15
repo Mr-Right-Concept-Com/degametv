@@ -2,6 +2,7 @@ export type PaymentCheckoutAdapterKey = "paystack" | "stripe" | "flutterwave" | 
 
 export type PaymentCheckoutConfig = {
   providerKey: string;
+  credential: string;
   settings: Record<string, unknown>;
 };
 
@@ -109,7 +110,7 @@ export function buildPaymentCheckoutRequest(
   return {
     adapter,
     headers: {
-      [authHeader]: authPrefix + String(config.settings.credential ?? ""),
+      [authHeader]: authPrefix + config.credential,
       "Content-Type": contentType,
       Accept: "application/json",
     },
