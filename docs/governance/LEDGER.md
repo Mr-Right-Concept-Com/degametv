@@ -218,4 +218,4 @@
 - Baseline audit: `227419b3aec0bfe5d8820d91cef1552eea684746`.
 - Queue: `cd01e8927cfe3fe530088602bd57d7eb1d051eb3`.
 - State: `6d7fbc852a432952af320a8438210cf136d413e4`.
-- Navigation map: `3860c5b7bba4b8e9a6f3a6a9d6cf3c5d5e6d9c5` (previous recorded value; refresh exact commit before final report).
+- Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
