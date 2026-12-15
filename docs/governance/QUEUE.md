@@ -53,6 +53,8 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - `DEG-A11Y-001` fixes primary/accent foreground contrast for admin-configured branding. `BrandingProvider.tsx` commit `b568c249e80ab387dcc638ba0665357f3a1a6ef7` now chooses black/white foreground by WCAG relative luminance; `src/index.css` commit `aa8ed7a2a15497200188ec8b500e2c3c471fd8d9` sets compliant defaults. Quality Gate run `49558241902` passed; axe checked 13 routes with zero serious/critical violations (two non-blocking findings on `/cinema`); Playwright passed 4 tests and skipped 4 credential-dependent tests.
 - `DEG-CI-006` aligns `.github/workflows/phase2-certification.yml` with the same isolated public-shell E2E fallback as Quality Gate. Commit `a395ef7e4ab3488f8185a69a00406e52ec5f5852`. The prior Phase 2 run `49558241785` failed only because its workflow still supplied empty Supabase frontend variables; the replacement Phase 2 run was in progress at last check.
 
+- `DEG-A11Y-004` improves the axe audit output in `scripts/a11y-audit.mjs` (commit `53bce5be27aa09980fb411c0436a35e535c2a5b6`) to report non-blocking rule IDs, impact and selectors; Quality Gate run `49559112229` is pending so the two `/cinema` findings can be identified and remediated.
+
 ## Queue rules
 
 1. Reconcile existing docs, code, migrations, connected services and integrations before implementation.
