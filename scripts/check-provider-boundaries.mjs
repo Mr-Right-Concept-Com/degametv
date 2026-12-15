@@ -1,0 +1,53 @@
+import { readdir, readFile } from "node:fs/promises";
+import { resolve, relative } from "node:path";
+
+const root = process.cwd();
+const scanRoots = ["src", "supabase/functions"];
+const allowedAdapterPath = (path) =>
+  path.includes("/_shared/") && /(?:^|\/)[^/]*adapter[^/]*\.ts$/.test(path);
+const ignoredPath = (path) =>
+  allowedAdapterPath(path) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path) || path.includes("/node_modules/");
+
+const directEndpoint = /https?:\/\/(?:api\.paystack\.co|api\.flutterwave\.com|api\.stripe\.com|api\.resend\.com|api\.sendgrid\.com|api\.mux\.com|api\.cloudinary\.com|ai\.gateway\.lovable\.dev|generativelanguage\.googleapis\.com)/i;
+const vendorSdk = /from\s+["'](?:stripe|@stripe\/stripe-js|@aws-sdk\/[^"']+|resend|@google\/generative-ai|@anthropic-ai\/sdk|mux-embed|@mux\/mux-node)["']/i;
+const protocolWire = /\b(?:x-paystack-signature|tx_ref|authorization_url|checkout\.session\.completed|charge\.success|payment_intent|AWS4-HMAC-SHA256|x-amz-|HtmlBody|personalizations)\b/i;
+
+async function walk(directory) {
+  const output = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) output.push(...await walk(path));
+    else if (/\.[cm]?[jt]sx?$/.test(entry.name)) output.push(path);
+  }
+  return output;
+}
+
+const violations = [];
+for (const scanRoot of scanRoots) {
+  const directory = resolve(root, scanRoot);
+  for (const absolutePath of await walk(directory)) {
+    const path = relative(root, absolutePath).replaceAll("\\", "/");
+    if (ignoredPath("/" + path)) continue;
+    const source = await readFile(absolutePath, "utf8");
+    const patterns = [
+      ["direct provider endpoint", directEndpoint],
+      ["direct provider SDK import", vendorSdk],
+    ];
+    if (path.startsWith("supabase/functions/")) patterns.push(["provider wire format outside adapter", protocolWire]);
+    for (const [label, pattern] of patterns) {
+      const match = pattern.exec(source);
+      if (match) {
+        const line = source.slice(0, match.index).split("\n").length;
+        violations.push({ path, line, label, token: match[0] });
+      }
+    }
+  }
+}
+
+if (violations.length) {
+  console.error("Provider boundary violations found outside adapter modules:");
+  for (const item of violations) console.error(item.path + ":" + item.line + " — " + item.label + " (" + item.token + ")");
+  process.exitCode = 1;
+} else {
+  console.log("Provider boundary guard passed: no direct provider endpoints, SDK imports or provider wire formats outside adapter modules.");
+}
