@@ -249,29 +249,50 @@ Frontend and Edge Functions still depend directly on Supabase client/PostgREST/R
 ### Migration and verification status
 
 - Remote DB migration inventory: 272 records; local repository inventory: 274 SQL files.
-- Three duplicate local timestamp prefixes; selected exact/renamed mappings and local-only/remote-only exceptions are recorded in `docs/audits/2026-12-15-provider-migration-reconciliation.md`. Full local SQL content-hash map is not complete.
+- Exact content-hash comparison is complete: 245 local files match 243 unique remote versions; 29 local and 29 remote records remain unmatched, including 26 same-name content mismatches. Three duplicate local timestamp prefixes remain. Full dispositions: `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`.
 - 82/82 public tables have RLS enabled. This is not proof that policies are correct.
 - 48/48 deployed Edge Functions are reported ACTIVE; deployed bundle parity with main source is not proven.
 - No production DB mutation, provider activation, secret rotation, function deploy or domain change.
 
-Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md`. Queue item `DEG-BASE-001` remains IN_PROGRESS; provider adapter refactoring and migration application are not complete.
+Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`. Queue item `DEG-BASE-001` remains IN_PROGRESS; database hardcoding and migration mismatch disposition remain open.
 
 
-## 12. Provider adapter source map — implementation progress 2026-12-15
+## 12. Provider adapter source map — current verified status 2026-12-15
 
-| Domain workflow | DeGame-owned adapter | Current wiring status | T2 |
+| Domain | DeGame-owned adapter | Current workflow wiring | Verification |
 |---|---|---|---|
-| Cinema checkout | `_shared/payment-checkout-adapter.ts` | `process-payment` delegates checkout request/response | Pending exact-current-main CI |
-| Live checkout | `_shared/payment-checkout-adapter.ts` | `process-live-payment` delegates checkout request/response | Pending exact-current-main CI |
-| Contribution checkout | `_shared/payment-checkout-adapter.ts` | `process-event-contribution` delegates checkout request/response | Pending exact-current-main CI |
-| Wallet top-up | `_shared/payment-checkout-adapter.ts` | `personal-wallet-topup` delegates checkout request/response | Pending exact-current-main CI |
-| Payment status | `_shared/payment-verification-adapter.ts` | `payment-status` delegates verification request/response normalization | Pending exact-current-main CI |
-| Payment webhook | `_shared/payment-verification-adapter.ts` | `payment-webhook` delegates signature, event and verification handling | Pending exact-current-main CI |
-| Refund | `_shared/payment-refund-adapter.ts` | `process-refund` delegates request/response normalization | Pending exact-current-main CI |
-| Email dispatch | `_shared/email-delivery-adapter.ts` | `dispatch-email` delegates payload/response normalization | Pending exact-current-main CI |
+| Cinema checkout | `_shared/payment-checkout-adapter.ts` | `process-payment` delegates request/response normalization | Edge typecheck + 33 Deno tests passed; real transaction unverified |
+| Live checkout | `_shared/payment-checkout-adapter.ts` | `process-live-payment` delegates request/response normalization | Edge typecheck + 33 Deno tests passed; real transaction unverified |
+| Contribution checkout | `_shared/payment-checkout-adapter.ts` | `process-event-contribution` delegates request/response normalization | Edge typecheck + 33 Deno tests passed; real transaction unverified |
+| Wallet top-up | `_shared/payment-checkout-adapter.ts` | `personal-wallet-topup` delegates request/response normalization | Edge typecheck + 33 Deno tests passed; real transaction unverified |
+| Payment status | `_shared/payment-verification-adapter.ts` | `payment-status` delegates verification request/response | Edge typecheck + 33 Deno tests passed |
+| Payment webhook | `_shared/payment-verification-adapter.ts` | Envelope reference/event/transaction extraction, signature verification and success mapping are adapter-owned | Edge typecheck + 33 Deno tests passed |
+| Refund | `_shared/payment-refund-adapter.ts` | `process-refund` delegates provider refund mapping | Edge typecheck + 33 Deno tests passed; real refund unverified |
+| Email dispatch | `_shared/email-delivery-adapter.ts` | `dispatch-email` delegates message payload/result | Edge typecheck + 33 Deno tests passed; delivery unverified |
+| AI inference | `_shared/ai-inference-adapter.ts` | `platform-ai` and `ai-concierge` delegate request/response protocols | Edge typecheck + 33 Deno tests passed; no active AI binding/policy |
+| Object storage | `_shared/s3-compatible-storage-adapter.ts` | `media-ingest-control` and `media-ingest-worker` use protocol-neutral object-storage operations | Edge typecheck + 33 Deno tests passed; no active storage binding |
+| Provider health | `_shared/provider-health-adapter.ts` | `admin-provider-control` delegates all external health probes; adapter-key validation comes from adapter modules | Edge typecheck + 33 Deno tests passed |
 
-Contract tests are in the corresponding `*_adapter.test.ts` files and have been added to the Quality Gate Deno test command. Current source readback found no provider-name tokens or inline provider branches in these eight migrated business workflows. Provider-specific code is now in code-owned adapter modules for these capabilities.
+### Static enforcement and exact-commit verification
 
-**Still outside the adapter boundary:** `media-ingest-control`, `media-ingest-worker`, `ai-concierge`, `admin-provider-control`; database routines `admin_configure_email_provider`, `admin_configure_payment_provider`, `create_guest_payment_order`, `get_email_provider_runtime_config`; direct Supabase client/PostgREST/RPC/Auth/Storage/Realtime use in frontend and Edge Functions; payout operations. No migration has been applied to remove database hardcoding.
+- `scripts/check-provider-boundaries.mjs` is in Quality Gate. It scans frontend and Edge Function source for direct provider endpoints, SDK imports, provider wire formats and provider identifiers outside adapter modules.
+- Quality Gate `49581267364` and Phase 2 Certification `49581267290` succeeded on source commit `9a9726e285cbdc0ba7b81536191455530a55d3ee`.
+- Deno shared tests: **33 passed, 0 failed**; all Edge Functions type-checked; provider-boundary guard passed; lint/typecheck/build/accessibility passed; Playwright **4 passed, 4 skipped**.
+- Authenticated E2E, database SQL tests and real external provider transactions were not executed. DB tests were skipped because CI database credentials are absent.
 
-**Current baseline:** migration history remains 274 local vs 272 remote with incomplete content hashes. 82/82 public tables RLS-enabled; 48/48 deployed functions reported ACTIVE, but deployed/source byte parity is not proven. Authenticated DB/provider E2E remains blocked. See `docs/audits/2026-12-15-provider-migration-reconciliation.md` section 9.
+### Database provider exceptions
+
+- Four public routines still contain vendor-specific logic: `create_guest_payment_order`, `admin_configure_payment_provider`, `admin_configure_email_provider`, `get_email_provider_runtime_config`.
+- Two legacy table constraints still contain provider allowlists: `payment_provider_configs_provider_check`, `email_provider_configs_provider_check`.
+- Generic runtime/secret RPCs are vendor-neutral; public views and enum labels had no vendor identifiers in the read-only scan.
+- Temporary DB baseline test: `supabase/tests/provider_boundary_baseline.sql`. Not yet executed against the linked database.
+- Full DB remediation plan: `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`.
+
+### Remaining architecture work
+
+- Frontend and Edge Functions still use Supabase client/PostgREST/RPC/Auth/Storage/Realtime directly; migrate one domain at a time behind DeGame-owned persistence, identity/session, storage, realtime and API/event ports.
+- No payout execution adapter/workflow exists yet; current admin payout path approves/rejects requests only.
+- No canonical payment/email/AI/media provider is active. Do not activate or rotate secrets without explicit approval and real provider E2E evidence.
+- 48/48 deployed Edge Functions are reported ACTIVE, but deployed/source byte parity remains unverified. 82/82 public tables have RLS enabled; policy correctness remains a separate verification requirement.
+
+**Baseline:** `DEG-BASE-001` remains IN_PROGRESS. Exact migration hashes are mapped, but the 29/29 unmatched records and full source/SQL/frontend consumer map remain unresolved.
