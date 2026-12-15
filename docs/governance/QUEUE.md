@@ -47,7 +47,8 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 
 ## Independent implementation bypass record
 
-- `DEG-DESIGN-HOME-001` is an independent, read-only frontend slice under `DEG-DESIGN-001`: it uses the existing `public_screenings_catalog` data, adds the seven-day Premiere Week timeline, real countdowns and price-aware ticket/details links, and includes a public Playwright smoke test. It does not mutate the database, touch payments/identity/provider configuration or bypass authorization. It may proceed while `DEG-BASE-001` remains open; the rest of `DEG-DESIGN-001` remains blocked until its dependencies are resolved.
+- `DEG-DESIGN-HOME-001` is an independent, read-only frontend slice under `DEG-DESIGN-001`: `src/pages/Index.tsx` commit `1c033bab215dadd46ddabfc502a6486a81907341` adds the seven-day Premiere Week timeline using published future screenings, local countdowns, price-aware ticket/details links and loading/empty states. `tests/e2e/premiere-week.spec.ts` commit `16f25c8bbb191bdaff46d8a0d3431462e493b3c4` adds desktop and mobile public smoke tests. It does not mutate the database, touch payments/identity/provider configuration or bypass authorization. Latest Quality Gate run `49556691619` has lint, typecheck, build and Edge Function checks passed; accessibility/E2E were still running at the last check. Vercel canceled the deployment by its ignored-build-step setting. The rest of `DEG-DESIGN-001` remains blocked until its dependencies are resolved.
+- `DEG-CI-001` fixes the Supabase CLI setup rate-limit failure: `.github/workflows/quality-gate.yml` commit `ce50165d72afe59fc1b6bb024c2a750b5f6b1fe2` switches to `supabase/setup-cli@v3` with `version: v2.stable`, reporting the installed CLI version. The run installed v2.122.1 successfully; database tests remain skipped without CI DB secrets.
 
 ## Queue rules
 
