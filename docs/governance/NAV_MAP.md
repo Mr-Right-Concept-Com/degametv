@@ -116,7 +116,8 @@
 | Live lifecycle | `media-provider-control`, `live-stream-webhook` | Existing contracts; provider-backed runtime not verified |
 | Media ingestion | `media-ingest-worker` | Source nullable-session fix at `ece5b9c`; deployed version 109 not redeployed |
 | Playback | `authorize-live-playback`, `authorize-screening-ticket-playback` RPC, `get-playback-url`, `validate-watch-code`, `record-watch-heartbeat` | Separate live/VOD paths; consolidate experience without losing entitlement rules |
-| Guest tickets | `claim_guest_tickets`, `claim_live_guest_ticket`, `/live/claim` | Guest continuity and direct live entry not verified |
+| Guest VOD tickets | `WatchMovie.tsx` → `validate-watch-code` → `get-playback-url` → `authorize_legacy_screening_ticket_playback` → `record-watch-heartbeat` | Email/watch-code playback path exists without login; actual email delivery is blocked by canonical URL/email provider config |
+| Guest live tickets | `process-live-payment` → `LiveGuestClaim.tsx` → `claim_live_guest_ticket` → `LiveWatch.tsx` → `authorize-live-playback` | Guest checkout accepts email but claim/playback requires sign-in; no-login live entry is a P0 gap |
 | Contributions/gifts | `process-event-contribution`, public contribution feed/totals/leaderboard RPCs | Existing financial and display paths; verify against one ledger |
 | Creator verification | `submit-identity-verification`, `submit-business-verification`, `admin-creator-verification`, legacy `submit-kyc-application` and review RPCs | Multiple models/paths require canonicalization |
 | Domains | `register_release_domain`, `resolve_release_domain`, `ReleaseDomainRouter` | Registry exists; production DNS/TLS lifecycle not verified |
@@ -144,7 +145,7 @@
 | Capability | Configured records | Current state |
 |---|---|---|
 | Payments | Paystack, Flutterwave, Stripe in `payment_provider_configs`; Paystack in `service_provider_bindings` | All disabled/non-live; test secret refs only; no live/webhook refs |
-| Email | Resend in `email_provider_configs` | Disabled/non-live; test secret ref only |
+| Email | Resend in `email_provider_configs`; `send-watch-email`, `dispatch-email` | Disabled/non-live; test secret ref only; canonical `public_site_url` is private Lovable preview origin, so guest emails/invitations fail closed |
 | Video storage/transcode/delivery/scanning | No enabled bindings found | NOT_CONFIGURED / NOT_VERIFIED |
 | Twitch/Kick/YouTube | No connected OAuth integration proven | NOT_CONFIGURED / NOT_VERIFIED |
 | Custom domains | One test-like `release_domains` record | DNS not verified; SSL not requested |
@@ -163,14 +164,22 @@
 | Remote schema/migrations | Supabase migration inventory | 274 local vs 272 remote | DRIFT/duplicate versions; hard stop before db push |
 | Deployment/runtime | Vercel/site/provider runtime | Not fully inspected | NOT VERIFIED |
 
-## 7. Migration and pull request control
+## 7. Guest access, canonical domain and deployment readiness
+
+- VOD guest playback can validate a watch code plus matching email and obtain a protected provider grant without an account. Guest email delivery is not operational because the canonical `platform_settings.public_site_url` is not public and Resend is disabled.
+- Live checkout accepts guest email, but the claim page requires sign-in/account creation and the live player requires an authenticated user. This is not the approved guest-first journey.
+- Source metadata now targets `https://degame.tv`; the domain is not attached to the Vercel project. Supabase `platform.default.customDomain` is null and `public_site_url` remains a private Lovable preview URL. Do not publish the canonical URL setting until Vercel domain, DNS and TLS are verified.
+- Vercel project `degametv` is connected to this repository. The latest READY production deployment found is commit `5dc0c53354ca490d510bc50b2837c5346b65fda8` (2026-11-18). New docs/Edge Function-only commits are cancelled by the configured ignored-build-step; no current frontend deployment or public site check was certified.
+- Only the generated Vercel domain `degametv.vercel.app` is verified; SSO protection is enabled for non-custom domains. No public `degame.tv` custom domain is configured.
+
+## 8. Migration and pull request control
 
 - 274 local SQL migration files; 272 remote migration records.
 - Duplicate local version prefixes: `20261118133000`, `20261118140000`, `20261118150000`.
 - Local filename and remote version/name history do not align one-to-one. See audit report. **Do not run db push or migration repair until content-level reconciliation.**
 - Draft PR #2: 55 files, 144 commits, base is old, mergeable=false; 28 changed paths absent from main, 27 already exist but differ. Reconcile feature-by-feature; no bulk merge.
 
-## 8. Maintenance rules
+## 9. Maintenance rules
 
 1. Populate this map from actual source, database and CI evidence; never invent a route or table.
 2. Keep current implementation distinct from target UX.
