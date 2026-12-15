@@ -224,7 +224,7 @@ export async function listS3CompatibleMultipartParts(
     const response = await s3CompatibleRequest(config, key, "GET", query);
     if (!response.ok) throw new Error("storage_list_parts_failed_" + response.status);
     const xml = await response.text();
-    const pageParts = [...xml.matchAll(/<Part>([\\s\\S]*?)<\\/Part>/g)].map((match) => ({
+    const pageParts = [...xml.matchAll(/<Part>([\s\S]*?)<\/Part>/g)].map((match) => ({
       partNumber: Number(xmlValue(match[1], "PartNumber")),
       etag: (xmlValue(match[1], "ETag") ?? "").replaceAll("&quot;", "").replaceAll('"', ""),
       checksumSha256: xmlValue(match[1], "ChecksumSHA256") ?? "",
