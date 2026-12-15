@@ -353,3 +353,10 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - The live registry still stores legacy `/brand/degametv-lockup.svg` and `/brand/degametv-icon.svg` asset paths. Runtime branding now suppresses those legacy paths after the rename, renders the configured platform name as text when no replacement logo is configured, and uses the neutral `/brand/platform-icon.svg` asset as the favicon/PWA fallback.
 - Static `index.html` favicon references and `public/manifest.webmanifest` now use the neutral icon. Installed PWA identity remains a neutral fallback until a runtime manifest delivery mechanism is added; changing the document title/meta does not retroactively update an already-installed PWA.
 - Latest branding source commit at this entry: `b2f55e8ace4b8e94dc009f44732dd78a4f1bf62e`. No live branding row or schema was changed. Capability migration and Edge Function deployment remain blocked on disposable rehearsal.
+
+## DEG-BRAND-002 — runtime identity regression guard (2026-12-15)
+
+- Added `scripts/check-brand-identity.mjs` and required it in both `.github/workflows/quality-gate.yml` and `.github/workflows/phase2-certification.yml`. It checks primary public identity surfaces for hardcoded DeGame/DeGameTV display values while allowing the narrow legacy-value normalization in the runtime/admin compatibility layer.
+- Renamed the Quality Gate workflow display label to **DeGame Quality Gate**. Secret names, project refs, repo slug and historical migration filenames remain technical identifiers.
+- The guard is intentionally scoped, not an exhaustive scan of legal copy, notification templates, CMS content, email templates, old media assets or every route. Those remain in the brand sweep backlog.
+- No new CI run or successful build/typecheck result has been observed for these commits. Latest source implementation commit before this control update: `307915174e847e2c8f66320ed239c58e4bfb8fb5`.
