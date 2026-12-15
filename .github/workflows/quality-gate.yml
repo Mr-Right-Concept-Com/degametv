@@ -34,6 +34,8 @@ jobs:
           cache: npm
       - name: Inventory migration SQL hashes
         run: node scripts/migration-content-inventory.mjs
+      - name: Enforce provider adapter boundaries
+        run: node scripts/check-provider-boundaries.mjs
       - name: Install locked dependencies
         run: npm ci
       - name: Lint
