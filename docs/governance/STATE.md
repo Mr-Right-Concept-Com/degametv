@@ -110,6 +110,14 @@ Verified inventory:
 - The script now prints non-blocking rule IDs, impact, help URLs and target selectors so the two `/cinema` findings can be addressed; only serious/critical findings fail the gate.
 - Quality Gate run `49559112229` was in progress at last check.
 
+### DEG-A11Y-005 through DEG-A11Y-008 — Semantic feature fallbacks and expanded audit
+- **Status:** Implemented in source; latest 20-route verification pending.
+- `src/pages/Cinema.tsx` and `src/App.tsx`: move the Cinema feature gate inside the page's shared MainLayout, provide a semantic unavailable state, and preserve the Cinema title/alias. The first verified run reduced the earlier two findings to one moderate heading-order finding.
+- `src/components/auth/FeatureGate.tsx` commit `8b34de185f8f394e44f70e4ec17e2f3e153549a8`: generic route-level loading/unavailable fallbacks now have a main landmark, h1 and return link.
+- `scripts/a11y-audit.mjs` commit `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`: expand audit from 13 to 20 public routes, including movie/content/ticket/VOD/live watch/guest claim.
+- `scripts/a11y-audit.mjs` commit `002d53506859d28b4a409abc2d3ce37a80b5aecd`: print HTML and failure-summary context for non-blocking findings.
+- Quality Gate run `49560274459` and Phase 2 run `49560274371` were pending at last check.
+
 ## 4. P0 blockers — no shortcuts
 
 1. **Migration history:** 274 local migration files vs 272 remote records; three duplicate local timestamp prefixes and non-one-to-one version/name history. Do not run `supabase db push`, migration repair or remote DDL until a content-level mapping and safe plan are complete.
