@@ -341,3 +341,17 @@
 - Queue: `8f13034c397d28c93df9d5b586ab75f8f6066a7a`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
 
+
+
+## DEG-BASE-PR2-001 — PR #2 feature reconciliation and closure
+- **Status:** Reconciled as a legacy integration input; closed without merge. This does not certify PR-specific features.
+- **PR/head:** #2, `7a001b0e12d8d4e5cb74257db00b739c1c1a9f51`.
+- **Main reviewed:** `a2715e0ccb5ea298f8d70407726b8034eefae261`; merge base `dde28fcd8c05974e819a98e3dca1596082c3a8c5`.
+- **Comparison:** diverged; 144 commits ahead and 1,117 behind; 55 changed paths; draft and non-mergeable.
+- **Disposition evidence:** 27 paths already exist on current main and were retained; 28 absent paths were classified and not imported. Full report: `docs/audits/2026-12-15-pr-2-reconciliation.md` (commit `6fe76c1e6f61b1d9f9c49c34f15599b14a864538`).
+- **Governance updates:** QUEUE commit `d61b2865e2181fc241e092074f9923d6eb674051`; STATE commit `6cac20c12d68694784f3c4b91f23bbf11f3ca8ba`.
+- **T1:** source path existence checked for the changed frontend/backend files and migration candidates. Existing current-main implementations were inspected for event contribution UI/service, Studio event settings/invitations, earnings/payout, payment, notification dispatcher, playback and media-provider entry points. No local test suite was run because no source code was changed in this reconciliation.
+- **T2:** NOT VERIFIED for PR-specific capabilities. PR head CI, authenticated invitation/checkout tests, database migration tests, real provider tests and runtime deployment were not established by this review. Existing historical CI runs on earlier main commits are not evidence for PR head or latest main.
+- **Database:** no SQL copied or applied; known 274-local/272-remote migration drift remains a hard stop. Twenty PR migrations require exact content/version and schema/RLS dependency reconciliation before any new migration is authored.
+- **Safety:** no production data, providers, secrets, DNS or deployment changed. No force-push, branch deletion or wholesale merge.
+- **Next:** retain atomic event reservation, invitation idempotency/revocation, delivery-backed settlement, notification lease/retry, advance-ticket/session controls and E2E as requirements under existing domain queue IDs. Implement only the smallest missing behavior on main with single-file commits and T1/T2 evidence.
