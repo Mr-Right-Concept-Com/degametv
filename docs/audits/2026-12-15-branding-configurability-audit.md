@@ -61,3 +61,10 @@ The live registry's logo/favicon paths still reference legacy `degametv` asset f
 ## Runtime identity regression guard
 
 Added `scripts/check-brand-identity.mjs` and wired it into both the main Quality Gate and Phase 2 Certification. It rejects fixed DeGame/DeGameTV display literals in the primary public identity surfaces and asserts the legacy DB-name normalization remains present. This is a focused guard for the shell and document metadata, not yet a repository-wide scan of every legal, transactional email, content and marketing string.
+
+## Authentication, contact and ticket email follow-through
+
+- The authentication screen now renders the runtime platform name.
+- The contact screen uses the runtime platform name and configured support email. It no longer hardcodes the legacy support mailbox; when no support address is configured it fails clearly instead of opening an obsolete address.
+- Guest ticket confirmation email now loads the public brand registry and uses the configured name for HTML, subject and text. A legacy DeGameTV value is normalized to DeGame; missing branding falls back to the neutral label Platform.
+- The identity regression guard now includes Auth and Contact plus assertions that the ticket email uses the runtime brand.
