@@ -87,12 +87,12 @@ Verified inventory:
 - **Tests:** `tests/e2e/premiere-week.spec.ts`, commit `16f25c8bbb191bdaff46d8a0d3431462e493b3c4`.
 - Added the seven-day Premiere Week timeline using real published future screening rows, local countdown labels, price-aware ticket/details links, and explicit loading/empty states. Home copy now says “Tonight on DeGame”; past screenings are excluded from the Coming Up rail; the inaccurate fixed 90-day replay claim was removed.
 - Added public desktop and mobile Playwright smoke tests.
-- Quality Gate run `49558241902` at the follow-on source/workflow commit passed: lint, typecheck, production build, Edge Function checks, CLI setup, axe audit and Playwright. Axe covered 13 routes with zero serious/critical violations (two non-blocking findings on `/cinema`). Playwright: 4 passed, 4 skipped; both new public desktop/mobile schedule tests passed. The E2E build used a local placeholder backend, so real catalogue data, checkout and authenticated flows were not verified.
+- Quality Gate run `49560996964` passed: lint, typecheck, production build, Edge Function checks, CLI setup, axe across 20 public routes with zero findings, and Playwright 4 passed/4 skipped. Both new public desktop/mobile schedule tests passed using the local placeholder backend; real catalogue data, checkout and authenticated flows remain unverified.
 - Vercel deployment for `1c033ba` was canceled by the project's ignored-build-step configuration. No production deployment is claimed.
 - This is an independent read-only UI slice; no DB schema, payments, identity or provider configuration was changed. Remaining Premiere Night surfaces are not implemented yet.
 
 ### DEG-A11Y-001 — Brand-aware WCAG contrast
-- **Status:** Implemented; exact-commit accessibility verification pending.
+- **Status:** Implemented; exact-commit accessibility verification passed.
 - **Files/commits:**
   - `src/components/branding/BrandingProvider.tsx`: `b568c249e80ab387dcc638ba0665357f3a1a6ef7` — calculate relative luminance and select black or white foreground with the stronger WCAG contrast for the admin-configured primary/accent colors.
   - `src/index.css`: `aa8ed7a2a15497200188ec8b500e2c3c471fd8d9` — compliant default primary/sidebar foreground tokens.
@@ -116,7 +116,7 @@ Verified inventory:
 - `src/components/auth/FeatureGate.tsx` commit `8b34de185f8f394e44f70e4ec17e2f3e153549a8`: generic route-level loading/unavailable fallbacks now have a main landmark, h1 and return link.
 - `scripts/a11y-audit.mjs` commit `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`: expand audit from 13 to 20 public routes, including movie/content/ticket/VOD/live watch/guest claim.
 - `scripts/a11y-audit.mjs` commit `002d53506859d28b4a409abc2d3ce37a80b5aecd`: print HTML and failure-summary context for non-blocking findings.
-- Quality Gate run `49560274459` and Phase 2 run `49560274371` were pending at last check.
+- Quality Gate run `49560996964` passed: all 20 public routes had zero axe findings; Playwright 4 passed and 4 credential-dependent tests skipped. Phase 2 run `49560997139` was in progress at last check.
 
 ### DEG-A11Y-009 — Footer heading hierarchy and DeGame brand
 - **Status:** Implemented; latest verification pending.
