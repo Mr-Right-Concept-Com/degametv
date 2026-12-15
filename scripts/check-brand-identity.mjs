@@ -6,6 +6,8 @@ const runtimeIdentityFiles = [
   "src/hooks/usePageTitle.ts",
   "src/components/layout/Navbar.tsx",
   "src/components/layout/Footer.tsx",
+  "src/pages/Auth.tsx",
+  "src/pages/Contact.tsx",
 ];
 
 // Match rendered text/quoted UI values, not the technical domain "degame.tv".
@@ -27,6 +29,14 @@ const compatibilityFiles = [
   {
     path: "src/pages/admin/settings/WhiteLabel.tsx",
     required: "textValue('platformName', previous.platformName) === 'DeGameTV' ? 'DeGame'",
+  },
+  {
+    path: "supabase/functions/send-watch-email/index.ts",
+    required: 'const brandName=configuredName==="DeGameTV"?"DeGame":configuredName||"Platform";',
+  },
+  {
+    path: "supabase/functions/send-watch-email/index.ts",
+    required: 'subject:"Your "+brandName+" ticket',
   },
 ];
 
