@@ -172,3 +172,7 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - Added `scripts/check-brand-identity.mjs` to both Quality Gate and Phase 2 workflows; it blocks hardcoded display-name literals in the core shell/metadata surfaces. It is a focused guard, not a complete repository-wide brand-string audit.
 - Quality Gate workflow label now says **DeGame Quality Gate**. Technical secret names/project IDs remain unchanged for compatibility.
 - Latest source implementation SHA before this control update: `307915174e847e2c8f66320ed239c58e4bfb8fb5`. CI has not yet reported an exact-commit result.
+
+- Auth now displays the runtime brand; Contact uses configured support email and dynamic platform name rather than the old DeGameTV mailbox; guest ticket email uses the brand registry for HTML/subject/text.
+- Expanded the focused brand guard to cover Auth/Contact and verify dynamic ticket email composition. Source-level in-memory checks passed; no exact-commit CI result is available yet.
+- Latest branding implementation SHA before this control update: `2b3c181aea9ef5b48bcd47630a159a2af44ebfeb`.
