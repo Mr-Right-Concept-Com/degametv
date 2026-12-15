@@ -302,14 +302,30 @@
 
 
 ## DEG-A11Y-009 — Footer heading hierarchy and DeGame brand
-- **Status:** Implemented; exact-commit verification pending.
+- **Status:** Verified.
 - **File/commit:** `src/components/layout/Footer.tsx` — `60d573cfb4f7aaeb304f6913c460a3d9ba3576bd`.
 - **Finding:** The remaining moderate `heading-order` finding on `/cinema` was traced to the footer's `Browse` h3 after the fallback h1. Footer section headings are now h2. Footer image alt text, description, links and copyright are updated to the canonical DeGame brand.
-- **Latest runs:** Quality Gate `49560996964`; Phase 2 `49560997139`; both pending at last check.
+- **Verification:** Quality Gate `49560996964` passed: all 20 public routes had zero axe findings; Playwright 4 passed and 4 credential-dependent tests skipped. Phase 2 `49560997139` was in progress at last check.
 
 ## Latest governance pointers
 - Audit report: `cebc212b426142ccfc467c55d211e556f3d33c74`.
 - Queue: `4f8daa4476644aa7c8a6a2418a9de0160c1a9c19`.
 - State: `d912832db62918a139a7e8aff1d61b30a95e779e`.
+- Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
+
+
+
+## DEG-A11Y-017 — 20-route accessibility verification
+- **Status:** Verified.
+- **Quality Gate run:** `49560996964` — success.
+- **Axe result:** 20 public routes audited; zero total findings, zero serious/critical findings, including `/cinema`, movie/content, checkout, VOD, live watch, guest claim and tickets.
+- **Playwright:** 4 passed, 4 skipped because authenticated test credentials were not configured. The two new Premiere Week desktop/mobile public tests passed.
+- **Database SQL tests:** workflow step completed but skipped the linked tests because `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` are absent.
+- **Edge Functions:** shared contract tests and type-check of all Edge Functions passed.
+
+## Latest governance pointers
+- Audit report: `8e470ad1509c8a317cf10bb1c1452bf3d2f08e35`.
+- Queue: `5aa10256e3d85e72c9df02acd48237102affd6d1`.
+- State: `2c3688b4bdfddc1880faa14147e8f2141a6bf922`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
 
