@@ -14,6 +14,7 @@ type EnvironmentConfig = {
   repository: string;
   ref: string;
   workflow: string;
+  oidcAudience: string;
   supabaseUrl: string;
 };
 type SecretValues = {
@@ -50,11 +51,13 @@ export default function PlatformTestEnvironment() {
     repository: '',
     ref: 'refs/heads/main',
     workflow: '',
+    oidcAudience: 'degame-ci',
     supabaseUrl: '',
   });
   const [secrets, setSecrets] = useState<SecretValues>(emptySecrets);
   const [configured, setConfigured] = useState<string[]>([]);
   const [environmentId, setEnvironmentId] = useState<string | undefined>();
+  const [expectedVersion, setExpectedVersion] = useState<number | undefined>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [show, setShow] = useState<Record<string, boolean>>({});
@@ -79,8 +82,10 @@ export default function PlatformTestEnvironment() {
           repository: row.config?.repository || '',
           ref: row.config?.ref || 'refs/heads/main',
           workflow: row.config?.workflow || '',
+          oidcAudience: row.config?.oidcAudience || 'degame-ci',
           supabaseUrl: row.config?.supabaseUrl || '',
         });
+        setExpectedVersion(Number(row.version));
         setConfigured(Array.isArray(row.configuredSecrets) ? row.configuredSecrets : []);
       } else {
         setConfigured([]);
@@ -112,16 +117,19 @@ export default function PlatformTestEnvironment() {
       const data = await invoke({
         action: 'save',
         environmentId,
+        expectedVersion,
         config: {
           name: config.name.trim(),
           repository: config.repository.trim(),
           ref: config.ref.trim(),
           workflow: config.workflow.trim(),
+          oidcAudience: config.oidcAudience.trim(),
           supabaseUrl: config.supabaseUrl.trim(),
         },
         secrets: Object.fromEntries(Object.entries(secrets).filter(([, value]) => value.trim().length > 0)),
       });
       setEnvironmentId(data.environmentId);
+      setExpectedVersion(Number(data.version));
       setConfigured(data.configuredSecrets || []);
       setSecrets(emptySecrets);
       toast.success('Verification environment saved securely. No rebuild is required for secret rotation.');
@@ -155,6 +163,7 @@ export default function PlatformTestEnvironment() {
             <div className="space-y-2"><Label>GitHub repository (owner/name)</Label><Input value={config.repository} onChange={e => setConfig({ ...config, repository: e.target.value })} placeholder="owner/repository" /></div>
             <div className="space-y-2"><Label>Allowed Git ref</Label><Input value={config.ref} onChange={e => setConfig({ ...config, ref: e.target.value })} placeholder="refs/heads/main" /></div>
             <div className="space-y-2"><Label>Allowed workflow path</Label><Input value={config.workflow} onChange={e => setConfig({ ...config, workflow: e.target.value })} placeholder="owner/repository/.github/workflows/quality-gate.yml@refs/heads/main" /></div>
+            <div className="space-y-2"><Label>GitHub OIDC audience</Label><Input value={config.oidcAudience} onChange={e => setConfig({ ...config, oidcAudience: e.target.value })} placeholder="degame-ci" /></div>
             <div className="space-y-2 md:col-span-2"><Label>Disposable Supabase project URL</Label><Input value={config.supabaseUrl} onChange={e => setConfig({ ...config, supabaseUrl: e.target.value })} placeholder="https://your-test-project.supabase.co" /></div>
           </CardContent>
         </Card>
