@@ -266,3 +266,14 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - PR #2 is closed without merge; 55 paths were classified. No stale PR files or migrations were imported.
 - `DEG-BASE-001` remains IN_PROGRESS until migration mismatches, complete source/SQL/frontend consumer inventory, deployed/source parity, database provider routine migration plan and authenticated E2E are resolved.
 - Exact audit documents: `docs/audits/2026-12-15-provider-migration-reconciliation.md`, `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`, `docs/audits/2026-12-15-pr-2-reconciliation.md`.
+
+
+## 13. Baseline/provider hardening continuation — 2026-12-15
+
+- **Current HEAD before this tracking update:** provider-boundary guard and DB zero-tolerance test were implemented on `main`; email compatibility SQL remains proposal-only.
+- **Provider boundary:** source adapters are present for payment checkout/verification/refund, email, AI, storage and health probing, and the existing Quality Gate includes the provider-boundary script plus shared adapter tests. The new guard additionally rejects provider identifiers/protocol markers in SQL migration files changed by the current commit.
+- **Database boundary:** the SQL baseline test now expects zero provider-specific public routines/constraints/views/enums. Current known DB debt remains four public routines and two legacy constraints; no production migration has removed them.
+- **Migration history:** 274 local / 272 remote; 245 exact normalized local-content matches to 243 unique remote versions; 29 local and 29 remote content records remain unmatched (26 same-name mismatches plus 3 local-only/3 remote-only classifications). These are classified but not semantically certified for replay. No repair/push/history rewrite occurred.
+- **Compatibility proposal:** `docs/architecture/sql/DB-ADAPTER-002-email-provider-compatibility.sql` is a forward-design proposal only. It does not authorize or perform DDL.
+- **T2 limitation:** GitHub CI for the latest prior main commit succeeded for Quality Gate and Phase 2, but SQL database tests and authenticated E2E remain unavailable without dedicated credentials. The connected Supabase management integration currently exposes only AEELATO, while DeGame's repo config targets `dxijsbbdtwtbwdaajiyn`; therefore live DeGame DB inspection/application cannot be performed through the currently connected Supabase tool.
+- **Next:** complete the remaining buildable source-side architecture enforcement and API/persistence migration slices on main. When DeGame Supabase access is available, reconcile the four routines/two constraints against live callers/dependencies, generate migrations using the installed Supabase CLI, validate on disposable DB, then request/execute the explicit production migration gate.
