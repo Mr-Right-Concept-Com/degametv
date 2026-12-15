@@ -4,7 +4,7 @@ import { PromoBanner } from '@/components/cinema/PromoBanner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Play, Ticket, Clock, Calendar, Star, ArrowRight, Loader2, Film } from 'lucide-react';
+import { Play, Ticket, Clock, Calendar, ArrowRight, Loader2, Film } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -18,8 +18,123 @@ const screeningSchema = z.object({
 });
 type Screening = Omit<z.infer<typeof screeningSchema>, 'location_pricing'> & { location_pricing: { nigeria?: number | string } | null };
 
+
+function formatStartsIn(target: Date, now: number): string {
+  const totalMinutes = Math.max(0, Math.floor((target.getTime() - now) / 60_000));
+  if (totalMinutes === 0) return 'Starting soon';
+  const days = Math.floor(totalMinutes / 1_440);
+  const hours = Math.floor((totalMinutes % 1_440) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return `Starts in ${days}d ${hours}h`;
+  if (hours > 0) return `Starts in ${hours}h ${minutes}m`;
+  return `Starts in ${minutes}m`;
+}
+
+function PremiereWeekStrip({ screenings }: { screenings: Screening[] }) {
+  const now = Date.now();
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const weekEnd = new Date(today);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+
+  const premieres = screenings
+    .flatMap(screening => {
+      if (!screening.screening_date) return [];
+      const date = new Date(screening.screening_date);
+      return Number.isFinite(date.getTime()) && date.getTime() >= now && date < weekEnd
+        ? [{ screening, date }]
+        : [];
+    })
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
+
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() + index);
+    const items = premieres.filter(item => item.date.toDateString() === date.toDateString());
+    return { date, items };
+  });
+
+  return (
+    <section className="border-y border-white/5 bg-[#0d0c0b] py-9 sm:py-12" aria-labelledby="premieres-week-heading">
+      <div className="container mx-auto px-5">
+        <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+          <div>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.22em] text-amber-300">The next seven days</p>
+            <h2 id="premieres-week-heading" className="text-xl font-bold tracking-tight text-white sm:text-2xl md:text-3xl">Premieres this week</h2>
+            <p className="mt-1 text-sm text-white/55">Choose your night. Your seat is waiting.</p>
+          </div>
+          <Link to="/cinema" className="hidden items-center gap-1 text-sm font-semibold text-amber-300 transition-colors hover:text-amber-200 sm:inline-flex">
+            Full schedule <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        {premieres.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center sm:px-8">
+            <Calendar className="mx-auto mb-3 h-7 w-7 text-amber-300/70" />
+            <p className="font-semibold text-white">No premieres scheduled for the next seven days.</p>
+            <p className="mt-1 text-sm text-white/55">Explore the cinema for other available titles and upcoming dates.</p>
+            <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-amber-300 hover:text-amber-200">
+              Explore DeGame <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        ) : (
+          <div role="list" aria-label="Premiere schedule for the next seven days" className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 scrollbar-hide">
+            {days.map((day, index) => (
+              <div key={day.date.toISOString()} role="listitem" className="w-[230px] flex-shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:w-[250px]">
+                <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-amber-300">{index === 0 ? 'Today' : day.date.toLocaleDateString(undefined, { weekday: 'short' })}</p>
+                    <p className="mt-0.5 text-lg font-bold text-white">{day.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</p>
+                  </div>
+                  <Calendar className="h-4 w-4 text-white/35" />
+                </div>
+
+                {day.items.length === 0 ? (
+                  <p className="py-3 text-xs text-white/35">No premiere scheduled</p>
+                ) : (
+                  <div className="space-y-4">
+                    {day.items.slice(0, 2).map(({ screening, date }) => (
+                      <article key={screening.id}>
+                        <Link to={`/movie/${screening.slug}`} className="line-clamp-2 text-sm font-semibold text-white transition-colors hover:text-amber-200">
+                          {screening.title}
+                        </Link>
+                        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-white/55">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                          </span>
+                          <span className="font-semibold text-amber-300">
+                            {screening.location_pricing?.nigeria
+                              ? `₦${Number(screening.location_pricing.nigeria).toLocaleString()}`
+                              : 'View details'}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-medium text-white/45">{formatStartsIn(date, now)}</span>
+                          <Link to={`/buy/${screening.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:text-amber-200">
+                            Get ticket <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        </div>
+                      </article>
+                    ))}
+                    {day.items.length > 2 && <p className="border-t border-white/10 pt-2 text-[11px] text-white/45">+ {day.items.length - 2} more premieres</p>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-amber-300 hover:text-amber-200 sm:hidden">
+          Full schedule <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export default function Index() {
-  usePageTitle('Virtual Cinema Premieres');
+  usePageTitle('Tonight on DeGame');
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   const [screenings, setScreenings] = useState<Screening[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,7 +168,13 @@ export default function Index() {
     return () => { active = false; controller.abort(); };
   }, []);
 
-  const featuredScreening = screenings[0] || null;
+  const now = Date.now();
+  const upcomingScreenings = screenings.filter(screening => {
+    if (!screening.screening_date) return false;
+    const date = new Date(screening.screening_date).getTime();
+    return Number.isFinite(date) && date >= now;
+  });
+  const featuredScreening = upcomingScreenings[0] || null;
 
   // Countdown
   const targetDate = featuredScreening?.screening_date
@@ -94,7 +215,7 @@ export default function Index() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-transparent to-black/20" />
         <div className="container relative z-10 mx-auto flex min-h-[560px] flex-col items-start justify-center px-5 py-16 sm:min-h-[620px] sm:py-20">
           <Badge className="mb-5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-semibold tracking-[.18em] text-white backdrop-blur sm:mb-7 sm:text-xs">
-            🎬 VIRTUAL PREMIERE
+            🎬 DEGAMe PREMIERE
           </Badge>
 
           {loading ? (
@@ -151,19 +272,21 @@ export default function Index() {
             <div className="py-8">
               <Film className="w-16 h-16 text-primary-foreground/50 mx-auto mb-4" />
               <h1 className="text-3xl sm:text-4xl font-extrabold text-primary-foreground mb-3">Coming Soon</h1>
-              <p className="text-primary-foreground/90">No screenings available yet. Check back soon!</p>
+              <p className="text-primary-foreground/90">No upcoming premieres scheduled yet. Check back soon!</p>
             </div>
           )}
         </div>
       </section>
 
-      {/* Now Showing */}
+      <PremiereWeekStrip screenings={upcomingScreenings} />
+
+      {/* Featured / Coming Up */}
       <section className="py-10 sm:py-16">
         <div className="container mx-auto px-5">
           <div className="flex items-end justify-between mb-6 sm:mb-8">
             <div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">Now Showing</h2>
-              <p className="text-muted-foreground text-sm mt-0.5 sm:mt-1">Exclusive premieres available now</p>
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">Coming Up</h2>
+              <p className="text-muted-foreground text-sm mt-0.5 sm:mt-1">Your next nights at the cinema</p>
             </div>
             <Button variant="ghost" size="sm" className="rounded-full text-primary font-semibold gap-1 text-xs sm:text-sm hidden sm:flex" asChild>
               <Link to="/cinema">View all <ArrowRight className="w-3.5 h-3.5" /></Link>
@@ -172,14 +295,14 @@ export default function Index() {
 
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-          ) : screenings.length === 0 ? (
+          ) : upcomingScreenings.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Film className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p>No screenings available yet</p>
+              <p>No upcoming screenings available yet</p>
             </div>
           ) : (
             <div className="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide scroll-momentum sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:gap-4 sm:overflow-visible sm:pb-0">
-              {screenings.slice(0, 6).map((s, i) => (
+              {upcomingScreenings.slice(0, 6).map((s, i) => (
                 <Link
                   key={s.id}
                   to={`/movie/${s.slug}`}
@@ -215,53 +338,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Upcoming Screenings */}
-      {screenings.length > 0 && (
-        <section className="py-10 sm:py-16 bg-secondary/50">
-          <div className="container mx-auto px-5">
-            <div className="flex items-end justify-between mb-6 sm:mb-8">
-              <div>
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">Upcoming Screenings</h2>
-                <p className="text-muted-foreground text-sm mt-0.5 sm:mt-1">Don't miss these exclusive premieres</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {screenings.slice(0, 3).map((item, i) => (
-                <Link
-                  key={item.id}
-                  to={`/movie/${item.slug}`}
-                  className="monzo-card group flex flex-row sm:flex-col gap-4 sm:gap-0 tap-scale animate-slide-up"
-                  style={{ animationDelay: `${i * 80}ms` }}
-                >
-                  <div className="w-24 h-32 sm:w-full sm:h-auto sm:aspect-video flex-shrink-0 rounded-xl overflow-hidden bg-secondary sm:mb-4">
-                    <img src={item.banner_url || item.poster_url || undefined} alt={item.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 mb-1 sm:mb-2">
-                      <h3 className="font-bold text-sm sm:text-base line-clamp-1 group-hover:text-primary transition-colors">{item.title}</h3>
-                      <span className="text-xs sm:text-sm font-bold text-primary whitespace-nowrap">{item.location_pricing?.nigeria ? `₦${Number(item.location_pricing.nigeria).toLocaleString()}` : 'Price unavailable'}</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{item.description}</p>
-                    <div className="flex items-center gap-3 sm:gap-4 text-[10px] sm:text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                        {item.screening_date ? new Date(item.screening_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Date to be announced'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-end mt-3 pt-3 border-t border-border">
-                      <span className="text-xs sm:text-sm font-semibold text-primary flex items-center gap-1">
-                        Get Ticket <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* How It Works */}
       <section className="py-10 sm:py-16">
         <div className="container mx-auto px-5 max-w-3xl">
@@ -270,7 +346,7 @@ export default function Index() {
             {[
               { icon: Ticket, title: 'Buy ticket', desc: 'Grab your ticket in seconds.', step: '1' },
               { icon: Clock, title: 'Join showtime', desc: 'Access the virtual cinema.', step: '2' },
-              { icon: Play, title: 'Enjoy', desc: 'Watch with 90-day replay.', step: '3' },
+              { icon: Play, title: 'Enjoy', desc: 'Watch during your ticket’s access window.', step: '3' },
             ].map((item, i) => (
               <div key={item.step} className="text-center animate-fade-in" style={{ animationDelay: `${i * 100}ms` }}>
                 <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3 sm:mb-4">
@@ -287,8 +363,8 @@ export default function Index() {
       {/* Install CTA for PWA */}
       <section className="py-8 sm:py-12 bg-primary/5">
         <div className="container mx-auto px-5 text-center max-w-md">
-          <h3 className="text-lg sm:text-xl font-bold mb-2">Install DeGameTV</h3>
-          <p className="text-sm text-muted-foreground mb-4">Add to your home screen for instant access to premieres and a native app experience.</p>
+          <h3 className="text-lg sm:text-xl font-bold mb-2">Install DeGame</h3>
+          <p className="text-sm text-muted-foreground mb-4">Add DeGame to your home screen for quick access to premieres and live experiences.</p>
           <p className="text-xs text-muted-foreground">
             📱 <strong>iPhone:</strong> Tap Share → Add to Home Screen<br />
             🤖 <strong>Android:</strong> Tap Menu → Install App
