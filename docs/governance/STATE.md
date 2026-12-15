@@ -7,6 +7,7 @@
 **Updated:** 2026-12-15  
 **Audited source baseline:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
 **Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
+**Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
 **Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY)
 
 ## 1. Founder-approved product baseline
@@ -40,13 +41,14 @@ Verified inventory:
 - **T2:** Playwright had 1 passed and 5 skipped because E2E secrets were empty. Database SQL tests skipped because CI DB credentials were absent. Media worker was not redeployed or tested against real providers.
 
 ### DEG-BRAND-001 — canonical public identity
-- **Status:** Source changes committed; latest CI was running at state update time; not deployed.
+- **Status:** Source changes committed; exact-commit CI passed; not deployed.
 - `index.html`: `7b30ca0f095ff795a2bd25c5569237c05d0ef6e9` — DeGame metadata and canonical `https://degame.tv`.
 - `public/manifest.webmanifest`: `d5bcdc2e4099da1e140ecba4a4723509d1f90f10` — DeGame display name and dark base.
 - `src/hooks/usePageTitle.ts`: `c01f242e265bffb036954ff3980181e20cd2d243`.
 - `src/pages/Auth.tsx`: `ad011fcaad75f420f1793803a6d284286b8eef27`.
 - `src/components/layout/Navbar.tsx`: `5abe15f8ba4233942987ccdf6dd1defc620287dc`.
 - `src/components/branding/BrandingProvider.tsx`: `c38b675734c41d07ff50f1c156740297b0449ac3` — defaults and legacy registry-name normalization.
+- **CI:** Quality Gate run `49553388068` succeeded. Lint, typecheck, build, all Edge Function Deno checks and 13-route accessibility audit passed (0 serious/critical). Playwright: 1 passed, 5 skipped. SQL security tests skipped due absent CI database credentials.
 - No database branding, DNS, Vercel domain or production setting was changed. Old SVG wordmark/social handle remain pending design-asset review.
 
 ### Audit documentation
@@ -64,6 +66,7 @@ Verified inventory:
 5. **Guest live access:** live checkout accepts guest email, but `LiveGuestClaim` requires sign-in and `LiveWatch` requires authenticated playback. No-login live entry is not implemented.
 6. **Canonical domain:** `degame.tv` is not attached to the Vercel project; only a generated Vercel domain is verified and SSO-protected. The Supabase public site URL remains unpublished/private. Do not publish it until DNS/TLS and Vercel routing are verified.
 7. **Provider readiness:** payment/email providers disabled; no media storage/scanner/transcoder/delivery bindings. No live sales or provider-backed broadcasting until test-mode integration and reconciliation pass.
+8. **Deployment/domain:** Vercel project has no `degame.tv` domain. Latest READY production deployment found is from 2026-11-18; the current brand frontend commit was cancelled by the ignored-build-step configuration. The Supabase canonical URL remains a private Lovable preview origin.
 
 ## 5. P1 reconciliation backlog
 
