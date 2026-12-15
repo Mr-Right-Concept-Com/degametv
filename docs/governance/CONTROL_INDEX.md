@@ -1,29 +1,54 @@
-# DeGameTV Governance Control Index
+# DeGame Governance Control Index
 
-**Authority:** Product-specific governance entry point for DeGameTV. It does not import AEELATO's product architecture.
+**Product identity:** DeGame  
+**Primary domain:** `degame.tv`  
+**Repository:** `Mr-Right-Concept-Com/degametv` (technical repository slug only).  
+**Authority:** Product-specific governance entry point. DeGame does not inherit another portfolio product's architecture.
 
-Read before implementation:
-1. `PRODUCT_CONSTITUTION.md` — product identity, scope and invariants.
-2. `ADR_REGISTER.md` — recorded decisions and decision process.
-3. `VERIFICATION_PROTOCOL.md` — evidence and release gates.
-4. `ROADMAP.md` — strategic phases.
-5. `QUEUE.md` — ordered execution and current cursor.
-6. `STATE.md` — verified state, blockers and owner decisions.
-7. `LEDGER.md` — append-only implementation and verification evidence.
-8. Existing detailed product specifications, migrations, policies and tests remain authoritative unless explicitly superseded by an ADR.
+## Mandatory reading order before implementation
 
-## Conflict resolution
-Constitution defines identity and invariants; accepted ADRs define architectural choices; detailed specifications define domain contracts; roadmap defines strategic direction; queue defines execution order. If they conflict, stop the affected work, record the conflict in STATE and resolve through an ADR.
+1. `../MASTER_PROMPT.md` — autonomous engineering execution contract.
+2. Root `AGENTS.md` and applicable repository instructions.
+3. `PRODUCT_CONSTITUTION.md` — product identity, mission, scope and invariants.
+4. `ADR_REGISTER.md` — accepted decisions and decision process.
+5. `../product/MASTER_PRODUCT_SPEC.md` — complete founder-approved product scope and E2E acceptance journeys.
+6. `../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md` — official UX and visual design baseline.
+7. `../product/COMPETITOR_BENCHMARK.md` — capability parity targets and DeGame differentiation.
+8. `../product/ARCHITECTURE_DOMAIN_CONTRACTS.md` — canonical domain boundaries and reconciliation rules.
+9. `VERIFICATION_PROTOCOL.md` — evidence and release gates.
+10. `ROADMAP.md` — strategic phases.
+11. `QUEUE.md` — ordered execution and current cursor.
+12. `STATE.md` — verified state, blockers and owner decisions.
+13. `LEDGER.md` — append-only implementation and verification evidence.
+14. `NAV_MAP.md` — verified current routes, modules, APIs, database objects, providers, tests and deployment topology.
+15. Existing detailed product specifications, migrations, policies, build standards and tests remain authoritative in their domain unless explicitly superseded by an ADR.
+
+## Authority and conflict resolution
+
+The constitution defines identity and invariants; accepted ADRs define durable architectural choices; the master product specification defines intended product outcomes; the design system defines the user experience; architecture contracts define domain boundaries; detailed domain specifications define implementation contracts; roadmap defines strategic phases; queue defines execution order.
+
+If documents, source, schema, migrations or external provider behavior conflict, stop the affected change, record the conflict in STATE and resolve it through an ADR. Do not silently overwrite existing product-specific contracts or create duplicate domain systems.
+
+## Product naming
+
+The canonical public product name is **DeGame**. The primary domain is **degame.tv**. Do not use “DeGame TV” as the public product name. The repository slug `degametv` and any existing database/project identifiers are technical identifiers and must not be renamed without dependency analysis and a migration plan.
 
 ## Change control
-Classify every material idea as an in-scope enhancement, new capability, architectural change, scope change, external/legal dependency or out-of-scope proposal. Update affected specifications, ADRs, roadmap, queue, STATE and LEDGER. Preserve history.
+
+Classify each material idea as an in-scope enhancement, new capability, architectural change, scope change, external/legal dependency or out-of-scope proposal. Update affected specifications, ADRs, roadmap, queue, STATE and LEDGER. Preserve history. Founder-approved scope is not proof of implementation or external-provider readiness.
 
 ## Definition of done
-A slice is complete only with real user journey, canonical domain contract, persistence, authorization, failure handling, observability, tests and exact-commit T1/T2 evidence. UI-only work and unproven external integrations are not completion.
+
+A slice is complete only with a real user journey, canonical domain contract, persistence, server-side authorization, failure handling, observability, tests and exact-commit T1/T2 evidence. UI-only work, documentation-only work and unproven external integrations are not completion.
 
 ## AI execution entry points
-- [Autonomous Engineering Master Prompt](../MASTER_PROMPT.md) — mandatory preflight, queue/refill, implementation, commit, T1/T2 and end-of-run procedure for any AI coding agent.
-- [Product Navigation and Implementation Map](NAV_MAP.md) — verified routes, modules, APIs, database objects, providers, tests and deployment topology.
-- Root `AGENTS.md` — automatically discoverable agent entry point that directs coding agents to the master prompt and this control index.
 
-Read the Master Prompt before any coding run. The product-specific governance documents below remain authoritative for this product's architecture, scope and verification gates.
+- [Autonomous Engineering Master Prompt](../MASTER_PROMPT.md) — mandatory preflight, queue/refill, implementation, commit, T1/T2 and end-of-run procedure.
+- [Master Product Specification](../product/MASTER_PRODUCT_SPEC.md) — complete target product.
+- [Premiere Night Design System](../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md) — UX and visual baseline.
+- [Competitor Benchmark](../product/COMPETITOR_BENCHMARK.md) — parity and differentiation.
+- [Architecture and Domain Contracts](../product/ARCHITECTURE_DOMAIN_CONTRACTS.md) — canonical system and integration boundaries.
+- [Product Navigation and Implementation Map](NAV_MAP.md) — verified current topology.
+- Root `AGENTS.md` — automatically discoverable agent entry point.
+
+Every coding agent must read the Master Prompt and the complete control set before acting.
