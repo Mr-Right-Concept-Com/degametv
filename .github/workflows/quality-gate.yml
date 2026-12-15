@@ -53,6 +53,8 @@ jobs:
         run: node scripts/check-provider-boundaries.mjs
       - name: Enforce runtime brand identity
         run: node scripts/check-brand-identity.mjs
+      - name: Enforce admin-managed CI environment wiring
+        run: node scripts/check-ci-environment-wiring.mjs
       - name: Install locked dependencies
         run: npm ci
       - name: Lint
