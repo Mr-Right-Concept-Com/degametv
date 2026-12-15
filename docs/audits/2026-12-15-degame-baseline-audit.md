@@ -274,6 +274,12 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 - The first new Home E2E run failed because `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` were empty in CI, preventing the public app shell from initializing. `.github/workflows/quality-gate.yml` commit `41b9d8e21cf77ec3cf0b616aba7a84e9122a5692` now supplies an isolated local placeholder endpoint/key only in the Playwright job when those secrets are absent. This is not a backend substitute and is not used for deployment. Latest Quality Gate run `49557518223` was still in progress at last check.
 
 
+### Accessibility hardening
+
+- With the E2E-only Supabase fallback enabled, the axe audit ran against the real public shell and uncovered 11 serious color-contrast violations across 11 routes. The affected elements were the shared primary ticket CTA, primary buttons and the Contact submit button; the issue was the configured red primary color paired with white foreground text.
+- `src/components/branding/BrandingProvider.tsx` commit `b568c249e80ab387dcc638ba0665357f3a1a6ef7` now computes relative luminance and chooses black or white foreground according to the stronger WCAG contrast for admin-configured primary/accent colors. `src/index.css` commit `aa8ed7a2a15497200188ec8b500e2c3c471fd8d9` updates default primary/sidebar foreground tokens.
+- Quality Gate run `49558241902` includes the fix; lint, typecheck, build, Edge Function checks and CLI setup passed, while accessibility/E2E were pending at last check.
+
 ## 11. Next audit/implementation sequence
 
 1. Finish `DEG-BASE-001`: exact migration mapping, all relevant routes and service consumers, PR #2 feature-by-feature reconciliation, provider capability inventory, deployment verification and current DB security function review.
