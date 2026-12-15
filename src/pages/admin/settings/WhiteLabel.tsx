@@ -23,10 +23,11 @@ export default function WhiteLabel() {
     fontFamily: 'Inter',
     customDomain: '',
     supportEmail: '',
-    logoUrl: '/brand/degametv.svg',
+    logoUrl: '',
     faviconUrl: '',
   });
-  const [domains, setDomains] = useState({ controlDomain: 'degametv.com', releaseDomain: 'degametv.com' });
+  const [domains, setDomains] = useState({ controlDomain: '', releaseDomain: '' });
+  const [expectedVersion, setExpectedVersion] = useState(1);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -36,7 +37,12 @@ export default function WhiteLabel() {
   const loadSettings = useCallback(async () => {
     setLoading(true);
     try {
-      const [brandingResult, domainResult] = await Promise.all([
+      const [registryResult, brandingResult, domainResult] = await Promise.all([
+        supabase
+          .from('platform_branding_registry')
+          .select('brand_config, version')
+          .eq('brand_key', 'platform.default')
+          .maybeSingle(),
         supabase
           .from('platform_settings')
           .select('setting_value')
@@ -49,10 +55,22 @@ export default function WhiteLabel() {
           .maybeSingle(),
       ]);
 
+      const canonicalValue = registryResult.data?.brand_config;
+      const legacyValue = brandingResult.data?.setting_value;
+      const value = isJsonRecord(canonicalValue as Json)
+        ? canonicalValue as { [key: string]: Json | undefined }
+        : isJsonRecord(legacyValue as Json)
+          ? legacyValue as { [key: string]: Json | undefined }
+          : null;
+
+      if (registryResult.error) {
+        toast.error('Canonical branding registry could not be loaded: ' + registryResult.error.message);
+      }
       if (brandingResult.error) {
-        toast.error('Branding settings could not be loaded: ' + brandingResult.error.message);
-      } else if (brandingResult.data && isJsonRecord(brandingResult.data.setting_value)) {
-        const value = brandingResult.data.setting_value;
+        toast.error('Legacy branding fallback could not be loaded: ' + brandingResult.error.message);
+      }
+      if (value) {
+        if (registryResult.data?.version) setExpectedVersion(Number(registryResult.data.version));
         const textValue = (key: string, fallback: string) =>
           typeof value[key] === 'string' ? value[key] : fallback;
         setBranding(previous => ({
@@ -74,7 +92,14 @@ export default function WhiteLabel() {
       if (domainResult.error) {
         toast.error('Domain settings could not be loaded: ' + domainResult.error.message);
       } else if (domainResult.data && isJsonRecord(domainResult.data.setting_value)) {
-        const value = domainResult.data.setting_value;
+        const legacyDomains = domainResult.data.setting_value;
+        setDomains(previous => ({
+          controlDomain: typeof value?.controlDomain === 'string' ? value.controlDomain :
+            typeof legacyDomains.controlDomain === 'string' ? legacyDomains.controlDomain : previous.controlDomain,
+          releaseDomain: typeof value?.releaseDomain === 'string' ? value.releaseDomain :
+            typeof legacyDomains.releaseDomain === 'string' ? legacyDomains.releaseDomain : previous.releaseDomain,
+        }));
+      } else if (value) {
         setDomains(previous => ({
           controlDomain: typeof value.controlDomain === 'string' ? value.controlDomain : previous.controlDomain,
           releaseDomain: typeof value.releaseDomain === 'string' ? value.releaseDomain : previous.releaseDomain,
@@ -92,43 +117,42 @@ export default function WhiteLabel() {
   }, [loadSettings]);
 
   const handleSave = async () => {
-    const validDomain = (value: string) => /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(value.trim());
+    const validDomain = (value: string) => !value.trim() ||
+      /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test(value.trim());
     if (!validDomain(domains.controlDomain) || !validDomain(domains.releaseDomain)) {
       toast.error('Enter valid domain names without https:// or paths.');
       return;
     }
-    setSaving(true);
+    if (!branding.platformName.trim()) {
+      toast.error('Enter a platform name before saving.');
+      return;
+    }
     setSaving(true);
     try {
-      const { error: brandingError } = await supabase.from('platform_settings').upsert({
-        setting_key: 'branding',
-        setting_value: branding,
-        is_public: true,
-        description: 'Runtime platform identity, logo and design tokens'
-      }, { onConflict: 'setting_key' });
-      if (brandingError) {
-        toast.error('Branding save failed: ' + brandingError.message);
-        return;
-      }
-      toast.success('Branding saved.');
-
-      const { error: domainError } = await supabase.from('platform_settings').upsert({
-        setting_key: 'domain_settings',
-        setting_value: domains,
-        is_public: true,
-        description: 'Canonical control domain and dedicated release subdomain root'
-      }, { onConflict: 'setting_key' });
-      if (domainError) toast.error('Domain settings could not be saved: ' + domainError.message);
-      else toast.success('Domain settings saved.');
+      const { data, error } = await supabase.functions.invoke('admin-platform-branding', {
+        body: {
+          action: 'update',
+          brandKey: 'platform.default',
+          brandConfig: { ...branding, ...domains },
+          isPublic: true,
+          expectedVersion,
+          reason: 'Platform administrator updated platform identity and appearance',
+        },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'Platform branding update was rejected.');
+      const nextVersion = Number(data.brand?.version);
+      setExpectedVersion(Number.isFinite(nextVersion) ? nextVersion : expectedVersion + 1);
+      toast.success('Platform identity and branding saved.');
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to save white-label settings');
+      toast.error(error instanceof Error ? error.message : 'Platform branding could not be saved.');
     } finally {
       setSaving(false);
     }
   };
 
   const colorPresets = [
-    { name: 'DeGame', primary: '#ed1c18', secondary: '#171717', accent: '#ffffff' },
+    { name: 'Current theme', primary: '#ed1c18', secondary: '#171717', accent: '#ffffff' },
     { name: 'Monochrome', primary: '#ed1c18', secondary: '#171717', accent: '#f5f5f5' },
   ];
 
@@ -303,7 +327,7 @@ export default function WhiteLabel() {
               <CardContent className="space-y-6">
                 <div className="space-y-2">
                   <Label>Control & Management Domain</Label>
-                  <Input value={domains.controlDomain} onChange={e => setDomains({ ...domains, controlDomain: e.target.value.toLowerCase().trim() })} placeholder="degametv.com" />
+                  <Input value={domains.controlDomain} onChange={e => setDomains({ ...domains, controlDomain: e.target.value.toLowerCase().trim() })} placeholder="yourdomain.com" />
                   <p className="text-sm text-muted-foreground">Creator studio, administration, commerce and platform management.</p>
                 </div>
                 <div className="space-y-2">
