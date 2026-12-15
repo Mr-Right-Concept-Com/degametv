@@ -118,6 +118,12 @@ Verified inventory:
 - `scripts/a11y-audit.mjs` commit `002d53506859d28b4a409abc2d3ce37a80b5aecd`: print HTML and failure-summary context for non-blocking findings.
 - Quality Gate run `49560274459` and Phase 2 run `49560274371` were pending at last check.
 
+### DEG-A11Y-009 — Footer heading hierarchy and DeGame brand
+- **Status:** Implemented; latest verification pending.
+- **File/commit:** `src/components/layout/Footer.tsx` — `60d573cfb4f7aaeb304f6913c460a3d9ba3576bd`.
+- **Finding:** Expanded axe diagnostics traced the remaining moderate `heading-order` finding on `/cinema` to the footer's `Browse` h3 following the Cinema fallback h1. Footer section headings are now h2; footer alt text, copy and copyright use DeGame.
+- **Runs:** Quality Gate `49560996964` and Phase 2 `49560997139` were pending at last check.
+
 ## 4. P0 blockers — no shortcuts
 
 1. **Migration history:** 274 local migration files vs 272 remote records; three duplicate local timestamp prefixes and non-one-to-one version/name history. Do not run `supabase db push`, migration repair or remote DDL until a content-level mapping and safe plan are complete.
