@@ -6,7 +6,7 @@
 **State:** PRODUCT BASELINE DOCUMENTED; CONNECTED BASELINE AUDIT IN PROGRESS; PRODUCTION NOT CERTIFIED.  
 **Updated:** 2026-12-15  
 **Audited source baseline:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
-**Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
+**Latest brand source commit:** `a84abd0ea3fb7e89995559f877f9608254a75b5c`  
 **Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
 **Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY)
 
@@ -48,6 +48,7 @@ Verified inventory:
 - `src/pages/Auth.tsx`: `ad011fcaad75f420f1793803a6d284286b8eef27`.
 - `src/components/layout/Navbar.tsx`: `5abe15f8ba4233942987ccdf6dd1defc620287dc`.
 - `src/components/branding/BrandingProvider.tsx`: `c38b675734c41d07ff50f1c156740297b0449ac3` — defaults and legacy registry-name normalization.
+- `supabase/functions/send-watch-email/index.ts`: `a84abd0ea3fb7e89995559f877f9608254a75b5c` — guest ticket email copy uses DeGame.
 - **CI:** Quality Gate run `49553388068` succeeded. Lint, typecheck, build, all Edge Function Deno checks and 13-route accessibility audit passed (0 serious/critical). Playwright: 1 passed, 5 skipped. SQL security tests skipped due absent CI database credentials.
 - No database branding, DNS, Vercel domain or production setting was changed. Old SVG wordmark/social handle remain pending design-asset review.
 
@@ -73,6 +74,7 @@ Verified inventory:
 - Consolidate Creator/Business onboarding, KYC/KYB data and review queues without losing existing records.
 - Reconcile `process-payment` and `process-live-payment` behind shared checkout orchestration.
 - Reconcile `/watch/:watchCode` and `/live/watch/:streamId` into one player experience while preserving aliases.
+- Complete My Seats from `user_ticket_entitlements`: current dashboard queries only `screening_tickets`, omitting canonical live tickets; the view omits VOD `watch_code`, so source-specific secure lookup or a reviewed view extension is required.
 - Reconcile `wallet_ledger` and `personal_wallet_ledger` under one auditable financial journal/accounting model; do not merge tables without tracing invariants.
 - Preserve `service_provider_bindings` + Vault as the current capability-based provider path. Trace remaining callers of legacy `payment_provider_configs` RPCs and `payment_gateways` before retirement; do not collapse provider account config, routing and legacy tenant config into one undifferentiated table.
 - Reconcile PR #2 feature-by-feature: do not port duplicate invitation, outbox, settlement, contribution-feed or playback models. General event capacity reservations, automatic complimentary invitation ticket issuance, outbox claim leases and lifecycle status notifications remain candidate gaps.
