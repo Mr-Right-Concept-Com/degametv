@@ -54,3 +54,9 @@ verify_jwt = true
 
 [functions.admin-platform-branding]
 verify_jwt = true
+
+[functions.admin-test-environment]
+verify_jwt = true
+
+[functions.ci-test-environment]
+verify_jwt = false
