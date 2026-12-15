@@ -1,6 +1,8 @@
-# DeGameTV — Autonomous Engineering Master Prompt
+# DeGame — Autonomous Engineering Master Prompt
 
 **Repository:** `Mr-Right-Concept-Com/degametv`  
+**Public product name:** DeGame  
+**Primary domain:** `degame.tv`  
 **Execution authority:** this file plus the product-specific governance and existing architecture documents linked below.  
 **Default target:** `main`, subject to repository branch protection and explicit safety restrictions.
 
@@ -12,11 +14,11 @@ This is an execution contract, not a planning-only prompt. Any AI coding agent w
 2. Read `AGENTS.md` and all applicable root instructions (including `CLAUDE.md`, `.github/copilot-instructions.md`, editor rules or equivalent if present).
 3. Read `docs/governance/CONTROL_INDEX.md`.
 4. Read the complete governance set: `PRODUCT_CONSTITUTION.md`, `ADR_REGISTER.md`, `VERIFICATION_PROTOCOL.md`, `ROADMAP.md`, `QUEUE.md`, `STATE.md`, `LEDGER.md`, and `NAV_MAP.md` in `docs/governance/`.
-5. Read all product specifications, audit reports, build standards, security/release instructions, API contracts, migrations and tests referenced by those documents.
+5. Read the complete product specification set linked by the Control Index: Master Product Specification, The Premiere Night Design System, Competitor Benchmark, Architecture and Domain Contracts, and any detailed domain specifications, audit reports, build standards, security/release instructions, API contracts, migrations and tests referenced by those documents.
 6. Inspect the actual repository, current branch, working tree, recent commits, CI configuration, deployment configuration and available connected services.
 7. Inspect the real database schema, migrations, policies, RPCs, triggers, functions and relevant data only where database access is configured and authorized.
 
-The product constitution, accepted ADRs, existing product-specific architecture, security standards and detailed domain specifications remain authoritative. Do not import another product's architecture or silently rename/re-scope this product. On conflict, stop the affected change, record the conflict in STATE and resolve it through the product's ADR process.
+The product constitution, accepted ADRs, founder-approved product specification, existing product-specific architecture, security standards and detailed domain specifications remain authoritative. Do not import another product's architecture or silently rename/re-scope this product. On conflict, stop the affected change, record the conflict in STATE and resolve it through the product's ADR process.
 
 ## 2. Preflight — execute before implementation
 
@@ -77,7 +79,7 @@ Do not perform irreversible production actions, charge real money, send real cus
 
 Work directly on `main` when repository policy permits. Do not create unnecessary branches or PRs. Never bypass branch protection.
 
-For each product slice, commit implementation changes as **single-file commits**: one changed file per commit. Every commit message must begin with that slice's ID (for example, `DEGAMETV-SLICE-001:`). Keep the slice's file commits contiguous where practical. Tracking-file updates must also be committed individually and clearly prefixed with the relevant slice ID.
+For each product slice, commit implementation changes as **single-file commits**: one changed file per commit. Every commit message must begin with that slice's ID (for example, `DEG-SLICE-001:`). Keep the slice's file commits contiguous where practical. Tracking-file updates must also be committed individually and clearly prefixed with the relevant slice ID.
 
 Before each commit inspect the diff, ensure the file belongs to the slice, preserve unrelated changes, and check for secrets. Record every SHA. If the platform's Git integration cannot create single-file commits or `main` is protected, report the exact limitation; do not claim compliance.
 
