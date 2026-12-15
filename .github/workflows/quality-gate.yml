@@ -12,16 +12,13 @@ jobs:
     name: Lint, typecheck, build, accessibility and E2E
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
     env:
-      # E2E-only fallback: render public UI without live Supabase credentials; never used for deployment.
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'http://127.0.0.1:54321' }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'ci-placeholder-public-key' }}
-      DEGAMETV_E2E_CREATOR_EMAIL: ${{ secrets.DEGAMETV_E2E_CREATOR_EMAIL }}
-      DEGAMETV_E2E_CREATOR_PASSWORD: ${{ secrets.DEGAMETV_E2E_CREATOR_PASSWORD }}
-      DEGAMETV_E2E_ADMIN_EMAIL: ${{ secrets.DEGAMETV_E2E_ADMIN_EMAIL }}
-      DEGAMETV_E2E_ADMIN_PASSWORD: ${{ secrets.DEGAMETV_E2E_ADMIN_PASSWORD }}
-      DEGAMETV_E2E_IDENTITY_VERIFICATION_ID: ${{ secrets.DEGAMETV_E2E_IDENTITY_VERIFICATION_ID }}
-      DEGAMETV_E2E_STOREFRONT_HOST: ${{ secrets.DEGAMETV_E2E_STOREFRONT_HOST }}
+      DEGAME_CI_CONTROL_URL: ${{ vars.DEGAME_CI_CONTROL_URL }}
+      DEGAME_CI_CONTROL_PUBLISHABLE_KEY: ${{ vars.DEGAME_CI_CONTROL_PUBLISHABLE_KEY }}
+      DEGAME_CI_OIDC_AUDIENCE: ${{ vars.DEGAME_CI_OIDC_AUDIENCE }}
     steps:
       - name: Checkout main
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -33,6 +30,21 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Load admin-managed test environment using GitHub OIDC
+        run: |
+          set -euo pipefail
+          : "${DEGAME_CI_CONTROL_URL:?Configure the non-secret DEG​​AME_CI_CONTROL_URL repository variable}"
+          : "${DEGAME_CI_CONTROL_PUBLISHABLE_KEY:?Configure the public control-plane publishable-key repository variable}"
+          : "${DEGAME_CI_OIDC_AUDIENCE:?Set this to the audience configured in Platform Admin}"
+          OIDC_TOKEN="$(curl --fail --silent --show-error -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${DEGAME_CI_OIDC_AUDIENCE}" | jq -r '.value')"
+          RESPONSE="$(curl --fail --silent --show-error -X POST "${DEGAME_CI_CONTROL_URL}" -H "Content-Type: application/json" -H "apikey: ${DEGAME_CI_CONTROL_PUBLISHABLE_KEY}" -H "Authorization: Bearer ${OIDC_TOKEN}" -d '{}')"
+          jq -e '.values | type == "object"' >/dev/null <<< "$RESPONSE"
+          while IFS= read -r line; do
+            key="${line%%=*}"
+            value="${line#*=}"
+            echo "::add-mask::${value}"
+            printf '%s=%s\\n' "$key" "$value" >> "$GITHUB_ENV"
+          done < <(jq -r '.values | to_entries[] | "\(.key)=\(.value)"' <<< "$RESPONSE")
       - name: Enforce immutable migration history
         run: node scripts/check-migration-immutability.mjs
       - name: Inventory migration SQL hashes
@@ -56,16 +68,13 @@ jobs:
           A11Y_PORT: 4174
         run: npm run test:a11y
       - name: Require authenticated E2E fixtures
-        env:
-          E2E_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          E2E_PUBLIC_SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           missing=()
-          for key in E2E_PUBLIC_SUPABASE_URL E2E_PUBLIC_SUPABASE_KEY DEGAMETV_E2E_CREATOR_EMAIL DEGAMETV_E2E_CREATOR_PASSWORD DEGAMETV_E2E_ADMIN_EMAIL DEGAMETV_E2E_ADMIN_PASSWORD DEGAMETV_E2E_IDENTITY_VERIFICATION_ID; do
+          for key in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY SUPABASE_TEST_DB_URL DEGAMETV_E2E_CREATOR_EMAIL DEGAMETV_E2E_CREATOR_PASSWORD DEGAMETV_E2E_ADMIN_EMAIL DEGAMETV_E2E_ADMIN_PASSWORD DEGAMETV_E2E_IDENTITY_VERIFICATION_ID; do
             if [ -z "${!key}" ]; then missing+=("$key"); fi
           done
           if [ "${#missing[@]}" -gt 0 ]; then
-            printf '::error::Authenticated E2E cannot be silently skipped. Configure these dedicated test-project secrets: %s\n' "${missing[*]}"
+            printf '::error::Authenticated E2E cannot be skipped. Configure these fields in Platform Admin > Verification Environment: %s\\n' "${missing[*]}"
             exit 1
           fi
       - name: Playwright end-to-end suite
@@ -101,14 +110,30 @@ jobs:
     name: Supabase migration and SQL security tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
     env:
-      # Dedicated disposable project only; never run migration tests against production.
-      SUPABASE_TEST_DB_URL: ${{ secrets.SUPABASE_TEST_DB_URL }}
+      DEGAME_CI_CONTROL_URL: ${{ vars.DEGAME_CI_CONTROL_URL }}
+      DEGAME_CI_CONTROL_PUBLISHABLE_KEY: ${{ vars.DEGAME_CI_CONTROL_PUBLISHABLE_KEY }}
+      DEGAME_CI_OIDC_AUDIENCE: ${{ vars.DEGAME_CI_OIDC_AUDIENCE }}
     steps:
       - name: Checkout main
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Load admin-managed disposable database target using GitHub OIDC
+        run: |
+          set -euo pipefail
+          : "${DEGAME_CI_CONTROL_URL:?Configure the non-secret DEGAME_CI_CONTROL_URL repository variable}"
+          : "${DEGAME_CI_CONTROL_PUBLISHABLE_KEY:?Configure the public control-plane publishable-key repository variable}"
+          : "${DEGAME_CI_OIDC_AUDIENCE:?Set this to the audience configured in Platform Admin}"
+          OIDC_TOKEN="$(curl --fail --silent --show-error -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${DEGAME_CI_OIDC_AUDIENCE}" | jq -r '.value')"
+          RESPONSE="$(curl --fail --silent --show-error -X POST "${DEGAME_CI_CONTROL_URL}" -H "Content-Type: application/json" -H "apikey: ${DEGAME_CI_CONTROL_PUBLISHABLE_KEY}" -H "Authorization: Bearer ${OIDC_TOKEN}" -d '{}')"
+          jq -e '.values.SUPABASE_TEST_DB_URL | type == "string" and length > 0' >/dev/null <<< "$RESPONSE"
+          DB_URL="$(jq -r '.values.SUPABASE_TEST_DB_URL' <<< "$RESPONSE")"
+          echo "::add-mask::${DB_URL}"
+          printf 'SUPABASE_TEST_DB_URL=%s\\n' "$DB_URL" >> "$GITHUB_ENV"
       - name: Setup Supabase CLI (pinned v2 stable channel)
         uses: supabase/setup-cli@v3
         with:
@@ -123,7 +148,7 @@ jobs:
       - name: Require disposable database test target
         run: |
           if [ -z "$SUPABASE_TEST_DB_URL" ]; then
-            echo "::error::Database security tests are mandatory. Configure SUPABASE_TEST_DB_URL to a dedicated disposable DeGame test database; production is not an acceptable test target."
+            echo "::error::Database security tests are mandatory. Configure the disposable target in Platform Admin > Verification Environment."
             exit 1
           fi
       - name: Run database security tests on disposable target
