@@ -82,3 +82,7 @@ export function parseAIInferenceResponse(
 export function isAIInferenceProtocol(value: unknown): value is AIInferenceProtocol {
   return value === "openai_compatible" || value === "anthropic_messages";
 }
+
+export function isAIEmbeddingProtocol(value: unknown): boolean {
+  return value === "openai_compatible";
+}
