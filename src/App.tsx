@@ -44,6 +44,7 @@ const FilmmakerApplications = lazy(() => import("./pages/admin/FilmmakerApplicat
 const StudioApplications = lazy(() => import("./pages/admin/StudioApplications"));
 const EmailSettings = lazy(() => import("./pages/admin/settings/EmailSettings"));
 const WhiteLabel = lazy(() => import("./pages/admin/settings/WhiteLabel"));
+const PlatformTestEnvironment = lazy(() => import("./pages/admin/settings/PlatformTestEnvironment"));
 const TicketManagement = lazy(() => import("./pages/admin/ticketing/TicketManagement"));
 const Payouts = lazy(() => import("./pages/admin/Payouts"));
 const Godmode = lazy(() => import("./pages/admin/Godmode"));
@@ -88,7 +89,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <ReleaseDomainRouter />
-            <Suspense fallback={<div className="min-h-screen bg-background text-foreground grid place-items-center"><span className="text-sm text-muted-foreground">Loading DeGameTV…</span></div>}>
+            <Suspense fallback={<div className="min-h-screen bg-background text-foreground grid place-items-center"><span className="text-sm text-muted-foreground">Loading…</span></div>}>
             <Routes>
               {/* ============ END-USER EXPERIENCE ============ */}
               <Route path="/" element={<Index />} />
