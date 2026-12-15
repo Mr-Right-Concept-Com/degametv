@@ -269,3 +269,33 @@
 - Queue: `c2672a4cea984765c1e497f2ca9c1dc6a10d4fe8`.
 - State: `1e5c80016225288b932fc0c567b35a186ccbaf0d`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
+
+
+## DEG-A11Y-005 — Cinema semantic feature fallback
+- **Status:** Implemented; one moderate heading-order issue remains under investigation.
+- **Files:** `src/pages/Cinema.tsx` (refactor commits `71ed61ae...` and `e9075659...`); `src/App.tsx` route commit `3af64672...`.
+- **Change:** Cinema now owns its FeatureGate inside MainLayout, so gated states retain the shared shell, main landmark and h1; `/cinema/:id` redirects to the canonical `/cinema` route.
+- **Verification:** Quality Gate run `49559788124` removed the previous missing-main and missing-h1 findings; it reports one moderate `heading-order` finding on `/cinema`.
+
+## DEG-A11Y-006 — Generic FeatureGate semantic fallback
+- **Status:** Implemented; latest expanded route audit pending.
+- **File/commit:** `src/components/auth/FeatureGate.tsx` — `8b34de185f8f394e44f70e4ec17e2f3e153549a8`.
+- **Change:** Route-level loading/unavailable states now expose a main landmark, h1, clear status text and return-to-DeGame link.
+
+## DEG-A11Y-007 — Expanded public route audit
+- **Status:** Implemented; latest expanded route audit pending.
+- **File/commit:** `scripts/a11y-audit.mjs` — `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`.
+- **Change:** Expand automated axe coverage from 13 to 20 public routes, including movie/content detail, checkout, VOD watch, live watch, guest claim and ticket routes.
+
+## DEG-A11Y-008 — Non-blocking violation diagnostics
+- **Status:** Implemented; latest expanded route audit pending.
+- **File/commit:** `scripts/a11y-audit.mjs` — `002d53506859d28b4a409abc2d3ce37a80b5aecd`.
+- **Change:** Include violating HTML and failure summaries for non-blocking axe findings.
+- **Latest runs:** Quality Gate `49560274459`; Phase 2 `49560274371`; both pending at last check.
+
+## Latest governance pointers
+- Audit report: `ccff9f07faee4108c177a99a0cd33e47b6ccfebf`.
+- Queue: `2e33b0981a80acb20ae9203b06356f34d5e4d90b`.
+- State: `6bbbae82f9c32d9489fbdbd4c78ef8b95856a6d3`.
+- Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
+
