@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
 import type { Database, Json } from "../_shared/database.types.ts";
+import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { z } from "npm:zod@3.25.76";
 
 const schema = z.object({
@@ -193,53 +194,31 @@ if (import.meta.main) serve(async (req: Request) => {
       await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Checkout endpoint host mismatch."}).eq("capability","payments").eq("provider_key",config.provider_key);
       throw new Error("invalid_payment_endpoint");
     }
-    const authHeader = typeof providerSettings.credential_header === "string" ? providerSettings.credential_header : "Authorization";
-    const authPrefix = typeof providerSettings.credential_prefix === "string" ? providerSettings.credential_prefix : "Bearer ";
     const callback = new URL("/buy/" + encodeURIComponent(screening.slug), siteOrigin).toString();
-    const checkoutAdapter = String(providerSettings.checkout_adapter ?? providerSettings.adapter ?? config.provider_key).toLowerCase();
     const metadata = { screening_id: screening.id, ticket_id: ticketId, platform: "degame_tv", reference };
-    let requestBody: string;
-    let contentType = "application/json";
-    if (checkoutAdapter === "stripe") {
-      const form = new URLSearchParams({
-        mode: "payment", success_url: callback + "?session_id={CHECKOUT_SESSION_ID}",
-        cancel_url: callback, customer_email: email, client_reference_id: reference,
-        "line_items[0][price_data][currency]": currency.toLowerCase(),
-        "line_items[0][price_data][unit_amount]": String(amountMinor),
-        "line_items[0][price_data][product_data][name]": screening.title,
-        "line_items[0][quantity]": "1",
-        "metadata[reference]": reference, "metadata[screening_id]": screening.id, "metadata[ticket_id]": ticketId,
-      });
-      requestBody = form.toString(); contentType = "application/x-www-form-urlencoded";
-    } else if (checkoutAdapter === "paystack") {
-      requestBody = JSON.stringify({ email, amount: amountMinor, currency, reference, callback_url: callback, metadata });
-    } else if (checkoutAdapter === "flutterwave") {
-      requestBody = JSON.stringify({ tx_ref: reference, amount: convertedMajor, currency, redirect_url: callback, customer: { email }, customizations: { title: "DeGameTV", description: screening.title }, meta: metadata });
-    } else {
-      requestBody = JSON.stringify({ customer: { email }, amount_minor: amountMinor, currency, reference, callback_url: callback, metadata });
-    }
+    const checkoutRequest = buildPaymentCheckoutRequest({
+      providerKey: config.provider_key,
+      credential: config.credential,
+      settings: providerSettings,
+    }, {
+      email,
+      amountMinor,
+      amountMajor: convertedMajor,
+      currency,
+      reference,
+      callbackUrl: callback,
+      metadata,
+      productName: screening.title,
+    });
     const response = await fetch(checkoutUrl, {
       method: "POST",
-      headers: { [authHeader]: authPrefix + config.credential, "Content-Type": contentType, Accept: "application/json" },
-      body: requestBody,
+      headers: checkoutRequest.headers,
+      body: checkoutRequest.body,
       signal: AbortSignal.timeout(15000),
     });
     const result = await response.json().catch(() => null);
-    let providerCheckoutUrl: string | null = null;
-    let providerCheckoutId: string | null = null;
-    if (checkoutAdapter === "paystack" && result?.status === true) {
-      providerCheckoutUrl = typeof result.data?.authorization_url === "string" ? result.data.authorization_url : null;
-      providerCheckoutId = typeof result.data?.reference === "string" ? result.data.reference : reference;
-    } else if (checkoutAdapter === "stripe" && response.ok) {
-      providerCheckoutUrl = typeof result?.url === "string" ? result.url : null;
-      providerCheckoutId = typeof result?.id === "string" ? result.id : null;
-    } else if (checkoutAdapter === "flutterwave" && response.ok && result?.status === "success") {
-      providerCheckoutUrl = typeof result.data?.link === "string" ? result.data.link : null;
-      providerCheckoutId = result.data?.id ? String(result.data.id) : null;
-    } else if (checkoutAdapter === "generic" && response.ok && result?.authorized === true) {
-      providerCheckoutUrl = typeof result.checkout_url === "string" ? result.checkout_url : null;
-      providerCheckoutId = typeof result.provider_checkout_id === "string" ? result.provider_checkout_id : null;
-    }
+    const { checkoutUrl: providerCheckoutUrl, checkoutId: providerCheckoutId } =
+      parsePaymentCheckoutResponse(checkoutRequest.adapter, response.ok, result, reference);
     if (!response.ok || !providerCheckoutUrl) {
       await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Checkout initialization failed."}).eq("capability","payments").eq("provider_key",config.provider_key);
       await admin.from("guest_payment_orders").update({ status: "failed" }).eq("provider_reference", reference);
