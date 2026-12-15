@@ -22,7 +22,7 @@ async function walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const path = resolve(directory, entry.name);
     if (entry.isDirectory()) output.push(...await walk(path));
-    else if (/\.[cm]?[jt]sx?$/.test(entry.name)) output.push(path);
+    else if (/\.(?:[cm]?[jt]sx?|dart)$/.test(entry.name)) output.push(path);
   }
   return output;
 }
