@@ -17,6 +17,10 @@ const Message = z.object({
 const Body = z.object({ messages: z.array(Message).min(1).max(20) }).strict();
 const respond = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
+const asRecord = (value: unknown): Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
 const validBaseUrl = (value: string) => {
   const url = new URL(value);
   if (url.protocol !== "https:" && url.hostname !== "localhost") throw new Error("AI provider base URL must use HTTPS.");
@@ -94,7 +98,9 @@ Deno.serve(async (req) => {
     for (const binding of allowed) {
       try {
         if (!binding.base_url) throw new Error("Provider base URL is missing.");
-        const endpointPath = binding.endpoints?.completion;
+        const providerSettings = asRecord(binding.settings);
+        const providerEndpoints = asRecord(binding.endpoints);
+        const endpointPath = providerEndpoints.completion;
         if (typeof endpointPath !== "string" || !endpointPath.startsWith("/") || endpointPath.startsWith("//")) {
           throw new Error("Provider completion endpoint is not configured.");
         }
@@ -110,11 +116,11 @@ Deno.serve(async (req) => {
         const credential = binding.is_live ? secret?.live_credential : secret?.test_credential;
         if (secretError || !credential) throw new Error("Provider credential is unavailable.");
 
-        const protocol = binding.settings?.protocol;
+        const protocol = providerSettings.protocol;
         if (protocol !== "openai_compatible" && protocol !== "anthropic_messages") {
           throw new Error("Provider protocol is not supported by the configured adapter.");
         }
-        const model = policy.model_key || binding.settings?.model;
+        const model = policy.model_key || providerSettings.model;
         if (typeof model !== "string" || !model.trim()) throw new Error("AI model is not configured.");
 
         const inferenceRequest = buildAIInferenceRequest({
@@ -125,8 +131,8 @@ Deno.serve(async (req) => {
           systemPolicy,
           input: userInput,
           credential,
-          authHeader: typeof binding.settings?.auth_header === "string" ? binding.settings.auth_header : "Authorization",
-          authPrefix: typeof binding.settings?.auth_prefix === "string" ? binding.settings.auth_prefix : "Bearer ",
+          authHeader: typeof providerSettings.auth_header === "string" ? providerSettings.auth_header : "Authorization",
+          authPrefix: typeof providerSettings.auth_prefix === "string" ? providerSettings.auth_prefix : "Bearer ",
         });
         const upstream = await fetch(target, {
           method: "POST",
@@ -137,7 +143,7 @@ Deno.serve(async (req) => {
         if (!upstream.ok) throw new Error("AI provider returned HTTP " + upstream.status);
 
         const response: unknown = await upstream.json();
-        const responsePath = typeof binding.settings?.response_path === "string" ? binding.settings.response_path : "";
+        const responsePath = typeof providerSettings.response_path === "string" ? providerSettings.response_path : "";
         const output = parseAIInferenceResponse(protocol, "text", response, responsePath);
         if (typeof output !== "string" || !output.trim()) throw new Error("AI provider returned no text output.");
 
