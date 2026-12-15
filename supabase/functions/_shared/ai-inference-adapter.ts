@@ -78,3 +78,7 @@ export function parseAIInferenceResponse(
   if (protocol === "anthropic_messages") return readPath(payload, "content.0.text");
   return readPath(payload, "choices.0.message.content");
 }
+
+export function isAIInferenceProtocol(value: unknown): value is AIInferenceProtocol {
+  return value === "openai_compatible" || value === "anthropic_messages";
+}
