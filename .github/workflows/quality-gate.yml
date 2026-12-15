@@ -105,13 +105,11 @@ jobs:
           test -n "$(find supabase/tests -maxdepth 1 -type f -name 'phase1_*.sql' -print -quit)"
           test -f supabase/tests/phase2_creator_os_security.sql
           test -f supabase/tests/pass4b_release_gate_security.sql
-      - name: Run linked database security tests when credentials exist
+      - name: Require disposable database test target
         run: |
-          if [ -n "$SUPABASE_DB_URL" ]; then
-            supabase test db --db-url "$SUPABASE_DB_URL"
-          elif [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
-            supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
-            supabase test db --linked
-          else
-            echo "Database tests skipped: configure SUPABASE_DB_URL or SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD."
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Database security tests are mandatory. Configure SUPABASE_DB_URL to a dedicated disposable DeGame test database; production is not an acceptable test target."
+            exit 1
           fi
+      - name: Run database security tests on disposable target
+        run: supabase test db --db-url "$SUPABASE_DB_URL"
