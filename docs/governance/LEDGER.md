@@ -192,3 +192,30 @@
 - Fetched from `main` and checked: baseline audit, queue, state, ledger, navigation map, control index, `index.html`, PWA manifest, page-title hook, BrandingProvider and guest watch email function.
 - Expected DeGame identity/domain/migration guard markers were present in the relevant files.
 - Readback verifies GitHub file contents only. It does not verify Vercel deployment, live DNS, Supabase runtime configuration, provider delivery or end-to-end customer journeys.
+
+
+## DEG-DESIGN-HOME-001 — Premiere Week Home slice
+- **Status:** Source implemented; E2E verification pending due missing frontend env in the first run.
+- **Source commit:** `src/pages/Index.tsx` — `1c033bab215dadd46ddabfc502a6486a81907341`.
+- **Test commit:** `tests/e2e/premiere-week.spec.ts` — `16f25c8bbb191bdaff46d8a0d3431462e493b3c4`.
+- **Behavior:** real published future screenings only; seven-day horizontal timeline grouped by local day; real countdown labels; price-aware ticket/details actions; explicit loading and empty states; no invented live status; past events removed from Coming Up; fixed 90-day replay claim removed; “Tonight on DeGame” home signature.
+- **Verification:** lint/typecheck/build passed in Quality Gate run `49557518223` at workflow commit `41b9d8e`; accessibility/E2E were pending at the last check. Earlier run `49556691619` failed the two new tests because Vite Supabase environment variables were empty and the public app shell could not initialize.
+
+## DEG-CI-001 — Supabase CLI setup rate-limit fix
+- **Status:** Setup verified.
+- **Workflow commit:** `ce50165d72afe59fc1b6bb024c2a750b5f6b1fe2`.
+- **Change:** use `supabase/setup-cli@v3` with `version: v2.stable`; CLI `2.122.1` installed successfully, avoiding the GitHub API rate-limited `latest` lookup.
+- **Limit:** DB SQL tests skip without `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`.
+
+## DEG-CI-002 — Isolated public-shell E2E fallback
+- **Status:** Implemented; verification pending.
+- **Workflow commit:** `41b9d8e21cf77ec3cf0b616aba7a84e9122a5692`.
+- **Change:** Playwright job falls back to `http://127.0.0.1:54321` and a non-secret placeholder public key only when public Supabase secrets are absent. It is test-only and not used for deployment.
+- **Latest Quality Gate run:** `49557518223` was in progress at last check.
+- **Limit:** This enables public shell rendering only; authenticated journeys still require real test credentials and real DB/provider integration evidence.
+
+## Latest control updates
+- Baseline audit: `227419b3aec0bfe5d8820d91cef1552eea684746`.
+- Queue: `cd01e8927cfe3fe530088602bd57d7eb1d051eb3`.
+- State: `6d7fbc852a432952af320a8438210cf136d413e4`.
+- Navigation map: `3860c5b7bba4b8e9a6f3a6a9d6cf3c5d5e6d9c5` (previous recorded value; refresh exact commit before final report).
