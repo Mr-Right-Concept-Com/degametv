@@ -268,3 +268,52 @@ export async function presignS3CompatibleObject(
   url.searchParams.set("X-Amz-Signature", hex(await hmac(await signingKey(config.secretAccessKey, day, config.region), toSign)));
   return url.toString();
 }
+
+export type ObjectStorageRequest = {
+  key: string;
+  method: string;
+  query?: Record<string, string>;
+  body?: string;
+  headers?: Record<string, string>;
+  bucket?: string;
+};
+
+export type ObjectStoragePresignRequest = {
+  key: string;
+  method: "GET" | "PUT";
+  contentType?: string;
+  bucket?: string;
+  expiresSeconds?: number;
+};
+
+/** DeGame-owned object-storage port implemented by the selected protocol adapter. */
+export type ObjectStorageAdapter = {
+  bucket: string;
+  deliveryBucket: string;
+  requestObject(request: ObjectStorageRequest): Promise<Response>;
+  presignObject(request: ObjectStoragePresignRequest): Promise<string>;
+  presignMultipartPart(key: string, uploadId: string, partNumber: number, checksum: string): Promise<string>;
+  listMultipartParts(key: string, uploadId: string): Promise<StoredMultipartPart[]>;
+  ensureCors(bucket: string): Promise<void>;
+  copyObject(sourceKey: string, destinationKey: string, destinationBucket: string): Promise<Response>;
+};
+
+export function createObjectStorageAdapter(binding: S3CompatibleBinding): ObjectStorageAdapter {
+  const config = resolveS3CompatibleStorage(binding);
+  return {
+    bucket: config.bucket,
+    deliveryBucket: config.deliveryBucket,
+    requestObject: ({ key, method, query = {}, body, headers = {}, bucket = config.bucket }) =>
+      s3CompatibleRequest(config, key, method, query, body, headers, bucket),
+    presignObject: ({ key, method, contentType, bucket = config.bucket, expiresSeconds = 900 }) =>
+      presignS3CompatibleObject(config, key, method, contentType, bucket, expiresSeconds),
+    presignMultipartPart: (key, uploadId, partNumber, checksum) =>
+      presignS3CompatiblePart(config, key, uploadId, partNumber, checksum),
+    listMultipartParts: (key, uploadId) => listS3CompatibleMultipartParts(config, key, uploadId),
+    ensureCors: (bucket) => ensureS3CompatibleBucketCors(config, bucket),
+    copyObject: (sourceKey, destinationKey, destinationBucket) =>
+      s3CompatibleRequest(config, destinationKey, "PUT", {}, undefined, {
+        "x-amz-copy-source": "/" + config.bucket + "/" + sourceKey,
+      }, destinationBucket),
+  };
+}
