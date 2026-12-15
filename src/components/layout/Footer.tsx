@@ -9,21 +9,21 @@ export function Footer() {
             <Link to="/" className="flex items-center gap-2 mb-4">
               <img
                 src="/brand/degametv-lockup.svg"
-                alt="DeGameTV"
+                alt="DeGame"
                 className="h-auto w-[180px] max-w-full object-contain"
               />
             </Link>
             <p className="text-muted-foreground text-sm mb-4 max-w-sm">
-              Experience exclusive African cinema premieres from anywhere in the world.
+              Discover African films, premieres and live experiences from creators around the world.
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4 text-accent">Browse</h3>
+            <h2 className="font-semibold mb-4 text-accent">Browse</h2>
             <ul className="space-y-2">
-              <li><Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Now Showing</Link></li>
-              <li><Link to="/cinema" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Upcoming Screenings</Link></li>
-              <li><Link to="/producers" className="text-sm text-muted-foreground hover:text-foreground transition-colors">For Producers</Link></li>
+              <li><Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Home</Link></li>
+              <li><Link to="/cinema" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cinema &amp; Premieres</Link></li>
+              <li><Link to="/producers" className="text-sm text-muted-foreground hover:text-foreground transition-colors">For Creators</Link></li>
               <li><Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">My Dashboard</Link></li>
             </ul>
           </div>
@@ -48,7 +48,7 @@ export function Footer() {
 
         <div className="mt-12 pt-8 border-t border-border/50 text-center">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} DeGameTV. All rights reserved.
+            © {new Date().getFullYear()} DeGame. All rights reserved.
           </p>
         </div>
       </div>
