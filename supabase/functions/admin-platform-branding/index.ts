@@ -8,7 +8,7 @@ const brandConfig = z.record(z.string(), z.unknown()).superRefine((value, ctx) =
   if (typeof name !== "string" || name.trim().length < 1 || name.trim().length > 80) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["platformName"], message: "Platform name must be 1–80 characters." });
   }
-  for (const key of ["controlDomain", "releaseDomain"]) {
+  for (const key of ["customDomain", "controlDomain", "releaseDomain"]) {
     const domain = value[key];
     if (domain !== undefined && domain !== "" && (typeof domain !== "string" ||
       !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(domain))) {
