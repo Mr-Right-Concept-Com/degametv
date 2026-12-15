@@ -30,6 +30,7 @@ export default function LiveWatch() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [loading, setLoading] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
   const [error, setError] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [currency, setCurrency] = useState('NGN');
@@ -60,6 +61,8 @@ export default function LiveWatch() {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError('');
     const authorize = async () => {
       if (!user?.id) { setError('Sign in to access your purchased event.'); setLoading(false); return; }
       if (!streamId) { setError('The event link is invalid.'); setLoading(false); return; }
@@ -108,12 +111,12 @@ export default function LiveWatch() {
         video.load();
       }
     };
-  }, [streamId, mode, user?.id]);
+  }, [streamId, mode, user?.id, retryCount]);
 
   return <MainLayout>
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-5 sm:px-4 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-primary">{mode === 'live' ? 'Live screening room' : 'On-demand replay'}</p><h1 className="text-2xl font-bold">{streamSummary?.title || (mode === 'live' ? 'Live event' : 'Event replay')}</h1>{streamSummary?.description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{streamSummary.description}</p>}</div>{mode === 'live' && streamSummary && <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs"><span className="h-2 w-2 rounded-full bg-destructive" aria-hidden="true"/><span className="font-semibold">LIVE</span>{typeof streamSummary.viewer_count === 'number' && <span className="text-muted-foreground">{streamSummary.viewer_count.toLocaleString()} watching</span>}</div>}</div>
-      {error ? <Card><CardContent className="p-8 text-center space-y-3"><AlertCircle className="mx-auto h-10 w-10 text-destructive"/><p className="font-medium">{error}</p><Button asChild><Link to="/tickets">Return to My Tickets</Link></Button></CardContent></Card> :
+      {error ? <Card><CardContent className="p-8 text-center space-y-3"><AlertCircle className="mx-auto h-10 w-10 text-destructive"/><p className="font-medium">{error}</p><div className="flex flex-wrap justify-center gap-2"><Button onClick={() => { setError(''); setLoading(true); setRetryCount(count => count + 1); }}>Retry secure playback</Button><Button variant="outline" asChild><Link to="/tickets">Return to My Tickets</Link></Button></div></CardContent></Card> :
         <div className="overflow-hidden rounded-2xl bg-black aspect-video relative">
           <video ref={videoRef} controls playsInline autoPlay className="h-full w-full" />
           {mode === "live" && streamId && <LiveGiftOverlay streamId={streamId} />}
