@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** Item 1 — repository baseline audit.  
+**Current cursor:** Item 1 — repository baseline audit (`in-progress`). Initial GitHub/Supabase/CI audit evidence is recorded in [`docs/audits/2026-12-15-degame-baseline-audit.md`](../audits/2026-12-15-degame-baseline-audit.md); migration-history, full source/SQL inventory, PR #2 and real-system E2E reconciliation remain open.  
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -14,7 +14,7 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 
 | Order | ID | Work item | Depends on | Status | Exit evidence |
 |---:|---|---|---|---|---|
-| 1 | DEG-BASE-001 | Full baseline audit: repo, routes, UI, schema, migrations, RLS/RBAC, functions, jobs, clients, providers/Vault, CI, tests, deployments, PRs, secrets exposure and existing product docs; map all current journeys and reconcile target specs. | Governance baseline | todo | Exact-commit current-state inventory, severity register, duplicate map, T1+T2 evidence where runnable |
+| 1 | DEG-BASE-001 | Full baseline audit: repo, routes, UI, schema, migrations, RLS/RBAC, functions, jobs, clients, providers/Vault, CI, tests, deployments, PRs, secrets exposure and existing product docs; map all current journeys and reconcile target specs. | Governance baseline | in-progress | Initial connected inventory recorded; complete exact migration mapping, source/SQL consumer map, PR #2 reconciliation, runtime/provider proof and real E2E evidence before closing |
 | 2 | DEG-IDENTITY-001 | Verify ordinary-user identity, guest/account claim, one Creator/Business application journey, KYC/KYB evidence, unified review queue, approval policy, Studio grants, teams and RBAC. | DEG-BASE-001 | todo | E2E identity/verification/permission evidence and safe migration plan |
 | 3 | DEG-CATALOG-001 | Audit and reconcile canonical catalogue, title/event/series/episode/clip contracts, media ingestion/assets, rights, QC, metadata, accessibility and publishing lifecycle. | DEG-BASE-001 | todo | Canonical map and publish journey evidence |
 | 4 | DEG-LIVE-001 | Verify live provisioning, browser/encoder/mobile ingest, provider lifecycle, signed webhooks, retries, failover, health, recording and replay processing. | DEG-BASE-001; DEG-CATALOG-001 | todo | Real provider-backed live/record/replay evidence or explicit external blocker |
@@ -32,6 +32,14 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 | 16 | DEG-ADMIN-001 | Complete Mission Control: platform pulse, alerts, verification queue, entity management, controlled impersonation, providers, branding, modules, fees, policies, domains and homepage curation. | DEG-IDENTITY-001; DEG-OPS-001; DEG-COMMERCE-001 | todo | RBAC, audit, step-up and rollback E2E evidence |
 | 17 | DEG-MOBILE-001 | Complete PWA/native cross-device experience, mobile player, swipe-up panel, ticket wallet, deep links, push and shared API/entitlement contracts. | DEG-VIEWER-001; DEG-PLAYBACK-001; DEG-OPS-001 | todo | Cross-device identity, ticket and playback E2E evidence |
 | 18 | DEG-RELEASE-001 | Full acceptance E2E, accessibility, security, performance, resilience, backup/restore, payment reconciliation, provider failure, legal/rights, operations and production GO/NO-GO. | All applicable prior items | todo | Exact-commit T1+T2 release evidence; no unresolved P0/P1 |
+
+## Current baseline evidence and hard stops
+
+- Audit report: [`docs/audits/2026-12-15-degame-baseline-audit.md`](../audits/2026-12-15-degame-baseline-audit.md).
+- Main code fix: `ece5b9cdea569512a845c126fc0145dcf655e74f` (`media-ingest-worker` nullable owner guard); exact-commit lint/typecheck/build/a11y/Deno checks passed. E2E: 1 passed, 5 skipped; DB SQL tests skipped. This does not close the baseline.
+- Current connected DB: 82 public tables, all RLS-enabled; 272 recorded migrations. Repository: 274 migration files, including three duplicate version prefixes. **Do not run `supabase db push`, migration repair or remote DDL until exact migration content/version mapping is complete.**
+- Payment, email and video provider capabilities are not live-enabled; real provider E2E remains blocked.
+- PR #2 is a draft, not mergeable, based on an older main commit. Reconcile feature-by-feature; do not merge wholesale.
 
 ## Queue rules
 
