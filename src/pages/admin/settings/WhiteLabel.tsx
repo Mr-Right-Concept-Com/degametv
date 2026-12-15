@@ -84,8 +84,8 @@ export default function WhiteLabel() {
           fontFamily: textValue('fontFamily', previous.fontFamily),
           customDomain: textValue('customDomain', previous.customDomain),
           supportEmail: textValue('supportEmail', previous.supportEmail),
-          logoUrl: textValue('logoUrl', previous.logoUrl),
-          faviconUrl: textValue('faviconUrl', previous.faviconUrl),
+          logoUrl: /degametv/i.test(textValue('logoUrl', previous.logoUrl)) ? '' : textValue('logoUrl', previous.logoUrl),
+          faviconUrl: /degametv/i.test(textValue('faviconUrl', previous.faviconUrl)) ? '/brand/platform-icon.svg' : textValue('faviconUrl', previous.faviconUrl),
         }));
       }
 
