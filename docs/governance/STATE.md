@@ -381,3 +381,13 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - The SQL proposal depends on DEG-BRAND-002 capability tables and Vault. Neither proposal has been applied; neither new Edge Function has been deployed. The UI/API therefore is source-prepared but not yet live. Do not claim the CI gates are operational until the migrations are rehearsed/applied and functions deployed.
 - Attempted creation of a new project in the explicitly selected connected DeGame organization `htedyycgxdfxgnqflofb`; Supabase rejected it because the organization is at its active free-project limit. Supabase Branch is the available disposable route, but the quote is `$0.01344/hour`. No branch was created because explicit cost approval is required. Production was not used as a test target.
 - Latest source implementation commit recorded at this entry: `506350166adea2a85629fe59c484e751c2c9c279`. No exact-commit Actions run or successful build/typecheck has been observed. DEG-BASE-001 remains IN_PROGRESS.
+
+
+## 2026-12-15 — Founder 17-screen benchmark implementation started
+
+- Target branch: `main`; starting HEAD `c96f0d954514db8110ed2f31fb1d891ce75fd5bb`.
+- `DEG-DESIGN-RED-001` committed `src/index.css` as `1b6ca1365227dd3f6ef9a2a49fff333c11d4d0a2`: near-black/charcoal global surfaces, DeGame red primary, restrained gold accent. T1 is not verified because CI failed before build steps.
+- `DEG-DESIGN-REF-001` committed `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md` as `e1372c3b67db0ee1bf713915d0bdbd790f90db21`, inventorying 10 mobile and 7 desktop reference images and their visible interactions.
+- Exact-commit CI for `1b6ca136`: Quality Gate `49628004311` and Phase 2 `49628004272` failed. Quality Gate: brand guard flagged eight existing legacy display-name literals; Deno Edge Function typecheck failed on missing `npm:jose@5`; database job blocked by absent `DEGAME_CI_CONTROL_URL`, `DEGAME_CI_CONTROL_PUBLISHABLE_KEY`, and `DEGAME_CI_OIDC_AUDIENCE`. Lint/typecheck/build/accessibility/E2E did not run after the early brand-guard failure.
+- No DB migrations, provider activation, function deployment, or production configuration changes were made. No GitHub branch or PR was created.
+- Next: fix the existing brand guard findings and Deno dependency wiring without weakening architecture checks; then continue route-to-screen reconciliation and implement the public Home slice.
