@@ -91,6 +91,13 @@ Verified inventory:
 - Vercel deployment for `1c033ba` was canceled by the project's ignored-build-step configuration. No production deployment is claimed.
 - This is an independent read-only UI slice; no DB schema, payments, identity or provider configuration was changed. Remaining Premiere Night surfaces are not implemented yet.
 
+### DEG-A11Y-001 — Brand-aware WCAG contrast
+- **Status:** Implemented; exact-commit accessibility verification pending.
+- **Files/commits:**
+  - `src/components/branding/BrandingProvider.tsx`: `b568c249e80ab387dcc638ba0665357f3a1a6ef7` — calculate relative luminance and select black or white foreground with the stronger WCAG contrast for the admin-configured primary/accent colors.
+  - `src/index.css`: `aa8ed7a2a15497200188ec8b500e2c3c471fd8d9` — compliant default primary/sidebar foreground tokens.
+- **Finding:** Quality Gate run `49557518223` exposed 11 serious color-contrast violations across 11 public routes, all on primary buttons/nav ticket CTA. The next run `49558241902` includes the correction; lint, typecheck, build, Edge Function checks and Supabase CLI setup passed; accessibility/E2E were pending at last check.
+
 ## 4. P0 blockers — no shortcuts
 
 1. **Migration history:** 274 local migration files vs 272 remote records; three duplicate local timestamp prefixes and non-one-to-one version/name history. Do not run `supabase db push`, migration repair or remote DDL until a content-level mapping and safe plan are complete.
