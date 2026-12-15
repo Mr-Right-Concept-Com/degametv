@@ -264,6 +264,14 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 - T1 CI checks passed. T2 real-system media callback, provider, payment and authenticated E2E remain unverified because required test credentials/providers are absent.
 - No remote function deployment, database migration or production configuration change was performed.
 
+### CI and independent Home implementation after baseline
+
+- `.github/workflows/quality-gate.yml` commit `ce50165d72afe59fc1b6bb024c2a750b5f6b1fe2` replaces `supabase/setup-cli@v1` with `supabase/setup-cli@v3` pinned to `v2.stable`. This avoids the `latest` release lookup that had failed with GitHub API rate limiting, while keeping CLI v2 command semantics. The next run installed Supabase CLI `2.122.1` successfully. The database test step still skips because CI database credentials are absent.
+- `src/pages/Index.tsx` commit `1c033bab215dadd46ddabfc502a6486a81907341` adds the seven-day Premiere Week timeline using actual published future screenings, local countdown labels, price-aware ticket/details links, and loading/empty states. It changes the homepage signature to “Tonight on DeGame”, filters past events from the Coming Up rail, and removes the fixed 90-day replay claim.
+- `tests/e2e/premiere-week.spec.ts` commit `16f25c8bbb191bdaff46d8a0d3431462e493b3c4` adds public desktop and mobile smoke tests for the schedule.
+- Quality Gate run `49556691619` at source commit `1c033ba`: lint, typecheck, production build, Edge Function checks and pinned Supabase CLI setup passed; accessibility and Playwright were still running at the last check. Database tests skipped due missing secrets.
+- Vercel deployment `dpl_BAs9kmb7G8NMrviF5fPHuPMP32Kd` for commit `1c033ba` was canceled by the configured ignored-build-step. This code is not deployed to the public site. No production settings were changed.
+
 ## 11. Next audit/implementation sequence
 
 1. Finish `DEG-BASE-001`: exact migration mapping, all relevant routes and service consumers, PR #2 feature-by-feature reconciliation, provider capability inventory, deployment verification and current DB security function review.
