@@ -68,3 +68,5 @@ Added `scripts/check-brand-identity.mjs` and wired it into both the main Quality
 - The contact screen uses the runtime platform name and configured support email. It no longer hardcodes the legacy support mailbox; when no support address is configured it fails clearly instead of opening an obsolete address.
 - Guest ticket confirmation email now loads the public brand registry and uses the configured name for HTML, subject and text. A legacy DeGameTV value is normalized to DeGame; missing branding falls back to the neutral label Platform.
 - The identity regression guard now includes Auth and Contact plus assertions that the ticket email uses the runtime brand.
+
+**Support contact note:** the live branding and platform-settings records contain no configured support email. The Contact page therefore shows an explicit unconfigured state and does not fall back to the retired hardcoded mailbox. A platform administrator must set the support email in the canonical brand configuration after the capability migration is rehearsed and enabled.
