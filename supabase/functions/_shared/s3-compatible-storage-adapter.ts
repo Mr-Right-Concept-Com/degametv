@@ -323,3 +323,7 @@ export function createObjectStorageAdapter(binding: S3CompatibleBinding): Object
     ensureCors: (bucket) => ensureS3CompatibleBucketCors(config, bucket),
   };
 }
+
+export function isObjectStorageAdapterKey(value: unknown): boolean {
+  return typeof value === "string" && (value.trim().toLowerCase() === "s3_compatible" || value.trim().toLowerCase() === "s3-compatible");
+}
