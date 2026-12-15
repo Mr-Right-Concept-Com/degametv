@@ -32,6 +32,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Inventory migration SQL hashes
+        run: node scripts/migration-content-inventory.mjs
       - name: Install locked dependencies
         run: npm ci
       - name: Lint
