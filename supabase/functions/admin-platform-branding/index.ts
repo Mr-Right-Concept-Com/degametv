@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     .select("role").eq("user_id", auth.user.id).in("role", ["platform_admin", "super_admin"]);
   if (rolesError || !roles?.length) return json({ error: "Platform administrator access required." }, 403);
 
-  const capabilityKey = `platform.branding.${parsed.data.action}`;
+  const capabilityKey = parsed.data.action === "list" ? "platform.branding.read" : `platform.branding.${parsed.data.action}`;
   const { data: capability, error: capabilityError } = await admin.from("platform_capabilities")
     .select("id").eq("capability_key", capabilityKey).eq("is_active", true).maybeSingle();
   if (capabilityError || !capability) return json({ error: "Platform capability registry is not ready." }, 503);
