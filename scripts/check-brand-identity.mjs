@@ -89,7 +89,7 @@ const compatibilityAllowlist = new Set([
   "supabase/functions/send-watch-email/index.ts",
   "api/manifest.js",
 ]);
-const literalBrand = /(?:['"`])\s*(?:DeGameTV|DeGame\s+TV|DeGame)\s*(?:['"`])/i;
+const literalBrand = /(?:['"])\s*(?:DeGameTV|DeGame\s+TV|DeGame)\s*(?:['"])|>\s*(?:DeGameTV|DeGame\s+TV|DeGame)\s*</i;
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".html", ".json", ".webmanifest"]);
 function walk(directory) {
   for (const entry of readdirSync(directory)) {
