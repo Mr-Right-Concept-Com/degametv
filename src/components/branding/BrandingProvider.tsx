@@ -119,11 +119,12 @@ function hsl(hex: string): string {
 function contrastForeground(hex: string): string {
   const raw = hex.replace('#', '');
   if (!/^[0-9a-f]{6}$/i.test(raw)) return '0 0% 100%';
-  const channels = [0, 2, 4].map(index => Number.parseInt(raw.slice(index, index + 2), 16) / 255);
-  const linear = channels.map(channel =>
-    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-  );
-  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  const linearize = (channel: number) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  const red = linearize(Number.parseInt(raw.slice(0, 2), 16) / 255);
+  const green = linearize(Number.parseInt(raw.slice(2, 4), 16) / 255);
+  const blue = linearize(Number.parseInt(raw.slice(4, 6), 16) / 255);
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
   const contrastWithWhite = 1.05 / (luminance + 0.05);
   const contrastWithBlack = (luminance + 0.05) / 0.05;
   return contrastWithBlack >= contrastWithWhite ? '0 0% 0%' : '0 0% 100%';
