@@ -105,7 +105,7 @@ begin
     if not (v_key = any(v_allowed)) then
       raise exception 'unsupported_test_secret_field: %', v_key using errcode = '22023';
     end if;
-    if v_value is null or length(v_value) = 0 or length(v_value) > 12000 or v_value ~ E'[\\r\\n]' then
+    if v_value is null or length(v_value) = 0 or length(v_value) > 12000 or v_value ~ E'[\r\n]' then
       raise exception 'invalid_test_secret_value: %', v_key using errcode = '22023';
     end if;
 
