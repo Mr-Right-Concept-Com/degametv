@@ -156,6 +156,39 @@ Open draft PR #2, “Implement Creator OS scheduled events, private screenings a
 - Some PR features may already have been superseded by later main migrations/services. Compare semantics, schema and runtime state before porting anything.
 - Historical Vercel bot comments report the free-plan daily deployment limit; current deployment status was not established in this audit.
 
+### PR #2 feature-by-feature reconciliation against current main and connected DB
+
+The following comparison was performed after the initial path comparison. It prevents importing superseded PR migrations or duplicating existing main services.
+
+| PR #2 addition | Current main / connected DB evidence | Reconciliation decision |
+|---|---|---|
+| `EventInvitationsDialog.tsx` | `src/components/studio/EventInvitations.tsx` is embedded in `StudioScreenings.tsx` | Existing equivalent; do not port a duplicate dialog |
+| `InviteLanding.tsx` | `/event-invite/accept` uses `EventInviteAccept.tsx`; `/invited/:screeningId` uses `InvitedEvent.tsx` | Existing invitation journey; improve only where acceptance criteria show gaps |
+| `manage-event-invitations` | Main has `manage-event-invites` with create/accept/revoke/list/my-invitations/get-invited-event actions | Existing equivalent; do not add second function |
+| `confirm-event-delivery` Edge Function | Database has `confirm_event_delivery(uuid,uuid,jsonb)`, service-role/super-admin gated | Existing RPC; do not add a duplicate edge wrapper without a client/security need |
+| `LiveGiftFeed.tsx` and `event_live_gift_feed` | Main has `get_event_contribution_feed` RPC, `EventContributionFeed.tsx` and `LiveGiftOverlay.tsx` | Existing display path; no duplicate feed table needed unless measured load/Realtime requirements justify it |
+| `event_settlement_holds` extensions | Table exists with content target, delivery evidence, delivery confirmation and release timestamps; `guard_event_settlement_hold`, `confirm_event_delivery` and `refresh_event_settlement_holds` exist | Main has evolved settlement logic; compare semantics before any change |
+| `event_notification_outbox` | Table and `dispatch-event-notifications` worker exist; `claim_event_notification_outbox` exists | Existing outbox; no duplicate table/worker |
+| Generic `event_ticket_reservations` + `live_streams.ticket_capacity` | Neither table nor `ticket_capacity` column exists. Main has `event_early_bird_reservations` only, which reserves early-bird slots | **Genuine gap:** general event capacity/atomic inventory reservation is not proven; design canonical reservation model before porting |
+| Complimentary private invitation ticket issuance | Current `manage-event-invites` accepts invite; `InvitedEvent.tsx` lets an accepted user claim a free pass or purchase a paid ticket. No `accept_event_invitation` RPC or invite-linked complimentary ticket columns found | Current invite acceptance is not auto-ticket issuance. Decide whether automatic complimentary pass on acceptance is a required DeGame policy; do not add silently |
+| Ticket playback session table | PR table `screening_ticket_playback_sessions` absent. Main uses `screening_playback_sessions`, `authorize_screening_ticket_playback` and legacy ticket session fields/RPC | Main appears to have a canonical replacement; test both canonical and legacy paths rather than porting another session table |
+| Verified gift feed table | Absent; current contribution feed RPC is used by the UI | Existing functional approach; realtime/performance remains a separate verification task |
+| Content-level fan contributions and settlement | `event_contributions.content_id` and `event_settlement_holds.content_id` exist | Existing equivalent; verify ledger and settlement end-to-end |
+| Durable notifications and settlement release | Outbox, cancellation enqueue RPC, settlement hold guard, delivery confirmation and settlement maintenance exist | Core foundations exist; lifecycle coverage and crash/retry behavior need further tests |
+| Worker lease recovery (`claimed_at`) | `event_notification_outbox` has no `claimed_at`; claim RPC reclaims `processing` rows based on `created_at < now()-15 minutes` | **Reliability gap:** lease timestamp/heartbeat semantics should be evaluated to prevent a long-running worker from being reclaimed and sending duplicate notifications |
+| Event lifecycle status notifications | `manage-event` explicitly queues cancellation notifications; no screening lifecycle notification trigger was found in the current trigger inventory | **Coverage gap to verify:** start/live/replay/ended transitions need idempotent outbox notifications |
+| Screening ticket revocation | `screening_tickets` has refund/session fields but no `revoked_at`; canonical `tickets` does have `revoked_at` | Legacy screening-ticket revocation model is incomplete relative to the PR; define canonical entitlement revocation before changing schema |
+| `event-commerce.spec.ts` | Not present in main; CI currently has only 6 Playwright tests, 5 skipped | **E2E gap:** create dedicated checkout, capacity, invitation, gift and settlement scenarios after test environment is provisioned |
+
+Current main migration equivalents include:
+- `20261120005608_atomic_early_bird_capacity_reservations.sql`
+- `20261120010000_event_notification_outbox_worker_claim.sql`
+- `20261120010320_event_contribution_payment_and_settlement.sql`
+- `20261120020218_unify_screening_playback_concurrency_limits.sql`
+- `20261121034227_unified_ticket_entitlements_and_screening_settlement_alignment.sql`
+
+The current `guard_event_settlement_hold` trigger derives `release_at` only when event end and delivery evidence exist, so the main settlement path has important safeguards. Preserve those invariants. The current notification claim RPC uses the outbox row's `created_at` as its stale-processing cutoff; this is less precise than a dedicated claim lease.
+
 ## 7. Migration-history blocker — do not run db push
 
 - Repository contains 274 migration SQL files; connected Supabase records 272 migrations.
