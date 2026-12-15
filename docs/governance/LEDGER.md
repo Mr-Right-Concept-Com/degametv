@@ -185,3 +185,10 @@
 - State: `4a1a6ecadcac510b38a3941d043dc6d4d638e7ee`.
 - Navigation map: `131d373abe27718f869639666efd03f46287a323`.
 - Control index: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
+
+
+## FINAL-READBACK-2026-12-15
+- Current `main` HEAD after the state pointer update: `011c74c4cbf584a311d2f06fd335cb05adaaa9ae`.
+- Fetched from `main` and checked: baseline audit, queue, state, ledger, navigation map, control index, `index.html`, PWA manifest, page-title hook, BrandingProvider and guest watch email function.
+- Expected DeGame identity/domain/migration guard markers were present in the relevant files.
+- Readback verifies GitHub file contents only. It does not verify Vercel deployment, live DNS, Supabase runtime configuration, provider delivery or end-to-end customer journeys.
