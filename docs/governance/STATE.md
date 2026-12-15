@@ -30,7 +30,7 @@
 
 - All 15 target/control files were fetched from `main` after the documentation writes.
 - Product identity, domain, product spec, design, competitor benchmark, architecture and governance references were present in the fetched files.
-- Evidence ledger readback/update commit: `05e6330977dd4b7f56c90bfa7c6330ac61eb072b`.
+- Evidence ledger readback/update commit: `b2e65797593de780bd8f915e33dd02de85453a1a`.
 - This verifies the documentation write/readback only. It does not verify source implementation, runtime behavior, database, providers, CI, build, tests or deployment.
 
 ## 4. Not yet verified
