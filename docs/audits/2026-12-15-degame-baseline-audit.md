@@ -224,10 +224,19 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
   - `20261118133000`: `persist_creator_industry_metadata`, `service_provider_registry_v1`.
   - `20261118140000`: `creator_os_lifecycle_entitlements_and_provider_events`, `secure_business_verification_runtime_material`.
   - `20261118150000`: `qualify_pgcrypto_random_bytes`, `secure_studio_account_self_status_rpc`.
-- Local filename timestamps and remote migration versions/names do not align one-to-one. Many semantic names match with different version prefixes; early remote entries have empty names. A simple version comparison is not a safe reconciliation.
-- **Hard stop:** do not run `supabase db push`, `--include-all`, migration repair or remote DDL until every local SQL file is mapped to the applied remote migration (or proven unapplied), duplicate prefixes are resolved without rewriting applied history, and a safe migration plan is reviewed.
-- Build a content/name/version mapping with checksums, compare actual schema state, and then prepare a migration repair proposal. Do not mark a migration applied based on name similarity alone.
-
+- 257 local migration filenames have a remote migration name match after normalizing an embedded timestamp prefix. This is a name-level map, not yet complete content-hash certification.
+- 12 legacy UUID-named local migration files were compared to remote `schema_migrations.statements` arrays; all 12 matched exactly after SQL comment/whitespace normalization, although their remote version numbers differ by 0–2 seconds. The 13th UUID migration (`20260705083556_1826...`) also matched the remote statements exactly; the remote row retains its original timestamp-prefixed name.
+- Three other filename/name mismatches were investigated:
+  - `limit_checkout_to_deployed_paystack_adapter` exactly matches remote `limit_checkout_to_verified_paystack_adapter`.
+  - `require_verified_email_for_live_ticket_claim` exactly matches remote `require_verified_email_live_ticket_claim`.
+  - `creator_self_publish_content_creation` is a partial prefix of remote `creator_self_publish_content_context_validation`; both `create_creator_submission` and `publish_creator_content` functions exist in the connected database, with the remote migration containing both.
+- Two local migration files have no direct remote migration record:
+  - `move_payment_gateway_secrets_to_vault` is stale/superseded by remote `migrate_legacy_payment_credentials_into_vault`, which migrates credentials to `payment_provider_configs` and nulls legacy secret columns. The local migration would add secret references to the legacy table and must not be applied.
+  - `enable_screenings_realtime_for_native_clients` has no matching migration record, but `public.screenings` is already in `supabase_realtime`; its effect is present and it must not be blindly applied.
+- One remote migration, `configure_canonical_payment_return_origin`, has no corresponding local migration file. Its database setting exists and currently points to a private Lovable preview origin.
+- The three duplicate local version prefixes map to distinct remote migration records with different original version numbers; local files appear to have been re-stamped/reorganized after application. The CLI cannot safely treat the current local directory as a clean pending-migration queue.
+- **Hard stop:** do not run `supabase db push`, `--include-all`, migration repair or remote DDL until all 274 files are mapped one-to-one (or explicitly classified stale/superseded), the remaining name matches are content-verified, duplicate prefixes are resolved in a reviewed migration-directory strategy, and a safe migration plan is approved.
+- Do not mark a migration applied based on name similarity alone or rewrite the remote applied history.
 ## 9. Immediate implementation blockers and priorities
 
 | Priority | Finding | Required action |
