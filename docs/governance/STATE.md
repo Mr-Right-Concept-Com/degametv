@@ -116,7 +116,7 @@ Verified inventory:
 - `src/components/auth/FeatureGate.tsx` commit `8b34de185f8f394e44f70e4ec17e2f3e153549a8`: generic route-level loading/unavailable fallbacks now have a main landmark, h1 and return link.
 - `scripts/a11y-audit.mjs` commit `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`: expand audit from 13 to 20 public routes, including movie/content/ticket/VOD/live watch/guest claim.
 - `scripts/a11y-audit.mjs` commit `002d53506859d28b4a409abc2d3ce37a80b5aecd`: print HTML and failure-summary context for non-blocking findings.
-- Quality Gate run `49560996964` passed: all 20 public routes had zero axe findings; Playwright 4 passed and 4 credential-dependent tests skipped. Phase 2 run `49560997139` was in progress at last check.
+- Quality Gate run `49560996964` passed: all 20 public routes had zero axe findings; Playwright 4 passed and 4 credential-dependent tests skipped. Phase 2 run `49560997139` passed; Playwright 4 passed and 4 credential-dependent tests skipped.
 
 ### DEG-A11Y-009 — Footer heading hierarchy and DeGame brand
 - **Status:** Implemented; latest verification pending.
