@@ -129,3 +129,12 @@ Two distinct local files share exact normalized content with one remote migratio
 - No production DDL or migration was executed during this audit.
 
 **Baseline status:** migration content inventory is now reproducible and exact-hash comparison is complete for the current 274/272 snapshot; the 29/29 unmatched content set remains unresolved, so the baseline item stays in progress.
+
+
+## Continuation disposition — 2026-12-15
+
+The content-hash inventory is complete for the 274 local / 272 remote snapshot: 245 local files have exact normalized-content matches to 243 unique remote versions; the remaining 29 local and 29 remote records are fully classified as 26 same-name content mismatches plus three local-only and three remote-only records. This is **content accounting**, not permission to replay migrations.
+
+The 26 mismatches require semantic comparison against the live schema, function definitions, triggers, RLS policies and data dependencies before a forward-only replacement can be generated. The three local-only cases are stale/partial/effect-already-present candidates documented above; the three remote-only cases require provenance recovery rather than invented local files.
+
+No migration file was renamed, repaired, marked applied, pushed or applied to production during this continuation. The repository therefore remains intentionally blocked from `db push --include-all` or migration repair until the actual DeGame project can be inspected and a disposable validation database is available.
