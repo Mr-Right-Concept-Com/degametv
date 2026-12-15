@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useBranding } from '@/components/branding/BrandingProvider';
 
 export function Footer() {
+  const branding = useBranding();
+
   return (
     <footer className="bg-card/50 border-t border-border/50 mt-auto">
       <div className="container mx-auto px-4 py-12">
@@ -8,8 +11,8 @@ export function Footer() {
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
               <img
-                src="/brand/degametv-lockup.svg"
-                alt="DeGame"
+                src={branding.logoUrl}
+                alt={branding.platformName}
                 className="h-auto w-[180px] max-w-full object-contain"
               />
             </Link>
@@ -48,7 +51,7 @@ export function Footer() {
 
         <div className="mt-12 pt-8 border-t border-border/50 text-center">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} DeGame. All rights reserved.
+            © {new Date().getFullYear()} {branding.platformName}. All rights reserved.
           </p>
         </div>
       </div>
