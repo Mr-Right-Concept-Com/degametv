@@ -281,6 +281,7 @@ export type ObjectStorageAdapter = {
   allowedOrigins: string[];
   maxMultipartParts: number;
   initiateMultipart(key: string): Promise<Response>;
+  extractMultipartUploadId(responseBody: string): string | null;
   completeMultipart(key: string, uploadId: string, manifestXml: string): Promise<Response>;
   abortMultipart(key: string, uploadId: string): Promise<Response>;
   headObject(key: string, bucket?: string): Promise<Response>;
@@ -301,6 +302,7 @@ export function createObjectStorageAdapter(binding: S3CompatibleBinding): Object
     allowedOrigins: config.allowedOrigins,
     maxMultipartParts: 10000,
     initiateMultipart: (key) => s3CompatibleRequest(config, key, "POST", { uploads: "" }, undefined, { "x-amz-checksum-algorithm": "SHA256" }),
+    extractMultipartUploadId: (responseBody) => xmlValue(responseBody, "UploadId"),
     completeMultipart: (key, uploadId, manifestXml) => s3CompatibleRequest(config, key, "POST", { uploadId }, manifestXml, { "content-type": "application/xml" }),
     abortMultipart: (key, uploadId) => s3CompatibleRequest(config, key, "DELETE", { uploadId }),
     headObject: (key, bucket = config.bucket) => s3CompatibleRequest(config, key, "HEAD", {}, undefined, {}, bucket),
