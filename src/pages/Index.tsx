@@ -38,7 +38,7 @@ function formatStartsIn(target: Date, now: number): string {
   return `Starts in ${minutes}m`;
 }
 
-function PremiereWeekStrip({ screenings }: { screenings: Screening[] }) {
+function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; loading: boolean }) {
   const now = Date.now();
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
@@ -76,7 +76,9 @@ function PremiereWeekStrip({ screenings }: { screenings: Screening[] }) {
           </Link>
         </div>
 
-        {premieres.length === 0 ? (
+        {loading ? (
+          <div role="status" aria-live="polite" className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center text-sm text-white/55">Loading the premiere schedule…</div>
+        ) : premieres.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center sm:px-8">
             <Calendar className="mx-auto mb-3 h-7 w-7 text-amber-300/70" />
             <p className="font-semibold text-white">No premieres scheduled for the next seven days.</p>
@@ -285,7 +287,7 @@ export default function Index() {
         </div>
       </section>
 
-      <PremiereWeekStrip screenings={upcomingScreenings} />
+      <PremiereWeekStrip screenings={upcomingScreenings} loading={loading} />
 
       {/* Featured / Coming Up */}
       <section className="py-10 sm:py-16">
