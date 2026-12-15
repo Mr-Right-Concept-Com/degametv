@@ -25,8 +25,8 @@ const defaults: PlatformBranding = {
   fontFamily: 'Inter',
   customDomain: '',
   supportEmail: '',
-  logoUrl: '/brand/degametv-lockup.svg',
-  faviconUrl: '/brand/degametv-icon.svg',
+  logoUrl: '',
+  faviconUrl: '',
 };
 
 const Context = createContext<PlatformBranding>(defaults);
@@ -249,7 +249,8 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     setMeta('meta[name="twitter:description"]', brand.tagline);
 
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (favicon) favicon.href = brand.faviconUrl;
+    if (favicon && brand.faviconUrl) favicon.href = brand.faviconUrl;
+    else if (favicon) favicon.removeAttribute('href');
   }, [brand]);
 
   const value = useMemo(() => brand, [brand]);
