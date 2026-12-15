@@ -57,3 +57,7 @@ Do not apply the proposal to production until the migration-history discrepancie
 ## Visual asset fallback correction
 
 The live registry's logo/favicon paths still reference legacy `degametv` asset filenames. The runtime parser now refuses to render those legacy assets after the rename: it displays the configured platform name as text and uses a neutral platform icon until a new asset is configured. The neutral PWA icon is also used in the static document shell and manifest. The stored legacy paths remain untouched pending an audited registry update.
+
+## Runtime identity regression guard
+
+Added `scripts/check-brand-identity.mjs` and wired it into both the main Quality Gate and Phase 2 Certification. It rejects fixed DeGame/DeGameTV display literals in the primary public identity surfaces and asserts the legacy DB-name normalization remains present. This is a focused guard for the shell and document metadata, not yet a repository-wide scan of every legal, transactional email, content and marketing string.
