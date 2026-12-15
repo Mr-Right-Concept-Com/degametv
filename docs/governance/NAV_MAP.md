@@ -145,7 +145,7 @@
 | Playback | `screening_playback_sessions`, ticket claims and playback RPCs | RLS enabled; guest/live access continuity needs E2E |
 | Domains/branding | `release_domains`, `platform_branding_registry` | Registry exists; only test-like unverified domain row observed |
 | Community | `live_reactions`, contribution feeds and support-chat domain | No full broadcast chat/moderation wired into LiveWatch |
-| Invitations | `event_access_invites` | Table exists; no records at audit time; PR #2 has alternate UI/function candidates |
+| Invitations | `event_access_invites`, `EventInvitations`, `EventInviteAccept`, `InvitedEvent` | Canonical current invitation surface exists. PR #2's separate `manage-event-invitations`, `InviteLanding` and `EventInvitationsDialog` are not present on main and were not imported; verify claim-once, email-bound, expiry, revocation and entitlement invariants before extending. |
 
 ## 5. Provider readiness (connected project snapshot)
 
@@ -195,3 +195,14 @@
 4. Use `NOT_FOUND`, `NOT_CONFIGURED`, `BLOCKED` and `NOT_VERIFIED` precisely.
 5. Update this map in the same run as any route, API, service, database object, provider, worker, test or deployment change.
 6. No schema migration or remote DDL while the migration history blocker remains open.
+
+
+## 10. PR #2 reconciliation map — 2026-12-15
+
+- Reconciliation report: `docs/audits/2026-12-15-pr-2-reconciliation.md`; PR #2 closed without merge.
+- Current main paths retained: `src/App.tsx`, `src/integrations/supabase/types.ts`, the changed checkout/catalogue/live/movie/ticket/watch pages, Admin payouts, Studio earnings/live/screenings/submit, `supabase/config.toml`, and the current payment, refund, playback, media-provider, event-management, contribution and notification-dispatch functions. Current-main code is authoritative; no stale PR file was copied over it.
+- Existing contribution path: `process-event-contribution`, `EventContribution`, `EventContributionFeed`, `LiveGiftOverlay`; PR's separate `LiveGiftFeed` was not added.
+- Existing Studio event surfaces: `StudioScreenings`, `EventLifecycleControls`, `EventInvitations`, `EventCommerceSettings`; PR's alternate invitation dialog and token landing route were not added.
+- Missing/uncertified requirements remain mapped to `DEG-COMMERCE-001`, `DEG-IDENTITY-001`, `DEG-LIVE-001`, `DEG-PLAYBACK-001`, `DEG-CREATOR-001` and `DEG-OPS-001`: atomic reservation/capacity enforcement, invitation claim/revoke invariants, delivery-backed settlement, outbox leases/retries, ticket validity/session controls and credential-backed E2E.
+- PR's 20 migration files are not part of the current schema map. Migration history is still blocked; no PR migration has been applied or certified. Do not infer database objects from the PR branch.
+- PR's deploy workflow is not part of deployment topology; it performs broad migration/function deployment and is rejected until migration reconciliation, pinned CLI and approval controls exist.
