@@ -76,10 +76,12 @@ try {
     await page.waitForTimeout(400);
     const violations = await runAxe(page);
     const blocking = violations.filter(v => FAIL_ON.has(v.impact));
-    console.log(`${violations.length} total, ${blocking.length} blocking`);
-    for (const v of blocking) {
-      failures.push({ route, ...v });
-      console.log(`   ✗ [${v.impact}] ${v.id}: ${v.help}`);
+    const nonBlocking = violations.filter(v => !FAIL_ON.has(v.impact));
+    console.log(`${violations.length} total, ${blocking.length} blocking, ${nonBlocking.length} non-blocking`);
+    for (const v of [...blocking, ...nonBlocking]) {
+      if (FAIL_ON.has(v.impact)) failures.push({ route, ...v });
+      const marker = FAIL_ON.has(v.impact) ? '✗' : '·';
+      console.log(`   ${marker} [${v.impact}] ${v.id}: ${v.help}`);
       console.log(`     ${v.helpUrl}`);
       for (const n of v.nodes.slice(0, 3)) {
         console.log(`       → ${n.target.join(' ')}`);
