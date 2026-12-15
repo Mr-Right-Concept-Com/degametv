@@ -282,6 +282,9 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 
 - The separate Phase 2 Certification workflow initially failed at Playwright because it did not receive the E2E-only fallback variables; `.github/workflows/phase2-certification.yml` commit `a395ef7e4ab3488f8185a69a00406e52ec5f5852` now aligns it with Quality Gate. Replacement Phase 2 run `49558837668` passed; Playwright 4 passed and 4 credential-dependent tests skipped.
 - `scripts/a11y-audit.mjs` commit `53bce5be27aa09980fb411c0436a35e535c2a5b6` now prints non-blocking axe rule IDs and target selectors, not just totals. This is to identify the two non-blocking findings on `/cinema`; Quality Gate run `49559112229` was in progress at last check.
+- The first Cinema semantic-shell correction removed the missing-main and missing-h1 findings. Quality Gate run `49559788124` then reported one moderate `heading-order` finding on `/cinema`; it is non-blocking but remains in the remediation queue.
+- `src/components/auth/FeatureGate.tsx` commit `8b34de185f8f394e44f70e4ec17e2f3e153549a8` now gives all route-level feature-gate loading/unavailable states a semantic main landmark, h1 and return link.
+- The axe route list was expanded to 20 public routes in `scripts/a11y-audit.mjs` commit `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`; commit `002d53506859d28b4a409abc2d3ce37a80b5aecd` adds HTML/failure context for non-blocking findings. Quality Gate run `49560274459` and Phase 2 run `49560274371` were pending at last check.
 ## 11. Next audit/implementation sequence
 
 1. Finish `DEG-BASE-001`: exact migration mapping, all relevant routes and service consumers, PR #2 feature-by-feature reconciliation, provider capability inventory, deployment verification and current DB security function review.
