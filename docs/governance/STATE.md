@@ -75,19 +75,19 @@ Verified inventory:
 - Database SQL tests still skip because CI has no `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` or `SUPABASE_DB_PASSWORD`.
 
 ### DEG-CI-002 — Public-shell E2E fallback
-- **Status:** Implemented; verification run in progress.
+- **Status:** Implemented; public UI tests passed.
 - **File:** `.github/workflows/quality-gate.yml`.
 - **Commit:** `41b9d8e21cf77ec3cf0b616aba7a84e9122a5692`.
 - When GitHub public Supabase secrets are absent, the Playwright job uses an isolated local placeholder URL and non-secret placeholder key. This permits public UI shell tests without contacting production Supabase. It is not a backend substitute and is not used for deployment.
 - Quality Gate run `49557518223` was in progress at last check. The prior run failed because the public homepage could not initialize the Supabase client with empty environment variables.
 
 ### DEG-DESIGN-HOME-001 — Premiere Week homepage timeline
-- **Status:** Implemented in source; latest exact-commit accessibility/E2E verification pending.
+- **Status:** Implemented; public UI T1 verification passed; real backend/T2 remains unverified.
 - **Source:** `src/pages/Index.tsx`, commit `1c033bab215dadd46ddabfc502a6486a81907341`.
 - **Tests:** `tests/e2e/premiere-week.spec.ts`, commit `16f25c8bbb191bdaff46d8a0d3431462e493b3c4`.
 - Added the seven-day Premiere Week timeline using real published future screening rows, local countdown labels, price-aware ticket/details links, and explicit loading/empty states. Home copy now says “Tonight on DeGame”; past screenings are excluded from the Coming Up rail; the inaccurate fixed 90-day replay claim was removed.
 - Added public desktop and mobile Playwright smoke tests.
-- Quality Gate run `49556691619` at source commit `1c033ba`: lint, typecheck, production build, Edge Function checks and Supabase CLI setup passed; accessibility and Playwright were still in progress at last check.
+- Quality Gate run `49558241902` at the follow-on source/workflow commit passed: lint, typecheck, production build, Edge Function checks, CLI setup, axe audit and Playwright. Axe covered 13 routes with zero serious/critical violations (two non-blocking findings on `/cinema`). Playwright: 4 passed, 4 skipped; both new public desktop/mobile schedule tests passed. The E2E build used a local placeholder backend, so real catalogue data, checkout and authenticated flows were not verified.
 - Vercel deployment for `1c033ba` was canceled by the project's ignored-build-step configuration. No production deployment is claimed.
 - This is an independent read-only UI slice; no DB schema, payments, identity or provider configuration was changed. Remaining Premiere Night surfaces are not implemented yet.
 
@@ -97,6 +97,12 @@ Verified inventory:
   - `src/components/branding/BrandingProvider.tsx`: `b568c249e80ab387dcc638ba0665357f3a1a6ef7` — calculate relative luminance and select black or white foreground with the stronger WCAG contrast for the admin-configured primary/accent colors.
   - `src/index.css`: `aa8ed7a2a15497200188ec8b500e2c3c471fd8d9` — compliant default primary/sidebar foreground tokens.
 - **Finding:** Quality Gate run `49557518223` exposed 11 serious color-contrast violations across 11 public routes, all on primary buttons/nav ticket CTA. The next run `49558241902` includes the correction; lint, typecheck, build, Edge Function checks and Supabase CLI setup passed; accessibility/E2E were pending at last check.
+
+### DEG-CI-006 — Phase 2 workflow parity
+- **Status:** Implemented; replacement run pending.
+- **File:** `.github/workflows/phase2-certification.yml`.
+- **Commit:** `a395ef7e4ab3488f8185a69a00406e52ec5f5852`.
+- Added the same E2E-only placeholder Supabase URL/key fallback used by Quality Gate. The previous Phase 2 run `49558241785` failed because that workflow still passed empty frontend variables; replacement run `49558837668` was in progress at last check.
 
 ## 4. P0 blockers — no shortcuts
 
