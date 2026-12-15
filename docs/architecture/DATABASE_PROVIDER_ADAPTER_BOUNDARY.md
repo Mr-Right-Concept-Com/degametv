@@ -139,3 +139,26 @@ A broader SQL-body scan was run against the connected project after the original
 - The provider boundary acceptance test was strengthened in commit `4c2aa071500c083331d7256ef579cda6129e3bfa` to fail on any public function body that references the three legacy provider configuration tables, even if that function uses a generic-looking provider parameter and contains no literal vendor name.
 
 **Updated disposition:** five provider-coupled routines, two vendor allowlist constraints, three legacy configuration tables, and excess table grants remain. No production DDL has been applied. The legacy rows are inactive, but that does not make the database compliant. The next safe change must first replace every source consumer with the generic `service_provider_bindings` / Vault contract, verify no client or service-role callers, then use a forward-only migration to revoke/drop legacy routines, constraints, tables and unnecessary grants. Preserve the canonical provider registry and financial journal.
+
+
+## Data-preserving retirement plan — DB-ADAPTER-003 (current proposal)
+
+The live registry/data comparison changes the safe migration sequence:
+
+- `payment_provider_configs` contains three disabled/non-live rows. Each row has a test Vault reference; only the existing payment binding's test reference is mapped to the generic registry. The other two references are not mapped yet.
+- `email_provider_configs` contains one disabled/non-live row with a test Vault reference. There is currently no generic email binding mapped to that reference.
+- The canonical `service_provider_bindings` currently has one payments binding, disabled/non-live with health `unknown`; its test credential and webhook references are already populated. No generic email binding was returned by the live scan.
+- `payment_gateways` contains three tenant-scoped rows, all enabled but non-live. Its legacy plaintext test/live/webhook secret columns contain no non-empty values. It has RLS enabled (not FORCE RLS), a super-admin policy, and lingering `anon`/`authenticated` table grants. No foreign keys, trigger functions, dependent views or Realtime publication membership were found in the catalog scan.
+- Because the old test Vault references are not all represented in the generic registry, simply dropping the old config tables would orphan credential references. DB-ADAPTER-003 first maps all references into disabled generic bindings, verifies the mapping, drops obsolete provider-specific RPCs/tables without CASCADE, and moves the tenant gateway table into a private archive schema to preserve its three rows.
+- The current `create_guest_payment_order_v3` already checks the generic registry, enabled/live state, removal state and currency. It does not independently require `health_status='healthy'`; DB-ADAPTER-003 adds that defense-in-depth check before ticket/order writes.
+- DB-ADAPTER-001 and DB-ADAPTER-002 are now explicitly marked **superseded**. Do not apply them. The active proposal is `docs/architecture/sql/DB-ADAPTER-003-retire-legacy-provider-paths.sql`.
+
+### Consumer scan and verification scope
+
+- All 48 Supabase Edge Function entrypoints were scanned; no legacy provider RPC/table invocation remains. The only legacy table token is the `admin-godmode` denylist preventing users from setting a provider credential through generic platform settings.
+- All 19 native source/test files under `native/` were scanned; no provider identifiers, vendor protocols or legacy provider RPC/table calls were found in the native client.
+- The payment/email Admin routes use the unified ProviderRegistryPanel and `admin-provider-control`. Checkout calls `create_guest_payment_order_v3`; email dispatch, payment status and webhooks use the generic provider registry/secret resolver. Legacy manage-payment/manage-email endpoints return 410.
+- The source guard now scans `src`, `supabase/functions`, and `native/lib` (including Dart source). Its current-main CI step passed on the earlier run before the latest Dart-extension addition; a new run is required to certify the expanded scanner.
+- Generated Supabase TypeScript snapshots still contain declarations for legacy tables/RPCs. They are not runtime calls; regenerate them only after DB-ADAPTER-003 is rehearsed and applied.
+
+**Do not apply DB-ADAPTER-003 to production yet.** It is a reviewed forward-only proposal, not an applied migration. First configure a dedicated disposable DeGame database and authenticated E2E fixtures, rehearse the migration, verify Vault-reference preservation and rollback, regenerate types, and rerun all gates. The production database remains unchanged.
