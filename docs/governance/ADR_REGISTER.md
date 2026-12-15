@@ -76,3 +76,16 @@ Each new ADR must include: ID, title, status (proposed/accepted/rejected/superse
 - Do not approve irreversible migrations without recovery and reconciliation plans.
 - External provider activation requires credentials, account setup, legal/rights clearance where applicable, health proof and end-to-end evidence.
 - Resolve conflicts before implementation; link the resulting ADR from affected specifications and queue items.
+
+
+## ADR-014 — Main-only execution; no new branches or pull requests
+**Status:** Accepted — founder confirmed 2026-12-15.  
+**Context:** Founder requires all implementation to be performed directly on the canonical `main` branch, with no new feature branches or pull requests.  
+**Decision:** All future source, test, migration and control-document changes are committed directly to `main` in small, verified slices. Existing PRs and branches are legacy reconciliation inputs only. Never bypass branch protection or force-push; if direct main writes are blocked, stop and report the precise restriction rather than silently creating a branch/PR.  
+**Consequences:** Existing PR #3 was superseded by a direct main commit and closed. PR #2 must be reconciled feature-by-feature; its draft status and large historical diff do not justify wholesale merge.  
+
+## ADR-015 — Independently deployable frontend, backend and marketing surfaces
+**Status:** Accepted — founder confirmed 2026-12-15.  
+**Context:** Founder wants marketing pages to be independently hosted and connected to DeGame's backend in the same general way that a hosting storefront can connect to a separate billing/provisioning system.  
+**Decision:** Marketing/CMS, viewer web/PWA, Studio and Admin are independently deployable clients of a stable, versioned DeGame API and event bridge. Backend domain services own business truth. The frontend uses runtime public configuration and typed DeGame clients; no business-critical browser database access or vendor-specific SDK coupling. A CMS may render public content and initiate checkout but cannot mark payments successful, issue tickets or own financial/entitlement state. WordPress/WHMCS or any other CMS/billing platform remains an optional replaceable client integration, never a core dependency.  
+**Consequences:** Implement the migration defined in `docs/product/FRONTEND_BACKEND_BRIDGE.md`; preserve current auth/realtime/data behavior while moving one journey at a time. Independent deployment is not considered complete until cross-origin, auth, CORS, contract and real E2E tests pass.  
