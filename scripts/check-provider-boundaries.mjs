@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { resolve, relative } from "node:path";
 
 const root = process.cwd();
-const scanRoots = ["src", "supabase/functions"];
+const scanRoots = ["src", "supabase/functions", "native/lib"];
 const allowedAdapterPath = (path) =>
   path.includes("/_shared/") && /(?:^|\/)[^/]*adapter[^/]*\.ts$/.test(path);
 const ignoredPath = (path) =>
@@ -39,7 +39,7 @@ for (const scanRoot of scanRoots) {
       ["direct provider SDK import", vendorSdk],
       ["legacy provider-specific DB API/table invocation", legacyDbProviderApi],
     ];
-    if (path.startsWith("supabase/functions/")) patterns.push(["provider wire format outside adapter", protocolWire], ["provider key outside adapter", providerKeys]);
+    if (path.startsWith("supabase/functions/") || path.startsWith("native/lib/")) patterns.push(["provider wire format outside adapter", protocolWire], ["provider key outside adapter", providerKeys]);
     for (const [label, pattern] of patterns) {
       const match = pattern.exec(source);
       if (match) {
