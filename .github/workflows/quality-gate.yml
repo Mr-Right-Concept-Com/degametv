@@ -119,7 +119,7 @@ jobs:
       - name: Require disposable database test target
         run: |
           if [ -z "$SUPABASE_TEST_DB_URL" ]; then
-            echo "::error::Database security tests are mandatory. Configure SUPABASE_DB_URL to a dedicated disposable DeGame test database; production is not an acceptable test target."
+            echo "::error::Database security tests are mandatory. Configure SUPABASE_TEST_DB_URL to a dedicated disposable DeGame test database; production is not an acceptable test target."
             exit 1
           fi
       - name: Run database security tests on disposable target
