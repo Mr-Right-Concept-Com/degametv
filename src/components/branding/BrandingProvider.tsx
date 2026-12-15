@@ -13,6 +13,7 @@ export type PlatformBranding = {
   supportEmail: string;
   logoUrl: string;
   faviconUrl: string;
+  pwaIconUrl: string;
 };
 
 const defaults: PlatformBranding = {
@@ -27,6 +28,7 @@ const defaults: PlatformBranding = {
   supportEmail: '',
   logoUrl: '',
   faviconUrl: '/brand/platform-icon.svg',
+  pwaIconUrl: '',
 };
 
 const Context = createContext<PlatformBranding>(defaults);
@@ -73,6 +75,7 @@ function parseBranding(value: unknown): PlatformBranding {
   const configuredPlatformName = safeText(value.platformName, defaults.platformName, 80);
   const configuredLogoUrl = safeAssetUrl(value.logoUrl, defaults.logoUrl);
   const configuredFaviconUrl = safeAssetUrl(value.faviconUrl, defaults.faviconUrl);
+  const configuredPwaIconUrl = safeAssetUrl(value.pwaIconUrl, defaults.pwaIconUrl);
 
   return {
     // Normalize the legacy platform label while preserving custom white-label names.
@@ -87,6 +90,7 @@ function parseBranding(value: unknown): PlatformBranding {
     supportEmail,
     logoUrl: /degametv/i.test(configuredLogoUrl) ? '' : configuredLogoUrl,
     faviconUrl: /degametv/i.test(configuredFaviconUrl) ? defaults.faviconUrl : configuredFaviconUrl,
+    pwaIconUrl: /degametv/i.test(configuredPwaIconUrl) ? '' : configuredPwaIconUrl,
   };
 }
 
@@ -258,9 +262,14 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     setMeta('meta[name="description"]', brand.tagline);
     setMeta('meta[property="og:description"]', brand.tagline);
     setMeta('meta[name="twitter:description"]', brand.tagline);
+    setMeta('meta[property="og:url"]', window.location.href);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = window.location.origin + window.location.pathname;
 
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (favicon && brand.faviconUrl) favicon.href = brand.faviconUrl;
+    const appleIcon = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+    if (appleIcon) appleIcon.href = brand.pwaIconUrl || brand.faviconUrl;
   }, [brand]);
 
   const value = useMemo(() => brand, [brand]);
