@@ -152,3 +152,18 @@ Vercel project `degametv` lists `degametv.vercel.app` as its verified production
 The update was verified in the live database. This is a runtime configuration correction, **not** migration-history repair. The generic provider registry remains disabled/non-live, so this does not activate payment processing or charge customers. A future custom domain can replace this verified Vercel domain through the same canonical setting.
 
 The provider baseline SQL test now requires a published HTTPS canonical origin. The remote-only migration record itself remains unmatched locally; do not replay or rewrite it.
+
+
+## Provider retirement live-schema cross-check — 2026-12-15
+
+Read-only catalog inspection was repeated against the connected DeGame production project while reviewing DB-ADAPTER-003:
+
+- All five drop signatures in DB-ADAPTER-003 match the actual live function identity arguments: `admin_configure_email_provider(text,text,text,text,text,boolean,boolean)`, `admin_configure_payment_provider(text,text,text,text,text,text,boolean,boolean)`, `get_email_provider_runtime_config()`, `get_payment_provider_runtime_config(text)`, and `create_guest_payment_order(text,text,uuid,uuid,text,bigint,text,text,text,text)`.
+- The two vendor-specific CHECK constraints are exactly `payment_provider_configs_provider_check` (Paystack/Flutterwave/Stripe allowlist) and `email_provider_configs_provider_check` (Resend-only). Both are attached to the two legacy configuration tables that DB-ADAPTER-003 drops after reference preservation. The generic registry's provider-key constraint is a neutral slug format and is not vendor-specific.
+- All three legacy payment rows contain a test Vault reference; none contains a live credential or webhook reference. Paystack's test reference matches the existing disabled generic payment binding. Flutterwave and Stripe have no generic binding yet; DB-ADAPTER-003 creates disabled generic rows using the opaque provider keys and preserves their refs.
+- The legacy email row contains a test Vault reference, no live reference and no existing generic email binding. DB-ADAPTER-003 creates a disabled generic email binding and preserves that ref.
+- The existing generic Paystack binding remains disabled/non-live and health is unknown. The proposed mapping does not enable any provider.
+- The legacy `payment_gateways` archive preconditions remain: three tenant rows, no live rows, no populated legacy secret columns, and no discovered FK/trigger/view/Realtime dependency in the prior catalog scan. The proposal moves the table into a private archive schema and revokes all runtime roles.
+- The current live `create_guest_payment_order_v3` body matches the proposal's validation/insert lifecycle except that the live body lacks the `health_status = 'healthy'` predicate. The proposal adds that independent fail-closed check. The full function replacement still requires disposable rehearsal before production approval.
+
+These checks validate the provider-retirement proposal's live object signatures and the observed Vault-reference mapping. They do **not** reconcile the 26 unrelated migration content mismatches, do not prove every migration's effect, and do not authorize production DDL.
