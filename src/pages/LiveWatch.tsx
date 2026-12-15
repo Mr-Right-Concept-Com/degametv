@@ -13,6 +13,8 @@ import { EventContributionFeed } from '@/components/events/EventContributionFeed
 import { LiveGiftOverlay } from '@/components/events/LiveGiftOverlay';
 import { z } from 'zod';
 
+const liveStreamSummarySchema = z.object({ id: z.string().uuid(), title: z.string(), description: z.string().nullable().optional(), thumbnail_url: z.string().nullable().optional(), viewer_count: z.number().nullable().optional(), lifecycle_status: z.string() }).passthrough();
+
 const livePlaybackGrantSchema = z.object({
   success: z.literal(true),
   playbackUrl: z.string().url(),
@@ -31,6 +33,7 @@ export default function LiveWatch() {
   const [error, setError] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [currency, setCurrency] = useState('NGN');
+  const [streamSummary, setStreamSummary] = useState<z.infer<typeof liveStreamSummarySchema> | null>(null);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -43,6 +46,17 @@ export default function LiveWatch() {
     })();
     return () => { active = false; };
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!streamId) { setStreamSummary(null); return; }
+    let active = true;
+    void supabase.from('live_streams').select('id,title,description,thumbnail_url,viewer_count,lifecycle_status').eq('id', streamId).maybeSingle().then(({ data, error }) => {
+      if (!active) return;
+      const parsed = liveStreamSummarySchema.safeParse(data as unknown);
+      if (!error && parsed.success) setStreamSummary(parsed.data);
+    });
+    return () => { active = false; };
+  }, [streamId]);
 
   useEffect(() => {
     let active = true;
@@ -97,8 +111,8 @@ export default function LiveWatch() {
   }, [streamId, mode, user?.id]);
 
   return <MainLayout>
-    <div className="mx-auto max-w-5xl px-4 py-8 space-y-4">
-      <div><p className="text-xs uppercase tracking-widest text-muted-foreground">{mode === 'live' ? 'Live event' : 'On-demand replay'}</p><h1 className="text-2xl font-bold">Secure event playback</h1></div>
+    <div className="mx-auto max-w-7xl space-y-4 px-3 py-5 sm:px-4 sm:py-8">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-primary">{mode === 'live' ? 'Live screening room' : 'On-demand replay'}</p><h1 className="text-2xl font-bold">{streamSummary?.title || (mode === 'live' ? 'Live event' : 'Event replay')}</h1>{streamSummary?.description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{streamSummary.description}</p>}</div>{mode === 'live' && streamSummary && <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs"><span className="h-2 w-2 rounded-full bg-destructive" aria-hidden="true"/><span className="font-semibold">LIVE</span>{typeof streamSummary.viewer_count === 'number' && <span className="text-muted-foreground">{streamSummary.viewer_count.toLocaleString()} watching</span>}</div>}</div>
       {error ? <Card><CardContent className="p-8 text-center space-y-3"><AlertCircle className="mx-auto h-10 w-10 text-destructive"/><p className="font-medium">{error}</p><Button asChild><Link to="/tickets">Return to My Tickets</Link></Button></CardContent></Card> :
         <div className="overflow-hidden rounded-2xl bg-black aspect-video relative">
           <video ref={videoRef} controls playsInline autoPlay className="h-full w-full" />
@@ -106,7 +120,7 @@ export default function LiveWatch() {
           {mode === "live" && streamId && <EventContribution liveStreamId={streamId} currency={currency} overlay />}
           {loading && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black text-white"><Loader2 className="h-8 w-8 animate-spin"/><span className="text-sm">Checking ticket and authorizing playback…</span></div>}
         </div>}
-      {!error && !loading && streamId && <EventContributionFeed liveStreamId={streamId} />}
+      {!error && !loading && streamId && <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="min-w-0"><EventContributionFeed liveStreamId={streamId} /></div><aside className="h-fit rounded-2xl border border-border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">Event information</h2><p className="text-sm text-muted-foreground">{streamSummary?.description || 'Event details will appear here when provided by the organiser.'}</p><div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs"><span className="text-muted-foreground">Broadcast status</span><span className="font-semibold capitalize">{streamSummary?.lifecycle_status?.replaceAll('_',' ') || 'Authorised'}</span></div></aside></div>}
       {!error && !loading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 text-green-600"/> Playback is protected by your ticket. This temporary playback grant expires {expiresAt ? new Date(expiresAt).toLocaleTimeString() : 'soon'}.</p>}
       <Button variant="outline" asChild><Link to="/tickets">Back to My Tickets</Link></Button>
     </div>
