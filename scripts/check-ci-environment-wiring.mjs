@@ -24,7 +24,7 @@ const checks = [
   ["Quality Gate retrieves dynamic values through OIDC", workflow.includes("Load admin-managed test environment using GitHub OIDC") && workflow.includes("ACTIONS_ID_TOKEN_REQUEST_TOKEN")],
   ["CI uses no committed placeholder key or direct DB secret fallback", !workflow.includes("ci-placeholder-public-key") && !workflow.includes("secrets.SUPABASE_TEST_DB_URL")],
   ["CI function uses custom OIDC validation while admin API requires Supabase JWT", config.includes("[functions.ci-test-environment]\nverify_jwt = false") && config.includes("[functions.admin-test-environment]\nverify_jwt = true")],
-  ["security acceptance test is present and required", securityTest.includes("force_row_security") && workflow.includes("platform_test_environment_security.sql")],
+  ["security acceptance test is present and required", securityTest.includes("relforcerowsecurity") && workflow.includes("platform_test_environment_security.sql")],
 ];
 
 const failures = checks.filter(([, passed]) => !passed);
