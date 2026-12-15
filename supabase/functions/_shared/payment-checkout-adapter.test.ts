@@ -88,3 +88,14 @@ Deno.test("Stripe callback query parameters are preserved", () => {
     throw new Error("Stripe adapter must append its session parameter without replacing existing callback query state.");
   }
 });
+
+Deno.test("Stripe adapter omits absent optional metadata instead of stringifying undefined", () => {
+  const request = buildPaymentCheckoutRequest({ ...base, providerKey: "stripe" }, {
+    ...input,
+    metadata: { reference: input.reference, optional_id: undefined, absent_id: null },
+  });
+  const form = new URLSearchParams(request.body);
+  if (form.has("metadata[optional_id]") || form.has("metadata[absent_id]")) {
+    throw new Error("Absent optional metadata must not be sent to a payment provider.");
+  }
+});
