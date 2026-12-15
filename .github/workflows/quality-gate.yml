@@ -33,6 +33,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Enforce immutable migration history
+        run: node scripts/check-migration-immutability.mjs
       - name: Inventory migration SQL hashes
         run: node scripts/migration-content-inventory.mjs
       - name: Enforce provider adapter boundaries
