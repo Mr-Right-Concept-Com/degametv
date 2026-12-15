@@ -23,7 +23,7 @@ Provider-specific request/response formats, webhook signatures, health probes an
 - Neither generic routine contains provider names.
 - Current registry rows: one `payments/paystack` binding, disabled, non-live, health `unknown`, priority 10. Test credential/webhook refs exist; live refs do not. There are no active provider bindings to certify.
 
-### Four active public routines contain vendor-specific logic
+### Five active public routines retain provider-specific database coupling
 
 | Routine | Hardcoded behavior | Required disposition |
 |---|---|---|
@@ -31,6 +31,7 @@ Provider-specific request/response formats, webhook signatures, health probes an
 | `admin_configure_payment_provider` | Hardcodes `paystack`, `flutterwave`, `stripe`; blocks enabling all except Paystack; writes legacy `payment_provider_configs` and provider-named Vault secrets. | Legacy control path. Replace all callers with the existing generic `admin-provider-control` / `admin_configure_service_provider_modes_with_priority` path, then revoke/drop after consumer reconciliation. |
 | `admin_configure_email_provider` | Hardcodes Resend, fixed Resend Vault names and the legacy `email_provider_configs` table. | Legacy control path. Replace all callers with generic `service_provider_bindings` + email delivery adapter, then revoke/drop after consumer reconciliation. |
 | `get_email_provider_runtime_config` | Reads only `email_provider_configs.provider='resend'` and returns an API key directly. | Legacy runtime path. Replace consumers with `get_service_provider_runtime_config('email')`; revoke/drop after consumer reconciliation. |
+| `get_payment_provider_runtime_config` | Reads `payment_provider_configs`, decrypts credential/webhook secrets and returns provider-specific public/secret key fields. It is granted to `service_role`. | Replace consumers with the generic payments binding/runtime contract; then revoke/drop. Its opaque provider argument meant the vendor-name-only scan missed this legacy table coupling. |
 
 ### Two legacy table constraints encode provider allowlists
 
@@ -39,7 +40,7 @@ Provider-specific request/response formats, webhook signatures, health probes an
 | `payment_provider_configs` | `payment_provider_configs_provider_check` | Paystack, Flutterwave, Stripe |
 | `email_provider_configs` | `email_provider_configs_provider_check` | Resend |
 
-No public views or public enum labels containing these provider identifiers were found in the read-only scan. The provider-name scan of public SQL function definitions found exactly the four routines above. These two tables and constraints remain legacy until all readers/writers are mapped; do not drop them blindly.
+No public views or public enum labels containing these provider identifiers were found in the read-only scan. The initial vendor-name scan found the four routines above; a broader legacy-table reference scan subsequently found a fifth routine, `get_payment_provider_runtime_config(text)`. These two tables and constraints remain legacy until all readers/writers are mapped; do not drop them blindly.
 
 ## Required forward-only migration plan
 
@@ -124,3 +125,17 @@ The current Edge Function paths use the generic provider registry, but frontend,
 - It preserves the service-role guard, screening ownership/status check, ticket insert and guest order insert.
 - It deliberately retains the current `NGN/USD` restriction for this slice because the function converts minor units by dividing by 100. Moving currency support and exponent rules into the canonical currency registry must be a separate verified change; do not silently expand currencies here.
 - The proposal is under `docs/architecture/sql/`, not `supabase/migrations/`; it has not been applied, linked, or used to mutate the database. It still requires review against the 29/29 migration mismatch set and disposable DB tests before any production approval.
+
+
+## 2026-12-15 second live dependency pass
+
+A broader SQL-body scan was run against the connected project after the original four-routine audit:
+
+- **Additional fifth legacy routine found:** `public.get_payment_provider_runtime_config(text)`. It reads `public.payment_provider_configs`, decrypts Vault material, and returns `public_key`, `secret_key`, and `webhook_secret`. Its ACL is `postgres` and `service_role`; it is SECURITY DEFINER with a fixed `public,vault,pg_temp` search path.
+- The other function-body scan found no additional public functions referring to `payment_provider_configs`, `email_provider_configs`, or `payment_gateways` beyond the four already identified and this additional fifth function. No trigger function source referenced those three tables. SQL dependency catalog alone is insufficient for PL/pgSQL dynamic references, so this source scan is the authoritative evidence for this pass.
+- The applied remote migration `20261120031936_retire_legacy_provider_and_runtime_admin_rpc_paths` only revokes `PUBLIC`, `anon`, and `authenticated` from the legacy admin routines; it does **not** revoke `service_role`. Live ACLs confirm the legacy functions remain executable by `service_role`. The migration name therefore overstates retirement: it removed client grants, not the backend runtime surface.
+- Both legacy provider configuration tables and the separate `payment_gateways` table still exist and have RLS enabled (not FORCE RLS). The two allowlist constraints are confirmed: email allows only the single fixed provider and payments allows a fixed three-provider set.
+- Legacy row state is disabled/non-live: three payment config rows, one email config row; no active rows. `payment_gateways` contains three rows; its legacy secret-key fields have zero non-empty values. The table has RLS enabled and a super-admin policy, but `anon` and `authenticated` still hold table grants; remove unnecessary grants after remaining consumers are mapped and tested.
+- The provider boundary acceptance test was strengthened in commit `4c2aa071500c083331d7256ef579cda6129e3bfa` to fail on any public function body that references the three legacy provider configuration tables, even if that function uses a generic-looking provider parameter and contains no literal vendor name.
+
+**Updated disposition:** five provider-coupled routines, two vendor allowlist constraints, three legacy configuration tables, and excess table grants remain. No production DDL has been applied. The legacy rows are inactive, but that does not make the database compliant. The next safe change must first replace every source consumer with the generic `service_provider_bindings` / Vault contract, verify no client or service-role callers, then use a forward-only migration to revoke/drop legacy routines, constraints, tables and unnecessary grants. Preserve the canonical provider registry and financial journal.
