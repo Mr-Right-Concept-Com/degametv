@@ -278,6 +278,7 @@ export type PresignedMultipartPart = {
 export type ObjectStorageAdapter = {
   bucket: string;
   deliveryBucket: string;
+  maxMultipartParts: number;
   initiateMultipart(key: string): Promise<Response>;
   completeMultipart(key: string, uploadId: string, manifestXml: string): Promise<Response>;
   abortMultipart(key: string, uploadId: string): Promise<Response>;
@@ -296,6 +297,7 @@ export function createObjectStorageAdapter(binding: S3CompatibleBinding): Object
   return {
     bucket: config.bucket,
     deliveryBucket: config.deliveryBucket,
+    maxMultipartParts: 10000,
     initiateMultipart: (key) => s3CompatibleRequest(config, key, "POST", { uploads: "" }, undefined, { "x-amz-checksum-algorithm": "SHA256" }),
     completeMultipart: (key, uploadId, manifestXml) => s3CompatibleRequest(config, key, "POST", { uploadId }, manifestXml, { "content-type": "application/xml" }),
     abortMultipart: (key, uploadId) => s3CompatibleRequest(config, key, "DELETE", { uploadId }),
