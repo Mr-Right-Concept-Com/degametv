@@ -187,7 +187,6 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         event: '*',
         schema: 'public',
         table: 'platform_branding_registry',
-        filter: undefined,
       }, () => { void load(); })
       .on('postgres_changes', {
         event: '*',
