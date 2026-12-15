@@ -219,3 +219,13 @@
 - Queue: `cd01e8927cfe3fe530088602bd57d7eb1d051eb3`.
 - State: `6d7fbc852a432952af320a8438210cf136d413e4`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
+
+
+## DEG-A11Y-001 — Brand-aware WCAG foreground contrast
+- **Status:** Implemented; final accessibility/E2E verification pending.
+- **Commits:**
+  - `src/components/branding/BrandingProvider.tsx`: `b568c249e80ab387dcc638ba0665357f3a1a6ef7`.
+  - `src/index.css`: `aa8ed7a2a15497200188ec8b500e2c3c471fd8d9`.
+- **Finding:** Once the public shell was rendered in CI, axe reported 11 serious contrast violations across 11 routes from white text on the default red primary color. The provider now computes relative luminance and selects the higher-contrast black/white foreground for admin-configured primary/accent colors; CSS fallback tokens are also corrected.
+- **Verification:** Quality Gate run `49558241902` at commit `b568c24`: lint, typecheck, build, Edge Function checks and Supabase CLI setup passed; accessibility and Playwright were still running at last check.
+
