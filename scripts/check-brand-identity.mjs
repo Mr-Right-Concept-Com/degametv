@@ -52,7 +52,7 @@ const compatibilityAllowlist = new Set([
   "src/pages/admin/settings/WhiteLabel.tsx",
   "supabase/functions/send-watch-email/index.ts",
 ]);
-const literalBrand = /(?:['"`])\s*(?:DeGameTV|DeGame\s+TV)\s*(?:['"`])/i;
+const literalBrand = /(?:['"`])\s*(?:DeGameTV|DeGame\s+TV|DeGame)\s*(?:['"`])/i;
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".html", ".json", ".webmanifest"]);
 function walk(directory) {
   for (const entry of readdirSync(directory)) {
