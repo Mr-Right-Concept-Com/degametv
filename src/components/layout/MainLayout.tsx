@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { AIConcierge } from '@/components/ai/AIConcierge';
+import { MobileViewerNav } from './MobileViewerNav';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -17,6 +18,8 @@ export function MainLayout({ children, showFooter = true }: MainLayoutProps) {
       </main>
       {showFooter && <Footer />}
       <AIConcierge />
+      <MobileViewerNav />
+      <div className="h-16 shrink-0 md:hidden" aria-hidden="true" />
     </div>
   );
 }
