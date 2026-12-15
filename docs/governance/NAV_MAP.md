@@ -286,7 +286,7 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 - Two legacy table constraints still contain provider allowlists: `payment_provider_configs_provider_check`, `email_provider_configs_provider_check`.
 - Generic runtime/secret RPCs are vendor-neutral; public views and enum labels had no vendor identifiers in the read-only scan.
 - Temporary DB baseline test: `supabase/tests/provider_boundary_baseline.sql`. Not yet executed against the linked database.
-- Full DB remediation plan: `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`.
+- Full DB remediation plan: `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`. Guest payment order forward SQL proposal: `docs/architecture/sql/DB-ADAPTER-001-create-guest-payment-order.sql` (review only; not applied).
 
 ### Remaining architecture work
 
