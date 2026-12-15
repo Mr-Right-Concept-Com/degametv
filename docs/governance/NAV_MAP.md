@@ -102,7 +102,7 @@
 | Studio Create | `src/pages/studio/StudioCreate.tsx`, `StudioSubmit.tsx` | `/studio/create` | Entry unified; guided form/preview/readiness E2E unverified |
 | Live player | `src/pages/LiveWatch.tsx` | `/live/watch/:streamId` | HLS, contribution feed, gift overlay; auth required |
 | Live reactions | `src/components/video/LiveReactions.tsx` | Not mounted in LiveWatch | Broadcast reactions only; not full chat |
-| Viewer dashboard | `src/pages/UserDashboard.tsx` | `/dashboard` | Tickets, invitations, history, rewards/profile; My Seats redesign pending |
+| Viewer dashboard | `src/pages/UserDashboard.tsx` | `/dashboard` | Queries `screening_tickets` only; canonical live `tickets` omitted; My Seats redesign pending |
 | Creator verification widget | `src/components/admin/CreatorVerificationPanel.tsx` | Embedded in Godmode | Separate from older review pages |
 | God Mode | `src/pages/admin/Godmode.tsx` | `/admin/godmode` | Settings, providers, global/releases, AI/governance, branding, users/roles, wallets, tiers, events, banners, audit, security, creators and domains |
 
@@ -131,7 +131,7 @@
 | Domain | Existing objects observed | Status / risk |
 |---|---|---|
 | Catalogue/events | `content`, `screenings`, `live_streams` | 8 content, 5 screenings, 0 live_streams at audit time |
-| Tickets/commerce | `screening_tickets`, `tickets`, `payments`, `guest_payment_orders`, `live_payment_orders`, `payment_refunds` | 10 screening tickets; 0 tickets/payments; guest/live order models need reconciliation |
+| Tickets/commerce | `screening_tickets`, `tickets`, `user_ticket_entitlements` view, `payments`, `guest_payment_orders`, `live_payment_orders`, `payment_refunds` | 10 screening tickets; 0 canonical live tickets/payments; view unions both ticket sources but dashboard does not use it; view omits `watch_code` (ticket_code differs in all 10 current screening rows) |
 | Identity | `profiles`, `user_roles`, `filmmaker_submissions`, `studio_accounts`, `identity_verifications`, `business_verifications`, `creator_verification_cases` | Legacy and newer verification paths coexist |
 | Financial | `wallet_ledger`, `personal_wallet_ledger`, event contributions and payout-related objects | Two physical ledgers; zero rows in both at audit time; canonical journal not certified |
 | Providers | `payment_gateways`, `payment_provider_configs`, `service_provider_bindings`, `service_provider_secret_versions`, `email_provider_configs` | Three overlapping payment config models; all live providers disabled |
@@ -167,6 +167,7 @@
 ## 7. Guest access, canonical domain and deployment readiness
 
 - VOD guest playback can validate a watch code plus matching email and obtain a protected provider grant without an account. Guest email delivery is not operational because the canonical `platform_settings.public_site_url` is not public and Resend is disabled.
+- `user_ticket_entitlements` is a `security_invoker=true` view with authenticated SELECT only, unioning `screening_tickets` and canonical `tickets`. `UserDashboard.tsx` currently queries only `screening_tickets`, so live tickets do not appear. The view does not expose `watch_code`; do not treat `ticket_code` as equivalent.
 - Live checkout accepts guest email, but the claim page requires sign-in/account creation and the live player requires an authenticated user. This is not the approved guest-first journey.
 - Source metadata now targets `https://degame.tv`; the domain is not attached to the Vercel project. Supabase `platform.default.customDomain` is null and `public_site_url` remains a private Lovable preview URL. Do not publish the canonical URL setting until Vercel domain, DNS and TLS are verified.
 - Vercel project `degametv` is connected to this repository. The latest READY production deployment found is commit `5dc0c53354ca490d510bc50b2837c5346b65fda8` (2026-11-18). New docs/Edge Function-only commits are cancelled by the configured ignored-build-step; no current frontend deployment or public site check was certified.
