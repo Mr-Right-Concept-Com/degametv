@@ -27,11 +27,12 @@ type SecretValues = {
   identityVerificationId: string;
   providerReference: string;
   webhookSecret: string;
+  storefrontHost: string;
 };
 const emptySecrets: SecretValues = {
   publishableKey: '', databaseUrl: '', creatorEmail: '', creatorPassword: '',
   adminEmail: '', adminPassword: '', identityVerificationId: '',
-  providerReference: '', webhookSecret: '',
+  providerReference: '', webhookSecret: '', storefrontHost: '',
 };
 const secretFields: { key: keyof SecretValues; label: string; placeholder: string; type?: string; description: string }[] = [
   { key: 'publishableKey', label: 'Test Supabase publishable key', placeholder: 'sb_publishable_test_…', description: 'Public test-project key only. Never use a production service-role key.' },
@@ -43,6 +44,7 @@ const secretFields: { key: keyof SecretValues; label: string; placeholder: strin
   { key: 'identityVerificationId', label: 'Identity verification fixture UUID', placeholder: '00000000-0000-4000-8000-000000000000', description: 'A disposable fixture ID from the test database.' },
   { key: 'providerReference', label: 'Provider lifecycle test reference', placeholder: 'test-reference', description: 'Optional test-only provider reference.' },
   { key: 'webhookSecret', label: 'Provider lifecycle webhook test secret', placeholder: 'Enter test webhook secret', type: 'password', description: 'Optional; stored encrypted in Vault.' },
+  { key: 'storefrontHost', label: 'Optional test storefront host', placeholder: 'test-storefront.example.invalid', description: 'Optional test hostname used by storefront E2E scenarios.' },
 ];
 
 async function invokePlatformTestEnvironment(body: Record<string, unknown>) {
