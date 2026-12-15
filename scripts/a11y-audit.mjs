@@ -86,6 +86,10 @@ try {
       console.log(`     ${v.helpUrl}`);
       for (const n of v.nodes.slice(0, 3)) {
         console.log(`       → ${n.target.join(' ')}`);
+        if (!FAIL_ON.has(v.impact)) {
+          console.log(`         html: ${n.html.slice(0, 400)}`);
+          console.log(`         detail: ${(n.failureSummary || '').replace(/\\s+/g, ' ').slice(0, 400)}`);
+        }
       }
     }
   }
