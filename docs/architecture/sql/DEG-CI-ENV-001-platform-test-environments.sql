@@ -66,7 +66,7 @@ declare
   v_allowed constant text[] := array[
     'publishableKey','databaseUrl','creatorEmail','creatorPassword',
     'adminEmail','adminPassword','identityVerificationId',
-    'providerReference','webhookSecret'
+    'providerReference','webhookSecret','storefrontHost'
   ];
   v_configured text[] := array[]::text[];
 begin
@@ -111,7 +111,7 @@ begin
 
     v_ref := nullif(v_refs->>v_key, '')::uuid;
     if v_ref is null then
-      v_ref := vault.create_secret(v_value, 'platform-test-' || v_key, 'Encrypted disposable CI/E2E environment secret', null);
+      v_ref := vault.create_secret(v_value, 'platform-test-' || v_row.id::text || '-' || v_key, 'Encrypted disposable CI/E2E environment secret', null);
       v_refs := jsonb_set(v_refs, array[v_key], to_jsonb(v_ref::text), true);
     else
       perform vault.update_secret(v_ref, v_value, 'platform-test-' || v_key, 'Encrypted disposable CI/E2E environment secret', null);
