@@ -8,13 +8,14 @@ const runtimeIdentityFiles = [
   "src/components/layout/Footer.tsx",
 ];
 
-const hardcodedBrand = /\bDeGame(?:\s*TV)?\b/i;
+// Match rendered text/quoted UI values, not the technical domain "degame.tv".
+const hardcodedBrand = /(?:['">])\s*DeGame(?:\s*TV)?\s*(?:['"<])/i;
 const failures = [];
 
 for (const path of runtimeIdentityFiles) {
   const source = readFileSync(path, "utf8");
   if (hardcodedBrand.test(source)) {
-    failures.push(`${path}: public identity must come from runtime branding, not a fixed product-name literal.`);
+    failures.push(\`\${path}: public identity must come from runtime branding, not a fixed product-name literal.\`);
   }
 }
 
@@ -32,13 +33,13 @@ const compatibilityFiles = [
 for (const { path, required } of compatibilityFiles) {
   const source = readFileSync(path, "utf8");
   if (!source.includes(required)) {
-    failures.push(`${path}: legacy-name compatibility normalization is missing.`);
+    failures.push(\`\${path}: legacy-name compatibility normalization is missing.\`);
   }
 }
 
 if (failures.length) {
   console.error("Runtime brand identity guard failed:");
-  for (const failure of failures) console.error(`- ${failure}`);
+  for (const failure of failures) console.error(\`- \${failure}\`);
   process.exit(1);
 }
 
