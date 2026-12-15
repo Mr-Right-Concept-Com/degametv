@@ -113,7 +113,20 @@ These counts show that the connected database has seed/test-like catalogue and a
 - `release_domains` contains one active platform-subdomain record named like an E2E persistence test; DNS is not verified and SSL is not requested.
 - No production custom-domain lifecycle was proven by this query. Do not delete the test-like record without determining whether it is retained as evidence.
 
-## 5. Current route and UX findings
+## 5. Vercel, canonical domain and email-origin readiness
+
+- Connected Vercel project: `degametv`, Vite, Node 22, team `Mr-Right-Concept-Com`.
+- Project setting reports `live=false`; SSO protection is enabled for all deployment types except custom domains.
+- Project domains include only Vercel-generated aliases. The only verified project domain returned by the project-domain inventory is `degametv.vercel.app`. Team domains currently include `rightoria.com`; `degame.tv` is not registered in this Vercel team domain inventory and is not attached to the DeGame project.
+- Latest READY production deployment found: commit `5dc0c53354ca490d510bc50b2837c5346b65fda8` (18 November 2026). Newer documentation-only and Supabase-function-only commits are cancelled by the configured Vercel ignored-build-step behavior; the latest cancelled deployment points to Vercel's ignored-build-step documentation. This is not a failed Vite build, but it also does not deploy the current frontend source.
+- No live-site HTTP/browser check was performed. Generated Vercel domains are SSO-protected; no public `degame.tv` route is available to certify.
+- The app metadata was updated in source to use canonical `https://degame.tv`, but this domain is not yet attached/verified in Vercel. Treat the canonical tag as the intended launch target, not proof that the domain is live.
+- Connected Supabase `platform_settings.public_site_url` is currently a Lovable preview origin with `is_public=false`. The `manage-event-invites` and `send-watch-email` functions require a public HTTPS canonical origin and return a service-unavailable response while this setting is private/unpublished.
+- The Resend email provider is also disabled/non-live with no live secret reference. Therefore ticket email, guest watch links and invitation email are not production-ready even though their source paths exist.
+
+**Launch dependency:** register/verify `degame.tv`, attach it to the DeGame Vercel project, configure DNS/TLS, verify public routing, then publish `public_site_url=https://degame.tv` with `is_public=true` and activate/test the email provider. Do not publish the Lovable preview URL as the canonical public site. No domain or Supabase runtime setting was changed in this audit.
+
+## 6. Current route and UX findings
 
 Primary route source: `src/App.tsx`.
 
@@ -144,7 +157,7 @@ Admin routes include:
 14. **Admin:** Godmode includes provider registry, runtime controls, branding, wallets, events, creator verification and domains; multiple separate admin pages and unrouted feature pages remain to be mapped. Do not delete or retire pages solely because they are not direct routes.
 15. **Unrouted candidates:** the source tree includes admin analytics, live StreamManagement, marketplace, OTT, XR, tenants, modules and DeveloperPlatform pages. Verify whether these are embedded, routed indirectly, feature-gated or truly orphaned before changing them.
 
-## 6. PR #2 reconciliation — do not merge directly
+## 7. PR #2 reconciliation — do not merge directly
 
 Open draft PR #2, “Implement Creator OS scheduled events, private screenings and fan commerce”:
 - Head: `7a001b0e12d8d4e5cb74257db00b739c1c1a9f51`.
@@ -189,7 +202,7 @@ Current main migration equivalents include:
 
 The current `guard_event_settlement_hold` trigger derives `release_at` only when event end and delivery evidence exist, so the main settlement path has important safeguards. Preserve those invariants. The current notification claim RPC uses the outbox row's `created_at` as its stale-processing cutoff; this is less precise than a dedicated claim lease.
 
-## 7. Migration-history blocker — do not run db push
+## 8. Migration-history blocker — do not run db push
 
 - Repository contains 274 migration SQL files; connected Supabase records 272 migrations.
 - Three local migration version prefixes are duplicated:
@@ -200,7 +213,7 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 - **Hard stop:** do not run `supabase db push`, `--include-all`, migration repair or remote DDL until every local SQL file is mapped to the applied remote migration (or proven unapplied), duplicate prefixes are resolved without rewriting applied history, and a safe migration plan is reviewed.
 - Build a content/name/version mapping with checksums, compare actual schema state, and then prepare a migration repair proposal. Do not mark a migration applied based on name similarity alone.
 
-## 8. Immediate implementation blockers and priorities
+## 9. Immediate implementation blockers and priorities
 
 | Priority | Finding | Required action |
 |---|---|---|
@@ -216,7 +229,7 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 | P1 | Home, app shell, ticket and event surfaces do not yet match The Premiere Night | Incremental design implementation after domain wiring |
 | P1 | Open PR #2 not mergeable and contains 28 absent paths | Reconcile and selectively port missing, still-valid functionality |
 
-## 9. Work already performed in this run
+## 10. Work already performed in this run
 
 - Fixed the nullable upload-session owner narrowing in `supabase/functions/media-ingest-worker/index.ts`.
 - Commit: `ece5b9cdea569512a845c126fc0145dcf655e74f`.
@@ -224,7 +237,7 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 - T1 CI checks passed. T2 real-system media callback, provider, payment and authenticated E2E remain unverified because required test credentials/providers are absent.
 - No remote function deployment, database migration or production configuration change was performed.
 
-## 10. Next audit/implementation sequence
+## 11. Next audit/implementation sequence
 
 1. Finish `DEG-BASE-001`: exact migration mapping, all relevant routes and service consumers, PR #2 feature-by-feature reconciliation, provider capability inventory, deployment verification and current DB security function review.
 2. Make E2E and database CI evidence real rather than green-with-skips.
@@ -236,7 +249,7 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 8. Complete discovery, memberships, external integrations, God Mode and mobile.
 9. Run full exact-commit E2E and production certification.
 
-## 11. Audit limitations
+## 12. Audit limitations
 
 - This audit inspected the current tree, primary route file, key user journeys, selected services/functions, current Supabase inventory/advisors and connected CI.
 - It did not exhaustively inspect every one of the 919 tree entries, every migration body, every SQL function/policy, every frontend component, all Vercel settings, real provider accounts or live site behavior.
