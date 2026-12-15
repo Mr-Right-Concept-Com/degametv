@@ -32,7 +32,7 @@ else
 select * into v from public.platform_test_environments where id=p_environment_id for update;
 if not found then raise exception 'test_environment_not_found' using errcode='P0002'; end if;
 if p_expected_version is null or v.version<>p_expected_version then raise exception 'test_environment_version_conflict' using errcode='40001'; end if;
-old_cfg:=jsonb_build_object('name',v.name,'repository',v.repository,'git_ref',v.git_ref,'workflow_ref',v.workflow_ref,'version',v.version);
+old_cfg:=jsonb_build_object('name',v.name,'repository',v.repository,'git_ref',v.git_ref,'workflow_ref',v.workflow_ref,'oidc_audience',v.oidc_audience,'supabase_url',v.supabase_url,'version',v.version);
 end if;
 refs:=coalesce(v.secret_refs,'{}'::jsonb);
 for k,val in select e.key,e.value#>>'{}' from jsonb_each(p_secrets) e loop
