@@ -223,9 +223,9 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 
 - Repository contains 274 migration SQL files; connected Supabase records 272 migrations.
 - Three local migration version prefixes are duplicated:
-  - `20261118133000`: `persist_creator_industry_metadata`, `service_provider_registry_v1`.
-  - `20261118140000`: `creator_os_lifecycle_entitlements_and_provider_events`, `secure_business_verification_runtime_material`.
-  - `20261118150000`: `qualify_pgcrypto_random_bytes`, `secure_studio_account_self_status_rpc`.
+  - `20261118133000`: local `persist_creator_industry_metadata` → remote `20261118122139`; local `service_provider_registry_v1` → remote `20261118053327`.
+  - `20261118140000`: local `creator_os_lifecycle_entitlements_and_provider_events` → remote `20261118225453`; local `secure_business_verification_runtime_material` → remote `20261118053512`.
+  - `20261118150000`: local `qualify_pgcrypto_random_bytes` → remote `20261118230054`; local `secure_studio_account_self_status_rpc` → remote `20261118124053`.
 - 257 local migration filenames have a remote migration name match after normalizing an embedded timestamp prefix. This is a name-level map, not yet complete content-hash certification.
 - 12 legacy UUID-named local migration files were compared to remote `schema_migrations.statements` arrays; all 12 matched exactly after SQL comment/whitespace normalization, although their remote version numbers differ by 0–2 seconds. The 13th UUID migration (`20260705083556_1826...`) also matched the remote statements exactly; the remote row retains its original timestamp-prefixed name.
 - Three other filename/name mismatches were investigated:
@@ -235,7 +235,8 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 - Two local migration files have no direct remote migration record:
   - `move_payment_gateway_secrets_to_vault` is stale/superseded by remote `migrate_legacy_payment_credentials_into_vault`, which migrates credentials to `payment_provider_configs` and nulls legacy secret columns. The local migration would add secret references to the legacy table and must not be applied.
   - `enable_screenings_realtime_for_native_clients` has no matching migration record, but `public.screenings` is already in `supabase_realtime`; its effect is present and it must not be blindly applied.
-- One remote migration, `configure_canonical_payment_return_origin`, has no corresponding local migration file. Its database setting exists and currently points to a private Lovable preview origin.
+- One remote migration, `20261118050057_configure_canonical_payment_return_origin`, has no corresponding local migration file. Its database setting exists and currently points to a private Lovable preview origin.
+- The three renamed migration matches map to remote versions: `limit_checkout_to_deployed_paystack_adapter` → `20261118045702_limit_checkout_to_verified_paystack_adapter`; `require_verified_email_for_live_ticket_claim` → `20261118061835_require_verified_email_live_ticket_claim`; `creator_self_publish_content_creation` → `20261118063107_creator_self_publish_content_context_validation` (remote combined migration includes both creator submission and publish functions).
 - The three duplicate local version prefixes map to distinct remote migration records with different original version numbers; local files appear to have been re-stamped/reorganized after application. The CLI cannot safely treat the current local directory as a clean pending-migration queue.
 - **Hard stop:** do not run `supabase db push`, `--include-all`, migration repair or remote DDL until all 274 files are mapped one-to-one (or explicitly classified stale/superseded), the remaining name matches are content-verified, duplicate prefixes are resolved in a reviewed migration-directory strategy, and a safe migration plan is approved.
 - Do not mark a migration applied based on name similarity alone or rewrite the remote applied history.
