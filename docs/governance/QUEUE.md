@@ -130,3 +130,15 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - `provider_boundary_baseline.sql` now catches all public function bodies that read the three legacy provider configuration tables. The static provider guard passed on current main in Quality Gate run `49611451871`.
 - Current Quality Gate run: migration inventory, static provider guard, lint, typecheck, production build and Edge Function contract/type checks passed at last inspection; accessibility and Playwright E2E were still in progress. Database job-level success is not proof of SQL tests because CI database credentials are not provisioned. Phase 2 run `49611452015` was still in progress.
 - **No status upgrade:** the 29/29 unmatched migration records still require semantic effect mapping and disposable rehearsal; five provider-coupled routines, two vendor allowlist constraints, three legacy configuration tables and excess grants remain in live SQL. Baseline stays `in-progress`.
+
+
+### DEG-BASE-001 — retirement proposal and mandatory test fixtures (2026-12-15)
+
+- Added DB-ADAPTER-003 as the current forward-only proposal. It preserves unmapped Vault references, archives the three tenant gateway rows outside the public schema, retires five legacy SQL routines/two provider allowlist tables, and adds a healthy-binding check to v3 checkout. It has **not** been applied.
+- Legacy Vault references are not all mapped: payment has three test refs with only one mapped; email has one test ref with no generic email binding. These must be preserved in the generic registry before dropping old tables.
+- Updated the provider acceptance SQL test to require zero public legacy provider tables and a healthy provider binding in guest checkout.
+- DB-ADAPTER-001 and DB-ADAPTER-002 are superseded; do not apply.
+- Provider guard now includes Dart/native code. All 48 Edge Function entrypoints and 19 native source/test files were scanned; no runtime legacy RPC/table usage was found.
+- CI now fails closed unless a dedicated `SUPABASE_TEST_DB_URL` and authenticated creator/admin/identity E2E fixtures are configured. Quality Gate run `49612817449` failed at the new disposable-DB preflight because that secret is absent; the database tests did not run. Latest corrected-secret-name run `49612845833` was queued.
+- Migration history still has 26 same-name content mismatches, three local-only and three remote-only records. No production migration or history repair has been performed.
+- **Gate remains open:** provision disposable Supabase test project + required GitHub Actions secrets, rehearse DB-ADAPTER-003, regenerate types, and obtain passing DB, authenticated E2E, accessibility and build/typecheck evidence before marking baseline complete.
