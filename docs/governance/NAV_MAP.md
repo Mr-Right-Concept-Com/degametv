@@ -3,7 +3,7 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
-**Audited source SHA:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
+**Audited source SHA:** `a84abd0ea3fb7e89995559f877f9608254a75b5c`  
 **Status:** Initial current-state inventory populated from source and connected Supabase. It is not an exhaustive file-by-file audit or production certification. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md).
 
 ## Authoritative target documents
@@ -116,7 +116,7 @@
 | Live lifecycle | `media-provider-control`, `live-stream-webhook` | Existing contracts; provider-backed runtime not verified |
 | Media ingestion | `media-ingest-worker` | Source nullable-session fix at `ece5b9c`; deployed version 109 not redeployed |
 | Playback | `authorize-live-playback`, `authorize-screening-ticket-playback` RPC, `get-playback-url`, `validate-watch-code`, `record-watch-heartbeat` | Separate live/VOD paths; consolidate experience without losing entitlement rules |
-| Guest VOD tickets | `WatchMovie.tsx` → `validate-watch-code` → `get-playback-url` → `authorize_legacy_screening_ticket_playback` → `record-watch-heartbeat` | Email/watch-code playback path exists without login; actual email delivery is blocked by canonical URL/email provider config |
+| Guest VOD tickets | `WatchMovie.tsx` → `validate-watch-code` → `get-playback-url` → `authorize_legacy_screening_ticket_playback` → `record-watch-heartbeat`; `send-watch-email` | Email/watch-code playback path exists without login; email copy now says DeGame, but actual delivery is blocked by canonical URL/email provider config |
 | Guest live tickets | `process-live-payment` → `LiveGuestClaim.tsx` → `claim_live_guest_ticket` → `LiveWatch.tsx` → `authorize-live-playback` | Guest checkout accepts email but claim/playback requires sign-in; no-login live entry is a P0 gap |
 | Contributions/gifts | `process-event-contribution`, public contribution feed/totals/leaderboard RPCs | Existing financial and display paths; verify against one ledger |
 | Creator verification | `submit-identity-verification`, `submit-business-verification`, `admin-creator-verification`, legacy `submit-kyc-application` and review RPCs | Multiple models/paths require canonicalization |
@@ -159,7 +159,7 @@
 | Build | `npm run build` | Vite production build | PASS at `ece5b9c` |
 | Accessibility | `npm run test:a11y` | 13 public routes | PASS; 0 serious/critical |
 | Edge contracts/typecheck | Quality Gate Deno steps | All Edge Functions | PASS at `ece5b9c` |
-| Browser E2E | `npm run test:e2e` | 6 tests | Quality Gate run `49553388068`: 1 passed, 5 skipped; E2E credentials absent |
+| Browser E2E | `npm run test:e2e` | 6 tests | Quality Gate run `49554334881` at `a84abd0`: 1 passed, 5 skipped; E2E credentials absent |
 | SQL security | `supabase test db` | `supabase/tests` | SKIPPED; CI DB credentials absent |
 | Remote schema/migrations | Supabase migration inventory | 274 local vs 272 remote | DRIFT/duplicate versions; hard stop before db push |
 | Deployment/runtime | Vercel/site/provider runtime | Not fully inspected | NOT VERIFIED |
