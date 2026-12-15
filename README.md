@@ -1,85 +1,48 @@
-# Welcome to your Lovable project
+# DeGame
 
-## Project info
+**Primary domain:** https://degame.tv  
+**Product experience:** The Premiere Night  
+**Positioning:** A unified digital entertainment, virtual cinema, live-broadcasting and creator-economy platform.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+> The repository slug `degametv` is a technical identifier. The canonical public product name is **DeGame**.
 
-## How can I edit this code?
+## Product control documents
 
-There are several ways of editing your application.
+Before changing product scope, UX, architecture or implementation, read the [Governance Control Index](docs/governance/CONTROL_INDEX.md). It links the founder-approved product specification, design system, competitor benchmark, architecture contracts, ADRs, roadmap, ordered queue, state, evidence ledger and verification protocol.
 
-**Use Lovable**
+Core specifications:
+- [Master Product Specification](docs/product/MASTER_PRODUCT_SPEC.md)
+- [The Premiere Night Design System](docs/product/DESIGN_SYSTEM_PREMIERE_NIGHT.md)
+- [Competitor Benchmark and DeGame USP](docs/product/COMPETITOR_BENCHMARK.md)
+- [Architecture and Domain Contracts](docs/product/ARCHITECTURE_DOMAIN_CONTRACTS.md)
+- [Autonomous Engineering Master Prompt](docs/MASTER_PROMPT.md)
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+**Governance rule:** documentation describes the target; it does not certify implementation. Use the ordered queue, inspect existing code/schema before changes, and record exact-commit T1/T2 evidence.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Project information
 
-**Use your preferred IDE**
+This repository was initially scaffolded with Lovable. Existing Lovable integration and deployment workflows should be preserved only where they are still configured and useful. Do not rely on placeholder project IDs or assume a deployment is live without verification.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Local development
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Use the package manager and commands declared by the current lockfile, `package.json`, build standards and CI. Do not assume install/build/test commands without inspecting the repository.
 
-Follow these steps:
-
+Typical Vite workflow, subject to current scripts:
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
-
-
 ## Product governance
 
-The product-specific control index is `docs/governance/CONTROL_INDEX.md`. Read it before implementation. It links the product constitution, ADR register, verification protocol, roadmap, ordered queue, state and evidence ledger. Governance records do not certify implementation or production readiness; follow the verification protocol and record exact-commit evidence.
+- [Control Index](docs/governance/CONTROL_INDEX.md)
+- [Product Constitution](docs/governance/PRODUCT_CONSTITUTION.md)
+- [ADR Register](docs/governance/ADR_REGISTER.md)
+- [Verification Protocol](docs/governance/VERIFICATION_PROTOCOL.md)
+- [Roadmap](docs/governance/ROADMAP.md)
+- [Ordered Queue](docs/governance/QUEUE.md)
+- [Development State](docs/governance/STATE.md)
+- [Evidence Ledger](docs/governance/LEDGER.md)
+- [Navigation and Implementation Map](docs/governance/NAV_MAP.md)
 
-
-## AI-assisted development and autonomous execution
-- Start with [Autonomous Engineering Master Prompt](docs/MASTER_PROMPT.md) before asking any AI coding agent to inspect or change this repository.
-- Follow the [Product Governance Control Index](docs/governance/CONTROL_INDEX.md) for product-specific scope, architecture, decisions, queue, state, ledger and verification.
-- Keep the [Product Navigation Map](docs/governance/NAV_MAP.md) current as routes, services, database objects, providers, tests and deployments change.
-- Root [AGENTS.md](AGENTS.md) is the agent-discovery entry point and preserves repository-specific instructions.
+Root `AGENTS.md` is the agent-discovery entry point. All AI coding agents must read `docs/MASTER_PROMPT.md` and the complete product governance control set before acting.
