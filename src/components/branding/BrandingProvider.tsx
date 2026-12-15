@@ -235,7 +235,11 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--degame-secondary', brand.secondaryColor);
     root.style.setProperty('--font-brand', `${brand.fontFamily}, system-ui, sans-serif`);
     document.body.style.fontFamily = 'var(--font-brand)';
-    document.title = brand.platformName;
+    const currentTitle = document.title.trim();
+    const pageTitle = currentTitle.replace(/\s+—\s+.+$/, '').trim();
+    document.title = pageTitle && pageTitle !== 'Platform'
+      ? pageTitle + ' — ' + brand.platformName
+      : brand.platformName;
     const setMeta = (selector: string, content: string) => {
       const element = document.querySelector<HTMLMetaElement>(selector);
       if (element) element.content = content;
