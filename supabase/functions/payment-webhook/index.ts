@@ -1,6 +1,7 @@
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import type { Json } from "../_shared/database.types.ts";
+import { buildPaymentVerificationRequest, expectedPaymentSuccessEvent, parsePaymentVerificationResponse, verifyPaymentWebhookSignature } from "../_shared/payment-verification-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const isRecord=(value:unknown):value is Record<string,unknown> =>
@@ -8,8 +9,6 @@ const isRecord=(value:unknown):value is Record<string,unknown> =>
 type PaymentOrderLookup={provider:string|null;provider_mode:string|null;provider_checkout_id:string|null;status?:string;email_sent_at?:string|null;user_id?:string|null;metadata?:Json|null};
 
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
-async function hmac(secret:string,body:string,algorithm:"SHA-256"|"SHA-512"){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:algorithm},false,["sign"]);return hex(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(body)));}
-function equal(a:string,b:string){if(a.length!==b.length)return false;let mismatch=0;for(let i=0;i<a.length;i++)mismatch|=a.charCodeAt(i)^b.charCodeAt(i);return mismatch===0;}
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
 const sha256=async(value:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));
 async function sendTicketEmail(admin:TypedSupabaseClient,url:string,service:string,reference:string){
@@ -80,60 +79,55 @@ serve(async(req:Request)=>{
   const baseUrl=binding.base_url;
   const settings=isJsonObject(binding.settings)?binding.settings:{};
   const endpoints=isJsonObject(binding.endpoints)?binding.endpoints:{};
-  const webhookAdapter=String(settings.webhook_adapter??settings.adapter??binding.provider_key).toLowerCase();
-  const signatureHeader=typeof settings.signature_header==="string"?settings.signature_header:(webhookAdapter==="paystack"?"x-paystack-signature":webhookAdapter==="stripe"?"stripe-signature":webhookAdapter==="flutterwave"?"verif-hash":"x-provider-signature");
-  const signature=req.headers.get(signatureHeader)||"";
-  const signatureAlgorithm=String(settings.signature_algorithm??(webhookAdapter==="paystack"?"paystack_hmac_sha512":webhookAdapter==="stripe"?"stripe_hmac_sha256":webhookAdapter==="flutterwave"?"flutterwave_verif_hash":"hmac_sha256"));
   let signatureValid=false;
-  if(signatureAlgorithm==="flutterwave_verif_hash")signatureValid=equal(signature,webhookSecret);
-  else if(signatureAlgorithm==="stripe_hmac_sha256"){
-   const parts=Object.fromEntries(signature.split(",").map((part:string)=>part.trim().split("=",2)));
-   const timestamp=Number(parts.t);
-   if(Number.isFinite(timestamp)&&Math.abs(Date.now()/1000-timestamp)<=300&&typeof parts.v1==="string"){
-    const expected=await hmac(webhookSecret,String(parts.t)+"."+raw,"SHA-256");
-    signatureValid=equal(parts.v1.toLowerCase(),expected.toLowerCase());
-   }
-  }else{
-   const algorithm=signatureAlgorithm==="paystack_hmac_sha512"?"SHA-512":"SHA-256";
-   const expected=await hmac(webhookSecret,raw,algorithm);
-   const normalized=signature.toLowerCase().replace(/^sha256=/,"").replace(/^sha512=/,"");
-   signatureValid=equal(normalized,expected.toLowerCase());
+  try {
+   signatureValid=await verifyPaymentWebhookSignature(settings,String(orderLookup.provider??""),webhookSecret,req.headers,raw);
+  } catch {
+   return json(503,{error:"Payment webhook adapter is unavailable."});
   }
   if(!signatureValid)return json(401,{error:"Invalid webhook signature."});
   if(liveOrder&&orderLookup.status==="paid"&&orderLookup.email_sent_at)return json(200,{received:true,verified:true,alreadyPaid:true,emailSent:true});
 
   const eventName=String(event.event||event.type||"");
-  const defaultSuccessEvent=webhookAdapter==="paystack"?"charge.success":webhookAdapter==="stripe"?"checkout.session.completed":webhookAdapter==="flutterwave"?"charge.completed":"payment.succeeded";
-  if(eventName!==(typeof settings.success_event==="string"?settings.success_event:defaultSuccessEvent))return json(200,{received:true,ignored:true});
+  let successEvent:string;
+  try {
+   successEvent=expectedPaymentSuccessEvent(settings,String(orderLookup.provider??""));
+  } catch {
+   return json(503,{error:"Payment webhook adapter is unavailable."});
+  }
+  if(eventName!==(typeof settings.success_event==="string"?settings.success_event:successEvent))return json(200,{received:true,ignored:true});
   const verifyPath=endpoints.payment_verify;
   if(typeof verifyPath!=="string"||!verifyPath.startsWith("/")||verifyPath.startsWith("//"))return json(503,{error:"Payment verification endpoint is not configured."});
-  const verificationAdapter=String(settings.verification_adapter??settings.adapter??binding.provider_key).toLowerCase();
-  const verificationReference=verificationAdapter==="stripe"?(orderLookup.provider_checkout_id||reference):reference;
-  const verifyUrl=new URL(verificationAdapter==="paystack"?verifyPath.replace(/\/$/,"")+"/"+encodeURIComponent(reference):verifyPath.replace("{reference}",encodeURIComponent(verificationReference)),baseUrl);
-  if(verifyUrl.origin!==new URL(baseUrl).origin)return json(503,{error:"Invalid payment verification endpoint."});
-  const authHeader=typeof settings.credential_header==="string"?settings.credential_header:"Authorization";
-  const authPrefix=typeof settings.credential_prefix==="string"?settings.credential_prefix:"Bearer ";
-  const verifyMethod=verificationAdapter==="paystack"||verificationAdapter==="stripe"||verifyPath.includes("{reference}")?"GET":String(settings.verify_method??"POST").toUpperCase();
-  const verifyField=String(settings.verify_reference_field??(verificationAdapter==="flutterwave"?"tx_ref":"reference"));
-  if(verifyMethod==="GET"&&!verifyPath.includes("{reference}")&&verificationAdapter!=="paystack")verifyUrl.searchParams.set(String(settings.verify_reference_param??"reference"),verificationReference);
-  const verification=await fetch(verifyUrl,{method:verifyMethod,headers:{[authHeader]:authPrefix+credential,Accept:"application/json",...(verifyMethod==="POST"?{"Content-Type":"application/json"}:{})},...(verifyMethod==="POST"?{body:JSON.stringify({[verifyField]:reference})}:{}),signal:AbortSignal.timeout(15000)}).catch(()=>null);
+  let verificationRequest:ReturnType<typeof buildPaymentVerificationRequest>;
+  try {
+   verificationRequest=buildPaymentVerificationRequest({
+    providerKey:String(orderLookup.provider??""),
+    settings,
+    baseUrl,
+    endpoint:verifyPath,
+    credential,
+    reference,
+    checkoutId:orderLookup.provider_checkout_id,
+   });
+  } catch {
+   return json(503,{error:"Invalid payment verification adapter configuration."});
+  }
+  const verification=await fetch(verificationRequest.url,{
+   method:verificationRequest.method,
+   headers:verificationRequest.headers,
+   ...(verificationRequest.body?{body:verificationRequest.body}:{}),
+   signal:AbortSignal.timeout(15000),
+  }).catch(()=>null);
   if(!verification)return json(503,{error:"Payment verification provider is unavailable."});
   const providerResult=await verification.json().catch(()=>null);
-  const providerPayload=isRecord(providerResult)?providerResult:{};
-  const providerData=isRecord(providerPayload.data)?providerPayload.data:{};
-  let result:Record<string,unknown>=providerPayload;
-  if(verificationAdapter==="paystack"){
-   const successful=providerPayload.status===true&&providerData.status==="success";
-   result={verified:successful,status:successful?"paid":"unpaid",transaction_id:providerData.id,amount_minor:providerData.amount,currency:providerData.currency};
-  }else if(verificationAdapter==="stripe"){
-   const paid=providerPayload.payment_status==="paid";
-   result={verified:paid,status:paid?"paid":"unpaid",transaction_id:providerPayload.payment_intent||providerPayload.id,amount_minor:providerPayload.amount_total,currency:providerPayload.currency};
-  }else if(verificationAdapter==="flutterwave"){
-   const currency=String(providerData.currency??"").toUpperCase();
-   const major=Number(providerData.amount);
-   const digits=currency&&/^[A-Z]{3}$/.test(currency)?(new Intl.NumberFormat("en",{style:"currency",currency}).resolvedOptions().maximumFractionDigits??2):2;
-   result={verified:providerPayload.status==="success"&&providerData.status==="successful",status:providerData.status==="successful"?"paid":"unpaid",transaction_id:providerData.id,amount_minor:Math.round(major*Math.pow(10,digits)),currency};
-  }
+  const normalized=parsePaymentVerificationResponse(verificationRequest.adapter,verification.ok,providerResult,reference);
+  const result:Record<string,unknown>={
+   verified:normalized.verified,
+   status:normalized.verified?"paid":"unpaid",
+   transaction_id:normalized.transactionId,
+   amount_minor:normalized.amountMinor,
+   currency:normalized.currency,
+  };
   if(!verification.ok||result?.verified!==true||result?.status!=="paid"||!Number.isFinite(Number(result?.amount_minor))||typeof result?.currency!=="string")return json(409,{error:"Payment has not been verified as successful."});
   if(walletTopupOrder){
    const {data:credited,error:creditError}=await admin.rpc("credit_personal_wallet_topup",{
