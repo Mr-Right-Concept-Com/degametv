@@ -415,3 +415,14 @@
 - **Static guard:** `scripts/check-provider-boundaries.mjs` is registered in Quality Gate and scans direct provider endpoints, SDK imports, provider wire formats and vendor identifiers outside adapters.
 - **Verification:** Quality Gate `49581267364` and Phase 2 Certification `49581267290` succeeded on source commit `9a9726e285cbdc0ba7b81536191455530a55d3ee`. Provider guard passed; 33 shared Deno tests passed, 0 failed; all Edge Functions type-checked; lint/typecheck/build/accessibility passed; Playwright 4 passed, 4 skipped.
 - **Limit:** authenticated E2E, real payment/email/AI/media transactions and SQL DB tests remain unverified. No provider activation, secret rotation, deployment or production DB mutation.
+
+
+## DEG-ADAPTER-004 / DEG-DB-001 — Provider boundary enforcement continuation
+- **Status:** IN_PROGRESS; T1 source changes committed, T2 pending CI/DB credentials.
+- **Commits:** `810ebf6ba39d3a360976e190aeaee2d6f6f4b197`, `4f00e3b7aaaad671a0e211494a2174d2c98cd50f`, `6efb3d02c57079d1a98623efce76c03a4dda0066` — provider boundary script now scans SQL migrations changed by the current commit and rejects new vendor identifiers/protocol markers outside the approved historical evidence set.
+- **DB guard:** `793dffa27de7c5ebc6ed08095b8add62eddb6b33` changes `supabase/tests/provider_boundary_baseline.sql` to zero-tolerance for provider-specific public routines/constraints/views/enums. Current legacy DB debt is intentionally expected to fail until a forward migration removes it.
+- **Proposal:** `b2b2f0bdf1f7dd9dddd1b7c3bdde01c6f828a42a` adds email provider compatibility SQL design against the generic registry. Proposal only; not a migration and not applied.
+- **Migration evidence:** 274 local / 272 remote; 245 exact normalized content matches to 243 unique remote versions; 29 local and 29 remote unmatched content records classified. No migration repair/push/DDL performed.
+- **T1:** file read-back performed for changed source/test/proposal files. Full runtime tests not run locally because repository is accessed through GitHub connector rather than a checked-out working tree.
+- **T2:** prior exact-main Quality Gate/Phase 2 success remains valid for commit `7368aaa010ad54925f03f025ecb96823b4f9306b`; latest hardening commits require new CI runs. SQL DB tests/authenticated E2E remain blocked by missing credentials. DeGame Supabase project is not exposed through the currently connected Supabase management integration.
+- **Safety:** no production DB/provider/secret/DNS/deployment mutation.
