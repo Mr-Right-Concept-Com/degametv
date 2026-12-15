@@ -277,6 +277,6 @@ The exact local/remote content-hash reconciliation is recorded in `docs/audits/2
 ### 11.1 Verification status
 
 - Quality Gate `49578809543`: success — provider boundary guard passed, 33 shared Deno tests passed, all Edge Functions type-checked; main lint/typecheck/build/accessibility/E2E job succeeded. Authenticated E2E and linked DB SQL tests remain skipped without credentials.
-- Quality Gate `49581267364`: provider health and adapter registry source checks passed (33 shared Deno tests and all Edge Function type-checks); full main job was still running at last step inspection.
-- Latest docs-only workflow run: `49581453113` — success.
-- The new database baseline SQL test has not been executed against the linked project. No production mutation has occurred.
+- Quality Gate `49581267364` and Phase 2 Certification `49581267290`: both **success** on source commit `9a9726e285cbdc0ba7b81536191455530a55d3ee`. Main job passed lint/typecheck/build/accessibility and Playwright (4 passed, 4 credential-dependent skipped); axe reported no serious/critical violations. Provider boundary guard passed. Shared Deno tests: 33 passed, 0 failed. All Edge Functions type-checked.
+- Docs-only Quality Gate `49581453113` and Phase 2 `49581453156` — success on commit `dec3cc09e317fd19ebf73e9526013c6d6477141a`.
+- Database SQL tests were skipped because `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` are absent. The new DB baseline SQL test has not been executed against the linked project. No production mutation has occurred.
