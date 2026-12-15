@@ -49,7 +49,7 @@ Verified inventory:
 - `src/components/layout/Navbar.tsx`: `5abe15f8ba4233942987ccdf6dd1defc620287dc`.
 - `src/components/branding/BrandingProvider.tsx`: `c38b675734c41d07ff50f1c156740297b0449ac3` — defaults and legacy registry-name normalization.
 - `supabase/functions/send-watch-email/index.ts`: `a84abd0ea3fb7e89995559f877f9608254a75b5c` — guest ticket email copy uses DeGame.
-- **CI:** Quality Gate run `49553388068` succeeded. Lint, typecheck, build, all Edge Function Deno checks and 13-route accessibility audit passed (0 serious/critical). Playwright: 1 passed, 5 skipped. SQL security tests skipped due absent CI database credentials.
+- **CI:** Quality Gate run `49554334881` at email-template commit `a84abd0` succeeded. Lint, typecheck, build, all Edge Function Deno checks and 13-route accessibility audit passed (0 serious/critical). Playwright: 1 passed, 5 skipped. SQL security tests skipped due absent CI database credentials.
 - No database branding, DNS, Vercel domain or production setting was changed. Old SVG wordmark/social handle remain pending design-asset review.
 
 ### Audit documentation
