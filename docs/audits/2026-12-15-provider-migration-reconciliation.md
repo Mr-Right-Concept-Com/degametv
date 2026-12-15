@@ -192,3 +192,55 @@ This is a staged architecture migration. Do not perform a blanket rewrite or pre
 - Production mutation: **NONE**.
 
 This report is evidence and a work queue, not a completion certificate. No migration push, repair, provider activation or deployment is authorised by it.
+
+
+## 9. Adapter implementation slices committed to main — 2026-12-15
+
+After the source audit, implementation began under the accepted adapter contract. These are actual code changes, not just proposed documentation.
+
+### Payment checkout adapter
+
+- Added `supabase/functions/_shared/payment-checkout-adapter.ts` with a code-owned allowlist for Paystack, Stripe, Flutterwave and the normalized generic adapter. It owns provider-specific request payloads, authentication header construction, Stripe form encoding, and checkout response normalization.
+- Added `payment-checkout-adapter.test.ts` covering Paystack minor-unit semantics, Stripe form metadata and callback query preservation, Flutterwave major-unit semantics, normalized responses, unknown-adapter fail-closed behavior and optional metadata handling.
+- Routed these domain workflows through the shared adapter; the workflow files no longer contain provider names or provider-specific checkout branches:
+  - `process-payment`
+  - `process-live-payment`
+  - `process-event-contribution`
+  - `personal-wallet-topup`
+
+### Email delivery adapter
+
+- Added `supabase/functions/_shared/email-delivery-adapter.ts` and `email-delivery-adapter.test.ts` for SendGrid, Postmark, Resend and generic delivery contracts.
+- `dispatch-email` now uses the code-owned adapter catalogue for request construction and normalized message IDs. Unknown database-supplied adapter keys fail closed rather than falling through to an implicit vendor-shaped payload.
+
+### Payment verification, webhook and refund adapters
+
+- Added `payment-verification-adapter.ts` and tests for verification URL/method/body, response normalization, currency minor-unit conversion, success-event mapping and webhook signature validation.
+- `payment-status` and `payment-webhook` now delegate provider wire formats/signature algorithms to that module.
+- Added `payment-refund-adapter.ts` and tests for refund request/response normalization, origin validation and idempotency.
+- `process-refund` now delegates provider-specific refund payloads and response states to the refund adapter.
+
+### Changed main commits
+
+- Payment checkout adapter/test and four workflow migrations: `11af11830d57745f147c2e323cc8fab19682da7e`, `62149816c09c64375e992c6e9c7cf37c3df5a0f6`, `fcd08fc7e09fb4dd424912b69c9fb47a60e58ab6`, `28c9392b66a676c9a541982649b5dc9280fa85ca`, `ca6b0a3c5cd32f727e3308bb45ba3acecb43a006`, `00352960f362989ddc7eded1f1f3ec369b54a415`, `e12f850f95b2bf0982dcd174aa25cc2d436eb57e`, `cdfe93275e2af49780a78caf48b43bab1528e8ef`.
+- Email adapter/test/dispatcher: `e10565d0fb50751f7abea43e008ad38d95a38c97`, `39afe5d05e2bca2b31347f7bc509f82b1ffe6997`, `778e9691ccf60423c81673fd3aabe6b7eb252fbb`.
+- Verification/webhook adapter/test and workflow migrations: `a1cb0f0c85e997233e065f406cb4f80353acc578`, `1d7455a373fb2cae9f6101cd48df528b7b6786a0`, `78a75be1ac169d028b6c1deb40a26ff0f68a12d7`, `51c53c951cbce826e4ebd9036fc825ee34d35bef`, `6bd8d4d35f4430468ef06a95056f3bb5707018ae`.
+- Refund adapter/test/workflow and CI test registration: `cbcc5597cb2de53e5c7db877234bdb62bd07fd12`, `fa48e80fafce2692b99706e4a465e779a513cbb1`, `ffe901cd7c6acc45c84af96ef8f4ffc46e15f67e`, `e54fbdefadbe6da1b50022faf66416f3a6e5d71f`, `87f9d6faddc637ad187b446ed42fa2401113e26f`, `84514c13272400d3aad537a0a8b7d7ce3bda3ce5`.
+
+### T1 readback and T2 status
+
+- GitHub readback confirmed the eight payment/email workflow files import the adapter modules and contain no Paystack/Stripe/Flutterwave/SendGrid/Postmark/Resend tokens or inline adapter branches.
+- The test files are registered in the Quality Gate Deno shared-contract test command.
+- **T2 NOT YET VERIFIED:** the connected GitHub Actions lookup did not return a completed Quality Gate run for the latest adapter commit; Phase 2 was previously observed in progress on an earlier intermediate commit. The container does not have Deno installed, so no local Deno test was executed. Do not call these adapters CI-certified until an exact-current-main run passes.
+- The combined status continues to show a Vercel build-rate-limit failure. This does not validate or invalidate Deno Edge Function tests.
+
+### Remaining non-conformance after these slices
+
+- Payment adapter family is not fully finished: provider-specific DB routines remain; payout is not yet a dedicated adapter; admin provider-control tests need to call adapter conformance operations.
+- Media/storage remains provider-specific in `media-ingest-control` and `media-ingest-worker`.
+- AI model routing remains provider-specific in `ai-concierge`.
+- Four DB routines remain vendor-specific as described in section 5; no SQL migration was applied.
+- Frontend and Edge Functions still have direct Supabase/PostgREST/Auth/Storage/Realtime dependencies; persistence adapters are not complete.
+- The local/remote migration content-hash map remains incomplete; do not apply DB migrations.
+
+**Updated implementation status:** payment checkout, email dispatch, payment verification/webhook and refund wire-format handling have been moved out of eight domain workflows into isolated code-owned adapters. This is a verified source-level structural change, not yet T2-certified or a claim of complete Provider Fabric conformance.
