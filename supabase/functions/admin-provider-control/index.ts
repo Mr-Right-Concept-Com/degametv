@@ -5,7 +5,7 @@ import { isPaymentCheckoutAdapterKey } from "../_shared/payment-checkout-adapter
 import { isPaymentProtocolAdapterKey, isPaymentSignatureAlgorithm } from "../_shared/payment-verification-adapter.ts";
 import { isPaymentRefundAdapterKey } from "../_shared/payment-refund-adapter.ts";
 import { isEmailDeliveryAdapterKey } from "../_shared/email-delivery-adapter.ts";
-import { isAIInferenceProtocol } from "../_shared/ai-inference-adapter.ts";
+import { isAIEmbeddingProtocol, isAIInferenceProtocol } from "../_shared/ai-inference-adapter.ts";
 import { isObjectStorageAdapterKey } from "../_shared/s3-compatible-storage-adapter.ts";
 import { isSafeProviderBaseUrl, probeProviderHealth } from "../_shared/provider-health-adapter.ts";
 
@@ -100,7 +100,7 @@ Deno.serve(async req => {
     if(p.capability==="ai_moderation"&&!endpoint("completion"))return json({error:"AI moderation adapters require a completion endpoint."},400);
     if(p.capability==="ai_embeddings"&&!endpoint("embeddings"))return json({error:"AI embedding adapters require an embeddings endpoint."},400);
     if(["ai_text","ai_moderation"].includes(p.capability)&&!isAIInferenceProtocol(p.settings.protocol))return json({error:"AI text adapters require an explicit supported protocol setting."},400);
-    if(p.capability==="ai_embeddings"&&p.settings.protocol!=="openai_compatible")return json({error:"Embedding adapters require the openai_compatible protocol."},400);
+    if(p.capability==="ai_embeddings"&&!isAIEmbeddingProtocol(p.settings.protocol))return json({error:"Embedding adapters require the openai_compatible protocol."},400);
   }
   if(p.action==="list"){
     const [{data,error},{data:versions,error:versionError}]=await Promise.all([
