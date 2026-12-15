@@ -3,7 +3,7 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
-**Audited source SHA:** `a84abd0ea3fb7e89995559f877f9608254a75b5c`  
+**Audited source SHA:** `60d573cfb4f7aaeb304f6913c460a3d9ba3576bd`  
 **Status:** Initial current-state inventory populated from source and connected Supabase. It is not an exhaustive file-by-file audit or production certification. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md).
 
 ## Authoritative target documents
@@ -28,11 +28,11 @@
 ### Public/viewer
 | Route | Component / behavior | Status |
 |---|---|---|
-| `/` | `src/pages/Index.tsx` | Implemented basic featured screening + countdown + Now Showing; not yet Premiere Night complete |
-| `/cinema` | `Cinema` | Existing catalogue |
+| `/` | `src/pages/Index.tsx` | “Tonight on DeGame” signature; featured upcoming published screening, seven-day `PremiereWeekStrip` timeline, local countdowns, price-aware ticket/details actions, loading/empty states and Coming Up rail. Live Now/replay/category/personalised rails remain incomplete. |
+| `/cinema` | `src/pages/Cinema.tsx` | MainLayout owns the page shell; catalogue FeatureGate is inside it with semantic unavailable fallback. Footer heading hierarchy is accessible. |
 | `/cinema/:id` | Redirect to `/cinema` | Alias |
-| `/movie/:slug` | `MovieLanding` | Existing title landing |
-| `/content/:id` | `ContentLanding` | Existing content landing |
+| `/movie/:slug` | `MovieLanding` behind route-level `FeatureGate` | Existing title landing; default gated fallback now exposes main landmark + h1. Full microsite design/real data journey unverified. |
+| `/content/:id` | `ContentLanding` behind route-level `FeatureGate` | Existing content landing; default gated fallback now exposes main landmark + h1. Full microsite design/real data journey unverified. |
 | `/auth` | `Auth` | Existing auth |
 | `/creator/onboarding` | `CreatorOnboarding` behind `ProtectedRoute` | Separate routed application path |
 | `/production` | `ProductionStorefront` | Existing storefront |
@@ -40,10 +40,10 @@
 | `/refund-policy`, `/terms`, `/privacy`, `/faq`, `/contact` | Static information pages | Existing |
 | `/producers` | `Producers` | Existing |
 | `/apply-filmmaker` | `ApplyFilmmaker` | Separate routed creator application |
-| `/buy/:slug` | `BuyTicket` | Checkout entry |
-| `/watch/:watchCode` | `WatchMovie` | VOD/watch-code player |
-| `/live/watch/:streamId` | `LiveWatch` | Separate live/replay player; currently requires authenticated user |
-| `/live/claim` | `LiveGuestClaim` | Guest claim entry; end-to-end continuity not verified |
+| `/buy/:slug` | `BuyTicket` behind route-level `FeatureGate` | Checkout entry; default gated fallback is semantic. Real payment/guest checkout E2E not verified. |
+| `/watch/:watchCode` | `WatchMovie` behind route-level `FeatureGate` | VOD/watch-code player; default gated fallback is semantic. Guest VOD flow exists but email delivery/provider readiness remains blocked. |
+| `/live/watch/:streamId` | `LiveWatch` behind route-level `FeatureGate` | Separate live/replay player; currently requires authenticated user; guest live entry remains a P0 gap. |
+| `/live/claim` | `LiveGuestClaim` behind route-level `FeatureGate` | Guest claim entry; current claim/playback continuity still requires sign-in; E2E not verified. |
 | `/payment/return` | `PaymentReturn` | Payment return |
 | `/event-invite/accept` | `EventInviteAccept` | Invitation acceptance |
 | `/invited/:screeningId` | `InvitedEvent` behind `ProtectedRoute` | Private event |
@@ -95,9 +95,9 @@
 | Capability | Current source | Related route | Status |
 |---|---|---|---|
 | Root router/providers | `src/App.tsx` | All | Route inventory above; separate layouts |
-| Public shell | `src/components/layout/MainLayout.tsx`, Navbar, Footer | Public/viewer | MainLayout includes Navbar/Footer/AIConcierge |
+| Public shell | `src/components/layout/MainLayout.tsx`, Navbar, Footer | Public/viewer | MainLayout includes Navbar/Footer/AIConcierge; Footer uses h2 section headings and DeGame brand copy. |
 | Studio shell | `src/components/studio/StudioLayout.tsx` | Studio | Separate shell; no unified three-mode shell proven |
-| Homepage | `src/pages/Index.tsx` | `/` | One featured published screening + countdown + Now Showing |
+| Homepage | `src/pages/Index.tsx`, `PremiereWeekStrip` | `/` | Seven-day published-future-screening timeline, local countdown, price-aware CTA and explicit loading/empty states. No fabricated LIVE status. |
 | Creator formats and validation | `src/lib/validations/creatorOS.ts` | `/studio/create` | 15 content formats, rights/pricing/application schemas |
 | Studio Create | `src/pages/studio/StudioCreate.tsx`, `StudioSubmit.tsx` | `/studio/create` | Entry unified; guided form/preview/readiness E2E unverified |
 | Live player | `src/pages/LiveWatch.tsx` | `/live/watch/:streamId` | HLS, contribution feed, gift overlay; auth required |
@@ -105,6 +105,13 @@
 | Viewer dashboard | `src/pages/UserDashboard.tsx` | `/dashboard` | Queries `screening_tickets` only; canonical live `tickets` omitted; My Seats redesign pending |
 | Creator verification widget | `src/components/admin/CreatorVerificationPanel.tsx` | Embedded in Godmode | Separate from older review pages |
 | God Mode | `src/pages/admin/Godmode.tsx` | `/admin/godmode` | Settings, providers, global/releases, AI/governance, branding, users/roles, wallets, tiers, events, banners, audit, security, creators and domains |
+
+### Verified frontend hardening since baseline
+- `src/components/auth/FeatureGate.tsx`: route-level loading/unavailable fallback includes a semantic main landmark, h1 and return link.
+- `src/pages/Cinema.tsx` + `src/App.tsx`: Cinema feature gate is inside MainLayout; `/cinema/:id` aliases to `/cinema`.
+- `src/components/branding/BrandingProvider.tsx`: computes accessible black/white foregrounds from admin-configured primary/accent colors using relative luminance.
+- `src/components/layout/Footer.tsx`: h2 footer section headings and canonical DeGame public branding.
+- `scripts/a11y-audit.mjs`: 20 public routes audited; non-blocking diagnostics include HTML context.
 
 ## 3. Backend functions and service entry points
 
@@ -154,13 +161,13 @@
 
 | Layer | Location / command | Coverage | Audited result |
 |---|---|---|---|
-| Lint | `npm run lint` in Quality Gate | Repository lint | PASS at `ece5b9c` |
-| Typecheck | `npm run typecheck` | App TypeScript | PASS at `ece5b9c` |
-| Build | `npm run build` | Vite production build | PASS at `ece5b9c` |
-| Accessibility | `npm run test:a11y` | 13 public routes | PASS; 0 serious/critical |
-| Edge contracts/typecheck | Quality Gate Deno steps | All Edge Functions | PASS at `ece5b9c` |
-| Browser E2E | `npm run test:e2e`; `tests/e2e/premiere-week.spec.ts` | 8 tests | New public desktop/mobile schedule tests added; Quality Gate run `49556691619` at `1c033ba` pending final E2E result at last check |
-| SQL security | `supabase test db` | `supabase/tests` | SKIPPED; CI DB credentials absent |
+| Lint | `npm run lint` in Quality Gate | Repository lint | PASS at code commit `60d573c`; Quality Gate run `49560996964` |
+| Typecheck | `npm run typecheck` | App TypeScript | PASS at code commit `60d573c`; Quality Gate run `49560996964` |
+| Build | `npm run build` | Vite production build | PASS at code commit `60d573c`; Quality Gate run `49560996964` |
+| Accessibility | `npm run test:a11y` | 20 public routes | PASS; zero axe findings across all 20 routes in Quality Gate run `49560996964` |
+| Edge contracts/typecheck | Quality Gate Deno steps | All Edge Functions | PASS; shared contracts + all Edge Function type checks in run `49560996964` |
+| Browser E2E | `npm run test:e2e`; `tests/e2e/premiere-week.spec.ts` | 8 tests | Quality Gate run `49560996964` and Phase 2 run `49560997139` passed; 4 passed, 4 credential-dependent tests skipped. New public desktop/mobile Premiere Week tests passed. |
+| SQL security | `supabase test db` | `supabase/tests` | SKIPPED; CI DB credentials absent (`SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`) |
 | Remote schema/migrations | Supabase migration inventory | 274 local vs 272 remote | DRIFT/duplicate versions; hard stop before db push |
 | Deployment/runtime | Vercel/site/provider runtime | Not fully inspected | NOT VERIFIED |
 
@@ -170,7 +177,7 @@
 - `user_ticket_entitlements` is a `security_invoker=true` view with authenticated SELECT only, unioning `screening_tickets` and canonical `tickets`. `UserDashboard.tsx` currently queries only `screening_tickets`, so live tickets do not appear. The view does not expose `watch_code`; do not treat `ticket_code` as equivalent.
 - Live checkout accepts guest email, but the claim page requires sign-in/account creation and the live player requires an authenticated user. This is not the approved guest-first journey.
 - Source metadata now targets `https://degame.tv`; the domain is not attached to the Vercel project. Supabase `platform.default.customDomain` is null and `public_site_url` remains a private Lovable preview URL. Do not publish the canonical URL setting until Vercel domain, DNS and TLS are verified.
-- Vercel project `degametv` is connected to this repository. The latest READY production deployment found is commit `5dc0c53354ca490d510bc50b2837c5346b65fda8` (2026-11-18). New docs/Edge Function-only commits are cancelled by the configured ignored-build-step; no current frontend deployment or public site check was certified.
+- Vercel project `degametv` is connected to this repository, but new frontend commits are canceled by the configured ignored-build-step. The latest READY deployment found during the audit is commit `5dc0c53354ca490d510bc50b2837c5346b65fda8` (2026-11-18). The Premiere Week UI and accessibility fixes are committed and CI-verified but not deployed; no public site check is certified.
 - Only the generated Vercel domain `degametv.vercel.app` is verified; SSO protection is enabled for non-custom domains. No public `degame.tv` custom domain is configured.
 
 ## 8. Migration and pull request control
