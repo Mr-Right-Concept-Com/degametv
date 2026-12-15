@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 const items = [
   { label: "Home", href: "/", icon: House, match: (path: string) => path === "/" },
-  { label: "Discover", href: "/cinema", icon: Compass, match: (path: string) => path === "/cinema" || path.startsWith("/movie/") || path.startsWith("/content/") },
+  { label: "Discover", href: "/cinema", icon: Compass, match: (path: string) => path === "/cinema" || path.startsWith("/movie/") || path.startsWith("/content/") || path.startsWith("/live/watch/") },
   { label: "Schedule", href: "/cinema?view=schedule", icon: CalendarDays, match: (path: string, search: string) => path === "/cinema" && new URLSearchParams(search).get("view") === "schedule" },
   { label: "Tickets", href: "/tickets", icon: Ticket, match: (path: string) => path === "/tickets" || path.startsWith("/buy/") },
   { label: "You", href: "/dashboard", icon: UserRound, match: (path: string) => path === "/dashboard" || path.startsWith("/support") },
@@ -30,7 +30,7 @@ export function MobileViewerNav() {
             >
               <Icon aria-hidden="true" className={`h-5 w-5 ${active ? "drop-shadow-[0_0_8px_hsl(var(--primary)/.45)]" : ""}`} />
               <span>{label}</span>
-              {active && <span className="absolute bottom-[calc(env(safe-area-inset-bottom)+5px)] h-0.5 w-5 rounded-full bg-primary" />}
+              {active && <span className="h-0.5 w-5 rounded-full bg-primary" aria-hidden="true" />}
             </Link>
           );
         })}
