@@ -385,3 +385,32 @@
 - **Still open:** media/storage, AI, admin adapter conformance, payout adapter, database routine/vendor hardcoding, Supabase persistence/Auth/Storage/Realtime decoupling, frontend API migration, static architecture guard and full provider swap E2E.
 - **Production:** no provider activated, no secrets changed, no Edge Function deployed, no DB migration applied.
 - **Full report:** `docs/audits/2026-12-15-provider-migration-reconciliation.md`, section 9.
+
+
+## DEG-BASE-002 — Exact migration content-hash reconciliation
+- **Status:** Hash comparison completed for current 274-local/272-remote snapshot; migration mismatch disposition remains IN_PROGRESS.
+- **Local manifest:** `scripts/migration-content-inventory.mjs`; emitted in Quality Gate. CI run `49578809543`, source snapshot `5e18cf71087d4ca74cd887576992b211fc2bd041`.
+- **Remote evidence:** read-only SHA-256 query against `supabase_migrations.schema_migrations.statements` in project `dxijsbbdtwtbwdaajiyn`; no database writes.
+- **Result:** 245 local files have exact normalized SQL hashes matching 243 unique remote versions; 29 local and 29 remote records remain unmatched; 26 same-name pairs have different SQL content. Three local timestamp prefixes are duplicated. Two local duplicate-content pairs map to one remote version each.
+- **Artifact:** `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`.
+- **Correction:** 257 prior filename-level matches were not exact-content proof and are superseded by this audit.
+- **T1:** Local file hash manifest and remote SQL hash query compared across all 274/272 records; unmatched local/remote lists and same-name pairs recorded.
+- **T2:** No migration replay or schema mutation performed. This is inventory evidence, not migration application certification. No `db push`, repair or history rewrite.
+
+## DEG-DB-ADAPTER-001 — Database provider hardcoding audit
+- **Status:** Audit and forward migration plan recorded; database remediation NOT COMPLETE.
+- **Artifact:** `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`.
+- **Live scan:** exactly four public routines contain provider-specific logic: `create_guest_payment_order`, `admin_configure_payment_provider`, `admin_configure_email_provider`, `get_email_provider_runtime_config`. Exactly two legacy table constraints contain vendor allowlists. Public views and enum labels had no vendor identifiers. Generic runtime/secret RPCs are vendor-neutral.
+- **Provider state:** canonical registry has one disabled/non-live/health-unknown `payments/paystack` binding; no active email/AI/storage binding. Legacy `payment_gateways` rows marked enabled are non-live and not authoritative.
+- **Regression guard:** `supabase/tests/provider_boundary_baseline.sql` temporarily allowlists only those four routines and two constraints and fails if new DB provider hardcoding appears.
+- **T2:** SQL baseline test not executed; GitHub Actions lacks `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. No DDL, migration, provider activation or secret rotation performed.
+
+## DEG-ADAPTER-002 — AI, object storage, provider health and webhook adapter completion
+- **Status:** Implemented in source; exact-commit code verification passed. External provider operations remain unverified.
+- **AI:** `ai-inference-adapter.ts` is used by `platform-ai` and `ai-concierge`; direct Lovable/Gemini endpoint/key logic removed. Concierge remains fail-closed until a public policy and enabled binding exist.
+- **Object storage:** `media-ingest-control` and `media-ingest-worker` use a DeGame-owned protocol-neutral object-storage port. Multipart signing, completion parsing, object copy/head/delete, read/write URLs, CORS and limits are isolated in the storage adapter.
+- **Provider health/control:** `provider-health-adapter.ts` owns the external health probe. `admin-provider-control` imports adapter-owned key/protocol validators and no longer contains vendor allowlists or direct health fetches.
+- **Webhook envelope:** payment verification adapter now owns Paystack/Flutterwave/Stripe reference, event and transaction field extraction; workflow only consumes normalized fields.
+- **Static guard:** `scripts/check-provider-boundaries.mjs` is registered in Quality Gate and scans direct provider endpoints, SDK imports, provider wire formats and vendor identifiers outside adapters.
+- **Verification:** Quality Gate `49581267364` and Phase 2 Certification `49581267290` succeeded on source commit `9a9726e285cbdc0ba7b81536191455530a55d3ee`. Provider guard passed; 33 shared Deno tests passed, 0 failed; all Edge Functions type-checked; lint/typecheck/build/accessibility passed; Playwright 4 passed, 4 skipped.
+- **Limit:** authenticated E2E, real payment/email/AI/media transactions and SQL DB tests remain unverified. No provider activation, secret rotation, deployment or production DB mutation.
