@@ -91,11 +91,11 @@ These counts show that the connected database has seed/test-like catalogue and a
 
 ### Payments
 
-- `payment_provider_configs` contains Paystack, Flutterwave and Stripe rows; all are disabled and non-live.
-- Test secret references exist, but no live secret references or webhook secret references were present in those rows.
-- `service_provider_bindings` contains one Payments capability binding for Paystack; it is disabled, non-live and health status unknown.
-- Legacy `payment_gateways` also exists with 3 rows. Its legacy test/live/webhook plaintext credential columns are NULL in all 3 rows.
-- Do not activate any provider until credentials, webhook signing, currency support, checkout/verification/refund and reconciliation tests pass.
+- The current Admin `PaymentGatewaySettings` route renders `ProviderRegistryPanel`, which calls `admin-provider-control`; the current checkout, webhook, status and refund Edge Functions use `service_provider_bindings` plus `get_service_provider_admin_secret` (Vault). This is the active capability-based provider path.
+- `service_provider_bindings` contains one Payments capability binding for Paystack; it is disabled, non-live and health status unknown. No active payment binding is configured.
+- `payment_provider_configs` contains Paystack, Flutterwave and Stripe rows, all disabled/non-live with test secret references but no live/webhook references. The legacy RPCs `admin_configure_payment_provider` and `get_payment_provider_runtime_config` remain in the database; their current callers must be traced before retirement.
+- Legacy `payment_gateways` also exists with 3 rows. Its legacy test/live/webhook plaintext credential columns are NULL in all 3 rows; no usage was found in the inspected current checkout/webhook/status/refund functions or current ProviderRegistryPanel.
+- Do not collapse the active capability registry with legacy config stores or activate any provider until all callers are mapped and credentials, webhook signing, currency support, checkout/verification/refund and reconciliation tests pass.
 
 ### Email
 
@@ -169,7 +169,7 @@ Admin routes include:
 11. **Live provider pipeline:** live and media provider source contracts exist, but provider bindings are not enabled. Actual browser/encoder ingest, stream health, failover, recording and replay remain externally blocked/unverified.
 12. **Wallet/ledger:** both `wallet_ledger` and `personal_wallet_ledger` physically exist. A migration named `unify_personal_and_creator_wallet_activity_without_duplicates` exists, but a unified activity view does not by itself prove one canonical financial journal. Both tables currently have zero rows. Reconcile ownership, account semantics, immutable entries, balances, refunds, fees and settlement before any ledger migration.
 13. **My Seats/ticket projection:** the database has a `user_ticket_entitlements` view with `security_invoker=true` and authenticated SELECT only; it unions legacy `screening_tickets` and canonical live `tickets`. However, `UserDashboard.tsx` still queries only `screening_tickets`, so canonical live tickets do not appear in the dashboard. The view also omits `watch_code`; in the current 10 screening-ticket rows, `ticket_code` differs from `watch_code` in all 10, so the view cannot directly construct VOD watch links. The dashboard must use a unified pass projection plus a secure source-specific watch-code lookup (or a reviewed view extension), then show Live/Upcoming/Replay/Expired states. Do not substitute ticket_code for watch_code.
-14. **Provider config:** legacy `payment_gateways`, `payment_provider_configs` and the capability-based `service_provider_bindings` coexist. Legacy secret columns are NULL, but the configuration models still require a single canonical source and migration/compatibility plan.
+14. **Provider config:** the current canonical path is `service_provider_bindings` + Vault, used by ProviderRegistryPanel and checkout/webhook/status/refund functions. Legacy `payment_provider_configs` RPCs and `payment_gateways` rows remain in the DB; map their callers before retirement. Do not mistake provider account config, capability routing and legacy tenant config for interchangeable objects.
 15. **Admin:** Godmode includes provider registry, runtime controls, branding, wallets, events, creator verification and domains; multiple separate admin pages and unrouted feature pages remain to be mapped. Do not delete or retire pages solely because they are not direct routes.
 16. **Unrouted candidates:** the source tree includes admin analytics, live StreamManagement, marketplace, OTT, XR, tenants, modules and DeveloperPlatform pages. Verify whether these are embedded, routed indirectly, feature-gated or truly orphaned before changing them.
 
@@ -249,7 +249,7 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 | P0 | No live video provider bindings; payment and email providers disabled | Provider onboarding, secrets, health and sandbox tests; no live activation yet |
 | P1 | Multiple identity/onboarding/review paths | One canonical verification journey and queue, migrate compatibly |
 | P1 | Two checkout functions and two playback routes | Shared orchestration and unified player with aliases |
-| P1 | Two wallet/ledger tables and three payment config models | Financial-domain audit and canonical journal/config plan |
+| P1 | Two financial ledger tables with different wallet domains, plus legacy payment config objects alongside the active capability registry | Trace account semantics and legacy RPC callers; retain one canonical capability/Vault path without collapsing distinct responsibilities |
 | P1 | No broadcast chat/moderation experience in live room | Design and implement a separate live-community domain |
 | P1 | Home, app shell, ticket and event surfaces do not yet match The Premiere Night | Incremental design implementation after domain wiring |
 | P1 | Open PR #2 not mergeable and contains 28 absent paths | Reconcile and selectively port missing, still-valid functionality |
