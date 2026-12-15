@@ -99,10 +99,16 @@ Verified inventory:
 - **Finding:** Quality Gate run `49557518223` exposed 11 serious color-contrast violations across 11 public routes, all on primary buttons/nav ticket CTA. The next run `49558241902` includes the correction; lint, typecheck, build, Edge Function checks and Supabase CLI setup passed; accessibility/E2E were pending at last check.
 
 ### DEG-CI-006 — Phase 2 workflow parity
-- **Status:** Implemented; replacement run pending.
+- **Status:** Verified.
 - **File:** `.github/workflows/phase2-certification.yml`.
 - **Commit:** `a395ef7e4ab3488f8185a69a00406e52ec5f5852`.
-- Added the same E2E-only placeholder Supabase URL/key fallback used by Quality Gate. The previous Phase 2 run `49558241785` failed because that workflow still passed empty frontend variables; replacement run `49558837668` was in progress at last check.
+- Added the same E2E-only placeholder Supabase URL/key fallback used by Quality Gate. The previous Phase 2 run `49558241785` failed because that workflow still passed empty frontend variables; replacement run `49558837668` passed (4 Playwright passed, 4 credential-dependent tests skipped).
+
+### DEG-A11Y-004 — Non-blocking axe reporting
+- **Status:** Implemented; current audit run pending.
+- **File:** `scripts/a11y-audit.mjs`, commit `53bce5be27aa09980fb411c0436a35e535c2a5b6`.
+- The script now prints non-blocking rule IDs, impact, help URLs and target selectors so the two `/cinema` findings can be addressed; only serious/critical findings fail the gate.
+- Quality Gate run `49559112229` was in progress at last check.
 
 ## 4. P0 blockers — no shortcuts
 
