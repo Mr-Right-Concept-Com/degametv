@@ -159,6 +159,7 @@ const App = () => (
               <Route path="/admin/settings/payment-gateways" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.providers"><PaymentGatewaySettings /></FeatureGate></ProtectedAdminRoute>} />
               <Route path="/admin/settings/email" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.providers"><EmailSettings /></FeatureGate></ProtectedAdminRoute>} />
               <Route path="/admin/settings/branding" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.branding"><WhiteLabel /></FeatureGate></ProtectedAdminRoute>} />
+              <Route path="/admin/settings/verification" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.branding"><PlatformTestEnvironment /></FeatureGate></ProtectedAdminRoute>} />
               
               <Route path="*" element={<NotFound />} />
             </Routes>
