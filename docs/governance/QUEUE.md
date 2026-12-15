@@ -60,7 +60,7 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - `DEG-A11Y-007` expands the public route audit to movie, content, ticket checkout, VOD watch, live watch, live guest claim and ticket routes (`scripts/a11y-audit.mjs`, commit `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`).
 - `DEG-A11Y-008` adds HTML and failure-summary context for non-blocking axe findings (`scripts/a11y-audit.mjs`, commit `002d53506859d28b4a409abc2d3ce37a80b5aecd`). Quality Gate run `49560274459` passed the 20-route audit but reported one moderate `heading-order` issue on `/cinema`; diagnostic output identified the footer’s `Browse` h3 as the source.
 
-- `DEG-A11Y-009` changes the shared footer section headings from h3 to h2 and updates the footer’s public brand copy to DeGame (`src/components/layout/Footer.tsx`, commit `60d573cfb4f7aaeb304f6913c460a3d9ba3576bd`). This addresses the remaining moderate `/cinema` heading-order issue; Quality Gate run `49560996964` and Phase 2 run `49560997139` were pending at last check.
+- `DEG-A11Y-009` changes the shared footer section headings from h3 to h2 and updates the footer’s public brand copy to DeGame (`src/components/layout/Footer.tsx`, commit `60d573cfb4f7aaeb304f6913c460a3d9ba3576bd`). This addresses the remaining moderate `/cinema` heading-order issue; Quality Gate run `49560996964` passed: all 20 public routes had zero axe findings; Playwright 4 passed, 4 credential-dependent tests skipped. Phase 2 run `49560997139` was still in progress at last check.
 
 ## Queue rules
 
