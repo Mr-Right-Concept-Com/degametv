@@ -271,6 +271,8 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 - `tests/e2e/premiere-week.spec.ts` commit `16f25c8bbb191bdaff46d8a0d3431462e493b3c4` adds public desktop and mobile smoke tests for the schedule.
 - Quality Gate run `49556691619` at source commit `1c033ba`: lint, typecheck, production build, Edge Function checks and pinned Supabase CLI setup passed; accessibility and Playwright were still running at the last check. Database tests skipped due missing secrets.
 - Vercel deployment `dpl_BAs9kmb7G8NMrviF5fPHuPMP32Kd` for commit `1c033ba` was canceled by the configured ignored-build-step. This code is not deployed to the public site. No production settings were changed.
+- The first new Home E2E run failed because `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` were empty in CI, preventing the public app shell from initializing. `.github/workflows/quality-gate.yml` commit `41b9d8e21cf77ec3cf0b616aba7a84e9122a5692` now supplies an isolated local placeholder endpoint/key only in the Playwright job when those secrets are absent. This is not a backend substitute and is not used for deployment. Latest Quality Gate run `49557518223` was still in progress at last check.
+
 
 ## 11. Next audit/implementation sequence
 
