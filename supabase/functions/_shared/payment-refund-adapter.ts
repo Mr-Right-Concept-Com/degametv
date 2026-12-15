@@ -127,3 +127,7 @@ export function parsePaymentRefundResponse(
     providerRefundId: typeof payload.refund_id === "string" ? payload.refund_id : null,
   };
 }
+
+export function isPaymentRefundAdapterKey(value: unknown): value is PaymentRefundAdapterKey {
+  return typeof value === "string" && ["paystack", "stripe", "flutterwave", "generic"].includes(value.trim().toLowerCase());
+}
