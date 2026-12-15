@@ -1,3 +1,4 @@
+-- SUPERSEDED PROPOSAL — do not apply. Current checkout uses create_guest_payment_order_v3; the legacy create_guest_payment_order RPC has no current source caller and is retired by the forward-only DB-ADAPTER-003 proposal. This file is retained as historical design context only.
 -- PROPOSAL ONLY — not a Supabase migration and not applied to the linked project.
 -- Target: replace the named-provider allowlist in public.create_guest_payment_order.
 -- Keep the current service-role guard, screening ownership/status checks, ticket insert and guest order insert.
