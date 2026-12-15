@@ -65,4 +65,7 @@ All future implementation is main-only: commit directly to `main`; do not create
 ## Provider and migration reconciliation evidence
 
 - [Provider, database and migration reconciliation — 2026-12-15](../audits/2026-12-15-provider-migration-reconciliation.md) — current-main provider-specific code and DB routine findings, 274-local/272-remote migration reconciliation status, connected project evidence and hard stops.
+- [Migration Content-Hash Reconciliation — 2026-12-15](../audits/2026-12-15-migration-content-hash-reconciliation.md) — exact 274-local/272-remote SQL hash comparison, 245 exact local files, 29/29 unmatched content records and no-push safety decision.
+- [Database Provider Adapter Boundary](../architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md) — four remaining provider-specific public routines, two legacy constraints, generic registry/Vault state and forward-only remediation plan.
+- [PR #2 Reconciliation — 2026-12-15](../audits/2026-12-15-pr-2-reconciliation.md) — 55-path feature disposition; PR #2 closed without merge.
 - ADR-016 in `ADR_REGISTER.md` extends provider independence to persistence/database, Auth, Storage, Realtime, queues and Vault. The Provider Fabric contract now defines these adapter boundaries and documents current non-conformance.
