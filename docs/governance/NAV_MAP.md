@@ -255,3 +255,23 @@ Frontend and Edge Functions still depend directly on Supabase client/PostgREST/R
 - No production DB mutation, provider activation, secret rotation, function deploy or domain change.
 
 Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md`. Queue item `DEG-BASE-001` remains IN_PROGRESS; provider adapter refactoring and migration application are not complete.
+
+
+## 12. Provider adapter source map — implementation progress 2026-12-15
+
+| Domain workflow | DeGame-owned adapter | Current wiring status | T2 |
+|---|---|---|---|
+| Cinema checkout | `_shared/payment-checkout-adapter.ts` | `process-payment` delegates checkout request/response | Pending exact-current-main CI |
+| Live checkout | `_shared/payment-checkout-adapter.ts` | `process-live-payment` delegates checkout request/response | Pending exact-current-main CI |
+| Contribution checkout | `_shared/payment-checkout-adapter.ts` | `process-event-contribution` delegates checkout request/response | Pending exact-current-main CI |
+| Wallet top-up | `_shared/payment-checkout-adapter.ts` | `personal-wallet-topup` delegates checkout request/response | Pending exact-current-main CI |
+| Payment status | `_shared/payment-verification-adapter.ts` | `payment-status` delegates verification request/response normalization | Pending exact-current-main CI |
+| Payment webhook | `_shared/payment-verification-adapter.ts` | `payment-webhook` delegates signature, event and verification handling | Pending exact-current-main CI |
+| Refund | `_shared/payment-refund-adapter.ts` | `process-refund` delegates request/response normalization | Pending exact-current-main CI |
+| Email dispatch | `_shared/email-delivery-adapter.ts` | `dispatch-email` delegates payload/response normalization | Pending exact-current-main CI |
+
+Contract tests are in the corresponding `*_adapter.test.ts` files and have been added to the Quality Gate Deno test command. Current source readback found no provider-name tokens or inline provider branches in these eight migrated business workflows. Provider-specific code is now in code-owned adapter modules for these capabilities.
+
+**Still outside the adapter boundary:** `media-ingest-control`, `media-ingest-worker`, `ai-concierge`, `admin-provider-control`; database routines `admin_configure_email_provider`, `admin_configure_payment_provider`, `create_guest_payment_order`, `get_email_provider_runtime_config`; direct Supabase client/PostgREST/RPC/Auth/Storage/Realtime use in frontend and Edge Functions; payout operations. No migration has been applied to remove database hardcoding.
+
+**Current baseline:** migration history remains 274 local vs 272 remote with incomplete content hashes. 82/82 public tables RLS-enabled; 48/48 deployed functions reported ACTIVE, but deployed/source byte parity is not proven. Authenticated DB/provider E2E remains blocked. See `docs/audits/2026-12-15-provider-migration-reconciliation.md` section 9.
