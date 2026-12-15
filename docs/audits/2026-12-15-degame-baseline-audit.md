@@ -285,6 +285,7 @@ The current `guard_event_settlement_hold` trigger derives `release_at` only when
 - The first Cinema semantic-shell correction removed the missing-main and missing-h1 findings. Quality Gate run `49559788124` then reported one moderate `heading-order` finding on `/cinema`; it is non-blocking but remains in the remediation queue.
 - `src/components/auth/FeatureGate.tsx` commit `8b34de185f8f394e44f70e4ec17e2f3e153549a8` now gives all route-level feature-gate loading/unavailable states a semantic main landmark, h1 and return link.
 - The axe route list was expanded to 20 public routes in `scripts/a11y-audit.mjs` commit `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`; commit `002d53506859d28b4a409abc2d3ce37a80b5aecd` adds HTML/failure context for non-blocking findings. Quality Gate run `49560274459` and Phase 2 run `49560274371` were pending at last check.
+- The expanded diagnostics identified the remaining moderate `heading-order` violation as the footer's `Browse` h3 following the Cinema fallback h1. `src/components/layout/Footer.tsx` commit `60d573cfb4f7aaeb304f6913c460a3d9ba3576bd` changes the footer section headings to h2 and updates footer branding/copy to DeGame. Quality Gate run `49560996964` and Phase 2 run `49560997139` were pending at last check.
 ## 11. Next audit/implementation sequence
 
 1. Finish `DEG-BASE-001`: exact migration mapping, all relevant routes and service consumers, PR #2 feature-by-feature reconciliation, provider capability inventory, deployment verification and current DB security function review.
