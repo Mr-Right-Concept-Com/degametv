@@ -145,6 +145,7 @@ jobs:
           test -n "$(find supabase/tests -maxdepth 1 -type f -name 'phase1_*.sql' -print -quit)"
           test -f supabase/tests/phase2_creator_os_security.sql
           test -f supabase/tests/pass4b_release_gate_security.sql
+          test -f supabase/tests/platform_test_environment_security.sql
       - name: Require disposable database test target
         run: |
           if [ -z "$SUPABASE_TEST_DB_URL" ]; then
