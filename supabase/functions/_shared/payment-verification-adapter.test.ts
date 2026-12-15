@@ -1,5 +1,7 @@
 import {
   buildPaymentVerificationRequest,
+  extractPaymentWebhookReference,
+  normalizePaymentWebhookEvent,
   expectedPaymentSuccessEvent,
   parsePaymentVerificationResponse,
   verifyPaymentWebhookSignature,
@@ -75,5 +77,25 @@ Deno.test("webhook event names and signatures are adapter-normalized", async () 
   }
   if (await verifyPaymentWebhookSignature({}, "paystack", secret, new Headers({ "x-paystack-signature": "invalid" }), raw)) {
     throw new Error("Invalid webhook signature was accepted.");
+  }
+});
+
+Deno.test("webhook envelopes normalize provider references inside the adapter", () => {
+  const paystack = normalizePaymentWebhookEvent({}, "paystack", {
+    event: "charge.success", data: { reference: "DTV_order1", id: 101 },
+  });
+  const flutterwave = normalizePaymentWebhookEvent({}, "flutterwave", {
+    event: "charge.completed", data: { tx_ref: "DTVL_order2", id: 202 },
+  });
+  const stripe = normalizePaymentWebhookEvent({}, "stripe", {
+    type: "checkout.session.completed",
+    data: { object: { client_reference_id: "DTVG_order3", payment_intent: "pi_303" } },
+  });
+  if (paystack.reference !== "DTV_order1" || flutterwave.reference !== "DTVL_order2"
+    || stripe.reference !== "DTVG_order3" || stripe.transactionId !== "pi_303") {
+    throw new Error("Provider webhook envelope fields were not normalized.");
+  }
+  if (extractPaymentWebhookReference({ data: { tx_ref: "DTVW_order4" } }) !== "DTVW_order4") {
+    throw new Error("Pre-routing webhook reference extraction failed.");
   }
 });
