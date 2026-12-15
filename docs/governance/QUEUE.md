@@ -111,3 +111,12 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - **Static guard:** direct provider endpoints, SDK imports, provider wire formats and vendor identifiers are rejected outside adapter modules. The guard passed in run `49581267364`.
 - **Not complete:** database provider-specific routines/constraints, frontend/backend persistence adapters, Supabase Auth/session/Storage/Realtime decoupling, payout execution adapter, active provider bindings and real provider-backed E2E.
 - **No production action:** no provider activated, no secret rotated, no DB migration applied, no function deployed.
+
+
+## Baseline continuation — provider/DB hardening — 2026-12-15
+
+- **DEG-ADAPTER-004 — IN_PROGRESS:** `scripts/check-provider-boundaries.mjs` now rejects provider identifiers/protocol markers in any SQL migration changed by the current commit, while preserving historical migrations as immutable evidence. This prevents new DB vendor hardcoding from being introduced.
+- **DEG-DB-001 — IN_PROGRESS:** `supabase/tests/provider_boundary_baseline.sql` is now zero-tolerance for provider-specific public routines/constraints/views/enums. The existing four legacy routines/two constraints therefore remain a deliberate failing condition until a reviewed forward migration removes the hardcoding.
+- **DB proposal:** `docs/architecture/sql/DB-ADAPTER-002-email-provider-compatibility.sql` bridges the legacy email runtime/control signatures to the canonical generic provider registry without naming a vendor. It is proposal-only and not a migration.
+- **Migration status:** exact content accounting is complete at 274 local / 272 remote records, with 245 exact local-content matches mapping to 243 unique remote versions and 29 local/29 remote unmatched content records classified. Semantic/schema dependency reconciliation remains required before any migration history repair or production DDL.
+- **External access blocker:** the connected Supabase management tool currently exposes the AEELATO project, not DeGame's configured project ref `dxijsbbdtwtbwdaajiyn`; therefore live DeGame SQL verification/application cannot honestly be claimed in this run. GitHub source/CI work continues; production DB remains read-only.
