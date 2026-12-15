@@ -1,5 +1,6 @@
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
+import { buildPaymentVerificationRequest, parsePaymentVerificationResponse } from "../_shared/payment-verification-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "npm:zod@3.25.76";
 const schema=z.object({reference:z.string().min(20).max(80).regex(/^DTV(?:L|G)?_[A-Za-z0-9]+$/)}).strict();
@@ -29,48 +30,30 @@ async function verifyProviderPayment(admin:TypedSupabaseClient,reference:string,
  const baseUrl=binding.base_url;
  const path=endpoints.payment_verify;
  if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//"))return {state:"pending" as const};
- const adapter=String(settings.verification_adapter??settings.adapter??binding.provider_key).toLowerCase();
- const verificationReference=adapter==="stripe"?(order.provider_checkout_id||reference):reference;
- const target=new URL(adapter==="paystack"?path.replace(/\/$/,"")+"/"+encodeURIComponent(reference):path.replace("{reference}",encodeURIComponent(verificationReference)),baseUrl);
- if(target.origin!==new URL(baseUrl).origin)return {state:"pending" as const};
- const method=adapter==="paystack"||adapter==="stripe"||path.includes("{reference}")?"GET":String(settings.verify_method??"POST").toUpperCase();
- const referenceMode=String(settings.verify_reference_mode??"body");
- const referenceField=String(settings.verify_reference_field??"reference");
- if(method==="GET"&&!path.includes("{reference}")&&adapter!=="paystack")target.searchParams.set(String(settings.verify_reference_param??"reference"),verificationReference);
- const authHeader=typeof settings.credential_header==="string"?settings.credential_header:"Authorization";
- const authPrefix=typeof settings.credential_prefix==="string"?settings.credential_prefix:"Bearer ";
- const response=await fetch(target,{method,headers:{[authHeader]:authPrefix+credential,"Content-Type":"application/json",Accept:"application/json"},...(method==="POST"?{body:JSON.stringify(referenceMode==="query"?{}:{[referenceField]:reference})}:{}),signal:AbortSignal.timeout(12000)}).catch(()=>null);
+ let verificationRequest;
+ try {
+  verificationRequest=buildPaymentVerificationRequest({
+   providerKey:order.provider,
+   settings,
+   baseUrl,
+   endpoint:path,
+   credential,
+   reference,
+   checkoutId:order.provider_checkout_id,
+  });
+ } catch {
+  return {state:"pending" as const};
+ }
+ const response=await fetch(verificationRequest.url,{
+  method:verificationRequest.method,
+  headers:verificationRequest.headers,
+  ...(verificationRequest.body?{body:verificationRequest.body}:{}),
+  signal:AbortSignal.timeout(12000),
+ }).catch(()=>null);
  if(!response)return {state:"pending" as const};
  const payload=await response.json().catch(()=>null);
- if(!response.ok||!payload)return {state:"pending" as const};
- let verified=false,status="pending",amountMinor=0,currency="",transactionId=reference;
- if(adapter==="paystack"){
-  verified=payload.status===true&&payload.data?.status==="success";
-  status=String(payload.data?.status??"pending");
-  amountMinor=Number(payload.data?.amount);
-  currency=String(payload.data?.currency??"").toUpperCase();
-  transactionId=String(payload.data?.id??reference);
- }else if(adapter==="stripe"){
-  verified=payload.payment_status==="paid";
-  status=String(payload.payment_status??"pending");
-  amountMinor=Number(payload.amount_total);
-  currency=String(payload.currency??"").toUpperCase();
-  transactionId=String(payload.payment_intent??payload.id??reference);
- }else if(adapter==="flutterwave"){
-  verified=payload.status==="success"&&payload.data?.status==="successful";
-  status=String(payload.data?.status??"pending");
-  currency=String(payload.data?.currency??"").toUpperCase();
-  const major=Number(payload.data?.amount);
-  const digits=currency&&/^[A-Z]{3}$/.test(currency)?(new Intl.NumberFormat("en",{style:"currency",currency}).resolvedOptions().maximumFractionDigits??2):2;
-  amountMinor=Math.round(major*Math.pow(10,digits));
-  transactionId=String(payload.data?.id??reference);
- }else{
-  verified=payload.verified===true&&payload.status==="paid";
-  status=String(payload.status??"pending");
-  amountMinor=Number(payload.amount_minor);
-  currency=String(payload.currency??"").toUpperCase();
-  transactionId=String(payload.transaction_id??reference);
- }
+ const normalized=parsePaymentVerificationResponse(verificationRequest.adapter,response.ok,payload,reference);
+ const {verified,status,amountMinor,currency,transactionId}=normalized;
  if(["failed","abandoned","cancelled","canceled"].includes(status.toLowerCase()))return {state:"failed" as const};
  if(!verified||!Number.isSafeInteger(amountMinor)||amountMinor!==Number(order.amount_minor)||currency!==String(order.currency).toUpperCase())return {state:"pending" as const};
  return {state:"paid" as const,amountMinor,currency,transactionId};
