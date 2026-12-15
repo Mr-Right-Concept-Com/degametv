@@ -1,4 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { resolve, relative } from "node:path";
 
 const root = process.cwd();
@@ -57,14 +58,16 @@ const legacyMigrationFiles = new Set([
   "supabase/migrations/20261118003200_vault_backed_email_provider_control_plane.sql",
 ]);
 
-async function changedMigrationFiles() {
-  const command = new Deno.Command("git", { args: ["diff", "--name-only", "HEAD^", "HEAD", "--", "supabase/migrations"], stdout: "piped" });
-  const output = await command.output();
-  if (!output.success) return [];
-  return new TextDecoder().decode(output.stdout).trim().split("\\n").filter(Boolean);
+function changedMigrationFiles() {
+  try {
+    return execFileSync("git", ["diff", "--name-only", "HEAD^", "HEAD", "--", "supabase/migrations"], { encoding: "utf8" })
+      .trim().split("\\n").filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
-const changedMigrations = await changedMigrationFiles();
+const changedMigrations = changedMigrationFiles();
 for (const path of changedMigrations) {
   if (legacyMigrationFiles.has(path)) continue;
   const source = await readFile(resolve(root, path), "utf8");
