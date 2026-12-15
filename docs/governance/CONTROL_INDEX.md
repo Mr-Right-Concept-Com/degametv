@@ -21,7 +21,8 @@
 12. `STATE.md` — verified state, blockers and owner decisions.
 13. `LEDGER.md` — append-only implementation and verification evidence.
 14. `NAV_MAP.md` — verified current routes, modules, APIs, database objects, providers, tests and deployment topology.
-15. Existing detailed product specifications, migrations, policies, build standards and tests remain authoritative in their domain unless explicitly superseded by an ADR.
+15. `../audits/2026-12-15-degame-baseline-audit.md` — current connected GitHub/Supabase/CI baseline findings, limitations and hard stops.
+16. Existing detailed product specifications, migrations, policies, build standards and tests remain authoritative in their domain unless explicitly superseded by an ADR.
 
 ## Authority and conflict resolution
 
