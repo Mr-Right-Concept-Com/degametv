@@ -30,6 +30,12 @@ BEGIN
     RAISE EXCEPTION 'ci_secret_retrieval_must_not_be_client_executable';
   END IF;
 
+  IF has_function_privilege('anon', 'public.platform_secret_adapter_resolve(jsonb)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.platform_secret_adapter_resolve(jsonb)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.platform_secret_adapter_resolve(jsonb)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'platform_secret_adapter_grants_invalid';
+  END IF;
+
   IF NOT has_function_privilege('service_role', 'public.get_platform_ci_environment(text,text,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'ci_secret_retrieval_service_role_grant_missing';
   END IF;
@@ -56,8 +62,30 @@ BEGIN
 
   SELECT count(*) INTO v_bad_refs
   FROM public.platform_test_environments e
-  CROSS JOIN LATERAL jsonb_each_text(e.secret_refs) ref
-  WHERE ref.value !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$';
+  CROSS JOIN LATERAL jsonb_each(e.secret_refs) ref
+  WHERE jsonb_typeof(ref.value) <> 'object'
+     OR ref.value->>'adapter_key' IS NULL
+     OR ref.value->>'reference_id' !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
+
+  IF v_bad_refs <> 0 THEN
+    RAISE EXCEPTION 'platform_test_environment_contains_non_uuid_secret_references';
+  END IF;
+
+  SELECT array_agg(a.attname ORDER BY a.attname) INTO v_sensitive_columns
+  FROM pg_attribute a
+  JOIN pg_class c ON c.oid = a.attrelid
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public' AND c.relname = 'platform_test_environments'
+    AND a.attnum > 0 AND NOT a.attisdropped
+    AND a.attname IN ('database_url','publishable_key','creator_password','admin_password','webhook_secret');
+
+  IF coalesce(array_length(v_sensitive_columns, 1), 0) <> 0 THEN
+    RAISE EXCEPTION 'plaintext_ci_secret_columns_found: %', v_sensitive_columns;
+  END IF;
+END
+$$;
+ROLLBACK;
+;
 
   IF v_bad_refs <> 0 THEN
     RAISE EXCEPTION 'platform_test_environment_contains_non_uuid_secret_references';
