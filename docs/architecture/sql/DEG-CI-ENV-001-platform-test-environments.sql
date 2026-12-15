@@ -146,7 +146,7 @@ begin
   );
 
   return jsonb_build_object('id', v_row.id, 'version', v_row.version,
-    'configured_secrets', (select coalesce(jsonb_agg(key), '[]'::jsonb) from jsonb_object_keys(v_refs) as key));
+    'configured_secrets', (select coalesce(jsonb_agg(key), '[]'::jsonb) from jsonb_object_keys(v_refs) as fields(key)));
 end;
 $$;
 
@@ -169,7 +169,7 @@ begin
     'id', v_row.id, 'name', v_row.name,
     'config', jsonb_build_object('repository', v_row.repository, 'ref', v_row.git_ref,
       'workflow', v_row.workflow_ref, 'oidcAudience', v_row.oidc_audience, 'supabaseUrl', v_row.supabase_url),
-    'configuredSecrets', (select coalesce(jsonb_agg(key), '[]'::jsonb) from jsonb_object_keys(v_row.secret_refs) as key),
+    'configuredSecrets', (select coalesce(jsonb_agg(key), '[]'::jsonb) from jsonb_object_keys(v_row.secret_refs) as fields(key)),
     'version', v_row.version, 'isActive', v_row.is_active, 'updatedAt', v_row.updated_at
   );
 end;
