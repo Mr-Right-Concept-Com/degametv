@@ -7,6 +7,7 @@ const runtimeIdentityFiles = [
   "src/hooks/usePageTitle.ts",
   "src/components/layout/Navbar.tsx",
   "src/components/layout/Footer.tsx",
+  "src/components/admin/AdminSidebar.tsx",
   "src/pages/Auth.tsx",
   "src/pages/Contact.tsx",
 ];
