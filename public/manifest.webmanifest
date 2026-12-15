@@ -12,5 +12,12 @@
   "orientation": "any",
   "start_url": "/",
   "scope": "/",
-  "icons": []
+  "icons": [
+    {
+      "src": "/brand/platform-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
