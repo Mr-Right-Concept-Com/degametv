@@ -165,3 +165,6 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - Remaining brand work: profile CRUD UI beyond the default profile; dynamic installed-PWA manifest/SEO across independently hosted surfaces; exhaustive scan of legal copy, email templates, old logos/social handles and remaining user-facing DeGameTV strings.
 - Latest source SHA at queue update: `d992f652c0f3034fef6281543d89e98832f3b910`. No new GitHub Actions run was returned for these commits; Vercel status is blocked by the project build-rate-limit gate.
 - Prior note saying the DeGame Supabase project was not accessible is superseded: connected read-only SQL access to project `dxijsbbdtwtbwdaajiyn` has now been confirmed. No migration has been applied.
+
+- **Follow-up:** old stored logo/favicon paths are now suppressed at runtime; the neutral platform icon is used until replacement assets are configured. The PWA manifest remains neutral rather than dynamically branded, and an already-installed PWA will not automatically inherit runtime title/meta changes.
+- Latest branding implementation SHA before this control update: `b2f55e8ace4b8e94dc009f44732dd78a4f1bf62e`. No live DB branding row or schema was changed.
