@@ -60,10 +60,10 @@ Verified inventory:
 
 ## 3.1 Latest control-document commit pointers
 
-- Baseline audit: `cebc212b426142ccfc467c55d211e556f3d33c74`.
-- Ordered queue: `4f8daa4476644aa7c8a6a2418a9de0160c1a9c19`.
+- Baseline audit: `8e470ad1509c8a317cf10bb1c1452bf3d2f08e35`.
+- Ordered queue: `5aa10256e3d85e72c9df02acd48237102affd6d1`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
-- Evidence ledger: `1d03cbdb059c3dbe8435059cf2f82297d0e6cccf`.
+- Evidence ledger: `3d14b50ade3c3e3c7f72d005040bb2fc3a640e52`.
 - Control index: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
 
 ### DEG-CI-001 — Supabase CLI setup rate-limit fix
