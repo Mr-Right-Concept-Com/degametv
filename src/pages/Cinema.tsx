@@ -32,6 +32,7 @@ type ScreeningRow = z.infer<typeof screeningRowSchema>;
 function CinemaContent() {
   const [searchParams] = useSearchParams();
   const isScheduleView = searchParams.get('view') === 'schedule';
+  const contentFilter = searchParams.get('type');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [screenings, setScreenings] = useState<ScreeningRow[]>([]);
   const [titles, setTitles] = useState<ContentRow[]>([]);
@@ -59,7 +60,7 @@ function CinemaContent() {
     return () => { active = false; controller.abort(); };
   }, []);
 
-  const filtered = screenings.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()));
+  const filtered = screenings.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()) && (contentFilter !== 'live' || s.event_type === 'live'));
   const filteredTitles = titles.filter(title => title.title.toLowerCase().includes(searchQuery.toLowerCase()) || (title.genres || []).some(genre => genre.toLowerCase().includes(searchQuery.toLowerCase())));
 
   const getPrice = (pricing: unknown) => {
@@ -110,7 +111,7 @@ function CinemaContent() {
           </section>
         )}
         <section>
-          <div className="mb-5"><h2 className="text-xl font-semibold">{isScheduleView ? 'Upcoming schedule' : 'Premieres & scheduled screenings'}</h2><p className="text-sm text-muted-foreground">{isScheduleView ? 'Browse published events in chronological order.' : 'Book a seat or live pass for upcoming cinema events.'}</p></div>
+          <div className="mb-5"><h2 className="text-xl font-semibold">{isScheduleView ? 'Upcoming schedule' : contentFilter === 'live' ? 'Live events' : 'Premieres & scheduled screenings'}</h2><p className="text-sm text-muted-foreground">{isScheduleView ? 'Browse published events in chronological order.' : contentFilter === 'live' ? 'Discover live events and enter the experience.' : 'Book a seat or live pass for upcoming cinema events.'}</p></div>
         {loading ? (
           <div className="flex justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -189,8 +190,8 @@ function CinemaContent() {
         {!loading && filtered.length === 0 && (
           <div className="text-center py-16 sm:py-20">
             <Film className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 text-muted-foreground/40" />
-            <h3 className="text-base sm:text-lg font-semibold mb-1">No screenings found</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">Browse the catalogue above or check back for upcoming premieres</p>
+            <h3 className="text-base sm:text-lg font-semibold mb-1">No matching events found</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">Try another search or explore the full schedule for upcoming events</p>
           </div>
         )}
         </section>
