@@ -5,7 +5,7 @@
 **Primary domain:** `degame.tv`  
 **Branch:** `main`  
 **Code baseline SHA:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
-**Latest brand source SHA:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
+**Latest brand source SHA:** `a84abd0ea3fb7e89995559f877f9608254a75b5c`  
 **Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY, eu-west-1)  
 **Audit type:** Connected GitHub + Supabase read-only baseline, plus one safe source-level CI blocker fix.  
 **Status:** PARTIAL BASELINE — implementation and production certification remain NOT VERIFIED.
@@ -136,8 +136,9 @@ The canonical DeGame name and intended domain have now been applied to the prima
 - `src/pages/Auth.tsx`: `ad011fcaad75f420f1793803a6d284286b8eef27` — auth display name is DeGame.
 - `src/components/layout/Navbar.tsx`: `5abe15f8ba4233942987ccdf6dd1defc620287dc` — accessible fallback brand name is DeGame.
 - `src/components/branding/BrandingProvider.tsx`: `c38b675734c41d07ff50f1c156740297b0449ac3` — default is DeGame and legacy `DeGameTV` platform registry labels are normalized to DeGame without overwriting custom white-label names.
+- `supabase/functions/send-watch-email/index.ts`: `a84abd0ea3fb7e89995559f877f9608254a75b5c` — guest ticket email copy uses DeGame.
 
-The connected public branding registry still stores the legacy `DeGameTV` name; the frontend compatibility normalization handles it. No database setting was changed. Existing SVG asset filenames/visual lockup and the social metadata handle `@DeGameTV` remain legacy assets/handles pending a dedicated brand-asset and social-handle review. The new canonical domain metadata is an intended target only; Vercel/DNS activation remains pending.
+The connected public branding registry still stores the legacy `DeGameTV` name; the frontend compatibility normalization handles it. No database setting was changed. Existing SVG asset filenames/visual lockup and the social metadata handle `@DeGameTV` remain legacy assets/handles pending a dedicated brand-asset and social-handle review. The new canonical domain metadata is an intended target only; Vercel/DNS activation remains pending. The email copy change does not activate delivery; the email provider and public origin remain blocked.
 
 The Vercel deployment generated for frontend commit `c38b675734c41d07ff50f1c156740297b0449ac3` was also cancelled by the project's ignored-build-step configuration. Thus these source changes passed local CI checks but have not been deployed to the public site.
 
