@@ -67,3 +67,8 @@ The two new Edge Functions must not be deployed before their schema and Vault RP
 ## Current deployment blocker
 
 The connected organization `htedyycgxdfxgnqflofb` currently has two active free projects, which is its active-project limit. Creating another project was rejected. A Supabase development branch is available as the safe alternative, but its current quoted compute cost is **$0.01344/hour** and requires explicit cost approval before creation. Production has not been used as the test target.
+
+
+## Replaceable secret-storage adapter
+
+The test environment record stores each secret reference as an adapter envelope (`adapter_key` plus opaque `reference_id`). The current SQL adapter implementation is `platform_secret_adapter_store`, `platform_secret_adapter_update` and `platform_secret_adapter_resolve`, backed by Supabase Vault. The admin UI and CI workflow do not know the Vault schema or credential reference format. Replacing Vault requires implementing the same SQL adapter contract for the selected secret manager and changing the adapter implementation, not changing the UI or workflow contract.
