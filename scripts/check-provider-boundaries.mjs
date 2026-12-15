@@ -53,7 +53,7 @@ for (const scanRoot of scanRoots) {
 // SQL provider-boundary enforcement: reject vendor protocol/allowlist additions in
 // migration files changed by the current commit. Existing historical migrations are
 // immutable evidence and are handled by the database baseline test/reconciliation.
-const sqlProviderHardcode = /\\b(?:paystack|flutterwave|stripe|resend|sendgrid|postmark|lovable|gemini|openai|anthropic)\\b|(?:api\\.(?:paystack|flutterwave|stripe|resend|sendgrid)|generativelanguage\\.googleapis\\.com|x-paystack-signature|x-amz-)/i;
+const sqlProviderHardcode = /\b(?:paystack|flutterwave|stripe|resend|sendgrid|postmark|lovable|gemini|openai|anthropic)\b|(?:api\.(?:paystack|flutterwave|stripe|resend|sendgrid)|generativelanguage\.googleapis\.com|x-paystack-signature|x-amz-)/i;
 const legacyMigrationFiles = new Set([
   "supabase/migrations/20261118003200_vault_backed_email_provider_control_plane.sql",
 ]);
@@ -61,7 +61,7 @@ const legacyMigrationFiles = new Set([
 function changedMigrationFiles() {
   try {
     return execFileSync("git", ["diff", "--name-only", "HEAD^", "HEAD", "--", "supabase/migrations"], { encoding: "utf8" })
-      .trim().split("\\n").filter(Boolean);
+      .trim().split("\n").filter(Boolean);
   } catch {
     return [];
   }
@@ -73,7 +73,7 @@ for (const path of changedMigrations) {
   const source = await readFile(resolve(root, path), "utf8");
   const match = sqlProviderHardcode.exec(source);
   if (match) {
-    const line = source.slice(0, match.index).split("\\n").length;
+    const line = source.slice(0, match.index).split("\n").length;
     violations.push({ path, line, label: "provider identifier/protocol in changed SQL migration", token: match[0] });
   }
 }
