@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { buildAIInferenceRequest, parseAIInferenceResponse } from "../_shared/ai-inference-adapter.ts";
+import { buildAIInferenceRequest, isAIInferenceProtocol, parseAIInferenceResponse } from "../_shared/ai-inference-adapter.ts";
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
@@ -205,7 +205,7 @@ Deno.serve(async req => {
       const credential = binding.is_live ? secret?.live_credential : secret?.test_credential;
       if (secretError || !credential) throw new Error("Provider credential is unavailable.");
       const protocol = binding.settings?.protocol;
-      if (protocol !== "openai_compatible" && protocol !== "anthropic_messages") {
+      if (!isAIInferenceProtocol(protocol)) {
         throw new Error("Provider protocol is not supported by the configured adapter.");
       }
       const model = policy.model_key || binding.settings?.model;
