@@ -159,7 +159,7 @@
 | Build | `npm run build` | Vite production build | PASS at `ece5b9c` |
 | Accessibility | `npm run test:a11y` | 13 public routes | PASS; 0 serious/critical |
 | Edge contracts/typecheck | Quality Gate Deno steps | All Edge Functions | PASS at `ece5b9c` |
-| Browser E2E | `npm run test:e2e` | 6 tests | Quality Gate run `49554334881` at `a84abd0`: 1 passed, 5 skipped; E2E credentials absent |
+| Browser E2E | `npm run test:e2e`; `tests/e2e/premiere-week.spec.ts` | 8 tests | New public desktop/mobile schedule tests added; Quality Gate run `49556691619` at `1c033ba` pending final E2E result at last check |
 | SQL security | `supabase test db` | `supabase/tests` | SKIPPED; CI DB credentials absent |
 | Remote schema/migrations | Supabase migration inventory | 274 local vs 272 remote | DRIFT/duplicate versions; hard stop before db push |
 | Deployment/runtime | Vercel/site/provider runtime | Not fully inspected | NOT VERIFIED |
