@@ -107,3 +107,7 @@ export function parseEmailDeliveryResponse(
   const id = payload.id ?? payload.message_id ?? payload.MessageID;
   return { providerMessageId: typeof id === "string" ? id : null };
 }
+
+export function isEmailDeliveryAdapterKey(value: unknown): value is EmailDeliveryAdapterKey {
+  return typeof value === "string" && ["sendgrid", "postmark", "resend", "generic"].includes(value.trim().toLowerCase());
+}
