@@ -144,15 +144,21 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       try {
         const { data: registry, error: registryError } = await supabase
           .from('platform_branding_registry')
-          .select('brand_config')
-          .eq('brand_key', 'platform.default')
-          .eq('is_public', true)
-          .maybeSingle();
+          .select('brand_key, brand_config, is_public')
+          .eq('is_public', true);
 
         if (registryError) throw registryError;
         if (!active || currentRequest !== requestId) return;
-        if (registry?.brand_config) {
-          setBrand(parseBranding(registry.brand_config));
+        const hostname = window.location.hostname.toLowerCase();
+        const domainProfile = (registry ?? []).find(row => {
+          if (row.brand_key === 'platform.default' || !isRecord(row.brand_config)) return false;
+          const domains = [row.brand_config.customDomain, row.brand_config.controlDomain, row.brand_config.releaseDomain];
+          return domains.some(domain => typeof domain === 'string' && domain.trim().toLowerCase() === hostname);
+        });
+        const defaultProfile = (registry ?? []).find(row => row.brand_key === 'platform.default');
+        const selectedProfile = domainProfile ?? defaultProfile;
+        if (selectedProfile?.brand_config) {
+          setBrand(parseBranding(selectedProfile.brand_config));
           return;
         }
 
@@ -181,7 +187,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         event: '*',
         schema: 'public',
         table: 'platform_branding_registry',
-        filter: 'brand_key=eq.platform.default',
+        filter: undefined,
       }, () => { void load(); })
       .on('postgres_changes', {
         event: '*',
