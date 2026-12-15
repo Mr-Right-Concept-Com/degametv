@@ -44,6 +44,7 @@ const FilmmakerApplications = lazy(() => import("./pages/admin/FilmmakerApplicat
 const StudioApplications = lazy(() => import("./pages/admin/StudioApplications"));
 const EmailSettings = lazy(() => import("./pages/admin/settings/EmailSettings"));
 const WhiteLabel = lazy(() => import("./pages/admin/settings/WhiteLabel"));
+const BrandProfiles = lazy(() => import("./pages/admin/settings/BrandProfiles"));
 const PlatformTestEnvironment = lazy(() => import("./pages/admin/settings/PlatformTestEnvironment"));
 const TicketManagement = lazy(() => import("./pages/admin/ticketing/TicketManagement"));
 const Payouts = lazy(() => import("./pages/admin/Payouts"));
@@ -159,6 +160,7 @@ const App = () => (
               <Route path="/admin/settings/payment-gateways" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.providers"><PaymentGatewaySettings /></FeatureGate></ProtectedAdminRoute>} />
               <Route path="/admin/settings/email" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.providers"><EmailSettings /></FeatureGate></ProtectedAdminRoute>} />
               <Route path="/admin/settings/branding" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.branding"><WhiteLabel /></FeatureGate></ProtectedAdminRoute>} />
+              <Route path="/admin/settings/brand-profiles" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.branding"><BrandProfiles /></FeatureGate></ProtectedAdminRoute>} />
               <Route path="/admin/settings/verification" element={<ProtectedAdminRoute><FeatureGate featureKey="admin.branding"><PlatformTestEnvironment /></FeatureGate></ProtectedAdminRoute>} />
               
               <Route path="*" element={<NotFound />} />
