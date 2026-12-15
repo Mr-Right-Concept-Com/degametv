@@ -36,7 +36,6 @@ function CinemaContent() {
   const [titles, setTitles] = useState<ContentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  usePageTitle('Virtual Cinema');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -201,6 +200,7 @@ function CinemaContent() {
 
  
 export default function Cinema() {
+  usePageTitle('Cinema');
   return (
     <MainLayout>
       <FeatureGate
