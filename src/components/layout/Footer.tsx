@@ -10,11 +10,15 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <img
-                src={branding.logoUrl}
-                alt={branding.platformName}
-                className="h-auto w-[180px] max-w-full object-contain"
-              />
+              {branding.logoUrl ? (
+                <img
+                  src={branding.logoUrl}
+                  alt={branding.platformName}
+                  className="h-auto w-[180px] max-w-full object-contain"
+                />
+              ) : (
+                <span className="font-semibold tracking-tight">{branding.platformName || 'Platform'}</span>
+              )}
             </Link>
             <p className="text-muted-foreground text-sm mb-4 max-w-sm">
               Discover African films, premieres and live experiences from creators around the world.
