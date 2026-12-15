@@ -57,7 +57,7 @@ if (!appRoutes.includes('path="/admin/settings/brand-profiles"') || !adminSideba
 }
 for (const action of ["list", "create", "update", "delete"]) {
   if (!brandProfiles.includes("action: '" + action + "'")) failures.push("Brand profile UI is missing the " + action + " action.");
-  if (!adminBranding.includes("z.literal('" + action + "')")) failures.push("Branding API is missing the " + action + " contract.");
+  if (!adminBranding.includes('z.literal("' + action + '")')) failures.push("Branding API is missing the " + action + " contract.");
 }
 if (!brandSql.includes("id uuid primary key default gen_random_uuid()") ||
     !brandSql.includes("platform.branding.delete") ||
