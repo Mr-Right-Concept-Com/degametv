@@ -1,3 +1,4 @@
+-- SUPERSEDED PROPOSAL — do not apply. Current Admin email settings use ProviderRegistryPanel/admin-provider-control and the legacy manage-email-provider endpoint returns 410. The compatibility wrapper below uses the older single-credential API and does not preserve the generic test/live credential model. Retire the unused legacy RPCs through DB-ADAPTER-003 instead.
 -- PROPOSAL ONLY — not a migration and not applied.
 -- DEG-DB-001: bridge the legacy email control functions to the canonical provider registry.
 -- This removes the fixed Resend provider rule without changing the existing client-facing function signatures.
