@@ -19,6 +19,7 @@ const adminSidebar = readFileSync("src/components/admin/AdminSidebar.tsx", "utf8
 const adminBranding = readFileSync("supabase/functions/admin-platform-branding/index.ts", "utf8");
 const brandSql = readFileSync("docs/architecture/sql/DEG-BRAND-002-platform-branding-capabilities.sql", "utf8");
 const brandSecurityTest = readFileSync("supabase/tests/platform_branding_capabilities_security.sql", "utf8");
+const brandingProvider = readFileSync("src/components/branding/BrandingProvider.tsx", "utf8");
 
 for (const path of runtimeIdentityFiles) {
   if (hardcodedBrand.test(readFileSync(path, "utf8"))) {
@@ -64,6 +65,7 @@ if (!brandSql.includes("id uuid primary key default gen_random_uuid()") ||
     !brandSql.includes("default_branding_cannot_be_deleted")) {
   failures.push("UUID capability-backed branding CRUD proposal is incomplete.");
 }
+if (!brandingProvider.includes("domainProfile") || !brandingProvider.includes("customDomain") || !brandSql.includes("branding_domain_already_assigned")) failures.push("Runtime domain-to-brand profile selection or domain uniqueness guard is missing.");
 if (!brandSecurityTest.includes("licensee_admin_must_not_receive_platform_branding_capabilities")) {
   failures.push("Branding capability security acceptance test is incomplete.");
 }
