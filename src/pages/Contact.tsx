@@ -31,9 +31,13 @@ export default function Contact() {
       return;
     }
     setErrors({});
-    const subject = encodeURIComponent(`DeGameTV contact request from ${result.data.name}`);
+    if (!supportEmail) {
+      toast.error('The platform support email has not been configured yet.');
+      return;
+    }
+    const subject = encodeURIComponent(`${platformName} contact request from ${result.data.name}`);
     const body = encodeURIComponent(`Name: ${result.data.name}\nEmail: ${result.data.email}\n\n${result.data.message}`);
-    window.location.href = `mailto:support@degametv.net?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${supportEmail}?subject=${subject}&body=${body}`;
     toast.info('Your email app is opening. Send the message there to complete your request.');
   };
 
