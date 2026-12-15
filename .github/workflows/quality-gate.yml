@@ -1,4 +1,4 @@
-name: DeGameTV Quality Gate
+name: DeGame Quality Gate
 'on':
   push:
     branches: [main]
