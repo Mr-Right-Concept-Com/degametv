@@ -219,7 +219,7 @@
 - Baseline audit: `227419b3aec0bfe5d8820d91cef1552eea684746`.
 - Queue: `cd01e8927cfe3fe530088602bd57d7eb1d051eb3`.
 - State: `6d7fbc852a432952af320a8438210cf136d413e4`.
-- Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
+- Navigation map: `087d6565861adc179a1b89596bcf9f244d50a1a4`.
 
 
 ## DEG-A11Y-001 — Brand-aware WCAG foreground contrast
