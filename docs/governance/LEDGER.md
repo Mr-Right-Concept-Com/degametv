@@ -426,3 +426,20 @@
 - **T1:** file read-back performed for changed source/test/proposal files. Full runtime tests not run locally because repository is accessed through GitHub connector rather than a checked-out working tree.
 - **T2:** prior exact-main Quality Gate/Phase 2 success remains valid for commit `7368aaa010ad54925f03f025ecb96823b4f9306b`; latest hardening commits require new CI runs. SQL DB tests/authenticated E2E remain blocked by missing credentials. DeGame Supabase project is not exposed through the currently connected Supabase management integration.
 - **Safety:** no production DB/provider/secret/DNS/deployment mutation.
+
+
+## DEG-DESIGN-RED-001 — DeGame dark red design tokens
+- **Status:** IN_PROGRESS; code committed, verification blocked by existing repository gates.
+- **File:** `src/index.css`.
+- **Commit:** `1b6ca1365227dd3f6ef9a2a49fff333c11d4d0a2`.
+- **Change:** default and `.dark` semantic tokens now use near-black/charcoal surfaces, DeGame red primary actions and restrained gold accent; preserves semantic success/warning/destructive tokens and focus ring.
+- **T1:** NOT VERIFIED. Quality Gate run `49628004311` failed before lint/typecheck/build because the existing brand identity guard reports eight legacy display-name literals; Edge Function typecheck also fails because `npm:jose@5` is unavailable in the Deno node_modules directory.
+- **T2:** BLOCKED. No authenticated E2E/database target; CI OIDC bootstrap variables are absent. No runtime visual check performed.
+- **Next:** resolve the named static/CI blockers, run T1, then implement the Home reference slice and proceed through domain dependencies.
+
+## DEG-DESIGN-REF-001 — Founder 17-screen benchmark
+- **Status:** IN_PROGRESS.
+- **Specification:** `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md`.
+- **Commit:** `e1372c3b67db0ee1bf713915d0bdbd790f90db21`.
+- **Scope:** 10 mobile references and 7 desktop references; duplicated live-room mobile image is treated as a confirmation of the same composition, not a duplicate feature.
+- **T1/T2:** Specification recorded; no visual or functional acceptance claim.
