@@ -23,6 +23,7 @@ type BrandConfig = {
   supportEmail: string;
   logoUrl: string;
   faviconUrl: string;
+  pwaIconUrl: string;
 };
 type BrandProfile = {
   id: string;
@@ -35,7 +36,7 @@ type BrandProfile = {
 const blankConfig: BrandConfig = {
   platformName: '', tagline: '', primaryColor: '', secondaryColor: '',
   accentColor: '', backgroundColor: '', fontFamily: '', customDomain: '',
-  controlDomain: '', releaseDomain: '', supportEmail: '', logoUrl: '', faviconUrl: '',
+  controlDomain: '', releaseDomain: '', supportEmail: '', logoUrl: '', faviconUrl: '', pwaIconUrl: '',
 };
 
 async function brandingRequest(body: Record<string, unknown>) {
@@ -206,6 +207,7 @@ export default function PlatformBrandProfiles() {
                 <div className="space-y-2"><Label>Release domain</Label><Input value={config.releaseDomain} onChange={e => setConfig({ ...config, releaseDomain: e.target.value })} placeholder="watch.example.com" /></div>
                 <div className="space-y-2"><Label>Logo URL</Label><Input value={config.logoUrl} onChange={e => setConfig({ ...config, logoUrl: e.target.value })} /></div>
                 <div className="space-y-2"><Label>Favicon URL</Label><Input value={config.faviconUrl} onChange={e => setConfig({ ...config, faviconUrl: e.target.value })} /></div>
+                <div className="space-y-2"><Label>PWA App Icon URL</Label><Input value={config.pwaIconUrl} onChange={e => setConfig({ ...config, pwaIconUrl: e.target.value })} /></div>
               </div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isPublic} onChange={e => setIsPublic(e.target.checked)} /> Public profile</label>
               <div className="space-y-2"><Label>Audit reason</Label><Textarea value={reason} onChange={e => setReason(e.target.value)} placeholder="Why is this brand profile being changed?" /></div>
