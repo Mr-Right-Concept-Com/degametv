@@ -16,8 +16,8 @@ export type PlatformBranding = {
 };
 
 const defaults: PlatformBranding = {
-  platformName: 'DeGame',
-  tagline: 'Your cinema. Your premiere.',
+  platformName: 'Platform',
+  tagline: 'Your experience. Your platform.',
   primaryColor: '#ed1c18',
   secondaryColor: '#171717',
   accentColor: '#ffffff',
@@ -74,7 +74,7 @@ function parseBranding(value: unknown): PlatformBranding {
 
   return {
     // Normalize the legacy platform label while preserving custom white-label names.
-    platformName: configuredPlatformName === 'DeGameTV' ? 'DeGame' : configuredPlatformName,
+    platformName: ['DeGameTV', 'DeGame'].includes(configuredPlatformName) ? 'DeGame' : configuredPlatformName,
     tagline: safeText(value.tagline, defaults.tagline, 180),
     primaryColor: safeColor(value.primaryColor, defaults.primaryColor),
     secondaryColor: safeColor(value.secondaryColor, defaults.secondaryColor),
@@ -236,6 +236,17 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--font-brand', `${brand.fontFamily}, system-ui, sans-serif`);
     document.body.style.fontFamily = 'var(--font-brand)';
     document.title = brand.platformName;
+    const setMeta = (selector: string, content: string) => {
+      const element = document.querySelector<HTMLMetaElement>(selector);
+      if (element) element.content = content;
+    };
+    setMeta('meta[name="author"]', brand.platformName);
+    setMeta('meta[property="og:site_name"]', brand.platformName);
+    setMeta('meta[property="og:title"]', brand.platformName);
+    setMeta('meta[name="twitter:title"]', brand.platformName);
+    setMeta('meta[name="description"]', brand.tagline);
+    setMeta('meta[property="og:description"]', brand.tagline);
+    setMeta('meta[name="twitter:description"]', brand.tagline);
 
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (favicon) favicon.href = brand.faviconUrl;
