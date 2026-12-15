@@ -1,7 +1,7 @@
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import {z} from "npm:zod@3";
 import { isJsonObject, toJson } from "../_shared/json.ts";
-import { createObjectStorageAdapter, type ObjectStorageAdapter } from "../_shared/s3-compatible-storage-adapter.ts";
+import { createObjectStorageAdapter } from "../_shared/s3-compatible-storage-adapter.ts";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type,x-media-worker-secret,x-media-transcoder-callback-secret","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 type Binding={id:string;provider_key:string;base_url:string|null;endpoints:Record<string,string>;settings:Record<string,unknown>;credential:string;webhook_secret:string|null;};
