@@ -9,7 +9,7 @@
 - **Limit:** This entry does not prove application implementation, provider activation, tests or production readiness.
 
 ## BASE-001 — Repository audit
-- **Status:** TODO.
+- **Status:** IN_PROGRESS; initial connected GitHub/Supabase/Vercel/CI baseline recorded in `docs/audits/2026-12-15-degame-baseline-audit.md`.
 - **Required:** Inventory source, schemas, migrations, authorization, services, providers, secrets, tests, CI and deployment; reconcile existing documentation.
 - **Exit:** Evidence-backed findings with severity, exact paths, dependencies and prioritized remediation.
 
@@ -103,3 +103,39 @@
 8. A green CI job with skipped database/E2E suites is not full E2E verification.
 9. Never run migration push/repair while local and remote migration history is not reconciled.
 10. Do not activate providers or deploy Edge Functions as a side effect of source changes; require explicit capability readiness and exact verification.
+
+
+## DEG-BRAND-001 — Canonical DeGame public identity in source
+- **Status:** SOURCE IMPLEMENTED; exact-commit CI passed; DEPLOYMENT NOT VERIFIED.
+- **Commits (one file per commit):**
+  - `index.html`: `7b30ca0f095ff795a2bd25c5569237c05d0ef6e9`
+  - `public/manifest.webmanifest`: `d5bcdc2e4099da1e140ecba4a4723509d1f90f10`
+  - `src/hooks/usePageTitle.ts`: `c01f242e265bffb036954ff3980181e20cd2d243`
+  - `src/pages/Auth.tsx`: `ad011fcaad75f420f1793803a6d284286b8eef27`
+  - `src/components/layout/Navbar.tsx`: `5abe15f8ba4233942987ccdf6dd1defc620287dc`
+  - `src/components/branding/BrandingProvider.tsx`: `c38b675734c41d07ff50f1c156740297b0449ac3`
+- **Change:** public metadata/canonical URL, PWA name/theme, page title suffix, auth display name, Navbar fallback and runtime legacy-name normalization now use DeGame.
+- **CI:** Quality Gate run `49553388068` at `c38b675734c41d07ff50f1c156740297b0449ac3` SUCCESS. Lint, app typecheck, production build, all Edge Function Deno checks and 13-route accessibility audit passed (0 serious/critical findings).
+- **E2E:** Playwright 6 tests; 1 passed, 5 skipped because Supabase and creator/admin/identity/storefront E2E variables were empty. SQL security tests skipped because DB URL/access token/password were empty. This is not full E2E.
+- **Deployment:** Vercel deployment for frontend commit `c38b675` was CANCELED by the project's ignored-build-step configuration. No live site update is claimed.
+- **Limit:** Connected public branding registry still contains legacy name (normalized by frontend); old SVG lockup/social handle remain pending. `degame.tv` is not attached to Vercel and no runtime DB/domain setting was changed.
+
+## BASE-DEPLOY-001 — Vercel and canonical-domain audit
+- **Status:** AUDITED; launch blocker remains.
+- **Project:** `degametv` in team `Mr-Right-Concept-Com`, Vite, Node 22.
+- **Evidence:** Latest READY production deployment found was commit `5dc0c53354ca490d510bc50b2837c5346b65fda8` (2026-11-18). New commits were canceled by ignored-build-step configuration. Only generated Vercel domain is verified and SSO-protected; `degame.tv` is not attached to the project.
+- **Supabase config:** `platform_settings.public_site_url` points to a private Lovable preview origin (`is_public=false)); Resend is disabled/non-live. Guest ticket and invitation emails fail closed until canonical URL, domain and email provider are ready.
+- **No Vercel deployment, DNS mutation, Supabase setting update or email provider activation performed.**
+
+## BASE-PR-002-RECON — PR #2 feature-level reconciliation
+- **Status:** PARTIALLY RECONCILED; do not merge wholesale.
+- **Existing equivalents on main:** invitation UI/route/function (`EventInvitations`, `EventInviteAccept`, `manage-event-invites`); delivery confirmation RPC `confirm_event_delivery`; settlement holds and notification outbox; contribution feed RPC/components; canonical `screening_playback_sessions` and entitlement view.
+- **Candidate gaps:** general event capacity reservations (`event_ticket_reservations` and `ticket_capacity` absent; only early-bird reservation table exists), automatic complimentary pass on invite acceptance, notification claim lease timestamp, event lifecycle status notification coverage, legacy screening-ticket revocation, and dedicated event-commerce E2E.
+- **Current main has evolved replacements for several PR migrations.** Port only after migration-history reconciliation and semantic comparison.
+
+## Updated control-document commits
+- Audit report (latest): `4252a9d0f437a901afb7d2a037bc29cb6f0d1a26`.
+- Queue: `bdd62a0f14fc161a8a15582387e0e1a3ea133097`.
+- State: `2d662a8a63c27990743ede37c050b9f81704c388`.
+- Navigation map: `5d3a8ce8a48d044e1562995958e56181a25fb73c`.
+- Control index audit link: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
