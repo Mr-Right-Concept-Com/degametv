@@ -63,15 +63,15 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
   });
 
   return (
-    <section className="border-y border-white/5 bg-[#0d0c0b] py-9 sm:py-12" aria-labelledby="premieres-week-heading">
+    <section className="border-y border-white/5 bg-background py-9 sm:py-12" aria-labelledby="premieres-week-heading">
       <div className="container mx-auto px-5">
         <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
           <div>
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.22em] text-amber-300">The next seven days</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.22em] text-primary">The next seven days</p>
             <h2 id="premieres-week-heading" className="text-xl font-bold tracking-tight text-white sm:text-2xl md:text-3xl">Premieres this week</h2>
             <p className="mt-1 text-sm text-white/55">Choose your night. Your seat is waiting.</p>
           </div>
-          <Link to="/cinema" className="hidden items-center gap-1 text-sm font-semibold text-amber-300 transition-colors hover:text-amber-200 sm:inline-flex">
+          <Link to="/cinema" className="hidden items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-primary/80 sm:inline-flex">
             Full schedule <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -80,10 +80,10 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
           <div role="status" aria-live="polite" className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center text-sm text-white/55">Loading the premiere schedule…</div>
         ) : premieres.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center sm:px-8">
-            <Calendar className="mx-auto mb-3 h-7 w-7 text-amber-300/70" />
+            <Calendar className="mx-auto mb-3 h-7 w-7 text-primary/70" />
             <p className="font-semibold text-white">No premieres scheduled for the next seven days.</p>
             <p className="mt-1 text-sm text-white/55">Explore the cinema for other available titles and upcoming dates.</p>
-            <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-amber-300 hover:text-amber-200">
+            <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary/80">
               Explore DeGame <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -93,7 +93,7 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
               <div key={day.date.toISOString()} role="listitem" className="w-[230px] flex-shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:w-[250px]">
                 <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-amber-300">{index === 0 ? 'Today' : day.date.toLocaleDateString(undefined, { weekday: 'short' })}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-primary">{index === 0 ? 'Today' : day.date.toLocaleDateString(undefined, { weekday: 'short' })}</p>
                     <p className="mt-0.5 text-lg font-bold text-white">{day.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</p>
                   </div>
                   <Calendar className="h-4 w-4 text-white/35" />
@@ -105,7 +105,7 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
                   <div className="space-y-4">
                     {day.items.slice(0, 2).map(({ screening, date }) => (
                       <article key={screening.id}>
-                        <Link to={`/movie/${screening.slug}`} className="line-clamp-2 text-sm font-semibold text-white transition-colors hover:text-amber-200">
+                        <Link to={`/movie/${screening.slug}`} className="line-clamp-2 text-sm font-semibold text-white transition-colors hover:text-primary/80">
                           {screening.title}
                         </Link>
                         <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-white/55">
@@ -113,13 +113,13 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
                             <Clock className="h-3 w-3" />
                             {date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
                           </span>
-                          <span className="font-semibold text-amber-300">
+                          <span className="font-semibold text-primary">
                             {getTicketPriceLabel(screening) || 'View details'}
                           </span>
                         </div>
                         <div className="mt-2 flex items-center justify-between gap-2">
                           <span className="text-[10px] font-medium text-white/45">{formatStartsIn(date, now)}</span>
-                          <Link to={getTicketPriceLabel(screening) ? `/buy/${screening.slug}` : `/movie/${screening.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:text-amber-200">
+                          <Link to={getTicketPriceLabel(screening) ? `/buy/${screening.slug}` : `/movie/${screening.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:text-primary/80">
                             {getTicketPriceLabel(screening) ? 'Get ticket' : 'Details'} <ArrowRight className="h-3 w-3" />
                           </Link>
                         </div>
@@ -133,7 +133,7 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
           </div>
         )}
 
-        <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-amber-300 hover:text-amber-200 sm:hidden">
+        <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary/80 sm:hidden">
           Full schedule <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -142,7 +142,7 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
 }
 
 export default function Index() {
-  usePageTitle('Tonight on DeGame');
+  usePageTitle('DeGame — Home');
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   const [screenings, setScreenings] = useState<Screening[]>([]);
   const [loading, setLoading] = useState(true);
@@ -238,7 +238,7 @@ export default function Index() {
               </p>
 
               {/* Countdown */}
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-amber-300">Starts in</p>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-primary">Starts in</p>
               <div className="mb-7 inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur sm:gap-3 sm:px-6">
                 {[
                   { val: countdown.days, label: 'd' },
