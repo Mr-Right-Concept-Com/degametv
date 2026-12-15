@@ -77,3 +77,14 @@ Deno.test("failed and unsupported checkout responses fail closed", () => {
   }
   if (!rejected) throw new Error("Database-supplied adapter keys must resolve only through the code-owned allowlist.");
 });
+
+Deno.test("Stripe callback query parameters are preserved", () => {
+  const request = buildPaymentCheckoutRequest({ ...base, providerKey: "stripe" }, {
+    ...input,
+    callbackUrl: "https://degame.tv/payment/return?reference=order-1",
+  });
+  const form = new URLSearchParams(request.body);
+  if (form.get("success_url") !== "https://degame.tv/payment/return?reference=order-1&session_id={CHECKOUT_SESSION_ID}") {
+    throw new Error("Stripe adapter must append its session parameter without replacing existing callback query state.");
+  }
+});
