@@ -60,6 +60,7 @@ const sections: { title: string; items: NavItem[] }[] = [
     title: 'Settings',
     items: [
       { label: 'Branding', href: '/admin/settings/branding', icon: Palette },
+      { label: 'Brand Profiles', href: '/admin/settings/brand-profiles', icon: Palette },
       { label: 'Email Settings', href: '/admin/settings/email', icon: Mail },
       { label: 'Verification Environment', href: '/admin/settings/verification', icon: ShieldCheck },
     ],
