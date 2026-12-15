@@ -48,6 +48,8 @@ jobs:
         run: npm ci
       - name: Enforce runtime brand identity
         run: node scripts/check-brand-identity.mjs
+      - name: Validate dynamic manifest adapter syntax
+        run: node --check api/_adapters/platform-branding.js && node --check api/manifest.js
       - name: Enforce admin-managed CI environment wiring
         run: node scripts/check-ci-environment-wiring.mjs
       - name: Lint
