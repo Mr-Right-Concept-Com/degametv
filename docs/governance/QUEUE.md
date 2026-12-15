@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** Item 1 — repository baseline audit (`in-progress`). Initial GitHub/Supabase/CI audit evidence is recorded in [`docs/audits/2026-12-15-degame-baseline-audit.md`](../audits/2026-12-15-degame-baseline-audit.md); migration-history, full source/SQL inventory, PR #2 and real-system E2E reconciliation remain open.  
+**Current cursor:** Item 1 — repository baseline audit (`in-progress`). Initial GitHub/Supabase/CI audit evidence is recorded in [`docs/audits/2026-12-15-degame-baseline-audit.md`](../audits/2026-12-15-degame-baseline-audit.md); migration-history, full source/SQL inventory and real-system E2E reconciliation remain open. PR #2 feature reconciliation is recorded in [`docs/audits/2026-12-15-pr-2-reconciliation.md`](../audits/2026-12-15-pr-2-reconciliation.md); PR #2 is closed without merge.  
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -43,7 +43,7 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - Vercel has no `degame.tv` custom domain; only a generated Vercel domain is verified and SSO-protected. Latest READY production deployment found is from 2026-11-18. The canonical `degame.tv` metadata has been committed in source but is not deployed.
 - DeGame brand metadata/UI fallbacks and guest ticket email copy were updated in source; the public branding registry still stores a legacy label (normalized client-side), and the old SVG wordmark/social handle remain pending a dedicated brand-asset review.
 - `user_ticket_entitlements` is an authenticated, security-invoker view that unions VOD and live tickets, but `UserDashboard` still queries only `screening_tickets`; live tickets are absent from My Seats. The view omits `watch_code`, and all 10 current VOD ticket rows have distinct `ticket_code` and `watch_code` values.
-- PR #2 is a draft, not mergeable, based on an older main commit. Reconcile feature-by-feature; do not merge wholesale.
+- PR #2 reconciliation: 144 commits / 55 changed paths; branch diverged and is 1,117 commits behind current main. 27 changed paths already exist on main and are retained; 28 absent paths (including 20 migrations) were reviewed and not imported. PR #2 closed without merge; see reconciliation report. Unique candidate requirements remain queued; no feature is marked complete solely because the PR contained it.
 
 ## Independent implementation bypass record
 
@@ -78,3 +78,12 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 12. Founder execution rule (2026-12-15): all future source, test, migration and control-document changes are committed directly to `main`. Do not create branches or pull requests. Existing PRs/branches are legacy inputs to reconcile, not a workflow template. Never merge an old PR wholesale without feature-level diff, conflict, duplicate-domain and CI review.
 13. Frontend and backend must be independently deployable and communicate only through versioned DeGame-owned API/event contracts. Marketing/CMS surfaces are external clients of the public API, not sources of transaction or entitlement truth.
 14. All vendor integrations must pass through the canonical Provider Fabric and isolated adapters; zero provider-specific business logic, no credentials in frontend, and no new duplicate provider registry or Vault.
+
+
+## PR #2 reconciliation record — 2026-12-15
+
+- **PR #2: CLOSED WITHOUT MERGE** after feature-level review. The branch was 144 commits ahead / 1,117 behind current main, diverged and non-mergeable. Do not reopen or reuse it as an implementation base.
+- Full 55-path inventory and disposition: [PR #2 Reconciliation](../audits/2026-12-15-pr-2-reconciliation.md).
+- Current-main files were retained; no stale PR file overwrites were applied. Twenty absent PR migrations were not imported or applied because migration history remains blocked.
+- Retained requirements: atomic event inventory reservations and fulfillment guards; one canonical private invitation/claim/revocation flow; settlement/delivery proof; notification outbox/lease semantics; advance ticket validity and playback-session enforcement; targeted E2E coverage. These remain requirements under the existing identity, commerce, live, playback, creator and operations queue items, not completed work.
+- Rejected deployment workflow pattern: bulk `db push --include-all` and blanket function deployment. Deployment automation requires migration reconciliation, pinned tooling, explicit environment protection and release approval.
