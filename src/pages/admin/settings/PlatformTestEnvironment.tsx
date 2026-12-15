@@ -155,6 +155,19 @@ export default function PlatformTestEnvironment() {
 
         <Card>
           <CardHeader>
+            <CardTitle>One-time GitHub connection</CardTitle>
+            <CardDescription>These are non-secret repository variables used only to locate the control-plane endpoint. Test database credentials and E2E accounts are managed below and stay in Vault.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <p><code>DEGAME_CI_CONTROL_URL</code> — control project Edge Function URL ending in <code>/functions/v1/ci-test-environment</code>.</p>
+            <p><code>DEGAME_CI_CONTROL_PUBLISHABLE_KEY</code> — public publishable key for the control project, not a service-role key.</p>
+            <p><code>DEGAME_CI_OIDC_AUDIENCE</code> — must exactly match the audience configured below.</p>
+            <p className="text-muted-foreground">Set these once under GitHub repository Settings → Secrets and variables → Actions → Variables. Credential rotations after that are performed here without rebuilding or changing GitHub secrets.</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle>Environment routing</CardTitle>
             <CardDescription>GitHub Actions authenticates using short-lived GitHub OIDC tokens. Repository, ref and workflow are checked server-side; no permanent CI bootstrap token is needed.</CardDescription>
           </CardHeader>
@@ -179,7 +192,7 @@ export default function PlatformTestEnvironment() {
                 <div className="space-y-1">
                   <Label htmlFor={field.key}>{field.label}</Label>
                   <p className="text-xs text-muted-foreground">{field.description}</p>
-                  <p className="text-xs">{configured.includes(field.key) ? <span className="inline-flex items-center gap-1 text-emerald-600"><CheckCircle2 className="h-3 w-3" /> Configured in Vault</span> : <span className="text-amber-600">Not configured · safe test placeholder only</span>}</p>
+                  <p className="text-xs">{configured.includes(field.key) ? <span className="inline-flex items-center gap-1 text-emerald-600"><CheckCircle2 className="h-3 w-3" /> Configured in Vault</span> : <span className="text-amber-600">Not configured · paste a dedicated test value</span>}</p>
                 </div>
                 <div className="relative">
                   <Input id={field.key} type={field.type === 'password' && !show[field.key] ? 'password' : 'text'} autoComplete="off" value={secrets[field.key]} placeholder={field.placeholder} onChange={e => setSecrets({ ...secrets, [field.key]: e.target.value })} />
