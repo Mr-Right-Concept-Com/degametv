@@ -138,3 +138,17 @@ The content-hash inventory is complete for the 274 local / 272 remote snapshot: 
 The 26 mismatches require semantic comparison against the live schema, function definitions, triggers, RLS policies and data dependencies before a forward-only replacement can be generated. The three local-only cases are stale/partial/effect-already-present candidates documented above; the three remote-only cases require provenance recovery rather than invented local files.
 
 No migration file was renamed, repaired, marked applied, pushed or applied to production during this continuation. The repository therefore remains intentionally blocked from `db push --include-all` or migration repair until the actual DeGame project can be inspected and a disposable validation database is available.
+
+
+## Runtime origin correction — 2026-12-15
+
+The remote-only migration `20261118050057 configure_canonical_payment_return_origin` inserts a private Lovable preview URL into `platform_settings.public_site_url` with `is_public=false` and `ON CONFLICT DO NOTHING`. The live setting still held that preview origin. Current payment checkout, payment status, webhook email and ticket email code explicitly require this setting to be a published HTTPS origin, so the previous value blocked those flows before provider checkout.
+
+Vercel project `degametv` lists `degametv.vercel.app` as its verified production domain. The live setting was conditionally corrected (only if it still held the known preview origin) to:
+
+- `setting_value = https://degametv.vercel.app`
+- `is_public = true`
+
+The update was verified in the live database. This is a runtime configuration correction, **not** migration-history repair. The generic provider registry remains disabled/non-live, so this does not activate payment processing or charge customers. A future custom domain can replace this verified Vercel domain through the same canonical setting.
+
+The provider baseline SQL test now requires a published HTTPS canonical origin. The remote-only migration record itself remains unmatched locally; do not replay or rewrite it.
