@@ -56,17 +56,28 @@ BEGIN
 
   IF EXISTS (
     SELECT 1
-    FROM public.service_provider_bindings b
-    WHERE b.capability IN ('payments','email')
-      AND b.enabled = true
-      AND b.is_live = true
-      AND b.provider_key IN (
-        SELECT provider FROM public.payment_provider_configs
-        UNION
-        SELECT provider FROM public.email_provider_configs
-      )
+    FROM public.payment_provider_configs p
+    JOIN public.service_provider_bindings b
+      ON b.capability = 'payments' AND b.provider_key = p.provider
+    WHERE b.enabled = true OR b.is_live = true
+  ) OR EXISTS (
+    SELECT 1
+    FROM public.email_provider_configs e
+    JOIN public.service_provider_bindings b
+      ON b.capability = 'email' AND b.provider_key = e.provider
+    WHERE b.enabled = true OR b.is_live = true
   ) THEN
     RAISE EXCEPTION 'matching_generic_provider_binding_is_live; manual reconciliation required';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.payment_gateways
+    WHERE nullif(btrim(test_secret_key), '') IS NOT NULL
+       OR nullif(btrim(live_secret_key), '') IS NOT NULL
+       OR nullif(btrim(webhook_secret), '') IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'legacy_tenant_gateway_secret_present; migrate through Vault before archive';
   END IF;
 END
 $guard$;
