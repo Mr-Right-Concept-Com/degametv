@@ -108,8 +108,8 @@ export default function PlatformTestEnvironment() {
       toast.error('Enter the HTTPS URL of the disposable test Supabase project.');
       return;
     }
-    if (config.repository.includes(' ') || config.ref.includes(' ')) {
-      toast.error('Repository and ref must not contain spaces.');
+    if (config.repository.includes(' ') || config.ref.includes(' ') || !/^[A-Za-z0-9._:-]+$/.test(config.oidcAudience)) {
+      toast.error('Repository/ref cannot contain spaces and OIDC audience must use letters, digits, dot, underscore, colon or hyphen.');
       return;
     }
     setSaving(true);
