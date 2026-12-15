@@ -19,9 +19,10 @@ const FAIL_ON = new Set(['serious', 'critical']);
 
 // Public routes safe to crawl without auth.
 const ROUTES = [
-  '/', '/cinema', '/auth', '/faq', '/contact', '/producers',
-  '/apply-filmmaker', '/filmmaker', '/refund-policy', '/terms',
-  '/privacy', '/reset-password', '/does-not-exist',
+  '/', '/cinema', '/movie/a11y-preview', '/content/a11y-preview',
+  '/buy/a11y-preview', '/watch/a11y-preview', '/live/watch/a11y-preview', '/live/claim', '/tickets',
+  '/auth', '/faq', '/contact', '/producers', '/apply-filmmaker', '/filmmaker',
+  '/refund-policy', '/terms', '/privacy', '/reset-password', '/does-not-exist',
 ];
 
 async function waitForServer(url, timeoutMs = 60_000) {
