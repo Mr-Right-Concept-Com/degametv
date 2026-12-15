@@ -74,6 +74,13 @@ Verified inventory:
 - Quality Gate run `49556691619` installed Supabase CLI `2.122.1` successfully. The prior GitHub API rate-limit failure is cleared.
 - Database SQL tests still skip because CI has no `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` or `SUPABASE_DB_PASSWORD`.
 
+### DEG-CI-002 — Public-shell E2E fallback
+- **Status:** Implemented; verification run in progress.
+- **File:** `.github/workflows/quality-gate.yml`.
+- **Commit:** `41b9d8e21cf77ec3cf0b616aba7a84e9122a5692`.
+- When GitHub public Supabase secrets are absent, the Playwright job uses an isolated local placeholder URL and non-secret placeholder key. This permits public UI shell tests without contacting production Supabase. It is not a backend substitute and is not used for deployment.
+- Quality Gate run `49557518223` was in progress at last check. The prior run failed because the public homepage could not initialize the Supabase client with empty environment variables.
+
 ### DEG-DESIGN-HOME-001 — Premiere Week homepage timeline
 - **Status:** Implemented in source; latest exact-commit accessibility/E2E verification pending.
 - **Source:** `src/pages/Index.tsx`, commit `1c033bab215dadd46ddabfc502a6486a81907341`.
