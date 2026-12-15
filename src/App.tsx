@@ -92,8 +92,8 @@ const App = () => (
             <Routes>
               {/* ============ END-USER EXPERIENCE ============ */}
               <Route path="/" element={<Index />} />
-              <Route path="/cinema" element={<FeatureGate featureKey="cinema.catalogue"><Cinema /></FeatureGate>} />
-              <Route path="/cinema/:id" element={<FeatureGate featureKey="cinema.catalogue"><Navigate to="/cinema" replace /></FeatureGate>} />
+              <Route path="/cinema" element={<Cinema />} />
+              <Route path="/cinema/:id" element={<Navigate to="/cinema" replace />} />
               <Route path="/movie/:slug" element={<FeatureGate featureKey="cinema.catalogue"><MovieLanding /></FeatureGate>} />
               <Route path="/content/:id" element={<FeatureGate featureKey="cinema.catalogue"><ContentLanding /></FeatureGate>} />
               <Route path="/auth" element={<Auth />} />
