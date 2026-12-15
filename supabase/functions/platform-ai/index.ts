@@ -204,8 +204,6 @@ Deno.serve(async req => {
       const secret = Array.isArray(secretRows) ? secretRows[0] : null;
       const credential = binding.is_live ? secret?.live_credential : secret?.test_credential;
       if (secretError || !credential) throw new Error("Provider credential is unavailable.");
-      const authHeader = typeof binding.settings?.auth_header === "string" ? binding.settings.auth_header : "Authorization";
-      const authPrefix = typeof binding.settings?.auth_prefix === "string" ? binding.settings.auth_prefix : "Bearer ";
       const protocol = binding.settings?.protocol;
       if (protocol !== "openai_compatible" && protocol !== "anthropic_messages") {
         throw new Error("Provider protocol is not supported by the configured adapter.");
