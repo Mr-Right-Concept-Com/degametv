@@ -134,7 +134,7 @@
 | Tickets/commerce | `screening_tickets`, `tickets`, `user_ticket_entitlements` view, `payments`, `guest_payment_orders`, `live_payment_orders`, `payment_refunds` | 10 screening tickets; 0 canonical live tickets/payments; view unions both ticket sources but dashboard does not use it; view omits `watch_code` (ticket_code differs in all 10 current screening rows) |
 | Identity | `profiles`, `user_roles`, `filmmaker_submissions`, `studio_accounts`, `identity_verifications`, `business_verifications`, `creator_verification_cases` | Legacy and newer verification paths coexist |
 | Financial | `wallet_ledger`, `personal_wallet_ledger`, event contributions and payout-related objects | Two physical ledgers; zero rows in both at audit time; canonical journal not certified |
-| Providers | `payment_gateways`, `payment_provider_configs`, `service_provider_bindings`, `service_provider_secret_versions`, `email_provider_configs` | Three overlapping payment config models; all live providers disabled |
+| Providers | `service_provider_bindings`, `service_provider_secret_versions`, `payment_provider_configs`, legacy `payment_gateways`, `email_provider_configs` | Current Admin and payment checkout/webhook/status/refund use capability registry + Vault; legacy payment config RPCs/tables remain and need caller audit; no live providers enabled |
 | Playback | `screening_playback_sessions`, ticket claims and playback RPCs | RLS enabled; guest/live access continuity needs E2E |
 | Domains/branding | `release_domains`, `platform_branding_registry` | Registry exists; only test-like unverified domain row observed |
 | Community | `live_reactions`, contribution feeds and support-chat domain | No full broadcast chat/moderation wired into LiveWatch |
@@ -144,7 +144,7 @@
 
 | Capability | Configured records | Current state |
 |---|---|---|
-| Payments | Paystack, Flutterwave, Stripe in `payment_provider_configs`; Paystack in `service_provider_bindings` | All disabled/non-live; test secret refs only; no live/webhook refs |
+| Payments | Current path: `service_provider_bindings` + `get_service_provider_admin_secret` (Vault); legacy `payment_provider_configs` and `payment_gateways` remain | One Paystack binding disabled; provider config rows disabled/non-live; trace legacy RPC callers before retirement |
 | Email | Resend in `email_provider_configs`; `send-watch-email`, `dispatch-email` | Disabled/non-live; test secret ref only; canonical `public_site_url` is private Lovable preview origin, so guest emails/invitations fail closed |
 | Video storage/transcode/delivery/scanning | No enabled bindings found | NOT_CONFIGURED / NOT_VERIFIED |
 | Twitch/Kick/YouTube | No connected OAuth integration proven | NOT_CONFIGURED / NOT_VERIFIED |
