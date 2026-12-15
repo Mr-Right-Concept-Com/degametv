@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 const runtimeIdentityFiles = [
   "index.html",
@@ -9,15 +10,12 @@ const runtimeIdentityFiles = [
   "src/pages/Auth.tsx",
   "src/pages/Contact.tsx",
 ];
-
-// Match rendered text/quoted UI values, not the technical domain "degame.tv".
-const hardcodedBrand = /(?:['">])\s*DeGame(?:\s*TV)?\s*(?:['"<])/i;
+const hardcodedBrand = /(?:['">])\s*(?:DeGame(?:\s*TV)?|DeGame\s+TV)\s*(?:['"<])/i;
 const failures = [];
 
 for (const path of runtimeIdentityFiles) {
-  const source = readFileSync(path, "utf8");
-  if (hardcodedBrand.test(source)) {
-    failures.push(\`\${path}: public identity must come from runtime branding, not a fixed product-name literal.\`);
+  if (hardcodedBrand.test(readFileSync(path, "utf8"))) {
+    failures.push(path + ": public identity must come from runtime branding, not a fixed product-name literal.");
   }
 }
 
@@ -41,16 +39,38 @@ const compatibilityFiles = [
 ];
 
 for (const { path, required } of compatibilityFiles) {
-  const source = readFileSync(path, "utf8");
-  if (!source.includes(required)) {
-    failures.push(\`\${path}: legacy-name compatibility normalization is missing.\`);
+  if (!readFileSync(path, "utf8").includes(required)) {
+    failures.push(path + ": legacy-name compatibility normalization is missing.");
   }
 }
 
+// Sweep all runtime source, not immutable migrations, technical identifiers or audit history.
+// Only the three explicit compatibility boundaries above may mention the previous display name.
+const compatibilityAllowlist = new Set([
+  "src/components/branding/BrandingProvider.tsx",
+  "src/pages/admin/settings/WhiteLabel.tsx",
+  "supabase/functions/send-watch-email/index.ts",
+]);
+const literalBrand = /(?:['"`])\s*(?:DeGameTV|DeGame\s+TV)\s*(?:['"`])/i;
+const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".html", ".json", ".webmanifest"]);
+function walk(directory) {
+  for (const entry of readdirSync(directory)) {
+    const path = join(directory, entry);
+    const stat = statSync(path);
+    if (stat.isDirectory()) walk(path);
+    else {
+      const extension = path.slice(path.lastIndexOf("."));
+      if (!extensions.has(extension) || compatibilityAllowlist.has(path)) continue;
+      const source = readFileSync(path, "utf8");
+      if (literalBrand.test(source)) failures.push(path + ": legacy display-name literal found outside compatibility normalization.");
+    }
+  }
+}
+for (const root of ["src", "supabase/functions", "public"]) walk(root);
+
 if (failures.length) {
   console.error("Runtime brand identity guard failed:");
-  for (const failure of failures) console.error(\`- \${failure}\`);
+  for (const failure of failures) console.error("- " + failure);
   process.exit(1);
 }
-
 console.log("Runtime brand identity guard passed.");
