@@ -299,3 +299,17 @@
 - State: `6bbbae82f9c32d9489fbdbd4c78ef8b95856a6d3`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
 
+
+
+## DEG-A11Y-009 — Footer heading hierarchy and DeGame brand
+- **Status:** Implemented; exact-commit verification pending.
+- **File/commit:** `src/components/layout/Footer.tsx` — `60d573cfb4f7aaeb304f6913c460a3d9ba3576bd`.
+- **Finding:** The remaining moderate `heading-order` finding on `/cinema` was traced to the footer's `Browse` h3 after the fallback h1. Footer section headings are now h2. Footer image alt text, description, links and copyright are updated to the canonical DeGame brand.
+- **Latest runs:** Quality Gate `49560996964`; Phase 2 `49560997139`; both pending at last check.
+
+## Latest governance pointers
+- Audit report: `cebc212b426142ccfc467c55d211e556f3d33c74`.
+- Queue: `4f8daa4476644aa7c8a6a2418a9de0160c1a9c19`.
+- State: `d912832db62918a139a7e8aff1d61b30a95e779e`.
+- Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
+
