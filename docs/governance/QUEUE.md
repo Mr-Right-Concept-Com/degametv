@@ -41,7 +41,8 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - Payment, email and video provider capabilities are not live-enabled; real provider E2E remains blocked.
 - Guest VOD playback code exists without login, but ticket email delivery is blocked by a private Lovable preview `public_site_url` and disabled Resend. Guest live playback requires sign-in; no-login live entry is a P0 gap.
 - Vercel has no `degame.tv` custom domain; only a generated Vercel domain is verified and SSO-protected. Latest READY production deployment found is from 2026-11-18. The canonical `degame.tv` metadata has been committed in source but is not deployed.
-- DeGame brand metadata/UI fallbacks were updated in source; the public branding registry still stores a legacy label (normalized client-side), and the old SVG wordmark/social handle remain pending a dedicated brand-asset review.
+- DeGame brand metadata/UI fallbacks and guest ticket email copy were updated in source; the public branding registry still stores a legacy label (normalized client-side), and the old SVG wordmark/social handle remain pending a dedicated brand-asset review.
+- `user_ticket_entitlements` is an authenticated, security-invoker view that unions VOD and live tickets, but `UserDashboard` still queries only `screening_tickets`; live tickets are absent from My Seats. The view omits `watch_code`, and all 10 current VOD ticket rows have distinct `ticket_code` and `watch_code` values.
 - PR #2 is a draft, not mergeable, based on an older main commit. Reconcile feature-by-feature; do not merge wholesale.
 
 ## Queue rules
