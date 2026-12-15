@@ -6,7 +6,7 @@
 **State:** PRODUCT BASELINE DOCUMENTED; CONNECTED BASELINE AUDIT IN PROGRESS; PRODUCTION NOT CERTIFIED.  
 **Updated:** 2026-12-15  
 **Audited source baseline:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
-**Latest brand source commit:** `a84abd0ea3fb7e89995559f877f9608254a75b5c`  
+**Latest frontend source commit:** `1c033bab215dadd46ddabfc502a6486a81907341`  
 **Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
 **Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY)
 
@@ -65,6 +65,24 @@ Verified inventory:
 - Navigation map: `131d373abe27718f869639666efd03f46287a323`.
 - Evidence ledger: `a234f6215b81c81380344b0ddf5fd0f37569a1c2`.
 - Control index: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
+
+### DEG-CI-001 — Supabase CLI setup rate-limit fix
+- **Status:** Implemented; setup verified.
+- **File:** `.github/workflows/quality-gate.yml`.
+- **Commit:** `ce50165d72afe59fc1b6bb024c2a750b5f6b1fe2`.
+- Changed from `supabase/setup-cli@v1` + `latest` to `supabase/setup-cli@v3` + `v2.stable`, with a CLI version report.
+- Quality Gate run `49556691619` installed Supabase CLI `2.122.1` successfully. The prior GitHub API rate-limit failure is cleared.
+- Database SQL tests still skip because CI has no `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` or `SUPABASE_DB_PASSWORD`.
+
+### DEG-DESIGN-HOME-001 — Premiere Week homepage timeline
+- **Status:** Implemented in source; latest exact-commit accessibility/E2E verification pending.
+- **Source:** `src/pages/Index.tsx`, commit `1c033bab215dadd46ddabfc502a6486a81907341`.
+- **Tests:** `tests/e2e/premiere-week.spec.ts`, commit `16f25c8bbb191bdaff46d8a0d3431462e493b3c4`.
+- Added the seven-day Premiere Week timeline using real published future screening rows, local countdown labels, price-aware ticket/details links, and explicit loading/empty states. Home copy now says “Tonight on DeGame”; past screenings are excluded from the Coming Up rail; the inaccurate fixed 90-day replay claim was removed.
+- Added public desktop and mobile Playwright smoke tests.
+- Quality Gate run `49556691619` at source commit `1c033ba`: lint, typecheck, production build, Edge Function checks and Supabase CLI setup passed; accessibility and Playwright were still in progress at last check.
+- Vercel deployment for `1c033ba` was canceled by the project's ignored-build-step configuration. No production deployment is claimed.
+- This is an independent read-only UI slice; no DB schema, payments, identity or provider configuration was changed. Remaining Premiere Night surfaces are not implemented yet.
 
 ## 4. P0 blockers — no shortcuts
 
