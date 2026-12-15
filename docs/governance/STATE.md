@@ -74,7 +74,7 @@ Verified inventory:
 - Reconcile `process-payment` and `process-live-payment` behind shared checkout orchestration.
 - Reconcile `/watch/:watchCode` and `/live/watch/:streamId` into one player experience while preserving aliases.
 - Reconcile `wallet_ledger` and `personal_wallet_ledger` under one auditable financial journal/accounting model; do not merge tables without tracing invariants.
-- Reconcile `payment_gateways`, `payment_provider_configs` and `service_provider_bindings` into one capability/Vault source.
+- Preserve `service_provider_bindings` + Vault as the current capability-based provider path. Trace remaining callers of legacy `payment_provider_configs` RPCs and `payment_gateways` before retirement; do not collapse provider account config, routing and legacy tenant config into one undifferentiated table.
 - Reconcile PR #2 feature-by-feature: do not port duplicate invitation, outbox, settlement, contribution-feed or playback models. General event capacity reservations, automatic complimentary invitation ticket issuance, outbox claim leases and lifecycle status notifications remain candidate gaps.
 - Complete live chat/moderation; current live player renders contributions/gifts but does not mount broadcast chat.
 - Implement The Premiere Night Home, ticket, checkout, microsite, screening room and three-mode shell against real data.
