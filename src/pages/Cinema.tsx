@@ -97,7 +97,7 @@ function CinemaContent() {
 
         {loadError && <p role="alert" className="mb-5 rounded-xl border border-destructive/30 p-4 text-sm text-destructive">{loadError}</p>}
         {!isScheduleView && !loading && (
-          <section className="mb-12">
+          <section id="catalogue" className="mb-12">
             <div className="mb-5 flex items-end justify-between gap-3">
               <div><h2 className="text-xl font-semibold">Explore the catalogue</h2><p className="text-sm text-muted-foreground">Films, series, episodes, shorts, trailers and on-demand titles from approved creators.</p></div>
               <span className="text-xs text-muted-foreground">{filteredTitles.length} titles</span>
