@@ -68,9 +68,26 @@ Deno.serve(async req => {
 
   const input = parsed.data;
   if (input.action === "get") {
-    const { data, error } = await admin.rpc("get_platform_test_environment_status", { p_actor_id: auth.user.id });
+    const { data: row, error } = await admin.from("platform_test_environments")
+      .select("id,name,repository,git_ref,workflow_ref,oidc_audience,supabase_url,secret_refs,version,is_active,updated_at")
+      .order("updated_at", { ascending: false }).limit(1).maybeSingle();
     if (error) return json({ success: false, error: "Could not read secure test-environment status.", code: error.message }, 503);
-    return json({ success: true, environment: data });
+    const environment = row ? {
+      id: row.id,
+      name: row.name,
+      config: {
+        repository: row.repository,
+        ref: row.git_ref,
+        workflow: row.workflow_ref,
+        oidcAudience: row.oidc_audience,
+        supabaseUrl: row.supabase_url,
+      },
+      configuredSecrets: Object.keys(row.secret_refs ?? {}),
+      version: row.version,
+      isActive: row.is_active,
+      updatedAt: row.updated_at,
+    } : null;
+    return json({ success: true, environment });
   }
   const { data, error } = await admin.rpc("manage_platform_test_environment", {
     p_environment_id: input.environmentId ?? null,
