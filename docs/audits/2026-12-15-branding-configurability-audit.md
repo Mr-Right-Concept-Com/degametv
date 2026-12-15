@@ -1,0 +1,55 @@
+# DeGame naming and platform-branding configurability audit
+
+**Date:** 2026-12-15  
+**Branch:** `main` only  
+**Connected Supabase project:** `dxijsbbdtwtbwdaajiyn`  
+**Scope:** Canonical product naming, runtime brand identity, admin write path, UUID capability/privilege model.
+
+## Founder direction
+
+- Public product name is **DeGame**, not DeGameTV or DeGame TV.
+- `degametv` remains a repository/project/technical identifier where changing it would break infrastructure references.
+- The public platform name must not be a compile-time constant. A platform administrator must be able to rename it and update tagline, visual identity, logo, favicon, colors, typography and brand-domain metadata without rebuilding the frontend.
+- Platform administration must be capability/permission based, with UUID identifiers and audited CRUD. `platform_admin` and `super_admin` receive the full platform-branding capability set. Tenant/licensee admins do not receive platform-wide privileges by default.
+- Brand configuration is runtime data. It must not be confused with domain ownership, DNS/TLS verification, canonical origins, project identifiers or provider routing.
+
+## Live database findings (read-only)
+
+- `platform_branding_registry` currently contains one public record: `brand_key = platform.default`, `version = 2`.
+- Its current `brand_config.platformName` is the legacy value `DeGameTV`.
+- The table currently has a text `brand_key` primary key and no UUID row identifier.
+- The role enum includes `super_admin`, `platform_admin`, `licensee_admin`, `creator`, `moderator` and `viewer`.
+- No platform capability/role-capability tables currently exist.
+- The existing `update_platform_branding` routine is executable by `service_role` only and validates `super_admin` only.
+- The current White Label page wrote to `platform_settings.branding`, while the runtime provider prefers `platform_branding_registry`. This meant a successful legacy settings write could leave the visible brand unchanged.
+- The current page exposed to both platform and super admins, so the previous write path did not match the route's advertised platform-admin access.
+- No schema, role, permission, production data or migration history was changed during this audit.
+
+## Source work committed directly to main
+
+- `BrandingProvider`: default identity is now generic when runtime configuration is unavailable; legacy `DeGameTV` values normalize to `DeGame`; runtime metadata (document title, author, Open Graph site/title/description and Twitter title/description) follows the registry.
+- `usePageTitle`: page titles now use the current runtime platform name.
+- Public Navbar and Footer: logo alt text, image source and copyright name now read from runtime branding.
+- `index.html`: static pre-hydration title/metadata use a neutral fallback instead of baking a product name into the HTML.
+- White Label admin page: loads the canonical registry first, falls back to legacy settings for migration compatibility, normalizes the legacy name to DeGame, and submits changes through the new authenticated admin Edge Function instead of writing directly to the legacy setting.
+- Added `supabase/functions/admin-platform-branding/index.ts`: authenticated CRUD API; verifies the caller, resolves UUID-backed role capabilities, uses service-role RPCs, validates domain names and applies optimistic version checks.
+- Enabled explicit JWT verification for the new function in `supabase/config.toml`.
+- Added `docs/architecture/sql/DEG-BRAND-002-platform-branding-capabilities.sql` as a forward-only SQL proposal. It adds UUID row IDs, UUID capability and role-grant tables, full branding CRUD RPCs, audit records, optimistic concurrency, default-profile deletion protection, and a compatibility projection for existing domain-settings readers.
+
+## Important deployment boundary
+
+The SQL proposal is **not** in `supabase/migrations`, has not been applied, and has not been run against production. The new Edge Function has not been deployed. The live database does not yet contain the capability tables or UUID column required by that function. Therefore platform-admin branding writes are not yet runtime-ready.
+
+Do not apply the proposal to production until the migration-history discrepancies have been semantically reconciled and the SQL has passed a disposable database rehearsal. Do not grant platform-admin access by weakening RLS or exposing service-role credentials to the browser.
+
+## Remaining implementation/verification
+
+1. Rehearse DEG-BRAND-002 against a disposable DeGame database and adjust it to the exact live schema.
+2. Verify create/read/update/delete, version conflict, audit logging, default-profile protection, unauthorized role denial and cross-tenant denial.
+3. Deploy the Edge Function only after the matching migration is approved and applied.
+4. Add a profile-management UI for non-default brand profiles if multi-profile white-labeling is required; the current White Label form edits the canonical default profile.
+5. Make the installed PWA manifest and any server-rendered/SEO metadata derive from the active runtime brand. Static manifest values remain a separate pre-hydration/installed-app concern.
+6. Scan all remaining user-facing strings, legal copy, email templates, media assets and domain placeholders for legacy DeGameTV wording. Keep technical IDs, repository names, project refs and immutable historical migration names unchanged.
+7. Run lint, typecheck, build, Edge Function checks, accessibility and authenticated admin E2E on the exact main commit.
+
+**Status:** Runtime display-name pivot is implemented in source; capability-backed platform-admin CRUD is implemented as source plus an unapplied SQL proposal, not yet production-verified. DEG-BASE-001 remains in progress.
