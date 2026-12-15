@@ -1,0 +1,210 @@
+# DeGame Baseline Audit — 2026-12-15
+
+**Repository:** `Mr-Right-Concept-Com/degametv`  
+**Product:** DeGame  
+**Primary domain:** `degame.tv`  
+**Branch:** `main`  
+**Audited HEAD:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
+**Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY, eu-west-1)  
+**Audit type:** Connected GitHub + Supabase read-only baseline, plus one safe source-level CI blocker fix.  
+**Status:** PARTIAL BASELINE — implementation and production certification remain NOT VERIFIED.
+
+## 1. Executive result
+
+DeGame is not a blank project. It already contains substantial virtual-cinema, event-commerce, creator onboarding, secure playback, wallet, support, provider-control, live lifecycle and admin foundations. Rebuilding these from scratch would create duplication and financial/security risk.
+
+However, the current implementation is not yet the founder-approved DeGame product. The most important work is to reconcile existing domains, prove the complete journeys, resolve database migration history before any migration deployment, activate and test providers, and build the missing DeGame-native live/community/discovery experiences.
+
+**No Supabase migration, provider activation, production setting change, deployment or real-money operation was performed in this audit.**
+
+## 2. Repository and CI baseline
+
+- Recursive Git tree: 919 entries; no truncation.
+- SQL migrations in repository: 274 files.
+- Source Edge Functions: 48 deployable functions (plus shared code).
+- Connected Supabase Edge Functions: 48, all reported ACTIVE.
+- Playwright E2E specs: 2 spec files (6 tests total in current CI).
+- Other automated test: shared country/currency Edge Function test.
+- Package scripts: lint, typecheck, build, accessibility audit and Playwright E2E; no separate broad unit/integration script is declared in `package.json`.
+- npm is the CI package manager (`npm ci`). Additional Bun lockfiles exist in the repository and require lockfile-governance review.
+
+### Exact-commit CI evidence
+
+At `ece5b9cdea569512a845c126fc0145dcf655e74f`:
+- DeGameTV Quality Gate run `49551516779`: SUCCESS.
+- Phase 2 Certification run `49551516745`: SUCCESS.
+- Lint, TypeScript typecheck, production build, accessibility audit, shared Deno test and typecheck of all Edge Functions passed.
+- Accessibility audit covered 13 public routes and reported zero serious/critical violations.
+- Playwright reported 6 tests, 1 passed and 5 skipped. The configured Supabase URL/key and creator/admin/identity/storefront E2E secrets were empty in the runner. Therefore this is **not** evidence of full authenticated, payment, creator or provider-backed E2E.
+- Database SQL security tests were explicitly skipped because `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` were absent. The job was green because the workflow permits this skip; it is not a successful database test run.
+
+### Safe source fix completed
+
+The previous Quality Gate at `f8f232169c9068f2afba32cf0f7e0a9f0b0b4c65` failed because `supabase/functions/media-ingest-worker/index.ts` did not narrow a nullable upload-session row before using `session.owner_id`. The code now checks the lookup error and owner before the content update. Commit: `ece5b9cdea569512a845c126fc0145dcf655e74f`.
+
+The source fix is in GitHub and passes exact-commit CI. The deployed `media-ingest-worker` was still reported as version 109 during the connected-function inventory; it was **not redeployed**. Runtime callback behavior remains unverified.
+
+## 3. Supabase connected-project baseline
+
+Project `dxijsbbdtwtbwdaajiyn` is ACTIVE_HEALTHY on Postgres 17.6.1.
+
+### Schema and access
+
+- 82 public tables were returned by the Supabase table inventory; all have RLS enabled.
+- 65 public tables have at least one RLS policy.
+- 17 RLS-enabled tables have no policies. A direct privilege check showed none of those 17 grants SELECT/INSERT/UPDATE/DELETE to `anon` or `authenticated`; they currently behave as server-only tables. Keep this restriction unless a reviewed access design says otherwise.
+- The connected database contains 272 recorded migrations.
+- No DDL or data mutation was performed.
+
+### Security and performance advisor snapshot
+
+- Critical advisor findings: 0 at audit time.
+- Warning findings include: 5 anonymous-executable SECURITY DEFINER functions, 46 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled, 3 RLS auth-initplan findings, `pg_net` installed in `public`, 67 multiple-permissive-policy findings, 17 objects visible to anon through GraphQL and 59 visible to authenticated users through GraphQL.
+- The 5 anonymous-executable SECURITY DEFINER functions are `get_content_support_feed`, `get_event_contribution_feed`, `get_event_contribution_leaderboard`, `get_event_contribution_totals` and `resolve_release_domain`. Their current definitions contain published-content/event visibility or domain-status checks; retain public access only with dedicated abuse, privacy and access tests.
+- Advisor informational findings include 39 unindexed foreign keys and 88 unused indexes. Do not drop indexes solely because an advisor labels them unused; confirm query workload and constraints first.
+- The 17 no-policy tables were checked for client grants and all denied anon/authenticated table privileges. This is evidence for the current grant snapshot, not a substitute for periodic audit.
+
+### Existing data snapshot (counts only; no personal data)
+
+| Object | Rows |
+|---|---:|
+| screenings | 5 |
+| content | 8 |
+| live_streams | 0 |
+| tickets | 0 |
+| screening_tickets | 10 |
+| payments | 0 |
+| filmmaker_submissions | 6 (5 approved, 1 pending) |
+| studio_accounts | 1 (pending) |
+| identity_verifications | 0 |
+| business_verifications | 0 |
+| creator_verification_cases | 0 |
+| event_access_invites | 0 |
+| event_contributions | 0 |
+| wallet_ledger | 0 |
+| personal_wallet_ledger | 0 |
+
+These counts show that the connected database has seed/test-like catalogue and application records but no recorded completed payment, live stream, contribution or wallet-ledger activity at audit time. Do not interpret empty tables as proof that the code paths work.
+
+## 4. Provider and domain readiness
+
+### Payments
+
+- `payment_provider_configs` contains Paystack, Flutterwave and Stripe rows; all are disabled and non-live.
+- Test secret references exist, but no live secret references or webhook secret references were present in those rows.
+- `service_provider_bindings` contains one Payments capability binding for Paystack; it is disabled, non-live and health status unknown.
+- Legacy `payment_gateways` also exists with 3 rows. Its legacy test/live/webhook plaintext credential columns are NULL in all 3 rows.
+- Do not activate any provider until credentials, webhook signing, currency support, checkout/verification/refund and reconciliation tests pass.
+
+### Email
+
+- `email_provider_configs` contains Resend, disabled and non-live. A test secret reference exists; no live secret reference is present.
+- Email delivery, watch-pass delivery and notification outbox dispatch are therefore not production-certified.
+
+### Video/media
+
+- No enabled provider binding was found for `video_delivery`, `media_storage`, `media_scanner` or `media_transcoder`.
+- The code contains media ingestion/worker/provider-control contracts, but actual scan, storage, transcode, packaging, CDN and protected playback require configured provider bindings and runtime verification.
+- Do not describe RTMP/SRT/WHIP, low-latency HLS, DRM or multistream as operational based only on source code.
+
+### Domains and branding
+
+- `platform_branding_registry` has public `platform.default` version 2.
+- `release_domains` contains one active platform-subdomain record named like an E2E persistence test; DNS is not verified and SSL is not requested.
+- No production custom-domain lifecycle was proven by this query. Do not delete the test-like record without determining whether it is retained as evidence.
+
+## 5. Current route and UX findings
+
+Primary route source: `src/App.tsx`.
+
+Public/viewer routes currently include:
+`/`, `/cinema`, `/cinema/:id` (redirect), `/movie/:slug`, `/content/:id`, `/auth`, `/creator/onboarding`, `/production`, `/reset-password`, `/refund-policy`, `/terms`, `/privacy`, `/faq`, `/contact`, `/producers`, `/apply-filmmaker`, `/buy/:slug`, `/watch/:watchCode`, `/live/watch/:streamId`, `/live/claim`, `/payment/return`, `/event-invite/accept`, `/invited/:screeningId`, `/tickets` (redirect), `/dashboard`, `/support`, `/support/agent` and `/filmmaker` (redirect).
+
+Studio routes include:
+`/studio`, `/studio/create`, `/studio/movies`, `/studio/submit` (redirect to Create), `/studio/screenings`, `/studio/earnings`, `/studio/analytics`, `/studio/analytics/:screeningId`, `/studio/live` (redirect to Create live flow), `/studio/live/manage`, `/studio/team`, `/studio/profile` and `/studio/fan-blast`.
+
+Admin routes include:
+`/admin`, `/admin/users`, `/admin/screenings`, `/admin/tickets`, `/admin/promo-codes`, `/admin/sales`, `/admin/payouts`, `/admin/gifts`, `/admin/support`, `/admin/support/knowledgebase`, `/admin/godmode`, `/admin/filmmaker`, `/admin/filmmaker-applications`, `/admin/studio-applications`, `/admin/settings/payment-gateways`, `/admin/settings/email` and `/admin/settings/branding`.
+
+### Concrete reconciliation findings
+
+1. **Brand:** Public route copy still contains DeGameTV labels in several screens, despite the new canonical brand being DeGame. Repository/project slugs remain technical identifiers.
+2. **Home:** `src/pages/Index.tsx` currently selects the first published screening as the hero, displays a countdown and a “Now Showing” rail. It does not yet implement the adaptive live/premiere hero, curated Live Now rail, weekly premiere timeline and full catalogue rails in The Premiere Night specification.
+3. **Application shell:** Public `MainLayout`, Studio `StudioLayout` and Admin layouts are separate. A shared Watching/Studio/Admin mode-switcher shell is not evident in the current route architecture.
+4. **Creator onboarding:** `/apply-filmmaker` and `/creator/onboarding` are separate routed entry points. `/filmmaker` redirects to Apply. `src/pages/FilmmakerSubmit.tsx` exists but is not routed in `App.tsx`. This needs one canonical Become a Creator path, while preserving safe redirects and existing application records.
+5. **Verification:** legacy `profiles.kyc_*` columns coexist with `identity_verifications`, `business_verifications` and `creator_verification_cases`. Current UI and DB paths must be traced before selecting the canonical model. `CreatorVerificationPanel` is embedded in Godmode; separate FilmmakerApplications, StudioApplications and FilmmakerPortal pages also exist. Consolidate only after mapping their data/permissions.
+6. **Create:** `src/pages/studio/StudioCreate.tsx` delegates to `StudioSubmit.tsx`; there is a unified entry route, but the full Premiere Night three-column guided editor/preview/readiness workflow has not been verified.
+7. **Checkout:** `process-payment` and `process-live-payment` are separate active Edge Functions. Preserve their proven domain rules and consolidate behind shared orchestration/adapters rather than creating one oversized handler.
+8. **Playback:** `/watch/:watchCode` and `/live/watch/:streamId` use separate page components. A unified player experience should preserve both route aliases.
+9. **Guest live access:** `process-live-payment` accepts guest email, but current `LiveWatch.tsx` immediately requires an authenticated user before it invokes `authorize-live-playback`. The guest claim route exists separately. Guest purchase → email → enter live must be proven and friction reconciled before claiming the intended guest-first journey works.
+10. **Live room:** `LiveWatch.tsx` currently renders HLS playback, contributions, contribution feed and gift overlay. It does not mount a live broadcast chat or the existing `LiveReactions` component. `LiveReactions` is a separate broadcast-reaction component; it is not a Twitch/Kick-style chat. Support chat is a separate support workflow.
+11. **Live provider pipeline:** live and media provider source contracts exist, but provider bindings are not enabled. Actual browser/encoder ingest, stream health, failover, recording and replay remain externally blocked/unverified.
+12. **Wallet/ledger:** both `wallet_ledger` and `personal_wallet_ledger` physically exist. A migration named `unify_personal_and_creator_wallet_activity_without_duplicates` exists, but a unified activity view does not by itself prove one canonical financial journal. Both tables currently have zero rows. Reconcile ownership, account semantics, immutable entries, balances, refunds, fees and settlement before any ledger migration.
+13. **Provider config:** legacy `payment_gateways`, `payment_provider_configs` and the capability-based `service_provider_bindings` coexist. Legacy secret columns are NULL, but the configuration models still require a single canonical source and migration/compatibility plan.
+14. **Admin:** Godmode includes provider registry, runtime controls, branding, wallets, events, creator verification and domains; multiple separate admin pages and unrouted feature pages remain to be mapped. Do not delete or retire pages solely because they are not direct routes.
+15. **Unrouted candidates:** the source tree includes admin analytics, live StreamManagement, marketplace, OTT, XR, tenants, modules and DeveloperPlatform pages. Verify whether these are embedded, routed indirectly, feature-gated or truly orphaned before changing them.
+
+## 6. PR #2 reconciliation — do not merge directly
+
+Open draft PR #2, “Implement Creator OS scheduled events, private screenings and fan commerce”:
+- Head: `7a001b0e12d8d4e5cb74257db00b739c1c1a9f51`.
+- Base SHA: `dde28fcd8c05974e819a98e3dca1596082c3a8c5`.
+- 144 commits, 55 changed files, 3,870 additions, 156 deletions.
+- It is draft and GitHub reports mergeable=false.
+- Main has advanced 996 commits from the same base. PR #2 must be reconciled feature-by-feature, not merged as a bulk patch.
+- 28 changed paths are not present on current main, including private invitation UI/functions, delivery confirmation, a gift feed, a notification workflow, a Supabase deploy workflow, 20 event-commerce migrations and an E2E spec. 27 changed paths already exist on main but differ from the PR version.
+- Some PR features may already have been superseded by later main migrations/services. Compare semantics, schema and runtime state before porting anything.
+- Historical Vercel bot comments report the free-plan daily deployment limit; current deployment status was not established in this audit.
+
+## 7. Migration-history blocker — do not run db push
+
+- Repository contains 274 migration SQL files; connected Supabase records 272 migrations.
+- Three local migration version prefixes are duplicated:
+  - `20261118133000`: `persist_creator_industry_metadata`, `service_provider_registry_v1`.
+  - `20261118140000`: `creator_os_lifecycle_entitlements_and_provider_events`, `secure_business_verification_runtime_material`.
+  - `20261118150000`: `qualify_pgcrypto_random_bytes`, `secure_studio_account_self_status_rpc`.
+- Local filename timestamps and remote migration versions/names do not align one-to-one. Many semantic names match with different version prefixes; early remote entries have empty names. A simple version comparison is not a safe reconciliation.
+- **Hard stop:** do not run `supabase db push`, `--include-all`, migration repair or remote DDL until every local SQL file is mapped to the applied remote migration (or proven unapplied), duplicate prefixes are resolved without rewriting applied history, and a safe migration plan is reviewed.
+- Build a content/name/version mapping with checksums, compare actual schema state, and then prepare a migration repair proposal. Do not mark a migration applied based on name similarity alone.
+
+## 8. Immediate implementation blockers and priorities
+
+| Priority | Finding | Required action |
+|---|---|---|
+| P0 | Migration history has duplicate local versions and remote/local drift | Build exact content/version map; no db push until resolved |
+| P0 | CI E2E secrets absent; 5/6 tests skipped | Provision dedicated disposable test identities and provider fixtures; make CI fail/mark blocked when required E2E is skipped |
+| P0 | Database security tests skipped in CI | Configure least-privilege CI database credentials or a safe disposable DB workflow |
+| P0 | Guest live purchase is not proven to enter live playback without sign-in | Reconcile ticket claim, email link and playback authorization |
+| P0 | No live video provider bindings; payment and email providers disabled | Provider onboarding, secrets, health and sandbox tests; no live activation yet |
+| P1 | Multiple identity/onboarding/review paths | One canonical verification journey and queue, migrate compatibly |
+| P1 | Two checkout functions and two playback routes | Shared orchestration and unified player with aliases |
+| P1 | Two wallet/ledger tables and three payment config models | Financial-domain audit and canonical journal/config plan |
+| P1 | No broadcast chat/moderation experience in live room | Design and implement a separate live-community domain |
+| P1 | Home, app shell, ticket and event surfaces do not yet match The Premiere Night | Incremental design implementation after domain wiring |
+| P1 | Open PR #2 not mergeable and contains 28 absent paths | Reconcile and selectively port missing, still-valid functionality |
+
+## 9. Work already performed in this run
+
+- Fixed the nullable upload-session owner narrowing in `supabase/functions/media-ingest-worker/index.ts`.
+- Commit: `ece5b9cdea569512a845c126fc0145dcf655e74f`.
+- Exact-commit Quality Gate and Phase 2 Certification succeeded.
+- T1 CI checks passed. T2 real-system media callback, provider, payment and authenticated E2E remain unverified because required test credentials/providers are absent.
+- No remote function deployment, database migration or production configuration change was performed.
+
+## 10. Next audit/implementation sequence
+
+1. Finish `DEG-BASE-001`: exact migration mapping, all relevant routes and service consumers, PR #2 feature-by-feature reconciliation, provider capability inventory, deployment verification and current DB security function review.
+2. Make E2E and database CI evidence real rather than green-with-skips.
+3. Reconcile identity/onboarding and verification queue.
+4. Reconcile canonical event/catalogue lifecycle, ticket, checkout, playback and financial ledger invariants.
+5. Wire the configured media and payment provider paths in test mode and prove guest-first entry.
+6. Implement broadcast chat/moderation and the rest of live/community parity.
+7. Build the Premiere Night UI against real lifecycle and entitlement data.
+8. Complete discovery, memberships, external integrations, God Mode and mobile.
+9. Run full exact-commit E2E and production certification.
+
+## 11. Audit limitations
+
+- This audit inspected the current tree, primary route file, key user journeys, selected services/functions, current Supabase inventory/advisors and connected CI.
+- It did not exhaustively inspect every one of the 919 tree entries, every migration body, every SQL function/policy, every frontend component, all Vercel settings, real provider accounts or live site behavior.
+- Findings labelled “candidate”, “not evident”, “unverified” or “requires reconciliation” must not be promoted to confirmed absence until the remaining source/schema/runtime checks are completed.
