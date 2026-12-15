@@ -1,6 +1,7 @@
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import { countryCurrencyMatches } from "../_shared/country-currency.ts";
+import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { z } from "npm:zod@3";
 const Body=z.object({
  screeningId:z.string().uuid().optional(),
@@ -167,27 +168,27 @@ Deno.serve(async(req)=>{
   for(const provider of usable){
    try{
     const checkoutEndpoint=provider.endpoints.checkout_initialize;if(typeof checkoutEndpoint!=="string")continue;const target=new URL(checkoutEndpoint,provider.base_url);if(target.origin!==new URL(provider.base_url).origin){await markProviderHealth(db,provider.id,"unhealthy","Checkout endpoint host mismatch.");continue;}
-    const header=typeof provider.settings?.credential_header==="string"?provider.settings.credential_header:"Authorization",prefix=typeof provider.settings?.credential_prefix==="string"?provider.settings.credential_prefix:"Bearer ";
     const callback=new URL("/payment/return?reference="+reference,origin).toString();
-    const adapter=String(provider.settings?.checkout_adapter??provider.settings?.adapter??provider.provider_key).toLowerCase();
     const metadata={reference,contribution_id:reference,contribution_type:p.contributionType,screening_id:screeningId,live_stream_id:liveStreamId,content_id:contentId};
-    let body:string,contentType="application/json";
-    if(adapter==="stripe"){
-     const form=new URLSearchParams({mode:"payment",success_url:callback+"&session_id={CHECKOUT_SESSION_ID}",cancel_url:callback,customer_email:user.email,client_reference_id:reference,
-      "line_items[0][price_data][currency]":currency.toLowerCase(),"line_items[0][price_data][unit_amount]":String(amountMinor),
-      "line_items[0][price_data][product_data][name]":p.contributionType==="tip"?"Creator tip":"Creator gift",
-      "line_items[0][quantity]":"1","metadata[reference]":reference,"metadata[contribution_type]":p.contributionType});
-     body=form.toString();contentType="application/x-www-form-urlencoded";
-    }else if(adapter==="paystack")body=JSON.stringify({email:user.email,amount:amountMinor,currency,reference,callback_url:callback,metadata});
-    else if(adapter==="flutterwave")body=JSON.stringify({tx_ref:reference,amount:amountMajor,currency,redirect_url:callback,customer:{email:user.email},customizations:{title:"DeGameTV",description:eventTitle},meta:metadata});
-    else body=JSON.stringify({customer:{email:user.email},amount_minor:amountMinor,currency,reference,callback_url:callback,metadata});
-    const response=await fetch(target,{method:"POST",headers:{[header]:prefix+provider.credential,"Content-Type":contentType,Accept:"application/json"},body,signal:AbortSignal.timeout(15000)});
+    const productName=p.contributionType==="tip"?"Creator tip":"Creator gift";
+    const checkoutRequest=buildPaymentCheckoutRequest({
+     providerKey:provider.provider_key,
+     credential:provider.credential,
+     settings:provider.settings,
+    },{
+     email:user.email,
+     amountMinor,
+     amountMajor,
+     currency,
+     reference,
+     callbackUrl:callback,
+     metadata,
+     productName,
+     description:eventTitle,
+    });
+    const response=await fetch(target,{method:"POST",headers:checkoutRequest.headers,body:checkoutRequest.body,signal:AbortSignal.timeout(15000)});
     const result=await response.json().catch(()=>null);
-    let candidateUrl:string|null=null,candidateId:string|null=null;
-    if(adapter==="paystack"&&result?.status===true){candidateUrl=result.data?.authorization_url??null;candidateId=result.data?.reference??reference;}
-    else if(adapter==="stripe"&&response.ok){candidateUrl=result?.url??null;candidateId=result?.id??null;}
-    else if(adapter==="flutterwave"&&response.ok&&result?.status==="success"){candidateUrl=result.data?.link??null;candidateId=result.data?.id?String(result.data.id):null;}
-    else if(adapter==="generic"&&response.ok&&result?.authorized===true){candidateUrl=result.checkout_url??null;candidateId=result.provider_checkout_id??null;}
+    const {checkoutUrl:candidateUrl,checkoutId:candidateId}=parsePaymentCheckoutResponse(checkoutRequest.adapter,response.ok,result,reference);
     if(!response.ok||typeof candidateUrl!=="string"){await markProviderHealth(db,provider.id,"unhealthy","Checkout initialization failed.");continue;}
     const checkout=new URL(candidateUrl),allowed=provider.settings?.allowed_checkout_origins;
     if(checkout.protocol!=="https:"||!Array.isArray(allowed)||!allowed.includes(checkout.origin)){await markProviderHealth(db,provider.id,"unhealthy","Provider returned an untrusted checkout URL.");continue;}
