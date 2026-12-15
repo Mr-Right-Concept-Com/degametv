@@ -60,3 +60,9 @@ Every coding agent must read the Master Prompt and the complete control set befo
 ## Founder execution rule (2026-12-15)
 
 All future implementation is main-only: commit directly to `main`; do not create new branches or pull requests. Existing PRs/branches are legacy reconciliation inputs only. Frontend, backend and marketing surfaces must remain independently deployable through DeGame-owned API/event contracts. All external vendors are isolated behind the canonical Provider Fabric.
+
+
+## Provider and migration reconciliation evidence
+
+- [Provider, database and migration reconciliation — 2026-12-15](../audits/2026-12-15-provider-migration-reconciliation.md) — current-main provider-specific code and DB routine findings, 274-local/272-remote migration reconciliation status, connected project evidence and hard stops.
+- ADR-016 in `ADR_REGISTER.md` extends provider independence to persistence/database, Auth, Storage, Realtime, queues and Vault. The Provider Fabric contract now defines these adapter boundaries and documents current non-conformance.
