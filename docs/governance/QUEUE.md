@@ -55,6 +55,11 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 
 - `DEG-A11Y-004` improves the axe audit output in `scripts/a11y-audit.mjs` (commit `53bce5be27aa09980fb411c0436a35e535c2a5b6`) to report non-blocking rule IDs, impact and selectors; Quality Gate run `49559112229` is pending so the two `/cinema` findings can be identified and remediated.
 
+- `DEG-A11Y-005` refactors the Cinema page so the feature gate is inside the shared MainLayout and supplies a semantic unavailable fallback; route `/cinema` now has one main landmark and h1. Quality Gate run `49559788124` reduced the previous two non-blocking findings to one moderate `heading-order` finding; further diagnosis is in progress.
+- `DEG-A11Y-006` gives the generic route-level FeatureGate loading/unavailable states a semantic `<main>` and h1 fallback (`src/components/auth/FeatureGate.tsx`, commit `8b34de185f8f394e44f70e4ec17e2f3e153549a8`).
+- `DEG-A11Y-007` expands the public route audit to movie, content, ticket checkout, VOD watch, live watch, live guest claim and ticket routes (`scripts/a11y-audit.mjs`, commit `aded94a4d91ce36831b88e9a6b6b288471bb7b3f`).
+- `DEG-A11Y-008` adds HTML and failure-summary context for non-blocking axe findings (`scripts/a11y-audit.mjs`, commit `002d53506859d28b4a409abc2d3ce37a80b5aecd`). Quality Gate run `49560274459` was queued at last check.
+
 ## Queue rules
 
 1. Reconcile existing docs, code, migrations, connected services and integrations before implementation.
