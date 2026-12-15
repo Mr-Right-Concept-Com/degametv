@@ -11,6 +11,7 @@ const ignoredPath = (path) =>
 const directEndpoint = /https?:\/\/(?:api\.paystack\.co|api\.flutterwave\.com|api\.stripe\.com|api\.resend\.com|api\.sendgrid\.com|api\.mux\.com|api\.cloudinary\.com|ai\.gateway\.lovable\.dev|generativelanguage\.googleapis\.com)/i;
 const vendorSdk = /from\s+["'](?:stripe|@stripe\/stripe-js|@aws-sdk\/[^"']+|resend|@google\/generative-ai|@anthropic-ai\/sdk|mux-embed|@mux\/mux-node)["']/i;
 const protocolWire = /\b(?:x-paystack-signature|tx_ref|authorization_url|checkout\.session\.completed|charge\.success|payment_intent|AWS4-HMAC-SHA256|x-amz-|HtmlBody|personalizations)\b/i;
+const providerKeys = /\b(?:paystack|stripe|flutterwave|resend|sendgrid|postmark|lovable|gemini)\b/i;
 
 async function walk(directory) {
   const output = [];
@@ -33,7 +34,7 @@ for (const scanRoot of scanRoots) {
       ["direct provider endpoint", directEndpoint],
       ["direct provider SDK import", vendorSdk],
     ];
-    if (path.startsWith("supabase/functions/")) patterns.push(["provider wire format outside adapter", protocolWire]);
+    if (path.startsWith("supabase/functions/")) patterns.push(["provider wire format outside adapter", protocolWire], ["provider key outside adapter", providerKeys]);
     for (const [label, pattern] of patterns) {
       const match = pattern.exec(source);
       if (match) {
