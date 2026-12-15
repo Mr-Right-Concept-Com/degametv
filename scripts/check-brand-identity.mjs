@@ -13,6 +13,12 @@ const runtimeIdentityFiles = [
 ];
 const hardcodedBrand = /(?:['">])\s*(?:DeGame(?:\s*TV)?|DeGame\s+TV)\s*(?:['"<])/i;
 const failures = [];
+const brandProfiles = readFileSync("src/pages/admin/settings/BrandProfiles.tsx", "utf8");
+const appRoutes = readFileSync("src/App.tsx", "utf8");
+const adminSidebar = readFileSync("src/components/admin/AdminSidebar.tsx", "utf8");
+const adminBranding = readFileSync("supabase/functions/admin-platform-branding/index.ts", "utf8");
+const brandSql = readFileSync("docs/architecture/sql/DEG-BRAND-002-platform-branding-capabilities.sql", "utf8");
+const brandSecurityTest = readFileSync("supabase/tests/platform_branding_capabilities_security.sql", "utf8");
 
 for (const path of runtimeIdentityFiles) {
   if (hardcodedBrand.test(readFileSync(path, "utf8"))) {
@@ -43,6 +49,23 @@ for (const { path, required } of compatibilityFiles) {
   if (!readFileSync(path, "utf8").includes(required)) {
     failures.push(path + ": legacy-name compatibility normalization is missing.");
   }
+}
+
+
+if (!appRoutes.includes('path="/admin/settings/brand-profiles"') || !adminSidebar.includes("/admin/settings/brand-profiles")) {
+  failures.push("Brand profile CRUD route is not reachable from admin navigation.");
+}
+for (const action of ["list", "create", "update", "delete"]) {
+  if (!brandProfiles.includes("action: '" + action + "'")) failures.push("Brand profile UI is missing the " + action + " action.");
+  if (!adminBranding.includes("z.literal('" + action + "')")) failures.push("Branding API is missing the " + action + " contract.");
+}
+if (!brandSql.includes("id uuid primary key default gen_random_uuid()") ||
+    !brandSql.includes("platform.branding.delete") ||
+    !brandSql.includes("default_branding_cannot_be_deleted")) {
+  failures.push("UUID capability-backed branding CRUD proposal is incomplete.");
+}
+if (!brandSecurityTest.includes("licensee_admin_must_not_receive_platform_branding_capabilities")) {
+  failures.push("Branding capability security acceptance test is incomplete.");
 }
 
 // Sweep all runtime source, not immutable migrations, technical identifiers or audit history.
