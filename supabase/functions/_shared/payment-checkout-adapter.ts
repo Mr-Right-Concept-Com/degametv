@@ -156,3 +156,7 @@ export function parsePaymentCheckoutResponse(
   }
   return { checkoutUrl: null, checkoutId: null };
 }
+
+export function isPaymentCheckoutAdapterKey(value: unknown): value is PaymentCheckoutAdapterKey {
+  return typeof value === "string" && ["paystack", "stripe", "flutterwave", "generic"].includes(value.trim().toLowerCase());
+}
