@@ -195,11 +195,11 @@
 
 
 ## DEG-DESIGN-HOME-001 — Premiere Week Home slice
-- **Status:** Source implemented; E2E verification pending due missing frontend env in the first run.
+- **Status:** Public UI T1 verified; real backend/T2 remains unverified.
 - **Source commit:** `src/pages/Index.tsx` — `1c033bab215dadd46ddabfc502a6486a81907341`.
 - **Test commit:** `tests/e2e/premiere-week.spec.ts` — `16f25c8bbb191bdaff46d8a0d3431462e493b3c4`.
 - **Behavior:** real published future screenings only; seven-day horizontal timeline grouped by local day; real countdown labels; price-aware ticket/details actions; explicit loading and empty states; no invented live status; past events removed from Coming Up; fixed 90-day replay claim removed; “Tonight on DeGame” home signature.
-- **Verification:** lint/typecheck/build passed in Quality Gate run `49557518223` at workflow commit `41b9d8e`; accessibility/E2E were pending at the last check. Earlier run `49556691619` failed the two new tests because Vite Supabase environment variables were empty and the public app shell could not initialize.
+- **Verification:** Quality Gate run `49558241902` passed lint, typecheck, production build, Edge Function checks, CLI setup, accessibility and Playwright. Axe covered 13 routes with zero serious/critical violations (two non-blocking findings on `/cinema`). Playwright: 4 passed, 4 skipped; both new public desktop/mobile schedule tests passed. The run used a local placeholder backend; real catalogue data, checkout and authenticated flows remain unverified.
 
 ## DEG-CI-001 — Supabase CLI setup rate-limit fix
 - **Status:** Setup verified.
@@ -208,10 +208,11 @@
 - **Limit:** DB SQL tests skip without `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`.
 
 ## DEG-CI-002 — Isolated public-shell E2E fallback
-- **Status:** Implemented; verification pending.
+- **Status:** Implemented; public UI tests verified.
 - **Workflow commit:** `41b9d8e21cf77ec3cf0b616aba7a84e9122a5692`.
 - **Change:** Playwright job falls back to `http://127.0.0.1:54321` and a non-secret placeholder public key only when public Supabase secrets are absent. It is test-only and not used for deployment.
-- **Latest Quality Gate run:** `49557518223` was in progress at last check.
+- **Verification:** Quality Gate run `49558241902`: 4 E2E passed, 4 credential-dependent tests skipped; axe 13 routes with zero serious/critical violations.
+- **Limit:** This enables public shell rendering only; authenticated journeys still require real test credentials and real DB/provider integration evidence.
 - **Limit:** This enables public shell rendering only; authenticated journeys still require real test credentials and real DB/provider integration evidence.
 
 ## Latest control updates
@@ -222,10 +223,19 @@
 
 
 ## DEG-A11Y-001 — Brand-aware WCAG foreground contrast
-- **Status:** Implemented; final accessibility/E2E verification pending.
+- **Status:** Implemented; accessibility T1 verified.
 - **Commits:**
   - `src/components/branding/BrandingProvider.tsx`: `b568c249e80ab387dcc638ba0665357f3a1a6ef7`.
   - `src/index.css`: `aa8ed7a2a15497200188ec8b500e2c3c471fd8d9`.
 - **Finding:** Once the public shell was rendered in CI, axe reported 11 serious contrast violations across 11 routes from white text on the default red primary color. The provider now computes relative luminance and selects the higher-contrast black/white foreground for admin-configured primary/accent colors; CSS fallback tokens are also corrected.
-- **Verification:** Quality Gate run `49558241902` at commit `b568c24`: lint, typecheck, build, Edge Function checks and Supabase CLI setup passed; accessibility and Playwright were still running at last check.
+- **Verification:** Quality Gate run `49558241902`: axe covered 13 routes with zero serious/critical violations; Playwright passed 4 and skipped 4 credential-dependent tests.
+
+
+
+## DEG-CI-006 — Phase 2 workflow E2E parity
+- **Status:** Implemented; replacement run pending.
+- **Workflow:** `.github/workflows/phase2-certification.yml`.
+- **Commit:** `a395ef7e4ab3488f8185a69a00406e52ec5f5852`.
+- **Reason:** Phase 2 Certification run `49558241785` failed because its workflow still supplied empty Vite Supabase variables, while Quality Gate already had the isolated public-shell fallback. The workflow now uses the same test-only fallback. Replacement run `49558837668` was in progress at last check.
+- **No production backend:** fallback uses a local placeholder only; no Supabase credentials or data are supplied.
 
