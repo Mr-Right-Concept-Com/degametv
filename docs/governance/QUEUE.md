@@ -75,3 +75,6 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 9. Preserve The Premiere Night design system and DeGame's own differentiators while benchmarking capability parity.
 10. A blocked external dependency must be named; independent native work may proceed only when queue dependencies permit.
 11. Queue order is authoritative; do not attempt broad simultaneous rewrites.
+12. Founder execution rule (2026-12-15): all future source, test, migration and control-document changes are committed directly to `main`. Do not create branches or pull requests. Existing PRs/branches are legacy inputs to reconcile, not a workflow template. Never merge an old PR wholesale without feature-level diff, conflict, duplicate-domain and CI review.
+13. Frontend and backend must be independently deployable and communicate only through versioned DeGame-owned API/event contracts. Marketing/CMS surfaces are external clients of the public API, not sources of transaction or entitlement truth.
+14. All vendor integrations must pass through the canonical Provider Fabric and isolated adapters; zero provider-specific business logic, no credentials in frontend, and no new duplicate provider registry or Vault.
