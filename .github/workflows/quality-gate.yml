@@ -33,7 +33,7 @@ jobs:
       - name: Load admin-managed test environment using GitHub OIDC
         run: |
           set -euo pipefail
-          : "${DEGAME_CI_CONTROL_URL:?Configure the non-secret DEG​​AME_CI_CONTROL_URL repository variable}"
+          : "${DEGAME_CI_CONTROL_URL:?Configure the non-secret DEGAME_CI_CONTROL_URL repository variable}"
           : "${DEGAME_CI_CONTROL_PUBLISHABLE_KEY:?Configure the public control-plane publishable-key repository variable}"
           : "${DEGAME_CI_OIDC_AUDIENCE:?Set this to the audience configured in Platform Admin}"
           OIDC_TOKEN="$(curl --fail --silent --show-error -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${DEGAME_CI_OIDC_AUDIENCE}" | jq -r '.value')"
