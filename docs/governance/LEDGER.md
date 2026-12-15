@@ -370,3 +370,18 @@
 - **Architecture decisions/docs:** ADR-016 accepted (commit `9309d75f495d110eefac919ef66e78da693f4f28`); Provider Fabric database/persistence adapter requirements (commit `ab07a43e672b7c6315ec1f9e957351ca9fe382d3`); audit report (commit `8cb0d1eeac81f3adf11d56fb200dac17c6aa686a`); Queue (commit `1e46f697b295a0ee9d1691bd1ed2ebe3a1673cd0`); State (commit `5f0fdac68f1c570e87ff6f15d244a7661855b90b`).
 - **T2:** NOT VERIFIED for full migration parity, provider swaps, real payment/email/media/AI operations, authenticated user journeys or database policy regression. This continuation performed read-only checks and documentation commits; no code provider refactor or production mutation is claimed.
 - **Next:** obtain exact recursive main-tree inventory, complete all migration content hashes and DB routine/frontend consumer maps; provision disposable CI DB and authenticated E2E; then migrate each provider family behind DeGame adapters with one-file commits and T1/T2 evidence.
+
+
+## DEG-ADAPTER-001 — Payment and email provider protocol extraction
+- **Status:** Implemented in source; T2 pending. Not full Provider Fabric completion.
+- **Main implementation commits:**
+  - Payment checkout adapter: `11af11830d57745f147c2e323cc8fab19682da7e`; tests `62149816c09c64375e992c6e9c7cf37c3df5a0f6`; migrated cinema checkout `fcd08fc7e09fb4dd424912b69c9fb47a60e58ab6`, live checkout `28c9392b66a676c9a541982649b5dc9280fa85ca`, contribution checkout `ca6b0a3c5cd32f727e3308bb45ba3acecb43a006`, wallet top-up `00352960f362989ddc7eded1f1f3ec369b54a415`; adapter metadata/callback corrections `e12f850f95b2bf0982dcd174aa25cc2d436eb57e`, `cdfe93275e2af49780a78caf48b43bab1528e8ef`.
+  - Email adapter: `e10565d0fb50751f7abea43e008ad38d95a38c97`; tests `39afe5d05e2bca2b31347f7bc509f82b1ffe6997`; dispatcher `778e9691ccf60423c81673fd3aabe6b7eb252fbb`.
+  - Verification/webhook adapter: `a1cb0f0c85e997233e065f406cb4f80353acc578`; tests `1d7455a373fb2cae9f6101cd48df528b7b6786a0`; payment status `51c53c951cbce826e4ebd9036fc825ee34d35bef`; webhook `6bd8d4d35f4430468ef06a95056f3bb5707018ae`.
+  - Refund adapter: `cbcc5597cb2de53e5c7db877234bdb62bd07fd12`; tests `fa48e80fafce2692b99706e4a465e779a513cbb1`; process refund `ffe901cd7c6acc45c84af96ef8f4ffc46e15f67e`.
+  - CI test registration: `e54fbdefadbe6da1b50022faf66416f3a6e5d71f`, `87f9d6faddc637ad187b446ed42fa2401113e26f`, `84514c13272400d3aad537a0a8b7d7ce3bda3ce5`.
+- **T1:** GitHub readback of eight business workflow files confirms they import the adapter modules and no longer contain provider-name tokens or inline Paystack/Stripe/Flutterwave/SendGrid/Postmark/Resend branches. Deno contract tests exist for each adapter family and are registered in Quality Gate.
+- **T2:** NOT VERIFIED. No completed exact-current-main Quality Gate result was returned for `84514c13272400d3aad537a0a8b7d7ce3bda3ce5`; Deno is unavailable in the local container. No test pass is claimed.
+- **Still open:** media/storage, AI, admin adapter conformance, payout adapter, database routine/vendor hardcoding, Supabase persistence/Auth/Storage/Realtime decoupling, frontend API migration, static architecture guard and full provider swap E2E.
+- **Production:** no provider activated, no secrets changed, no Edge Function deployed, no DB migration applied.
+- **Full report:** `docs/audits/2026-12-15-provider-migration-reconciliation.md`, section 9.
