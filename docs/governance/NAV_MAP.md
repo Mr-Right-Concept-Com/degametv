@@ -3,7 +3,8 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
-**Status:** Initial governance map. The target experience is specified; current source locations, routes, schema and provider wiring must be populated and verified from the current repository. This document does not assert that target routes or services already exist.
+**Audited source SHA:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
+**Status:** Initial current-state inventory populated from source and connected Supabase. It is not an exhaustive file-by-file audit or production certification. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md).
 
 ## Authoritative target documents
 
@@ -20,76 +21,160 @@
 - [Ordered Execution Queue](QUEUE.md)
 - [Current Development State](STATE.md)
 - [Implementation and Evidence Ledger](LEDGER.md)
+- [Connected Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md)
 
-Read root `AGENTS.md`, README, product-specific build standards, audit reports and detailed specifications as well. Existing product documents remain authoritative in their domain unless superseded by an accepted ADR.
+## 1. Current route inventory — `src/App.tsx`
 
-## Target application experience (not verified current routes)
+### Public/viewer
+| Route | Component / behavior | Status |
+|---|---|---|
+| `/` | `src/pages/Index.tsx` | Implemented basic featured screening + countdown + Now Showing; not yet Premiere Night complete |
+| `/cinema` | `Cinema` | Existing catalogue |
+| `/cinema/:id` | Redirect to `/cinema` | Alias |
+| `/movie/:slug` | `MovieLanding` | Existing title landing |
+| `/content/:id` | `ContentLanding` | Existing content landing |
+| `/auth` | `Auth` | Existing auth |
+| `/creator/onboarding` | `CreatorOnboarding` behind `ProtectedRoute` | Separate routed application path |
+| `/production` | `ProductionStorefront` | Existing storefront |
+| `/reset-password` | `ResetPassword` | Existing |
+| `/refund-policy`, `/terms`, `/privacy`, `/faq`, `/contact` | Static information pages | Existing |
+| `/producers` | `Producers` | Existing |
+| `/apply-filmmaker` | `ApplyFilmmaker` | Separate routed creator application |
+| `/buy/:slug` | `BuyTicket` | Checkout entry |
+| `/watch/:watchCode` | `WatchMovie` | VOD/watch-code player |
+| `/live/watch/:streamId` | `LiveWatch` | Separate live/replay player; currently requires authenticated user |
+| `/live/claim` | `LiveGuestClaim` | Guest claim entry; end-to-end continuity not verified |
+| `/payment/return` | `PaymentReturn` | Payment return |
+| `/event-invite/accept` | `EventInviteAccept` | Invitation acceptance |
+| `/invited/:screeningId` | `InvitedEvent` behind `ProtectedRoute` | Private event |
+| `/tickets` | Protected redirect to `/dashboard?tab=tickets` | Alias |
+| `/dashboard` | `UserDashboard` behind `ProtectedRoute` | Viewer dashboard; not yet Premiere Night My Seats |
+| `/support`, `/support/agent` | Support pages | Support domain, not broadcast chat |
+| `/filmmaker` | Redirect to `/apply-filmmaker` | Legacy alias |
 
-The product target has one application shell with three entitled modes:
-- Watching — public discovery, My Seats, playback, tickets and channels.
-- Studio — creator/business Control Room.
-- Admin — Mission Control.
+### Studio
+| Route | Component / behavior | Status |
+|---|---|---|
+| `/studio` | `StudioDashboard` via `StudioLayout` and `ProtectedCreatorRoute` | Existing creator dashboard |
+| `/studio/create` | `StudioCreate` → `StudioSubmit` | One Create entry; full guided preview workflow unverified |
+| `/studio/movies` | `StudioMovies` | Existing catalogue |
+| `/studio/submit` | Redirect to `/studio/create` | Legacy alias |
+| `/studio/screenings` | `StudioScreenings` | Existing events |
+| `/studio/earnings` | `StudioEarnings` | Existing earnings |
+| `/studio/analytics`, `/studio/analytics/:screeningId` | `StudioAnalytics` | Existing analytics |
+| `/studio/live` | Redirect to `/studio/create?flow=live&type=live` | Live create alias |
+| `/studio/live/manage` | `StudioLive` | Existing live management |
+| `/studio/team` | `StudioTeam` | Existing |
+| `/studio/profile` | `StudioProfile` | Existing |
+| `/studio/fan-blast` | `StudioFanBlast` | Existing promotion surface |
 
-Public route concepts include Home, Explore, Cinema, Live, Channels, Following, Clips, Search, title/event microsites and secure watch rooms. Authenticated concepts include My Seats, Studio and Admin. These are target concepts only. Map existing routes and preserve aliases before changing routing.
+### Admin
+| Route | Component / behavior | Status |
+|---|---|---|
+| `/admin` | `Dashboard` | Existing |
+| `/admin/users` | `Users` | Existing |
+| `/admin/screenings` | `Screenings` | Existing |
+| `/admin/tickets` | `TicketManagement` | Existing |
+| `/admin/promo-codes` | `PromoCodes` | Existing |
+| `/admin/sales` | `ProducerDashboard` | Existing |
+| `/admin/payouts` | `Payouts` | Existing |
+| `/admin/gifts` | `GiftCatalog` | Existing |
+| `/admin/support`, `/admin/support/knowledgebase` | Support admin pages | Existing |
+| `/admin/godmode` | `Godmode` | Existing Mission Control foundations |
+| `/admin/filmmaker` | `FilmmakerPortal` | Separate review surface |
+| `/admin/filmmaker-applications` | `FilmmakerApplications` | Separate review surface |
+| `/admin/studio-applications` | `StudioApplications` | Separate review surface |
+| `/admin/settings/payment-gateways` | `PaymentGatewaySettings` | Legacy/provider configuration surface |
+| `/admin/settings/email` | `EmailSettings` | Email provider settings |
+| `/admin/settings/branding` | `WhiteLabel` | Existing branding settings |
 
-## Product surfaces and routes — current implementation inventory
+**Unrouted candidates requiring dependency inspection:** admin analytics, live `StreamManagement`, marketplace, OTT, XR, tenants, modules and `DeveloperPlatform`. Some may be embedded or feature-gated. Do not delete before inspecting imports and navigation.
 
-| Surface / journey | Current route or entry point | Main UI/components | Backend/API | Data contracts | Tests | Status / evidence |
-|---|---|---|---|---|---|---|
-| To be inventoried from source | TODO | TODO | TODO | TODO | TODO | Not yet audited |
+## 2. Frontend architecture and domain entry points
 
-## Frontend and application architecture
+| Capability | Current source | Related route | Status |
+|---|---|---|---|
+| Root router/providers | `src/App.tsx` | All | Route inventory above; separate layouts |
+| Public shell | `src/components/layout/MainLayout.tsx`, Navbar, Footer | Public/viewer | MainLayout includes Navbar/Footer/AIConcierge |
+| Studio shell | `src/components/studio/StudioLayout.tsx` | Studio | Separate shell; no unified three-mode shell proven |
+| Homepage | `src/pages/Index.tsx` | `/` | One featured published screening + countdown + Now Showing |
+| Creator formats and validation | `src/lib/validations/creatorOS.ts` | `/studio/create` | 15 content formats, rights/pricing/application schemas |
+| Studio Create | `src/pages/studio/StudioCreate.tsx`, `StudioSubmit.tsx` | `/studio/create` | Entry unified; guided form/preview/readiness E2E unverified |
+| Live player | `src/pages/LiveWatch.tsx` | `/live/watch/:streamId` | HLS, contribution feed, gift overlay; auth required |
+| Live reactions | `src/components/video/LiveReactions.tsx` | Not mounted in LiveWatch | Broadcast reactions only; not full chat |
+| Viewer dashboard | `src/pages/UserDashboard.tsx` | `/dashboard` | Tickets, invitations, history, rewards/profile; My Seats redesign pending |
+| Creator verification widget | `src/components/admin/CreatorVerificationPanel.tsx` | Embedded in Godmode | Separate from older review pages |
+| God Mode | `src/pages/admin/Godmode.tsx` | `/admin/godmode` | Settings, providers, global/releases, AI/governance, branding, users/roles, wallets, tiers, events, banners, audit, security, creators and domains |
 
-| Capability | Source paths | Entry points | Shared contracts | Status / evidence |
-|---|---|---|---|---|
-| Application shell and routing | TODO | TODO | TODO | Not yet audited |
-| Watching / My Seats | TODO | TODO | TODO | Not yet audited |
-| Authentication and guest claim | TODO | TODO | TODO | Not yet audited |
-| Creator/Business onboarding | TODO | TODO | TODO | Not yet audited |
-| Studio / guided Create | TODO | TODO | TODO | Not yet audited |
-| Live room / player | TODO | TODO | TODO | Not yet audited |
-| Community / moderation | TODO | TODO | TODO | Not yet audited |
-| Admin / Mission Control | TODO | TODO | TODO | Not yet audited |
+## 3. Backend functions and service entry points
 
-## Backend, services and execution
+| Domain | Existing function(s) / API | Status / reconciliation |
+|---|---|---|
+| Cinema checkout | `process-payment` | Active function; shared orchestration not yet proven |
+| Live checkout | `process-live-payment` | Active function; separate checkout path |
+| Payment verification/webhooks | `payment-status`, `payment-webhook`, `process-refund` | Existing; real provider E2E blocked |
+| Live lifecycle | `media-provider-control`, `live-stream-webhook` | Existing contracts; provider-backed runtime not verified |
+| Media ingestion | `media-ingest-worker` | Source nullable-session fix at `ece5b9c`; deployed version 109 not redeployed |
+| Playback | `authorize-live-playback`, `authorize-screening-ticket-playback` RPC, `get-playback-url`, `validate-watch-code`, `record-watch-heartbeat` | Separate live/VOD paths; consolidate experience without losing entitlement rules |
+| Guest tickets | `claim_guest_tickets`, `claim_live_guest_ticket`, `/live/claim` | Guest continuity and direct live entry not verified |
+| Contributions/gifts | `process-event-contribution`, public contribution feed/totals/leaderboard RPCs | Existing financial and display paths; verify against one ledger |
+| Creator verification | `submit-identity-verification`, `submit-business-verification`, `admin-creator-verification`, legacy `submit-kyc-application` and review RPCs | Multiple models/paths require canonicalization |
+| Domains | `register_release_domain`, `resolve_release_domain`, `ReleaseDomainRouter` | Registry exists; production DNS/TLS lifecycle not verified |
+| Notifications | `dispatch-event-notifications` and related worker/outbox migrations | PR #2 adds another candidate path; reconcile with current main |
+| Support | Support-specific functions and agent/knowledgebase pages | Keep distinct from broadcast chat |
 
-| Domain capability | API / function / worker | Service / adapter | Trigger or event | Tests | Status / evidence |
-|---|---|---|---|---|---|
-| To be inventoried from source | TODO | TODO | TODO | TODO | Not yet audited |
+## 4. Database objects and data ownership (connected project snapshot)
 
-## Database and data ownership
+**Connected project:** `dxijsbbdtwtbwdaajiyn`. 82 public tables, all RLS-enabled. 65 have policies; 17 no-policy tables deny client role table privileges. The complete schema/policy inventory is not yet mapped.
 
-| Database object / schema | Migration source | RLS / authorization | RPC / trigger / function | Consumers | Status |
-|---|---|---|---|---|---|
-| To be inventoried from connected schema and migrations | TODO | TODO | TODO | TODO | Not yet audited |
+| Domain | Existing objects observed | Status / risk |
+|---|---|---|
+| Catalogue/events | `content`, `screenings`, `live_streams` | 8 content, 5 screenings, 0 live_streams at audit time |
+| Tickets/commerce | `screening_tickets`, `tickets`, `payments`, `guest_payment_orders`, `live_payment_orders`, `payment_refunds` | 10 screening tickets; 0 tickets/payments; guest/live order models need reconciliation |
+| Identity | `profiles`, `user_roles`, `filmmaker_submissions`, `studio_accounts`, `identity_verifications`, `business_verifications`, `creator_verification_cases` | Legacy and newer verification paths coexist |
+| Financial | `wallet_ledger`, `personal_wallet_ledger`, event contributions and payout-related objects | Two physical ledgers; zero rows in both at audit time; canonical journal not certified |
+| Providers | `payment_gateways`, `payment_provider_configs`, `service_provider_bindings`, `service_provider_secret_versions`, `email_provider_configs` | Three overlapping payment config models; all live providers disabled |
+| Playback | `screening_playback_sessions`, ticket claims and playback RPCs | RLS enabled; guest/live access continuity needs E2E |
+| Domains/branding | `release_domains`, `platform_branding_registry` | Registry exists; only test-like unverified domain row observed |
+| Community | `live_reactions`, contribution feeds and support-chat domain | No full broadcast chat/moderation wired into LiveWatch |
+| Invitations | `event_access_invites` | Table exists; no records at audit time; PR #2 has alternate UI/function candidates |
 
-## Providers and external dependencies
+## 5. Provider readiness (connected project snapshot)
 
-| Capability | Provider adapter / registry | Secret/config source | Primary / fallback | Health / webhook tests | Status |
-|---|---|---|---|---|---|
-| Video ingest/transcoding/CDN/storage | TODO | TODO | TODO | TODO | Not yet audited |
-| Payments/payouts | TODO | TODO | TODO | TODO | Not yet audited |
-| KYC/KYB | TODO | TODO | TODO | TODO | Not yet audited |
-| Email/SMS/push | TODO | TODO | TODO | TODO | Not yet audited |
-| Twitch/Kick/YouTube | TODO | TODO | TODO | TODO | Not yet audited |
-| DNS/custom domains | TODO | TODO | TODO | TODO | Not yet audited |
-| AI/analytics/anti-abuse | TODO | TODO | TODO | TODO | Not yet audited |
+| Capability | Configured records | Current state |
+|---|---|---|
+| Payments | Paystack, Flutterwave, Stripe in `payment_provider_configs`; Paystack in `service_provider_bindings` | All disabled/non-live; test secret refs only; no live/webhook refs |
+| Email | Resend in `email_provider_configs` | Disabled/non-live; test secret ref only |
+| Video storage/transcode/delivery/scanning | No enabled bindings found | NOT_CONFIGURED / NOT_VERIFIED |
+| Twitch/Kick/YouTube | No connected OAuth integration proven | NOT_CONFIGURED / NOT_VERIFIED |
+| Custom domains | One test-like `release_domains` record | DNS not verified; SSL not requested |
 
-## Tests, CI and deployment
+## 6. Tests, CI and deployment evidence
 
-| Layer | Location / command | Coverage | Last verified SHA | Result |
-|---|---|---|---|---|
-| Unit / integration | TODO | TODO | Not yet verified | TODO |
-| Browser / application E2E | TODO | TODO | Not yet verified | TODO |
-| Accessibility / security | TODO | TODO | Not yet verified | TODO |
-| CI workflows | TODO | TODO | Not yet verified | TODO |
-| Deployment / runtime | TODO | Not yet verified | Not yet verified | TODO |
+| Layer | Location / command | Coverage | Audited result |
+|---|---|---|---|
+| Lint | `npm run lint` in Quality Gate | Repository lint | PASS at `ece5b9c` |
+| Typecheck | `npm run typecheck` | App TypeScript | PASS at `ece5b9c` |
+| Build | `npm run build` | Vite production build | PASS at `ece5b9c` |
+| Accessibility | `npm run test:a11y` | 13 public routes | PASS; 0 serious/critical |
+| Edge contracts/typecheck | Quality Gate Deno steps | All Edge Functions | PASS at `ece5b9c` |
+| Browser E2E | `npm run test:e2e` | 6 tests | 1 passed, 5 skipped; E2E credentials absent |
+| SQL security | `supabase test db` | `supabase/tests` | SKIPPED; CI DB credentials absent |
+| Remote schema/migrations | Supabase migration inventory | 274 local vs 272 remote | DRIFT/duplicate versions; hard stop before db push |
+| Deployment/runtime | Vercel/site/provider runtime | Not fully inspected | NOT VERIFIED |
 
-## Maintenance rules
+## 7. Migration and pull request control
 
-1. Populate this map during mandatory baseline preflight using actual source, database and CI evidence.
-2. Link every queue slice to the paths and contracts it touches.
-3. Update this map in the same run as any route, API, service, database object, provider, worker, test or deployment change.
-4. Do not invent paths, routes, provider bindings or database objects. Use `NOT_FOUND`, `NOT_CONFIGURED`, or `NOT_VERIFIED` accurately.
-5. Link each material row to relevant queue IDs, ADRs, migration IDs, tests and ledger entries.
-6. This map describes current verified topology, not intended functionality. Target experience lives in the product specifications.
+- 274 local SQL migration files; 272 remote migration records.
+- Duplicate local version prefixes: `20261118133000`, `20261118140000`, `20261118150000`.
+- Local filename and remote version/name history do not align one-to-one. See audit report. **Do not run db push or migration repair until content-level reconciliation.**
+- Draft PR #2: 55 files, 144 commits, base is old, mergeable=false; 28 changed paths absent from main, 27 already exist but differ. Reconcile feature-by-feature; no bulk merge.
+
+## 8. Maintenance rules
+
+1. Populate this map from actual source, database and CI evidence; never invent a route or table.
+2. Keep current implementation distinct from target UX.
+3. Link each changed route/API/service/database object/provider/worker/test to queue IDs, migration IDs and ledger evidence.
+4. Use `NOT_FOUND`, `NOT_CONFIGURED`, `BLOCKED` and `NOT_VERIFIED` precisely.
+5. Update this map in the same run as any route, API, service, database object, provider, worker, test or deployment change.
+6. No schema migration or remote DDL while the migration history blocker remains open.
