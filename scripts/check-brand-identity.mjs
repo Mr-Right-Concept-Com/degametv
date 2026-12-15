@@ -8,7 +8,7 @@ const runtimeIdentityFiles = [
   "src/components/layout/Footer.tsx",
 ];
 
-const hardcodedBrand = /\\bDeGame(?:\\s*TV)?\\b/i;
+const hardcodedBrand = /\bDeGame(?:\s*TV)?\b/i;
 const failures = [];
 
 for (const path of runtimeIdentityFiles) {
