@@ -189,6 +189,7 @@ as $$
   select jsonb_build_object(
     'id', e.id,
     'supabaseUrl', e.supabase_url,
+    'oidcAudience', e.oidc_audience,
     'secrets', coalesce((
       select jsonb_object_agg(k.key, s.decrypted_secret)
       from jsonb_each_text(e.secret_refs) k
