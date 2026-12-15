@@ -3,7 +3,7 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
-**Audited source SHA:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
+**Audited source SHA:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
 **Status:** Initial current-state inventory populated from source and connected Supabase. It is not an exhaustive file-by-file audit or production certification. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md).
 
 ## Authoritative target documents
@@ -159,7 +159,7 @@
 | Build | `npm run build` | Vite production build | PASS at `ece5b9c` |
 | Accessibility | `npm run test:a11y` | 13 public routes | PASS; 0 serious/critical |
 | Edge contracts/typecheck | Quality Gate Deno steps | All Edge Functions | PASS at `ece5b9c` |
-| Browser E2E | `npm run test:e2e` | 6 tests | 1 passed, 5 skipped; E2E credentials absent |
+| Browser E2E | `npm run test:e2e` | 6 tests | Quality Gate run `49553388068`: 1 passed, 5 skipped; E2E credentials absent |
 | SQL security | `supabase test db` | `supabase/tests` | SKIPPED; CI DB credentials absent |
 | Remote schema/migrations | Supabase migration inventory | 274 local vs 272 remote | DRIFT/duplicate versions; hard stop before db push |
 | Deployment/runtime | Vercel/site/provider runtime | Not fully inspected | NOT VERIFIED |
