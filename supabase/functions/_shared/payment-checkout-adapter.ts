@@ -15,6 +15,7 @@ export type PaymentCheckoutInput = {
   callbackUrl: string;
   metadata: Record<string, unknown>;
   productName: string;
+  description?: string;
 };
 
 export type PaymentCheckoutRequest = {
@@ -62,9 +63,10 @@ export function buildPaymentCheckoutRequest(
   let contentType = "application/json";
 
   if (adapter === "stripe") {
+    const callbackSeparator = input.callbackUrl.includes("?") ? "&" : "?";
     const form = new URLSearchParams({
       mode: "payment",
-      success_url: input.callbackUrl + "?session_id={CHECKOUT_SESSION_ID}",
+      success_url: input.callbackUrl + callbackSeparator + "session_id={CHECKOUT_SESSION_ID}",
       cancel_url: input.callbackUrl,
       customer_email: input.email,
       client_reference_id: input.reference,
@@ -93,7 +95,7 @@ export function buildPaymentCheckoutRequest(
       currency: input.currency,
       redirect_url: input.callbackUrl,
       customer: { email: input.email },
-      customizations: { title: "DeGame", description: input.productName },
+      customizations: { title: "DeGame", description: input.description ?? input.productName },
       meta: input.metadata,
     });
   } else {
