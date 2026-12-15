@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { buildEmailDeliveryRequest, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -17,26 +18,6 @@ const Message = z.object({
 });
 const Body = z.object({ messages: z.array(Message).min(1).max(2000) }).strict();
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: cors });
-
-function buildPayload(adapter: string, fromName: string, fromEmail: string, replyTo: string | null, message: z.infer<typeof Message>) {
-  const from = fromName + " <" + fromEmail + ">";
-  if (adapter === "sendgrid") {
-    return {
-      personalizations: [{ to: [{ email: message.to }] }],
-      from: { email: fromEmail, name: fromName },
-      ...(replyTo ? { reply_to: { email: replyTo } } : {}),
-      subject: message.subject,
-      content: [{ type: "text/html", value: message.html }, ...(message.text ? [{ type: "text/plain", value: message.text }] : [])],
-    };
-  }
-  if (adapter === "postmark") {
-    return { From: from, To: message.to, ...(replyTo ? { ReplyTo: replyTo } : {}), Subject: message.subject, HtmlBody: message.html, ...(message.text ? { TextBody: message.text } : {}) };
-  }
-  if (adapter === "resend") {
-    return { from, ...(replyTo ? { reply_to: replyTo } : {}), to: [message.to], subject: message.subject, html: message.html, ...(message.text ? { text: message.text } : {}) };
-  }
-  return { from: { name: fromName, email: fromEmail }, ...(replyTo ? { reply_to: replyTo } : {}), to: [message.to], subject: message.subject, html: message.html, ...(message.text ? { text: message.text } : {}) };
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -78,16 +59,26 @@ Deno.serve(async (req) => {
         const fromEmail = typeof config.settings?.from_email === "string" ? config.settings.from_email : "";
         const replyTo = typeof config.settings?.reply_to === "string" ? config.settings.reply_to : null;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) continue;
-        const adapter = String(config.settings?.adapter ?? config.provider_key).toLowerCase();
-        const authHeader = typeof config.settings?.credential_header === "string" ? config.settings.credential_header : "Authorization";
-        const authPrefix = typeof config.settings?.credential_prefix === "string" ? config.settings.credential_prefix : "Bearer ";
+        const providerSettings = config.settings && typeof config.settings === "object" && !Array.isArray(config.settings)
+          ? config.settings as Record<string, unknown>
+          : {};
+        const deliveryRequest = buildEmailDeliveryRequest(
+          String(config.provider_key ?? ""),
+          providerSettings,
+          String(config.credential),
+          fromName,
+          fromEmail,
+          replyTo,
+          message,
+        );
+        if (!deliveryRequest) continue;
         let providerAccepted = false, providerUncertain = false, providerMessageId:string|null = null;
         for (let attempt=0;attempt<3&&!providerAccepted&&!providerUncertain;attempt++) {
           try {
-            const headers:Record<string,string> = { [authHeader]:authPrefix+config.credential,"Content-Type":"application/json",Accept:"application/json" };
+            const headers:Record<string,string> = { ...deliveryRequest.headers };
             if(message.idempotencyKey)headers["Idempotency-Key"]=message.idempotencyKey;
             const response=await fetch(sendUrl,{
-              method:"POST",headers,body:JSON.stringify(buildPayload(adapter,fromName,fromEmail,replyTo,message)),
+              method:"POST",headers,body:deliveryRequest.body,
               redirect:"manual",signal:AbortSignal.timeout(15000),
             });
             const raw=await response.text();
@@ -95,8 +86,8 @@ Deno.serve(async (req) => {
             try{result=raw?JSON.parse(raw) as Record<string,unknown>:null;}catch{result=null;}
             if(response.ok&&result?.success!==false&&result?.accepted!==false&&!result?.error){
               providerAccepted=true;
-              const id=result?.id??result?.message_id??result?.MessageID;
-              providerMessageId=typeof id==="string"?id:null;
+              const normalized=parseEmailDeliveryResponse(deliveryRequest.adapter,result);
+              providerMessageId=normalized.providerMessageId;
               await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:new Date().toISOString(),health_error:null})
                 .eq("capability","email").eq("provider_key",config.provider_key);
               break;
