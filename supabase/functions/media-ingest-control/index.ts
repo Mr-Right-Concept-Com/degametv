@@ -2,23 +2,18 @@ import { createServiceClient, createUserClient, type TypedSupabaseClient } from 
 import { z } from "npm:zod@3";
 import { isJsonObject, toJson } from "../_shared/json.ts";
 import {
-  ensureS3CompatibleBucketCors,
-  listS3CompatibleMultipartParts,
-  presignS3CompatibleGet,
-  presignS3CompatiblePart,
-  resolveS3CompatibleStorage,
-  s3CompatibleRequest,
-  type S3CompatibleStorageConfig,
+  createObjectStorageAdapter,
+  type ObjectStorageAdapter,
   type StoredMultipartPart,
 } from "../_shared/s3-compatible-storage-adapter.ts";
 
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 type Provider={id:string;provider_key:string;base_url:string|null;endpoints:Record<string,string>;settings:Record<string,unknown>;credential:string;};
-async function getStorage(db:TypedSupabaseClient):Promise<S3CompatibleStorageConfig>{
+async function getStorage(db:TypedSupabaseClient):Promise<ObjectStorageAdapter>{
  const {data,error}=await db.rpc("get_service_provider_runtime_config",{p_capability:"media_storage"});
  if(error||!Array.isArray(data)||!data.length)throw new Error("No enabled media_storage provider binding is configured.");
- return resolveS3CompatibleStorage(data[0] as Provider);
+ return createObjectStorageAdapter(data[0] as Provider);
 }
 type StoredPart=StoredMultipartPart;
 const Common={sessionId:z.string().uuid()};
@@ -45,20 +40,20 @@ Deno.serve(async req=>{
   const {data:studio,error:studioError}=await db.from("studio_accounts").select("id,base_currency").eq("user_id",user.id).eq("status","approved").maybeSingle();
   if(studioError||!studio)return json(403,{error:"An approved creator account is required."});
   if(p.contentId){const {data:content,error}=await db.from("content").select("id").eq("id",p.contentId).eq("creator_id",user.id).maybeSingle();if(error||!content)return json(404,{error:"Content not found or not owned by this creator."});}
-  const totalParts=Math.ceil(p.sizeBytes/p.chunkSizeBytes);if(totalParts>10000)return json(413,{error:"The selected part size would exceed S3's 10,000-part limit."});
-  let storage:S3CompatibleStorageConfig;try{storage=await getStorage(db);}catch(e){return json(503,{error:e instanceof Error?e.message:"Media storage provider is unavailable."});}
+  const totalParts=Math.ceil(p.sizeBytes/p.chunkSizeBytes);if(totalParts>storage.maxMultipartParts)return json(413,{error:"The selected part size exceeds the configured multipart upload limit."});
+  let storage:ObjectStorageAdapter;try{storage=await getStorage(db);}catch(e){return json(503,{error:e instanceof Error?e.message:"Media storage provider is unavailable."});}
   const origin=req.headers.get("origin")??"";
   if(!storage.allowedOrigins.includes(origin))return json(403,{error:"This application origin is not permitted for direct multipart uploads."});
-  try{await ensureS3CompatibleBucketCors(storage,storage.bucket);await ensureS3CompatibleBucketCors(storage,storage.deliveryBucket);}catch(e){return json(503,{error:e instanceof Error?e.message:"Private media bucket CORS could not be configured."});}
+  try{await storage.ensureCors(storage.bucket);await storage.ensureCors(storage.deliveryBucket);}catch(e){return json(503,{error:e instanceof Error?e.message:"Private media bucket CORS could not be configured."});}
   const id=crypto.randomUUID(),safeName=p.filename.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g,"_").slice(-120),objectPath="quarantine/"+user.id+"/"+id+"/"+safeName;
   const {data:session,error:insertError}=await db.from("media_upload_sessions").insert({id,owner_id:user.id,content_id:p.contentId??null,studio_account_id:studio.id,object_path:objectPath,original_filename:p.filename,mime_type:p.mimeType,expected_size_bytes:p.sizeBytes,chunk_size_bytes:p.chunkSizeBytes,expected_sha256:p.sha256?.toLowerCase()??null,received_size_bytes:0,chunk_manifest:[],status:"INITIALIZED",expires_at:new Date(Date.now()+24*3600000).toISOString()}).select("id").single();
   if(insertError||!session)return json(503,{error:"Upload session could not be initialized."});
-  const init=await s3CompatibleRequest(storage,objectPath,"POST",{"uploads":""},undefined,{"x-amz-checksum-algorithm":"SHA256"});
+  const init=await storage.initiateMultipart(objectPath);
   if(!init.ok){await db.from("media_upload_sessions").update({status:"FAILED"}).eq("id",id);return json(502,{error:"Storage provider could not initialize multipart upload.",providerStatus:init.status});}
   const uploadId=xmlValue(await init.text(),"UploadId");if(!uploadId){await db.from("media_upload_sessions").update({status:"FAILED"}).eq("id",id);return json(502,{error:"Storage provider returned no multipart upload identifier."});}
   const {error:saveError}=await db.from("media_upload_sessions").update({storage_upload_id:uploadId,status:"UPLOADING",updated_at:new Date().toISOString()}).eq("id",id);
-  if(saveError){await s3CompatibleRequest(storage,objectPath,"DELETE",{"uploadId":uploadId});return json(503,{error:"Multipart session could not be persisted."});}
-  return json(201,{sessionId:id,status:"UPLOADING",objectPath,partSizeBytes:p.chunkSizeBytes,totalParts,expiresAt:new Date(Date.now()+24*3600000).toISOString(),transport:"s3_multipart_presigned",provider:"configured"});
+  if(saveError){await storage.abortMultipart(objectPath,uploadId);return json(503,{error:"Multipart session could not be persisted."});}
+  return json(201,{sessionId:id,status:"UPLOADING",objectPath,partSizeBytes:p.chunkSizeBytes,totalParts,expiresAt:new Date(Date.now()+24*3600000).toISOString(),transport:"multipart_presigned",provider:"configured"});
  }
  if(p.action==="playback_url"){
   const {data:job}=await db.from("media_processing_jobs").select("id,status,renditions,upload_session_id").eq("id",p.jobId).eq("status","READY").maybeSingle();
@@ -67,7 +62,7 @@ Deno.serve(async req=>{
   const {data:admin}=await db.from("user_roles").select("role").eq("user_id",user.id).in("role",["super_admin","platform_admin"]).limit(1);
   if(session?.owner_id!==user.id&&!admin?.length)return json(403,{error:"Not authorized."});
   const renditions=job.renditions as Array<{path:string;kind:string}>,rendition=renditions.find(r=>r.path===p.path);if(!rendition)return json(404,{error:"Rendition not found."});
-  try{const storage=await getStorage(db);return json(200,{url:await presignS3CompatibleGet(storage,p.path,storage.deliveryBucket),expiresIn:900});}catch(e){return json(503,{error:e instanceof Error?e.message:"Playback signing failed."});}
+  try{const storage=await getStorage(db);return json(200,{url:await storage.presignRead(p.path,storage.deliveryBucket,900),expiresIn:900});}catch(e){return json(503,{error:e instanceof Error?e.message:"Playback signing failed."});}
  }
  const {data:session,error:sessionError}=await db.from("media_upload_sessions").select("*").eq("id",p.sessionId).eq("owner_id",user.id).maybeSingle();
  if(sessionError||!session)return json(404,{error:"Upload session not found."});
@@ -77,7 +72,7 @@ Deno.serve(async req=>{
    return json(200,{sessionId:session.id,status:session.status,receivedSizeBytes:Number(session.received_size_bytes),expectedSizeBytes:Number(session.expected_size_bytes),partSizeBytes:Number(session.chunk_size_bytes),originalFilename:session.original_filename,parts:session.chunk_manifest??[],expiresAt:session.expires_at});
   }
   if(!session.storage_upload_id)return json(409,{error:"No active multipart storage session exists."});
-  try{const storage=await getStorage(db),parts=await listS3CompatibleMultipartParts(storage,session.object_path,session.storage_upload_id);return json(200,{sessionId:session.id,status:session.status,receivedSizeBytes:Number(session.received_size_bytes),expectedSizeBytes:Number(session.expected_size_bytes),partSizeBytes:Number(session.chunk_size_bytes),originalFilename:session.original_filename,parts,expiresAt:session.expires_at});}catch(e){return json(503,{error:e instanceof Error?e.message:"Multipart recovery failed."});}
+  try{const storage=await getStorage(db),parts=await storage.listMultipartParts(session.object_path,session.storage_upload_id);return json(200,{sessionId:session.id,status:session.status,receivedSizeBytes:Number(session.received_size_bytes),expectedSizeBytes:Number(session.expected_size_bytes),partSizeBytes:Number(session.chunk_size_bytes),originalFilename:session.original_filename,parts,expiresAt:session.expires_at});}catch(e){return json(503,{error:e instanceof Error?e.message:"Multipart recovery failed."});}
  }
  if(p.action==="attach_content"){
   const {data:content,error:contentError}=await db.from("content").select("id,metadata").eq("id",p.contentId).eq("creator_id",user.id).maybeSingle();
@@ -106,7 +101,7 @@ Deno.serve(async req=>{
  if(p.action==="sign_part"){
   if(session.status!=="UPLOADING"||!session.storage_upload_id)return json(409,{error:"Upload is not accepting parts."});
   const count=Math.ceil(Number(session.expected_size_bytes)/Number(session.chunk_size_bytes));if(p.partNumber>count)return json(400,{error:"Part number exceeds declared upload size."});
-  try{const storage=await getStorage(db),uploadUrl=await presignS3CompatiblePart(storage,session.object_path,session.storage_upload_id,p.partNumber,p.checksumSha256);return json(200,{partNumber:p.partNumber,uploadUrl,headers:{"x-amz-checksum-sha256":p.checksumSha256},expiresIn:900});}catch(e){return json(503,{error:e instanceof Error?e.message:"Could not sign multipart part."});}
+  try{const storage=await getStorage(db),upload=await storage.presignMultipartPart(session.object_path,session.storage_upload_id,p.partNumber,p.checksumSha256);return json(200,{partNumber:p.partNumber,uploadUrl:upload.url,headers:upload.headers,expiresIn:900});}catch(e){return json(503,{error:e instanceof Error?e.message:"Could not sign multipart part."});}
  }
  if(p.action==="complete_multipart"){
   if(session.status==="QUARANTINED"||session.status==="SCANNING"||session.status==="TRANSCODING"||session.status==="READY")return json(200,{success:true,status:session.status});
@@ -118,14 +113,14 @@ Deno.serve(async req=>{
    const storage=await getStorage(db);
    const manifest=sorted.map(x=>({partNumber:x.partNumber,etag:x.etag.replaceAll('"',""),checksumSha256:x.checksumSha256,size:x.partNumber<expected?Number(session.chunk_size_bytes):Number(session.expected_size_bytes)-(expected-1)*Number(session.chunk_size_bytes)}));
    let storageEtag:string|null=null;
-   const existingObject=await s3CompatibleRequest(storage,session.object_path,"HEAD");
+   const existingObject=await storage.headObject(session.object_path);
    if(existingObject.ok){
     const actualBytes=Number(existingObject.headers.get("content-length")??0);
     if(actualBytes!==Number(session.expected_size_bytes))return json(422,{error:"Completed quarantine object size does not match the declared upload size.",expectedBytes:Number(session.expected_size_bytes),actualBytes});
     storageEtag=existingObject.headers.get("etag")?.replaceAll('"',"")??null;
    }else{
     if(existingObject.status!==404)return json(502,{error:"Storage object state could not be verified before multipart completion.",providerStatus:existingObject.status});
-    const actual=await listS3CompatibleMultipartParts(storage,session.object_path,session.storage_upload_id);
+    const actual=await storage.listMultipartParts(session.object_path,session.storage_upload_id);
     if(actual.length!==expected)return json(422,{error:"Storage provider part count differs from the declared multipart manifest.",expectedParts:expected,actualParts:actual.length});
     let actualBytes=0;
     for(const part of sorted){
@@ -135,14 +130,14 @@ Deno.serve(async req=>{
     }
     if(actualBytes!==Number(session.expected_size_bytes))return json(422,{error:"Verified multipart part sizes do not sum to the declared file size.",expectedBytes:Number(session.expected_size_bytes),actualBytes});
     const xml="<CompleteMultipartUpload>"+manifest.map(x=>"<Part><PartNumber>"+x.partNumber+"</PartNumber><ETag>&quot;"+x.etag+"&quot;</ETag><ChecksumSHA256>"+x.checksumSha256+"</ChecksumSHA256></Part>").join("")+"</CompleteMultipartUpload>";
-    const done=await s3CompatibleRequest(storage,session.object_path,"POST",{"uploadId":session.storage_upload_id},xml,{"content-type":"application/xml"});
+    const done=await storage.completeMultipart(session.object_path,session.storage_upload_id,xml);
     if(!done.ok){const detail=(await done.text()).slice(0,400);return json(502,{error:"Storage provider rejected multipart completion.",providerStatus:done.status,detail});}
     const resultXml=await done.text();storageEtag=xmlValue(resultXml,"ETag")?.replaceAll('"',"")??null;
-    const head=await s3CompatibleRequest(storage,session.object_path,"HEAD");
+    const head=await storage.headObject(session.object_path);
     const finalBytes=Number(head.headers.get("content-length")??0);
     if(!head.ok||finalBytes!==Number(session.expected_size_bytes))return json(502,{error:"Completed quarantine object failed final size verification.",providerStatus:head.status,expectedBytes:Number(session.expected_size_bytes),actualBytes:finalBytes});
    }
-   const {data:job,error:jobError}=await db.from("media_processing_jobs").insert({upload_session_id:session.id,content_id:session.content_id,idempotency_key:"media:"+session.id,status:"QUARANTINED",stage:"inspection",quarantine_path:session.object_path,sha256:null,provenance:{algorithm:"S3-MULTIPART-PER-PART-SHA256",expected_sha256:session.expected_sha256??null,parts:manifest,storage_etag:storageEtag,source_filename:session.original_filename,completed_at:new Date().toISOString()}}).select("id,status").single();
+   const {data:job,error:jobError}=await db.from("media_processing_jobs").insert({upload_session_id:session.id,content_id:session.content_id,idempotency_key:"media:"+session.id,status:"QUARANTINED",stage:"inspection",quarantine_path:session.object_path,sha256:null,provenance:{algorithm:"sha256_per_part",expected_sha256:session.expected_sha256??null,parts:manifest,storage_etag:storageEtag,source_filename:session.original_filename,completed_at:new Date().toISOString()}}).select("id,status").single();
    let finalJob=job;if(jobError?.code==="23505"){const {data:existing}=await db.from("media_processing_jobs").select("id,status").eq("idempotency_key","media:"+session.id).single();finalJob=existing;}else if(jobError)return json(503,{error:"Media processing job could not be queued."});
    const {error:updateError}=await db.from("media_upload_sessions").update({status:"QUARANTINED",received_size_bytes:session.expected_size_bytes,chunk_manifest:toJson(manifest),completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",session.id).eq("status","UPLOADING");
    if(updateError)return json(503,{error:"Upload completed but the session state could not be committed."});
@@ -152,7 +147,7 @@ Deno.serve(async req=>{
  }
  if(p.action==="abort_multipart"||p.action==="cancel"){
   if(!["INITIALIZED","UPLOADING"].includes(session.status))return json(409,{error:"Multipart uploads can only be aborted before quarantine processing begins."});
-  try{if(session.storage_upload_id){const storage=await getStorage(db);const aborted=await s3CompatibleRequest(storage,session.object_path,"DELETE",{"uploadId":session.storage_upload_id});if(!aborted.ok&&aborted.status!==404)return json(502,{error:"Storage provider could not abort multipart upload.",providerStatus:aborted.status});}
+  try{if(session.storage_upload_id){const storage=await getStorage(db);const aborted=await storage.abortMultipart(session.object_path,session.storage_upload_id);if(!aborted.ok&&aborted.status!==404)return json(502,{error:"Storage provider could not abort multipart upload.",providerStatus:aborted.status});}
    const {error}=await db.from("media_upload_sessions").update({status:"CANCELLED",cancelled_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",session.id);
    return error?json(503,{error:"Upload cancellation failed."}):json(200,{success:true,status:"CANCELLED"});
   }catch(e){return json(503,{error:e instanceof Error?e.message:"Upload cancellation failed."});}
