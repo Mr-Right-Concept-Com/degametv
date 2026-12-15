@@ -38,7 +38,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <img src={branding.logoUrl} alt={branding.platformName || 'Platform'} className="h-auto w-[132px] sm:w-[164px] max-w-[42vw] object-contain" />
+            {branding.logoUrl ? <img src={branding.logoUrl} alt={branding.platformName || 'Platform'} className="h-auto w-[132px] sm:w-[164px] max-w-[42vw] object-contain" /> : <span className="font-semibold tracking-tight">{branding.platformName || 'Platform'}</span>}
           </Link>
 
           {/* Desktop Navigation */}
