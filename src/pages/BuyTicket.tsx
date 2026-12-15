@@ -467,9 +467,9 @@ export default function BuyTicket() {
           ) : null}
 
           {/* Progress */}
-          <div className="flex items-center justify-between mb-6 px-2">
+          <nav aria-label="Ticket checkout progress" className="mb-6 grid grid-cols-4 gap-2 px-1">
             {steps.map((s, i) => (
-              <div key={s} className="flex items-center gap-1 flex-1">
+              <div key={s} aria-current={i === currentIdx ? "step" : undefined} className="flex min-w-0 flex-col gap-2">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
                   i < currentIdx ? 'bg-success text-success-foreground scale-90'
                     : i === currentIdx ? 'bg-primary text-primary-foreground scale-110 shadow-lg'
@@ -477,12 +477,11 @@ export default function BuyTicket() {
                 }`}>
                   {i < currentIdx ? '✓' : i + 1}
                 </div>
-                {i < steps.length - 1 && (
-                  <div className={`flex-1 h-0.5 mx-1 rounded-full transition-colors ${i < currentIdx ? 'bg-success' : 'bg-secondary'}`} />
-                )}
+                <span className={`truncate text-[10px] font-medium capitalize sm:text-xs ${i === currentIdx ? "text-foreground" : "text-muted-foreground"}`}>{s === "location" ? "Region" : s === "email" ? "Details" : s === "payment" ? "Payment" : "Pass"}</span>
+                <div className={`h-1 w-full rounded-full transition-colors ${i < currentIdx ? "bg-success" : i === currentIdx ? "bg-primary" : "bg-secondary"}`} />
               </div>
             ))}
-          </div>
+          </nav>
 
           {/* Step: Location */}
           {step === 'location' && !freeStreamId && isReplay && screening.replay_access_model === 'INCLUDED_WITH_TICKET' ? (
