@@ -1,0 +1,69 @@
+import { getPublicBrandProfiles } from "./_adapters/platform-branding.js";
+
+const genericManifest = {
+  name: "Platform",
+  short_name: "Platform",
+  description: "Your experience. Your platform.",
+  theme_color: "#171717",
+  background_color: "#080808",
+  display: "standalone",
+  display_override: ["standalone", "minimal-ui"],
+  orientation: "any",
+  start_url: "/",
+  scope: "/",
+  icons: [{ src: "/brand/platform-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+};
+
+function safeText(value, fallback, maxLength) {
+  return typeof value === "string" && value.trim().length > 0 && value.length <= maxLength
+    ? value.trim()
+    : fallback;
+}
+function safeColor(value, fallback) {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+}
+function safeAsset(value) {
+  if (typeof value !== "string" || value.length > 2048) return genericManifest.icons[0].src;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" ? parsed.toString() : genericManifest.icons[0].src;
+  } catch {
+    return genericManifest.icons[0].src;
+  }
+}
+function chooseProfile(rows, hostname) {
+  const domainProfile = rows.find(row => row?.brand_key !== "platform.default" && row?.brand_config &&
+    [row.brand_config.customDomain, row.brand_config.controlDomain, row.brand_config.releaseDomain]
+      .some(domain => typeof domain === "string" && domain.trim().toLowerCase() === hostname));
+  return domainProfile || rows.find(row => row?.brand_key === "platform.default") || null;
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+  try {
+    const hostHeader = req.headers["x-forwarded-host"] || req.headers.host || "";
+    const hostname = String(hostHeader).split(",")[0].trim().split(":")[0].toLowerCase();
+    const profile = chooseProfile(await getPublicBrandProfiles(), hostname);
+    const config = profile?.brand_config || {};
+    const configuredName = safeText(config.platformName, genericManifest.name, 80);
+    const platformName = configuredName === "DeGameTV" ? "DeGame" : configuredName;
+    const icon = safeAsset(config.pwaIconUrl || config.faviconUrl || genericManifest.icons[0].src);
+    const extension = icon.split("?")[0].split(".").pop()?.toLowerCase();
+    const type = extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : extension === "jpg" || extension === "jpeg" ? "image/jpeg" : "image/svg+xml";
+    const manifest = {
+      ...genericManifest,
+      name: platformName,
+      short_name: platformName.slice(0, 12),
+      description: safeText(config.tagline, genericManifest.description, 180),
+      theme_color: safeColor(config.primaryColor, genericManifest.theme_color),
+      background_color: safeColor(config.backgroundColor, genericManifest.background_color),
+      icons: [{ src: icon, sizes: "any", type, purpose: "any maskable" }],
+    };
+    return res.status(200).end(JSON.stringify(manifest));
+  } catch {
+    return res.status(200).end(JSON.stringify(genericManifest));
+  }
+}
