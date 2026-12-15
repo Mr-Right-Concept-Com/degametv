@@ -9,6 +9,7 @@ declare
   v_constraints text[];
   v_view_count integer;
   v_enum_count integer;
+  v_legacy_reference_routines text[];
 begin
   select array_agg(p.proname order by p.proname)
     into v_routines
@@ -31,6 +32,20 @@ begin
 
   if coalesce(array_length(v_constraints, 1), 0) <> 0 then
     raise exception 'provider_specific_public_constraints_found: %', v_constraints;
+  end if;
+
+  -- A generic-looking RPC is still a provider leak if it reads legacy
+  -- vendor configuration tables or decrypts credentials from those tables.
+  select array_agg(p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' order by p.proname)
+    into v_legacy_reference_routines
+  from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public'
+    and p.prokind='f'
+    and lower(p.prosrc) ~ '(payment_provider_configs|email_provider_configs|payment_gateways)';
+
+  if coalesce(array_length(v_legacy_reference_routines, 1), 0) <> 0 then
+    raise exception 'legacy_provider_configuration_routines_found: %', v_legacy_reference_routines;
   end if;
 
   select count(*) into v_view_count
