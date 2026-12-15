@@ -193,3 +193,14 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 7. Verify separate static frontend hosting and backend deployment with real authenticated/public E2E.
 
 **No production database mutation, provider activation, secret rotation, DNS change or deployment is implied by these architecture documents.**
+
+
+## 10. PR #2 feature reconciliation and closure — 2026-12-15
+
+- **Outcome:** PR #2 closed without merge. PR head `7a001b0e12d8d4e5cb74257db00b739c1c1a9f51`; main at review `a2715e0ccb5ea298f8d70407726b8034eefae261`; merge base `dde28fcd8c05974e819a98e3dca1596082c3a8c5`. Compare reported 144 commits ahead, 1,117 behind, diverged; PR was draft and non-mergeable.
+- **55 changed paths classified:** 27 already existed on current main and remain authoritative there; 28 absent paths were not imported. The complete path-by-path inventory and feature disposition are in `docs/audits/2026-12-15-pr-2-reconciliation.md`.
+- **Existing main implementation confirmed by source inspection:** event contribution backend `process-event-contribution`; contribution UI/feed on content/movie/live surfaces; creator earnings and admin payout surfaces; Studio event commerce/invitation/lifecycle components; notification dispatcher; payment, refund, checkout, playback, ticket and media-provider functions. These current implementations were retained, not overwritten by stale PR versions.
+- **Not equivalent / not proven:** atomic reservation/inventory constraints, full private invitation claim/revoke semantics, server-derived delivery confirmation for settlement, notification outbox/lease guarantees, advance-ticket validity and session-bound playback limits, and dedicated creator/invitation E2E coverage. These remain requirements in the existing domain queue; do not claim them complete.
+- **Absent PR artifacts rejected from import:** two workflows, three UI files, two functions, one E2E test and twenty migrations. The blanket Supabase deployment workflow is unsafe with current migration drift. The invitation UI/functions risk a parallel invitation model; the separate gift feed risks duplicating existing contribution UI.
+- **Safety:** no code from PR #2 was copied; no migration applied; no production DB/provider/secret/DNS/deployment changes; no PR head verification or live E2E claimed.
+- **Next action:** continue on current main with migration/source reconciliation and the first eligible queue item. For any retained feature, implement a minimal slice against current canonical schema/contracts and verify T1+T2 before completion.
