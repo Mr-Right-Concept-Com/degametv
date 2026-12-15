@@ -19,17 +19,17 @@
 
 ## 2. Connected baseline audit
 
-Full audit and current limitations: [`docs/audits/2026-12-15-degame-baseline-audit.md`](../audits/2026-12-15-degame-baseline-audit.md).
+Full audit and current limitations: [`docs/audits/2026-12-15-degame-baseline-audit.md`](../audits/2026-12-15-degame-baseline-audit.md). Migration hash comparison: [`docs/audits/2026-12-15-migration-content-hash-reconciliation.md`](../audits/2026-12-15-migration-content-hash-reconciliation.md).
 
 Verified inventory:
 - Git tree: 919 entries.
 - Source/deployed Supabase Edge Functions: 48/48 reported ACTIVE.
-- Repository SQL migrations: 274; connected database migration records: 272.
+- Repository SQL migrations: 274; connected database migration records: 272. Exact normalized SQL hash comparison: 245 local files match 243 unique remote versions; 29 local and 29 remote records remain unmatched, including 26 same-name content mismatches. See `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`.
 - Connected database: 82 public tables, all RLS-enabled; 65 tables have policies and 17 have no policies but no anon/authenticated table privileges.
 - Supabase advisor critical findings: 0; security/performance warnings remain.
-- Payment providers (Paystack, Flutterwave, Stripe) disabled/non-live. Email provider (Resend) disabled/non-live. No video storage/scanner/transcoder/delivery binding enabled.
+- Canonical `service_provider_bindings`: one `payments/paystack` binding, disabled/non-live/health unknown; no active email, AI or media-storage binding. Legacy payment config rows are disabled/non-live; legacy `payment_gateways` rows have enabled flags but are non-live and are not authoritative. No provider activation.
 - Separate public, Studio and Admin layouts remain; the shared Watching/Studio/Admin shell is not yet evident.
-- PR #2 is draft, not mergeable, and based on an older main commit. Feature-by-feature reconciliation is required.
+- PR #2 is closed without merge after 55-path feature reconciliation; 27 changed paths already existed on current main, 28 absent paths were reviewed and not imported, including 20 SQL migrations. See `docs/audits/2026-12-15-pr-2-reconciliation.md`.
 
 ## 3. Work completed
 
@@ -221,15 +221,48 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - **Next:** complete recursive migration/source inventory using a tool that can enumerate the exact main tree; then migrate provider protocol branches into code-owned adapters and remove DB vendor allowlists through reviewed, rehearsed migrations. Provision disposable CI database and authenticated E2E credentials before claiming T2.
 
 
-## 12. Provider adapter implementation slices — 2026-12-15
+## 12. Current connected state — migration and provider adapter reconciliation (2026-12-15)
 
-- **Payment checkout:** code-owned adapter module `supabase/functions/_shared/payment-checkout-adapter.ts` now owns Paystack/Stripe/Flutterwave/generic checkout request and response wire formats. `process-payment`, `process-live-payment`, `process-event-contribution` and `personal-wallet-topup` delegate to it.
-- **Email:** `email-delivery-adapter.ts` owns SendGrid/Postmark/Resend/generic message payloads and normalized message IDs. `dispatch-email` delegates to it; unknown adapter keys fail closed.
-- **Payment verification/webhooks:** `payment-verification-adapter.ts` owns verification request/response normalization, currency minor-unit normalization, webhook signature verification and success-event mapping. `payment-status` and `payment-webhook` delegate to it.
-- **Refunds:** `payment-refund-adapter.ts` owns provider refund payload/response mapping and preserves endpoint-origin validation and idempotency. `process-refund` delegates to it.
-- **Tests:** Deno contract tests were added for all four adapter modules and registered in `.github/workflows/quality-gate.yml` alongside existing shared contract tests.
-- **Source readback:** eight payment/email workflow files were re-fetched from main and scanned; no provider-name tokens or inline Paystack/Stripe/Flutterwave/SendGrid/Postmark/Resend adapter branches remain in those eight workflows. Provider-specific wire formats remain only in code-owned adapter modules for those migrated capabilities.
-- **T2:** NOT VERIFIED. GitHub Actions lookup did not return a completed Quality Gate run for the latest adapter commit `84514c13272400d3aad537a0a8b7d7ce3bda3ce5`; no local Deno runtime is available. Do not claim Deno tests or full Edge Function typecheck passed.
-- **Still not compliant:** `media-ingest-control`, `media-ingest-worker`, `ai-concierge`, `admin-provider-control` still need adapter refactors. Four database routines still contain vendor-specific logic; frontend and Edge Functions remain coupled directly to Supabase/PostgREST/Auth/Storage/Realtime; payout adapter and static architecture guard are not complete.
-- **Migration gate unchanged:** 274 local files vs 272 remote records; full local content hash map incomplete; no migration, DDL or production DB change.
-- **Control:** Queue now expands `DEG-OPS-001` to include Provider Fabric and persistence adapter implementation; baseline remains in progress. Full evidence and commit list are in `docs/audits/2026-12-15-provider-migration-reconciliation.md` section 9.
+### Migration history
+
+- Local migration directory: 274 SQL files; remote `supabase_migrations.schema_migrations`: 272 records.
+- Exact normalized content-hash comparison is complete: 245 local files map to 243 unique remote versions; 29 local and 29 remote records remain unmatched; 26 same-name pairs have different SQL content.
+- Three duplicate local timestamp prefixes remain. Two pairs of local files share exact content with a single remote migration version.
+- The earlier 257 filename-level matches were not exact-content proof and are superseded by the hash audit.
+- Detailed unmatched pairs, local-only/remote-only/partial candidates and the reproducible hash method: `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`.
+- **No** `db push`, `--include-all`, migration repair, migration history rewrite, DDL or PR #2 migration import has occurred. Migration application remains blocked until all 29/29 unmatched records and live schema dependencies are dispositioned.
+
+### Provider adapter implementation
+
+- **Payments:** checkout, status/verification, webhook envelope parsing/signatures and refunds are isolated in code-owned adapters. `payment-webhook` no longer parses Paystack/Flutterwave/Stripe-specific envelope fields in the workflow.
+- **Email:** `dispatch-email` delegates to the email delivery adapter.
+- **AI:** `platform-ai` and `ai-concierge` delegate to the AI inference adapter. The concierge path fails closed until a public concierge policy and enabled AI binding are configured.
+- **Media/storage:** `media-ingest-control` and `media-ingest-worker` use a DeGame-owned object-storage port. Protocol-specific multipart signing, copy, CORS, checksum and response parsing are inside the storage adapter.
+- **Provider control:** adapter key/protocol validation is imported from adapter modules; provider health probes run through `provider-health-adapter.ts`. The admin control plane no longer owns vendor allowlists or performs the external health fetch itself.
+- **Static enforcement:** `scripts/check-provider-boundaries.mjs` is part of Quality Gate. It scans source for direct provider endpoints, SDK imports, provider wire formats and vendor identifiers outside adapters.
+- **T2:** Quality Gate `49581267364` and Phase 2 Certification `49581267290` both succeeded on source commit `9a9726e285cbdc0ba7b81536191455530a55d3ee`. Deno shared tests: 33 passed, 0 failed; all Edge Functions type-checked; provider-boundary guard passed; lint/typecheck/build/accessibility passed; Playwright 4 passed and 4 credential-dependent tests skipped.
+- **Limits:** SQL DB tests skipped because `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` are absent. Authenticated E2E and real provider transactions remain unverified. This is not production certification.
+
+### Database provider hardcoding — unresolved
+
+- Four public routines still contain provider-specific logic: `create_guest_payment_order`, `admin_configure_payment_provider`, `admin_configure_email_provider`, `get_email_provider_runtime_config`.
+- Two legacy table constraints still contain provider allowlists: `payment_provider_configs_provider_check` and `email_provider_configs_provider_check`.
+- Public views and public enum labels had no provider identifiers in the read-only scan. Generic `get_service_provider_runtime_config` and `get_service_provider_admin_secret` remain vendor-neutral.
+- Full plan and live configuration evidence: `docs/architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md`.
+- `supabase/tests/provider_boundary_baseline.sql` temporarily allowlists only these four routines/two constraints and rejects new DB hardcoding. It has not been executed against the linked DB because CI database credentials are absent.
+- Provider identifiers in `service_provider_bindings.settings` are configuration data consumed by code-owned adapters, not SQL branches. No provider API payload or secret should be stored in ordinary business records.
+
+### Provider configuration and production status
+
+- Canonical `service_provider_bindings` has one `payments/paystack` row, disabled, non-live, health unknown; test secret refs exist, live refs do not.
+- Legacy `payment_provider_configs` and `email_provider_configs` rows are disabled/non-live. Legacy `payment_gateways` rows show enabled flags but `is_live=false`; they are not authoritative canonical bindings.
+- No active email, AI or media-storage binding. No provider activation, secret rotation, function deployment, DNS change or production DB mutation.
+- Current admin payout function approves/rejects requests but does not execute a provider payout; a payout adapter/workflow is still absent.
+- Frontend and Edge Functions remain coupled to Supabase/PostgREST/RPC/Auth/Storage/Realtime; persistence/database/Auth/session/Storage/Realtime adapters and independent frontend/backend API cutover remain open.
+- 48/48 deployed Edge Functions are reported ACTIVE, but deployed/source byte parity is not proven. 82/82 public tables have RLS enabled; this is not proof of policy correctness.
+
+### PR #2 and baseline status
+
+- PR #2 is closed without merge; 55 paths were classified. No stale PR files or migrations were imported.
+- `DEG-BASE-001` remains IN_PROGRESS until migration mismatches, complete source/SQL/frontend consumer inventory, deployed/source parity, database provider routine migration plan and authenticated E2E are resolved.
+- Exact audit documents: `docs/audits/2026-12-15-provider-migration-reconciliation.md`, `docs/audits/2026-12-15-migration-content-hash-reconciliation.md`, `docs/audits/2026-12-15-pr-2-reconciliation.md`.
