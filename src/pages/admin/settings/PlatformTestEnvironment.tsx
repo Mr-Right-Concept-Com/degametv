@@ -45,6 +45,13 @@ const secretFields: { key: keyof SecretValues; label: string; placeholder: strin
   { key: 'webhookSecret', label: 'Provider lifecycle webhook test secret', placeholder: 'Enter test webhook secret', type: 'password', description: 'Optional; stored encrypted in Vault.' },
 ];
 
+async function invokePlatformTestEnvironment(body: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke('admin-test-environment', { body });
+  if (error) throw error;
+  if (!data?.success) throw new Error(data?.error || 'Test environment request failed.');
+  return data;
+}
+
 export default function PlatformTestEnvironment() {
   const [config, setConfig] = useState<EnvironmentConfig>({
     name: 'Disposable verification environment',
@@ -62,17 +69,10 @@ export default function PlatformTestEnvironment() {
   const [saving, setSaving] = useState(false);
   const [show, setShow] = useState<Record<string, boolean>>({});
 
-  const invoke = async (body: Record<string, unknown>) => {
-    const { data, error } = await supabase.functions.invoke('admin-test-environment', { body });
-    if (error) throw error;
-    if (!data?.success) throw new Error(data?.error || 'Test environment request failed.');
-    return data;
-  };
-
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await invoke({ action: 'get' });
+      const data = await invokePlatformTestEnvironment({ action: 'get' });
       if (data.environment) {
         const row = data.environment;
         setEnvironmentId(row.id);
@@ -114,7 +114,7 @@ export default function PlatformTestEnvironment() {
     }
     setSaving(true);
     try {
-      const data = await invoke({
+      const data = await invokePlatformTestEnvironment({
         action: 'save',
         environmentId,
         expectedVersion,
