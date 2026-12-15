@@ -7,6 +7,7 @@ import { isPaymentRefundAdapterKey } from "../_shared/payment-refund-adapter.ts"
 import { isEmailDeliveryAdapterKey } from "../_shared/email-delivery-adapter.ts";
 import { isAIInferenceProtocol } from "../_shared/ai-inference-adapter.ts";
 import { isObjectStorageAdapterKey } from "../_shared/s3-compatible-storage-adapter.ts";
+import { isSafeProviderBaseUrl, probeProviderHealth } from "../_shared/provider-health-adapter.ts";
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
@@ -18,7 +19,7 @@ const schema = z.discriminatedUnion("action", [
     enabled: z.boolean(),
     live: z.boolean(),
     priority: z.number().int().min(0).max(10000).default(100),
-    baseUrl: z.string().url().refine(v => { try { safeBaseUrl(v); return true; } catch { return false; } }),
+    baseUrl: z.string().url().refine(isSafeProviderBaseUrl),
     endpoints: z.record(z.string(), z.unknown()).default({}),
     settings: z.record(z.string(), z.unknown()).default({}),
     testCredential: z.string().max(10000).optional(),
@@ -36,16 +37,6 @@ const schema = z.discriminatedUnion("action", [
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
-const safeBaseUrl = (value:string):URL => {
-  const url=new URL(value),host=url.hostname.toLowerCase();
-  if(url.protocol!=="https:"||url.username||url.password||!host.includes(".")||
-    host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal")||
-    host.startsWith("[")||/^(127|10|0|224|240)\./.test(host)||/^192\.168\./.test(host)||
-    /^169\.254\./.test(host)||/^172\.(1[6-9]|2[0-9]|3[01])\./.test(host)||/^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./.test(host)) {
-    throw new Error("Provider base URL must be a public HTTPS origin.");
-  }
-  return url;
-};
 const sanitizeSettings=(value:unknown):unknown=>{
   if(Array.isArray(value))return value.map(sanitizeSettings);
   if(!value||typeof value!=="object")return value;
@@ -140,14 +131,15 @@ Deno.serve(async req => {
     if(bindingError||secretError||!binding?.base_url||!credential)return json({error:"Save the selected test/live credential and HTTPS base URL before testing."},409);
     const healthPath=binding.endpoints?.health_check;
     if(typeof healthPath!=="string"||!healthPath.startsWith("/")||healthPath.startsWith("//"))return json({error:"Configure a relative health_check endpoint in the provider contract."},409);
-    const base=safeBaseUrl(binding.base_url);const target=new URL(healthPath,base);
-    if(target.origin!==new URL(binding.base_url).origin)return json({error:"Provider health endpoint must remain on the configured host."},400);
     try{
-      const authHeader=typeof binding.settings?.credential_header==="string"?binding.settings.credential_header:typeof binding.settings?.auth_header==="string"?binding.settings.auth_header:"Authorization";
-      const authPrefix=typeof binding.settings?.credential_prefix==="string"?binding.settings.credential_prefix:typeof binding.settings?.auth_prefix==="string"?binding.settings.auth_prefix:"Bearer ";
-      const response=await fetch(target,{method:"GET",headers:{[authHeader]:authPrefix+credential,Accept:"application/json"},redirect:"manual",signal:AbortSignal.timeout(10000)});
-      const body=await response.json().catch(()=>null);
-      if(!response.ok||(body?.ok!==true&&body?.status!==true)){
+      const result=await probeProviderHealth({
+        baseUrl:binding.base_url,
+        healthPath,
+        credential,
+        authHeader:typeof binding.settings?.credential_header==="string"?binding.settings.credential_header:typeof binding.settings?.auth_header==="string"?binding.settings.auth_header:"Authorization",
+        authPrefix:typeof binding.settings?.credential_prefix==="string"?binding.settings.credential_prefix:typeof binding.settings?.auth_prefix==="string"?binding.settings.auth_prefix:"Bearer ",
+      });
+      if(!result.healthy){
         const message="Provider health check failed.";
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:message}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json({success:false,error:message},502);
@@ -172,13 +164,14 @@ Deno.serve(async req => {
     if(typeof healthPath!=="string"||!healthPath.startsWith("/")||healthPath.startsWith("//"))return json({error:"Configure a relative health_check endpoint before enabling this provider."},409);
     if(!credential)return json({error:"A Vault credential for the selected test/live mode is required."},409);
     try{
-      const base=safeBaseUrl(p.baseUrl);const target=new URL(healthPath,base);
-      if(target.origin!==new URL(p.baseUrl).origin)return json({error:"Provider health endpoint must remain on the configured host."},400);
-      const authHeader=typeof p.settings.credential_header==="string"?p.settings.credential_header:typeof p.settings.auth_header==="string"?p.settings.auth_header:"Authorization";
-      const authPrefix=typeof p.settings.credential_prefix==="string"?p.settings.credential_prefix:typeof p.settings.auth_prefix==="string"?p.settings.auth_prefix:"Bearer ";
-      const response=await fetch(target,{method:"GET",headers:{[authHeader]:authPrefix+credential,Accept:"application/json"},redirect:"manual",signal:AbortSignal.timeout(10000)});
-      const body=await response.json().catch(()=>null);
-      if(!response.ok||(body?.ok!==true&&body?.status!==true)){
+      const result=await probeProviderHealth({
+        baseUrl:p.baseUrl,
+        healthPath,
+        credential,
+        authHeader:typeof p.settings.credential_header==="string"?p.settings.credential_header:typeof p.settings.auth_header==="string"?p.settings.auth_header:"Authorization",
+        authPrefix:typeof p.settings.credential_prefix==="string"?p.settings.credential_prefix:typeof p.settings.auth_prefix==="string"?p.settings.auth_prefix:"Bearer ",
+      });
+      if(!result.healthy){
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Provider health check failed."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json({error:"Provider health check failed. Provider mode was not changed."},502);
       }
