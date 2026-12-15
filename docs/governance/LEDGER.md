@@ -329,3 +329,16 @@
 - State: `2c3688b4bdfddc1880faa14147e8f2141a6bf922`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
 
+
+
+## Final paired CI certification after footer fix
+- **Quality Gate:** run `49560996964` — success. Lint, typecheck, production build, Edge Function checks and pinned Supabase CLI passed; axe reported zero findings across all 20 public routes; Playwright 4 passed, 4 credential-dependent tests skipped.
+- **Phase 2 Certification:** run `49560997139` — success. Lint, typecheck, production build and Playwright passed; 4 tests passed, 4 credential-dependent tests skipped.
+- **Important limit:** Database SQL tests were skipped because linked DB credentials are absent. Public E2E used the local placeholder backend, so no real checkout, identity, playback or provider integration was certified.
+
+## Latest governance pointers
+- Audit report: `21a98dd5f83b07adf3eaa956e350318bf2fd415a`.
+- Queue: `8f13034c397d28c93df9d5b586ab75f8f6066a7a`.
+- State: `8b1d9fe678d41264a2702ff740355c893045c16e`.
+- Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
+
