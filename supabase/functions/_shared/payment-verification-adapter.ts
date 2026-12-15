@@ -206,3 +206,53 @@ export async function verifyPaymentWebhookSignature(
   const normalized = signature.toLowerCase().replace(/^sha256=/, "").replace(/^sha512=/, "");
   return constantTimeEqual(normalized, expected.toLowerCase());
 }
+
+export type NormalizedPaymentWebhookEvent = {
+  eventName: string;
+  reference: string | null;
+  transactionId: string | null;
+};
+
+/** Provider-specific webhook envelope fields are parsed only inside this adapter module. */
+export function normalizePaymentWebhookEvent(
+  settings: Record<string, unknown>,
+  providerKey: string,
+  payload: unknown,
+): NormalizedPaymentWebhookEvent {
+  const adapter = resolvePaymentProtocolAdapter(settings, providerKey, "webhook");
+  const event = isRecord(payload) ? payload : {};
+  const data = isRecord(event.data) ? event.data : {};
+  const object = isRecord(data.object) ? data.object : data;
+  const metadata = isRecord(object.metadata) ? object.metadata : {};
+  let reference: unknown = null;
+  let transactionId: unknown = null;
+
+  if (adapter === "paystack") {
+    reference = data.reference ?? object.reference;
+    transactionId = data.id ?? object.id;
+  } else if (adapter === "flutterwave") {
+    reference = data.tx_ref ?? data.reference ?? object.tx_ref;
+    transactionId = data.id ?? object.id;
+  } else if (adapter === "stripe") {
+    reference = object.client_reference_id ?? metadata.reference ?? data.reference;
+    transactionId = object.payment_intent ?? object.id;
+  } else {
+    reference = data.reference ?? event.reference ?? object.reference;
+    transactionId = data.transaction_id ?? data.id ?? object.transaction_id;
+  }
+
+  return {
+    eventName: String(event.event ?? event.type ?? ""),
+    reference: typeof reference === "string" ? reference : null,
+    transactionId: transactionId === undefined || transactionId === null ? null : String(transactionId),
+  };
+}
+
+/** Initial routing cannot know the provider until it has the order reference; probe registered envelope adapters. */
+export function extractPaymentWebhookReference(payload: unknown): string | null {
+  for (const adapter of ["paystack", "stripe", "flutterwave", "generic"] as const) {
+    const normalized = normalizePaymentWebhookEvent({}, adapter, payload);
+    if (normalized.reference) return normalized.reference;
+  }
+  return null;
+}
