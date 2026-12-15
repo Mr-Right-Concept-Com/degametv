@@ -103,7 +103,7 @@ BEGIN
       nullif(r.brand_config->>'releaseDomain','')
     ]) AS domains(domain_name)
     WHERE r.is_public AND domain_name IS NOT NULL
-    GROUP BY lower(domain_name) HAVING count(*) > 1
+    GROUP BY lower(domain_name) HAVING count(distinct r.brand_key) > 1
   ) THEN
     RAISE EXCEPTION 'public_branding_domain_collision';
   END IF;
