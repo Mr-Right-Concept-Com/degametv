@@ -82,7 +82,7 @@ if (!brandSecurityTest.includes("licensee_admin_must_not_receive_platform_brandi
 }
 
 // Sweep all runtime source, not immutable migrations, technical identifiers or audit history.
-// Only the three explicit compatibility boundaries above may mention the previous display name.
+// Only the explicit legacy compatibility boundaries above may mention the previous display name.
 const compatibilityAllowlist = new Set([
   "src/components/branding/BrandingProvider.tsx",
   "src/pages/admin/settings/WhiteLabel.tsx",
