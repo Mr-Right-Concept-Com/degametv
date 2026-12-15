@@ -360,3 +360,11 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Renamed the Quality Gate workflow display label to **DeGame Quality Gate**. Secret names, project refs, repo slug and historical migration filenames remain technical identifiers.
 - The guard is intentionally scoped, not an exhaustive scan of legal copy, notification templates, CMS content, email templates, old media assets or every route. Those remain in the brand sweep backlog.
 - No new CI run or successful build/typecheck result has been observed for these commits. Latest source implementation commit before this control update: `307915174e847e2c8f66320ed239c58e4bfb8fb5`.
+
+## DEG-BRAND-002 continuation — auth, contact and transactional email (2026-12-15)
+
+- Authentication heading/brand label now uses `useBranding().platformName`.
+- Contact page now uses runtime `platformName` and configured `supportEmail`; the old `support@degametv.net` address and DeGameTV subject text are removed. If no support address is configured, the form fails clearly instead of launching a stale mailto.
+- Guest ticket confirmation email reads the public `platform_branding_registry` row and renders the configured platform name in HTML, subject and text. Legacy DeGameTV normalizes to DeGame; missing configuration falls back to Platform.
+- Expanded `scripts/check-brand-identity.mjs` to cover Auth/Contact and assert dynamic ticket email identity. In-memory source checks confirmed the primary public surfaces contain no hardcoded DeGame/DeGameTV rendered values and the required normalization/email paths exist. This is source-level checking, not a CI run.
+- Latest branding implementation commit at this entry: `2b3c181aea9ef5b48bcd47630a159a2af44ebfeb`. CI remains unverified for these commits.
