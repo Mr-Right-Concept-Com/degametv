@@ -58,6 +58,14 @@ Verified inventory:
 - Navigation map now contains the current route/backend/schema/provider inventory.
 - No Supabase migration, production setting change, provider activation, Edge Function redeploy or production deploy was performed.
 
+## 3.1 Latest control-document commit pointers
+
+- Baseline audit: `706bd065bf3100da4bc1c53c27db4e846806c3ab`.
+- Ordered queue: `fe2fd9e96a5c2b0a36dd9542496ab34158da08ae`.
+- Navigation map: `131d373abe27718f869639666efd03f46287a323`.
+- Evidence ledger: `a158defdae5d66a66c7bc13fd9576cf4ab851d41`.
+- Control index: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
+
 ## 4. P0 blockers — no shortcuts
 
 1. **Migration history:** 274 local migration files vs 272 remote records; three duplicate local timestamp prefixes and non-one-to-one version/name history. Do not run `supabase db push`, migration repair or remote DDL until a content-level mapping and safe plan are complete.
