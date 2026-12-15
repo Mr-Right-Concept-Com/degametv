@@ -162,3 +162,26 @@
 - State latest commit before this ledger update: `3f03cd9c25bb6d01c6863e7d6d7309bec769f3c0`.
 - Navigation map latest commit: `131d373abe27718f869639666efd03f46287a323`.
 - Control index audit link commit: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
+
+
+## BASE-001-MIGRATION-EXCEPTIONS — Exact mappings added
+- **Status:** PARTIAL; 257 normalized-name mappings still need content-hash certification.
+- Local duplicate-prefix mapping:
+  - `persist_creator_industry_metadata` → remote `20261118122139`; `service_provider_registry_v1` → `20261118053327`.
+  - `creator_os_lifecycle_entitlements_and_provider_events` → `20261118225453`; `secure_business_verification_runtime_material` → `20261118053512`.
+  - `qualify_pgcrypto_random_bytes` → `20261118230054`; `secure_studio_account_self_status_rpc` → `20261118124053`.
+- Renamed migration mappings:
+  - `limit_checkout_to_deployed_paystack_adapter` → `20261118045702_limit_checkout_to_verified_paystack_adapter` (exact SQL match).
+  - `require_verified_email_for_live_ticket_claim` → `20261118061835_require_verified_email_live_ticket_claim` (exact SQL match).
+  - `creator_self_publish_content_creation` → `20261118063107_creator_self_publish_content_context_validation` (remote combined migration; both relevant DB functions exist).
+- Local stale/superseded migration: `move_payment_gateway_secrets_to_vault`; do not apply because remote Vault migration `20261118045419_migrate_legacy_payment_credentials_into_vault` supersedes it.
+- Local realtime migration `enable_screenings_realtime_for_native_clients` has no remote migration record, but `screenings` is already in `supabase_realtime`; do not blindly apply.
+- Remote-only migration: `20261118050057_configure_canonical_payment_return_origin`; its setting currently remains a private Lovable preview URL.
+- Full exact content mapping and migration directory strategy remain mandatory before any schema deployment.
+
+## Latest control-document commit pointers
+- Baseline audit: `167bf6386022bf643d127223f5d26db132eaf81f`.
+- Queue: `fe2fd9e96a5c2b0a36dd9542496ab34158da08ae`.
+- State: `4a1a6ecadcac510b38a3941d043dc6d4d638e7ee`.
+- Navigation map: `131d373abe27718f869639666efd03f46287a323`.
+- Control index: `ebf2324a9838bc744d73597f84ea0abc4e04207b`.
