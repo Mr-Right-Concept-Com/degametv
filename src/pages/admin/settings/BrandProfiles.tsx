@@ -139,6 +139,7 @@ export default function PlatformBrandProfiles() {
 
   const remove = async () => {
     if (!selected || selected.brand_key === 'platform.default') return;
+    if (!window.confirm('Delete brand profile ' + selected.brand_key + '? This cannot be undone.')) return;
     if (reason.trim().length < 3) {
       toast.error('Enter an audit reason before deleting this profile.');
       return;
