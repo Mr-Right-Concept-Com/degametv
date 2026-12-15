@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useBranding } from '@/components/branding/BrandingProvider';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -16,6 +17,7 @@ const fullNameSchema = z.string().trim().min(2, 'Enter your full name').max(100,
 
 export default function Auth() {
   usePageTitle('Sign In');
+  const { platformName } = useBranding();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -114,7 +116,7 @@ export default function Auth() {
               <Play className="w-7 h-7 text-white fill-white" />
             </div>
             <span className="text-2xl font-display font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              DeGame
+              {platformName}
             </span>
           </div>
 
