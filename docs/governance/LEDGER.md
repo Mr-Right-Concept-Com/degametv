@@ -42,11 +42,23 @@
 - **Limit:** Named code/schema leads are hypotheses to revalidate, not confirmed current implementation.
 
 ## GOV-002 — Governance and execution controls expanded
-- **Status:** Documentation updates committed; exact readback pending.
-- **Artifacts:** `CONTROL_INDEX.md`, `PRODUCT_CONSTITUTION.md`, `ADR_REGISTER.md`, `ROADMAP.md`, `QUEUE.md`, `STATE.md`.
-- **Limit:** These documents set direction and queue; they do not certify product features.
+- **Status:** DOCUMENTATION COMMITS WRITTEN AND READ BACK; implementation NOT VERIFIED.
+- **Artifacts and commits:**
+  - `README.md`: `915383d0c5f5a7538fe09688409ba6b72ea6bc9b`
+  - `docs/MASTER_PROMPT.md`: `90fabc363e67fb35be748af5ec28f4ab67debc34`
+  - `docs/governance/CONTROL_INDEX.md`: `5b22df50edb6353d16a399e8df2368875f7bef1d`
+  - `docs/governance/PRODUCT_CONSTITUTION.md`: `962a82efc118533db0171074e8ee42251c8fe39a`
+  - `docs/governance/ADR_REGISTER.md`: `54c1321271fc402efad8d0ae6078cdb8677a785a`
+  - `docs/governance/ROADMAP.md`: `0de6c0a93ad4c49b2adea13b129fbb3206eca3e7`
+  - `docs/governance/QUEUE.md`: `d5effd6150dbd2dd742cbd48502b818f634201bb`
+  - `docs/governance/STATE.md`: `33c626c2d7c05a67b8e9905718ebcb681a87725a`
+  - `docs/governance/NAV_MAP.md`: `cb20c8b5782313bd517f1fbd9739deed744198c9`
+  - `docs/governance/VERIFICATION_PROTOCOL.md`: `97064651cc63f4a65d68e8c40d8b656fc1d8b73b`
+- **Readback:** All 15 target/control files were fetched from `main` after writes. Product/domain markers and expected file contents were present. The fetched blob SHAs were inspected.
+- **Limit:** This was documentation readback, not a full code audit, build, test, migration, provider or deployment verification.
 
 ## Ledger rules
+
 1. Append new entries; do not erase historical evidence.
 2. Every completion cites exact commit SHA and reproducible T1/T2 results.
 3. Distinguish documented policy, implemented control and verified production behavior.
