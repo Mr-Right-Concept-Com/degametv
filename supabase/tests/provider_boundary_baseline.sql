@@ -1,6 +1,7 @@
 -- Run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/provider_boundary_baseline.sql
--- Temporary baseline guard. The four routines/two constraints listed here are known legacy debt.
--- DB-ADAPTER-001 must remove these exceptions and change this test to expect zero.
+-- Provider-boundary acceptance guard.
+-- Zero vendor-specific public routines/constraints/views/enums is the required end state.
+-- Existing legacy violations intentionally fail this test until the reviewed forward migration is applied.
 begin;
 do $$
 declare
@@ -16,13 +17,8 @@ begin
   where n.nspname='public'
     and lower(pg_get_functiondef(p.oid)) ~ '(paystack|flutterwave|stripe|resend|sendgrid|postmark|lovable|gemini|aws4|x-amz-)';
 
-  if v_routines is distinct from array[
-    'admin_configure_email_provider',
-    'admin_configure_payment_provider',
-    'create_guest_payment_order',
-    'get_email_provider_runtime_config'
-  ]::text[] then
-    raise exception 'unexpected_provider_specific_public_routines: %', v_routines;
+  if coalesce(array_length(v_routines, 1), 0) <> 0 then
+    raise exception 'provider_specific_public_routines_found: %', v_routines;
   end if;
 
   select array_agg(c.conname order by c.conname)
@@ -33,11 +29,8 @@ begin
   where n.nspname='public'
     and lower(pg_get_constraintdef(c.oid)) ~ '(paystack|flutterwave|stripe|resend|sendgrid|postmark|lovable|gemini|aws4|x-amz-)';
 
-  if v_constraints is distinct from array[
-    'email_provider_configs_provider_check',
-    'payment_provider_configs_provider_check'
-  ]::text[] then
-    raise exception 'unexpected_provider_specific_public_constraints: %', v_constraints;
+  if coalesce(array_length(v_constraints, 1), 0) <> 0 then
+    raise exception 'provider_specific_public_constraints_found: %', v_constraints;
   end if;
 
   select count(*) into v_view_count
