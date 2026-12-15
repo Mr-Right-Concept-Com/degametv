@@ -1,0 +1,225 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Loader2, Plus, Save, Trash2, RefreshCw, ShieldCheck } from 'lucide-react';
+
+type BrandConfig = {
+  platformName: string;
+  tagline: string;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  fontFamily: string;
+  customDomain: string;
+  controlDomain: string;
+  releaseDomain: string;
+  supportEmail: string;
+  logoUrl: string;
+  faviconUrl: string;
+};
+type BrandProfile = {
+  id: string;
+  brand_key: string;
+  brand_config: Record<string, unknown>;
+  is_public: boolean;
+  version: number;
+  updated_at: string;
+};
+const blankConfig: BrandConfig = {
+  platformName: '', tagline: '', primaryColor: '', secondaryColor: '',
+  accentColor: '', backgroundColor: '', fontFamily: '', customDomain: '',
+  controlDomain: '', releaseDomain: '', supportEmail: '', logoUrl: '', faviconUrl: '',
+};
+
+async function brandingRequest(body: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke('admin-platform-branding', { body });
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+export default function PlatformBrandProfiles() {
+  const [profiles, setProfiles] = useState<BrandProfile[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [brandKey, setBrandKey] = useState('');
+  const [config, setConfig] = useState<BrandConfig>(blankConfig);
+  const [isPublic, setIsPublic] = useState(false);
+  const [reason, setReason] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const selected = profiles.find(profile => profile.id === selectedId) ?? null;
+
+  const loadProfiles = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await brandingRequest({ action: 'list' });
+      const rows = Array.isArray(data?.brands) ? data.brands as BrandProfile[] : [];
+      setProfiles(rows);
+      if (selectedId && !rows.some(row => row.id === selectedId)) setSelectedId(null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Brand profiles could not be loaded.');
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedId]);
+
+  useEffect(() => { void loadProfiles(); }, [loadProfiles]);
+
+  const selectProfile = (profile: BrandProfile) => {
+    setSelectedId(profile.id);
+    setCreating(false);
+    setBrandKey(profile.brand_key);
+    const raw = profile.brand_config ?? {};
+    const next = Object.fromEntries(Object.keys(blankConfig).map(key => [
+      key,
+      typeof raw[key] === 'string' ? raw[key] : '',
+    ])) as BrandConfig;
+    setConfig(next);
+    setIsPublic(profile.is_public);
+    setReason('');
+  };
+
+  const startCreate = () => {
+    setSelectedId(null);
+    setCreating(true);
+    setBrandKey('');
+    setConfig(blankConfig);
+    setIsPublic(false);
+    setReason('');
+  };
+
+  const save = async () => {
+    if (!brandKey.trim() || !/^[a-z][a-z0-9._-]{1,95}$/.test(brandKey.trim())) {
+      toast.error('Brand key must be a lowercase namespaced key, for example platform.partner.');
+      return;
+    }
+    if (!config.platformName.trim()) {
+      toast.error('Enter a platform name.');
+      return;
+    }
+    if (reason.trim().length < 3) {
+      toast.error('Enter an audit reason for this branding change.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const body = creating
+        ? { action: 'create', brandKey: brandKey.trim(), brandConfig: config, isPublic, reason: reason.trim() }
+        : {
+            action: 'update',
+            brandKey: brandKey.trim(),
+            brandConfig: config,
+            isPublic,
+            expectedVersion: selected?.version,
+            reason: reason.trim(),
+          };
+      const data = await brandingRequest(body);
+      if (!data?.success) throw new Error('Brand profile change was rejected.');
+      toast.success(creating ? 'Brand profile created.' : 'Brand profile updated.');
+      await loadProfiles();
+      if (data.brand?.id) setSelectedId(data.brand.id);
+      setCreating(false);
+      setReason('');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Brand profile could not be saved.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!selected || selected.brand_key === 'platform.default') return;
+    if (reason.trim().length < 3) {
+      toast.error('Enter an audit reason before deleting this profile.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const data = await brandingRequest({
+        action: 'delete',
+        brandKey: selected.brand_key,
+        expectedVersion: selected.version,
+        reason: reason.trim(),
+      });
+      if (!data?.success) throw new Error('Brand profile deletion was rejected.');
+      toast.success('Brand profile deleted.');
+      setSelectedId(null);
+      setReason('');
+      await loadProfiles();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Brand profile could not be deleted.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <AdminLayout title="Brand Profiles" description="Create, read, update and delete UUID-backed platform brand profiles. Platform admins control the identity and appearance without changing application code.">
+      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-2">Profiles <Button size="icon" variant="ghost" onClick={() => void loadProfiles()} aria-label="Refresh profiles"><RefreshCw className="h-4 w-4" /></Button></CardTitle>
+            <CardDescription>Each profile has a stable UUID and versioned audit history.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Button className="w-full" onClick={startCreate}><Plus className="mr-2 h-4 w-4" />New profile</Button>
+            {loading && <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading profiles…</div>}
+            {!loading && profiles.map(profile => (
+              <button key={profile.id} type="button" onClick={() => selectProfile(profile)} className={'w-full rounded-lg border p-3 text-left transition-colors ' + (selectedId === profile.id ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50')}>
+                <span className="block font-medium">{typeof profile.brand_config?.platformName === 'string' ? profile.brand_config.platformName : profile.brand_key}</span>
+                <span className="block text-xs text-muted-foreground">{profile.brand_key}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{profile.is_public ? 'Public' : 'Private'} · v{profile.version}</span>
+              </button>
+            ))}
+            {!loading && profiles.length === 0 && <p className="py-4 text-sm text-muted-foreground">No brand profiles found.</p>}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{creating ? 'Create brand profile' : selected ? 'Edit brand profile' : 'Select a profile'}</CardTitle>
+            <CardDescription>{selected ? 'UUID: ' + selected.id : 'Profile records are identified by generated UUIDs. The default profile cannot be deleted.'}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {(creating || selected) ? <>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2"><Label>Brand key</Label><Input value={brandKey} onChange={e => setBrandKey(e.target.value)} disabled={!creating || brandKey === 'platform.default'} placeholder="platform.partner" /></div>
+                <div className="space-y-2"><Label>Platform name</Label><Input value={config.platformName} onChange={e => setConfig({ ...config, platformName: e.target.value })} placeholder="Enter platform name" /></div>
+                <div className="space-y-2"><Label>Tagline</Label><Input value={config.tagline} onChange={e => setConfig({ ...config, tagline: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Support email</Label><Input type="email" value={config.supportEmail} onChange={e => setConfig({ ...config, supportEmail: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Primary color</Label><Input value={config.primaryColor} onChange={e => setConfig({ ...config, primaryColor: e.target.value })} placeholder="#000000" /></div>
+                <div className="space-y-2"><Label>Secondary color</Label><Input value={config.secondaryColor} onChange={e => setConfig({ ...config, secondaryColor: e.target.value })} placeholder="#000000" /></div>
+                <div className="space-y-2"><Label>Accent color</Label><Input value={config.accentColor} onChange={e => setConfig({ ...config, accentColor: e.target.value })} placeholder="#ffffff" /></div>
+                <div className="space-y-2"><Label>Background color</Label><Input value={config.backgroundColor} onChange={e => setConfig({ ...config, backgroundColor: e.target.value })} placeholder="#000000" /></div>
+                <div className="space-y-2"><Label>Font family</Label><Input value={config.fontFamily} onChange={e => setConfig({ ...config, fontFamily: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Custom domain</Label><Input value={config.customDomain} onChange={e => setConfig({ ...config, customDomain: e.target.value })} placeholder="brand.example.com" /></div>
+                <div className="space-y-2"><Label>Control domain</Label><Input value={config.controlDomain} onChange={e => setConfig({ ...config, controlDomain: e.target.value })} placeholder="example.com" /></div>
+                <div className="space-y-2"><Label>Release domain</Label><Input value={config.releaseDomain} onChange={e => setConfig({ ...config, releaseDomain: e.target.value })} placeholder="watch.example.com" /></div>
+                <div className="space-y-2"><Label>Logo URL</Label><Input value={config.logoUrl} onChange={e => setConfig({ ...config, logoUrl: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Favicon URL</Label><Input value={config.faviconUrl} onChange={e => setConfig({ ...config, faviconUrl: e.target.value })} /></div>
+              </div>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isPublic} onChange={e => setIsPublic(e.target.checked)} /> Public profile</label>
+              <div className="space-y-2"><Label>Audit reason</Label><Textarea value={reason} onChange={e => setReason(e.target.value)} placeholder="Why is this brand profile being changed?" /></div>
+              <div className="flex flex-wrap justify-between gap-3">
+                <div>
+                  {selected && selected.brand_key !== 'platform.default' && <Button variant="destructive" onClick={() => void remove()} disabled={saving}><Trash2 className="mr-2 h-4 w-4" />Delete profile</Button>}
+                </div>
+                <Button onClick={() => void save()} disabled={saving}><Save className="mr-2 h-4 w-4" />{saving ? 'Saving…' : creating ? 'Create profile' : 'Save changes'}</Button>
+              </div>
+              {selected?.brand_key === 'platform.default' && <p className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4" />The default platform identity is protected from deletion.</p>}
+            </> : <p className="py-10 text-sm text-muted-foreground">Choose a profile or create a new one.</p>}
+          </CardContent>
+        </Card>
+      </div>
+    </AdminLayout>
+  );
+}
