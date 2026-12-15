@@ -339,6 +339,5 @@
 ## Latest governance pointers
 - Audit report: `21a98dd5f83b07adf3eaa956e350318bf2fd415a`.
 - Queue: `8f13034c397d28c93df9d5b586ab75f8f6066a7a`.
-- State: `8b1d9fe678d41264a2702ff740355c893045c16e`.
 - Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
 
