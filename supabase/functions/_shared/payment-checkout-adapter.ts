@@ -75,7 +75,7 @@ export function buildPaymentCheckoutRequest(
       "line_items[0][price_data][product_data][name]": input.productName,
       "line_items[0][quantity]": "1",
       "metadata[reference]": input.reference,
-      ...Object.fromEntries(Object.entries(input.metadata).map(([key, value]) => ["metadata[" + key + "]", String(value)])),
+      ...Object.fromEntries(Object.entries(input.metadata).filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => ["metadata[" + key + "]", String(value)])),
     });
     body = form.toString();
     contentType = "application/x-www-form-urlencoded";
