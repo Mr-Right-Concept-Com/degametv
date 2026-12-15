@@ -26,8 +26,11 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { label: 'Now Showing', href: '/' },
-    { label: 'Upcoming', href: '/cinema' },
+    { label: 'Home', href: '/' },
+    { label: 'Live', href: '/cinema?type=live' },
+    { label: 'Schedule', href: '/cinema?view=schedule' },
+    { label: 'Originals', href: '/cinema#catalogue' },
+    { label: 'Creators', href: '/producers' },
   ];
 
   const isAdmin = isSuperAdmin || isPlatformAdmin;
