@@ -26,7 +26,7 @@ const defaults: PlatformBranding = {
   customDomain: '',
   supportEmail: '',
   logoUrl: '',
-  faviconUrl: '',
+  faviconUrl: '/brand/platform-icon.svg',
 };
 
 const Context = createContext<PlatformBranding>(defaults);
@@ -254,7 +254,6 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (favicon && brand.faviconUrl) favicon.href = brand.faviconUrl;
-    else if (favicon) favicon.removeAttribute('href');
   }, [brand]);
 
   const value = useMemo(() => brand, [brand]);
