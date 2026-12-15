@@ -11,9 +11,11 @@ export async function getPublicBrandProfiles() {
   const url = new URL(endpoint);
   url.searchParams.set("select", "brand_key,brand_config,is_public");
   url.searchParams.set("is_public", "eq.true");
+  const headers = { apikey: publicKey, Accept: "application/json" };
+  if (publicKey.split(".").length === 3) headers.Authorization = "Bearer " + publicKey;
   const response = await fetch(url.toString(), {
     method: "GET",
-    headers: { apikey: publicKey, Authorization: "Bearer " + publicKey, Accept: "application/json" },
+    headers,
     cache: "no-store",
   });
   if (!response.ok) throw new Error("Public branding adapter request failed: " + response.status);
