@@ -347,3 +347,9 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - **Migration status unchanged:** 274 local migration files / 272 remote records, 26 same-name SQL mismatches, three local-only and three remote-only records. Latest live remote migration version observed: `20261121204623`. Semantic effect reconciliation and disposable DB rehearsal remain outstanding.
 - **Verification status:** no new GitHub Actions run was returned for the latest branding commits; the latest combined commit status currently reports only a Vercel failure caused by the project build-rate-limit/plan gate. This is not a TypeScript/build test result. Do not claim CI passed.
 - **Governance:** all changes above were committed directly to `main`; no GitHub branches or pull requests were created. DEG-BASE-001 remains IN_PROGRESS.
+
+## DEG-BRAND-002 continuation — legacy asset fallback (2026-12-15)
+
+- The live registry still stores legacy `/brand/degametv-lockup.svg` and `/brand/degametv-icon.svg` asset paths. Runtime branding now suppresses those legacy paths after the rename, renders the configured platform name as text when no replacement logo is configured, and uses the neutral `/brand/platform-icon.svg` asset as the favicon/PWA fallback.
+- Static `index.html` favicon references and `public/manifest.webmanifest` now use the neutral icon. Installed PWA identity remains a neutral fallback until a runtime manifest delivery mechanism is added; changing the document title/meta does not retroactively update an already-installed PWA.
+- Latest branding source commit at this entry: `b2f55e8ace4b8e94dc009f44732dd78a4f1bf62e`. No live branding row or schema was changed. Capability migration and Edge Function deployment remain blocked on disposable rehearsal.
