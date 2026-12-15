@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { z } from "npm:zod@3";
 const Body=z.object({amount:z.number().finite().positive().max(10000000),currency:z.string().regex(/^[A-Za-z]{3}$/),idempotencyKey:z.string().uuid()}).strict();
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type, cf-ipcountry","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -51,28 +52,26 @@ Deno.serve(async(req)=>{
   try{
    const target=new URL(String(provider.endpoints.checkout_initialize),provider.base_url);
    if(target.origin!==new URL(provider.base_url).origin)throw new Error("invalid_checkout_endpoint");
-   const adapter=String(provider.settings.checkout_adapter??provider.settings.adapter??provider.provider_key).toLowerCase();
-   const authHeader=typeof provider.settings.credential_header==="string"?provider.settings.credential_header:"Authorization";
-   const authPrefix=typeof provider.settings.credential_prefix==="string"?provider.settings.credential_prefix:"Bearer ";
    const callback=new URL("/payment/return?reference="+encodeURIComponent(reference),siteOrigin).toString();
    const metadata={reference,order_type:"personal_wallet_topup",user_id:user.id};
-   let requestBody:string,contentType="application/json";
-   if(adapter==="stripe"){
-    const form=new URLSearchParams({mode:"payment",success_url:callback+"&session_id={CHECKOUT_SESSION_ID}",cancel_url:callback,customer_email:user.email||"",client_reference_id:reference,
-     "line_items[0][price_data][currency]":currency.toLowerCase(),"line_items[0][price_data][unit_amount]":String(amountMinor),
-     "line_items[0][price_data][product_data][name]":"DeGameTV Personal Wallet top-up","line_items[0][quantity]":"1","metadata[reference]":reference,"metadata[order_type]":"personal_wallet_topup"});
-    requestBody=form.toString();contentType="application/x-www-form-urlencoded";
-   }else if(adapter==="paystack")requestBody=JSON.stringify({email:user.email,amount:amountMinor,currency,reference,callback_url:callback,metadata});
-   else if(adapter==="flutterwave")requestBody=JSON.stringify({tx_ref:reference,amount:amountMajor,currency,redirect_url:callback,customer:{email:user.email},customizations:{title:"DeGameTV",description:"Personal Wallet top-up"},meta:metadata});
-   else if(adapter==="generic")requestBody=JSON.stringify({customer:{email:user.email},amount_minor:amountMinor,currency,reference,callback_url:callback,metadata});
-   else throw new Error("unsupported_checkout_adapter");
-   const response=await fetch(target,{method:"POST",headers:{[authHeader]:authPrefix+provider.credential,"Content-Type":contentType,Accept:"application/json"},body:requestBody,signal:AbortSignal.timeout(15000)});
-   const result:unknown=await response.json().catch(()=>null),data=isRecord(result)&&isRecord(result.data)?result.data:{};
-   let checkoutUrl:string|null=null,checkoutId:string|null=null;
-   if(adapter==="paystack"&&isRecord(result)&&result.status===true){checkoutUrl=typeof data.authorization_url==="string"?data.authorization_url:null;checkoutId=typeof data.reference==="string"?data.reference:reference;}
-   else if(adapter==="stripe"&&response.ok&&isRecord(result)){checkoutUrl=typeof result.url==="string"?result.url:null;checkoutId=typeof result.id==="string"?result.id:null;}
-   else if(adapter==="flutterwave"&&response.ok&&isRecord(result)&&result.status==="success"){checkoutUrl=typeof data.link==="string"?data.link:null;checkoutId=data.id===undefined?null:String(data.id);}
-   else if(adapter==="generic"&&response.ok&&isRecord(result)&&result.authorized===true){checkoutUrl=typeof result.checkout_url==="string"?result.checkout_url:null;checkoutId=typeof result.provider_checkout_id==="string"?result.provider_checkout_id:null;}
+   const checkoutRequest=buildPaymentCheckoutRequest({
+    providerKey:provider.provider_key,
+    credential:provider.credential,
+    settings:provider.settings,
+   },{
+    email:user.email||"",
+    amountMinor,
+    amountMajor,
+    currency,
+    reference,
+    callbackUrl:callback,
+    metadata,
+    productName:"DeGame Personal Wallet top-up",
+    description:"Personal Wallet top-up",
+   });
+   const response=await fetch(target,{method:"POST",headers:checkoutRequest.headers,body:checkoutRequest.body,signal:AbortSignal.timeout(15000)});
+   const result:unknown=await response.json().catch(()=>null);
+   const {checkoutUrl,checkoutId}=parsePaymentCheckoutResponse(checkoutRequest.adapter,response.ok,result,reference);
    if(!response.ok||!checkoutUrl)throw new Error("checkout_initialization_failed");
    const returned=new URL(checkoutUrl),allowed=provider.settings.allowed_checkout_origins;
    if(returned.protocol!=="https:"||!Array.isArray(allowed)||!allowed.includes(returned.origin))throw new Error("untrusted_checkout_origin");
