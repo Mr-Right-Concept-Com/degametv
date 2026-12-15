@@ -25,7 +25,10 @@ Deno.serve(async(req)=>{
   const site=new URL(origin),watch=new URL(parsed.data.watchUrl);
   if(siteError||siteSetting?.is_public!==true||site.protocol!=="https:"||watch.origin!==site.origin)throw new Error("invalid_site_origin");
  }catch{return json(503,{error:"Canonical public site URL is not published. The ticket remains valid."});}
- const {data:brandingRow}=await admin.from("platform_branding_registry").select("brand_config").eq("brand_key","platform.default").eq("is_public",true).maybeSingle();
+ const brandHost=(()=>{try{return new URL(parsed.data.watchUrl).hostname.toLowerCase();}catch{return "";}})();
+ const {data:brandRows}=await admin.from("platform_branding_registry").select("brand_key,brand_config").eq("is_public",true);
+ const domainBrand=(brandRows??[]).find(row=>row.brand_key!=="platform.default"&&[row.brand_config?.customDomain,row.brand_config?.controlDomain,row.brand_config?.releaseDomain].some(domain=>typeof domain==="string"&&domain.trim().toLowerCase()===brandHost));
+ const brandingRow=domainBrand??(brandRows??[]).find(row=>row.brand_key==="platform.default");
  const configuredName=typeof brandingRow?.brand_config?.platformName==="string"?brandingRow.brand_config.platformName.trim():"";
  const brandName=configuredName==="DeGameTV"?"DeGame":configuredName||"Platform";
  const safeBrandName=escapeHtml(brandName);
