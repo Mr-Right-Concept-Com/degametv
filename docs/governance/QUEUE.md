@@ -176,3 +176,12 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - Auth now displays the runtime brand; Contact uses configured support email and dynamic platform name rather than the old DeGameTV mailbox; guest ticket email uses the brand registry for HTML/subject/text.
 - Expanded the focused brand guard to cover Auth/Contact and verify dynamic ticket email composition. Source-level in-memory checks passed; no exact-commit CI result is available yet.
 - Latest branding implementation SHA before this control update: `2b3c181aea9ef5b48bcd47630a159a2af44ebfeb`.
+
+
+## Open — DEG-CI-ENV-001 disposable test environment activation
+
+- **Source implementation:** Admin verification UI, Vault-backed save/status API, GitHub OIDC secret delivery endpoint, Quality Gate and Phase 2 dynamic config bootstrap, SQL proposal and SQL security acceptance test are committed directly to `main`.
+- **Remaining activation:** obtain approval for a Supabase database branch in connected organization `htedyycgxdfxgnqflofb` at quoted cost `$0.01344/hour`; rehearse DEG-BRAND-002, DEG-CI-ENV-001 and DB-ADAPTER-003; generate/apply approved timestamped migrations; deploy both Edge Functions; configure the three non-secret GitHub repository variables; paste dedicated test-project credentials and fixtures in Admin > Verification Environment; run exact-commit database and authenticated E2E gates.
+- **Safety:** no production schema migration, Edge Function deployment, provider activation or test-project creation was performed. The test environment cannot yet be used until the database branch/project is provisioned and the schema/functions are deployed.
+- **Naming:** public platform identity remains runtime-configurable and normalized to DeGame. Historical migration names, repository slug, legacy compatibility values and environment variable names are technical identifiers and are not rewritten.
+- **Latest source implementation commit:** `506350166adea2a85629fe59c484e751c2c9c279`. No new GitHub branches or pull requests.
