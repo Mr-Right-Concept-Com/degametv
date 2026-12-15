@@ -142,3 +142,13 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - CI now fails closed unless a dedicated `SUPABASE_TEST_DB_URL` and authenticated creator/admin/identity E2E fixtures are configured. Quality Gate run `49612817449` failed at the new disposable-DB preflight because that secret is absent; the database tests did not run. Latest corrected-secret-name run `49612845833` was queued.
 - Migration history still has 26 same-name content mismatches, three local-only and three remote-only records. No production migration or history repair has been performed.
 - **Gate remains open:** provision disposable Supabase test project + required GitHub Actions secrets, rehearse DB-ADAPTER-003, regenerate types, and obtain passing DB, authenticated E2E, accessibility and build/typecheck evidence before marking baseline complete.
+
+
+### DEG-BASE-001 — canonical origin + latest verification (2026-12-15)
+
+- Corrected live `platform_settings.public_site_url` from the private preview URL to the verified Vercel production domain `https://degametv.vercel.app` and set `is_public=true`. Read-back verified. This restores the canonical HTTPS-origin precondition used by checkout return, payment status/webhook and ticket email flows. Payment providers remain disabled, so no checkout provider was activated.
+- Added canonical HTTPS-origin assertion to provider boundary SQL test.
+- Added append-only migration guard; CI confirms the migration immutability and inventory steps pass.
+- Run `49613044560`: Edge type checks, lint, typecheck, production build and accessibility passed; DB and authenticated E2E correctly failed closed due missing `SUPABASE_TEST_DB_URL` and test identity secrets.
+- Run `49613395858`: migration guard, inventory, provider guard, npm install, lint and Edge contract tests passed at last inspection; remaining checks were still running. DB test target remains unconfigured.
+- Main remains open on migration history (26 same-name mismatches, three local-only, three remote-only) and provider DB retirement (five routines, two allowlist constraints, two legacy provider config tables plus archived tenant gateway handling). DB-ADAPTER-003 is a proposal only.
