@@ -120,6 +120,26 @@ begin
     raise exception 'invalid_branding_payload' using errcode = '22023';
   end if;
 
+  if p_is_public and exists (
+    select 1
+    from public.platform_branding_registry existing
+    cross join lateral unnest(array[
+      nullif(lower(btrim(existing.brand_config->>'customDomain')), ''),
+      nullif(lower(btrim(existing.brand_config->>'controlDomain')), ''),
+      nullif(lower(btrim(existing.brand_config->>'releaseDomain')), '')
+    ]) as current_domain(domain)
+    cross join lateral unnest(array[
+      nullif(lower(btrim(p_brand_config->>'customDomain')), ''),
+      nullif(lower(btrim(p_brand_config->>'controlDomain')), ''),
+      nullif(lower(btrim(p_brand_config->>'releaseDomain')), '')
+    ]) as incoming_domain(domain)
+    where existing.is_public
+      and existing.brand_key <> p_brand_key
+      and current_domain.domain = incoming_domain.domain
+  ) then
+    raise exception 'branding_domain_already_assigned' using errcode = '23505';
+  end if;
+
   insert into public.platform_branding_registry
     (brand_key, brand_config, is_public, version, updated_by, updated_at)
   values
@@ -164,6 +184,26 @@ begin
   if not found then raise exception 'branding_record_not_found' using errcode = 'P0002'; end if;
   if v_row.version <> p_expected_version then
     raise exception 'branding_version_conflict' using errcode = '40001';
+  end if;
+
+  if p_is_public and exists (
+    select 1
+    from public.platform_branding_registry existing
+    cross join lateral unnest(array[
+      nullif(lower(btrim(existing.brand_config->>'customDomain')), ''),
+      nullif(lower(btrim(existing.brand_config->>'controlDomain')), ''),
+      nullif(lower(btrim(existing.brand_config->>'releaseDomain')), '')
+    ]) as current_domain(domain)
+    cross join lateral unnest(array[
+      nullif(lower(btrim(p_brand_config->>'customDomain')), ''),
+      nullif(lower(btrim(p_brand_config->>'controlDomain')), ''),
+      nullif(lower(btrim(p_brand_config->>'releaseDomain')), '')
+    ]) as incoming_domain(domain)
+    where existing.is_public
+      and existing.brand_key <> p_brand_key
+      and current_domain.domain = incoming_domain.domain
+  ) then
+    raise exception 'branding_domain_already_assigned' using errcode = '23505';
   end if;
 
   v_previous := jsonb_build_object('brand_config', v_row.brand_config,
