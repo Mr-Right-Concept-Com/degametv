@@ -10,6 +10,7 @@ declare
   v_view_count integer;
   v_enum_count integer;
   v_legacy_reference_routines text[];
+  v_legacy_tables text[];
 begin
   select array_agg(p.proname order by p.proname)
     into v_routines
@@ -48,6 +49,16 @@ begin
     raise exception 'legacy_provider_configuration_routines_found: %', v_legacy_reference_routines;
   end if;
 
+  select array_agg(table_name order by table_name)
+    into v_legacy_tables
+  from information_schema.tables
+  where table_schema='public'
+    and table_name in ('payment_provider_configs','email_provider_configs','payment_gateways');
+
+  if coalesce(array_length(v_legacy_tables, 1), 0) <> 0 then
+    raise exception 'legacy_provider_configuration_tables_exposed: %', v_legacy_tables;
+  end if;
+
   select count(*) into v_view_count
   from pg_views
   where schemaname='public'
@@ -69,6 +80,11 @@ begin
   if lower(pg_get_functiondef('public.get_service_provider_admin_secret(text,text)'::regprocedure))
     ~ '(paystack|flutterwave|stripe|resend|sendgrid|postmark|lovable|gemini|aws4|x-amz-)' then
     raise exception 'generic_provider_secret_rpc_contains_vendor_logic';
+  end if;
+
+  if lower(pg_get_functiondef('public.create_guest_payment_order_v3(text,text,uuid,uuid,text,bigint,numeric,numeric,text,text,text,text,text)'::regprocedure))
+    !~ 'health_status[[:space:]]*=[[:space:]]*''healthy''' then
+    raise exception 'guest_checkout_does_not_require_healthy_provider_binding';
   end if;
 end $$;
 rollback;
