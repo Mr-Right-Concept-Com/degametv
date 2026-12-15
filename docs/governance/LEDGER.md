@@ -249,3 +249,23 @@
 - **Change:** the audit now logs all non-blocking violations with impact, rule ID, help URL and target selectors while continuing to fail only on serious/critical findings. This makes the two existing non-blocking `/cinema` findings actionable.
 - **Latest Quality Gate run:** `49559112229` was in progress at last check.
 
+
+
+## DEG-CI-006 — Phase 2 Certification E2E parity verified
+- **Status:** Verified.
+- **Workflow commit:** `a395ef7e4ab3488f8185a69a00406e52ec5f5852`.
+- **Run:** `49558837668` — success.
+- **Result:** Playwright 4 passed, 4 credential-dependent tests skipped. The two Premiere Week desktop/mobile smoke tests passed.
+- **Reason:** Phase 2 workflow now uses the same local placeholder backend fallback as Quality Gate; no production Supabase data is used.
+
+## DEG-A11Y-004 — Non-blocking axe diagnostics
+- **Status:** Implemented; latest run pending.
+- **File/commit:** `scripts/a11y-audit.mjs` — `53bce5be27aa09980fb411c0436a35e535c2a5b6`.
+- **Change:** logs impact, rule ID, help URL and selectors for all findings while still failing only on serious/critical.
+- **Latest Quality Gate:** `49559112229` was in progress at last check; expected to identify two non-blocking `/cinema` findings.
+
+## Latest governance pointers
+- Audit report: `06e9924458495e48ba138dd9f95a719c715cfc47`.
+- Queue: `c2672a4cea984765c1e497f2ca9c1dc6a10d4fe8`.
+- State: `1e5c80016225288b932fc0c567b35a186ccbaf0d`.
+- Navigation map: `386056c35a63218b6bfe1f95d40cd9b16e1caa80`.
