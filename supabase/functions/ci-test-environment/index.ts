@@ -54,7 +54,7 @@ Deno.serve(async req => {
   const missing = required.filter(key => typeof secrets[key] !== "string" || secrets[key].length === 0);
   if (missing.length) return json({ error: "Test environment is incomplete.", missing }, 409);
 
-  if (!/^([a-zA-Z0-9_-]{20,}|sb_publishable_[A-Za-z0-9_-]{10,})$/.test(secrets.publishableKey) ||
+  if (!/^(sb_publishable_[A-Za-z0-9_-]{10,}|[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/.test(secrets.publishableKey) ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(secrets.identityVerificationId) ||
       Object.values(secrets).some(value => typeof value === "string" && /[\r\n]/.test(value))) {
     return json({ error: "Test key, identity fixture or secret formatting is invalid." }, 409);
@@ -66,8 +66,11 @@ Deno.serve(async req => {
   } catch {
     return json({ error: "Disposable database URL is invalid." }, 409);
   }
+  const controlRef = new URL(url).hostname.split(".")[0];
+  const targetRef = targetUrl.hostname.split(".")[0];
+  const databaseMatchesTarget = database.hostname.includes(targetRef) || database.username.endsWith("." + targetRef);
   if (!["postgres:", "postgresql:"].includes(database.protocol) || database.hostname === controlHost ||
-      database.hostname.includes(new URL(url).hostname.split(".")[0])) {
+      database.hostname.includes(controlRef) || database.username.includes(controlRef) || !databaseMatchesTarget) {
     return json({ error: "Database target does not appear to be a separate disposable database." }, 409);
   }
 
