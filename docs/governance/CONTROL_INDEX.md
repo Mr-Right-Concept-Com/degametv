@@ -70,3 +70,7 @@ All future implementation is main-only: commit directly to `main`; do not create
 - [Guest Payment Order SQL Proposal](../architecture/sql/DB-ADAPTER-001-create-guest-payment-order.sql) — review-only forward function replacement that validates opaque payment bindings; not a migration and not applied.
 - [PR #2 Reconciliation — 2026-12-15](../audits/2026-12-15-pr-2-reconciliation.md) — 55-path feature disposition; PR #2 closed without merge.
 - ADR-016 in `ADR_REGISTER.md` extends provider independence to persistence/database, Auth, Storage, Realtime, queues and Vault. The Provider Fabric contract now defines these adapter boundaries and documents current non-conformance.
+
+
+## Founder visual benchmark
+- [DeGame 17-Screen Reference Benchmark](../product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md) — founder-approved mobile and desktop UI/interaction benchmark and acceptance checklist.
