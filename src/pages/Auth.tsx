@@ -114,7 +114,7 @@ export default function Auth() {
               <Play className="w-7 h-7 text-white fill-white" />
             </div>
             <span className="text-2xl font-display font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              DeGameTV
+              DeGame
             </span>
           </div>
 
