@@ -105,3 +105,13 @@ The current Edge Function paths use the generic provider registry, but frontend,
 - The current code-level provider boundary guard does not certify database routines; this document records the DB exceptions until their approved migration is implemented and tested.
 
 **Database Provider Fabric status: NOT COMPLETE.** The generic registry and Vault RPCs are in place, but the four provider-specific public routines and two provider-specific table constraints must be reconciled and retired through a safe forward migration.
+
+
+## 2026-12-15 follow-up evidence
+
+- The only canonical `service_provider_bindings` row is `payments/paystack`, disabled, non-live, health `unknown`, priority 10. Test credential and webhook refs exist; live credential/webhook refs do not. The row's `settings` JSON contains adapter-specific configuration as data; the code-owned adapter consumes it. No active canonical payment binding is enabled.
+- Legacy `payment_provider_configs` rows for Stripe, Paystack and Flutterwave are all disabled/non-live. The legacy Resend row in `email_provider_configs` is disabled/non-live. The separate `payment_gateways` rows show `is_enabled=true` but `is_live=false`; they are legacy records and are not proof of an active canonical provider binding. Reconcile all readers before retiring these rows/tables.
+- Public SQL function scan found exactly the four routines listed above with vendor identifiers. Public views and public enum labels had no provider identifiers. Exactly the two legacy table check constraints listed above contain vendor allowlists.
+- Added `supabase/tests/provider_boundary_baseline.sql`. It temporarily allowlists only those four known legacy routines and two constraints and fails if any new provider-specific public SQL routine/constraint appears; it also asserts that the generic runtime/secret RPCs remain vendor-neutral. After DB-ADAPTER-001/002, change this test to expect zero exceptions.
+- The code-side provider guard now scans Edge Function source for vendor keys as well as direct endpoints, SDK imports and provider wire formats. Provider health probes and adapter-key validation are now in code-owned adapter modules; the admin control plane no longer contains the payment/email adapter allowlists or direct provider health fetch.
+- Database SQL tests remain **NOT RUN** in CI because the linked DB credentials are absent. The baseline SQL test has not been claimed as executed.
