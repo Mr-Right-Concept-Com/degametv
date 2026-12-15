@@ -12,7 +12,7 @@ const configSchema = z.object({
   repository: z.string().regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/),
   ref: z.string().trim().min(3).max(255),
   workflow: z.string().trim().min(3).max(512),
-  oidcAudience: z.string().trim().min(3).max(128),
+  oidcAudience: z.string().trim().regex(/^[A-Za-z0-9._:-]{3,128}$/),
   supabaseUrl: z.string().url().refine(value => value.startsWith("https://"), "HTTPS URL required"),
 });
 const requestSchema = z.discriminatedUnion("action", [
