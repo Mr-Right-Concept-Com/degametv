@@ -1,7 +1,7 @@
 {
-  "name": "DeGame — African Cinema & Live Events",
-  "short_name": "DeGame",
-  "description": "Find your show, get your pass and take your seat. Discover African cinema, premieres and live experiences.",
+  "name": "Platform",
+  "short_name": "Platform",
+  "description": "Your experience. Your platform.",
   "theme_color": "#090909",
   "background_color": "#090909",
   "display": "standalone",
@@ -12,12 +12,5 @@
   "orientation": "any",
   "start_url": "/",
   "scope": "/",
-  "icons": [
-    {
-      "src": "/brand/degametv-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": []
 }
