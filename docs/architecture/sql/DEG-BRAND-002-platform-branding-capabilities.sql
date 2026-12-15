@@ -43,12 +43,12 @@ create table if not exists public.platform_role_capabilities (
   unique (role, capability_id)
 );
 
-insert into public.platform_capabilities (id, capability_key, description)
+insert into public.platform_capabilities (capability_key, description)
 values
-  ('00000000-0000-4000-8000-000000000101', 'platform.branding.read', 'Read platform brand profiles and public identity configuration.'),
-  ('00000000-0000-4000-8000-000000000102', 'platform.branding.create', 'Create platform brand profiles.'),
-  ('00000000-0000-4000-8000-000000000103', 'platform.branding.update', 'Rename the platform and update brand identity, theme, assets and domain metadata.'),
-  ('00000000-0000-4000-8000-000000000104', 'platform.branding.delete', 'Delete non-default platform brand profiles.')
+  ('platform.branding.read', 'Read platform brand profiles and public identity configuration.'),
+  ('platform.branding.create', 'Create platform brand profiles.'),
+  ('platform.branding.update', 'Rename the platform and update brand identity, theme, assets and domain metadata.'),
+  ('platform.branding.delete', 'Delete non-default platform brand profiles.')
 on conflict (capability_key) do update
 set description = excluded.description, is_active = true;
 
