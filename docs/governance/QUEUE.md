@@ -185,3 +185,10 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - **Safety:** no production schema migration, Edge Function deployment, provider activation or test-project creation was performed. The test environment cannot yet be used until the database branch/project is provisioned and the schema/functions are deployed.
 - **Naming:** public platform identity remains runtime-configurable and normalized to DeGame. Historical migration names, repository slug, legacy compatibility values and environment variable names are technical identifiers and are not rewritten.
 - **Latest source implementation commit:** `506350166adea2a85629fe59c484e751c2c9c279`. No new GitHub branches or pull requests.
+
+
+### Founder reference benchmark extension (2026-12-15)
+
+| Order | ID | Work item | Depends on | Status | Exit evidence |
+|---:|---|---|---|---|---|
+| 19 | DEG-DESIGN-REF-001 | Implement the founder-approved 17-screen mobile/desktop reference benchmark across Home, viewer, channel, event/checkout, onboarding, Studio and Mission Control; translate gold reference treatment to DeGame red/black with restrained gold; reconcile before each domain slice and preserve canonical contracts. | DEG-BASE-001; existing domain queue items as applicable | in-progress | All 17 reference compositions mapped to routes/components/services; visual regression at mobile/desktop sizes; every control wired to real authorised behaviour; accessibility and real E2E evidence; no fake metrics/providers or duplicate domain systems |
