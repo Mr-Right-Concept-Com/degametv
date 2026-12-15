@@ -16,7 +16,7 @@ export type PlatformBranding = {
 };
 
 const defaults: PlatformBranding = {
-  platformName: 'DeGameTV',
+  platformName: 'DeGame',
   tagline: 'Your cinema. Your premiere.',
   primaryColor: '#ed1c18',
   secondaryColor: '#171717',
@@ -70,8 +70,11 @@ function parseBranding(value: unknown): PlatformBranding {
     ? value.supportEmail.trim()
     : '';
 
+  const configuredPlatformName = safeText(value.platformName, defaults.platformName, 80);
+
   return {
-    platformName: safeText(value.platformName, defaults.platformName, 80),
+    // Normalize the legacy platform label while preserving custom white-label names.
+    platformName: configuredPlatformName === 'DeGameTV' ? 'DeGame' : configuredPlatformName,
     tagline: safeText(value.tagline, defaults.tagline, 180),
     primaryColor: safeColor(value.primaryColor, defaults.primaryColor),
     secondaryColor: safeColor(value.secondaryColor, defaults.secondaryColor),
