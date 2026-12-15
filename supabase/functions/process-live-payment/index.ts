@@ -1,5 +1,6 @@
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
+import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "npm:zod@3.25.76";
 
@@ -177,31 +178,26 @@ serve(async(req:Request)=>{
    try{
     const checkoutEndpoint=provider.endpoints.checkout_initialize;if(typeof checkoutEndpoint!=="string")continue;const target=new URL(checkoutEndpoint,provider.base_url);
     if(target.origin!==new URL(provider.base_url).origin){await markProviderHealth(db,provider.id,"unhealthy","Checkout endpoint host mismatch.");continue;}
-    const header=typeof provider.settings?.credential_header==="string"?provider.settings.credential_header:"Authorization",prefix=typeof provider.settings?.credential_prefix==="string"?provider.settings.credential_prefix:"Bearer ";
     const callbackUrl=new URL("/payment/return?reference="+reference,siteOrigin).toString();
-    const adapter=String(provider.settings?.checkout_adapter??provider.settings?.adapter??provider.provider_key).toLowerCase();
     const metadata={screening_id:screening.id,stream_id:stream.id,ticket_type:ticketType,country_code:countryCode,reference};
-    let body:string,contentType="application/json";
-    if(adapter==="stripe"){
-     const form=new URLSearchParams({mode:"payment",success_url:callbackUrl+"&session_id={CHECKOUT_SESSION_ID}",cancel_url:callbackUrl,customer_email:email,client_reference_id:reference,
-      "line_items[0][price_data][currency]":currency.toLowerCase(),"line_items[0][price_data][unit_amount]":String(minor),
-      "line_items[0][price_data][product_data][name]":screening.title,"line_items[0][quantity]":"1",
-      "metadata[reference]":reference,"metadata[screening_id]":screening.id,"metadata[stream_id]":stream.id,"metadata[ticket_type]":ticketType,"metadata[country_code]":countryCode});
-     body=form.toString();contentType="application/x-www-form-urlencoded";
-    }else if(adapter==="paystack"){
-     body=JSON.stringify({email,amount:minor,currency,reference,callback_url:callbackUrl,metadata});
-    }else if(adapter==="flutterwave"){
-     body=JSON.stringify({tx_ref:reference,amount:convertedAmount,currency,redirect_url:callbackUrl,customer:{email},customizations:{title:"DeGameTV",description:screening.title},meta:metadata});
-    }else{
-     body=JSON.stringify({customer:{email},amount_minor:minor,currency,reference,callback_url:callbackUrl,metadata});
-    }
-    const response=await fetch(target,{method:"POST",headers:{[header]:prefix+provider.credential,"Content-Type":contentType,Accept:"application/json"},body,signal:AbortSignal.timeout(15000)});
+    const checkoutRequest=buildPaymentCheckoutRequest({
+     providerKey:provider.provider_key,
+     credential:provider.credential,
+     settings:provider.settings,
+    },{
+     email,
+     amountMinor:minor,
+     amountMajor:convertedAmount,
+     currency,
+     reference,
+     callbackUrl,
+     metadata,
+     productName:screening.title,
+     description:screening.title,
+    });
+    const response=await fetch(target,{method:"POST",headers:checkoutRequest.headers,body:checkoutRequest.body,signal:AbortSignal.timeout(15000)});
     const result=await response.json().catch(()=>null);
-    let checkoutValue:string|null=null,checkoutId:string|null=null;
-    if(adapter==="paystack"&&result?.status===true){checkoutValue=typeof result.data?.authorization_url==="string"?result.data.authorization_url:null;checkoutId=typeof result.data?.reference==="string"?result.data.reference:reference;}
-    else if(adapter==="stripe"&&response.ok){checkoutValue=typeof result?.url==="string"?result.url:null;checkoutId=typeof result?.id==="string"?result.id:null;}
-    else if(adapter==="flutterwave"&&response.ok&&result?.status==="success"){checkoutValue=typeof result.data?.link==="string"?result.data.link:null;checkoutId=result.data?.id?String(result.data.id):null;}
-    else if(adapter==="generic"&&response.ok&&result?.authorized===true){checkoutValue=typeof result.checkout_url==="string"?result.checkout_url:null;checkoutId=typeof result.provider_checkout_id==="string"?result.provider_checkout_id:null;}
+    const {checkoutUrl:checkoutValue,checkoutId}=parsePaymentCheckoutResponse(checkoutRequest.adapter,response.ok,result,reference);
     if(!response.ok||!checkoutValue){await markProviderHealth(db,provider.id,"unhealthy","Checkout initialization failed.");continue;}
     const checkout=new URL(checkoutValue),allowed=provider.settings?.allowed_checkout_origins;
     if(checkout.protocol!=="https:"||!Array.isArray(allowed)||!allowed.includes(checkout.origin)){await markProviderHealth(db,provider.id,"unhealthy","Provider returned an untrusted checkout URL.");continue;}
