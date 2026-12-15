@@ -132,10 +132,10 @@ Deno.serve(async req=>{
     const xml="<CompleteMultipartUpload>"+manifest.map(x=>"<Part><PartNumber>"+x.partNumber+"</PartNumber><ETag>&quot;"+x.etag+"&quot;</ETag><ChecksumSHA256>"+x.checksumSha256+"</ChecksumSHA256></Part>").join("")+"</CompleteMultipartUpload>";
     const done=await storage.completeMultipart(session.object_path,session.storage_upload_id,xml);
     if(!done.ok){const detail=(await done.text()).slice(0,400);return json(502,{error:"Storage provider rejected multipart completion.",providerStatus:done.status,detail});}
-    const resultXml=await done.text();storageEtag=xmlValue(resultXml,"ETag")?.replaceAll('"',"")??null;
+    await done.text();
     const head=await storage.headObject(session.object_path);
     const finalBytes=Number(head.headers.get("content-length")??0);
-    if(!head.ok||finalBytes!==Number(session.expected_size_bytes))return json(502,{error:"Completed quarantine object failed final size verification.",providerStatus:head.status,expectedBytes:Number(session.expected_size_bytes),actualBytes:finalBytes});
+    if(!head.ok||finalBytes!==Number(session.expected_size_bytes))return json(502,{error:"Completed quarantine object failed final size verification.",providerStatus:head.status,expectedBytes:Number(session.expected_size_bytes),actualBytes:finalBytes});storageEtag=head.headers.get("etag")?.replaceAll('"',"")??null;
    }
    const {data:job,error:jobError}=await db.from("media_processing_jobs").insert({upload_session_id:session.id,content_id:session.content_id,idempotency_key:"media:"+session.id,status:"QUARANTINED",stage:"inspection",quarantine_path:session.object_path,sha256:null,provenance:{algorithm:"sha256_per_part",expected_sha256:session.expected_sha256??null,parts:manifest,storage_etag:storageEtag,source_filename:session.original_filename,completed_at:new Date().toISOString()}}).select("id,status").single();
    let finalJob=job;if(jobError?.code==="23505"){const {data:existing}=await db.from("media_processing_jobs").select("id,status").eq("idempotency_key","media:"+session.id).single();finalJob=existing;}else if(jobError)return json(503,{error:"Media processing job could not be queued."});
