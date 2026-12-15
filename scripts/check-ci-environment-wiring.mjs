@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(path, "utf8");
 const workflow = read(".github/workflows/quality-gate.yml");
+const phase2Workflow = read(".github/workflows/phase2-certification.yml");
 const adminPage = read("src/pages/admin/settings/PlatformTestEnvironment.tsx");
 const app = read("src/App.tsx");
 const sidebar = read("src/components/admin/AdminSidebar.tsx");
@@ -22,7 +23,8 @@ const checks = [
   ["GitHub OIDC repo/ref/workflow/audience are matched", ["payload.repository", "payload.ref", "payload.workflow_ref", "data.oidcAudience"].every(value => ciFunction.includes(value))],
   ["CI responses are not cached", ciFunction.includes("no-store")],
   ["Quality Gate retrieves dynamic values through OIDC", workflow.includes("Load admin-managed test environment using GitHub OIDC") && workflow.includes("ACTIONS_ID_TOKEN_REQUEST_TOKEN")],
-  ["CI uses no committed placeholder key or direct DB secret fallback", !workflow.includes("ci-placeholder-public-key") && !workflow.includes("secrets.SUPABASE_TEST_DB_URL")],
+  ["Phase 2 Certification also retrieves dynamic values through OIDC", phase2Workflow.includes("Load admin-managed test environment using GitHub OIDC") && phase2Workflow.includes("ACTIONS_ID_TOKEN_REQUEST_TOKEN")],
+  ["CI uses no committed placeholder key or direct DB secret fallback", !workflow.includes("ci-placeholder-public-key") && !workflow.includes("secrets.SUPABASE_TEST_DB_URL") && !phase2Workflow.includes("ci-placeholder-public-key") && !phase2Workflow.includes("secrets.SUPABASE_TEST_DB_URL")],
   ["CI function uses custom OIDC validation while admin API requires Supabase JWT", config.includes("[functions.ci-test-environment]\nverify_jwt = false") && config.includes("[functions.admin-test-environment]\nverify_jwt = true")],
   ["security acceptance test is present and required", securityTest.includes("relforcerowsecurity") && workflow.includes("platform_test_environment_security.sql")],
 ];
