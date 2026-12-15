@@ -75,7 +75,7 @@ export default function WhiteLabel() {
           typeof value[key] === 'string' ? value[key] : fallback;
         setBranding(previous => ({
           ...previous,
-          platformName: textValue('platformName', previous.platformName),
+          platformName: textValue('platformName', previous.platformName) === 'DeGameTV' ? 'DeGame' : textValue('platformName', previous.platformName),
           tagline: textValue('tagline', previous.tagline),
           primaryColor: textValue('primaryColor', previous.primaryColor),
           secondaryColor: textValue('secondaryColor', previous.secondaryColor),
