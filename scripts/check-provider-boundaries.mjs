@@ -47,6 +47,34 @@ for (const scanRoot of scanRoots) {
   }
 }
 
+
+
+// SQL provider-boundary enforcement: reject vendor protocol/allowlist additions in
+// migration files changed by the current commit. Existing historical migrations are
+// immutable evidence and are handled by the database baseline test/reconciliation.
+const sqlProviderHardcode = /\\b(?:paystack|flutterwave|stripe|resend|sendgrid|postmark|lovable|gemini|openai|anthropic)\\b|(?:api\\.(?:paystack|flutterwave|stripe|resend|sendgrid)|generativelanguage\\.googleapis\\.com|x-paystack-signature|x-amz-)/i;
+const legacyMigrationFiles = new Set([
+  "supabase/migrations/20261118003200_vault_backed_email_provider_control_plane.sql",
+]);
+
+async function changedMigrationFiles() {
+  const command = new Deno.Command("git", { args: ["diff", "--name-only", "HEAD^", "HEAD", "--", "supabase/migrations"], stdout: "piped" });
+  const output = await command.output();
+  if (!output.success) return [];
+  return new TextDecoder().decode(output.stdout).trim().split("\\n").filter(Boolean);
+}
+
+const changedMigrations = await changedMigrationFiles();
+for (const path of changedMigrations) {
+  if (legacyMigrationFiles.has(path)) continue;
+  const source = await readFile(resolve(root, path), "utf8");
+  const match = sqlProviderHardcode.exec(source);
+  if (match) {
+    const line = source.slice(0, match.index).split("\\n").length;
+    violations.push({ path, line, label: "provider identifier/protocol in changed SQL migration", token: match[0] });
+  }
+}
+
 if (violations.length) {
   console.error("Provider boundary violations found outside adapter modules:");
   for (const item of violations) console.error(item.path + ":" + item.line + " — " + item.label + " (" + item.token + ")");
