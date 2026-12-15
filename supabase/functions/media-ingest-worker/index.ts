@@ -90,11 +90,11 @@ Deno.serve(async req=>{
   if(p.renditions.some(r=>!r.path.startsWith("jobs/"+job.id+"/")))return json(422,{error:"Rendition path is outside this job's output namespace."});
   for(const r of p.renditions){const head=await requestS3(storage,r.path,"HEAD",{},undefined,storage.deliveryBucket);if(!head.ok)return json(422,{error:"A transcoder rendition is not present in the configured delivery bucket.",path:r.path,status:head.status});}
   const hls=p.renditions.find(r=>r.kind==="hls")!.path,dash=p.renditions.find(r=>r.kind==="dash")!.path,poster=p.renditions.find(r=>r.kind==="thumbnail")!.path,preview=p.renditions.find(r=>r.kind==="preview")?.path;
-  const {data:session}=await db.from("media_upload_sessions").select("owner_id").eq("id",job.upload_session_id).maybeSingle();
-  if(job.content_id&&!session?.owner_id)return json(503,{error:"Media upload ownership could not be verified for content publication."});
+  const {data:session,error:sessionLookupError}=await db.from("media_upload_sessions").select("owner_id").eq("id",job.upload_session_id).maybeSingle();
+  if(job.content_id&&(sessionLookupError||!session?.owner_id))return json(503,{error:"Media upload ownership could not be verified for content publication."});
   const {error:sessionUpdate}=await db.from("media_upload_sessions").update({status:"READY",updated_at:new Date().toISOString()}).eq("id",job.upload_session_id);
   if(sessionUpdate)return json(503,{error:"Media upload session could not be finalized; the transcode callback can be retried."});
-  if(job.content_id){
+  if(job.content_id&&session?.owner_id){
    const {data:content}=await db.from("content").select("metadata").eq("id",job.content_id).maybeSingle();
    const metadata={...(isJsonObject(content?.metadata)?content.metadata:{}),media_ingestion:{status:"READY",job_id:job.id,master_object_path:job.clean_master_path,ready_at:new Date().toISOString()}};
    const {error:contentUpdate}=await db.from("content").update({video_url:job.clean_master_path,hls_manifest_url:hls,dash_manifest_url:dash,poster_url:poster,preview_url:preview??null,captions:toJson(p.subtitles),metadata}).eq("id",job.content_id).eq("creator_id",session.owner_id);
