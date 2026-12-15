@@ -306,3 +306,14 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 - **Compatibility proposal:** `docs/architecture/sql/DB-ADAPTER-002-email-provider-compatibility.sql` bridges legacy email function signatures to the generic registry without naming a vendor; it remains unapplied until live dependency review.
 - **Migration gate:** exact content inventory remains 274 local / 272 remote with 29/29 unmatched content records classified but not replay-safe. No production migration is mapped as safe until semantic/schema dependency verification occurs against the actual DeGame database.
 - **External access (revalidated 2026-12-15):** the connected `Degame TV and Ihostright modules` Supabase account exposes DeGame project `dxijsbbdtwtbwdaajiyn` directly. Live read-only SQL inspection is available. Production mutation remains separately gated; authenticated E2E and disposable migration rehearsal are not yet certified.
+
+
+## Founder 17-screen reference benchmark — 2026-12-15
+
+- Target specification: `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md` (17 supplied mobile/desktop references; target only, not implementation proof).
+- Shared visual tokens: `src/index.css` (global near-black/charcoal foundation, DeGame red primary actions, restrained gold highlight).
+- Existing public Home entry: `/` → `src/pages/Index.tsx` → `MainLayout` / `Navbar` / `Footer`.
+- Existing viewer/event routes: `/cinema`, `/movie/:slug`, `/buy/:slug`, `/watch/:watchCode`, `/live/watch/:streamId`, `/dashboard`.
+- Existing Studio routes: `/studio`, `/studio/create`, `/studio/live/manage`, `/studio/analytics`, `/studio/earnings`, `/studio/team`, `/studio/profile`.
+- Existing Admin routes: `/admin`, `/admin/godmode`, `/admin/filmmaker-applications`, `/admin/studio-applications`, `/admin/settings/*`.
+- Route mapping is preliminary; each screen still requires component/service/schema/permission verification before claiming parity.
