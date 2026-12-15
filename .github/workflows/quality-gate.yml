@@ -70,7 +70,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Test shared Edge Function contracts
-        run: deno test supabase/functions/_shared/country-currency.test.ts supabase/functions/_shared/payment-checkout-adapter.test.ts supabase/functions/_shared/email-delivery-adapter.test.ts supabase/functions/_shared/payment-verification-adapter.test.ts supabase/functions/_shared/payment-refund-adapter.test.ts
+        run: deno test supabase/functions/_shared/country-currency.test.ts supabase/functions/_shared/payment-checkout-adapter.test.ts supabase/functions/_shared/email-delivery-adapter.test.ts supabase/functions/_shared/payment-verification-adapter.test.ts supabase/functions/_shared/payment-refund-adapter.test.ts supabase/functions/_shared/ai-inference-adapter.test.ts
       - name: Type-check every Edge Function
         run: |
           deno check supabase/functions/*/index.ts
