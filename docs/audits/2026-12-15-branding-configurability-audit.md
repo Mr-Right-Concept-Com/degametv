@@ -70,3 +70,15 @@ Added `scripts/check-brand-identity.mjs` and wired it into both the main Quality
 - The identity regression guard now includes Auth and Contact plus assertions that the ticket email uses the runtime brand.
 
 **Support contact note:** the live branding and platform-settings records contain no configured support email. The Contact page therefore shows an explicit unconfigured state and does not fall back to the retired hardcoded mailbox. A platform administrator must set the support email in the canonical brand configuration after the capability migration is rehearsed and enabled.
+
+
+## Full profile CRUD and multi-domain runtime selection — 2026-12-15
+
+- Added `/admin/settings/brand-profiles` with list/create/update/delete operations through `admin-platform-branding`. Each record exposes its generated UUID and optimistic version; audit reason is mandatory; the default profile cannot be deleted.
+- The branding capability model grants read/create/update/delete only to `platform_admin` and `super_admin`. The SQL acceptance test explicitly rejects a `licensee_admin` grant. Public brand profiles cannot claim the same configured custom/control/release hostname.
+- Runtime `BrandingProvider` now selects the public profile whose configured hostname matches the request host, falling back to `platform.default`. Navbar, footer, auth, contact, metadata and transactional ticket email consume that selected profile.
+- Added a replaceable public branding adapter and Vercel `/api/manifest` endpoint. The PWA manifest is generated from the selected public profile at request time, including platform name, tagline, theme/background colors and configured PWA icon. Credential/name/icon changes are not baked into the frontend bundle. Adapter endpoint/key may be configured with `PLATFORM_BRANDING_ADAPTER_URL` and `PLATFORM_BRANDING_ADAPTER_KEY`; current fallback uses the existing public Vite Supabase URL/key.
+- `index.html` now uses generic metadata and the dynamic manifest endpoint. Runtime metadata updates canonical URL, Open Graph/Twitter titles/descriptions/images, favicon and Apple touch icon.
+- Added repository-wide runtime brand-literal scanning (excluding explicit legacy compatibility adapters) and checks for brand CRUD/domain routing/PWA wiring. Both Quality Gate and Phase 2 run the guard and syntax-check the manifest adapter.
+- PWA manifest delivery is now source-wired; installed browser PWAs may refresh their cached manifest on the browser's next update check rather than instantly. Production deployment and browser install/update verification remain outstanding.
+- The brand UUID/capability SQL proposal and CI environment SQL proposal are still not applied. Admin CRUD and dynamic manifest are not yet certified against the live production registry.
