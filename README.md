@@ -46,3 +46,8 @@ npm run dev
 - [Navigation and Implementation Map](docs/governance/NAV_MAP.md)
 
 Root `AGENTS.md` is the agent-discovery entry point. All AI coding agents must read `docs/MASTER_PROMPT.md` and the complete product governance control set before acting.
+
+
+## Mandatory engineering rule — ADR-017
+
+Every implementation slice must pass the independent T1–T5 + PostgreSQL verification protocol before the next slice begins. GitHub Actions/OIDC, Vercel and third-party CI/deployment statuses are not acceptance authority. This rule applies to every contributor and AI agent until the founder explicitly declares DeGame launched and supersedes ADR-017. Read [ADR-017](docs/governance/ADR_REGISTER.md#adr-017--independent-t1t5--postgresql-verification-ci-is-non-authoritative), [Verification Protocol](docs/governance/VERIFICATION_PROTOCOL.md), [AGENTS.md](AGENTS.md) and [agent.md](agent.md).
