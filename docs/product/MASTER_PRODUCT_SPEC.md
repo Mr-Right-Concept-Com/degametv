@@ -564,3 +564,40 @@ A route, component, schema object, mocked test or passing build alone is not pro
 ## 25. Change control
 
 This is the authoritative founder-approved target specification as of 2026-12-15. Existing implementation and domain-specific documents must be reconciled against it before changes. If a current canonical data model, migration, policy or security boundary conflicts with this target, stop the affected slice, document the conflict and resolve it through an ADR. Do not create duplicate systems to make the target appear implemented.
+
+## 26. Founder-approved Creator Pages, reputation and growth extension (2026-12-16)
+
+### 26.1 Creator and Page account model
+- Viewer-to-Creator onboarding is one canonical application flow; legacy URLs redirect to the canonical route.
+- Creator identity verification is personal and reusable. A Page is a separate commercial/public entity owned by a verified person and may require KYB, a legal payout account and separate settlement identity.
+- Page types are configurable by Admin (for example company/studio, event organiser, church/NGO, school); these are Page classifications, not separate paid creator tiers.
+- Page creation, claiming, handle changes, redirects, ownership transfer and removal preserve history and ticket entitlements.
+- Page profile/storefront includes name, handle, logo, followers, content/events, passes, replays, badges and eligible achievements.
+- Page sales and receipts identify the verified legal seller. Page commercial activity remains disabled until KYB and payout approval.
+- Personal/Page context switching changes the active Studio, sales, analytics and payout scope; it must not merge the identities or financial books.
+
+### 26.2 Page team and permissions
+- Reuse existing studio membership, invitation, seat and audit infrastructure where compatible.
+- Page roles: Owner (all Page controls and payout administration), Producer (content/events/live production), Live Operator (broadcast and moderation), Accountant (sales, statements and withdrawals within policy), Analyst (read-only).
+- Team members act through their own verified personal accounts. Every privileged action is attributable and audited.
+- Request-to-join and claim-existing-Page flows prevent duplicate organisations and preserve ownership evidence.
+
+### 26.3 Three independent badge classes
+- Trust: personal identity, Page and team verification.
+- Paid: viewer subscription and Creator/Page subscription.
+- Merit: partner, top creator, top organiser, rising star and configured milestones.
+- Payment never implies trust verification. Expiry/revocation removes the corresponding active badge. Admin manages catalog, eligibility, grant/revoke and audit.
+- A compact badge appears in shared social surfaces; full active set and a privacy-safe evidence detail view appear on profile/Page.
+
+### 26.4 Milestones, plaques and creator progression
+- Configurable creator, studio and organiser milestone tracks cover applicable audience, ticket sales/check-ins, live and watch activity. Tracks are not forced onto entities for which they are irrelevant.
+- Bronze/Silver/Gold/Diamond tiers, thresholds, names and designs are admin-configurable. Achievement calculation is server-authoritative and fraud-aware.
+- Virtual plaques are granted when verified milestones are reached. Physical plaques require review, delivery details, provider fulfilment, tracking and auditable reprints.
+- Creator progression has Creator, Affiliate and Partner levels. Qualification may use suitable follower, ticket, check-in, live/watch metrics and review; not streaming alone.
+- Referral affiliates are separate from creator levels: personal referral links/codes, event-configured shares within admin limits, verified-payment earning, refund reversal, anti-self-referral/fraud controls and an earnings dashboard.
+
+### 26.5 Financial and provider invariants
+- All commissions, referral shares, subscriptions, ticket proceeds, payouts, refunds and reversals use the existing canonical order/payment/wallet/creator revenue ledger. Do not create a second financial journal.
+- Fees, commission rates, thresholds, page types, badge rules, milestone rules and fulfilment providers are configuration, not hardcoded constants.
+- Payments, identity, KYC/KYB, email, media, streaming, storage and physical fulfilment remain capability-based adapters with replaceable providers and Vault-managed credentials.
+- AI may assist discovery, moderation, prechecks and creator workflows; it cannot grant verification, bypass rights, publish around approval, or alter financial truth.
