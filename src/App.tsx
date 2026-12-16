@@ -17,7 +17,8 @@ import { ProtectedCreatorRoute } from "@/components/auth/ProtectedCreatorRoute";
 // End-user pages
 const Index = lazy(() => import("./pages/Index"));
 const Cinema = lazy(() => import("./pages/Cinema"));
-const Auth = lazy(() => import("./pages/Auth"));\nconst Start = lazy(() => import("./pages/Start"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Start = lazy(() => import("./pages/Start"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const MovieLanding = lazy(() => import("./pages/MovieLanding"));
 const ContentLanding = lazy(() => import("./pages/ContentLanding"));
@@ -98,7 +99,8 @@ const App = () => (
               <Route path="/cinema/:id" element={<Navigate to="/cinema" replace />} />
               <Route path="/movie/:slug" element={<FeatureGate featureKey="cinema.catalogue"><MovieLanding /></FeatureGate>} />
               <Route path="/content/:id" element={<FeatureGate featureKey="cinema.catalogue"><ContentLanding /></FeatureGate>} />
-              <Route path="/auth" element={<Auth />} />\n              <Route path="/start" element={<ProtectedRoute><Start /></ProtectedRoute>} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/start" element={<ProtectedRoute><Start /></ProtectedRoute>} />
               <Route path="/creator/onboarding" element={<ProtectedRoute><CreatorOnboarding /></ProtectedRoute>} />
               <Route path="/production" element={<ProductionStorefront />} />
               <Route path="/reset-password" element={<ResetPassword />} />
