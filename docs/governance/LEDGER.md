@@ -678,3 +678,12 @@
 - T1 exact source readback passed; blob e890a14a7c4a668dfb4785f4aa685c49e4df86db.
 - T2/T4/T5 NOT RUN at this exact commit; GitHub Actions for the latest source commit must be checked. No schema change; same canonical public views.
 
+
+
+## 2026-12-16 — Public discovery view security readback
+
+- Read-only PostgreSQL inspection confirmed both public_screenings_catalog and public_content_catalog have reloptions security_invoker=true and security_barrier=true.
+- The underlying screenings RLS SELECT policy for anon/authenticated permits only status=published, event_visibility public/unlisted, and invite_only=false. The content RLS SELECT policy permits only published content. Creator writes remain authenticated and creator-owned.
+- This confirms the Home/Cinema Live Now and catalogue additions are using the existing intentionally public, RLS-filtered read surface rather than bypassing RLS through a view. No DDL or data writes were performed.
+- This is a T3 contract/security readback only; it does not replace browser or authenticated user journey tests.
+
