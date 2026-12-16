@@ -107,3 +107,7 @@ This extension elaborates Phases 1, 5, 8, 9 and 12; it does not replace their ca
 7. 17-screen benchmark: map every desktop/mobile reference to an actual route, canonical data source, authorised action and acceptance test. Visual resemblance alone is not completion.
 
 Implementation state: route consolidation and two contrast fixes are source-implemented; Pages, badge registry, milestone/plaque lifecycle, creator progression and referral system remain open. Exact-commit CI is not green; migration replay and protected test-environment blockers remain separately tracked in QUEUE.md and STATE.md.
+
+## 2026-12-16 — Creator lifecycle verification increment
+
+A small source-only verification increment adds Playwright assertions for the legacy `/apply-filmmaker` and `/filmmaker` redirects and unauthenticated `/studio` access (`7d021d9a300d4da04b19f2bf81ab1d5055afbb00`). These assertions are not yet executed by a confirmed workflow run. The next implementation increment is the full Creator/Studio permission matrix: route entitlement, owner/admin/member capability, action-level server authorization, approval state and denial/revocation tests. Page entity design remains dependent on mapping current Studio identity, membership, legal seller and ledger boundaries.
