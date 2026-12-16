@@ -91,6 +91,8 @@ This slice updates the existing account-entry path rather than replacing Supabas
 
 - Signup now includes password confirmation and a required Terms/Privacy checkbox in the interface. This is a UI gate only; a durable server-side consent audit record is not yet implemented and must not be claimed.
 - Signup success displays an email-verification state and supports resending the confirmation email.
+- New members land on a protected `/start` hub after verification. It offers Watch, Make films, Broadcast live, Host events and Build an organization pathways without creating separate accounts.
+- Each creator pathway enters the existing Creator/Studio onboarding route with a role-specific heading; the organization path preselects the existing Studio account type. Existing KYC/KYB, application review and permission gates remain in force.
 - The email confirmation redirect can return to the originally requested internal route.
 - Protected routes preserve the destination when sending an anonymous user to sign-in.
 - Creator onboarding now exposes a journey checklist based on existing account verification, KYC/KYB references and creator application status. Unfinished form entries are not persisted yet.
@@ -98,7 +100,7 @@ This slice updates the existing account-entry path rather than replacing Supabas
 - Social login remains intentionally absent until an identity provider is configured and verified.
 - No new database tables, auth providers, wallets or live database changes are introduced.
 
-**Next implementation slices:** persist first-session profile and checklist progress against confirmed contracts; add a server-side consent audit; then improve Creator/Studio application lifecycle and test the full authenticated journey. Keep the creator application and monetization/verification gates distinct from viewer signup.
+**Remaining work / constraints:** first-session profile and checklist form progress are not yet persisted; the Terms/Privacy checkbox is still a UI-only gate without a durable server-side consent audit; role paths currently converge on the existing Creator/Studio application contract rather than separate role-specific backend workflows. Do not claim broadcaster/event organizer/organization provisioning is complete until the relevant server-side contracts, permissions and authenticated E2E tests are verified. Fix the existing migration/CI baseline before schema changes. The next implementation slice is to persist profile/progress against confirmed contracts, add the consent audit, and finish authenticated lifecycle coverage. Keep the creator application and monetization/verification gates distinct from viewer signup.
 
 ## 5. Official reference material
 
