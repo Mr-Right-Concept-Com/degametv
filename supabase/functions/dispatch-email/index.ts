@@ -55,7 +55,8 @@ Deno.serve(async (req) => {
           sendUrl = new URL(endpoint,base);
           if (sendUrl.origin !== base.origin) continue;
         } catch { continue; }
-        const fromName = typeof config.settings?.from_name === "string" ? config.settings.from_name : "DeGameTV";
+        const configuredFromName = config.settings?.from_name;
+        const fromName = typeof configuredFromName === "string" && configuredFromName.trim() ? configuredFromName.trim() : "Platform";
         const fromEmail = typeof config.settings?.from_email === "string" ? config.settings.from_email : "";
         const replyTo = typeof config.settings?.reply_to === "string" ? config.settings.reply_to : null;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) continue;
