@@ -20,7 +20,7 @@ const contentRowSchema = z.object({
 type ContentRow = z.infer<typeof contentRowSchema>;
 
 const screeningRowSchema = z.object({
-  id: z.string(), content_id: z.string().nullable().optional(), event_type: z.string().nullable().optional(),
+  id: z.string(), content_id: z.string().nullable().optional(), event_type: z.string().nullable().optional(), lifecycle: z.string().nullable().optional(),
   title: z.string(), slug: z.string(), description: z.string().nullable().optional(),
   poster_url: z.string().nullable().optional(), banner_url: z.string().nullable().optional(),
   screening_date: z.string().nullable().optional(), duration: z.number().nullable().optional(),
@@ -46,7 +46,7 @@ function CinemaContent() {
       try {
         const [titleData, screeningData] = await Promise.all([
           fetchCatalogRows({ view: 'public_content_catalog', select: 'id,title,type,description,poster_url,genres,release_date', order: 'created_at.desc', signal: controller.signal }, contentRowSchema),
-          fetchCatalogRows({ view: 'public_screenings_catalog', select: 'id,content_id,title,slug,description,poster_url,banner_url,screening_date,duration,location_pricing,status,event_type,star_rating,age_rating', filters: { status: 'eq.published' }, order: 'screening_date.asc', signal: controller.signal }, screeningRowSchema),
+          fetchCatalogRows({ view: 'public_screenings_catalog', select: 'id,content_id,title,slug,description,poster_url,banner_url,screening_date,duration,location_pricing,status,event_type,lifecycle,star_rating,age_rating', filters: { status: 'eq.published' }, order: 'screening_date.asc', signal: controller.signal }, screeningRowSchema),
         ]);
         if (active) { setTitles(titleData); setScreenings(screeningData); }
       } catch (error) {
@@ -60,7 +60,7 @@ function CinemaContent() {
     return () => { active = false; controller.abort(); };
   }, []);
 
-  const filtered = screenings.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()) && (contentFilter !== 'live' || s.event_type === 'live'));
+  const filtered = screenings.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()) && (contentFilter !== 'live' || s.event_type === 'live' || s.lifecycle?.toLowerCase() === 'live'));
   const filteredTitles = titles.filter(title => title.title.toLowerCase().includes(searchQuery.toLowerCase()) || (title.genres || []).some(genre => genre.toLowerCase().includes(searchQuery.toLowerCase())));
 
   const getPrice = (pricing: unknown) => {
