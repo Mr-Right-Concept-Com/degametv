@@ -87,3 +87,32 @@ The references' sample names, users, revenue, viewer counts, stream status, even
 8. Complete native/PWA parity, accessibility, visual regression and full authenticated E2E.
 
 The ordered repository queue and domain dependencies remain authoritative. This benchmark does not authorize unsafe schema changes, provider activation, production deployment or fabricated T2 evidence.
+
+
+## 8. P0 implementation evidence tracker (updated 2026-12-16)
+
+This tracker records source changes separately from runtime/backend acceptance. A screen is not complete merely because its route or visual shell exists.
+
+| Reference | Current source disposition | Evidence / remaining acceptance |
+|---|---|---|
+| M03 | **PARTIAL — [STATIC-VERIFIED]** | Existing `src/pages/studio/StudioSubmit.tsx` provides a multi-step creator submission flow, validation, draft persistence, media upload and server-backed submission/publishing paths. Full M03 parity still requires a dedicated review of timezone-aware event scheduling, ticket-tier configuration, public pass preview and rights/delivery readiness UX. |
+| D02 | **PARTIAL — [STATIC-VERIFIED]** | Same canonical Studio submission flow is responsive, but the desktop split-form/live preview and complete ticketing/rights/delivery/review presentation are not yet evidenced as matching D02. |
+| M06 | **PARTIAL — [STATIC-VERIFIED]** | `src/pages/LiveWatch.tsx` provides protected playback authorization, retry recovery, creator contribution UI/feed and gift overlay. Commit `31c022ecc7455e8435455c5d512b981a256991eb` adds working share, mute/unmute and retry controls; clipping is explicitly disabled with reason. Live chat, polls and seat reservations remain unavailable. |
+| M07 | **PARTIAL — [STATIC-VERIFIED]** | M07 is the same live-room interaction contract as M06; no separate duplicate feature is required. It inherits the M06 implementation and gaps. |
+| D06 | **PARTIAL — [STATIC-VERIFIED]** | Desktop uses the same `LiveWatch` route and contribution feed. Full desktop chat/polls/gifts panel/seat map and responsive multi-panel parity remain open. |
+| M08 | **PARTIAL — [STATIC-VERIFIED]** | `src/pages/BuyTicket.tsx` has server-mediated live checkout, configured payment-method discovery, pending/failed/verified payment-status handling, free claims and canonical ticket confirmation paths. Remaining: reconcile order/tier/tax/fee quote semantics, exact canonical QR/pass display, refund/trust detail and exact D05/M08 visual acceptance. |
+| D05 | **PARTIAL — [STATIC-VERIFIED]** | Checkout reuses the same server-authoritative purchase flow as M08; a complete public event microsite and desktop side-panel composition are not yet evidenced. |
+
+### Database capability inspection
+
+Connected read-only schema inspection found canonical `screening_comments`, `live_reactions`, `event_contributions`, `tickets`, `screening_tickets`, `guest_payment_orders`, `live_payment_orders`, `screenings`, `live_streams` and `screening_playback_sessions` objects. Existing contribution checkout and payment verification functions are present in source. The inspected public schema did **not** expose dedicated broadcast-chat, live-poll, seat-map or seat-reservation tables/RPCs. `screening_comments` is a screening comment facility, not a confirmed stream-chat/moderation contract; it must not be silently repurposed as one. No duplicate tables or production migrations were created.
+
+### Exact commit and verification record
+
+- Starting main HEAD: `5cc3c911f7d6e43ce391140e428196b37090fea8`.
+- `31c022ecc7455e8435455c5d512b981a256991eb` — `src/pages/LiveWatch.tsx`: share action (Web Share/clipboard fallback), audio mute toggle, explicit disabled clip capability, playback recovery action and honest unavailability notice for chat/polls/seats.
+- [STATIC-VERIFIED] Source and connected schema/policy inspection only; no schema writes.
+- [UNVERIFIED] No local build, lint, typecheck, browser runtime or authenticated E2E was executed in this connector session.
+- GitHub combined status reports a Vercel context as `success`; this is not evidence that all repository quality gates or P0 acceptance tests passed. No GitHub Actions workflow run was returned for this commit.
+
+**Overall P0 status: IN PROGRESS.** None of M03/M06/M07/M08/D02/D05/D06 is certified complete by this tracker.
