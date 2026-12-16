@@ -4,7 +4,7 @@ import { PromoBanner } from '@/components/cinema/PromoBanner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Play, Ticket, Clock, Calendar, ArrowRight, Loader2, Film } from 'lucide-react';
+import { Play, Ticket, Clock, Calendar, ArrowRight, Loader2, Film, Radio } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -14,7 +14,7 @@ const screeningSchema = z.object({
   description: z.string().nullable().optional(), poster_url: z.string().nullable().optional(),
   banner_url: z.string().nullable().optional(), screening_date: z.string().nullable().optional(),
   duration: z.number().nullable().optional(), location_pricing: z.unknown().nullable().optional(),
-  status: z.string(),
+  status: z.string(), lifecycle: z.string().nullable().optional(), event_type: z.string().nullable().optional(),
 });
 type Screening = Omit<z.infer<typeof screeningSchema>, 'location_pricing'> & { location_pricing: { nigeria?: number | string } | null };
 
@@ -36,6 +36,42 @@ function formatStartsIn(target: Date, now: number): string {
   if (days > 0) return `Starts in ${days}d ${hours}h`;
   if (hours > 0) return `Starts in ${hours}h ${minutes}m`;
   return `Starts in ${minutes}m`;
+}
+
+function LiveNowSection({ screenings, loading }: { screenings: Screening[]; loading: boolean }) {
+  return (
+    <section className="border-b border-white/5 bg-[#0b0b0b] py-8 sm:py-10" aria-labelledby="live-now-heading">
+      <div className="container mx-auto px-5">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary">Happening now</p>
+            <h2 id="live-now-heading" className="text-xl font-bold tracking-tight text-white sm:text-2xl">Live Now</h2>
+          </div>
+          <Link to="/cinema?type=live" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80">Explore live events <ArrowRight className="h-3.5 w-3.5" /></Link>
+        </div>
+        {loading ? (
+          <div className="flex items-center gap-2 py-5 text-sm text-white/55"><Loader2 className="h-4 w-4 animate-spin" />Checking live events…</div>
+        ) : screenings.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-6 text-sm text-white/55">No events are live right now. Browse the upcoming premieres below.</div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {screenings.map((screening) => (
+              <article key={screening.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
+                <Link to={`/movie/${screening.slug}`} className="group flex min-h-[112px] gap-4 p-3 transition-colors hover:bg-white/[0.035]">
+                  {screening.poster_url ? <img src={screening.poster_url} alt="" loading="lazy" className="h-24 w-16 shrink-0 rounded-lg object-cover" /> : <div aria-hidden="true" className="grid h-24 w-16 shrink-0 place-items-center rounded-lg bg-white/5"><Film className="h-6 w-6 text-white/35" /></div>}
+                  <div className="min-w-0 flex-1 py-1">
+                    <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-destructive"><Radio className="h-3 w-3" />Live now</span>
+                    <h3 className="line-clamp-2 text-sm font-semibold text-white group-hover:text-primary">{screening.title}</h3>
+                    <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">View live event <ArrowRight className="h-3 w-3" /></p>
+                  </div>
+                </Link>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }
 
 function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; loading: boolean }) {
@@ -155,7 +191,7 @@ export default function Index() {
       try {
         const rows = await fetchCatalogRows({
           view: 'public_screenings_catalog',
-          select: 'id,title,slug,description,poster_url,banner_url,screening_date,duration,location_pricing,status',
+          select: 'id,title,slug,description,poster_url,banner_url,screening_date,duration,location_pricing,status,lifecycle,event_type',
           filters: { status: 'eq.published' }, order: 'screening_date.asc', signal: controller.signal,
         }, screeningSchema);
         const normalized = rows.map(row => {
@@ -183,6 +219,8 @@ export default function Index() {
     return Number.isFinite(date) && date >= now;
   });
   const featuredScreening = upcomingScreenings[0] || null;
+  // The public catalogue's lifecycle projection is authoritative; do not infer LIVE from a clock or client-side stream status.
+  const liveScreenings = screenings.filter(screening => screening.lifecycle?.toLowerCase() === 'live');
 
   // Countdown
   const targetDate = featuredScreening?.screening_date
@@ -287,6 +325,7 @@ export default function Index() {
         </div>
       </section>
 
+      <LiveNowSection screenings={liveScreenings} loading={loading} />
       <PremiereWeekStrip screenings={upcomingScreenings} loading={loading} />
 
       {/* Featured / Coming Up */}
