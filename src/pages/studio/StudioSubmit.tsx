@@ -242,7 +242,7 @@ export default function StudioSubmit() {
     setProvisioningEncoder(true);
     try {
       const { data, error } = await supabase.functions.invoke('media-provider-control', {
-        body: { action: 'create_live', screeningId: createdScreeningId, title: form.project_title, description: form.description, recordingEnabled: form.auto_convert_to_vod },
+        body: { action: 'create_live', screeningId: createdScreeningId, title: form.project_title, description: form.description, recordingEnabled: form.auto_convert_to_vod, idempotencyKey: (() => { const key = `degametv:live-provision:${createdScreeningId}`; const existing = localStorage.getItem(key); if (existing) return existing; const next = crypto.randomUUID(); localStorage.setItem(key, next); return next; })() },
       });
       if (error || !data?.success || typeof data.streamKey !== 'string' || typeof data.ingestUrl !== 'string') {
         toast.error(data?.error || 'A configured streaming provider is required before an encoder can be provisioned.');
