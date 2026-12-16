@@ -428,3 +428,11 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 - Consolidates the 277-file migration reconciliation blocker, guarded local replay mismatch, existing canonical Supabase project strategy, read-only RLS/financial/seat/seller findings, and required additive backend contracts for creator drafts, seller identity, seat lifecycle, Pages, badges, milestones/plaques, progression and referrals.
 - This artifact is documentation only. No migration, schema, production data, Auth user, secret or provider configuration was changed.
 
+
+
+## 2026-12-16 — Client preview deployment status
+
+- Latest main commit at this check: 34441960deb3661c0b9fd4b2958b72ea9494409a.
+- GitHub combined status reports Vercel = FAILURE with target `upgradeToPro=build-rate-limit`. This is a Vercel build quota/plan limit, not a source build result. Phase 2 Certification separately passed lint/typecheck/build/public browser E2E for code at 9ec144e2c1736b98f70acdd77bc5ec9e5e844094.
+- No deployment was forced and no hosting plan/billing changes were made. Client preview is source-buildable but the latest Vercel preview deployment is BLOCKED by the current Vercel build-rate limit.
+
