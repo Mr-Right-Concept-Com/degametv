@@ -183,6 +183,7 @@ export default function Index() {
   const [screenings, setScreenings] = useState<Screening[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -210,7 +211,14 @@ export default function Index() {
     };
     void fetchData();
     return () => { active = false; controller.abort(); };
-  }, []);
+  }, [reloadKey]);
+
+  const retryFeatured = () => {
+    setScreenings([]);
+    setLoadError('');
+    setLoading(true);
+    setReloadKey(key => key + 1);
+  };
 
   const now = Date.now();
   const upcomingScreenings = screenings.filter(screening => {
@@ -266,6 +274,12 @@ export default function Index() {
 
           {loading ? (
             <div className="py-12"><Loader2 className="w-8 h-8 animate-spin text-primary-foreground mx-auto" /></div>
+          ) : loadError ? (
+            <div className="max-w-xl py-8" role="alert">
+              <h1 className="mb-3 text-3xl font-extrabold text-white sm:text-4xl">Featured experiences are unavailable.</h1>
+              <p className="mb-6 text-sm text-white/70">We could not load the live catalogue. Your connection or the catalogue service may be temporarily unavailable.</p>
+              <Button onClick={retryFeatured} size="lg" className="rounded-full">Try again</Button>
+            </div>
           ) : featuredScreening ? (
             <>
               <h1 className="mb-4 max-w-4xl text-left text-4xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-5xl md:text-7xl lg:text-8xl">
