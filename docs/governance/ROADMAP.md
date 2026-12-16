@@ -93,3 +93,17 @@ Run complete acceptance suite, accessibility, load/soak, resilience, backup/rest
 ## Roadmap governance
 
 Refine phases only after repository evidence. Preserve queue history and dependencies. Do not mark a phase complete because its documentation or UI exists. The detailed target and acceptance journeys live in `docs/product/MASTER_PRODUCT_SPEC.md`.
+
+## Founder blueprint extension — Pages, reputation and creator growth (2026-12-16)
+
+This extension elaborates Phases 1, 5, 8, 9 and 12; it does not replace their canonical domain boundaries.
+
+1. Creator identity and application: one canonical Creator onboarding route; existing KYC/KYB, creator cases, studio accounts, team membership, Vault and audit controls remain authoritative.
+2. Pages: first-class Page entity with owner, handle, logo, followers, Page storefront, Page team, legal seller identity, verification, separate Page wallet/settlement ownership and claim/merge/handle redirect governance. Page creation requires verified personal owner; commercial activity requires Page KYB and payout approval.
+3. Page permissions: Owner, Producer, Live Operator, Accountant and Analyst capabilities. Reuse studio memberships/invitations when domain semantics match; do not add a duplicate seat system.
+4. Badges: three separate trust, paid and merit classes. Paid subscription never implies verification. Registry, eligibility rules, expiry, revocation, grant/revoke and display are admin-configurable and auditable.
+5. Milestones and plaques: creator, studio and organizer tracks with configurable audience, ticket sales/check-ins, live, watch and other eligible metrics; virtual achievement first, physical fulfilment only after fraud review and provider confirmation.
+6. Creator levels and referral: Creator/Affiliate/Partner progression and referral affiliate earning are distinct systems. Eligibility and commission values are admin-configurable; earnings post only after verified payment and reverse on refund. Use the existing ledger.
+7. 17-screen benchmark: map every desktop/mobile reference to an actual route, canonical data source, authorised action and acceptance test. Visual resemblance alone is not completion.
+
+Implementation state: route consolidation and two contrast fixes are source-implemented; Pages, badge registry, milestone/plaque lifecycle, creator progression and referral system remain open. Exact-commit CI is not green; migration replay and protected test-environment blockers remain separately tracked in QUEUE.md and STATE.md.
