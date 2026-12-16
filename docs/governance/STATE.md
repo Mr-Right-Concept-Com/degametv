@@ -446,3 +446,11 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Commit `7d021d9a300d4da04b19f2bf81ab1d5055afbb00` adds browser assertions for both legacy creator application aliases and unauthenticated Studio access.
 - [SOURCE-COMMITTED] The tests are in the public Playwright spec; [NOT RUN] no workflow run was returned for the exact commit. No authenticated creator lifecycle test is claimed.
 - Permission inspection: protected Studio shell checks creator/admin platform role and approved Studio account; team Edge Function separately checks owner or active ADMIN membership for invitation/member administration. Route-level team-role capability mapping is still incomplete.
+
+
+## 2026-12-16 — Studio team authorization increment
+
+- Current source cursor: `bc4d08c772b606e4b4255a5db885b7c8391a093a` (main), with preceding corrective commits `a890a1125fa7fc23cf2e7da35d6d3509649abdf2`, `4b238758b5c4d3a660073744d94d975497e7ade6`, `be567ec5055fb7cc4799771cec53986a0eca82af`, and `38112ae4e5683ff65c274293b67113c9f179fd49`.
+- Studio team permissions now have a shared pure policy and Deno contract tests. Owner can manage all non-owner roles and ADMIN invitations. ADMIN can manage ordinary member roles/invitations but cannot grant, demote or revoke ADMIN. Non-admin members cannot manage team membership. OWNER membership remains immutable.
+- Exact push CI: lint/typecheck/build passed; public Playwright passed 4/4; accessibility passed; Edge Function type checks and shared contract tests passed. Overall workflows remain failed solely at protected CI environment bootstrap (required OIDC variables unset) and local Supabase migration replay. Authenticated E2E did not run. These are not production runtime certifications.
+- Supabase schema inspection was read-only. No Page table exists. Existing Studio identity, membership/invitation, channel, content and financial ledger tables were inventoried. No migration or production data write was made.
