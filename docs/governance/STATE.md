@@ -462,3 +462,11 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - `ProtectedCreatorRoute` now accepts either an approved creator-owned Studio account or an active membership in an approved Studio; it does not grant a global `creator` role to team members.
 - Team & Promotion loads owner/member context, restricts roster retrieval to Owner/ADMIN and no longer uses the retired Business-tier paywall as the team-seat entitlement.
 - Source commits: `7d5bd13374eebad49808694c97d2eb00bc6fb1af`, `d7d489b76f458ec322b6a9ded02085f3fb460cb1`, `648c3cc2d532ccdebddb7ffc714eb5b37e754acb`, `82d4388f1e929708227cdb6edcc25ad7318667bd`. Exact-commit CI and authenticated member E2E are pending; feature-level permissions for every Studio page/action remain open.
+
+
+## 2026-12-16 — ADR-017 verification constitution
+
+- Founder accepted ADR-017: independent T1–T5 + direct PostgreSQL verification is mandatory after every implementation slice and before the next slice begins, through founder-declared launch unless superseded by a new accepted ADR.
+- GitHub Actions/OIDC, Vercel and third-party CI/deployment statuses are supplementary telemetry only, not acceptance authority.
+- Exact-commit source read-backs, independently executed static checks, direct PG checks where applicable, functional/authenticated negative-path tests and actual runtime verification are required. Unexecuted checks remain BLOCKED/UNVERIFIED/NOT TESTED.
+- This is a governance rule only; it does not retroactively certify any source slice or alter production data. Re-verify the current onboarding/start-hub slice before continuing product implementation.
