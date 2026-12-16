@@ -161,8 +161,13 @@ export function TierUpgradeCard() {
       if (tier === "business" && businessVerificationId) {
         const providerRun = await invokeFn<unknown>("run-business-provider", { verificationId: businessVerificationId });
         const providerResult = providerResponseSchema.safeParse(providerRun.data);
-        if (providerRun.ok && providerResult.success && providerResult.data.studioActivated) toast.success("Business and bank checks passed. Studio is activated.");
-        else toast.success("Business application submitted. Provider checks or manual review are pending.");
+        if (!providerRun.ok || !providerResult.success) {
+          toast.warning("Business application submitted, but automated provider verification could not be completed. Manual review is required; verification has not been granted.");
+        } else if (providerResult.data.studioActivated) {
+          toast.success("Business and bank checks passed. Studio is activated.");
+        } else {
+          toast.message("Business application submitted. Provider checks are pending review.");
+        }
       } else {
         toast.success(tier === "business" ? "Business verification submitted securely for review." : "Creator tier selected — pending review");
       }
