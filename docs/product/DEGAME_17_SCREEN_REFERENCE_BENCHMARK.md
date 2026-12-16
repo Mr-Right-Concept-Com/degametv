@@ -152,3 +152,13 @@ Migration reconciliation is deferred to Lovable when credits refresh. This does 
 
 The route-by-route audit is recorded in `docs/product/DEGAME_17_SCREEN_ROUTE_AUDIT.md`. It is source-level only; no screen is newly certified complete. Existing `/studio/page` is a private Studio-account workspace, not yet a public Page storefront. Badge, achievement, plaque, progression and referral subsystems are not certified implemented. Original M01–M10 and D01–D07 references remain mandatory acceptance designs; M06/M07 share one canonical live-room implementation.
 
+
+
+## 2026-12-16 — P0 Home Live Now implementation
+
+- `77bd10148b74b8e06897c6eb8480f002066d2a3d` adds the Live Now section to `src/pages/Index.tsx`.
+- Uses only `public_screenings_catalog.lifecycle` from the existing public catalogue view; no direct browser access to owner-scoped `live_streams`, no client-inferred live state, no fabricated stream IDs or viewer counts.
+- Real cards navigate to `/movie/:slug` and the existing `LifecycleBanner` event entry/checkout behavior.
+- Canonical Supabase read-only inspection confirmed the view exposes lifecycle/event type and is restricted to published public/unlisted non-invite-only screenings. No active live_streams rows were present at inspection time.
+- T1 exact source readback passed (blob `7b3dba0feaf3fdcde7ded805f54a9b589e33b3ba`). T2/T4/T5 not run; visual and runtime acceptance remains open. No screen marked complete.
+
