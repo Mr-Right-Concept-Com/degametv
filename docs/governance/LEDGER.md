@@ -867,3 +867,12 @@
 
 - Follow-up commit 456ce8c94e41fd75e5f387c176be36cb6724748a distinguishes automated business-provider verification failure from successful activation and ordinary pending review. If the provider call fails or returns an invalid contract, the UI now warns that verification was not granted instead of displaying a success toast. Exact source readback passed (blob 2d1ea0e099d1550dd4116fecc3e613294c2399ce).
 
+
+
+## 2026-12-16 — Creator dashboard financial source unification
+
+- **Commit:** 9ec144e2c1736b98f70acdd77bc5ec9e5e844094 — src/pages/studio/StudioDashboard.tsx.
+- Replaced the dashboard's direct wallet_ledger sales-only aggregation (which omitted refund/reversal/withdrawal effects) with the existing wallet_balance_by_currency RPC, and renamed the metric to “Available balance” using the RPC's withdrawable amount grouped by transaction currency.
+- T3 read-only PostgreSQL inspection confirmed the RPC filters wallet_ledger by the requested user_id and enforces _user_id = auth.uid() or super-admin; it subtracts non-rejected/non-failed withdrawals and separates escrow from withdrawable balance. No new wallet, ledger or balance calculation introduced.
+- T1 exact source readback passed; blob 1663114c0970c7133ad816d60567068001465b16. T2/T4/T5 pending CI and authenticated dashboard journeys.
+
