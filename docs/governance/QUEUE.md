@@ -330,3 +330,14 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 - Home Live Now source change is committed but remains UNVERIFIED pending lint/typecheck/build, visual checks, browser E2E and runtime. Do not mark Home complete.
 - No active `live_streams` rows were present during the read-only backend inspection. The public discovery view exposes the canonical screening lifecycle but not a public stream identifier; therefore the new Home card links to the existing event detail route rather than bypassing ticket/playback authorization.
 
+
+
+### P0 current progress and next target
+
+- Home: Live Now rail uses existing public lifecycle; catalogue failure/retry now distinct from empty state. PARTIAL/UNVERIFIED.
+- Cinema: Live filter aligned to public lifecycle. PARTIAL/UNVERIFIED.
+- Event details: network/catalogue error distinct from missing event, with retry. PARTIAL/UNVERIFIED.
+- Next target: Ticket checkout and seller identity. Inspect server quote/payment/verified ticket contracts and the public seller identity surface first. If the existing public contract does not expose a safe verified seller identity, record it as a backend contract gap; do not query private KYC/profile fields or fabricate a verification badge.
+- CI status: Phase 2 Certification run `49919970488` was queued; Vercel returned a build-rate-limit failure status. Await actual Actions results and do not infer build pass/fail from Vercel's quota status.
+- All three viewer surfaces remain unverified until static gates, visual comparison, browser E2E and runtime checks pass.
+
