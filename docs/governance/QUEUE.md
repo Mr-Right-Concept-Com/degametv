@@ -269,3 +269,8 @@ Ledger guard: All payments, commissions, affiliate credits, creator earnings, re
 
 - `DEG-CREATOR-TEAM-AUTH-002`: added `list_my_studios` and membership-aware `ProtectedCreatorRoute`; Team & Promotion loads the caller's active Studio context and limits roster operations to Owner/ADMIN. Removed retired Business-tier gating for team-seat access. Source implemented, exact-commit CI and authenticated E2E pending.
 - Remaining acceptance: Owner, ADMIN, Producer, Broadcaster, Finance Viewer and Moderator each sign in independently; approved Studio membership grants route entry only; each route and server action must enforce its capability; revoked/pending memberships must be denied; team members must not see or mutate financial/verification data beyond their grant.
+
+
+## Mandatory slice acceptance gate — ADR-017
+
+No queue item may advance to the next implementation slice until its current slice has an evidence-backed T1–T5 + PG disposition under `VERIFICATION_PROTOCOL.md`. External CI/deployment statuses are context only, never acceptance evidence. A blocked/unrun layer must be disclosed and the item remains partial/blocked/unverified; it cannot be marked done. This gate applies to all queue items through founder-declared launch.
