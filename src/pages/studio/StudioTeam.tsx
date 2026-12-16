@@ -39,27 +39,49 @@ export default function StudioTeam() {
   const [events, setEvents] = useState<StudioEvent[]>([]);
   const [banners, setBanners] = useState<PromoBanner[]>([]);
   const [req, setReq] = useState({ screeningId: '', imageUrl: '', placement: 'home' });
+  const [loading, setLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
 
   const load = useCallback(async () => {
-    if (!userId) return;
-    const [studioResult, { data: c }, { data: b }] = await Promise.all([
-      invokeFn<{studios:StudioAccount[]}>('creator-onboarding',{action:'list_my_studios'}),
-      supabase.from('content').select('id').eq('creator_id', userId),
-      supabase.from('promo_banners').select('*').eq('owner_id', userId).order('created_at', { ascending: false }),
-    ]);
-    const a = studioResult.ok ? (studioResult.data?.studios ?? []).find(s => s.status === 'approved') ?? studioResult.data?.studios?.[0] ?? null : null;
-    setAcct(a); setBanners(b || []);
-    const invitations = await invokeFn<{invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_invitations'});
-    if (invitations.ok) setMyInvitations(invitations.data?.invitations ?? []);
-    if (a?.id && (a.isOwner || a.role === 'ADMIN')) {
-      const team = await invokeFn<{members:TeamMember[];invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_team',studioAccountId:a.id});
-      if (team.ok) { setMembers(team.data?.members ?? []); setPendingInvitations(team.data?.invitations ?? []); }
-      else { setMembers([]); setPendingInvitations([]); }
-    } else { setMembers([]); setPendingInvitations([]); }
-    const ids = (c || []).map(x => x.id);
-    if (ids.length) {
-      const { data: s } = await supabase.from('screenings').select('id, title, slug, banner_url').in('content_id', ids);
-      setEvents(s || []);
+    if (!userId) { setLoading(false); return; }
+    setLoading(true);
+    setLoadErrors([]);
+    const issues: string[] = [];
+    try {
+      const [studioResult, contentResult, bannerResult] = await Promise.all([
+        invokeFn<{studios:StudioAccount[]}>('creator-onboarding',{action:'list_my_studios'}),
+        supabase.from('content').select('id').eq('creator_id', userId),
+        supabase.from('promo_banners').select('*').eq('owner_id', userId).order('created_at', { ascending: false }),
+      ]);
+      const a = studioResult.ok ? (studioResult.data?.studios ?? []).find(s => s.status === 'approved') ?? studioResult.data?.studios?.[0] ?? null : null;
+      if (!studioResult.ok) issues.push('Studio access');
+      setAcct(a);
+      if (bannerResult.error) { issues.push('Banner requests'); setBanners([]); }
+      else setBanners(bannerResult.data ?? []);
+      if (contentResult.error) { issues.push('Event catalogue'); setEvents([]); }
+      else {
+        const ids = (contentResult.data ?? []).map(x => x.id);
+        if (ids.length) {
+          const { data: screeningRows, error: screeningError } = await supabase.from('screenings').select('id, title, slug, banner_url').in('content_id', ids);
+          if (screeningError) { issues.push('Events'); setEvents([]); }
+          else setEvents(screeningRows ?? []);
+        } else setEvents([]);
+      }
+      const invitations = await invokeFn<{invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_invitations'});
+      if (invitations.ok) setMyInvitations(invitations.data?.invitations ?? []);
+      else { issues.push('Invitations'); setMyInvitations([]); }
+      if (a?.id && (a.isOwner || a.role === 'ADMIN')) {
+        const team = await invokeFn<{members:TeamMember[];invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_team',studioAccountId:a.id});
+        if (team.ok) { setMembers(team.data?.members ?? []); setPendingInvitations(team.data?.invitations ?? []); }
+        else { issues.push('Team roster'); setMembers([]); setPendingInvitations([]); }
+      } else { setMembers([]); setPendingInvitations([]); }
+    } catch (error) {
+      console.error('studio_team_load_failed', error);
+      issues.push('Team workspace');
+      setAcct(null); setMembers([]); setPendingInvitations([]); setMyInvitations([]); setEvents([]); setBanners([]);
+    } finally {
+      setLoadErrors(issues);
+      setLoading(false);
     }
   }, [userId]);
   useEffect(() => { void load(); }, [load]);
@@ -102,11 +124,13 @@ export default function StudioTeam() {
 
   return (
     <StudioLayout title="Team & Promotion" description="Manage team seats and request homepage banners">
+      {loadErrors.length > 0 && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some team workspace data is unavailable ({loadErrors.join(', ')}). Seat and member totals are not assumed to be zero.</p><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Retry</Button></div>}
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader><CardTitle className="text-base">Team seats</CardTitle>
-            <CardDescription>{`${usedSeats} of ${acct?.seats ?? 0} seats used`}</CardDescription></CardHeader>
+            <CardDescription>{loading ? 'Loading seat allocation…' : loadErrors.includes('Studio access') ? 'Seat allocation unavailable' : acct ? usedSeats + ' of ' + (acct.seats ?? 0) + ' seats used' : 'No approved Studio account'}</CardDescription></CardHeader>
           <CardContent className="space-y-3">
+            {!loading && !acct && !loadErrors.includes('Studio access') && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">An approved Studio account is required before team seats can be managed.</p>}
             {canManageTeam && (
               <div className="flex flex-col sm:flex-row gap-2">
                 <div className="flex-1"><Label htmlFor="inv-email" className="sr-only">Email</Label>
