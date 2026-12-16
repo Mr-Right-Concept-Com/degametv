@@ -729,3 +729,12 @@
 - No fake event data, backend calls, schema changes or new provider dependencies were added. Existing creator-screening RPC and pricing adapters remain authoritative.
 - T1 exact source readback passed; blob 675e30eef073be47f69d0e860b8593a29db095f4. T2/T4/T5 NOT RUN at this exact commit; check CI. The underlying event creation flow remains PARTIAL pending authenticated lifecycle, timezone persistence and runtime testing.
 
+
+
+## 2026-12-16 — CI evidence for Studio pricing boundary correction
+
+- Phase 2 Certification run 49921677287 checked out the creator screening pricing boundary correction commit 96888eb454b769a1e291323ba4132ea029f19ce3.
+- Passed: lint, typecheck, production build, Playwright browser installation and credential-free public browser E2E.
+- Protected authenticated E2E setup failed at “Load admin-managed test environment using GitHub OIDC”; authenticated journeys did not run. This remains BLOCKED by the currently empty DEGAME_CI_CONTROL_* test-control environment and is not an application pass.
+- DB replay/security verification remains separately blocked by the deferred migration replay guard and missing remote disposable test environment.
+
