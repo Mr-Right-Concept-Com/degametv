@@ -2012,6 +2012,7 @@ export type Database = {
           sales_open_at: string | null
           scheduled_end: string | null
           scheduled_start: string | null
+          screening_id: string | null
           settlement_delivery_required: boolean
           settlement_hold_hours: number
           status: Database["public"]["Enums"]["stream_status"]
@@ -2061,6 +2062,7 @@ export type Database = {
           sales_open_at?: string | null
           scheduled_end?: string | null
           scheduled_start?: string | null
+          screening_id?: string | null
           settlement_delivery_required?: boolean
           settlement_hold_hours?: number
           status?: Database["public"]["Enums"]["stream_status"]
@@ -2110,6 +2112,7 @@ export type Database = {
           sales_open_at?: string | null
           scheduled_end?: string | null
           scheduled_start?: string | null
+          screening_id?: string | null
           settlement_delivery_required?: boolean
           settlement_hold_hours?: number
           status?: Database["public"]["Enums"]["stream_status"]
