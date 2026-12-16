@@ -7,13 +7,6 @@ type DomainSettings = {
   releaseDomain: string;
 };
 
-type ResolverClient = {
-  rpc: (
-    name: string,
-    args: { p_hostname: string },
-  ) => Promise<{ data: unknown; error: unknown }>;
-};
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -78,10 +71,8 @@ export function ReleaseDomainRouter() {
             .some((root) => host === root || host === `www.${root}`)
         ) return;
 
-        // This resolver boundary has not been verified against a generated contract.
-        // Keep its response unknown and validate the payload before navigation.
-        const resolver = supabase as unknown as ResolverClient;
-        const { data, error } = await resolver.rpc(
+        // Use the generated Supabase RPC contract and validate the returned payload.
+        const { data, error } = await supabase.rpc(
           'resolve_release_domain',
           { p_hostname: host },
         );
