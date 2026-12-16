@@ -828,6 +828,42 @@ export default function StudioSubmit() {
                   {(form.project_type !== 'live' || form.admission_model === 'TICKETED') && <div className="space-y-2"><Label>Admission price ({creatorBaseCurrency || "base currency"})</Label><Input inputMode="decimal" required value={form.base_price} onChange={e => setForm(f => ({ ...f, base_price: e.target.value }))} placeholder="Enter ticket price"/>{errors.base_price && <p className="text-xs text-destructive">{errors.base_price}</p>}<p className="text-xs text-muted-foreground">Viewers see an automatically converted price in their supported local currency. Your creator price remains in the platform base currency.</p></div>}
                 </div> : null}
 
+                {(form.project_type === 'live' || form.release_strategy === 'premiere') && (
+                  <Card className="border-primary/30 bg-primary/[0.035]">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base">Event page & pass preview</CardTitle>
+                      <CardDescription>Preview from your current draft inputs. This is not a published event or a valid ticket.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex gap-4">
+                        {form.poster_url ? (
+                          <img src={form.poster_url} alt="Draft event artwork preview" className="h-28 w-20 shrink-0 rounded-lg object-cover" />
+                        ) : (
+                          <div className="grid h-28 w-20 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground"><ImageIcon className="h-6 w-6" /></div>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <Badge variant="outline">{form.project_type === 'live' ? 'Live event' : 'Premiere'}</Badge>
+                          <h3 className="font-semibold text-foreground">{form.project_title.trim() || 'Event title not set'}</h3>
+                          <p className="line-clamp-3 text-xs text-muted-foreground">{form.description.trim() || 'Your event description will appear here.'}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {form.premiere_date
+                              ? new Date(`${form.premiere_date}T${form.premiere_time || '00:00'}:00`).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+                              : 'Event date and time not set'}
+                            {' · '}{Intl.DateTimeFormat().resolvedOptions().timeZone || 'Device local time'}
+                          </p>
+                          <p className="text-sm font-semibold text-primary">
+                            {form.project_type === 'live' && form.admission_model === 'FREE'
+                              ? 'Free admission'
+                              : Number.isFinite(Number(form.base_price)) && Number(form.base_price) > 0 && /^[A-Z]{3}$/.test(creatorBaseCurrency)
+                                ? new Intl.NumberFormat(undefined, { style: 'currency', currency: creatorBaseCurrency }).format(Number(form.base_price))
+                                : 'Ticket price not set'}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
                 <div className="flex gap-3">
                   <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => setStep(2)}>Back</Button>
                   <Button type="submit" className="flex-1 rounded-full" disabled={submitting}>
