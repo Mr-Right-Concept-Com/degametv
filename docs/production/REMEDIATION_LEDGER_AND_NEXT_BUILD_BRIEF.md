@@ -214,3 +214,11 @@ No new paid provider activated. No measured savings claimed. The Vercel build-ra
 - Added Playwright source coverage for legacy creator onboarding aliases and the unauthenticated Studio gate in commit `7d021d9a300d4da04b19f2bf81ab1d5055afbb00`.
 - This is a routing smoke test only; no authenticated creator application, approval, role mutation or Page lifecycle has been certified. Exact-commit CI lookup returned no workflow runs.
 - Current authorization shape observed: creator/admin global role + approved Studio account for Studio route entry; Studio team administration checks owner/active ADMIN membership server-side. A complete per-route and per-action role map is still required.
+
+
+## 2026-12-16 — Studio team permission hardening and verification
+
+- Studio team authorization has been consolidated into a shared server-side policy (`supabase/functions/_shared/creator-team-permissions.ts`) with contract tests. Owner-only administrator privilege management is enforced for member role changes/revocations and invitations; ordinary team administration remains available to ADMIN; OWNER cannot be mutated.
+- Exact commit `bc4d08c772b606e4b4255a5db885b7c8391a093a` passed lint, TypeScript, production build, public Playwright (4/4), accessibility, Edge Function type checks and shared contract tests. Full CI is still blocked by unconfigured protected OIDC test bootstrap values; authenticated E2E did not execute.
+- Local migration replay stops safely at historical guarded migration `20261118121500_persist_live_event_format_metadata.sql`. Do not edit historical migration or bypass its guard. Inspect the canonical function and prepare a forward-only repair for disposable replay.
+- Schema inventory found no Page entity table. Treat Page as a new additive, tenant-scoped domain, not a rename of `channels` or `studio_accounts`. Reuse creator verification and studio membership, explicitly model legal seller/ownership and Page KYB/payout approval, and keep all settlement postings in the existing financial ledger. No production DB changes.
