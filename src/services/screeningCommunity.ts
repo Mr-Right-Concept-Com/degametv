@@ -19,14 +19,13 @@ export type SeatReservation = {
   user_id: string | null;
 };
 
-const db = supabase as any;
 
 export async function loadScreeningCommunity(screeningId: string) {
   const [messages, polls, seats, reservations] = await Promise.all([
-    db.from('screening_chat_messages').select('id,screening_id,user_id,body,is_pinned,is_hidden,created_at').eq('screening_id', screeningId).eq('is_hidden', false).order('is_pinned', { ascending: false }).order('created_at', { ascending: true }).limit(100),
-    db.from('screening_polls').select('id,screening_id,question,is_active,closes_at,screening_poll_options(id,label,position),screening_poll_votes(option_id,user_id)').eq('screening_id', screeningId).order('created_at', { ascending: false }).limit(20),
-    db.from('screening_seats').select('id,screening_id,section,row_label,seat_label,price_tier,is_enabled').eq('screening_id', screeningId).eq('is_enabled', true).order('section').order('row_label').order('seat_label').limit(500),
-    db.from('screening_seat_reservations').select('id,seat_id,status,hold_expires_at,user_id').eq('screening_id', screeningId).in('status', ['held','confirmed']).limit(500),
+    supabase.from('screening_chat_messages').select('id,screening_id,user_id,body,is_pinned,is_hidden,created_at').eq('screening_id', screeningId).eq('is_hidden', false).order('is_pinned', { ascending: false }).order('created_at', { ascending: true }).limit(100),
+    supabase.from('screening_polls').select('id,screening_id,question,is_active,closes_at,screening_poll_options(id,label,position),screening_poll_votes(option_id,user_id)').eq('screening_id', screeningId).order('created_at', { ascending: false }).limit(20),
+    supabase.from('screening_seats').select('id,screening_id,section,row_label,seat_label,price_tier,is_enabled').eq('screening_id', screeningId).eq('is_enabled', true).order('section').order('row_label').order('seat_label').limit(500),
+    supabase.from('screening_seat_reservations').select('id,seat_id,status,hold_expires_at,user_id').eq('screening_id', screeningId).in('status', ['held','confirmed']).limit(500),
   ]);
   const firstError = messages.error || polls.error || seats.error || reservations.error;
   if (firstError) throw new Error(firstError.message);
@@ -41,14 +40,14 @@ export async function loadScreeningCommunity(screeningId: string) {
 export async function sendScreeningMessage(screeningId: string, userId: string, body: string) {
   const clean = body.trim();
   if (!clean || clean.length > 2000) throw new Error('Message must be between 1 and 2,000 characters.');
-  const { error } = await db.from('screening_chat_messages').insert({ screening_id: screeningId, user_id: userId, body: clean });
+  const { error } = await supabase.from('screening_chat_messages').insert({ screening_id: screeningId, user_id: userId, body: clean });
   if (error) throw new Error(error.message);
 }
 
 export async function moderateScreeningMessage(messageId: string, changes: { is_pinned?: boolean; is_hidden?: boolean }) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Sign in is required.');
-  const { error } = await db.from('screening_chat_messages').update({ ...changes, moderated_by: user.id, moderated_at: new Date().toISOString() }).eq('id', messageId);
+  const { error } = await supabase.from('screening_chat_messages').update({ ...changes, moderated_by: user.id, moderated_at: new Date().toISOString() }).eq('id', messageId);
   if (error) throw new Error(error.message);
 }
 
@@ -56,14 +55,14 @@ export async function createScreeningPoll(screeningId: string, userId: string, q
   const cleanQuestion = question.trim();
   const options = labels.map(label => label.trim()).filter(Boolean);
   if (!cleanQuestion || options.length < 2 || options.length > 8) throw new Error('Add a question and between two and eight options.');
-  const { data: poll, error } = await db.from('screening_polls').insert({ screening_id: screeningId, created_by: userId, question: cleanQuestion, is_active: true }).select('id').single();
+  const { data: poll, error } = await supabase.from('screening_polls').insert({ screening_id: screeningId, created_by: userId, question: cleanQuestion, is_active: true }).select('id').single();
   if (error || !poll) throw new Error(error?.message || 'Poll could not be created.');
-  const { error: optionError } = await db.from('screening_poll_options').insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
+  const { error: optionError } = await supabase.from('screening_poll_options').insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
   if (optionError) throw new Error(optionError.message);
 }
 
 export async function voteScreeningPoll(pollId: string, optionId: string) {
-  const { error } = await db.rpc('cast_screening_poll_vote', { p_poll_id: pollId, p_option_id: optionId });
+  const { error } = await supabase.rpc('cast_screening_poll_vote', { p_poll_id: pollId, p_option_id: optionId });
   if (error) throw new Error(error.message);
 }
 
@@ -71,7 +70,7 @@ export async function reserveScreeningSeat(input: {
   screeningId: string; seatId: string; screeningTicketId?: string | null; ticketId?: string | null;
   guestPaymentOrderId?: string | null; livePaymentOrderId?: string | null; holdMinutes?: number;
 }) {
-  const { data, error } = await db.rpc('reserve_screening_seat', {
+  const { data, error } = await supabase.rpc('reserve_screening_seat', {
     p_screening_id: input.screeningId, p_seat_id: input.seatId,
     p_screening_ticket_id: input.screeningTicketId ?? null, p_ticket_id: input.ticketId ?? null,
     p_guest_payment_order_id: input.guestPaymentOrderId ?? null, p_live_payment_order_id: input.livePaymentOrderId ?? null,
