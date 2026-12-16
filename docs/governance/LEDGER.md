@@ -842,3 +842,13 @@
 - Existing creator ownership filters, screening lifecycle controls, EventCommerceSettings and EventInvitations are unchanged. No schema or provider changes.
 - T1 exact source readback passed; blob 3fff4db3327f2e05667e504d37c4f311b14b202e. T2/T4/T5 pending CI and authenticated creator lifecycle tests.
 
+
+
+## 2026-12-16 — P0 Checkout seat-selection backend boundary
+
+- Read-only PostgreSQL inspection of the existing seat system: reserve_screening_seat is SECURITY DEFINER but requires auth.uid(), exactly one ticket/order binding, and a 1–20 minute hold. Pending guest/live payment order references are validated before a held reservation is inserted. Active held/confirmed seats are protected by the partial unique index on (screening_id, seat_id).
+- screening_seats SELECT is authenticated-only; screening_seat_reservations SELECT is owner/host-only. Anonymous checkout cannot read a seat map or reservation occupancy under the current RLS policies.
+- No confirm/release/expiry SQL functions or reservation/payment-order triggers were found in the inspected public schema. The only relevant payment-order trigger found synchronizes early-bird reservation state; it does not finalize seat reservations.
+- Therefore seat selection cannot safely be bolted onto BuyTicket as a client-only UI: there is no public seat availability projection, and the current payment lifecycle does not expose a complete hold→payment→confirm/release contract. Do not create held seats that can remain unconfirmed or expose other users' reservation rows. Lovable's deferred migration/backend work must reconcile a safe public availability projection plus idempotent payment finalization/reversal before checkout seat selection is enabled.
+- No schema or data changes were made.
+
