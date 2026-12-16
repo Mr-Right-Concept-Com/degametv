@@ -86,7 +86,7 @@ serve(async(req:Request)=>{
    const {data:invite,error:inviteError}=await db.from("event_access_invites").select("id").eq("screening_id",screening.id).eq("invited_user_id",user.id).eq("status","accepted").or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).maybeSingle();
    if(inviteError||!invite)return json(403,{error:"An accepted invitation is required to purchase access to this private event."});
   }
-  const {data:stream}=await db.from("live_streams").select("id,tenant_id,status,metadata").eq("tenant_id",screening.tenant_id).contains("metadata",{screening_id:screening.id}).maybeSingle();
+  const {data:stream}=await db.from("live_streams").select("id,tenant_id,status,screening_id").eq("tenant_id",screening.tenant_id).eq("screening_id",screening.id).maybeSingle();
   if(!stream)return json(409,{error:"Live event has not been provisioned."});
   if(["live","combo"].includes(ticketType)&&screening.presale_enabled===false&&stream.status==="scheduled"&&(!screening.screening_date||now<Date.parse(screening.screening_date)))return json(409,{error:"Advance ticket sales are disabled for this event."});
   if(["live","combo"].includes(ticketType)&&!["scheduled","live","starting"].includes(stream.status))return json(409,{error:"Live admission is not currently available."});
