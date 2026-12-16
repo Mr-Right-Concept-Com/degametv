@@ -585,3 +585,15 @@
 - No application source code, database schema/data, Auth users, secrets, provider settings or deployment configuration changed in this audit slice.
 - ADR-017 applies unchanged. Next source slice must be P0, backend-contract-backed, isolated from unreconciled schema dependencies and independently verified before advancing.
 
+
+
+## 2026-12-16 — P0 Home hero truthfulness correction
+
+- Source commit: `3ad94eb5681bf24bfd4e4fcffe979755f6176fcd` on `main`.
+- File: `src/pages/Index.tsx`; changed the generic hero badge from “TONIGHT ON DEGAME” to “FEATURED ON DEGAME”. The homepage selects the earliest upcoming published screening, which may not occur tonight; the old copy could misstate the actual event timing.
+- T1: exact commit readback passed; blob `a5509db2cc37cf685222716694fefbed56941bcd`; exact diff contains only the badge-copy correction.
+- T2: NOT RUN in this connector session (no local checkout/runtime command execution).
+- T3/PG: NOT APPLICABLE; no database contract/schema changed.
+- T4/T5: NOT RUN; no browser journey or runtime session executed.
+- Disposition: source correction committed, but slice remains UNVERIFIED under ADR-017 until applicable static, browser and runtime checks are executed. Do not count the Home screen complete.
+
