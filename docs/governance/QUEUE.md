@@ -356,3 +356,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Cinema discovery retry/empty-state correction committed as 2e842f22a27d84ed5a380977a4b6218059442161; exact source readback passed. Await lint/typecheck/build and public browser E2E for this commit.
 
+
+
+- Studio publishing now reports pricing/provider setup failure as a published-but-incomplete state rather than a success toast. Commits 2dfba809e6b7d62d7628a6030b3931f38da532ef and aea581d8e53c5df1bf48eb18223f10a22962dbe0. Backend create_creator_screening still publishes before pricing/provider readiness; retain as a migration/backend gate for Lovable. Do not claim M03/D02 complete.
+
