@@ -376,3 +376,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Creator draft visibility is blocked by existing RLS: public content SELECT is published-only and no creator-owned draft SELECT policy exists. Do not bypass RLS. Lovable handoff must reconcile an owner-scoped read contract; dashboard/catalogue now disclose published-only scope and do not report hidden drafts as absent.
 
+
+
+- Wallet & Earnings screen now distinguishes failed balance/withdrawal/contribution reads from empty financial history and provides retry. Commit 8703a35c2f7b218512a865e6596d8a8ec73939dd. Existing wallet balance RPC, ledger, withdrawal and provider refund contracts unchanged; await CI and authenticated financial journeys.
+
