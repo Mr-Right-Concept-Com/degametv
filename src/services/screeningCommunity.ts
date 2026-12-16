@@ -90,3 +90,30 @@ export function subscribeScreeningCommunity(screeningId: string, onChange: () =>
     .subscribe();
   return () => { void supabase.removeChannel(channel); };
 }
+
+export type ScreeningRoomResolution = {
+  screeningId: string | null;
+  isHost: boolean;
+  reason?: 'unlinked' | 'screening_missing' | 'ownership_mismatch';
+};
+
+/** Resolves only through live_streams.screening_id -> screenings.id -> content.creator_id. */
+export async function resolveLiveStreamScreening(streamId: string, userId?: string | null): Promise<ScreeningRoomResolution> {
+  const { data: stream, error: streamError } = await db
+    .from('live_streams').select('creator_id,screening_id').eq('id', streamId).maybeSingle();
+  if (streamError) throw new Error(streamError.message);
+  if (!stream?.screening_id) return { screeningId: null, isHost: false, reason: 'unlinked' };
+
+  const { data: screening, error: screeningError } = await db
+    .from('screenings').select('id,content_id').eq('id', stream.screening_id).maybeSingle();
+  if (screeningError) throw new Error(screeningError.message);
+  if (!screening) return { screeningId: null, isHost: false, reason: 'screening_missing' };
+
+  const { data: content, error: contentError } = await db
+    .from('content').select('creator_id').eq('id', screening.content_id).maybeSingle();
+  if (contentError) throw new Error(contentError.message);
+  if (!content?.creator_id || content.creator_id !== stream.creator_id) {
+    return { screeningId: null, isHost: false, reason: 'ownership_mismatch' };
+  }
+  return { screeningId: screening.id, isHost: Boolean(userId && userId === content.creator_id) };
+}
