@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
+import { createRemoteJWKSet, jwtVerify } from "https://esm.sh/jose@5.10.0";
 import { defaultCorsHeaders as corsHeaders } from "../_shared/cors.ts";
 
 const githubJwks = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
