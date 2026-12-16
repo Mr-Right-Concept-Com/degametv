@@ -658,3 +658,13 @@
 - T2/T4/T5 NOT RUN at this exact commit; its GitHub quality/certification runs must be checked before considering the slice statically validated. No schema changes.
 - Disposition: [STATIC-VERIFIED] only; checkout still PARTIAL/UNVERIFIED. Public verified seller identity and seat reservation/payment linkage remain unresolved backend contract requirements.
 
+
+
+## 2026-12-16 — Checkout route state reset and seller-identity contract boundary
+
+- **Commit:** 8bfe6b98434f34351b115770a47fa070a7201e13 — src/pages/BuyTicket.tsx. Route changes now clear the previous screening/error state and return to loading before resolving the new slug, preventing stale event data from remaining visible during navigation. T1 exact readback passed; blob 25b569d9a0f460fe13e68dfa335fbb2df704fba7.
+- **Read-only PostgreSQL inspection:** no public creator/profile/organization/seller view exists in the inspected public schema. profiles is owner/admin-readable, creator_verification_cases is owner-readable, and studio_accounts is owner/admin-readable. These contain KYC/KYB, legal, banking and verification details and must not be exposed through a client-side workaround.
+- Therefore P0 checkout's verified seller identity panel is BLOCKED pending a safe public seller-identity contract/projection that exposes only approved public fields and a verified state, not raw identity evidence. Do not query private profiles, verification cases or studio account financial/legal columns from public checkout.
+- T2: Phase 2 Certification run 49920513670 for checkout changes has reported lint, typecheck and production build SUCCESS; browser E2E remains in progress at last check. Quality Gate run 49920513773: Edge Function contract/type checks SUCCESS; remote disposable DB job blocked by missing OIDC test environment; local migration replay still running at last check and is known to fail at the guarded metadata mismatch. Do not count those DB jobs as passing.
+- T4/T5: authenticated checkout/seat lifecycle and independent runtime acceptance remain NOT VERIFIED.
+
