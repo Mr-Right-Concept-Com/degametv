@@ -261,7 +261,6 @@ export default function Index() {
   return (
     <MainLayout>
       <PromoBanner placement="home" />
-      {loadError && <div role="alert" className="container mx-auto px-5 pt-4 text-sm text-destructive">{loadError}</div>}
       {/* Hero */}
       <section className="relative isolate min-h-[560px] overflow-hidden bg-[#090909] animate-fade-in sm:min-h-[620px]">
         <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-55" style={{ backgroundImage: `url(${featuredScreening?.banner_url || featuredScreening?.poster_url || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1800&auto=format&fit=crop'})` }} />
