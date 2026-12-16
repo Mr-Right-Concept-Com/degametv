@@ -66,6 +66,7 @@ const SupportKnowledgebase = lazy(() => import("./pages/admin/SupportKnowledgeba
 
 // Studio pages
 const StudioDashboard = lazy(() => import("./pages/studio/StudioDashboard"));
+const StudioOrganizationPage = lazy(() => import("./pages/studio/StudioOrganizationPage"));
 const StudioCreate = lazy(() => import("./pages/studio/StudioCreate"));
 const StudioMovies = lazy(() => import("./pages/studio/StudioMovies"));
 const StudioScreenings = lazy(() => import("./pages/studio/StudioScreenings"));
@@ -128,6 +129,7 @@ const App = () => (
               
               {/* ============ STUDIO (Protected - Approved Filmmakers Only) ============ */}
               <Route path="/studio" element={<ProtectedCreatorRoute><FeatureGate featureKey="creator.dashboard"><StudioDashboard /></FeatureGate></ProtectedCreatorRoute>} />
+              <Route path="/studio/page" element={<ProtectedCreatorRoute><FeatureGate featureKey="creator.dashboard"><StudioOrganizationPage /></FeatureGate></ProtectedCreatorRoute>} />
               <Route path="/studio/create" element={<ProtectedCreatorRoute><FeatureGate featureKey="creator.submissions"><StudioCreate /></FeatureGate></ProtectedCreatorRoute>} />
               <Route path="/studio/movies" element={<ProtectedCreatorRoute><FeatureGate featureKey="creator.catalogue"><StudioMovies /></FeatureGate></ProtectedCreatorRoute>} />
               <Route path="/studio/submit" element={<ProtectedCreatorRoute><FeatureGate featureKey="creator.submissions"><Navigate to="/studio/create" replace /></FeatureGate></ProtectedCreatorRoute>} />
