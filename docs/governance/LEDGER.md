@@ -575,3 +575,13 @@
 - Founder direction recorded: canonical Supabase project/Auth remains the current configured provider behind replaceable DB/Auth adapters; remote canonical project is read-only/non-destructive for verification; migration/security/destructive fixtures run against ephemeral local Supabase/PostgreSQL. Do not provision a second cloud project/branch, do not run destructive tests on production, do not duplicate Auth, and do not weaken migration/RLS guards.
 - No production DB mutation, migration application, Auth-user creation/deletion, secret change, or project/branch provisioning was performed.
 - Disposition: the previous onboarding slice remains BLOCKED/PARTIAL under ADR-017. The next action is migration-replay reconciliation at the historical guard, then run targeted /start authenticated tests against isolated Supabase Auth and a non-destructive integration smoke against the established project. Only after T1–T5/PG evidence passes may Creator/Studio permissions begin.
+
+
+## 2026-12-16 — Founder product-first reprioritization and route audit
+
+- Founder changed the immediate execution order to P0 17 screens → P1 Organization Pages → P2 Trust/Paid/Merit badges → P3 independent Audience/Tickets/Live/Watch milestones and physical plaques → P4 Creator/Affiliate/Partner progression → P5 fan/promoter referrals → P6 integration → P7 verification.
+- Migration reconciliation is deferred to Lovable after credits refresh. Preserve all prior findings and the guarded replay blocker at `20261118121500_persist_live_event_format_metadata.sql`; no bypass, historical migration rewrite, remote migration-history edit or production DDL.
+- Created `docs/product/DEGAME_17_SCREEN_ROUTE_AUDIT.md` at `e83b84e8982733553d6bc372fc501cdbbe6841d1`. This is a source-level route/component inventory only. It does not claim any screen visually, functionally, securely or end-to-end complete.
+- No application source code, database schema/data, Auth users, secrets, provider settings or deployment configuration changed in this audit slice.
+- ADR-017 applies unchanged. Next source slice must be P0, backend-contract-backed, isolated from unreconciled schema dependencies and independently verified before advancing.
+
