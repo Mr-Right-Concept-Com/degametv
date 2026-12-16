@@ -45,6 +45,8 @@ jobs:
         run: npm run build
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+      - name: Run credential-free public browser E2E
+        run: npm run test:e2e:public
       - name: Load admin-managed test environment using GitHub OIDC
         run: |
           set -euo pipefail
