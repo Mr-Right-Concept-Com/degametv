@@ -143,7 +143,7 @@ function CinemaContent() {
                     <h2 className="font-bold text-sm sm:text-base line-clamp-1 group-hover:text-primary transition-colors">
                       {s.title}
                     </h2>
-                    <span className="text-xs sm:text-sm font-bold text-primary whitespace-nowrap">
+                    <span className="text-xs sm:text-sm font-bold text-foreground whitespace-nowrap">
                       {getPrice(s.location_pricing)}
                     </span>
                   </div>
