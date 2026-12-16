@@ -88,6 +88,9 @@ export default function BuyTicket() {
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
+    setLoadingScreening(true);
+    setScreeningLoadError(false);
+    setScreening(null);
     const fetchScreening = async () => {
       try {
         if (!slug) return;
