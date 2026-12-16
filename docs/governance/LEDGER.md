@@ -777,3 +777,12 @@
 - T3 read-only RLS inspection confirmed wallet_ledger SELECT is restricted to the authenticated user's own user_id (or super admin). No database changes.
 - T1 exact source readback passed; blob 540231e1bcf0438a645c3dc96abccb0a9bc106ce. T2/T4/T5 not yet verified for this commit; CI pending.
 
+
+
+## 2026-12-16 — P0 Team & Promotion workspace error and approval states
+
+- **Commits:** ff6235cb2be5b48c0415ead2741c4da681b94f06 and 749a5953cf631b411d6489776bd83fa23ab451c3 — src/pages/studio/StudioTeam.tsx.
+- Team workspace now tracks failures from Studio account discovery, invitations, team roster, event catalogue and banner requests; displays a retry action and does not silently interpret failed reads as zero seats or no members. Pending Studio approval is distinguished from a missing Studio account; team management remains locked until approval.
+- Existing creator-onboarding Edge Function and stored role vocabulary remain unchanged. No role records, memberships, schema or provider configuration changed. Requested Page capability roles still require a future mapping to the existing Studio role contracts.
+- T1 exact source readback passed; latest blob 4c0814873513337f4e2cbecf4909357274f60f90 (prior to the small pending-approval copy follow-up; follow-up commit 749a5953cf631b411d6489776bd83fa23ab451c3). T2/T4/T5 not yet verified; CI pending.
+
