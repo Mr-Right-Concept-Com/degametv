@@ -526,3 +526,13 @@
 - `d7d489b76f458ec322b6a9ded02085f3fb460cb1` updates `ProtectedCreatorRoute`: an approved owner remains authorised through `get_my_studio_account`; an accepted member can also enter when their own active membership resolves to an approved Studio. It does not grant a global creator role or create duplicate identity records.
 - `82d4388f1e929708227cdb6edcc25ad7318667bd` updates Team & Promotion to load the caller's owner/member Studio context and only request the roster when the caller is Owner or ADMIN. `648c3cc2d532ccdebddb7ffc714eb5b37e754acb` removes the obsolete paid Business-tier gate for approved Studio team seats.
 - These latest commits have not yet produced a confirmed CI run at time of documentation. Do not mark route/member access certified until exact-commit lint/typecheck/build and authenticated multi-role E2E pass. The rest of Studio pages still need a full capability-by-route/action audit; membership-based route entry alone is not feature-level authorisation.
+
+
+## 2026-12-16 — DEG-ADR-017 — founder verification constitution
+
+- **Status:** Governance rule recorded; documentation acceptance pending exact-commit read-back.
+- **Decision:** ADR-017 makes independent T1–T5 + PostgreSQL verification mandatory after every slice and before starting the next, until founder-declared launch or a superseding accepted ADR.
+- **Non-authoritative telemetry:** GitHub Actions/OIDC, Vercel and third-party CI/deployment status cannot certify or reject a slice; report separately as context.
+- **Evidence required:** exact commit and changed-file read-back; independently run static/release checks; direct PostgreSQL schema/migration/role/grant/RLS/behaviour read-back when relevant; functional/authenticated/negative-path tests; actual runtime execution. Record commands, exit codes, test IDs, logs, query results, environment and blockers.
+- **Safety:** no production DB mutation; no security/migration guard weakening. Existing implementation is not retroactively verified by this governance change.
+- **Source commits:** AGENTS.md `e340342b43f3b20ac69cc40fd107f002f012345b`; Master Prompt `bdcf9395d365418fcb8eb602173ab578641274e6`; Verification Protocol `948fb16874fffdeec8188911045289e519c85763`; Control Index `1ad6ed6e885b5cfbc8f77c865689f287838f092f`; README `61c9b11df03b5ec94181ada096188173b1fe3676`; Queue `6a16798a3fbf242815d000e2651123ce409209b5`.
