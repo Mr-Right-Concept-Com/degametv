@@ -12,6 +12,7 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   useEffect(() => {
+    const timers = timersRef.current;
     const channel = supabase.channel(`reactions:${screeningId}`)
       .on('broadcast', { event: 'reaction' }, (payload) => {
         const r: Reaction = {
@@ -26,7 +27,7 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
       })
       .subscribe();
     channelRef.current = channel;
-    return () => { void supabase.removeChannel(channel); timersRef.current.forEach(timer=>clearTimeout(timer)); timersRef.current.clear(); channelRef.current=null; };
+    return () => { void supabase.removeChannel(channel); timers.forEach(timer=>clearTimeout(timer)); timers.clear(); channelRef.current=null; };
   }, [screeningId]);
 
   const send = async (emoji: string) => {
