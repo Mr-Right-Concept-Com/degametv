@@ -167,7 +167,7 @@ export default function AdminDashboard() {
                     <TableRow key={t.id}>
                       <TableCell className="text-xs font-medium">{t.screening?.title?.substring(0, 20) || '—'}</TableCell>
                       <TableCell className="text-xs">{t.email}</TableCell>
-                      <TableCell className="text-xs">{formatMoney(Number(t.price), t.currency)}</TableCell>
+                      <TableCell className="text-xs">{t.currency ? formatMoney(Number(t.price), t.currency) : 'Currency unavailable'}</TableCell>
                       <TableCell>
                         <Badge variant={t.payment_status === 'completed' ? 'default' : 'secondary'} className="text-[10px]">
                           {t.payment_status}
