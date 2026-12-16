@@ -248,3 +248,9 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 | P0 | DEG-CI-ENV-001 | Configure three non-secret GitHub bootstrap variables and provision approved disposable DB/test environment. | BLOCKED / OWNER CONFIGURATION | OIDC config retrieval, isolated DB tests and authenticated E2E succeed on exact commit |
 
 Ledger guard: All payments, commissions, affiliate credits, creator earnings, refunds and reversals must reconcile through the existing canonical financial journal/ledger. Do not introduce a parallel wallet or journal.
+
+### 2026-12-16 implementation progress — creator route smoke tests
+
+- `DEG-CREATOR-ENTRY-001`: canonical route and legacy redirects have source implementation; `7d021d9a300d4da04b19f2bf81ab1d5055afbb00` adds public-browser tests for both aliases and unauthenticated `/studio` gating. **Still open** pending exact-commit Playwright execution and authenticated apply → review → approval → Studio E2E.
+- Permission map: initial source inspection confirms global creator/admin role plus approved Studio status at the route boundary and owner/ADMIN checks in team management actions. Complete role-to-route/action mapping and test all denial paths before changing the model.
+- No Page/badge/milestone/referral schema or disconnected UI was added in this slice.
