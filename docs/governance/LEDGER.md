@@ -903,3 +903,11 @@
 - Failed at the protected test fixture bootstrap step “Load admin-managed test environment using GitHub OIDC”; authenticated E2E was skipped. This remains a CI fixture/control-plane blocker, not an application-code pass.
 - DeGame Quality Gate run 49925919727 is queued for accessibility and database/local migration checks at last check. No accessibility or DB certification is inferred from the Phase 2 run.
 
+
+
+## 2026-12-16 — Client preview deployment status
+
+- Latest main commit at this check: 34441960deb3661c0b9fd4b2958b72ea9494409a.
+- GitHub combined status reports Vercel = FAILURE with target `upgradeToPro=build-rate-limit`. This is a Vercel build quota/plan limit, not a source build result. Phase 2 Certification separately passed lint/typecheck/build/public browser E2E for code at 9ec144e2c1736b98f70acdd77bc5ec9e5e844094.
+- No deployment was forced and no hosting plan/billing changes were made. Client preview is source-buildable but the latest Vercel preview deployment is BLOCKED by the current Vercel build-rate limit.
+
