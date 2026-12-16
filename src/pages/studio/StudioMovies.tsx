@@ -15,13 +15,17 @@ type Event=Pick<Tables<'screenings'>,'id'|'content_id'|'screening_date'|'event_t
 type ReleaseDomain=Pick<Tables<'release_domains'>,'id'|'content_id'|'hostname'|'status'>;
 
 export default function StudioMovies(){
- usePageTitle('Studio: My Catalogue');const {user}=useAuth();const [titles,setTitles]=useState<Title[]>([]);const [events,setEvents]=useState<Event[]>([]);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState<string|null>(null);
+ usePageTitle('Studio: My Catalogue');const {user}=useAuth();const [titles,setTitles]=useState<Title[]>([]);const [events,setEvents]=useState<Event[]>([]);const [loading,setLoading]=useState(true);const [busy,setBusy]=useState<string|null>(null);const [loadError,setLoadError]=useState<string|null>(null);
  const [domains,setDomains]=useState<ReleaseDomain[]>([]);const [scheduling,setScheduling]=useState<Title|null>(null);const [date,setDate]=useState('');const [ngn,setNgn]=useState('');const [usd,setUsd]=useState('');
- const load=useCallback(async()=>{if(!user?.id){setLoading(false);return;}setLoading(true);
+ const load=useCallback(async()=>{if(!user?.id){setLoading(false);return;}setLoading(true);setLoadError(null);
   const {data,error}=await supabase.from('content').select('id,title,type,status,created_at,poster_url,description,genres,duration,release_date').eq('creator_id',user.id).order('created_at',{ascending:false});
-  if(error){toast.error('Your creator catalogue could not be loaded.');setTitles([]);setEvents([]);setLoading(false);return;}
+  if(error){setLoadError('Your published catalogue could not be loaded.');setTitles([]);setEvents([]);setDomains([]);setLoading(false);return;}
   const rows=data ?? [];setTitles(rows);
-  const ids=rows.map(x=>x.id);if(ids.length){const [{data:eventRows},{data:domainRows}]=await Promise.all([supabase.from('screenings').select('id,content_id,screening_date,event_type,status').in('content_id',ids).order('screening_date',{ascending:true}),supabase.from('release_domains').select('id,content_id,hostname,status').in('content_id',ids)]);setEvents(eventRows ?? []);setDomains(domainRows ?? []);}else{setEvents([]);setDomains([]);}
+  const ids=rows.map(x=>x.id);if(ids.length){
+   const [{data:eventRows,error:eventError},{data:domainRows,error:domainError}]=await Promise.all([supabase.from('screenings').select('id,content_id,screening_date,event_type,status').in('content_id',ids).order('screening_date',{ascending:true}),supabase.from('release_domains').select('id,content_id,hostname,status').in('content_id',ids)]);
+   setEvents(eventRows ?? []);setDomains(domainRows ?? []);
+   if(eventError||domainError)setLoadError('Some event or release-site details could not be loaded.');
+  }else{setEvents([]);setDomains([]);}
   setLoading(false);
  },[user?.id]);
  useEffect(()=>{void load();},[load]);
@@ -33,7 +37,9 @@ export default function StudioMovies(){
   toast.success('Event scheduled on your published title.');setScheduling(null);setDate('');setNgn('');setUsd('');await load();
  };
  return <StudioLayout title="My Catalogue" description="Manage the same titles audiences discover in Virtual Cinema." actions={<Button asChild size="sm"><Link to="/studio/create"><Upload className="mr-2 h-4 w-4"/>Create title</Link></Button>}>
- {loading?<div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin"/></div>:titles.length===0?<div className="py-20 text-center"><Film className="mx-auto mb-4 h-12 w-12 text-muted-foreground/30"/><h3 className="mb-2 font-semibold">Your catalogue is empty</h3><p className="mb-4 text-sm text-muted-foreground">Create a film, series, episode, short, trailer, VOD title or live event.</p><Button asChild><Link to="/studio/create">Create your first title</Link></Button></div>:<div className="grid gap-4">{titles.map(m=>{const event=events.find(e=>e.content_id===m.id);return <Card key={m.id} className="overflow-hidden"><CardContent className="flex gap-4 p-4">
+ <div className="mb-5 rounded-xl border border-border bg-muted/30 p-3 text-xs text-muted-foreground">This view currently lists published titles only. Draft and pending submissions are not exposed by the existing creator read contract.</div>
+ {loadError&&<div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 p-4 text-sm"><p className="text-destructive">{loadError}</p><Button type="button" size="sm" variant="outline" onClick={()=>void load()}>Retry</Button></div>}
+ {loading?<div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin"/></div>:titles.length===0?<div className="py-20 text-center"><Film className="mx-auto mb-4 h-12 w-12 text-muted-foreground/30"/><h3 className="mb-2 font-semibold">No published titles are visible</h3><p className="mx-auto max-w-lg text-sm text-muted-foreground">This catalogue view currently returns published titles. Draft and pending submissions are not exposed by the existing creator read contract.</p></div>:<div className="grid gap-4">{titles.map(m=>{const event=events.find(e=>e.content_id===m.id);return <Card key={m.id} className="overflow-hidden"><CardContent className="flex gap-4 p-4">
  {m.poster_url?<img src={m.poster_url} alt={m.title} className="h-28 w-20 shrink-0 rounded-lg object-cover"/>:<div className="flex h-28 w-20 shrink-0 items-center justify-center rounded-lg bg-secondary"><Film className="h-6 w-6 text-muted-foreground"/></div>}
  <div className="min-w-0 flex-1"><div className="mb-1 flex flex-wrap items-center justify-between gap-2"><h3 className="truncate text-sm font-semibold">{m.title}</h3><Badge variant={m.status==='published'?'default':'secondary'}>{m.status}</Badge></div><p className="mb-2 text-xs capitalize text-muted-foreground">{m.type} · {new Date(m.created_at).toLocaleDateString()}</p>{m.description&&<p className="mb-2 line-clamp-2 text-xs text-muted-foreground">{m.description}</p>}<div className="flex flex-wrap gap-2">
  {m.status!=='published'&&<Button size="sm" className="h-8" disabled={busy===m.id} onClick={()=>void publish(m.id)}>{busy===m.id?<Loader2 className="h-3 w-3 animate-spin"/>:'Publish title'}</Button>}
