@@ -416,3 +416,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Creator dashboard available balance now reuses wallet_balance_by_currency (same canonical RPC as StudioEarnings), replacing sales-only direct ledger aggregation. Commit 9ec144e2c1736b98f70acdd77bc5ec9e5e844094. Await CI and authenticated balance/refund/withdrawal journeys.
 
+
+
+- P1–P5 are blocked for connected implementation by the current deployed schema inventory: no organization Page/follower/claim, badge, achievement/plaque, referral/affiliate tables or public RPC contracts found. Lovable must add/reconcile certified backend contracts before these become functional; do not build disconnected UI or mock ledgers while migrations are deferred.
+
