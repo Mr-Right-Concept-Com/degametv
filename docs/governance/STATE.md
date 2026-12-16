@@ -752,3 +752,14 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Commit 70169b98f55eab2eaac34a6baa82d42e54085591 now renders “Currency unavailable” when a ticket has no stored currency rather than inventing a fallback. Exact readback passed (blob c4a2519fd328f2edfb731a1e7d36882bbdcd114a).
 - New Quality Gate run 49924327592 is queued at last check; typecheck/build/accessibility are not yet re-certified after this correction.
 
+
+
+## 2026-12-16 — P0 Live broadcasting/control-room reliability
+
+- **Commits:** 5d9ce659ffc453f68599044a75606ecc3fdbd75d / bc9946df833a57fd792aa999aa1b54e2ae00d309 / f0faea51bd891e97e6972589d2880cf8887eba5c / 3073e8ebc74978fffef957e70e35d0d22410e4ce / 534b61a7da89f317cb205b56293b954ad17dda1c — src/pages/studio/StudioLive.tsx.
+- Added explicit event-list loading/error/retry states and provider lifecycle loading/error states. Encoder provisioning is disabled until the selected event's provider-controlled lifecycle is successfully read.
+- Status labels now derive from the existing broadcast_lifecycle_status enum (DRAFT, SCHEDULED, WAITING_FOR_ENCODER, ENCODER_CONNECTED, LIVE, ENCODER_DISCONNECTED, ENDING, PROCESSING_REPLAY, REPLAY_AVAILABLE, PUBLISHED_VOD, ARCHIVED, PROVISIONING_FAILED, REPLAY_FAILED, CANCELLED), rather than presenting local browser state as provider truth.
+- Event selection is locked while encoder credentials are active so the control room cannot accidentally switch away from the stream it must end. Recovered already-provisioned streams no longer produce a false “credentials issued” success toast; the one-time key limitation is explicit. Successfully saved pricing is reflected in the current event state only after the backend confirms success.
+- Existing media-provider-control, manage-live-pricing and get_my_live_stream_lifecycle contracts are reused. No streaming provider hardcoded, no schema changes, no credentials exposed.
+- T3 read-only PostgreSQL enum inspection confirmed the lifecycle values above. T1 exact source readback passed; latest StudioLive blob 41c4c6217869e9108a0797c62a8a3ffd63d816e3. T2/T4/T5 pending CI and authenticated provider/encoder journeys.
+
