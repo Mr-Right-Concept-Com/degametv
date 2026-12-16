@@ -392,3 +392,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Admin Mission Control/God Mode now surfaces privileged read failures with retry; Admin Dashboard shows currency-grouped gross ticket sales and no longer claims snapshot data is real-time. Commits 13bfd49778a3b3587b1b03fb61bf6e45d2fc2b74 / d52f95b6b3344f9406712e90781b2a78354f7ef1 / 819f643966d47d0e48ff1ba6f3a08a4907510abd / 500a8b0c9eebe17dd3f74a01fb751dfad175d170. Await CI and admin authenticated role tests.
 
+
+
+- Verification/moderation panel now has explicit queue loading/error/retry states and requires a real reviewer reason for every decision. Commit 3548fea1ea804e24c5238a42204d9b4515ad66b9. Existing Edge Function and audit trail reused; await CI and authenticated admin decision tests.
+
