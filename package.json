@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test:a11y": "node scripts/a11y-audit.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:public": "playwright test tests/e2e/premiere-week.spec.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
