@@ -175,6 +175,9 @@ export default function StudioLive() {
         screeningId, livePriceNgn: legacy[0], livePriceUsd: legacy[1], replayPriceNgn: legacy[2], replayPriceUsd: legacy[3], replayAccessHours: hours,
       }});
       if (error || !data?.success) { toast.error(data?.error || 'Pricing could not be saved.'); return; }
+      setEvents(current => current.map(item => item.id !== screeningId ? item : baseMode
+        ? { ...item, base_price: base, replay_base_price: replay, replay_access_hours: hours }
+        : { ...item, live_price_ngn: legacy[0], live_price_usd: legacy[1], replay_price_ngn: legacy[2], replay_price_usd: legacy[3], replay_access_hours: hours }));
       toast.success('Live admission and replay pricing saved.');
     } finally { setBusy(false); }
   };
