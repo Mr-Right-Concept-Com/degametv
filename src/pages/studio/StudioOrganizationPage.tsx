@@ -40,8 +40,8 @@ export default function StudioOrganizationPage() {
     setSelectedId(preferred?.id ?? "");
     if (preferred?.id && (preferred.isOwner || ["OWNER", "ADMIN"].includes(preferred.role ?? ""))) {
       const team = await invokeFn<{ members: TeamMember[] }>("creator-onboarding", { action: "list_team", studioAccountId: preferred.id });
-      setMembers(team.ok ? team.data?.members ?? [] : []);
-    } else setMembers([]);
+      if (team.ok) { setMembers(team.data?.members ?? []); setTeamError(""); }\n      else { setMembers([]); setTeamError(team.error ?? "Team membership could not be loaded."); }
+    } else { setMembers([]); setTeamError(""); }
     setLoading(false);
   }, [user?.id, selectedId]);
 
