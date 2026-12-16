@@ -84,3 +84,11 @@ The live implementation cursor and remaining founder blueprint work are tracked 
 - ../production/REMEDIATION_LEDGER_AND_NEXT_BUILD_BRIEF.md — implementation remediation and next build dependencies.
 
 Execution remains main-only. Preserve the existing creator verification, studio team, ticket, wallet and financial ledger domains. Do not create duplicate identity, team, wallet or financial journal systems. Production migrations and provider activation require explicit approval.
+
+
+## Founder verification constitution — ADR-017 (mandatory until launch)
+
+- [ADR-017 — Independent T1–T5 + PostgreSQL verification; CI is non-authoritative](ADR_REGISTER.md#adr-017--independent-t1t5--postgresql-verification-ci-is-non-authoritative) is a binding engineering rule for every slice and every agent until the founder explicitly declares launch and supersedes it with a new accepted ADR.
+- [Verification Protocol](VERIFICATION_PROTOCOL.md) contains the mandatory stop-the-line gate, direct PostgreSQL evidence rules, exact-commit read-backs and T1–T5 evidence record.
+- Root `AGENTS.md`, `agent.md` and `docs/MASTER_PROMPT.md` repeat the requirement so agents discover and apply it before work.
+- External CI/deployment status is supplementary telemetry only; it never certifies acceptance.
