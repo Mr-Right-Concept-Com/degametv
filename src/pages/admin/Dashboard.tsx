@@ -15,58 +15,72 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 
 type RecentTicket = Pick<Tables<'screening_tickets'>, 'id' | 'email' | 'price' | 'currency' | 'payment_status'> & { screening: { title: string } | null };
 type RecentSubmission = Pick<Tables<'filmmaker_submissions'>, 'id' | 'project_title' | 'submitter_name' | 'status' | 'created_at'>;
+type DashboardMetrics = { revenueByCurrency: Record<string, number> | null; totalTickets: number | null; totalScreenings: number | null; completedTickets: number | null };
+const formatMoney = (amount: number, currency: string) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount); } catch { return currency + ' ' + amount.toLocaleString(); } };
 
 export default function AdminDashboard() {
   usePageTitle('Admin: Dashboard');
-  const [metrics, setMetrics] = useState({ totalRevenue: 0, totalTickets: 0, totalScreenings: 0, completedTickets: 0 });
+  const [metrics, setMetrics] = useState<DashboardMetrics>({ revenueByCurrency: {}, totalTickets: 0, totalScreenings: 0, completedTickets: 0 });
   const [recentTickets, setRecentTickets] = useState<RecentTicket[]>([]);
   const [recentSubmissions, setRecentSubmissions] = useState<RecentSubmission[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
 
   const fetchDashboard = useCallback(async () => {
-      try {
-        const [ticketsRes, screeningsRes, recentTicketsRes, submissionsRes] = await Promise.all([
-          supabase.from('screening_tickets').select('price, payment_status'),
-          supabase.from('screenings').select('id', { count: 'exact', head: true }),
-          supabase.from('screening_tickets').select('*, screening:screenings(title)').order('created_at', { ascending: false }).limit(5),
-          supabase.from('filmmaker_submissions').select('*').order('created_at', { ascending: false }).limit(5),
-        ]);
-
-        const tickets = ticketsRes.data || [];
+    setLoading(true);
+    setLoadErrors([]);
+    const issues: string[] = [];
+    try {
+      const [ticketsRes, screeningsRes, recentTicketsRes, submissionsRes] = await Promise.all([
+        supabase.from('screening_tickets').select('price, currency, payment_status'),
+        supabase.from('screenings').select('id', { count: 'exact', head: true }),
+        supabase.from('screening_tickets').select('*, screening:screenings(title)').order('created_at', { ascending: false }).limit(5),
+        supabase.from('filmmaker_submissions').select('*').order('created_at', { ascending: false }).limit(5),
+      ]);
+      if (ticketsRes.error) {
+        issues.push('Ticket sales');
+        setMetrics(current => ({ ...current, revenueByCurrency: null, totalTickets: null, completedTickets: null }));
+      } else {
+        const tickets = ticketsRes.data ?? [];
         const completed = tickets.filter(t => t.payment_status === 'completed');
-        const totalRevenue = completed.reduce((sum, t) => sum + (Number(t.price) || 0), 0);
-
-        setMetrics({
-          totalRevenue,
-          totalTickets: tickets.length,
-          totalScreenings: screeningsRes.count || 0,
-          completedTickets: completed.length,
-        });
-        setRecentTickets(recentTicketsRes.data || []);
-        setRecentSubmissions(submissionsRes.data || []);
-      } catch (err) {
-        console.error('Failed to fetch dashboard metrics:', err);
-      } finally {
-        setLoading(false);
+        const revenueByCurrency = completed.reduce((totals, ticket) => {
+          const currency = String(ticket.currency ?? '').toUpperCase();
+          if (/^[A-Z]{3}$/.test(currency)) totals[currency] = (totals[currency] ?? 0) + (Number(ticket.price) || 0);
+          return totals;
+        }, {} as Record<string, number>);
+        setMetrics(current => ({ ...current, revenueByCurrency, totalTickets: tickets.length, completedTickets: completed.length }));
       }
+      if (screeningsRes.error) { issues.push('Screenings'); setMetrics(current => ({ ...current, totalScreenings: null })); }
+      else setMetrics(current => ({ ...current, totalScreenings: screeningsRes.count ?? 0 }));
+      if (recentTicketsRes.error) { issues.push('Recent tickets'); setRecentTickets([]); }
+      else setRecentTickets((recentTicketsRes.data ?? []) as RecentTicket[]);
+      if (submissionsRes.error) { issues.push('Recent submissions'); setRecentSubmissions([]); }
+      else setRecentSubmissions((submissionsRes.data ?? []) as RecentSubmission[]);
+    } catch (err) {
+      console.error('admin_dashboard_load_failed', err);
+      issues.push('Dashboard data');
+      setMetrics({ revenueByCurrency: null, totalTickets: null, totalScreenings: null, completedTickets: null });
+      setRecentTickets([]);
+      setRecentSubmissions([]);
+    } finally {
+      setLoadErrors(issues);
+      setLoading(false);
+    }
   }, []);
-
   useEffect(() => { void fetchDashboard(); }, [fetchDashboard]);
 
-  const fmt = (n: number) => {
-    if (n >= 1000000) return `₦${(n / 1000000).toFixed(2)}M`;
-    if (n >= 1000) return `₦${(n / 1000).toFixed(0)}K`;
-    return `₦${n.toLocaleString()}`;
-  };
+  const revenueLabel = metrics.revenueByCurrency === null ? 'Unavailable' : Object.entries(metrics.revenueByCurrency).sort(([a], [b]) => a.localeCompare(b)).map(([currency, amount]) => formatMoney(amount, currency)).join(' · ') || '—';
+  const retryDashboard = () => void fetchDashboard();
 
   return (
     <AdminLayout title="Dashboard" description="Platform overview & real-time metrics">
+      {loadErrors.length > 0 && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some administration data is unavailable ({loadErrors.join(', ')}). Unavailable values are not reported as zero.</p><Button type="button" size="sm" variant="outline" onClick={retryDashboard}>Retry</Button></div>}
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard title="Total Revenue" value={loading ? '...' : fmt(metrics.totalRevenue)} icon={<DollarSign className="h-5 w-5" />} variant="primary" />
-        <StatCard title="Tickets Sold" value={loading ? '...' : metrics.completedTickets.toString()} icon={<Ticket className="h-5 w-5" />} variant="success" />
-        <StatCard title="Total Screenings" value={loading ? '...' : metrics.totalScreenings.toString()} icon={<Film className="h-5 w-5" />} />
-        <StatCard title="Pending Tickets" value={loading ? '...' : (metrics.totalTickets - metrics.completedTickets).toString()} icon={<Activity className="h-5 w-5" />} variant="warning" />
+        <StatCard title="Gross ticket sales" value={loading ? '...' : revenueLabel} icon={<DollarSign className="h-5 w-5" />} variant="primary" />
+        <StatCard title="Tickets Sold" value={loading ? '...' : metrics.completedTickets === null ? 'Unavailable' : metrics.completedTickets.toString()} icon={<Ticket className="h-5 w-5" />} variant="success" />
+        <StatCard title="Total Screenings" value={loading ? '...' : metrics.totalScreenings === null ? 'Unavailable' : metrics.totalScreenings.toString()} icon={<Film className="h-5 w-5" />} />
+        <StatCard title="Non-completed tickets" value={loading ? '...' : metrics.totalTickets === null || metrics.completedTickets === null ? 'Unavailable' : (metrics.totalTickets - metrics.completedTickets).toString()} icon={<Activity className="h-5 w-5" />} variant="warning" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -91,8 +105,8 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <div className="text-center">
-                  <p className="text-4xl font-bold text-primary">{fmt(metrics.totalRevenue)}</p>
-                  <p className="text-sm mt-2">Total revenue from {metrics.completedTickets} ticket(s)</p>
+                  <p className="text-4xl font-bold text-primary">{revenueLabel}</p>
+                  <p className="text-sm mt-2">Gross ticket sales across {metrics.completedTickets ?? 0} completed ticket(s)</p>
                 </div>
               )}
             </div>
@@ -134,7 +148,7 @@ export default function AdminDashboard() {
             </Button>
           </CardHeader>
           <CardContent>
-            {recentTickets.length === 0 ? (
+            {loadErrors.includes('Recent tickets') || loadErrors.includes('Dashboard data') ? <p role="alert" className="text-sm text-destructive text-center py-8">Recent ticket records are unavailable.</p> : recentTickets.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-8">No tickets yet</p>
             ) : (
               <Table>
@@ -151,7 +165,7 @@ export default function AdminDashboard() {
                     <TableRow key={t.id}>
                       <TableCell className="text-xs font-medium">{t.screening?.title?.substring(0, 20) || '—'}</TableCell>
                       <TableCell className="text-xs">{t.email}</TableCell>
-                      <TableCell className="text-xs">{t.currency === 'NGN' ? '₦' : '$'}{Number(t.price).toLocaleString()}</TableCell>
+                      <TableCell className="text-xs">{formatMoney(Number(t.price), t.currency)}</TableCell>
                       <TableCell>
                         <Badge variant={t.payment_status === 'completed' ? 'default' : 'secondary'} className="text-[10px]">
                           {t.payment_status}
@@ -177,7 +191,7 @@ export default function AdminDashboard() {
             </Button>
           </CardHeader>
           <CardContent>
-            {recentSubmissions.length === 0 ? (
+            {loadErrors.includes('Recent submissions') || loadErrors.includes('Dashboard data') ? <p role="alert" className="text-sm text-destructive text-center py-8">Recent submissions are unavailable.</p> : recentSubmissions.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-8">No submissions yet</p>
             ) : (
               <Table>
