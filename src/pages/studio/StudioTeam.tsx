@@ -63,8 +63,11 @@ export default function StudioTeam() {
   }, [userId]);
   useEffect(() => { void load(); }, [load]);
 
-  const isBusiness = acct?.tier === 'business' && acct?.status === 'approved';
+  // Team access is an entitlement of an approved Studio account, not a legacy paid Business tier.
+  const canManageTeam = acct?.status === 'approved' && acct.user_id === userId;
+  const canGrantAdmin = canManageTeam;
   const active = members;
+  const usedSeats = active.length + pendingInvitations.length;
 
   const sendInvite = async () => {
     const p = inviteSchema.safeParse(invite);
@@ -101,17 +104,17 @@ export default function StudioTeam() {
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader><CardTitle className="text-base">Team seats</CardTitle>
-            <CardDescription>{isBusiness ? `${active.length} of ${acct.seats} seats used` : 'Team seats are available on an approved Business tier.'}</CardDescription></CardHeader>
+            <CardDescription>{`${usedSeats} of ${acct?.seats ?? 0} seats used`}</CardDescription></CardHeader>
           <CardContent className="space-y-3">
-            {isBusiness && (
+            {canManageTeam && (
               <div className="flex flex-col sm:flex-row gap-2">
                 <div className="flex-1"><Label htmlFor="inv-email" className="sr-only">Email</Label>
                   <Input id="inv-email" placeholder="colleague@company.com" value={invite.email} onChange={e => setInvite(v => ({ ...v, email: e.target.value }))} /></div>
                 <Select value={invite.role} onValueChange={v => setInvite(x => ({ ...x, role: v }))}>
                   <SelectTrigger className="sm:w-40" aria-label="Role"><SelectValue /></SelectTrigger>
-                  <SelectContent>{Object.entries(ROLES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
+                  <SelectContent>{Object.entries(ROLES).filter(([k]) => canGrantAdmin || k !== 'ADMIN').map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
                 </Select>
-                <Button className="rounded-full" disabled={active.length >= (acct.seats || 0)} onClick={sendInvite}><UserPlus className="w-4 h-4 mr-1" />Invite</Button>
+                <Button className="rounded-full" disabled={usedSeats >= (acct.seats || 0)} onClick={sendInvite}><UserPlus className="w-4 h-4 mr-1" />Invite</Button>
               </div>
             )}
             {pendingInvitations.map((inv) => <div key={inv.id} className="flex items-center justify-between gap-2 rounded-xl border p-2"><div className="min-w-0 flex-1"><p className="truncate text-sm">{inv.email}</p><Badge variant="secondary">{inv.role} · pending</Badge></div><Button size="sm" variant="outline" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'revoke_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Invitation revocation failed.');else{toast.success('Invitation revoked');load();}}}>Revoke invite</Button></div>)}
@@ -119,11 +122,11 @@ export default function StudioTeam() {
               <div key={m.id} className="flex items-center gap-2 border border-border rounded-xl p-2">
                 <div className="flex-1 min-w-0"><p className="text-sm truncate">{m.user_id}</p>
                   <Badge variant={m.revoked_at ? 'destructive' : 'default'} className="text-[10px]" >{m.role}</Badge></div>
-                {m.role === 'OWNER' ? <Badge>Owner</Badge> : <Select value={m.role} onValueChange={v => updateRole(m.id, v)}>
+                {m.role === 'OWNER' ? <Badge>Owner</Badge> : canManageTeam ? <Select value={m.role} onValueChange={v => updateRole(m.id, v)}>
                   <SelectTrigger className="w-36 h-8" aria-label={`Role for ${m.user_id}`}><SelectValue /></SelectTrigger>
-                  <SelectContent>{Object.entries(ROLES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
-                </Select>}
-                {m.role !== 'OWNER' && <Button size="icon" variant="ghost" aria-label={`Remove ${m.user_id}`} onClick={() => remove(m.id)}><Trash2 className="w-4 h-4" /></Button>}
+                  <SelectContent>{Object.entries(ROLES).filter(([k]) => canGrantAdmin || (k !== 'ADMIN' && m.role !== 'ADMIN')).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
+                </Select> : <Badge variant="secondary">{ROLES[m.role as keyof typeof ROLES] ?? m.role}</Badge>}
+                {m.role !== 'OWNER' && canManageTeam && <Button size="icon" variant="ghost" aria-label={`Remove ${m.user_id}`} onClick={() => remove(m.id)}><Trash2 className="w-4 h-4" /></Button>}
               </div>
             ))}
             {myInvitations.length > 0 && <div className="space-y-2 rounded-lg border p-3"><h3 className="text-sm font-semibold">Invitations addressed to you</h3>{myInvitations.map((inv)=><div key={inv.id} className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs">{inv.email} · {inv.role}</span><div className="flex gap-2"><Button size="sm" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'accept_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Acceptance failed.');else{toast.success('Invitation accepted');load();}}}>Accept</Button><Button size="sm" variant="outline" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'reject_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Decline failed.');else{toast.success('Invitation declined');load();}}}>Decline</Button></div></div>)}</div>}
