@@ -388,3 +388,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Admin Dashboard gross ticket sales now group by the actual transaction currency; no hardcoded NGN/USD fallback. Data query failures are explicit and retryable. Commits d52f95b6b3344f9406712e90781b2a78354f7ef1 / 819f643966d47d0e48ff1ba6f3a08a4907510abd. This remains gross ticket-sales reporting; creator net earnings continue to use the existing wallet ledger.
 
+
+
+- Admin Mission Control/God Mode now surfaces privileged read failures with retry; Admin Dashboard shows currency-grouped gross ticket sales and no longer claims snapshot data is real-time. Commits 13bfd49778a3b3587b1b03fb61bf6e45d2fc2b74 / d52f95b6b3344f9406712e90781b2a78354f7ef1 / 819f643966d47d0e48ff1ba6f3a08a4907510abd / 500a8b0c9eebe17dd3f74a01fb751dfad175d170. Await CI and admin authenticated role tests.
+
