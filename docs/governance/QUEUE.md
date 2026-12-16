@@ -293,3 +293,32 @@ No queue item may advance to the next implementation slice until its current sli
 - Do not spend the next slice configuring DEGAME_CI_CONTROL_* for a second disposable cloud target. Use the existing ephemeral local Supabase job for migration/security fixtures and the canonical remote project for read-only/non-destructive integration checks.
 - Immediate blocker is now DEG-MIG-RECON-009: local Supabase migration replay stops at 20261118121500_persist_live_event_format_metadata.sql because the guarded create_creator_submission(jsonb) body does not match the historical fragment. Inspect actual predecessor function definitions and immutable migration history; make a narrowly scoped forward-safe reconciliation, never bypass the guard or rewrite applied history.
 - After local replay passes, add/run targeted /start signup/login/redirect/destination E2E using isolated Supabase Auth fixtures, plus a non-destructive smoke against the canonical project. Then close DEG-START-VERIFY-001 before starting Creator/Studio permission work.
+
+
+## 2026-12-16 — Founder revised product-first execution order
+
+This order supersedes the previous migration-first immediate action for the current development window. Migration reconciliation remains open but is deferred to Lovable after credits refresh; no historical migration edits, remote migration-history changes, production DDL, RLS weakening or production-data test mutations are permitted.
+
+| Priority | Workstream | Required outcome | Current disposition |
+|---:|---|---|---|
+| P0 | 17-screen experience | Route/component/reference reconciliation and complete responsive, navigable, functional screens using existing real contracts | IN PROGRESS; route audit created; no screen newly certified |
+| P1 | Organization Pages | Canonical Page identity, public storefront, ownership/claim/transfer, team, seller identity, events/content, memberships, analytics and ledger-scoped finance | PARTIAL FOUNDATION; `/studio/page` is private Studio workspace, not public Page |
+| P2 | Badge ecosystem | Shared Trust/Paid/Merit registry, rules/configuration, subscription/verification integration, admin lifecycle, expiry/revocation and public explanation/display | NOT VERIFIED IMPLEMENTED |
+| P3 | Milestones and plaques | Independent Audience/Tickets/Live/Watch tracks; Bronze/Silver/Gold/Diamond; virtual award, gallery and physical fulfilment workflow | NOT VERIFIED IMPLEMENTED |
+| P4 | Creator progression | Creator/Affiliate/Partner qualification, tracker, history, fast-track and admin review | NOT VERIFIED IMPLEMENTED |
+| P5 | Referral affiliates | Fan/promoter links and codes, event-specific configured commission, attribution, analytics, canonical-ledger credit/reversal and fraud controls | NOT VERIFIED IMPLEMENTED |
+| P6 | Integration | Cross-surface wiring and replaceable provider adapters; no duplicate registries, identity, wallet or ledger | OPEN |
+| P7 | Testing | Visual reference regression, functional, connected, secure and authenticated E2E across roles and devices | OPEN |
+
+### Route audit artifact
+
+`docs/product/DEGAME_17_SCREEN_ROUTE_AUDIT.md` maps all 17 requested screens to inspected routes/components and records current partial/gap dispositions. It is a source-level audit, not proof of visual or runtime completion. Original M01–M10 and D01–D07 screenshots remain authoritative.
+
+### Deferred migration handoff
+
+Preserve the local replay failure at `20261118121500_persist_live_event_format_metadata.sql` (`create_creator_submission(jsonb)` guarded metadata mismatch), the 277-file migration inventory/reconciliation findings, remote history comparison requirement, duplicate/impossible timestamps, permissions/RLS/security suite and throwaway replay requirement for Lovable. Do not bypass the guard or rewrite applied history. Product work must avoid introducing dependencies on schema that cannot be safely reconciled. Any additive migration proposal remains unapplied and explicitly non-certified until Lovable's replay and certification pass.
+
+### Immediate execution rule
+
+Work on P0 first, one cohesive source slice at a time, directly on `main`. Preserve the existing Auth and Supabase runtime behind replaceable adapters. Follow Inspect → Reuse → Wire → Unify → Harden. ADR-017 remains in force: no slice is marked VERIFIED without applicable T1–T5 and PostgreSQL evidence; unrun tests remain BLOCKED/UNVERIFIED. No branches or PRs.
+
