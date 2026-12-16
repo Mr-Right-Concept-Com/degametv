@@ -636,3 +636,7 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - T1 exact readback passed for the source changes; latest blob 3a1caea500b528090953a7e30eec7dd2172b001f.
 - T2/T4/T5 NOT RUN at this exact commit; CI must be checked. No database/schema changes.
 
+
+
+- Follow-up commit 7e19aeccd048d897a2e62eaacc9c7d2324d7a7c8 clarifies that the existing server workflow has already published the event and instructs creators not to promote or sell it until pricing setup is corrected. Exact source readback passed (blob 72024faf6f8a65654163990879678ef6a171c5ab). No schema changes; CI run 49921412828 queued at last check.
+
