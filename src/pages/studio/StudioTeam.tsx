@@ -16,7 +16,7 @@ import { Trash2, UserPlus, Megaphone } from 'lucide-react';
 
 const ROLES = { ADMIN: 'Administrator', PRODUCER: 'Producer', BROADCASTER: 'Broadcaster', FINANCE_VIEWER: 'Finance Viewer', MODERATOR: 'Moderator' } as const;
 const inviteSchema = z.object({ email: z.string().trim().email('Enter a valid email').max(255), role: z.enum(['ADMIN', 'PRODUCER', 'BROADCASTER', 'FINANCE_VIEWER', 'MODERATOR']) });
-type StudioAccount = { id: string; tier: string; company_name: string | null; rights_declared: boolean; seats: number; status: string; base_currency: string | null };
+type StudioAccount = { id: string; user_id: string; tier: string; company_name: string | null; rights_declared: boolean; seats: number; status: string; base_currency: string | null; role: string | null; isOwner: boolean };
 type TeamMember = { id: string; user_id: string; role: string; revoked_at: string | null };
 type TeamInvitation = { id: string; email: string; role: string };
 type StudioEvent = { id: string; title: string; slug: string; banner_url: string | null };
@@ -42,19 +42,20 @@ export default function StudioTeam() {
 
   const load = useCallback(async () => {
     if (!userId) return;
-    const [{ data: a }, { data: c }, { data: b }] = await Promise.all([
-      supabase.from('studio_accounts').select('id,user_id,tier,company_name,rights_declared,seats,status,base_currency').eq('user_id', userId).maybeSingle(),
-      supabase.from('content').select('id').eq('creator_id', user.id),
+    const [studioResult, { data: c }, { data: b }] = await Promise.all([
+      invokeFn<{studios:StudioAccount[]}>('creator-onboarding',{action:'list_my_studios'}),
+      supabase.from('content').select('id').eq('creator_id', userId),
       supabase.from('promo_banners').select('*').eq('owner_id', userId).order('created_at', { ascending: false }),
     ]);
+    const a = studioResult.ok ? (studioResult.data?.studios ?? []).find(s => s.status === 'approved') ?? studioResult.data?.studios?.[0] ?? null : null;
     setAcct(a); setBanners(b || []);
     const invitations = await invokeFn<{invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_invitations'});
     if (invitations.ok) setMyInvitations(invitations.data?.invitations ?? []);
-    if (a?.id) {
+    if (a?.id && (a.isOwner || a.role === 'ADMIN')) {
       const team = await invokeFn<{members:TeamMember[];invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_team',studioAccountId:a.id});
       if (team.ok) { setMembers(team.data?.members ?? []); setPendingInvitations(team.data?.invitations ?? []); }
       else { setMembers([]); setPendingInvitations([]); }
-    }
+    } else { setMembers([]); setPendingInvitations([]); }
     const ids = (c || []).map(x => x.id);
     if (ids.length) {
       const { data: s } = await supabase.from('screenings').select('id, title, slug, banner_url').in('content_id', ids);
@@ -64,8 +65,8 @@ export default function StudioTeam() {
   useEffect(() => { void load(); }, [load]);
 
   // Team access is an entitlement of an approved Studio account, not a legacy paid Business tier.
-  const canManageTeam = acct?.status === 'approved' && acct.user_id === userId;
-  const canGrantAdmin = canManageTeam;
+  const canManageTeam = acct?.status === 'approved' && (acct.isOwner || acct.role === 'ADMIN');
+  const canGrantAdmin = acct?.isOwner === true;
   const active = members;
   const usedSeats = active.length + pendingInvitations.length;
 
