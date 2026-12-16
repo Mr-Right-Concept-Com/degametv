@@ -208,3 +208,9 @@ No new paid provider activated. No measured savings claimed. The Vercel build-ra
 - Production DB migration, payment/streaming/KYC provider activation, test-project creation with cost and production deployment remain approval-gated.
 - Keep all provider credentials in Vault and all external providers behind capability adapters.
 - Financial operations must reuse existing order/payment/ticket/wallet/creator revenue ledger/refund reversal contracts. No duplicate financial journal.
+
+## 2026-12-16 — Creator lifecycle continuation
+
+- Added Playwright source coverage for legacy creator onboarding aliases and the unauthenticated Studio gate in commit `7d021d9a300d4da04b19f2bf81ab1d5055afbb00`.
+- This is a routing smoke test only; no authenticated creator application, approval, role mutation or Page lifecycle has been certified. Exact-commit CI lookup returned no workflow runs.
+- Current authorization shape observed: creator/admin global role + approved Studio account for Studio route entry; Studio team administration checks owner/active ADMIN membership server-side. A complete per-route and per-action role map is still required.
