@@ -24,13 +24,13 @@ export default function StudioDashboard(){
    try{
     const [content,ledger]=await Promise.all([
      supabase.from('content').select('id,title,type,status,created_at,view_count').eq('creator_id',userId).order('created_at',{ascending:false}).limit(100),
-     supabase.from('wallet_ledger').select('net,currency').eq('user_id',userId).eq('kind','sale')
+     supabase.rpc('wallet_balance_by_currency', { _user_id: userId })
     ]);
     if(!active)return;
     const titles=content.data??[];
     if(content.error){issues.push('Content');setItems([]);}else setItems(titles);
     if(ledger.error){issues.push('Earnings');setEarnings({});}
-    else setEarnings((ledger.data||[]).reduce((a,row)=>{const currency=String(row.currency||'').toUpperCase();if(/^[A-Z]{3}$/.test(currency))a[currency]=(a[currency]||0)+(Number(row.net)||0);return a;},{} as Record<string,number>));
+    else setEarnings((ledger.data||[]).reduce((a,row)=>{const currency=String(row.currency||'').toUpperCase();if(/^[A-Z]{3}$/.test(currency))a[currency]=(a[currency]||0)+(Number(row.withdrawable)||0);return a;},{} as Record<string,number>));
     const ids=titles.map(item=>item.id);
     if(content.error){issues.push('Events');setEvents([]);}
     else if(ids.length){
@@ -55,7 +55,7 @@ export default function StudioDashboard(){
   <div className="mb-6"><TierUpgradeCard/></div>
   <div className="mb-6 flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/studio/page"><span className="mr-2">▣</span>Organization Page</Link></Button><Button asChild><Link to="/studio/create"><Upload className="mr-2 h-4 w-4"/>Create & publish</Link></Button><Button asChild variant="outline"><Link to="/studio/movies"><Film className="mr-2 h-4 w-4"/>My catalogue</Link></Button></div>
   <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-   {[{label:'Published titles',value:contentUnavailable?'Unavailable':items.length,icon:Film},{label:'Screenings',value:eventsUnavailable?'Unavailable':events.length,icon:CalendarDays},{label:'Audience views',value:contentUnavailable?'Unavailable':views.toLocaleString(),icon:Eye},{label:'Net earnings',value:earningsUnavailable?'Unavailable':earningsLabel,icon:DollarSign}].map(s=><Card key={s.label}><CardContent className="pt-5"><s.icon className="mb-2 h-5 w-5 text-primary"/><p className="text-xl font-bold">{s.value}</p><p className="text-xs text-muted-foreground">{s.label}</p></CardContent></Card>)}
+   {[{label:'Published titles',value:contentUnavailable?'Unavailable':items.length,icon:Film},{label:'Screenings',value:eventsUnavailable?'Unavailable':events.length,icon:CalendarDays},{label:'Audience views',value:contentUnavailable?'Unavailable':views.toLocaleString(),icon:Eye},{label:'Available balance',value:earningsUnavailable?'Unavailable':earningsLabel,icon:DollarSign}].map(s=><Card key={s.label}><CardContent className="pt-5"><s.icon className="mb-2 h-5 w-5 text-primary"/><p className="text-xl font-bold">{s.value}</p><p className="text-xs text-muted-foreground">{s.label}</p></CardContent></Card>)}
   </div>
   <div className="grid gap-6 lg:grid-cols-2">
    <Card><CardContent className="p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Published catalogue</h2><Button asChild size="sm" variant="ghost"><Link to="/studio/movies">View all</Link></Button></div>
