@@ -183,3 +183,28 @@ No new paid provider activated. No measured savings claimed. The Vercel build-ra
 17. Commit `91bcf92c1f6e17104c07eed11060af245ffb5bf7` hardens media transcoder callback finalization. Previously the worker marked a processing job READY before confirming upload-session and content metadata updates, ignored the upload-session update error, and treated repeated successful callbacks as missing jobs. It now accepts duplicate completion callbacks for already-READY jobs idempotently, rejects stale state transitions, verifies upload-session completion, persists content playback metadata before the final READY transition, and uses a conditional `status='TRANSCODING'` update to prevent stale callbacks from overwriting a changed job state. Edge Function `media-ingest-worker` deployed as version 106, bundle SHA `41c32455ce8fee1b805071a6cf6736552305edd31bc347f02311999c675f4a92`. No real media jobs were created; runtime callback replay against a configured scanner/transcoder remains an operator acceptance test.
 
 18. Follow-up commit `c8ea61d083563dc41e4d35742c5700aab8e399b7` closes the complementary media callback race: failure callbacks now use the same conditional `TRANSCODING` compare-and-set as successful callbacks, and repeated failure callbacks reconcile the upload-session status idempotently for `RETRY_WAIT` / `DEAD_LETTER`. `media-ingest-worker` was redeployed as version 107, bundle SHA `20602c87208049852074a3e9e6453ad7eb21472f8c7ddbc4588b30c0c270c398`. Version 107 supersedes version 106 for the final source. Runtime provider callback replay remains untested because no live media job/provider credentials were used.
+
+## 2026-12-16 — Creator/Page/achievement blueprint: remediation and next build
+
+### Implemented in this continuation
+- Canonical Creator onboarding route consolidation: commit 1a1ad290176589a7dad2bcb4823e49c344c260d4.
+- Homepage contrast remediation: commit b031b6f24553e030c49c38a01d4c2cb96a55c35e.
+- Cinema price contrast remediation: commit a2bcfdcacef65b75729bb5f69608e391e6af9685.
+- Latest exact-commit accessibility scan reported no serious/critical violations; do not infer the entire application is visually or functionally certified.
+
+### Outstanding build packages
+1. Creator/Studio lifecycle: one application and verification flow, server-side review, approval-gated Studio, guided Create, readiness, draft-first creation, pricing and publish atomicity.
+2. Pages: first-class Page identity, ownership, claim flow, handle lifecycle, storefront/microsite, Page switcher, roles, KYB, legal seller label and separate settlement ownership.
+3. Badges: admin-managed trust, paid and merit classes; no badge inferred from unverified client state.
+4. Milestones/plaque: server-derived progress and thresholds, fraud review, virtual plaques, physical fulfilment, tracking and reprint lifecycle.
+5. Creator levels/referrals: configurable Creator/Affiliate/Partner qualification; referral attribution, earning and reversal using the existing financial ledger.
+6. 17-screen experience: complete reference mapping, responsive components, real route/action wiring, accessibility and visual regression.
+7. Live/checkout: seat-aware checkout and holds, canonical QR/pass issuance, moderator roles, safe aggregate occupancy/polls, full ticket-to-stream-to-replay lifecycle.
+8. Admin Mission Control: CRUD for Page types, badge/achievement rules, creator levels, commissions, policies, providers and fulfilment with RBAC and immutable audit history.
+
+### Hard blockers and constraints
+- Local migration replay currently aborts safely because 20261118121500_persist_live_event_format_metadata.sql expects an obsolete function-body fragment. Resolve by inspecting canonical function definition and drafting a forward-only migration; do not edit applied history.
+- Protected CI bootstrap needs non-secret GitHub variables DEGAME_CI_CONTROL_URL, DEGAME_CI_CONTROL_PUBLISHABLE_KEY, DEGAME_CI_OIDC_AUDIENCE. Do not fabricate values.
+- Production DB migration, payment/streaming/KYC provider activation, test-project creation with cost and production deployment remain approval-gated.
+- Keep all provider credentials in Vault and all external providers behind capability adapters.
+- Financial operations must reuse existing order/payment/ticket/wallet/creator revenue ledger/refund reversal contracts. No duplicate financial journal.
