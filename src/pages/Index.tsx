@@ -83,7 +83,7 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
             <Calendar className="mx-auto mb-3 h-7 w-7 text-primary/70" />
             <p className="font-semibold text-white">No premieres scheduled for the next seven days.</p>
             <p className="mt-1 text-sm text-white/55">Explore the cinema for other available titles and upcoming dates.</p>
-            <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary/80">
+            <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-white underline underline-offset-4 hover:text-white/90">
               Explore DeGame <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
