@@ -112,6 +112,30 @@ jobs:
         run: |
           deno check supabase/functions/*/index.ts
 
+
+  database-local-security:
+    name: Supabase local migration and SQL security tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: v2.stable
+      - name: Start isolated local Supabase stack
+        run: supabase start --exclude studio,edge-runtime,logflare,vector
+      - name: Run database security tests against isolated local database
+        run: supabase test db --local
+      - name: Stop isolated local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
+
   database-security:
     name: Supabase migration and SQL security tests
     runs-on: ubuntu-latest
