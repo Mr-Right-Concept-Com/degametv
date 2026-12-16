@@ -192,3 +192,16 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 | Order | ID | Work item | Depends on | Status | Exit evidence |
 |---:|---|---|---|---|---|
 | 19 | DEG-DESIGN-REF-001 | Implement the founder-approved 17-screen mobile/desktop reference benchmark across Home, viewer, channel, event/checkout, onboarding, Studio and Mission Control; translate gold reference treatment to DeGame red/black with restrained gold; reconcile before each domain slice and preserve canonical contracts. | DEG-BASE-001; existing domain queue items as applicable | in-progress | All 17 reference compositions mapped to routes/components/services; visual regression at mobile/desktop sizes; every control wired to real authorised behaviour; accessibility and real E2E evidence; no fake metrics/providers or duplicate domain systems |
+
+
+## 2026-12-16 — Founder P0 reference execution update
+
+- **Scope:** M03, M06, M07, M08, D02, D05, D06. These founder priorities are tracked as a focused execution overlay; they do not silently reorder or close the canonical domain queue above.
+- **Completed source slice:** live room share/audio/recovery and honest unavailable states — `31c022ecc7455e8435455c5d512b981a256991eb`.
+- **Benchmark tracker:** `602c152d4942de6330983d81433e13602cb2c5cb`.
+- **Ledger:** `f1423785bfa8c9a071479e895bd1c9f483c37771`.
+- **State:** `4c011391607c79cdf55a7f2dd19e607285ca6136`.
+- **Current P0 disposition:** M03/D02 PARTIAL; M06/M07/D06 PARTIAL; M08/D05 PARTIAL. No P0 screen is certified complete.
+- **Blockers discovered:** inspected production schema exposes no dedicated broadcast-chat, poll, seat-map or seat-reservation tables/RPCs. Existing `screening_comments` is a screening comment facility and is not a confirmed live chat/moderation system. These capabilities require canonical product/domain contracts and approved forward migration work; no parallel systems or production DDL were introduced.
+- **Verification:** [STATIC-VERIFIED] source and read-only schema/policy inspection. [UNVERIFIED] local build/lint/typecheck, browser runtime, visual regression and authenticated E2E. No GitHub Actions workflow run returned for the source commit; the Vercel context alone is not a complete CI gate.
+- **Next eligible P0 work:** complete a source/schema consumer map for the existing canonical ticket checkout and creator publish workflows; then address only evidenced gaps with backend-authoritative changes and tests. Continue honoring the migration reconciliation hard stop and do not mutate production schema.
