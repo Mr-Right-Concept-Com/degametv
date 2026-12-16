@@ -230,3 +230,21 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 - [SUPABASE-VERIFIED] Read-back of `information_schema.role_table_grants` returns zero `TRUNCATE`, `TRIGGER`, or `REFERENCES` grants to `anon` or `authenticated` on the six community tables inspected.
 - This closes the cross-screening ticket-scope defect only. It does not certify full moderation, public occupancy, seat-aware checkout, or visual/runtime acceptance.
 - M03/D02 PARTIAL; M08/D05 PARTIAL; M06/M07/D06 PARTIAL. NOT TESTED: build, lint, typecheck, unit tests, browser runtime, visual regression, authenticated E2E, payment/refund/seat lifecycle.
+
+## 2026-12-16 — Founder Creator/Page/achievement execution queue
+
+| Priority | Work item | Scope / reuse rule | Status | Exit evidence |
+|---:|---|---|---|---|
+| P0 | DEG-CREATOR-ENTRY-001 | Canonicalize Creator application entry points; preserve current KYC/KYB and verification case lifecycle. | Source implemented; CI exact-commit partial evidence | Legacy route tests; authenticated application/approval/denial E2E |
+| P0 | DEG-CREATOR-PUBLISH-002 | Reconcile Studio Create, readiness, screening creation, pricing/provisioning and publish as one backend-authoritative transaction. Reuse canonical screening RPCs. | OPEN / PARTIAL | Draft remains unpublished until all required configuration is committed; retry/idempotency and failure tests |
+| P0 | DEG-PAGE-ENTITY-003 | Define Page as a sell-side entity with independent public identity, owner, team, verification, wallet/payout and legal seller display. Reconcile tenant/studio and ledger ownership before schema design. | NOT IMPLEMENTED / DESIGN REQUIRED | ADR + forward migration + RLS/RBAC + owner/team/claim/redirect/storefront/checkout/settlement E2E |
+| P1 | DEG-PAGE-TEAM-004 | Map Owner, Producer, Live Operator, Accountant and Analyst capabilities to existing studio membership/invitation system where safe; every member uses own verified account. | PARTIAL FOUNDATION | Permission matrix, least privilege, audit, revoke and role-denial E2E |
+| P1 | DEG-BADGE-005 | Configurable trust, paid subscription and merit badge catalog/rules; verification and subscription expiry/revocation drives display. | NOT IMPLEMENTED | Registry/API/RLS/admin CRUD, profile/channel/event/chat surfaces, expiry/revocation tests |
+| P1 | DEG-MILESTONE-006 | Configurable creator/studio/organizer achievement tracks; virtual plaques and reviewed physical fulfilment. | NOT IMPLEMENTED | Server-calculated immutable achievements, fraud review, fulfilment state machine and audit tests |
+| P1 | DEG-CREATOR-LEVEL-007 | Creator/Affiliate/Partner progression based on configurable followers, sales, check-ins, live/watch activity and review. | NOT IMPLEMENTED | Admin rules, progress tracking, eligibility and revocation E2E |
+| P1 | DEG-REFERRAL-008 | Referral codes/links, configurable per-event share, verified-payment credit, refund reversal and anti-self-referral controls. Reuse canonical wallet/creator ledger. | NOT IMPLEMENTED | Attribution, idempotent earning, refund reversal, fraud and settlement tests |
+| P1 | DEG-DESIGN-REF-001 | Complete 17 reference screens on responsive web/PWA; all controls use real authorised backend capabilities. | IN PROGRESS; no screen newly certified | 17-screen route/component map, mobile+desktop visual regression, accessibility and role E2E |
+| P0 | DEG-MIG-RECON-009 | Reconcile guarded creator submission metadata migration and full local/remote migration inventory without editing applied history. | BLOCKED / OPEN | Forward-only migration proposal, disposable replay, hash/history reconciliation and explicit production approval |
+| P0 | DEG-CI-ENV-001 | Configure three non-secret GitHub bootstrap variables and provision approved disposable DB/test environment. | BLOCKED / OWNER CONFIGURATION | OIDC config retrieval, isolated DB tests and authenticated E2E succeed on exact commit |
+
+Ledger guard: All payments, commissions, affiliate credits, creator earnings, refunds and reversals must reconcile through the existing canonical financial journal/ledger. Do not introduce a parallel wallet or journal.
