@@ -14,9 +14,9 @@ type BrandConfig={
 };
 type BrandRecord={brand_key:string;brand_config:Partial<BrandConfig>;is_public:boolean;version:number;updated_at:string};
 const defaults:BrandConfig={
- platformName:"DeGameTV",tagline:"Your cinema. Your premiere.",primaryColor:"#ed1c18",secondaryColor:"#171717",
+ platformName:"Platform",tagline:"Your experience. Your platform.",primaryColor:"#ed1c18",secondaryColor:"#171717",
  accentColor:"#ffffff",backgroundColor:"#080808",fontFamily:"Inter",customDomain:"",supportEmail:"",
- logoUrl:"/brand/degametv-lockup.svg",faviconUrl:"/brand/degametv-icon.svg",
+ logoUrl:"",faviconUrl:"/brand/platform-icon.svg",
 };
 const call=async<T,>(body:Record<string,unknown>)=>{
  const result=await invokeFn<{result:T}>("admin-godmode",body);
