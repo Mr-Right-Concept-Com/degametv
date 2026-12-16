@@ -35,6 +35,23 @@ const isBroadcastLifecycle = (value: unknown): value is BroadcastLifecycle => {
     && (row.actual_ended_at === null || typeof row.actual_ended_at === 'string');
 };
 
+const lifecycleLabels: Record<string, string> = {
+  DRAFT: 'Draft — not provisioned',
+  SCHEDULED: 'Scheduled',
+  WAITING_FOR_ENCODER: 'Provisioned — awaiting encoder ingest',
+  ENCODER_CONNECTED: 'Encoder connected — waiting for live',
+  LIVE: 'Live — provider confirmed',
+  ENCODER_DISCONNECTED: 'Encoder disconnected',
+  ENDING: 'Ending with provider',
+  PROCESSING_REPLAY: 'Processing replay',
+  REPLAY_AVAILABLE: 'Replay available',
+  PUBLISHED_VOD: 'Published video on demand',
+  ARCHIVED: 'Archived',
+  PROVISIONING_FAILED: 'Provisioning failed',
+  REPLAY_FAILED: 'Replay processing failed',
+  CANCELLED: 'Cancelled',
+};
+
 export default function StudioLive() {
   usePageTitle('Go Live — Studio');
   const { user } = useAuth();
@@ -221,8 +238,7 @@ export default function StudioLive() {
               {eventsError && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 p-3 text-sm"><span className="text-destructive">{eventsError}</span><Button size="sm" variant="outline" onClick={retryEvents}>Retry events</Button></div>}
               {lifecycleError && <p role="alert" className="rounded-lg border border-destructive/30 p-3 text-sm text-destructive">{lifecycleError} Provisioning is disabled until the lifecycle can be verified.</p>}
               <div className="flex items-center gap-2">
-                {lifecycleLoading ? <Badge variant="outline">Checking provider status…</Badge> : lifecycleError ? <Badge variant="destructive">Status unavailable</Badge> : <Badge variant={status === 'ended' ? 'secondary' : status === 'scheduled' ? 'default' : 'outline'}>{status === 'scheduled' ? 'Provisioned — awaiting encoder ingest' : status === 'ended' ? 'Provider confirmed ended' : 'Not provisioned'}</Badge>}
-                {broadcastLifecycle && <Badge variant="outline" className="font-mono text-xs">{broadcastLifecycle.lifecycle_status.replace(/_/g, ' ')}</Badge>}
+                {lifecycleLoading ? <Badge variant="outline">Checking provider status…</Badge> : lifecycleError ? <Badge variant="destructive">Status unavailable</Badge> : broadcastLifecycle ? <Badge variant={broadcastLifecycle.lifecycle_status === 'LIVE' ? 'destructive' : ['ARCHIVED', 'CANCELLED'].includes(broadcastLifecycle.lifecycle_status) ? 'secondary' : 'outline'}>{lifecycleLabels[broadcastLifecycle.lifecycle_status] ?? broadcastLifecycle.lifecycle_status.replace(/_/g, ' ')}</Badge> : <Badge variant={status === 'ended' ? 'secondary' : status === 'scheduled' ? 'default' : 'outline'}>{status === 'scheduled' ? 'Provisioned — awaiting encoder ingest' : status === 'ended' ? 'Provider confirmed ended' : 'Not provisioned'}</Badge>}
               </div>
               {replayDraftId && <Button asChild variant="outline"><Link to="/studio/movies">Open replay draft in catalogue</Link></Button>}
               {provisioningNotice && <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">{provisioningNotice}</p>}
@@ -239,7 +255,7 @@ export default function StudioLive() {
         <Card>
           <CardHeader><CardTitle className="text-base">Create encoder stream</CardTitle><CardDescription>Provision a server-managed stream for an existing creator event.</CardDescription></CardHeader>
           <CardContent className="space-y-3">
-            <div><Label>Creator event</Label><Select value={screeningId} onValueChange={value => { setBroadcastLifecycle(null); setLifecycleError(null); setLifecycleLoading(true); setStatus('idle'); setReplayDraftId(null); setProvisioningNotice(null); setScreeningId(value); }}><SelectTrigger disabled={eventsLoading || !!grant || busy}><SelectValue placeholder={eventsLoading ? 'Loading events…' : eventsError ? 'Events unavailable' : events.length ? 'Choose event' : 'No events available'} /></SelectTrigger><SelectContent>{events.map(event => <SelectItem key={event.id} value={event.id}>{event.title}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Creator event</Label><Select value={screeningId} onValueChange={value => { setBroadcastLifecycle(null); setLifecycleError(null); setLifecycleLoading(true); setStatus('idle'); setReplayDraftId(null); setProvisioningNotice(null); setScreeningId(value); }}><SelectTrigger disabled={eventsLoading || !!eventsError || !!grant || busy}><SelectValue placeholder={eventsLoading ? 'Loading events…' : eventsError ? 'Events unavailable' : events.length ? 'Choose event' : 'No events available'} /></SelectTrigger><SelectContent>{events.map(event => <SelectItem key={event.id} value={event.id}>{event.title}</SelectItem>)}</SelectContent></Select></div>
             <div><Label htmlFor="live-title">Stream title</Label><Input id="live-title" value={title} maxLength={180} onChange={event => setTitle(event.target.value)} /></div>
             <div><Label htmlFor="live-description">Description</Label><Input id="live-description" value={description} maxLength={2000} onChange={event => setDescription(event.target.value)} /></div>
             <div className="border-t pt-4 space-y-3">
