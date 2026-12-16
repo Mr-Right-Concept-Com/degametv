@@ -21,6 +21,7 @@ export default function StudioOrganizationPage() {
   const { user } = useAuth();
   const [accounts, setAccounts] = useState<StudioAccount[]>([]);
   const [members, setMembers] = useState<TeamMember[]>([]);
+  const [teamError, setTeamError] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,7 +32,7 @@ export default function StudioOrganizationPage() {
     const result = await invokeFn<{ studios: StudioAccount[] }>("creator-onboarding", { action: "list_my_studios" });
     if (!result.ok) {
       setError(result.error ?? "Organization access could not be loaded.");
-      setAccounts([]); setMembers([]); setLoading(false); return;
+      setAccounts([]); setMembers([]); setTeamError(""); setLoading(false); return;
     }
     const rows = result.data?.studios ?? [];
     setAccounts(rows);
@@ -69,9 +70,9 @@ export default function StudioOrganizationPage() {
           </CardContent>
         </Card>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[{label:"Verification",value:verified?"Verified":"Not verified",icon:ShieldCheck,href:"/studio/profile",detail:"Existing creator verification"},{label:"Team members",value:String(members.length),icon:Users,href:"/studio/team",detail:"Existing Studio memberships"},{label:"Financial records",value:account.base_currency||"Not configured",icon:Wallet,href:"/studio/earnings",detail:"Shared creator ledger and payout flow"},{label:"Catalogue",value:"Manage titles",icon:Film,href:"/studio/movies",detail:"Existing organization content"}].map(item=><Card key={item.label}><CardContent className="p-5"><item.icon className="mb-3 h-5 w-5 text-primary"/><p className="text-lg font-semibold">{item.value}</p><p className="text-sm font-medium">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p><Button asChild variant="ghost" size="sm" className="mt-3 -ml-3"><Link to={item.href}>Open <ArrowRight className="ml-1 h-3.5 w-3.5"/></Link></Button></CardContent></Card>)}
+          {[{label:"Verification",value:verified?"Verified":"Not verified",icon:ShieldCheck,href:"/studio/profile",detail:"Existing creator verification"},{label:"Team access",value:teamError?"Unavailable":(account.isOwner || ["OWNER","ADMIN"].includes(account.role ?? "")?String(members.length)+" members":(account.role || "Member")),icon:Users,href:"/studio/team",detail:teamError?"Membership count unavailable":(account.isOwner || ["OWNER","ADMIN"].includes(account.role ?? "")?"Existing Studio memberships":"Your assigned Studio role")},{label:"Financial records",value:account.base_currency||"Not configured",icon:Wallet,href:"/studio/earnings",detail:"Shared creator ledger and payout flow"},{label:"Catalogue",value:"Manage titles",icon:Film,href:"/studio/movies",detail:"Existing organization content"}].map(item=><Card key={item.label}><CardContent className="p-5"><item.icon className="mb-3 h-5 w-5 text-primary"/><p className="text-lg font-semibold">{item.value}</p><p className="text-sm font-medium">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p><Button asChild variant="ghost" size="sm" className="mt-3 -ml-3"><Link to={item.href}>Open <ArrowRight className="ml-1 h-3.5 w-3.5"/></Link></Button></CardContent></Card>)}
         </div>
-        <Card><CardHeader><CardTitle>Organization Page capabilities</CardTitle><CardDescription>Connected foundations versus capabilities awaiting a reconciled Page backend contract.</CardDescription></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">
+        {teamError && <p role="status" className="text-sm text-muted-foreground">{teamError} Open Team & Promotion to review your available access.</p>}\n        <Card><CardHeader><CardTitle>Organization Page capabilities</CardTitle><CardDescription>Connected foundations versus capabilities awaiting a reconciled Page backend contract.</CardDescription></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">
           {[["Identity and verification","Uses the existing Studio account and verification status",true],["Team access","Uses existing authenticated Studio memberships and role controls",true],["Catalogue and earnings","Links to existing content and financial services",true],["Public handle and storefront","Requires a canonical Page identity and public-read contract",false],["Sub-Pages and follower graph","Requires Page relationship and follow contracts",false],["Page ownership transfer and claim","Requires dedicated audited ownership workflow",false],["Organization-scoped payouts","Requires ledger ownership-scope contract; no second wallet",false],["Page badge and achievement gallery","Connects after the shared achievement registry is implemented",false]].map(([label,detail,ready])=><div key={String(label)} className="flex gap-3 rounded-xl border p-3"><span className={ready?"text-primary":"text-muted-foreground"}>{ready?"✓":"○"}</span><div><p className="text-sm font-medium">{String(label)}</p><p className="mt-1 text-xs text-muted-foreground">{String(detail)}</p></div></div>)}
         </CardContent></Card>
       </>}
