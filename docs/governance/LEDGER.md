@@ -486,3 +486,18 @@
 - [SUPABASE-VERIFIED] Read-back of `information_schema.role_table_grants` returns zero `TRUNCATE`, `TRIGGER`, or `REFERENCES` grants to `anon` or `authenticated` on the six community tables inspected.
 - This closes the cross-screening ticket-scope defect only. It does not certify full moderation, public occupancy, seat-aware checkout, or visual/runtime acceptance.
 - M03/D02 PARTIAL; M08/D05 PARTIAL; M06/M07/D06 PARTIAL. NOT TESTED: build, lint, typecheck, unit tests, browser runtime, visual regression, authenticated E2E, payment/refund/seat lifecycle.
+
+## 2026-12-16 — Founder blueprint continuation: creator entry, accessibility and next-build ledger
+
+- Execution branch: main; no branch or PR created.
+- Source commits:
+  - 1a1ad290176589a7dad2bcb4823e49c344c260d4 — legacy /apply-filmmaker and /filmmaker routes redirect to canonical /creator/onboarding; removed redundant lazy route import.
+  - b031b6f24553e030c49c38a01d4c2cb96a55c35e — corrected low-contrast homepage premiere empty-state link.
+  - a2bcfdcacef65b75729bb5f69608e391e6af9685 — corrected low-contrast cinema catalogue price text.
+- T1 evidence: exact-commit Quality Gate run 49795052990 and Phase 2 run 49795052994 both FAILED. Accessibility audit completed with no serious/critical violations after the contrast fixes. Authenticated E2E was blocked before execution by missing DEGAME_CI_CONTROL_URL, DEGAME_CI_CONTROL_PUBLISHABLE_KEY and DEGAME_CI_OIDC_AUDIENCE. Edge Function type checks passed in Quality Gate run 49795052990.
+- Migration replay blocker: local Supabase replay fails at 20261118121500_persist_live_event_format_metadata.sql. Its guarded replacement expects an obsolete create_creator_submission(jsonb) function-body fragment and correctly aborts rather than rewriting an unexpected definition. Do not weaken the guard or rewrite historical applied migrations. Prepare forward-only reconciliation after comparing canonical function definition and migration history.
+- Protected DB test blocker: OIDC disposable DB target cannot load because the three non-secret bootstrap repository variables are empty. No production DB mutation was made.
+- Architecture readback: Creator onboarding already reuses identity verification, business verification, Vault-backed payout submission, creator verification cases, studio accounts, team memberships/invitations and audit logs. Preserve these; do not create parallel identity, team, wallet or ledger systems.
+- Not implemented / not certified: first-class Page entity and public storefront; Page KYB/settlement isolation; Page team roles mapped to existing memberships; badge registry and lifecycle; configurable milestone tracks and plaque fulfilment; creator levels and referral attribution; full 17-screen responsive benchmark; complete Studio readiness/publish transaction; seat-aware guest checkout and canonical ticket QR; live moderation roles and aggregate occupancy/polls; real payment/refund/webhook and authenticated multi-role E2E.
+- Production status: no new production migration, provider activation, external integration activation or production deployment was performed in this slice.
+- Next execution order: complete Creator/Studio consumer and authorization map; specify Page as a canonical sell-side entity and determine reuse/extension of tenant/studio and ledger models; prepare forward-only schema/API contracts for Pages, badge/achievement and referral domains; implement one end-to-end Page slice after schema approval; proceed to achievements/referrals and 17-screen UI integration. Keep all money movements in the existing canonical ledger and append-only reversal model.
