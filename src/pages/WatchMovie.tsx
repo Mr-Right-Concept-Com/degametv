@@ -153,7 +153,7 @@ export default function WatchMovie() {
 
   return (
     <main className="min-h-screen bg-background">
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
         <div className="flex items-start justify-between gap-4"><div><h1 className="text-2xl sm:text-3xl font-bold mb-1">{ticket.movieTitle}</h1><p className="text-sm text-muted-foreground">Valid until {new Date(ticket.expiresAt).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</p></div><Button variant="outline" size="sm" className="rounded-full shrink-0" onClick={handleShare}><Share2 className="w-4 h-4 mr-1.5"/>Share</Button></div>
         <div className="relative aspect-video overflow-hidden rounded-2xl border bg-black shadow-2xl">
           {playbackUrl ? <video ref={videoRef} controls playsInline preload="metadata" className="h-full w-full bg-black" aria-label={"Secure playback: "+ticket.movieTitle}/> :
