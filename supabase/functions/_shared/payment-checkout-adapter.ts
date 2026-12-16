@@ -95,7 +95,7 @@ export function buildPaymentCheckoutRequest(
       currency: input.currency,
       redirect_url: input.callbackUrl,
       customer: { email: input.email },
-      customizations: { title: "DeGame", description: input.description ?? input.productName },
+      customizations: { title: input.productName, description: input.description ?? input.productName },
       meta: input.metadata,
     });
   } else {
