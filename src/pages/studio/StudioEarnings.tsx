@@ -39,6 +39,7 @@ export default function StudioEarnings() {
   const userId = user?.id;
   const runtime = useRuntimeConfig();
   const [loading, setLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const [balances, setBalances] = useState<Bal[]>([]);
   const [reqs, setReqs] = useState<WR[]>([]);
   const [contributions, setContributions] = useState<Contribution[]>([]);
@@ -48,36 +49,52 @@ export default function StudioEarnings() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    if (!userId) return;
-    const [b, w, c] = await Promise.all([
-      supabase.rpc('wallet_balance_by_currency', { _user_id: userId }),
-      supabase.from('withdrawal_requests').select('id, amount, currency, bank_country, status, created_at, bank_name').eq('user_id', userId).order('created_at', { ascending: false }),
-      supabase.from('event_contributions').select('id,contribution_type,amount_minor,amount_major,currency,contributor_name,message,is_anonymous,status,paid_at,screening_id,content_id,live_stream_id').eq('creator_id', userId).order('created_at', { ascending: false }).limit(100),
-    ]);
-    if (b.error) toast.error('Wallet balances could not be loaded.');
-    const rows = (b.data as Bal[] | null) || [];
-    setBalances(rows.map(row => ({ ...row, gross: Number(row.gross), fees: Number(row.fees), escrow: Number(row.escrow), withdrawable: Number(row.withdrawable) })));
-    setForm(current => ({ ...current, currency: current.currency || rows[0]?.currency || '', bank_country: current.bank_country || runtime.config?.geo.countryCode || '' }));
-    setReqs((w.data as WR[]) || []);
-    if (c.error) toast.error('Tips and digital gifts could not be loaded.');
-    const contributionRows: Contribution[] = (c.data ?? []).flatMap((row): Contribution[] => {
-      if (row.contribution_type !== 'tip' && row.contribution_type !== 'gift') return [];
-      return [{
-        id: row.id,
-        contribution_type: row.contribution_type,
-        amount_minor: row.amount_minor,
-        amount_major: row.amount_major,
-        currency: row.currency,
-        contributor_name: row.is_anonymous ? 'Anonymous supporter' : row.contributor_name ?? 'Supporter',
-        message: row.message,
-        is_anonymous: row.is_anonymous,
-        status: row.status,
-        paid_at: row.paid_at,
-        event_title: row.content_id ? 'Content contribution' : row.screening_id ? 'Screening contribution' : 'Live contribution',
-      }];
-    });
-    setContributions(contributionRows);
-    setLoading(false);
+    if (!userId) { setLoading(false); return; }
+    setLoading(true);
+    setLoadErrors([]);
+    const issues: string[] = [];
+    try {
+      const [b, w, c] = await Promise.all([
+        supabase.rpc('wallet_balance_by_currency', { _user_id: userId }),
+        supabase.from('withdrawal_requests').select('id, amount, currency, bank_country, status, created_at, bank_name').eq('user_id', userId).order('created_at', { ascending: false }),
+        supabase.from('event_contributions').select('id,contribution_type,amount_minor,amount_major,currency,contributor_name,message,is_anonymous,status,paid_at,screening_id,content_id,live_stream_id').eq('creator_id', userId).order('created_at', { ascending: false }).limit(100),
+      ]);
+      if (b.error) { issues.push('Wallet balances'); setBalances([]); }
+      else {
+        const rows = (b.data as Bal[] | null) || [];
+        setBalances(rows.map(row => ({ ...row, gross: Number(row.gross), fees: Number(row.fees), escrow: Number(row.escrow), withdrawable: Number(row.withdrawable) })));
+        setForm(current => ({ ...current, currency: current.currency || rows[0]?.currency || '', bank_country: current.bank_country || runtime.config?.geo.countryCode || '' }));
+      }
+      if (w.error) { issues.push('Payout history'); setReqs([]); }
+      else setReqs((w.data as WR[]) || []);
+      if (c.error) { issues.push('Tips and gifts'); setContributions([]); }
+      else {
+        const contributionRows: Contribution[] = (c.data ?? []).flatMap((row): Contribution[] => {
+          if (row.contribution_type !== 'tip' && row.contribution_type !== 'gift') return [];
+          return [{
+            id: row.id,
+            contribution_type: row.contribution_type,
+            amount_minor: row.amount_minor,
+            amount_major: row.amount_major,
+            currency: row.currency,
+            contributor_name: row.is_anonymous ? 'Anonymous supporter' : row.contributor_name ?? 'Supporter',
+            message: row.message,
+            is_anonymous: row.is_anonymous,
+            status: row.status,
+            paid_at: row.paid_at,
+            event_title: row.content_id ? 'Content contribution' : row.screening_id ? 'Screening contribution' : 'Live contribution',
+          }];
+        });
+        setContributions(contributionRows);
+      }
+    } catch (error) {
+      console.error('studio_earnings_load_failed', error);
+      issues.push('Wallet and earnings data');
+      setBalances([]); setReqs([]); setContributions([]);
+    } finally {
+      setLoadErrors(issues);
+      setLoading(false);
+    }
   }, [userId, runtime.config?.geo.countryCode]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (!form.bank_country && runtime.config?.geo.countryCode) setForm(current => ({ ...current, bank_country: runtime.config!.geo.countryCode! })); }, [runtime.config?.geo.countryCode, form.bank_country]);
@@ -133,7 +150,10 @@ export default function StudioEarnings() {
         <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <div className="space-y-6">
-          {balances.length === 0 ? (
+          {loadErrors.length > 0 && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some financial records are unavailable ({loadErrors.join(', ')}). They are not being reported as zero.</p><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Retry</Button></div>}
+          {loadErrors.includes('Wallet balances') || loadErrors.includes('Wallet and earnings data') ? (
+            <Card><CardContent className="p-8 text-center text-sm text-destructive">Wallet balances are unavailable. Retry to load your existing ledger-backed balances.</CardContent></Card>
+          ) : balances.length === 0 ? (
             <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">No settled or pending wallet activity yet. Earnings will appear here in the original transaction currency.</CardContent></Card>
           ) : balances.map(balance => (
             <section key={balance.currency} className="space-y-3">
@@ -158,7 +178,7 @@ export default function StudioEarnings() {
           <Card>
             <CardHeader><CardTitle className="text-lg">Tips and digital gifts</CardTitle></CardHeader>
             <CardContent className="space-y-2">
-              {contributions.length === 0 ? <p className="text-sm text-muted-foreground">No tips or gifts received yet.</p> : contributions.map(item => (
+              {loadErrors.includes('Tips and gifts') || loadErrors.includes('Wallet and earnings data') ? <p role="alert" className="text-sm text-destructive">Tips and gifts could not be loaded. Retry to check again.</p> : contributions.length === 0 ? <p className="text-sm text-muted-foreground">No tips or gifts received yet.</p> : contributions.map(item => (
                 <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3 last:border-0">
                   <div className="min-w-0"><p className="font-medium text-sm">{item.contribution_type === 'tip' ? 'Tip' : 'Digital gift'} · {item.event_title}</p><p className="text-xs text-muted-foreground">{item.contributor_name}{item.message ? ' · "' + item.message + '"' : ''}</p><p className="text-[10px] text-muted-foreground">{item.paid_at ? new Date(item.paid_at).toLocaleString() : 'Awaiting payment'}</p></div>
                   <div className="flex items-center gap-2"><div className="text-right"><p className="font-semibold">{money(Number(item.amount_major ?? 0), item.currency)}</p><Badge variant={item.status === 'paid' ? 'default' : item.status === 'failed' ? 'destructive' : 'secondary'}>{item.status}</Badge></div>{item.status === 'paid' && <Button size="sm" variant="outline" disabled={refundBusyId===item.id} onClick={() => void refundContribution(item)}>{refundBusyId===item.id?'Refunding…':'Refund'}</Button>}</div>
@@ -203,7 +223,7 @@ export default function StudioEarnings() {
             <Card>
               <CardHeader><CardTitle className="text-lg">Payout history</CardTitle></CardHeader>
               <CardContent className="space-y-2">
-                {reqs.length === 0 && <p className="text-sm text-muted-foreground">No withdrawals yet.</p>}
+                {loadErrors.includes('Payout history') || loadErrors.includes('Wallet and earnings data') ? <p role="alert" className="text-sm text-destructive">Payout history could not be loaded. Retry to check again.</p> : reqs.length === 0 && <p className="text-sm text-muted-foreground">No withdrawals yet.</p>}
                 {reqs.map(row => (
                   <div key={row.id} className="flex items-center justify-between border-b border-border py-2 last:border-0">
                     <div>
