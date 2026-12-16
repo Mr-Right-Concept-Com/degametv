@@ -295,3 +295,14 @@ Start with the P0 screen that can be improved against existing contracts without
 - Therefore seat selection cannot safely be bolted onto BuyTicket as a client-only UI: there is no public seat availability projection, and the current payment lifecycle does not expose a complete hold→payment→confirm/release contract. Do not create held seats that can remain unconfirmed or expose other users' reservation rows. Lovable's deferred migration/backend work must reconcile a safe public availability projection plus idempotent payment finalization/reversal before checkout seat selection is enabled.
 - No schema or data changes were made.
 
+
+
+## 2026-12-16 — P0 Creator/Studio upgrade fee configuration
+
+- **Commits:** 0ec8528bdb11e74350fcd6656919f89a76765af7 and 048abdb58fa0c03a73643fe7f2e38d64a957c0be — src/components/studio/TierUpgradeCard.tsx.
+- Removed hardcoded Creator 10% / Business 7.5% fee copy and now read the existing public platform_settings.commission_rates configuration through the existing Supabase integration. Values are schema-validated and formatted with Intl.NumberFormat; tier submission is disabled if the current configuration cannot be verified, with retry available.
+- Removed hardcoded NG registration/bank-country defaults; applicants must enter the actual registration and bank country rather than inheriting an assumption.
+- Read-only PostgreSQL confirmed commission_rates is marked public and currently contains the configured creator/business fractions. No settings were changed.
+- Existing Studio account RPC, KYB upload, verification provider adapter and account submission lifecycle remain unchanged. No duplicate commission registry or provider.
+- T1 exact source readback passed; latest blob 6dfafbd1dfd99b0fd498e37f32c8f23c0c03027c. T2/T4/T5 pending CI and authenticated upgrade journeys.
+
