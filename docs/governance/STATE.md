@@ -440,3 +440,9 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Commerce and ledger rule: extend existing order/payment/ticket/wallet/creator revenue ledger and refund reversal chain. No new independent financial journal or client-authoritative balance.
 - Migration safety: production schema untouched. Historical migration files are immutable; resolve the local replay blocker only through inspected forward-only reconciliation and approved environment.
 - No claim of full feature completion, authenticated E2E completion, provider readiness or production certification.
+
+## 2026-12-16 — Creator route E2E source coverage
+
+- Commit `7d021d9a300d4da04b19f2bf81ab1d5055afbb00` adds browser assertions for both legacy creator application aliases and unauthenticated Studio access.
+- [SOURCE-COMMITTED] The tests are in the public Playwright spec; [NOT RUN] no workflow run was returned for the exact commit. No authenticated creator lifecycle test is claimed.
+- Permission inspection: protected Studio shell checks creator/admin platform role and approved Studio account; team Edge Function separately checks owner or active ADMIN membership for invitation/member administration. Route-level team-role capability mapping is still incomplete.
