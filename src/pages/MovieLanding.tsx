@@ -161,7 +161,7 @@ export default function MovieLanding() {
       <MainLayout>
         <div className="min-h-[60vh] flex items-center justify-center px-4">
           <div className="max-w-md text-center" role="alert">
-            <h2 className="mb-2 text-xl font-bold">Event details are temporarily unavailable.</h2>
+            <h1 className="mb-2 text-xl font-bold">Event details are temporarily unavailable.</h1>
             <p className="mb-5 text-sm text-muted-foreground">We could not reach the event catalogue. Please try again.</p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={retryLoad} className="rounded-full">Try again</Button>
@@ -178,7 +178,7 @@ export default function MovieLanding() {
       <MainLayout>
         <div className="min-h-[60vh] flex items-center justify-center px-4">
           <div className="text-center">
-            <h2 className="text-xl font-bold mb-2">Movie Not Found</h2>
+            <h1 className="text-xl font-bold mb-2">Movie Not Found</h1>
             <p className="text-muted-foreground mb-4 text-sm">This movie doesn't exist or has been removed.</p>
             <Button asChild className="rounded-full"><Link to="/cinema">Browse Movies</Link></Button>
           </div>
