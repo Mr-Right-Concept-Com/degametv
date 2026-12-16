@@ -1,15 +1,30 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeFn } from '@/lib/invokeFn';
+import { hasStudioCapability, type StudioCapability, type StudioTeamRole } from '../../../supabase/functions/_shared/creator-team-permissions';
 import { Loader2 } from 'lucide-react';
 
 type CreatorAccess = 'checking' | 'allowed' | 'apply' | 'signin' | 'error';
 
+const ROUTE_CAPABILITIES: Array<{ matches: (path: string) => boolean; capability: StudioCapability }> = [
+  { matches: path => path === '/studio/team', capability: 'manage_team' },
+  { matches: path => path === '/studio/earnings', capability: 'view_finance' },
+  { matches: path => path === '/studio/live/manage', capability: 'operate_live' },
+  { matches: path => path === '/studio/analytics' || path.startsWith('/studio/analytics/'), capability: 'view_analytics' },
+  { matches: path => path === '/studio/fan-blast', capability: 'manage_promotions' },
+  { matches: path => path === '/studio/create' || path === '/studio/movies' || path === '/studio/screenings', capability: 'manage_content' },
+];
+
+function requiredCapability(path: string): StudioCapability | null {
+  return ROUTE_CAPABILITIES.find(route => route.matches(path))?.capability ?? null;
+}
+
 export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
+  const location = useLocation();
   const [access, setAccess] = useState<CreatorAccess>('checking');
 
   useEffect(() => {
@@ -17,16 +32,12 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
 
     if (authLoading) {
       setAccess('checking');
-      return () => {
-        active = false;
-      };
+      return () => { active = false; };
     }
 
     if (!userId) {
       setAccess('signin');
-      return () => {
-        active = false;
-      };
+      return () => { active = false; };
     }
 
     setAccess('checking');
@@ -40,43 +51,41 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
           .in('role', ['creator', 'super_admin', 'platform_admin']);
 
         if (roleError) throw roleError;
-
-        const roleSet = new Set((roles ?? []).map((row) => row.role));
+        const roleSet = new Set((roles ?? []).map(row => row.role));
         if (roleSet.has('super_admin') || roleSet.has('platform_admin')) {
           if (active) setAccess('allowed');
           return;
         }
 
-        if (roleSet.has('creator')) {
-          // The migration-backed self-status RPC remains authoritative for the account owner.
-          const { data: studioRows, error: studioError } = await supabase.rpc('get_my_studio_account');
-          if (!studioError && studioRows?.some((studio) => studio.status === 'approved')) {
-            if (active) setAccess('allowed');
-            return;
-          }
+        const membershipAccess = await invokeFn<{
+          studios: Array<{ id: string; status: string; role: string | null; isOwner: boolean }>;
+        }>('creator-onboarding', { action: 'list_my_studios' });
+
+        if (!membershipAccess.ok) throw new Error(membershipAccess.error ?? 'Studio access could not be verified.');
+        const approvedStudio = (membershipAccess.data?.studios ?? []).find(studio => studio.status === 'approved');
+        if (!approvedStudio) {
+          if (active) setAccess('apply');
+          return;
         }
 
-        // Accepted Studio members receive access through their own active membership,
-        // without requiring a duplicated global creator role.
-        const membershipAccess = await invokeFn<{ studios: Array<{ status: string; role: string | null }> }>(
-          'creator-onboarding',
-          { action: 'list_my_studios' },
+        // An approved Studio membership grants entry only to capabilities explicitly
+        // assigned to that role. Unknown routes remain available to approved members
+        // until their own action-level server authorization is evaluated.
+        const capability = requiredCapability(location.pathname);
+        const role = (approvedStudio.isOwner ? 'OWNER' : approvedStudio.role) as StudioTeamRole | null;
+        const permitted = !capability || hasStudioCapability(
+          { isAccountOwner: approvedStudio.isOwner, role },
+          capability,
         );
-        const hasApprovedMembership = membershipAccess.ok &&
-          (membershipAccess.data?.studios ?? []).some((studio) => studio.status === 'approved' && Boolean(studio.role));
-        if (active) setAccess(hasApprovedMembership ? 'allowed' : 'apply');
+        if (active) setAccess(permitted ? 'allowed' : 'apply');
       } catch {
-        // Do not grant access when role or studio approval cannot be verified.
         if (active) setAccess('error');
       }
     };
 
     void verify();
-
-    return () => {
-      active = false;
-    };
-  }, [userId, authLoading]);
+    return () => { active = false; };
+  }, [userId, authLoading, location.pathname]);
 
   if (authLoading || access === 'checking') {
     return (
@@ -96,7 +105,7 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (access !== 'allowed') return <Navigate to="/apply-filmmaker" replace />;
+  if (access !== 'allowed') return <Navigate to="/studio" replace state={{ denied: true }} />;
 
   return <>{children}</>;
 }
