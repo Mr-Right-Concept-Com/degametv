@@ -360,3 +360,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Studio publishing now reports pricing/provider setup failure as a published-but-incomplete state rather than a success toast. Commits 2dfba809e6b7d62d7628a6030b3931f38da532ef and aea581d8e53c5df1bf48eb18223f10a22962dbe0. Backend create_creator_screening still publishes before pricing/provider readiness; retain as a migration/backend gate for Lovable. Do not claim M03/D02 complete.
 
+
+
+- StudioSubmit no longer attempts a client-side UPDATE to legacy screening price columns after create_creator_screening; the RPC already writes canonical base_price/base_currency and screenings has no creator UPDATE policy. Commit 96888eb454b769a1e291323ba4132ea029f19ce3. Continue validating live pricing adapter failure and publish readiness; no schema changes.
+
