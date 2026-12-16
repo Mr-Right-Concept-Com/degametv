@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useBranding } from '@/components/branding/BrandingProvider';
 import { z } from 'zod';
 import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
@@ -64,6 +65,7 @@ async function fetchPublicView<T>(
 export default function ContentLanding() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const branding = useBranding();
   const [content, setContent] = useState<PublicContent | null>(null);
   const [screenings, setScreenings] = useState<PublicScreening[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +73,7 @@ export default function ContentLanding() {
   const [currency, setCurrency] = useState<'NGN' | 'USD'>('NGN');
   const [supportCurrency, setSupportCurrency] = useState('NGN');
   const [checkoutBusy, setCheckoutBusy] = useState<string | null>(null);
-  usePageTitle(content?.title ? content.title + ' — DeGameTV' : 'DeGameTV');
+  usePageTitle(content?.title ? content.title + ' — ' + branding.platformName : branding.platformName);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -174,7 +176,7 @@ export default function ContentLanding() {
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: content?.title ?? 'DeGameTV', url });
+      if (navigator.share) await navigator.share({ title: content?.title ?? branding.platformName, url });
       else { await navigator.clipboard.writeText(url); toast.success('Public page link copied.'); }
     } catch { toast.message('Copy this page address to share it.'); }
   };
