@@ -364,3 +364,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - StudioSubmit no longer attempts a client-side UPDATE to legacy screening price columns after create_creator_screening; the RPC already writes canonical base_price/base_currency and screenings has no creator UPDATE policy. Commit 96888eb454b769a1e291323ba4132ea029f19ce3. Continue validating live pricing adapter failure and publish readiness; no schema changes.
 
+
+
+- StudioSubmit now has a clearly labeled live/premiere page-and-pass preview derived from draft fields (commit 666036f14a472344183c66adcdbc150b4cb83499). It is a local preview only; final published event and price remain server-owned. Await CI and authenticated creation journey.
+
