@@ -257,3 +257,11 @@ Start with the P0 screen that can be improved against existing contracts without
 - Existing verification provider evidence, decision Edge Function, status lifecycle and audit persistence remain unchanged. No schema or role changes.
 - T1 exact source readback passed; blob b564e6c81e748185cf05ddd635425b93f3ef2ec3. T2/T4/T5 pending CI and authenticated admin verification journeys.
 
+
+
+## 2026-12-16 — Admin dashboard typecheck correction
+
+- Earlier Phase 2 Certification runs 49923963375, 49923999553 and 49924142081 failed typecheck on the same Admin Dashboard issue: the ticket currency column is nullable but was passed directly to Intl.NumberFormat.
+- Commit 70169b98f55eab2eaac34a6baa82d42e54085591 now renders “Currency unavailable” when a ticket has no stored currency rather than inventing a fallback. Exact readback passed (blob c4a2519fd328f2edfb731a1e7d36882bbdcd114a).
+- New Quality Gate run 49924327592 is queued at last check; typecheck/build/accessibility are not yet re-certified after this correction.
+
