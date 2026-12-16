@@ -36,7 +36,7 @@ export default function Auth() {
   const location = useLocation();
   const fromState = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
   const requestedNext = new URLSearchParams(location.search).get('next');
-  const candidateReturnTo = requestedNext ?? (fromState?.pathname ? fromState.pathname + (fromState.search ?? '') + (fromState.hash ?? '') : '/');
+  const candidateReturnTo = requestedNext ?? (fromState?.pathname ? fromState.pathname + (fromState.search ?? '') + (fromState.hash ?? '') : (isLogin ? '/' : '/start'));
   const returnTo = candidateReturnTo.startsWith('/') && !candidateReturnTo.startsWith('//') ? candidateReturnTo : '/';
 
   useEffect(() => {
