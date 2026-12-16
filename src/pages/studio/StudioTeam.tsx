@@ -128,8 +128,9 @@ export default function StudioTeam() {
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader><CardTitle className="text-base">Team seats</CardTitle>
-            <CardDescription>{loading ? 'Loading seat allocation…' : loadErrors.includes('Studio access') ? 'Seat allocation unavailable' : acct ? usedSeats + ' of ' + (acct.seats ?? 0) + ' seats used' : 'No approved Studio account'}</CardDescription></CardHeader>
+            <CardDescription>{loading ? 'Loading seat allocation…' : loadErrors.includes('Studio access') ? 'Seat allocation unavailable' : acct && acct.status !== 'approved' ? 'Team access pending Studio approval' : acct ? usedSeats + ' of ' + (acct.seats ?? 0) + ' seats used' : 'No approved Studio account'}</CardDescription></CardHeader>
           <CardContent className="space-y-3">
+            {!loading && acct && acct.status !== 'approved' && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">Team invitations and permission changes unlock after your Studio account is approved.</p>}
             {!loading && !acct && !loadErrors.includes('Studio access') && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">An approved Studio account is required before team seats can be managed.</p>}
             {canManageTeam && (
               <div className="flex flex-col sm:flex-row gap-2">
