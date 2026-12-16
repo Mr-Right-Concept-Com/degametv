@@ -317,3 +317,8 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 - Existing Studio routes: `/studio`, `/studio/create`, `/studio/live/manage`, `/studio/analytics`, `/studio/earnings`, `/studio/team`, `/studio/profile`.
 - Existing Admin routes: `/admin`, `/admin/godmode`, `/admin/filmmaker-applications`, `/admin/studio-applications`, `/admin/settings/*`.
 - Route mapping is preliminary; each screen still requires component/service/schema/permission verification before claiming parity.
+
+
+## Mandatory verification invariant — ADR-017
+
+[ADR-017 — Independent T1–T5 + PostgreSQL verification](ADR-017-INDEPENDENT-VERIFICATION.md) is binding for every implementation slice until founder-declared launch or supersession by a new accepted ADR. This map records topology, not proof of operation. Every route, service, database object, provider and user journey changed by a slice must be independently checked at the exact commit under T1–T5 + PG as applicable. GitHub Actions/OIDC, Vercel and third-party CI/deployment status are supplementary telemetry only, never acceptance authority. Do not infer runtime, persistence, permission or production behaviour from source presence or remote status. Record evidence in `LEDGER.md`; unresolved items remain partial/unverified.
