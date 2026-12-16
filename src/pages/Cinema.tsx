@@ -38,6 +38,7 @@ function CinemaContent() {
   const [titles, setTitles] = useState<ContentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,7 +59,15 @@ function CinemaContent() {
     };
     void fetchScreenings();
     return () => { active = false; controller.abort(); };
-  }, []);
+  }, [reloadKey]);
+
+  const retryCatalogue = () => {
+    setLoadError('');
+    setTitles([]);
+    setScreenings([]);
+    setLoading(true);
+    setReloadKey(key => key + 1);
+  };
 
   const filtered = screenings.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()) && (contentFilter !== 'live' || s.event_type === 'live' || s.lifecycle?.toLowerCase() === 'live'));
   const filteredTitles = titles.filter(title => title.title.toLowerCase().includes(searchQuery.toLowerCase()) || (title.genres || []).some(genre => genre.toLowerCase().includes(searchQuery.toLowerCase())));
@@ -100,7 +109,7 @@ function CinemaContent() {
           </div>
         </div>
 
-        {loadError && <p role="alert" className="mb-5 rounded-xl border border-destructive/30 p-4 text-sm text-destructive">{loadError}</p>}
+        {loadError && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 p-4 text-sm text-destructive"><p>{loadError}</p><Button type="button" variant="outline" size="sm" onClick={retryCatalogue}>Try again</Button></div>}
         {!isScheduleView && !loading && (
           <section id="catalogue" className="mb-12">
             <div className="mb-5 flex items-end justify-between gap-3">
@@ -112,7 +121,7 @@ function CinemaContent() {
                 <div className="aspect-[2/3] overflow-hidden bg-secondary">{title.poster_url ? <img src={title.poster_url} alt={title.title} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105"/> : <div className="flex h-full items-center justify-center"><Film className="h-10 w-10 text-muted-foreground/50"/></div>}</div>
                 <div className="p-4"><Badge variant="secondary" className="mb-2 capitalize">{title.type}</Badge><h3 className="line-clamp-1 text-sm font-semibold">{title.title}</h3><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{title.description || (title.genres || []).join(' · ') || 'Explore this title'}</p></div>
               </Link>)}
-            </div> : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No published titles match this search.</p>}
+            </div>  : loadError ? null : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No published titles match this search.</p>}
           </section>
         )}
         <section>
@@ -192,7 +201,7 @@ function CinemaContent() {
           </div>
         )}
 
-        {!loading && filtered.length === 0 && (
+        {!loading && !loadError && filtered.length === 0 && (
           <div className="text-center py-16 sm:py-20">
             <Film className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 text-muted-foreground/40" />
             <h3 className="text-base sm:text-lg font-semibold mb-1">No matching events found</h3>
