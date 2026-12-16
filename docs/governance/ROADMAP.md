@@ -111,3 +111,12 @@ Implementation state: route consolidation and two contrast fixes are source-impl
 ## 2026-12-16 — Creator lifecycle verification increment
 
 A small source-only verification increment adds Playwright assertions for the legacy `/apply-filmmaker` and `/filmmaker` redirects and unauthenticated `/studio` access (`7d021d9a300d4da04b19f2bf81ab1d5055afbb00`). These assertions are not yet executed by a confirmed workflow run. The next implementation increment is the full Creator/Studio permission matrix: route entitlement, owner/admin/member capability, action-level server authorization, approval state and denial/revocation tests. Page entity design remains dependent on mapping current Studio identity, membership, legal seller and ledger boundaries.
+
+
+## 2026-12-16 — Creator/Studio security hardening update
+
+The Studio team management Edge Function now uses a shared, tested permission policy. The Studio account owner alone can grant/revoke ADMIN or manage ADMIN invitations; ADMIN can manage ordinary member roles/invitations; non-admin members cannot mutate team membership; OWNER cannot be modified. Source commits: `a890a1125fa7fc23cf2e7da35d6d3509649abdf2`, `4b238758b5c4d3a660073744d94d975497e7ade6`, `be567ec5055fb7cc4799771cec53986a0eca82af`, `38112ae4e5683ff65c274293b67113c9f179fd49`, `bc4d08c772b606e4b4255a5db885b7c8391a093a`.
+
+Verification: exact-commit CI reports lint, typecheck, production build, public browser tests (4/4), accessibility and Edge Function contract/type checks passing. Protected authenticated E2E remains unexecuted because CI OIDC bootstrap variables are not configured. Local database migration replay remains blocked by the guarded historical metadata migration; no production schema was changed.
+
+Page modelling remains a separate additive design task: the live schema has no Page table; `channels` is not a substitute. Reuse existing Studio identity/memberships, creator verification, tenant boundaries and financial ledger without duplicating wallet/journal systems.
