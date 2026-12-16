@@ -57,10 +57,10 @@ Deno.serve(async req=>{
  const operation=p.action==="create_upload"?"upload_create":p.action==="create_live"?"live_create":"live_stop";
  try{
   if(p.action==="stop_live"){
-   const {data:stream,error}=await db.from("live_streams").select("id,creator_id,metadata,status,actual_ended_at").eq("id",p.streamId).eq("creator_id",user.id).maybeSingle();
+   const {data:stream,error}=await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,actual_ended_at").eq("id",p.streamId).eq("creator_id",user.id).maybeSingle();
    if(error||!stream)return json({error:"Live stream not found."},404);
    if(stream.status==="ended"&&stream.actual_ended_at){
-    const screeningId=typeof stream.metadata?.screening_id==="string"?stream.metadata.screening_id:null;
+    const screeningId=typeof stream.screening_id==="string"?stream.screening_id:null;
     let replayDraft:null|{contentId:string;recordingStatus:string}=null;
     if(screeningId){
      const {data:screening}=await db.from("screenings").select("id,content_id,tenant_id,live_recording_status")
@@ -186,7 +186,7 @@ Deno.serve(async req=>{
   const {data:ownedContent,error:contentError}=await db.from("content").select("creator_id,tenant_id").eq("id",screening.content_id).maybeSingle();
   if(contentError||!ownedContent||ownedContent.creator_id!==user.id||ownedContent.tenant_id!==screening.tenant_id)return json({error:"You do not own this event in its tenant."},403);
   const {data:stream,error:insertError}=await db.from("live_streams").insert({
-   tenant_id:screening.tenant_id,creator_id:user.id,title:p.title,description:p.description??null,status:"scheduled",lifecycle_status:"WAITING_FOR_ENCODER",provider_stream_id:result.provider_reference,
+   tenant_id:screening.tenant_id,creator_id:user.id,screening_id:screening.id,title:p.title,description:p.description??null,status:"scheduled",lifecycle_status:"WAITING_FOR_ENCODER",provider_stream_id:result.provider_reference,
    stream_key:null,rtmp_url:ingest.toString(),rtmp_ingest_url:ingest.toString(),playback_url:typeof result.playback_url==="string"?result.playback_url:null,
    scheduled_start:p.scheduledStart??null,recording_enabled:p.recordingEnabled,
    monetization:"free",ticket_price:0,is_ticketed:false,
