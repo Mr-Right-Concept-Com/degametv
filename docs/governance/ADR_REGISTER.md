@@ -99,3 +99,30 @@ Each new ADR must include: ID, title, status (proposed/accepted/rejected/superse
 **Security/data implications:** No secret values in DB business records; no arbitrary adapter import or dynamic SQL from DB values; preserve server-side authorization, RLS/RBAC, tenant isolation, idempotency, immutable financial truth, audit and safe failure behavior. A database provider switch requires tested schema compatibility, transactional semantics, backup/restore and data portability; it is not a runtime failover decision for an in-flight transaction.  
 **Migration/rollback:** Inventory every consumer, define ports/contracts and adapter conformance tests, implement one capability family at a time behind compatibility facades, verify two adapters in tests where feasible, retain rollback paths and legacy reads until cutover evidence exists. No production DDL, migration repair, provider activation, secret rotation or deployment without explicit approval.  
 **Verification:** Current implementation is not yet compliant; evidence and confirmed gaps are recorded in `docs/audits/2026-12-15-provider-migration-reconciliation.md`. This ADR establishes the target invariant; it does not mark the refactor complete.
+
+
+## ADR-017 — Independent T1–T5 + PostgreSQL verification; CI is non-authoritative
+
+**Status:** Accepted — founder-mandated 2026-12-16.  
+**Scope:** Every implementation slice, code change, migration, integration, operational change and release activity across DeGame. Applies to every human contributor, AI coding agent, automation and delegated tool.  
+**Duration:** Binding until the founder explicitly declares DeGame launched and supersedes this decision through a new accepted ADR. It must not expire merely because the repository, CI or a deployment reports success.
+
+**Context:** The founder requires independent verification after every slice, not reliance on GitHub Actions, GitHub OIDC, Vercel or third-party CI/deployment results. A committed file, successful build, migration artifact, screenshot, HTTP response or remote status is not proof that the actual product, database permissions or user journey works. The previous abbreviated T1/T2 wording did not fully encode the required T1–T5 and direct PostgreSQL checks.
+
+**Decision:**
+1. `docs/governance/VERIFICATION_PROTOCOL.md` defines the binding T1–T5 + PG layers: (T1) exact source/repository read-back; (T2) independently executed static/release checks; (T3) actual PostgreSQL/database schema, migration, role, grant, RLS/FORCE RLS, policy and behavioural verification; (T4) functional, authenticated, authorization-denied, failure/retry/idempotency and cross-tenant tests; (T5) actual local or authorized runtime execution and end-to-end observation; PG requires direct PostgreSQL evidence whenever a DB contract is affected.
+2. Every implementation slice is a stop-the-line unit. The next slice must not begin until the current slice has an explicit evidence-backed disposition. A slice is VERIFIED only if every applicable layer passes. Missing access or unexecuted checks are BLOCKED, UNVERIFIED or NOT TESTED—not PASS.
+3. GitHub Actions, GitHub OIDC, Vercel checks/builds/deployments and all other third-party CI/deployment statuses are supplementary telemetry only. They are never acceptance authority and cannot replace independent source, local test, PostgreSQL or runtime evidence. Their failure does not alone prove source failure; their success does not prove product acceptance.
+4. Evidence identifies exact repository/branch/commit SHA, changed paths, exact-commit source read-backs, commands and exit codes, test IDs/logs, DB query/read-back results, runtime observations, environment/toolchain, skipped checks, limitations and next action. Record it in the governance LEDGER and STATE.
+5. Database inspection is read-only unless explicit founder approval authorizes a specific mutation. Preserve FORCE RLS, tenant isolation, append-only ledger/audit controls, least privilege and migration safety. Never weaken guards to manufacture a pass.
+6. The rule applies to documentation-only and source-only slices too: verify exact content/read-back and applicable checks; explicitly mark PG/runtime not applicable only with a reason. No hidden omissions.
+
+**Alternatives considered:** (a) accept remote CI/deployment status as the gate — rejected; (b) retain only T1/T2 — rejected as insufficiently explicit; (c) run verification only at release — rejected because defects compound across slices.
+
+**Consequences:** Work proceeds in small slices with an evidence checkpoint after each. CI status is reported separately. Work may pause when a required layer is blocked. This can reduce throughput but prevents unverified assumptions from propagating. All agent instructions and control documents point to this ADR.
+
+**Security/data implications:** Direct DB checks use least-privilege, authorized access and safe read-only probes by default. No production DDL, migration repair, destructive test, real payment or customer communication without explicit approval.
+
+**Migration/rollback plan:** Governance-only adoption; no schema migration or runtime behavior change. Existing code is not retroactively certified. Re-evaluate every in-progress slice against this protocol before accepting it.
+
+**Verification evidence:** Governance documentation read-back at exact commit is required for this ADR. Runtime/product acceptance is not implied by accepting this decision.
