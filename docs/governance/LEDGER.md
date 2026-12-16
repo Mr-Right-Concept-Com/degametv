@@ -863,3 +863,7 @@
 - Existing Studio account RPC, KYB upload, verification provider adapter and account submission lifecycle remain unchanged. No duplicate commission registry or provider.
 - T1 exact source readback passed; latest blob 6dfafbd1dfd99b0fd498e37f32c8f23c0c03027c. T2/T4/T5 pending CI and authenticated upgrade journeys.
 
+
+
+- Follow-up commit 456ce8c94e41fd75e5f387c176be36cb6724748a distinguishes automated business-provider verification failure from successful activation and ordinary pending review. If the provider call fails or returns an invalid contract, the UI now warns that verification was not granted instead of displaying a success toast. Exact source readback passed (blob 2d1ea0e099d1550dd4116fecc3e613294c2399ce).
+
