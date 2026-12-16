@@ -74,3 +74,13 @@ All future implementation is main-only: commit directly to `main`; do not create
 
 ## Founder visual benchmark
 - [DeGame 17-Screen Reference Benchmark](../product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md) — founder-approved mobile and desktop UI/interaction benchmark and acceptance checklist.
+
+## 2026-12-16 — Current founder execution cursor
+
+The live implementation cursor and remaining founder blueprint work are tracked in:
+- LEDGER.md — append-only source commits, exact CI evidence, migration blockers and implementation disposition.
+- QUEUE.md — ordered Creator, Page, badge, milestone, creator-level, referral and 17-screen work items with exit criteria.
+- STATE.md — current CI, environment and migration status.
+- ../production/REMEDIATION_LEDGER_AND_NEXT_BUILD_BRIEF.md — implementation remediation and next build dependencies.
+
+Execution remains main-only. Preserve the existing creator verification, studio team, ticket, wallet and financial ledger domains. Do not create duplicate identity, team, wallet or financial journal systems. Production migrations and provider activation require explicit approval.
