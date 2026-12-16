@@ -341,3 +341,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 - CI status: Phase 2 Certification run `49919970488` was queued; Vercel returned a build-rate-limit failure status. Await actual Actions results and do not infer build pass/fail from Vercel's quota status.
 - All three viewer surfaces remain unverified until static gates, visual comparison, browser E2E and runtime checks pass.
 
+
+
+- Checkout source alignment: `ec46cfe2129c71906fb48863527f8f543b24eea7` now uses the shared public catalogue adapter for screening lookup; payment Edge Functions, provider Vault, server-side quote and verification were not changed. Continue checkout contract audit for verified seller identity, selected-seat binding, refund and canonical ticket/QR lifecycle. No public seller verification projection was confirmed by the current inspected schema; do not expose private KYC/profile data as a workaround.
+
