@@ -72,8 +72,8 @@ export async function reserveScreeningSeat(input: {
 }) {
   const { data, error } = await supabase.rpc('reserve_screening_seat', {
     p_screening_id: input.screeningId, p_seat_id: input.seatId,
-    p_screening_ticket_id: input.screeningTicketId ?? null, p_ticket_id: input.ticketId ?? null,
-    p_guest_payment_order_id: input.guestPaymentOrderId ?? null, p_live_payment_order_id: input.livePaymentOrderId ?? null,
+    p_screening_ticket_id: input.screeningTicketId ?? undefined, p_ticket_id: input.ticketId ?? undefined,
+    p_guest_payment_order_id: input.guestPaymentOrderId ?? undefined, p_live_payment_order_id: input.livePaymentOrderId ?? undefined,
     p_hold_minutes: input.holdMinutes ?? 10,
   });
   if (error) throw new Error(error.message);
@@ -98,17 +98,17 @@ export type ScreeningRoomResolution = {
 
 /** Resolves only through live_streams.screening_id -> screenings.id -> content.creator_id. */
 export async function resolveLiveStreamScreening(streamId: string, userId?: string | null): Promise<ScreeningRoomResolution> {
-  const { data: stream, error: streamError } = await db
+  const { data: stream, error: streamError } = await supabase
     .from('live_streams').select('creator_id,screening_id').eq('id', streamId).maybeSingle();
   if (streamError) throw new Error(streamError.message);
   if (!stream?.screening_id) return { screeningId: null, isHost: false, reason: 'unlinked' };
 
-  const { data: screening, error: screeningError } = await db
+  const { data: screening, error: screeningError } = await supabase
     .from('screenings').select('id,content_id').eq('id', stream.screening_id).maybeSingle();
   if (screeningError) throw new Error(screeningError.message);
   if (!screening) return { screeningId: null, isHost: false, reason: 'screening_missing' };
 
-  const { data: content, error: contentError } = await db
+  const { data: content, error: contentError } = await supabase
     .from('content').select('creator_id').eq('id', screening.content_id).maybeSingle();
   if (contentError) throw new Error(contentError.message);
   if (!content?.creator_id || content.creator_id !== stream.creator_id) {
