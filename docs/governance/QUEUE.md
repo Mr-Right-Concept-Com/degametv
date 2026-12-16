@@ -345,3 +345,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Checkout source alignment: `ec46cfe2129c71906fb48863527f8f543b24eea7` now uses the shared public catalogue adapter for screening lookup; payment Edge Functions, provider Vault, server-side quote and verification were not changed. Continue checkout contract audit for verified seller identity, selected-seat binding, refund and canonical ticket/QR lifecycle. No public seller verification projection was confirmed by the current inspected schema; do not expose private KYC/profile data as a workaround.
 
+
+
+- Checkout resilience update: `c12045aabb1cd653aa93d0805c1f4d86ca7162a6` adds a truthful catalogue/pricing error state and retry before checkout. No payment operation is called by the retry. Check the commit's Actions runs; do not claim completion until checkout journeys, seller identity and seat/payment lifecycle are tested.
+
