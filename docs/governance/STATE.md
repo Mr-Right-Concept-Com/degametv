@@ -734,3 +734,13 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Existing privileged routes, AdminLayout authorization, settings mutation functions, and wallet adjustment Edge Function remain unchanged. No new role grants or schema changes.
 - T1 exact source readbacks passed. T2/T4/T5 pending CI and authenticated admin journeys.
 
+
+
+## 2026-12-16 — P0 verification and moderation queue integrity
+
+- **Commit:** 3548fea1ea804e24c5238a42204d9b4515ad66b9 — src/components/admin/CreatorVerificationPanel.tsx.
+- Verification queue loading now has explicit loading, failure and retry states; a failed queue read can no longer masquerade as “No cases in this queue.”
+- Approve, reject, request-information, suspend and appeal-resolution actions now require an explicit reviewer reason of at least three characters. The previous implicit generic default reasons were removed, ensuring the authenticated admin's decision rationale is intentionally supplied and can be recorded by the existing admin-creator-verification Edge Function.
+- Existing verification provider evidence, decision Edge Function, status lifecycle and audit persistence remain unchanged. No schema or role changes.
+- T1 exact source readback passed; blob b564e6c81e748185cf05ddd635425b93f3ef2ec3. T2/T4/T5 pending CI and authenticated admin verification journeys.
+
