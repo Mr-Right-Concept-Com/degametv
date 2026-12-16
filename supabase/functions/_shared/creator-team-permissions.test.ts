@@ -1,4 +1,4 @@
-import { canManageStudioInvitation, canManageStudioMember, type StudioActorAccess } from "./creator-team-permissions.ts";
+import { canManageStudioInvitation, canManageStudioMember, hasStudioCapability, type StudioActorAccess } from "./creator-team-permissions.ts";
 
 const owner: StudioActorAccess = { isAccountOwner: true, role: "OWNER" };
 const admin: StudioActorAccess = { isAccountOwner: false, role: "ADMIN" };
@@ -25,4 +25,28 @@ Deno.test("only the owner can issue or revoke administrator invitations", () => 
   if (canManageStudioInvitation(admin, "ADMIN")) throw new Error("Administrator must not manage administrator invitations.");
   if (!canManageStudioInvitation(admin, "PRODUCER")) throw new Error("Administrator should manage ordinary invitations.");
   if (!canManageStudioInvitation(owner, "ADMIN")) throw new Error("Owner must manage administrator invitations.");
+});
+
+
+Deno.test("Studio capabilities follow least-privilege role boundaries", () => {
+  const cases: Array<[StudioActorAccess, string, boolean]> = [
+    [owner, "manage_payouts", true],
+    [admin, "manage_team", true],
+    [admin, "manage_payouts", false],
+    [producer, "manage_content", true],
+    [producer, "publish_content", true],
+    [producer, "operate_live", false],
+    [producer, "view_finance", false],
+    [{ isAccountOwner: false, role: "BROADCASTER" }, "operate_live", true],
+    [{ isAccountOwner: false, role: "BROADCASTER" }, "view_finance", false],
+    [{ isAccountOwner: false, role: "FINANCE_VIEWER" }, "view_finance", true],
+    [{ isAccountOwner: false, role: "FINANCE_VIEWER" }, "manage_payouts", false],
+    [{ isAccountOwner: false, role: "MODERATOR" }, "moderate_live", true],
+    [{ isAccountOwner: false, role: null }, "view_analytics", false],
+  ];
+  for (const [actor, capability, expected] of cases) {
+    if (hasStudioCapability(actor, capability as Parameters<typeof hasStudioCapability>[1]) !== expected) {
+      throw new Error(`Unexpected ${capability} permission for ${actor.role ?? "unassigned"}.`);
+    }
+  }
 });
