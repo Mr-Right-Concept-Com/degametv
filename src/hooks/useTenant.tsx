@@ -36,11 +36,11 @@ const tenantConfigRowSchema = z.object({
 
 
 
-// Non-persisted platform context for public DeGameTV surfaces
+// Non-persisted platform context for public surfaces
 const DEFAULT_TENANT: TenantConfig = {
   id: 'platform',
-  name: 'DeGameTV',
-  slug: 'degametv',
+  name: 'Platform',
+  slug: 'platform',
   branding: {
     primaryColor: '#ed1c18',
     secondaryColor: '#080808',
