@@ -372,3 +372,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Creator dashboard data failure handling committed as 0d341885131f2ddae8a5bf3141420974c3c0d9ab / 6763497917a44355cef2874eaf7c6794dfc035ce. It reuses the existing wallet_ledger and user-scoped content queries; no duplicate finance system. Await CI and authenticated dashboard role tests.
 
+
+
+- Creator draft visibility is blocked by existing RLS: public content SELECT is published-only and no creator-owned draft SELECT policy exists. Do not bypass RLS. Lovable handoff must reconcile an owner-scoped read contract; dashboard/catalogue now disclose published-only scope and do not report hidden drafts as absent.
+
