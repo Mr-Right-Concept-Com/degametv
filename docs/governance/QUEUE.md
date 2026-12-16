@@ -263,3 +263,9 @@ Ledger guard: All payments, commissions, affiliate credits, creator earnings, re
 - `DEG-PAGE-ENTITY-003`: still design-only. Read-only schema inventory confirms no canonical Page table. Do not repurpose `channels` as Page identity. Prepare additive tenant-scoped Page + ownership + legal seller + KYB/settlement contract proposal; do not apply migration without approval.
 - `DEG-CI-ENV-001`: remains blocked by missing `DEGAME_CI_CONTROL_URL`, `DEGAME_CI_CONTROL_PUBLISHABLE_KEY`, `DEGAME_CI_OIDC_AUDIENCE` GitHub variables and approved disposable target. Current CI did pass lint, typecheck, build, public E2E 4/4, accessibility and Edge Function checks.
 - `DEG-MIG-RECON-009`: remains blocked on safe local replay at guarded historical migration `20261118121500_persist_live_event_format_metadata.sql`; preserve immutable migration history and prepare forward-only correction.
+
+
+### 2026-12-16 implementation update — membership-aware Studio access
+
+- `DEG-CREATOR-TEAM-AUTH-002`: added `list_my_studios` and membership-aware `ProtectedCreatorRoute`; Team & Promotion loads the caller's active Studio context and limits roster operations to Owner/ADMIN. Removed retired Business-tier gating for team-seat access. Source implemented, exact-commit CI and authenticated E2E pending.
+- Remaining acceptance: Owner, ADMIN, Producer, Broadcaster, Finance Viewer and Moderator each sign in independently; approved Studio membership grants route entry only; each route and server action must enforce its capability; revoked/pending memberships must be denied; team members must not see or mutate financial/verification data beyond their grant.
