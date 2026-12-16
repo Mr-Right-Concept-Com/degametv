@@ -97,3 +97,8 @@ DeGame remains its own product. Do not import another portfolio product's archit
 ## 9. Change authority
 
 Material changes to mission, public brand, scope, rights, money movement, identity, security, provider activation, data ownership or product boundaries require an ADR and explicit owner decision where appropriate. Founder-approved product direction in the master specification is the target baseline; implementation still requires repository reconciliation and verification.
+
+
+## Engineering verification constitution — ADR-017
+
+The founder-mandated independent T1–T5 + PostgreSQL verification gate is a product-wide invariant until the founder explicitly declares DeGame launched and supersedes ADR-017 through a new accepted ADR. Every implementation slice must be independently verified before the next begins. GitHub Actions/OIDC, Vercel and third-party CI/deployment statuses are supplementary telemetry only, never acceptance authority. See [ADR-017](ADR-017-INDEPENDENT-VERIFICATION.md) and [Verification Protocol](VERIFICATION_PROTOCOL.md).
