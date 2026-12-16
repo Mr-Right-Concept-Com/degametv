@@ -380,3 +380,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Wallet & Earnings screen now distinguishes failed balance/withdrawal/contribution reads from empty financial history and provides retry. Commit 8703a35c2f7b218512a865e6596d8a8ec73939dd. Existing wallet balance RPC, ledger, withdrawal and provider refund contracts unchanged; await CI and authenticated financial journeys.
 
+
+
+- Team & Promotion now has explicit load/retry/approval states, while preserving the existing Studio role vocabulary and creator-onboarding service. Commits ff6235cb2be5b48c0415ead2741c4da681b94f06 and 749a5953cf631b411d6489776bd83fa23ab451c3. Requested Page role capability mapping remains P1; do not rewrite stored roles.
+
