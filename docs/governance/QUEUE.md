@@ -349,3 +349,6 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Checkout resilience update: `c12045aabb1cd653aa93d0805c1f4d86ca7162a6` adds a truthful catalogue/pricing error state and retry before checkout. No payment operation is called by the retry. Check the commit's Actions runs; do not claim completion until checkout journeys, seller identity and seat/payment lifecycle are tested.
 
+
+
+- Verified seller identity on public checkout remains a contract blocker: current public catalogue view does not expose seller identity; profiles, creator_verification_cases and studio_accounts policies are owner/admin scoped. Do not leak KYC/KYB/banking data. Safe public projection requires future backend design/reconciliation by Lovable or an approved additive contract.
