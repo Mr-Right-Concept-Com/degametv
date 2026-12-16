@@ -56,21 +56,46 @@ export default function StudioLive() {
   const [replayNgn, setReplayNgn] = useState('');
   const [replayUsd, setReplayUsd] = useState('');
   const [replayHours, setReplayHours] = useState('48');
+  const userId = user?.id;
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState<string | null>(null);
+  const [eventsReloadKey, setEventsReloadKey] = useState(0);
+  const [lifecycleLoading, setLifecycleLoading] = useState(false);
+  const [lifecycleError, setLifecycleError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) { setEvents([]); setEventsLoading(false); return; }
     let active = true;
-    (async () => {
-      const { data: content, error: contentError } = await supabase.from('content').select('id,title').eq('creator_id', user.id);
-      if (contentError) { toast.error('Your creator events could not be loaded. Please retry.'); return; }
-      const ids = (content || []).map(item => item.id);
-      if (!ids.length) { if (active) setEvents([]); return; }
-      const { data, error } = await supabase.from('screenings').select('id,title,lifecycle,base_price,base_currency,replay_base_price,live_price_ngn,live_price_usd,replay_price_ngn,replay_price_usd,replay_access_hours').in('content_id', ids);
-      if (error) { toast.error('Your scheduled events could not be loaded.'); return; }
-      if (active) setEvents(data || []);
-    })();
+    const loadEvents = async () => {
+      setEventsLoading(true);
+      setEventsError(null);
+      try {
+        const { data: content, error: contentError } = await supabase.from('content').select('id,title').eq('creator_id', userId);
+        if (contentError) throw new Error('Your creator event list could not be loaded.');
+        const ids = (content ?? []).map(item => item.id);
+        if (!ids.length) { if (active) setEvents([]); return; }
+        const { data, error } = await supabase.from('screenings').select('id,title,lifecycle,base_price,base_currency,replay_base_price,live_price_ngn,live_price_usd,replay_price_ngn,replay_price_usd,replay_access_hours').in('content_id', ids);
+        if (error) throw new Error('Your scheduled event details could not be loaded.');
+        if (active) setEvents(data ?? []);
+      } catch (error) {
+        if (active) {
+          console.error('studio_live_events_load_failed', error);
+          setEvents([]);
+          setEventsError(error instanceof Error ? error.message : 'Your events could not be loaded.');
+        }
+      } finally {
+        if (active) setEventsLoading(false);
+      }
+    };
+    void loadEvents();
     return () => { active = false; };
-  }, [user]);
+  }, [userId, eventsReloadKey]);
+
+  const retryEvents = () => {
+    setEventsError(null);
+    setEventsLoading(true);
+    setEventsReloadKey(key => key + 1);
+  };
 
   useEffect(() => {
     const event = events.find(item => item.id === screeningId);
@@ -78,22 +103,40 @@ export default function StudioLive() {
   }, [events, screeningId]);
 
   useEffect(() => {
-    if (!user?.id || !screeningId) { setBroadcastLifecycle(null); return; }
+    if (!userId || !screeningId) {
+      setBroadcastLifecycle(null);
+      setLifecycleError(null);
+      setLifecycleLoading(false);
+      return;
+    }
     let active = true;
     const refreshLifecycle = async () => {
-      const { data, error } = await supabase.rpc('get_my_live_stream_lifecycle', { p_screening_id: screeningId });
-      if (active && !error) {
+      try {
+        const { data, error } = await supabase.rpc('get_my_live_stream_lifecycle', { p_screening_id: screeningId });
+        if (!active) return;
+        if (error) throw new Error('The provider-controlled stream lifecycle could not be verified.');
         const row: unknown = Array.isArray(data) ? data[0] : data;
-        setBroadcastLifecycle(isBroadcastLifecycle(row) ? row : null);
+        if (!isBroadcastLifecycle(row)) throw new Error('The stream lifecycle response was invalid.');
+        setBroadcastLifecycle(row);
+        setLifecycleError(null);
+      } catch (error) {
+        if (active) {
+          setBroadcastLifecycle(null);
+          setLifecycleError(error instanceof Error ? error.message : 'Stream lifecycle unavailable.');
+        }
+      } finally {
+        if (active) setLifecycleLoading(false);
       }
     };
+    setLifecycleLoading(true);
+    setLifecycleError(null);
     void refreshLifecycle();
     const timer = window.setInterval(refreshLifecycle, 5000);
     return () => {
       active = false;
       window.clearInterval(timer);
     };
-  }, [screeningId, user?.id]);
+  }, [screeningId, userId]);
 
   const savePricing = async () => {
     const hours = Number(replayHours);
@@ -175,9 +218,11 @@ export default function StudioLive() {
             <CardHeader><CardTitle className="flex items-center gap-2"><Video className="h-5 w-5" /> Broadcast control</CardTitle>
               <CardDescription>Stream state is controlled by the media provider. DeGameTV will not report a stream as live based on a browser-side button.</CardDescription></CardHeader>
             <CardContent className="space-y-4">
+              {eventsError && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 p-3 text-sm"><span className="text-destructive">{eventsError}</span><Button size="sm" variant="outline" onClick={retryEvents}>Retry events</Button></div>}
+              {lifecycleError && <p role="alert" className="rounded-lg border border-destructive/30 p-3 text-sm text-destructive">{lifecycleError} Provisioning is disabled until the lifecycle can be verified.</p>}
               <div className="flex items-center gap-2">
-                <Badge variant={status === 'ended' ? 'secondary' : status === 'scheduled' ? 'default' : 'outline'}>{status === 'scheduled' ? 'Provisioned — awaiting encoder ingest' : status === 'ended' ? 'Provider confirmed ended' : 'Not provisioned'}</Badge>
-                {broadcastLifecycle && <Badge variant="outline" className="font-mono text-xs">{broadcastLifecycle.lifecycle_status .replace(/_/g, ' ')}</Badge>}
+                {lifecycleLoading ? <Badge variant="outline">Checking provider status…</Badge> : lifecycleError ? <Badge variant="destructive">Status unavailable</Badge> : <Badge variant={status === 'ended' ? 'secondary' : status === 'scheduled' ? 'default' : 'outline'}>{status === 'scheduled' ? 'Provisioned — awaiting encoder ingest' : status === 'ended' ? 'Provider confirmed ended' : 'Not provisioned'}</Badge>}
+                {broadcastLifecycle && <Badge variant="outline" className="font-mono text-xs">{broadcastLifecycle.lifecycle_status.replace(/_/g, ' ')}</Badge>}
               </div>
               {replayDraftId && <Button asChild variant="outline"><Link to="/studio/movies">Open replay draft in catalogue</Link></Button>}
               {provisioningNotice && <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">{provisioningNotice}</p>}
@@ -194,7 +239,7 @@ export default function StudioLive() {
         <Card>
           <CardHeader><CardTitle className="text-base">Create encoder stream</CardTitle><CardDescription>Provision a server-managed stream for an existing creator event.</CardDescription></CardHeader>
           <CardContent className="space-y-3">
-            <div><Label>Creator event</Label><Select value={screeningId} onValueChange={setScreeningId}><SelectTrigger><SelectValue placeholder={events.length ? 'Choose event' : 'No events available'} /></SelectTrigger><SelectContent>{events.map(event => <SelectItem key={event.id} value={event.id}>{event.title}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Creator event</Label><Select value={screeningId} onValueChange={setScreeningId}><SelectTrigger><SelectValue placeholder={eventsLoading ? 'Loading events…' : eventsError ? 'Events unavailable' : events.length ? 'Choose event' : 'No events available'} /></SelectTrigger><SelectContent>{events.map(event => <SelectItem key={event.id} value={event.id}>{event.title}</SelectItem>)}</SelectContent></Select></div>
             <div><Label htmlFor="live-title">Stream title</Label><Input id="live-title" value={title} maxLength={180} onChange={event => setTitle(event.target.value)} /></div>
             <div><Label htmlFor="live-description">Description</Label><Input id="live-description" value={description} maxLength={2000} onChange={event => setDescription(event.target.value)} /></div>
             <div className="border-t pt-4 space-y-3">
@@ -215,7 +260,7 @@ export default function StudioLive() {
               <div><Label htmlFor="replay-hours">Replay access duration (hours)</Label><Input id="replay-hours" type="number" min="1" max="8760" value={replayHours} onChange={e => setReplayHours(e.target.value)} /></div>
               <Button className="w-full" variant="outline" disabled={busy || !screeningId} onClick={savePricing}>Save access pricing</Button>
             </div>
-            <Button className="w-full" disabled={busy || !screeningId || !!grant} onClick={provision}>{busy ? 'Provisioning…' : 'Provision secure encoder'}</Button>
+            <Button className="w-full" disabled={busy || !screeningId || !!grant || lifecycleLoading || !!lifecycleError} onClick={provision}>{busy ? 'Provisioning…' : 'Provision secure encoder'}</Button>
             <p className="text-xs text-muted-foreground">Supports standard RTMP/RTMPS encoder output. Browser WHIP publishing is intentionally unavailable until a provider-backed WHIP contract is configured.</p>
           </CardContent>
         </Card>
