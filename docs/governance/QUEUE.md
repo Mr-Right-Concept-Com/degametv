@@ -420,3 +420,11 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - P1–P5 are blocked for connected implementation by the current deployed schema inventory: no organization Page/follower/claim, badge, achievement/plaque, referral/affiliate tables or public RPC contracts found. Lovable must add/reconcile certified backend contracts before these become functional; do not build disconnected UI or mock ledgers while migrations are deferred.
 
+
+
+## 2026-12-16 — Lovable deferred-work handoff artifact
+
+- Created docs/governance/LOVABLE_DEFERRED_WORK_HANDOFF.md at commit 297e0c40739527f531dcfb9a013da1888441c536.
+- Consolidates the 277-file migration reconciliation blocker, guarded local replay mismatch, existing canonical Supabase project strategy, read-only RLS/financial/seat/seller findings, and required additive backend contracts for creator drafts, seller identity, seat lifecycle, Pages, badges, milestones/plaques, progression and referrals.
+- This artifact is documentation only. No migration, schema, production data, Auth user, secret or provider configuration was changed.
+
