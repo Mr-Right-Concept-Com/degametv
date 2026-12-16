@@ -13,7 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useRuntimeConfig } from '@/contexts/RuntimeConfigContext';
 import {
-  Film, Upload, CheckCircle, ChevronRight, Loader2,
+  Film, Upload, CheckCircle, AlertTriangle, ChevronRight, Loader2,
   Image as ImageIcon, Link2, ArrowRight
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -569,8 +569,8 @@ export default function StudioSubmit() {
     return (
       <StudioLayout title={published ? "Published to Studio" : "Draft saved"}>
         <div className="max-w-lg mx-auto py-12 text-center">
-          <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-green-500" />
+          <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 ${publicationWarning ? 'bg-amber-500/10' : 'bg-green-500/10'}`}>
+            {publicationWarning ? <AlertTriangle className="w-10 h-10 text-amber-500" /> : <CheckCircle className="w-10 h-10 text-green-500" />}
           </div>
           <h2 className="text-2xl font-bold mb-3">{published ? (publicationWarning ? 'Published — setup needs attention' : 'Content published') : 'Draft saved to Studio'}</h2>
           {publicationWarning && <div role="alert" className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-left text-sm text-amber-100">The event was published, but setup is incomplete: {publicationWarning}. Resolve this before accepting ticket sales or opening the event.</div>}
