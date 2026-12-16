@@ -90,3 +90,14 @@ Start with the P0 screen that can be improved against existing contracts without
 - T2/T4/T5 NOT RUN; no local build or checkout browser session in this connector context. T3: no schema change; uses the already-inspected public catalogue view.
 - Disposition: [STATIC-VERIFIED] adapter reuse only. Checkout remains PARTIAL/UNVERIFIED; verified seller identity and seat hold/payment binding are not claimed complete.
 
+
+
+## 2026-12-16 — P0 checkout catalogue failure/retry state
+
+- **Commit:** `c12045aabb1cd653aa93d0805c1f4d86ca7162a6` — `src/pages/BuyTicket.tsx`.
+- Checkout now distinguishes an unavailable/invalid catalogue or pricing contract from a genuinely missing/unpublished event. It offers retry and explicitly states that no payment has been started while event details are unavailable.
+- Retry repeats the shared `fetchCatalogRows` adapter request; payment provider initialization and all payment mutations remain downstream and are not invoked by this retry.
+- T1 exact source readback passed; blob `68b1b63947c466e7c953b2632ddbf2e2b1075fd6`.
+- T2/T4/T5 NOT RUN at this exact commit; its GitHub quality/certification runs must be checked before considering the slice statically validated. No schema changes.
+- Disposition: [STATIC-VERIFIED] only; checkout still PARTIAL/UNVERIFIED. Public verified seller identity and seat reservation/payment linkage remain unresolved backend contract requirements.
+
