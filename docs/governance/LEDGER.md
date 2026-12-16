@@ -757,3 +757,13 @@
 - Existing content ownership filter and the existing wallet_ledger source remain unchanged; no new ledger or wallet was introduced.
 - T1 exact source readback passed; latest blob aab543dbabf5ac53f1e86c9cefadb23e534c1293. T2/T4/T5 NOT RUN at this exact commit; CI pending. No schema changes.
 
+
+
+## 2026-12-16 — P0 Creator dashboard/catalogue scope and RLS gap
+
+- **Commits:** 0d341885131f2ddae8a5bf3141420974c3c0d9ab / 6763497917a44355cef2874eaf7c6794dfc035ce / 038e17c731475f8481ef1dfe2d4d4f2d9b7ebbc1 — src/pages/studio/StudioDashboard.tsx; 33b3063e5c02587a6994fc01b3deea5476160396 — src/pages/studio/StudioMovies.tsx.
+- Dashboard metrics now describe the actual published catalogue and screenings read scope, not an unverified total of all creator drafts. Query failures show unavailable states and retry rather than false empty data/zero earnings. Catalogue screen now explicitly states that it lists published titles only and that drafts/pending submissions are not exposed by the current creator read contract.
+- T3 read-only PostgreSQL evidence: content SELECT policies for anon/authenticated expose published content only; there is no creator-owned SELECT policy for draft content. screenings has creator-owned SELECT via content ownership and public published-event SELECT. wallet_ledger has authenticated SELECT limited to auth.uid() = user_id or super admin. No policy or schema was changed.
+- This means the existing browser queries cannot list unpublished creator drafts. Do not bypass RLS with client credentials or expose service-role data. Lovable's deferred migration/security work must add/reconcile an owner-scoped content read contract (or an approved authenticated Edge Function backed by service role) before drafts can be included. Current UI truthfully presents only the data actually available.
+- T1 exact source readbacks passed; latest StudioDashboard blob fab01c35a8d0eb7ee2c8722c92d654666aa832fa; StudioMovies blob 39e52c5fa5c6a03bf2c074090ae45fa94f7b5ddd. T2/T4/T5 not yet verified for these commits; Actions queued.
+
