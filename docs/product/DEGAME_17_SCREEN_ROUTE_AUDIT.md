@@ -210,3 +210,13 @@ Start with the P0 screen that can be improved against existing contracts without
 - This means the existing browser queries cannot list unpublished creator drafts. Do not bypass RLS with client credentials or expose service-role data. Lovable's deferred migration/security work must add/reconcile an owner-scoped content read contract (or an approved authenticated Edge Function backed by service role) before drafts can be included. Current UI truthfully presents only the data actually available.
 - T1 exact source readbacks passed; latest StudioDashboard blob fab01c35a8d0eb7ee2c8722c92d654666aa832fa; StudioMovies blob 39e52c5fa5c6a03bf2c074090ae45fa94f7b5ddd. T2/T4/T5 not yet verified for these commits; Actions queued.
 
+
+
+## 2026-12-16 — P0 Wallet & Earnings truthful failure states
+
+- **Commit:** 8703a35c2f7b218512a865e6596d8a8ec73939dd — src/pages/studio/StudioEarnings.tsx.
+- Wallet balance RPC, withdrawal history and tip/gift ledger reads now report their errors independently. The page shows retry and “unavailable” states instead of treating failed reads as no earnings/no withdrawals/no contributions. Existing withdrawal RPC and creator-request-refund provider path are unchanged.
+- The canonical wallet_balance_by_currency RPC and wallet_ledger remain the sole financial source; no duplicate wallet or ledger introduced.
+- T3 read-only RLS inspection confirmed wallet_ledger SELECT is restricted to the authenticated user's own user_id (or super admin). No database changes.
+- T1 exact source readback passed; blob 540231e1bcf0438a645c3dc96abccb0a9bc106ce. T2/T4/T5 not yet verified for this commit; CI pending.
+
