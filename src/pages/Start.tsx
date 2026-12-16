@@ -15,7 +15,7 @@ const paths = [
 export default function Start() {
   usePageTitle("Your DeGame");
   const { user } = useAuth();
-  const firstName = String(user?.user_metadata?.full_name ?? "").trim().split(/\\s+/)[0];
+  const firstName = String(user?.user_metadata?.full_name ?? "").trim().split(/\s+/)[0];
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border/60">
