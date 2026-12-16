@@ -111,3 +111,13 @@ Start with the P0 screen that can be improved against existing contracts without
 - T2: Phase 2 Certification run 49920513670 for checkout changes has reported lint, typecheck and production build SUCCESS; browser E2E remains in progress at last check. Quality Gate run 49920513773: Edge Function contract/type checks SUCCESS; remote disposable DB job blocked by missing OIDC test environment; local migration replay still running at last check and is known to fail at the guarded metadata mismatch. Do not count those DB jobs as passing.
 - T4/T5: authenticated checkout/seat lifecycle and independent runtime acceptance remain NOT VERIFIED.
 
+
+
+## 2026-12-16 — P0 Cinema catalogue retry and truthful empty state
+
+- **Commit:** 2e842f22a27d84ed5a380977a4b6218059442161 — src/pages/Cinema.tsx.
+- Added a retry action for catalogue load failures. Retry clears stale rows, restores loading and reuses the same public catalogue queries.
+- The page no longer displays “No published titles” or “No matching events” as if the catalogue were genuinely empty when the backend query failed.
+- T1 exact source readback passed; blob e890a14a7c4a668dfb4785f4aa685c49e4df86db.
+- T2/T4/T5 NOT RUN at this exact commit; GitHub Actions for the latest source commit must be checked. No schema change; same canonical public views.
+
