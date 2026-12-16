@@ -668,3 +668,13 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Protected authenticated E2E setup failed at “Load admin-managed test environment using GitHub OIDC”; authenticated journeys did not run. This remains BLOCKED by the currently empty DEGAME_CI_CONTROL_* test-control environment and is not an application pass.
 - DB replay/security verification remains separately blocked by the deferred migration replay guard and missing remote disposable test environment.
 
+
+
+## 2026-12-16 — P0 accessibility audit fixes from real CI evidence
+
+- The DeGame Quality Gate accessibility audit (run 49920513773, job 153857566943) identified one blocking color-contrast issue on Home Live Now: the “Happening now” label and “Explore live events” link used low-contrast primary/alpha text. Commit bd09d91c9d8c3fbb55c8826261f47a8f4285a88b changes these to high-contrast white text.
+- The same audit reported moderate page-has-heading-one findings on the invalid Movie and Checkout test routes. Commits 2ddcce0d0ae9d9b67c6b1bcf05f517eeebaf09a8 and a6d8df551884c925f1edd901b02ec251f7a8de13 promote the unavailable/not-found page headings to h1.
+- The invalid secure watch-link route reported missing main landmark, missing h1 and content outside landmarks. Commits e6f8791a9e2df5b0b0b526d0ccd3dba1b4c73f0a and 2c2bbd7dc6a824ea26e49e6684de3c34c6c07f55 add a page-level main landmark to loading/error/success states and an h1 to Access Denied.
+- T1 exact source readbacks passed. Re-run accessibility is queued in Quality Gate run 49922402656 at last check; these changes are not yet certified until that run completes.
+- No schema changes. Public browser E2E/authenticated test state remains separately tracked.
+
