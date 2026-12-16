@@ -454,3 +454,11 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Studio team permissions now have a shared pure policy and Deno contract tests. Owner can manage all non-owner roles and ADMIN invitations. ADMIN can manage ordinary member roles/invitations but cannot grant, demote or revoke ADMIN. Non-admin members cannot manage team membership. OWNER membership remains immutable.
 - Exact push CI: lint/typecheck/build passed; public Playwright passed 4/4; accessibility passed; Edge Function type checks and shared contract tests passed. Overall workflows remain failed solely at protected CI environment bootstrap (required OIDC variables unset) and local Supabase migration replay. Authenticated E2E did not run. These are not production runtime certifications.
 - Supabase schema inspection was read-only. No Page table exists. Existing Studio identity, membership/invitation, channel, content and financial ledger tables were inventoried. No migration or production data write was made.
+
+
+## 2026-12-16 — Studio membership-based route access source update
+
+- Added `list_my_studios` to the existing creator onboarding Edge Function. It exposes only safe Studio account fields for the authenticated caller's own account and accepted, non-revoked memberships.
+- `ProtectedCreatorRoute` now accepts either an approved creator-owned Studio account or an active membership in an approved Studio; it does not grant a global `creator` role to team members.
+- Team & Promotion loads owner/member context, restricts roster retrieval to Owner/ADMIN and no longer uses the retired Business-tier paywall as the team-seat entitlement.
+- Source commits: `7d5bd13374eebad49808694c97d2eb00bc6fb1af`, `d7d489b76f458ec322b6a9ded02085f3fb460cb1`, `648c3cc2d532ccdebddb7ffc714eb5b37e754acb`, `82d4388f1e929708227cdb6edcc25ad7318667bd`. Exact-commit CI and authenticated member E2E are pending; feature-level permissions for every Studio page/action remain open.
