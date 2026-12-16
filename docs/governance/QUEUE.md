@@ -412,3 +412,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - TierUpgradeCard now reads configured creator/business commission rates from public platform_settings, removes hardcoded rates and NG defaults, and blocks submission if fee config cannot be verified. Commits 0ec8528bdb11e74350fcd6656919f89a76765af7 / 048abdb58fa0c03a73643fe7f2e38d64a957c0be. Await CI and authenticated upgrade journeys.
 
+
+
+- Creator dashboard available balance now reuses wallet_balance_by_currency (same canonical RPC as StudioEarnings), replacing sales-only direct ledger aggregation. Commit 9ec144e2c1736b98f70acdd77bc5ec9e5e844094. Await CI and authenticated balance/refund/withdrawal journeys.
+
