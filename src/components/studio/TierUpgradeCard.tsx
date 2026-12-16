@@ -29,6 +29,9 @@ const businessSchema = z.object({
 });
 type BusinessData = z.infer<typeof businessSchema>;
 type Acct = { tier: string; status: string } | null;
+type CommissionRates = { creator: number; business: number };
+const commissionRatesSchema = z.object({ creator: z.number().min(0).max(1), business: z.number().min(0).max(1) });
+const formatPercent = (value: number) => new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 2 }).format(value);
 type RpcResult = { data: unknown; error: { message: string } | null };
 interface StudioRpcClient {
   rpc(name: "get_my_studio_account"): Promise<RpcResult>;
@@ -50,10 +53,12 @@ export function TierUpgradeCard() {
   const { user } = useAuth();
   const [acct, setAcct] = useState<Acct>(null);
   const [accountError, setAccountError] = useState(false);
+  const [commissionRates, setCommissionRates] = useState<CommissionRates | null>(null);
+  const [commissionRatesError, setCommissionRatesError] = useState(false);
   const [tier, setTier] = useState<"creator" | "business">("creator");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ company_name: "", cac_number: "", tax_id: "", bank_name: "", bank_account_number: "", bank_account_name: "", business_address: "", business_city: "", business_region: "", business_postal_code: "", registration_country: "NG", bank_country: "NG", rights_declared: false });
+  const [f, setF] = useState({ company_name: "", cac_number: "", tax_id: "", bank_name: "", bank_account_number: "", bank_account_name: "", business_address: "", business_city: "", business_region: "", business_postal_code: "", registration_country: "", bank_country: "", rights_declared: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const mounted = useRef(false);
   const loadGeneration = useRef(0);
@@ -61,20 +66,33 @@ export function TierUpgradeCard() {
   const load = useCallback(async () => {
     const generation = ++loadGeneration.current;
     if (!user) {
-      if (mounted.current) { setAcct(null); setAccountError(false); setLoadingState(false); }
+      if (mounted.current) { setAcct(null); setAccountError(false); setCommissionRates(null); setCommissionRatesError(false); setLoadingState(false); }
       return;
     }
     try {
-      const { data, error } = await studioRpc.rpc("get_my_studio_account");
+      const [accountResult, commissionResult] = await Promise.all([
+        studioRpc.rpc("get_my_studio_account"),
+        supabase.from("platform_settings").select("setting_value").eq("setting_key", "commission_rates").eq("is_public", true).maybeSingle(),
+      ]);
       if (!mounted.current || generation !== loadGeneration.current) return;
-      const parsed = accountResponseSchema.safeParse(data);
-      if (error || !parsed.success) { setAccountError(true); return; }
-      setAccountError(false);
-      const account = parsed.data[0] ?? null;
-      setAcct(account);
-      if (account?.tier === "business") setTier("business");
+      const parsed = accountResponseSchema.safeParse(accountResult.data);
+      if (accountResult.error || !parsed.success) setAccountError(true);
+      else {
+        setAccountError(false);
+        const account = parsed.data[0] ?? null;
+        setAcct(account);
+        if (account?.tier === "business") setTier("business");
+      }
+      const rates = commissionRatesSchema.safeParse(commissionResult.data?.setting_value);
+      if (commissionResult.error || !rates.success) {
+        setCommissionRates(null);
+        setCommissionRatesError(true);
+      } else {
+        setCommissionRates(rates.data);
+        setCommissionRatesError(false);
+      }
     } catch {
-      if (mounted.current && generation === loadGeneration.current) setAccountError(true);
+      if (mounted.current && generation === loadGeneration.current) { setAccountError(true); setCommissionRatesError(true); setCommissionRates(null); }
     } finally {
       if (mounted.current && generation === loadGeneration.current) setLoadingState(false);
     }
@@ -173,11 +191,12 @@ export function TierUpgradeCard() {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2"><CardTitle className="text-lg">Studio tier</CardTitle>{acct && <Badge variant="secondary">{acct.tier} · {acct.status}</Badge>}</div>
-        <CardDescription>Creator: 10% platform fee. Business: 7.5% fee, multi-seat team, requires business verification (KYB).</CardDescription>
+        <CardDescription>{commissionRates ? `Creator: ${formatPercent(commissionRates.creator)} platform fee. Business: ${formatPercent(commissionRates.business)} fee, multi-seat team, requires business verification (KYB).` : 'Current fee configuration is unavailable. Refresh before submitting a tier application.'}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {accountError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">We could not verify your studio status. Your application is safe; please refresh shortly or contact support.</p>}
-        {accountLoading && <p className="text-xs text-muted-foreground">Checking studio status…</p>}
+        {accountLoading && <p className="text-xs text-muted-foreground">Checking studio status and current fee configuration…</p>}
+        {commissionRatesError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">The current fee configuration could not be loaded. Tier submission is disabled until the configured rates can be verified.</p>}
         <div className="grid grid-cols-2 gap-3">
           {([["creator", "Creator", User, "Solo / indie filmmaker"], ["business", "Business", Building2, "Studio or company"]] as const).map(([value, label, Icon, description]) => (
             <button key={value} type="button" aria-pressed={tier === value} onClick={() => setTier(value)} className={`rounded-xl border p-3 text-left transition ${tier === value ? "border-primary bg-primary/5" : "border-border"}`}>
@@ -191,7 +210,7 @@ export function TierUpgradeCard() {
           <div className="sm:col-span-2 flex items-start gap-2"><Checkbox id="rights" checked={f.rights_declared} onCheckedChange={checked => setF(current => ({ ...current, rights_declared: checked === true }))} /><Label htmlFor="rights" className="text-sm font-normal leading-snug">I declare my company owns or licenses the distribution rights for all content it premieres.</Label></div>
           {errors.rights_declared && <p className="text-xs text-destructive sm:col-span-2">{errors.rights_declared}</p>}
         </div>}
-        <Button onClick={() => void submit()} disabled={busy || accountLoading || accountError || acct?.status === "approved"} className="rounded-full w-full sm:w-auto">{busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}{acct?.status === "approved" ? "Studio approved" : acct ? "Resubmit for review" : "Submit tier"}</Button>
+        <Button onClick={() => void submit()} disabled={busy || accountLoading || accountError || commissionRatesError || !commissionRates || acct?.status === "approved"} className="rounded-full w-full sm:w-auto">{busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}{acct?.status === "approved" ? "Studio approved" : acct ? "Resubmit for review" : "Submit tier"}</Button>
       </CardContent>
     </Card>
   );
