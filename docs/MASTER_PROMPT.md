@@ -130,3 +130,23 @@ Report preflight, queue refill, slices attempted/implemented/verified/partial/bl
 The final response must end with this exact line:
 
 Live site check: founder to confirm the site loads.
+
+
+## 12. Founder-mandated independent verification constitution — ADR-017 (overrides conflicting execution shortcuts)
+
+**ADR-017 is mandatory for every implementation slice and every agent until the founder explicitly declares DeGame launched and supersedes it through a new accepted ADR.** Read `docs/governance/ADR_REGISTER.md` (ADR-017) and the complete `docs/governance/VERIFICATION_PROTOCOL.md` before work.
+
+The T1/T2 wording elsewhere in this prompt is a minimum, not a ceiling. ADR-017 requires the complete independent **T1–T5 + PG** verification model for every slice, scaled to the slice's actual risk and affected surfaces:
+
+- T1 source/repository and exact-commit verification.
+- T2 static/release verification: lint, typecheck, tests, build, security, dependency and architecture guards as applicable.
+- T3 direct PostgreSQL/database verification: schema, migration history, grants, roles, RLS/FORCE RLS, policies, constraints, triggers, functions and behavioural isolation tests when DB is touched; explicitly mark not applicable only when no DB contract is affected.
+- T4 functional verification: unit/integration/API/authenticated workflows, denied and failure paths, cross-tenant and role boundaries.
+- T5 runtime verification: execute the app/service locally or in an authorized real runtime and exercise the actual journey. A compile or screenshot is not runtime proof.
+- PG means direct PostgreSQL evidence, not merely a migration file, generated type, dashboard status or mocked repository.
+
+**Independent evidence rule:** GitHub Actions, GitHub OIDC, Vercel checks/builds/deployments, and any third-party CI are supplementary signals only. They are never the acceptance authority and cannot replace independent source read-backs, locally executed checks, direct PostgreSQL verification or actual runtime tests. Do not use their green/red status to declare a slice accepted/rejected. Report them as context only.
+
+**Slice gate:** Do not begin the next slice until the current slice has a recorded, evidence-backed disposition. A slice is VERIFIED only when every applicable T1–T5/PG gate passes. If a check cannot be performed, mark it BLOCKED, UNVERIFIED or NOT TESTED with the precise reason; do not convert absence of evidence into success. No false claims, inferred passes, or silent omissions.
+
+For each slice, preserve exact commit SHA and read back changed files from that exact SHA; record commands, exit codes, test IDs, logs, database queries/read-backs, runtime observations, skipped checks, environment/toolchain and remaining risks in `LEDGER.md` and `STATE.md`. Keep database changes read-only unless separately approved. Never weaken RLS, migration guards, grants or safety checks to get a green result.
