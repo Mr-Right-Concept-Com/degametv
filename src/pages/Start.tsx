@@ -2,6 +2,7 @@ import { ArrowRight, Clapperboard, Radio, CalendarDays, Building2, Compass, Tick
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useBranding } from "@/components/branding/BrandingProvider";
 import { Button } from "@/components/ui/button";
 
 const paths = [
@@ -13,21 +14,22 @@ const paths = [
 ];
 
 export default function Start() {
-  usePageTitle("Your DeGame");
+  const { platformName } = useBranding();
+  usePageTitle("Your " + platformName);
   const { user } = useAuth();
   const firstName = String(user?.user_metadata?.full_name ?? "").trim().split(/\s+/)[0];
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border/60">
         <div className="container mx-auto flex items-center justify-between px-5 py-5">
-          <Link to="/" className="text-xl font-bold tracking-tight">DeGame</Link>
+          <Link to="/" className="text-xl font-bold tracking-tight">{platformName}</Link>
           <Button asChild variant="ghost" size="sm"><Link to="/dashboard">My account <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
         </div>
       </header>
       <div className="container mx-auto max-w-6xl px-5 py-12 sm:py-16">
         <div className="max-w-3xl">
           <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.2em] text-primary"><Sparkles className="h-4 w-4" /> One identity. Every possibility.</p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{firstName ? `Welcome to DeGame, ${firstName}.` : "Welcome to DeGame."}</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{firstName ? `Welcome to ${platformName}, ${firstName}.` : `Welcome to ${platformName}.`}</h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Start by watching. Whenever you're ready, grow into creating, broadcasting, filmmaking, organizing events or running an organization. You keep the same account throughout.</p>
         </div>
         <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Choose how to use DeGame">
