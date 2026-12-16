@@ -636,3 +636,14 @@
 - T4/T5: NOT RUN. No authenticated browser or independent runtime session in this connector session.
 - Disposition: source-level improvements only; Home, Cinema and Event Details remain PARTIAL/UNVERIFIED, not complete.
 
+
+
+## 2026-12-16 — P0 checkout catalogue adapter unification
+
+- **Commit:** `ec46cfe2129c71906fb48863527f8f543b24eea7` — `src/pages/BuyTicket.tsx`.
+- Removed the route-local casted `screeningCatalog` PostgREST client wrapper and reused the existing shared `fetchCatalogRows` integration adapter with the same canonical `public_screenings_catalog` fields and `slug/status` filters.
+- Added AbortController cancellation on route unmount and retained Zod validation of the public screening and pricing contracts. Payment initialization, provider discovery, server-authoritative pricing and payment verification remain untouched.
+- T1 exact source readback passed; blob `4ab52e6a2a411d1065a1b957ce83f112ea4ae75b`; diff confirms the local query wrapper is removed and shared catalogue adapter is used.
+- T2/T4/T5 NOT RUN; no local build or checkout browser session in this connector context. T3: no schema change; uses the already-inspected public catalogue view.
+- Disposition: [STATIC-VERIFIED] adapter reuse only. Checkout remains PARTIAL/UNVERIFIED; verified seller identity and seat hold/payment binding are not claimed complete.
+
