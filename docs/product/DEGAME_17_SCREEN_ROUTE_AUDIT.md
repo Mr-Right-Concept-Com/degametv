@@ -238,3 +238,12 @@ Start with the P0 screen that can be improved against existing contracts without
 - Ticket, screening, recent-ticket and submission query failures now produce unavailable states with retry instead of fabricated zero/empty dashboard data. “Non-completed tickets” replaces the inaccurate “Pending Tickets” count.
 - T1 exact readback passed; latest blob ac4a5c329f6907c6208d6a3b44e05fe8a96e9e25. T2/T4/T5 not yet verified for these commits; CI pending. No schema changes.
 
+
+
+## 2026-12-16 — P0 God Mode and Admin dashboard data integrity
+
+- **Commit:** 13bfd49778a3b3587b1b03fb61bf6e45d2fc2b74 — src/pages/admin/Godmode.tsx. Privileged settings, profiles, roles, Studio accounts, screenings, audit trail, currency configuration and banners now track query errors and provide a retry action rather than silently showing empty control panels.
+- **Commits:** d52f95b6b3344f9406712e90781b2a78354f7ef1, 819f643966d47d0e48ff1ba6f3a08a4907510abd and 500a8b0c9eebe17dd3f74a01fb751dfad175d170 — src/pages/admin/Dashboard.tsx. Admin ticket revenue is grouped by stored currency, formatted with Intl.NumberFormat, and clearly labeled gross ticket sales; query errors are unavailable/retry states, and snapshot metrics are no longer described as real-time.
+- Existing privileged routes, AdminLayout authorization, settings mutation functions, and wallet adjustment Edge Function remain unchanged. No new role grants or schema changes.
+- T1 exact source readbacks passed. T2/T4/T5 pending CI and authenticated admin journeys.
+
