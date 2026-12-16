@@ -193,7 +193,7 @@ export default function LiveWatch() {
         {communityScreeningId ? <LiveCommunityPanel screeningId={communityScreeningId} host={communityHost}/> : <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">This stream is not linked to a screening record. Chat, polls and seat inventory are unavailable for this broadcast.</p>}
         <EventContributionFeed liveStreamId={streamId}/>
         <div className="rounded-xl border border-border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">Event information</h2><p className="text-sm text-muted-foreground">{streamSummary?.description || 'Event details will appear here when provided by the organiser.'}</p></div>
-      </div>
+      </div>}
       {!error && !loading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 text-green-600"/> Playback is protected by your ticket. This temporary playback grant expires {expiresAt ? new Date(expiresAt).toLocaleTimeString() : 'soon'}.</p>}
       <Button variant="outline" asChild><Link to="/tickets">Back to My Tickets</Link></Button>
     </div>
