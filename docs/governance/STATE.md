@@ -640,3 +640,13 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 
 - Follow-up commit 7e19aeccd048d897a2e62eaacc9c7d2324d7a7c8 clarifies that the existing server workflow has already published the event and instructs creators not to promote or sell it until pricing setup is corrected. Exact source readback passed (blob 72024faf6f8a65654163990879678ef6a171c5ab). No schema changes; CI run 49921412828 queued at last check.
 
+
+
+## 2026-12-16 — P0 Studio screening pricing write boundary corrected
+
+- **Commit:** 96888eb454b769a1e291323ba4132ea029f19ce3 — src/pages/studio/StudioSubmit.tsx.
+- Removed the post-create client-side UPDATE against screenings.price_amount/price_currency/replay_price_amount/replay_price_currency. The existing SECURITY DEFINER create_creator_screening RPC already validates the authenticated approved creator and atomically inserts the canonical base_price/base_currency from p_location_pricing in the same screening creation transaction. Checkout Edge Functions and public catalogue consume base_price/base_currency.
+- Read-only Supabase evidence: screenings has no creator UPDATE RLS policy; the existing RPC is the authorized create boundary. No public SQL functions or public views reference the legacy price_amount field. No DB writes or schema changes were made.
+- Live-only manage-live-pricing remains in place for access model/replay settings, and its failure is still surfaced as a published-but-incomplete warning. This avoids an unauthorized/ineffective client update and removes a false legacy-price failure path.
+- T1 exact source readback passed; blob 89c3827e1cbcbb06e733baf4ff1cbe070c119d57. T2/T4/T5 NOT RUN at this exact commit; check Actions. T3 read-only contract/security inspection passed.
+
