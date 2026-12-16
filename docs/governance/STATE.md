@@ -527,3 +527,17 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - T4/T5: NOT RUN; no browser journey or runtime session executed.
 - Disposition: source correction committed, but slice remains UNVERIFIED under ADR-017 until applicable static, browser and runtime checks are executed. Do not count the Home screen complete.
 
+
+
+## 2026-12-16 — P0 Home: canonical Live Now discovery
+
+- **Commit:** `77bd10148b74b8e06897c6eb8480f002066d2a3d` on `main`.
+- **File:** `src/pages/Index.tsx`.
+- Added a responsive Live Now section with loading, truthful empty and real-event states. It reads `lifecycle` from the existing `public_screenings_catalog` view and only labels a screening LIVE when the canonical lifecycle projection equals `live`; it does not infer live status from client time, fabricate stream identifiers or display viewer metrics that are not available from the public contract.
+- Live cards navigate to the existing event detail route (`/movie/:slug`), where the existing lifecycle banner and ticket/entry flow remain authoritative. This does not claim direct playback authorization or a stream-room link.
+- **T1:** exact commit readback passed; blob `7b3dba0feaf3fdcde7ded805f54a9b589e33b3ba`; diff limited to Home query/schema/section/import changes.
+- **T3 / PostgreSQL:** read-only inspection of canonical project `dxijsbbdtwtbwdaajiyn` confirmed `public_screenings_catalog` exposes `lifecycle`, `event_type`, and the event detail/price fields used by the page. View definition is a published, public/unlisted, non-invite-only projection of `screenings`. `live_streams` had no rows at inspection time; its RLS policies are owner/admin management policies, so the browser does not query it for public discovery. No DB writes or schema changes.
+- **T2:** NOT RUN in this connector session; no local checkout/runtime command execution. No workflow run was returned for this commit at audit time.
+- **T4/T5:** NOT RUN; no browser journey or independent runtime session.
+- **Disposition:** source and backend read-contract alignment [STATIC-VERIFIED] / [SUPABASE-READ-VERIFIED]. Visual, functional, authenticated and runtime acceptance remains UNVERIFIED. Home screen is not complete.
+
