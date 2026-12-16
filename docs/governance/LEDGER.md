@@ -443,3 +443,21 @@
 - **Commit:** `e1372c3b67db0ee1bf713915d0bdbd790f90db21`.
 - **Scope:** 10 mobile references and 7 desktop references; duplicated live-room mobile image is treated as a confirmation of the same composition, not a duplicate feature.
 - **T1/T2:** Specification recorded; no visual or functional acceptance claim.
+
+
+## DEG-P0-1 — Live room action and recovery controls (2026-12-16)
+
+- **Status:** PARTIAL; not a complete live community implementation.
+- **Source commit:** `31c022ecc7455e8435455c5d512b981a256991eb`.
+- **Changed file:** `src/pages/LiveWatch.tsx`.
+- **Changes:** native share with clipboard fallback; real player mute/unmute control; playback recovery retry; clipping visibly disabled with an accurate missing DVR/clip-adapter explanation; live chat, polls and seat reservation accurately disclosed as unavailable rather than presenting fake controls or inventory.
+- **Static evidence:** connected read-only schema/policy inspection confirms canonical screening comments, reactions, contribution feed/checkout, ticket and playback-session objects. No dedicated broadcast-chat, poll, seat-map or seat-reservation schema/RPC was found in the inspected public schema. Screening comments were not repurposed as chat.
+- **Verification:** [STATIC-VERIFIED] source read-back and database schema/RLS policy inspection. [UNVERIFIED] local build/lint/typecheck, browser runtime and authenticated E2E not executed. GitHub combined status returned a Vercel success context only; no Actions workflow run was returned. This is not a quality-gate PASS.
+- **Safety:** no DB DDL/migration, provider activation, production deployment or branch/PR created.
+
+## DEG-P0-TRACKER — 17-screen P0 status update (2026-12-16)
+
+- **Tracker commit:** `602c152d4942de6330983d81433e13602cb2c5cb`.
+- **Changed file:** `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md`.
+- Records exact source commit, current partial status of M03/M06/M07/M08/D02/D05/D06, schema capability inspection and unexecuted verification.
+- **[STATIC-VERIFIED]** tracker reflects inspected source/schema only. **[UNVERIFIED]** visual regression and full P0 E2E.
