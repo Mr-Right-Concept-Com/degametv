@@ -140,3 +140,15 @@ Connected read-only schema inspection found canonical `screening_comments`, `liv
 - [SUPABASE-VERIFIED] Read-back of `information_schema.role_table_grants` returns zero `TRUNCATE`, `TRIGGER`, or `REFERENCES` grants to `anon` or `authenticated` on the six community tables inspected.
 - This closes the cross-screening ticket-scope defect only. It does not certify full moderation, public occupancy, seat-aware checkout, or visual/runtime acceptance.
 - M03/D02 PARTIAL; M08/D05 PARTIAL; M06/M07/D06 PARTIAL. NOT TESTED: build, lint, typecheck, unit tests, browser runtime, visual regression, authenticated E2E, payment/refund/seat lifecycle.
+
+
+## 2026-12-16 — Founder revised execution mandate
+
+The founder has superseded the previous immediate migration-first sequence for available development time. The active product order is:
+
+P0 17-screen experience → P1 Organization Pages → P2 Trust/Paid/Merit badges → P3 four-track milestones and physical plaques → P4 Creator/Affiliate/Partner progression → P5 fan/promoter referral affiliates → P6 cross-surface integration → P7 authenticated, visual, accessibility and runtime testing.
+
+Migration reconciliation is deferred to Lovable when credits refresh. This does not authorize editing historical migrations, altering remote migration history, applying production DDL, weakening RLS or making frontend features depend on unreconciled schema. Source contracts and additive migration proposals may be prepared only when they do not create an unsafe runtime dependency. Existing Supabase Auth, database, team membership, catalogue, payment, wallet and ledger contracts remain canonical and provider-replaceable behind adapters.
+
+The route-by-route audit is recorded in `docs/product/DEGAME_17_SCREEN_ROUTE_AUDIT.md`. It is source-level only; no screen is newly certified complete. Existing `/studio/page` is a private Studio-account workspace, not yet a public Page storefront. Badge, achievement, plaque, progression and referral subsystems are not certified implemented. Original M01–M10 and D01–D07 references remain mandatory acceptance designs; M06/M07 share one canonical live-room implementation.
+
