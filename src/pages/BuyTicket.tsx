@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useRuntimeConfig } from '@/contexts/RuntimeConfigContext';
+import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 
 const emailSchema = z.string().trim().email('Please enter a valid email');
 const freeClaimSchema = z.object({ claimed: z.boolean(), stream_id: z.string().uuid(), already_claimed: z.boolean().optional() });
@@ -59,14 +60,6 @@ const publicScreeningSchema=z.object({
   replay_access_model:z.enum(['INCLUDED_WITH_TICKET','SEPARATE_PRICE','FREE_REPLAY']).nullable().optional(),
   refund_policy:z.string().nullable().optional(),
 }).passthrough();
-type ScreeningQueryResult={data:unknown;error:{message:string}|null};
-interface ScreeningQuery extends PromiseLike<ScreeningQueryResult>{
-  select(columns:string):ScreeningQuery;eq(column:string,value:string):ScreeningQuery;
-  maybeSingle():Promise<ScreeningQueryResult>;
-}
-interface PublicScreeningCatalogClient{from(table:'public_screenings_catalog'):ScreeningQuery;}
-const screeningCatalog=supabase as unknown as PublicScreeningCatalogClient;
-
 export default function BuyTicket() {
   const { slug } = useParams<{ slug: string }>();
   const [step, setStep] = useState<'location' | 'email' | 'payment' | 'confirmation'>('location');
@@ -91,55 +84,54 @@ export default function BuyTicket() {
   const [confirmation, setConfirmation] = useState<{ticketCode:string;watchCode:string;expiresAt?:string;emailSent?:boolean;location?:'nigeria'|'international';price?:number;currency?:string}|null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
     const fetchScreening = async () => {
       try {
-        if (!slug) {
-          if (active) setLoadingScreening(false);
-          return;
-        }
-        const { data, error } = await screeningCatalog
-          .from('public_screenings_catalog')
-          .select('id,content_id,title,slug,description,poster_url,banner_url,trailer_url,release_date,screening_date,duration,location_pricing,base_price,base_currency,replay_base_price,status,access_model,event_type,lifecycle,live_price_ngn,live_price_usd,live_recording_status,live_started_at,live_ended_at,live_replay_ready_at,replay_price_ngn,replay_price_usd,replay_access_hours,replay_access_model,refund_policy,cast_crew,gallery_images,age_rating,star_rating,review_count,allowed_countries,blocked_countries,cancelled_at,created_at,updated_at')
-          .eq('slug', slug)
-          .eq('status', 'published')
-          .maybeSingle();
+        if (!slug) return;
+        const rows = await fetchCatalogRows(
+          {
+            view: 'public_screenings_catalog',
+            select: 'id,content_id,title,slug,description,poster_url,banner_url,trailer_url,release_date,screening_date,duration,location_pricing,base_price,base_currency,replay_base_price,status,access_model,event_type,lifecycle,live_price_ngn,live_price_usd,live_recording_status,live_started_at,live_ended_at,live_replay_ready_at,replay_price_ngn,replay_price_usd,replay_access_hours,replay_access_model,refund_policy,cast_crew,gallery_images,age_rating,star_rating,review_count,allowed_countries,blocked_countries,cancelled_at,created_at,updated_at',
+            filters: { slug: `eq.${slug}`, status: 'eq.published' },
+            signal: controller.signal,
+          },
+          publicScreeningSchema,
+        );
         if (!active) return;
-        if (error) {
-          toast.error('This screening could not be loaded. Please try again.');
+        const row = rows[0];
+        if (!row) return;
+        let pricing: unknown = row.location_pricing;
+        if (typeof pricing === 'string') {
+          try { pricing = JSON.parse(pricing) as unknown; }
+          catch { toast.error('Ticket pricing information is invalid. Please contact support.'); return; }
+        }
+        const parsedPricing = locationPricingSchema.safeParse(pricing);
+        if (!parsedPricing.success) {
+          toast.error('Ticket pricing information is unavailable. Please contact support.');
           return;
         }
-        if (data) {
-          const parsedScreening=publicScreeningSchema.safeParse(data);
-          if(!parsedScreening.success){toast.error('Screening details are invalid. Please contact support.');return;}
-          let pricing:unknown=parsedScreening.data.location_pricing;
-          if(typeof pricing==='string'){
-            try{pricing=JSON.parse(pricing) as unknown;}
-            catch{toast.error('Ticket pricing information is invalid. Please contact support.');return;}
-          }
-          const parsedPricing=locationPricingSchema.safeParse(pricing);
-          if(parsedPricing.success){
-            const row=parsedScreening.data;
-            setScreening({
-              id:row.id,title:row.title,slug:row.slug,description:row.description??'',
-              poster_url:row.poster_url??'',banner_url:row.banner_url??'',screening_date:row.screening_date??'',
-              duration:row.duration??0,location_pricing:parsedPricing.data,status:row.status,
-              base_price:row.base_price,base_currency:row.base_currency,replay_base_price:row.replay_base_price,
-              event_type:row.event_type??undefined,access_model:row.access_model??undefined,lifecycle:row.lifecycle??undefined,
-              live_price_ngn:row.live_price_ngn,live_price_usd:row.live_price_usd,
-              replay_price_ngn:row.replay_price_ngn,replay_price_usd:row.replay_price_usd,
-              replay_access_model:row.replay_access_model??undefined,refund_policy:row.refund_policy,
-            });
-          }else{toast.error('Ticket pricing information is unavailable. Please contact support.');}
+        setScreening({
+          id: row.id, title: row.title, slug: row.slug, description: row.description ?? '',
+          poster_url: row.poster_url ?? '', banner_url: row.banner_url ?? '', screening_date: row.screening_date ?? '',
+          duration: row.duration ?? 0, location_pricing: parsedPricing.data, status: row.status,
+          base_price: row.base_price, base_currency: row.base_currency, replay_base_price: row.replay_base_price,
+          event_type: row.event_type ?? undefined, access_model: row.access_model ?? undefined, lifecycle: row.lifecycle ?? undefined,
+          live_price_ngn: row.live_price_ngn, live_price_usd: row.live_price_usd,
+          replay_price_ngn: row.replay_price_ngn, replay_price_usd: row.replay_price_usd,
+          replay_access_model: row.replay_access_model ?? undefined, refund_policy: row.refund_policy,
+        });
+      } catch (error) {
+        if (active && !(error instanceof DOMException && error.name === 'AbortError')) {
+          console.error('ticket_screening_catalog_load_failed', error);
+          toast.error('This screening could not be loaded. Please try again.');
         }
-      } catch {
-        if (active) toast.error('This screening could not be loaded. Please try again.');
       } finally {
         if (active) setLoadingScreening(false);
       }
     };
     void fetchScreening();
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [slug]);
 
   useEffect(() => {
