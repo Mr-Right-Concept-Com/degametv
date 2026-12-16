@@ -408,3 +408,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Ticket checkout seat selection is BLOCKED by current RLS/contracts: seat map/reservation reads are authenticated-only; reserve_screening_seat requires authenticated order binding; no reservation finalization/release triggers/functions were found. Lovable must reconcile a safe public seat availability contract and idempotent payment→seat confirmation/reversal before UI wiring. Do not fake availability or create orphaned holds.
 
+
+
+- TierUpgradeCard now reads configured creator/business commission rates from public platform_settings, removes hardcoded rates and NG defaults, and blocks submission if fee config cannot be verified. Commits 0ec8528bdb11e74350fcd6656919f89a76765af7 / 048abdb58fa0c03a73643fe7f2e38d64a957c0be. Await CI and authenticated upgrade journeys.
+
