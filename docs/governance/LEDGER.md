@@ -622,3 +622,17 @@
 - T2/T4/T5 NOT RUN in this connector session; no build/browser/runtime claim. T3 contract compatibility is covered by the previous read-only Supabase inspection confirming the public view exposes `lifecycle`.
 - Disposition: [STATIC-VERIFIED] only; Cinema discovery remains UNVERIFIED and not complete.
 
+
+
+## 2026-12-16 — P0 viewer discovery and event-detail resilience
+
+- `77bd10148b74b8e06897c6eb8480f002066d2a3d` — `src/pages/Index.tsx`: adds responsive Live Now cards sourced only from the existing public catalogue lifecycle projection. Cards open existing event details; no fabricated playback stream ID or viewer count.
+- `a4d30b97fbbefeb66269188d4935d4d1254bc1fc` — `src/pages/Cinema.tsx`: Live filter now includes canonical `lifecycle='live'` as well as the existing live event type.
+- `e91708b53126047cd475554c1f5a712e819aa0a1` and `d7ad68b28a7bbe505f528a826fa85767ba755940` — `src/pages/Index.tsx`: catalogue fetch failure now renders an explicit retry state rather than falsely presenting the no-upcoming-events empty state.
+- `e4c9f01a977eae378ccc502e37363bf678598ab5` — `src/pages/MovieLanding.tsx`: event catalogue fetch errors are separated from genuine not-found results and have a retry action; route parameter changes reset stale event state.
+- T1: exact source readbacks and diffs passed for each commit. Latest MovieLanding blob: `aa2396e0ef8cac124032fbfc631002c9ab9c8db2`.
+- T3: canonical Supabase read-only inspection confirmed the existing public screening view exposes lifecycle and event_type. No schema changes or writes.
+- T2: NOT VERIFIED. GitHub Phase 2 Certification run `49919970488` was queued at the time of inspection; no final job result yet. Vercel status for the latest checked commit was `failure` with target indicating build-rate-limit/plan limit, not a source build result.
+- T4/T5: NOT RUN. No authenticated browser or independent runtime session in this connector session.
+- Disposition: source-level improvements only; Home, Cinema and Event Details remain PARTIAL/UNVERIFIED, not complete.
+
