@@ -276,3 +276,12 @@ Start with the P0 screen that can be improved against existing contracts without
 - Existing media-provider-control, manage-live-pricing and get_my_live_stream_lifecycle contracts are reused. No streaming provider hardcoded, no schema changes, no credentials exposed.
 - T3 read-only PostgreSQL enum inspection confirmed the lifecycle values above. T1 exact source readback passed; latest StudioLive blob 41c4c6217869e9108a0797c62a8a3ffd63d816e3. T2/T4/T5 pending CI and authenticated provider/encoder journeys.
 
+
+
+## 2026-12-16 — P0 Creator screening schedule resilience
+
+- **Commit:** bc236bd708780d72582740a294e57506b2bf8c1e — src/pages/studio/StudioScreenings.tsx.
+- Screening and owned-content reads now distinguish query failures from a genuinely empty published screening list. Added retry, cancellation on unmount and truthful empty-state wording scoped to published approved content.
+- Existing creator ownership filters, screening lifecycle controls, EventCommerceSettings and EventInvitations are unchanged. No schema or provider changes.
+- T1 exact source readback passed; blob 3fff4db3327f2e05667e504d37c4f311b14b202e. T2/T4/T5 pending CI and authenticated creator lifecycle tests.
+
