@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { invokeFn } from '@/lib/invokeFn';
 import { Loader2 } from 'lucide-react';
 
 type CreatorAccess = 'checking' | 'allowed' | 'apply' | 'signin' | 'error';
@@ -46,17 +47,24 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
           return;
         }
 
-        if (!roleSet.has('creator')) {
-          if (active) setAccess('apply');
-          return;
+        if (roleSet.has('creator')) {
+          // The migration-backed self-status RPC remains authoritative for the account owner.
+          const { data: studioRows, error: studioError } = await supabase.rpc('get_my_studio_account');
+          if (!studioError && studioRows?.some((studio) => studio.status === 'approved')) {
+            if (active) setAccess('allowed');
+            return;
+          }
         }
 
-        // The migration-backed self-status RPC is the authoritative approval check.
-        const { data: studioRows, error: studioError } = await supabase.rpc('get_my_studio_account');
-        if (studioError) throw studioError;
-
-        const studio = studioRows?.[0] ?? null;
-        if (active) setAccess(studio?.status === 'approved' ? 'allowed' : 'apply');
+        // Accepted Studio members receive access through their own active membership,
+        // without requiring a duplicated global creator role.
+        const membershipAccess = await invokeFn<{ studios: Array<{ status: string; role: string | null }> }>(
+          'creator-onboarding',
+          { action: 'list_my_studios' },
+        );
+        const hasApprovedMembership = membershipAccess.ok &&
+          (membershipAccess.data?.studios ?? []).some((studio) => studio.status === 'approved' && Boolean(studio.role));
+        if (active) setAccess(hasApprovedMembership ? 'allowed' : 'apply');
       } catch {
         // Do not grant access when role or studio approval cannot be verified.
         if (active) setAccess('error');
