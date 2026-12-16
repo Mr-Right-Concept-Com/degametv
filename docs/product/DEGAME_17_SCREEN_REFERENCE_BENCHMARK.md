@@ -132,3 +132,11 @@ Connected read-only schema inspection found canonical `screening_comments`, `liv
 - P0 screen statuses: M03 PARTIAL; D02 PARTIAL; M08 PARTIAL; D05 PARTIAL; M06 PARTIAL; M07 PARTIAL (same live-room surface); D06 PARTIAL. No P0 screen is complete.
 - P1/P2 remain open: M01, M02, M04, M05, M09, M10, D01, D03, D04, D07.
 - [UNVERIFIED] Build, lint, typecheck, unit tests, browser runtime, visual regression, payment provider callback, seat hold lifecycle, canonical QR rendering and authenticated multi-role E2E were NOT TESTED in this checkpoint.
+
+## 2026-12-16 — P0 community RLS ticket-scope correction
+
+- [STATIC-VERIFIED] Migration commit `f6c1a6c6eadd030811394af271c102f99d582727` corrects two community RLS predicates that previously compared `st.screening_id` to itself. Chat inserts and poll reads now correlate the active, non-refunded ticket to the exact parent screening.
+- [SUPABASE-VERIFIED] Migration `fix_screening_community_ticket_scope` applied successfully. Read-back confirms both predicates correlate `st.screening_id` to the respective chat-message/poll screening ID.
+- [SUPABASE-VERIFIED] Read-back of `information_schema.role_table_grants` returns zero `TRUNCATE`, `TRIGGER`, or `REFERENCES` grants to `anon` or `authenticated` on the six community tables inspected.
+- This closes the cross-screening ticket-scope defect only. It does not certify full moderation, public occupancy, seat-aware checkout, or visual/runtime acceptance.
+- M03/D02 PARTIAL; M08/D05 PARTIAL; M06/M07/D06 PARTIAL. NOT TESTED: build, lint, typecheck, unit tests, browser runtime, visual regression, authenticated E2E, payment/refund/seat lifecycle.
