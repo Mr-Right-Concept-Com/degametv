@@ -73,7 +73,7 @@ export default function AdminDashboard() {
   const retryDashboard = () => void fetchDashboard();
 
   return (
-    <AdminLayout title="Dashboard" description="Platform overview & real-time metrics">
+    <AdminLayout title="Dashboard" description="Platform overview & latest metrics">
       {loadErrors.length > 0 && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some administration data is unavailable ({loadErrors.join(', ')}). Unavailable values are not reported as zero.</p><Button type="button" size="sm" variant="outline" onClick={retryDashboard}>Retry</Button></div>}
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -91,7 +91,7 @@ export default function AdminDashboard() {
               <TrendingUp className="h-5 w-5 text-primary" />
               Revenue Overview
             </CardTitle>
-            <CardDescription>Real-time ticket sales data</CardDescription>
+            <CardDescription>Gross ticket sales grouped by transaction currency</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-60 flex items-center justify-center text-muted-foreground">
