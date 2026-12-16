@@ -296,7 +296,7 @@ export default function BuyTicket() {
       <MainLayout>
         <div className="min-h-[60vh] flex items-center justify-center px-4">
           <div className="max-w-md text-center" role="alert">
-            <h2 className="mb-2 text-xl font-bold">Checkout details are temporarily unavailable.</h2>
+            <h1 className="mb-2 text-xl font-bold">Checkout details are temporarily unavailable.</h1>
             <p className="mb-5 text-sm text-muted-foreground">We could not load and validate this event's ticket information. No payment has been started.</p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={retryScreeningLoad} className="rounded-full">Try again</Button>
@@ -313,7 +313,7 @@ export default function BuyTicket() {
       <MainLayout>
         <div className="min-h-[60vh] flex items-center justify-center px-4">
           <div className="text-center">
-            <h2 className="text-xl font-bold mb-2">Screening Not Found</h2>
+            <h1 className="text-xl font-bold mb-2">Screening Not Found</h1>
             <p className="text-muted-foreground mb-4 text-sm">This screening may have ended or doesn't exist.</p>
             <Button asChild className="rounded-full"><Link to="/cinema">Browse Screenings</Link></Button>
           </div>
