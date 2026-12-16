@@ -611,3 +611,14 @@
 - **T4/T5:** NOT RUN; no browser journey or independent runtime session.
 - **Disposition:** source and backend read-contract alignment [STATIC-VERIFIED] / [SUPABASE-READ-VERIFIED]. Visual, functional, authenticated and runtime acceptance remains UNVERIFIED. Home screen is not complete.
 
+
+
+## 2026-12-16 — P0 discovery live-filter alignment
+
+- **Commit:** `a4d30b97fbbefeb66269188d4935d4d1254bc1fc` — `src/pages/Cinema.tsx`.
+- The `/cinema?type=live` filter now includes either existing live event type or the canonical public catalogue lifecycle value `live`, so it agrees with the Home Live Now projection.
+- Query adds the already-existing `lifecycle` column from `public_screenings_catalog`; no schema change.
+- T1 exact commit readback passed; blob `bd03d177378e761d02c664feadcf02b7533751f5`; diff limited to the screening schema, selected column and client filter.
+- T2/T4/T5 NOT RUN in this connector session; no build/browser/runtime claim. T3 contract compatibility is covered by the previous read-only Supabase inspection confirming the public view exposes `lifecycle`.
+- Disposition: [STATIC-VERIFIED] only; Cinema discovery remains UNVERIFIED and not complete.
+
