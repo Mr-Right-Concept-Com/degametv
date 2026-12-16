@@ -48,6 +48,8 @@ export default function MovieLanding() {
   const { slug } = useParams<{ slug: string }>();
   const [screening, setScreening] = useState<Screening | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   usePageTitle(screening?.title || 'Movie');
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState({ nickname: '', comment: '' });
@@ -62,6 +64,9 @@ export default function MovieLanding() {
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
+    setLoading(true);
+    setLoadError(false);
+    setScreening(null);
     const load = async () => {
       try {
         let resolvedSlug = slug;
@@ -105,13 +110,15 @@ export default function MovieLanding() {
       } catch (error) {
         if (active && !(error instanceof DOMException && error.name === 'AbortError')) {
           console.error('movie_landing_load_failed', error);
-          toast.error('This screening could not be loaded.');
+          setLoadError(true);
         }
       } finally { if (active) setLoading(false); }
     };
     void load();
     return () => { active = false; controller.abort(); };
-  }, [slug]);
+  }, [slug, reloadKey]);
+
+  const retryLoad = () => setReloadKey(key => key + 1);
 
   const handleSubmitComment = async () => {
     if (!screening || !newComment.nickname.trim() || !newComment.comment.trim()) return;
@@ -144,6 +151,23 @@ export default function MovieLanding() {
       <MainLayout>
         <div className="min-h-[60vh] flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <MainLayout>
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <div className="max-w-md text-center" role="alert">
+            <h2 className="mb-2 text-xl font-bold">Event details are temporarily unavailable.</h2>
+            <p className="mb-5 text-sm text-muted-foreground">We could not reach the event catalogue. Please try again.</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={retryLoad} className="rounded-full">Try again</Button>
+              <Button asChild variant="outline" className="rounded-full"><Link to="/cinema">Browse Cinema</Link></Button>
+            </div>
+          </div>
         </div>
       </MainLayout>
     );
