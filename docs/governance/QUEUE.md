@@ -384,3 +384,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Team & Promotion now has explicit load/retry/approval states, while preserving the existing Studio role vocabulary and creator-onboarding service. Commits ff6235cb2be5b48c0415ead2741c4da681b94f06 and 749a5953cf631b411d6489776bd83fa23ab451c3. Requested Page role capability mapping remains P1; do not rewrite stored roles.
 
+
+
+- Admin Dashboard gross ticket sales now group by the actual transaction currency; no hardcoded NGN/USD fallback. Data query failures are explicit and retryable. Commits d52f95b6b3344f9406712e90781b2a78354f7ef1 / 819f643966d47d0e48ff1ba6f3a08a4907510abd. This remains gross ticket-sales reporting; creator net earnings continue to use the existing wallet ledger.
+
