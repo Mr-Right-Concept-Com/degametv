@@ -92,3 +92,6 @@ Execution remains main-only. Preserve the existing creator verification, studio 
 - [Verification Protocol](VERIFICATION_PROTOCOL.md) contains the mandatory stop-the-line gate, direct PostgreSQL evidence rules, exact-commit read-backs and T1–T5 evidence record.
 - Root `AGENTS.md`, `agent.md` and `docs/MASTER_PROMPT.md` repeat the requirement so agents discover and apply it before work.
 - External CI/deployment status is supplementary telemetry only; it never certifies acceptance.
+
+
+- [ADR-017 — Independent T1–T5 + PostgreSQL verification](ADR-017-INDEPENDENT-VERIFICATION.md) — standalone accepted decision; mandatory stop-the-line gate until launch.
