@@ -24,7 +24,7 @@ test('public sign-in route renders', async ({ page }) => {
 
 test('organization workspace remains protected from anonymous access', async ({ page }) => {
   await page.goto('/studio/page');
-  await expect(page).toHaveURL(/\\/auth(?:\\?|$)/);
+  await expect(page).toHaveURL(/\/auth(?:\?|$)/);
 });
 
 test('approved creator can open the organization workspace', async ({ page }) => {
@@ -33,7 +33,7 @@ test('approved creator can open the organization workspace', async ({ page }) =>
   await page.locator('#email').fill(creatorEmail!);
   await page.locator('#password').fill(creatorPassword!);
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await expect(page).not.toHaveURL(/\\/auth$/);
+  await expect(page).not.toHaveURL(/\/auth$/);
   await page.goto('/studio/page');
   await expect(page.getByRole('heading', { name: 'Your Page workspace' })).toBeVisible();
   await expect(page.getByText('Organization Page capabilities')).toBeVisible();
