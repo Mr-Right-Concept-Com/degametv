@@ -486,18 +486,7 @@ export default function StudioSubmit() {
         }
         const screeningId = (event as { screening_id: string }).screening_id;
         setCreatedScreeningId(screeningId);
-        const { error: basePriceError } = await supabase.from('screenings').update({
-          price_amount: Number(form.base_price || 0),
-          price_currency: creatorBaseCurrency,
-          replay_price_amount: form.replay_base_price.trim() ? Number(form.replay_base_price) : null,
-          replay_price_currency: form.replay_base_price.trim() ? creatorBaseCurrency : null,
-        }).eq('id', screeningId);
-        if (basePriceError) {
-          publicationWarningMessage = 'the legacy price projection could not be synchronized';
-          setPublicationWarning(publicationWarningMessage);
-          toast.error('The event was created and published, but its legacy price projection could not be synchronized. Verify ticket pricing before promoting the event.');
-        }
-        if (!basePriceError && form.project_type === 'live') {
+        if (form.project_type === 'live') {
           const { data: pricingResult, error: pricingError } = await supabase.functions.invoke('manage-live-pricing', {
             body: {
               screeningId,
