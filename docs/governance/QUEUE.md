@@ -322,3 +322,11 @@ Preserve the local replay failure at `20261118121500_persist_live_event_format_m
 
 Work on P0 first, one cohesive source slice at a time, directly on `main`. Preserve the existing Auth and Supabase runtime behind replaceable adapters. Follow Inspect → Reuse → Wire → Unify → Harden. ADR-017 remains in force: no slice is marked VERIFIED without applicable T1–T5 and PostgreSQL evidence; unrun tests remain BLOCKED/UNVERIFIED. No branches or PRs.
 
+
+
+### P0 next slice after Home Live Now
+
+- Complete P0 viewer route-by-route, starting with the Cinema discovery contract and then Event/Premiere details and Ticket checkout. Inspect current source and backend contract before each edit; preserve the existing catalogue view, payment adapter, server-side quote and payment verification.
+- Home Live Now source change is committed but remains UNVERIFIED pending lint/typecheck/build, visual checks, browser E2E and runtime. Do not mark Home complete.
+- No active `live_streams` rows were present during the read-only backend inspection. The public discovery view exposes the canonical screening lifecycle but not a public stream identifier; therefore the new Home card links to the existing event detail route rather than bypassing ticket/playback authorization.
+
