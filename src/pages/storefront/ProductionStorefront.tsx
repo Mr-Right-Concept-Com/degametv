@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from "react";
 import type {CSSProperties} from "react";
 import {useNavigate} from "react-router-dom";
 import {supabase} from "@/integrations/supabase/client";
+import {useBranding} from "@/components/branding/BrandingProvider";
 type Production={id:string;title:string;description:string|null;poster_url:string|null;trailer_url:string|null;dynamic_metadata:Record<string,unknown>;cast_crew:unknown;release_date:string|null;price:number|null;currency:string|null;status:string};
 type Screening={id:string;slug:string;title:string;release_date:string|null;screening_date:string|null;base_price:number|null;base_currency:string|null;price_amount:number|null;price_currency:string|null;sales_open_at:string|null;sales_close_at:string|null;early_bird_price:number|null;early_bird_currency:string|null;early_bird_ends_at:string|null;event_type:string;status:string;event_visibility:string;invite_only:boolean};
 type Resolution={content_id:string;content_slug:string;content_title:string;screening_id:string|null;domain_branding:Record<string,unknown>};
@@ -10,6 +11,7 @@ function countdown(target:string,now:number){const delta=Math.max(0,new Date(tar
 export default function ProductionStorefront(){
  const [production,setProduction]=useState<Production|null>(null),[screening,setScreening]=useState<Screening|null>(null),[branding,setBranding]=useState<Record<string,unknown>>({}),[error,setError]=useState(""),[loading,setLoading]=useState(true),[now,setNow]=useState(Date.now());
  const navigate=useNavigate();
+ const platformBranding=useBranding();
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{let live=true;const load=async()=>{try{
   const host=window.location.hostname.toLowerCase();
@@ -23,9 +25,9 @@ export default function ProductionStorefront(){
   if(live){setProduction(data as Production);setScreening(event);setBranding(asObject(row.domain_branding));}
  }catch(e){if(live)setError(e instanceof Error?e.message:"Storefront could not be loaded.");}finally{if(live)setLoading(false);}};void load();return()=>{live=false;};},[]);
  const metadata=production?.dynamic_metadata??{};
- const seo=asObject(branding.seo??metadata.seo),brandName=String(branding.name??metadata.productionLabel??"DeGameTV");
+ const seo=asObject(branding.seo??metadata.seo),brandName=String(branding.name??metadata.productionLabel??platformBranding.platformName);
  const title=String(seo.title??production?.title??"Production");
- const description=String(seo.description??production?.description??"Discover this production on DeGameTV.");
+ const description=String(seo.description??production?.description??`Discover this production on ${platformBranding.platformName}.`);
  const poster=String(branding.heroImage??production?.poster_url??"");
  const trailer=String(branding.trailerUrl??production?.trailer_url??"");
  const scheduledAt=screening?.screening_date??screening?.release_date??production?.release_date??(typeof metadata.scheduledAt==="string"?metadata.scheduledAt:typeof metadata.premiereAt==="string"?metadata.premiereAt:"");
