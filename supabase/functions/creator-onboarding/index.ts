@@ -6,6 +6,7 @@ const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.string
 const Apply=z.object({action:z.literal("apply"),entityType:z.enum(["INDIVIDUAL_CREATOR","STUDIO","PRODUCTION_COMPANY","BUSINESS"]),displayName:z.string().trim().min(2).max(180),legalName:z.string().trim().min(2).max(240),countryCode:z.string().regex(/^[A-Z]{2}$/),baseCurrency:z.string().regex(/^[A-Z]{3}$/),bio:z.string().trim().max(4000).optional(),rightsDeclaration:z.record(z.unknown()),identityVerificationId:z.string().uuid().optional(),businessVerificationId:z.string().uuid().optional(),taxIdentifier:z.string().trim().min(4).max(64).optional(),bankAccountNumber:z.string().trim().min(4).max(34).optional(),bankName:z.string().trim().min(2).max(180).optional(),bankCountry:z.string().regex(/^[A-Z]{2}$/).optional(),bankAccountName:z.string().trim().min(2).max(180).optional()}).strict();
 const Invite=z.object({action:z.literal("invite"),studioAccountId:z.string().uuid(),email:z.string().email().max(254).optional(),userId:z.string().uuid().optional(),role:z.enum(["ADMIN","PRODUCER","BROADCASTER","FINANCE_VIEWER","MODERATOR"])}).strict().refine(v=>Boolean(v.email)!==Boolean(v.userId));
 const InvitationAction=z.union([
+ z.object({action:z.literal("list_my_studios")}).strict(),
  z.object({action:z.literal("list_invitations")}).strict(),
  z.object({action:z.literal("list_my_cases")}).strict(),
  z.object({action:z.literal("list_team"),studioAccountId:z.string().uuid()}).strict(),
@@ -31,6 +32,19 @@ Deno.serve(async req=>{
  const db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
  if(x.success){
   const p=x.data;
+  if(p.action==="list_my_studios"){
+   const [{data:owned,error:ownedError},{data:memberships,error:membershipError}]=await Promise.all([
+    db.from("studio_accounts").select("id,user_id,company_name,tier,status,seats,base_currency,entity_type,verification_status").eq("user_id",user.id),
+    db.from("studio_memberships").select("studio_account_id,role").eq("user_id",user.id).is("revoked_at",null).not("accepted_at","is",null)
+   ]);
+   if(ownedError||membershipError)return json(503,{error:"Your Studio access could not be loaded."});
+   const roleByStudio=new Map((memberships??[]).map(m=>[m.studio_account_id,m.role]));
+   const ids=[...new Set([...(owned??[]).map(s=>s.id),...roleByStudio.keys()])];
+   const {data:accounts,error:accountError}=ids.length?await db.from("studio_accounts").select("id,user_id,company_name,tier,status,seats,base_currency,entity_type,verification_status").in("id",ids):{data:[],error:null};
+   if(accountError)return json(503,{error:"Your Studio accounts could not be loaded."});
+   const studios=(accounts??[]).map(s=>({ ...s,role:s.user_id===user.id?"OWNER":roleByStudio.get(s.id)??null,isOwner:s.user_id===user.id })).filter(s=>s.isOwner||s.role);
+   return json(200,{success:true,studios});
+  }
   if(p.action==="list_invitations"){
    const {data,error}=await db.from("studio_invitations").select("id,studio_account_id,email,role,expires_at").eq("email",String(user.email??"").toLowerCase()).is("accepted_at",null).is("revoked_at",null).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(50);
    return error?json(503,{error:"Pending invitations could not be loaded."}):json(200,{success:true,invitations:data??[]});
