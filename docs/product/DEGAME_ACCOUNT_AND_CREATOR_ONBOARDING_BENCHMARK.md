@@ -89,15 +89,16 @@ A resumable checklist should cover:
 
 This slice updates the existing account-entry path rather than replacing Supabase Auth:
 
-- Signup now includes password confirmation and explicit Terms/Privacy acceptance.
+- Signup now includes password confirmation and a required Terms/Privacy checkbox in the interface. This is a UI gate only; a durable server-side consent audit record is not yet implemented and must not be claimed.
 - Signup success displays an email-verification state and supports resending the confirmation email.
 - The email confirmation redirect can return to the originally requested internal route.
 - Protected routes preserve the destination when sending an anonymous user to sign-in.
+- Creator onboarding now exposes a journey checklist based on existing account verification, KYC/KYB references and creator application status. Unfinished form entries are not persisted yet.
 - The existing creator application, KYC/KYB, Studio membership, team and payout flows remain the canonical backend workflows.
 - Social login remains intentionally absent until an identity provider is configured and verified.
 - No new database tables, auth providers, wallets or live database changes are introduced.
 
-**Next implementation slices:** build the first-session profile and resumable creator readiness checklist around confirmed contracts; then improve Creator/Studio application lifecycle and test the full authenticated journey. Keep the creator application and monetization/verification gates distinct from viewer signup.
+**Next implementation slices:** persist first-session profile and checklist progress against confirmed contracts; add a server-side consent audit; then improve Creator/Studio application lifecycle and test the full authenticated journey. Keep the creator application and monetization/verification gates distinct from viewer signup.
 
 ## 5. Official reference material
 
