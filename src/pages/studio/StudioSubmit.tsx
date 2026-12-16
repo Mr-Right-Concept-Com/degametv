@@ -118,6 +118,7 @@ export default function StudioSubmit() {
   const [creatorBaseCurrency, setCreatorBaseCurrency] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [published, setPublished] = useState(false);
+  const [publicationWarning, setPublicationWarning] = useState<string | null>(null);
   const [createdContentId, setCreatedContentId] = useState<string | null>(null);
   const [createdScreeningId, setCreatedScreeningId] = useState<string | null>(null);
   const [encoderGrant, setEncoderGrant] = useState<{ streamId: string; ingestUrl: string; streamKey: string; playbackUrl?: string | null; ingestProtocol: string; provider: string } | null>(null);
@@ -352,6 +353,7 @@ export default function StudioSubmit() {
       return;
     }
     setSubmitting(true);
+    setPublicationWarning(null);
 
     const { data: identity, error: identityError } = await supabase
       .from('profiles')
@@ -454,6 +456,7 @@ export default function StudioSubmit() {
       catch (attachmentError) { toast.error(attachmentError instanceof Error ? attachmentError.message : 'The uploaded master could not be attached. Your draft remains saved.'); setSubmitting(false); return; }
     }
 
+    let publicationWarningMessage: string | null = null;
     if (form.project_type === 'live' || (form.poster_url && (form.video_url || mediaUpload.status === 'QUARANTINED' || ['series'].includes(form.project_type) || (form.project_type === 'trailer' && form.trailer_url)))) {
       const needsScreening = form.project_type === 'live' || form.release_strategy === 'premiere';
       if (needsScreening) {
@@ -489,8 +492,12 @@ export default function StudioSubmit() {
           replay_price_amount: form.replay_base_price.trim() ? Number(form.replay_base_price) : null,
           replay_price_currency: form.replay_base_price.trim() ? creatorBaseCurrency : null,
         }).eq('id', screeningId);
-        if (basePriceError) { toast.error('Screening exists, but its immutable creator base-currency price could not be saved. Update the event before ticket sales.'); setSubmitting(false); return; }
-        if (form.project_type === 'live') {
+        if (basePriceError) {
+          publicationWarningMessage = 'the canonical base-currency ticket price could not be saved';
+          setPublicationWarning(publicationWarningMessage);
+          toast.error('The event was created and published, but its canonical ticket price could not be saved. Resolve pricing before opening sales.');
+        }
+        if (!basePriceError && form.project_type === 'live') {
           const { data: pricingResult, error: pricingError } = await supabase.functions.invoke('manage-live-pricing', {
             body: {
               screeningId,
@@ -504,11 +511,13 @@ export default function StudioSubmit() {
             },
           });
           if (pricingError || !pricingResult?.success) {
-            toast.error(pricingResult?.error || 'Event is published, but replay settings could not be saved. Update them in Go Live settings.');
+            publicationWarningMessage = pricingResult?.error || 'the live admission and replay pricing settings could not be saved';
+            setPublicationWarning(publicationWarningMessage);
+            toast.error('The event was published, but its live pricing setup is incomplete. Resolve it before accepting ticket sales.');
           }
         }
         setPublished(true);
-        toast.success(form.project_type === 'live' ? 'Live event published. Continue below to provision its secure encoder.' : 'Ticketed premiere published and scheduled.');
+        if (!publicationWarningMessage) toast.success(form.project_type === 'live' ? 'Live event published. Continue below to provision its secure encoder.' : 'Ticketed premiere published and scheduled.');
       } else {
         const { data: publication, error: publishError } = await supabase.rpc('publish_creator_content', { p_content_id: contentId });
         if (!publishError && (publication as { status?: string } | null)?.status === 'published') setPublished(true);
@@ -563,13 +572,14 @@ export default function StudioSubmit() {
           <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-green-500" />
           </div>
-          <h2 className="text-2xl font-bold mb-3">{published ? 'Content published' : 'Draft saved to Studio'}</h2>
+          <h2 className="text-2xl font-bold mb-3">{published ? (publicationWarning ? 'Published — setup needs attention' : 'Content published') : 'Draft saved to Studio'}</h2>
+          {publicationWarning && <div role="alert" className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-left text-sm text-amber-100">The event was published, but setup is incomplete: {publicationWarning}. Resolve this before accepting ticket sales or opening the event.</div>}
           <p className="text-muted-foreground mb-6">
-            {published ? `"${form.project_title}" is now live on DeGameTV and can be shared.` : `"${form.project_title}" is saved as a draft. Add required assets and complete its content-specific assets and rights declaration, then publish whenever you are ready.`}
+            {published ? (publicationWarning ? `"${form.project_title}" was created and published, but requires the setup correction above before ticket sales can safely open.` : `"${form.project_title}" is now published on DeGameTV and can be shared.`) : `"${form.project_title}" is saved as a draft. Add required assets and complete its content-specific assets and rights declaration, then publish whenever you are ready.`}
           </p>
           <div className="flex flex-col gap-3">
             {form.project_type === 'live' && createdScreeningId && <Card className="text-left"><CardHeader><CardTitle className="text-base">Go live · Secure encoder</CardTitle><CardDescription>Provisioning is performed by your configured streaming provider. The stream key is shown only after provider confirmation.</CardDescription></CardHeader><CardContent className="space-y-3">{encoderGrant ? <><Badge>Encoder provisioned · {encoderGrant.provider}</Badge><div><Label>Ingest server</Label><div className="flex gap-2"><Input readOnly value={encoderGrant.ingestUrl}/><Button type="button" variant="outline" onClick={() => copyEncoderValue(encoderGrant.ingestUrl)}>Copy</Button></div></div><div><Label>One-time stream key</Label><div className="flex gap-2"><Input readOnly type="password" value={encoderGrant.streamKey}/><Button type="button" variant="outline" onClick={() => copyEncoderValue(encoderGrant.streamKey)}>Copy</Button></div></div><p className="text-xs text-muted-foreground">Add the server and key to OBS, vMix or another supported encoder. Never share the stream key.</p></> : <Button className="w-full" disabled={provisioningEncoder} onClick={provisionCreatedLiveEvent}>{provisioningEncoder ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Film className="mr-2 h-4 w-4"/>}{provisioningEncoder ? 'Provisioning…' : 'Provision secure encoder'}</Button>}</CardContent></Card>}\n            <Button variant="outline" className="rounded-full" onClick={() => navigate('/studio/movies')}>View My Content</Button>
-            <Button variant="ghost" className="rounded-full" onClick={() => { setSubmitted(false); setStep(2); setCreatedContentId(null); setCreatedScreeningId(null); setEncoderGrant(null); setForm(f => ({ ...f, project_title: '', description: '', genres: [], duration_minutes: '', poster_url: '' })); }}>
+            <Button variant="ghost" className="rounded-full" onClick={() => { setSubmitted(false); setPublished(false); setPublicationWarning(null); setStep(2); setCreatedContentId(null); setCreatedScreeningId(null); setEncoderGrant(null); setForm(f => ({ ...f, project_title: '', description: '', genres: [], duration_minutes: '', poster_url: '' })); }}>
               Create another
             </Button>
           </div>
