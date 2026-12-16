@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { invokeFn } from "@/lib/invokeFn";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,6 +13,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  typeof value === "object" && value !== null && !Array.isArray(value);
 export default function CreatorOnboarding() {
  const {user}=useAuth();
+ const [searchParams]=useSearchParams();
+ const requestedPath=searchParams.get("path")??"creator";
+ const pathLabels:Record<string,string>={filmmaker:"Filmmaker",broadcaster:"Broadcaster",events:"Event organizer",organization:"Organization owner",creator:"Creator"};
+ const journeyLabel=pathLabels[requestedPath]??"Creator";
  const [studioAccountId,setStudioAccountId]=useState("");
  const [vaultMasks,setVaultMasks]=useState({bank:"",tax:""});
  const [pendingInvitations,setPendingInvitations]=useState<Invitation[]>([]);
@@ -19,7 +24,7 @@ export default function CreatorOnboarding() {
  const [teamInvitations,setTeamInvitations]=useState<Invitation[]>([]);
  const [kyb,setKyb]=useState({legalBusinessName:"",registrationCountry:"NG",registrationNumber:"",registrationDocument:null as File|null,businessAddress:"",businessCity:"",businessRegion:"",businessPostalCode:"",bankName:"",bankAccountNumber:"",bankAccountName:"",bankCountry:"NG",taxIdentifier:""});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[caseId,setCaseId]=useState(""),[applicationStatus,setApplicationStatus]=useState("");
- const [form,setForm]=useState({entityType:"INDIVIDUAL_CREATOR",displayName:"",legalName:"",countryCode:"NG",baseCurrency:"NGN",bio:"",identityVerificationId:"",businessVerificationId:"",taxIdentifier:"",bankAccountNumber:"",bankName:"",bankCountry:"NG",bankAccountName:""});
+ const [form,setForm]=useState({entityType:requestedPath==="organization"?"STUDIO":"INDIVIDUAL_CREATOR",displayName:"",legalName:"",countryCode:"NG",baseCurrency:"NGN",bio:"",identityVerificationId:"",businessVerificationId:"",taxIdentifier:"",bankAccountNumber:"",bankName:"",bankCountry:"NG",bankAccountName:""});
  const [team,setTeam]=useState({studioAccountId:"",email:"",role:"PRODUCER"});
  const [appeal,setAppeal]=useState("");
  useEffect(()=>{if(!user?.id)return;void (async()=>{
@@ -59,7 +64,7 @@ export default function CreatorOnboarding() {
  }catch(err){setMessage(err instanceof Error?err.message:"Application failed.");}finally{setBusy(false);}}
  async function invite(e:React.FormEvent){e.preventDefault();setBusy(true);try{const result=await invokeFn<Result>("creator-onboarding",{action:"invite",studioAccountId:team.studioAccountId,email:team.email,role:team.role});if(!result.ok)throw new Error(result.error??"Invitation failed.");setMessage("Invitation created. Share the one-time acceptance token securely: "+(result.data?.invitation?.acceptanceToken??"Token unavailable"));setTeam(v=>({...v,email:""}));await refreshTeam();}catch(err){setMessage(err instanceof Error?err.message:"Invitation failed.");}finally{setBusy(false);}}
  async function appealSubmit(e:React.FormEvent){e.preventDefault();if(!caseId)return;setBusy(true);try{const result=await invokeFn<Result>("creator-onboarding",{action:"submit_appeal",caseId,reason:appeal});if(!result.ok)throw new Error(result.error??"Appeal failed.");setMessage("Appeal submitted for God Mode review.");setAppeal("");}catch(err){setMessage(err instanceof Error?err.message:"Appeal failed.");}finally{setBusy(false);}}
- return <main className="mx-auto max-w-5xl space-y-8 p-4 pb-28 md:p-8"><header><p className="text-sm font-medium text-primary">Creator OS</p><h1 className="text-3xl font-semibold">Become a creator</h1><p className="mt-2 text-muted-foreground">Apply as an individual creator, studio or production business. Verification and payout details are handled server-side.</p></header>
+ return <main className="mx-auto max-w-5xl space-y-8 p-4 pb-28 md:p-8"><header><p className="text-sm font-medium text-primary">Creator OS</p><h1 className="text-3xl font-semibold">Start your {journeyLabel.toLowerCase()} journey</h1><p className="mt-2 text-muted-foreground">Your DeGame identity works across every role. Apply as an individual creator, studio or production business; the platform will guide you through the checks required for your chosen account type.</p></header>
  {message&&<div role="status" className="rounded-lg border p-3 text-sm">{message}</div>}
  <section className="space-y-4 rounded-2xl border bg-card p-5 md:p-6">
   <div><h2 className="text-xl font-semibold">Your creator journey</h2><p className="mt-1 text-sm text-muted-foreground">Start with your DeGame account, build your creator identity, complete the applicable checks and submit for review. Submitted verification and application status is restored when you return; unfinished form entries are not saved yet.</p></div>
