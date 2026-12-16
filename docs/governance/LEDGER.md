@@ -886,3 +886,11 @@
 - The founder has explicitly deferred migration reconciliation and final schema work to Lovable. Keep P1–P5 queued behind Lovable's certified additive schema/backend contract work. Source-level UI/contract design can be prepared later, but must not be presented as functional until the deployed contract exists and passes ADR-017.
 - No DDL, data writes, migration edits or project changes were performed.
 
+
+
+## 2026-12-16 — Lovable deferred-work handoff artifact
+
+- Created docs/governance/LOVABLE_DEFERRED_WORK_HANDOFF.md at commit 297e0c40739527f531dcfb9a013da1888441c536.
+- Consolidates the 277-file migration reconciliation blocker, guarded local replay mismatch, existing canonical Supabase project strategy, read-only RLS/financial/seat/seller findings, and required additive backend contracts for creator drafts, seller identity, seat lifecycle, Pages, badges, milestones/plaques, progression and referrals.
+- This artifact is documentation only. No migration, schema, production data, Auth user, secret or provider configuration was changed.
+
