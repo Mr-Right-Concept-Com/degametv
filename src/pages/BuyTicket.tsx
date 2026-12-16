@@ -75,6 +75,8 @@ export default function BuyTicket() {
   const [paymentError, setPaymentError] = useState('');
   const [screening, setScreening] = useState<Screening | null>(null);
   const [loadingScreening, setLoadingScreening] = useState(true);
+  const [screeningLoadError, setScreeningLoadError] = useState(false);
+  const [screeningReloadKey, setScreeningReloadKey] = useState(0);
   const { user } = useAuth();
   const runtime = useRuntimeConfig();
   const [freeClaimBusy, setFreeClaimBusy] = useState(false);
@@ -104,11 +106,11 @@ export default function BuyTicket() {
         let pricing: unknown = row.location_pricing;
         if (typeof pricing === 'string') {
           try { pricing = JSON.parse(pricing) as unknown; }
-          catch { toast.error('Ticket pricing information is invalid. Please contact support.'); return; }
+          catch { setScreeningLoadError(true); return; }
         }
         const parsedPricing = locationPricingSchema.safeParse(pricing);
         if (!parsedPricing.success) {
-          toast.error('Ticket pricing information is unavailable. Please contact support.');
+          setScreeningLoadError(true);
           return;
         }
         setScreening({
@@ -124,7 +126,7 @@ export default function BuyTicket() {
       } catch (error) {
         if (active && !(error instanceof DOMException && error.name === 'AbortError')) {
           console.error('ticket_screening_catalog_load_failed', error);
-          toast.error('This screening could not be loaded. Please try again.');
+          setScreeningLoadError(true);
         }
       } finally {
         if (active) setLoadingScreening(false);
@@ -132,7 +134,14 @@ export default function BuyTicket() {
     };
     void fetchScreening();
     return () => { active = false; controller.abort(); };
-  }, [slug]);
+  }, [slug, screeningReloadKey]);
+
+  const retryScreeningLoad = () => {
+    setScreening(null);
+    setScreeningLoadError(false);
+    setLoadingScreening(true);
+    setScreeningReloadKey(key => key + 1);
+  };
 
   useEffect(() => {
     let active = true;
@@ -274,6 +283,23 @@ export default function BuyTicket() {
       <MainLayout>
         <div className="min-h-[60vh] flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (screeningLoadError) {
+    return (
+      <MainLayout>
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <div className="max-w-md text-center" role="alert">
+            <h2 className="mb-2 text-xl font-bold">Checkout details are temporarily unavailable.</h2>
+            <p className="mb-5 text-sm text-muted-foreground">We could not load and validate this event's ticket information. No payment has been started.</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={retryScreeningLoad} className="rounded-full">Try again</Button>
+              <Button asChild variant="outline" className="rounded-full"><Link to="/cinema">Browse Cinema</Link></Button>
+            </div>
+          </div>
         </div>
       </MainLayout>
     );
