@@ -88,7 +88,7 @@ Deno.serve(async req=>{
    return json(200,accepted??{success:true,status:"ACCEPTED",studioAccountId:inv.studio_account_id,role:inv.role});
   }
   if(p.action==="revoke_invitation"){
-   const {data:inv}=await db.from("studio_invitations").select("id,studio_account_id").eq("id",p.invitationId).is("accepted_at",null).is("revoked_at",null).maybeSingle();
+   const {data:inv}=await db.from("studio_invitations").select("id,studio_account_id,role").eq("id",p.invitationId).is("accepted_at",null).is("revoked_at",null).maybeSingle();
    if(!inv)return json(404,{error:"Pending invitation not found."});
    const {data:studio}=await db.from("studio_accounts").select("user_id").eq("id",inv.studio_account_id).maybeSingle();
    const {data:membership}=await db.from("studio_memberships").select("role").eq("studio_account_id",inv.studio_account_id).eq("user_id",user.id).is("revoked_at",null).not("accepted_at","is",null).maybeSingle();
