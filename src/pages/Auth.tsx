@@ -91,7 +91,7 @@ export default function Auth() {
           }
         } else {
           toast.success('Welcome back!');
-          navigate('/');
+          navigate(returnTo, { replace: true });
         }
       } else {
         const { error } = await signUp(email.trim().toLowerCase(), password, fullName.trim(), window.location.origin + '/auth?next=' + encodeURIComponent(returnTo));
