@@ -687,3 +687,12 @@
 - This confirms the Home/Cinema Live Now and catalogue additions are using the existing intentionally public, RLS-filtered read surface rather than bypassing RLS through a view. No DDL or data writes were performed.
 - This is a T3 contract/security readback only; it does not replace browser or authenticated user journey tests.
 
+
+
+## 2026-12-16 — CI evidence for P0 checkout route reset
+
+- Phase 2 Certification run 49920646615 checked out main at the checkout route reset commit 8bfe6b98434f34351b115770a47fa070a7201e13.
+- Passed: lint, typecheck, production build, Playwright browser installation and credential-free public browser E2E.
+- Failed only at the protected authenticated-test environment bootstrap step, “Load admin-managed test environment using GitHub OIDC”, because the DEGAME_CI_CONTROL_* test-control variables are empty. This is not evidence of an application-code failure, but it means authenticated E2E did not run.
+- The workflow conclusion is therefore FAILURE / BLOCKED for full certification; do not report the checkout screen as fully tested or complete. Remote disposable DB and local migration replay jobs are tracked separately and remain blocked by the deferred migration/test-environment issues.
+
