@@ -22,6 +22,24 @@ test('public sign-in route renders', async ({ page }) => {
   await expect(page.locator('#password')).toBeVisible();
 });
 
+test('signup explains verification and requires terms acceptance', async ({ page }) => {
+  test.skip(
+    !process.env.VITE_SUPABASE_URL ||
+      !(process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY),
+    'Configure the public Supabase URL and publishable key to run the auth browser tests.',
+  );
+  await page.goto('/auth');
+  await page.getByRole('button', { name: 'Sign up' }).click();
+  await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
+  await expect(page.locator('#fullName')).toBeVisible();
+  await expect(page.locator('#confirmPassword')).toBeVisible();
+  const submit = page.getByRole('button', { name: 'Create Account' });
+  await expect(submit).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/terms');
+  await expect(page.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+  await page.getByRole('checkbox').check();
+  await expect(submit).toBeEnabled();
+});
 test('organization workspace remains protected from anonymous access', async ({ page }) => {
   await page.goto('/studio/page');
   await expect(page).toHaveURL(/\/auth(?:\?|$)/);
