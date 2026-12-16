@@ -254,3 +254,12 @@ Ledger guard: All payments, commissions, affiliate credits, creator earnings, re
 - `DEG-CREATOR-ENTRY-001`: canonical route and legacy redirects have source implementation; `7d021d9a300d4da04b19f2bf81ab1d5055afbb00` adds public-browser tests for both aliases and unauthenticated `/studio` gating. **Still open** pending exact-commit Playwright execution and authenticated apply → review → approval → Studio E2E.
 - Permission map: initial source inspection confirms global creator/admin role plus approved Studio status at the route boundary and owner/ADMIN checks in team management actions. Complete role-to-route/action mapping and test all denial paths before changing the model.
 - No Page/badge/milestone/referral schema or disconnected UI was added in this slice.
+
+
+### 2026-12-16 implementation update — Studio team authorization
+
+- `DEG-CREATOR-ENTRY-001`: route aliases and unauthenticated route smoke tests remain implemented; authenticated application → approval → Studio E2E is still open.
+- `DEG-CREATOR-TEAM-AUTH-002` (P0): shared team permission policy is implemented and wired into `creator-onboarding`. Contract coverage added for owner/admin/member grant, revoke and invitation boundaries. Remaining: authenticated integration tests for every action and membership state, plus route-level capabilities for Studio features.
+- `DEG-PAGE-ENTITY-003`: still design-only. Read-only schema inventory confirms no canonical Page table. Do not repurpose `channels` as Page identity. Prepare additive tenant-scoped Page + ownership + legal seller + KYB/settlement contract proposal; do not apply migration without approval.
+- `DEG-CI-ENV-001`: remains blocked by missing `DEGAME_CI_CONTROL_URL`, `DEGAME_CI_CONTROL_PUBLISHABLE_KEY`, `DEGAME_CI_OIDC_AUDIENCE` GitHub variables and approved disposable target. Current CI did pass lint, typecheck, build, public E2E 4/4, accessibility and Edge Function checks.
+- `DEG-MIG-RECON-009`: remains blocked on safe local replay at guarded historical migration `20261118121500_persist_live_event_format_metadata.sql`; preserve immutable migration history and prepare forward-only correction.
