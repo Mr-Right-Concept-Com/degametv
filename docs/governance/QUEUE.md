@@ -396,3 +396,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - Verification/moderation panel now has explicit queue loading/error/retry states and requires a real reviewer reason for every decision. Commit 3548fea1ea804e24c5238a42204d9b4515ad66b9. Existing Edge Function and audit trail reused; await CI and authenticated admin decision tests.
 
+
+
+- StudioLive/Go Live now reads provider lifecycle before provisioning, distinguishes lifecycle errors, prevents event switching while encoder credentials are active, and no longer claims an existing stream's one-time key was reissued. Commits 5d9ce659ffc453f68599044a75606ecc3fdbd75d / bc9946df833a57fd792aa999aa1b54e2ae00d309 / f0faea51bd891e97e6972589d2880cf8887eba5c / 3073e8ebc74978fffef957e70e35d0d22410e4ce / 534b61a7da89f317cb205b56293b954ad17dda1c. Await CI and authenticated provider/encoder lifecycle tests.
+
