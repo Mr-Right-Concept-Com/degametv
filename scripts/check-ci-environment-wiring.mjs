@@ -17,7 +17,7 @@ const checks = [
   ["admin UI calls the authenticated environment API", adminPage.includes("admin-test-environment")],
   ["admin API verifies a user and platform capability", adminFunction.includes("auth.getUser()") && adminFunction.includes("platform.ci_environment.manage")],
   ["Secret storage is behind replaceable adapter functions", ["platform_secret_adapter_store", "platform_secret_adapter_update", "platform_secret_adapter_resolve", "vault.create_secret", "vault.update_secret"].every(value => migration.includes(value))],
-  ["CI environment table is FORCE RLS and client-inaccessible", migration.includes("force row level security") && migration.includes("revoke all on public.platform_test_environments from public, anon, authenticated")],
+  ["CI environment table is FORCE RLS and client-inaccessible", migration.toLowerCase().replace(/\\s+/g, " ").replace(/,\\s*/g, ",").includes("force row level security") && migration.toLowerCase().replace(/\\s+/g, " ").replace(/,\\s*/g, ",").includes("revoke all on public.platform_test_environments from public,anon,authenticated")],
   ["CI secrets are delivered only through the server-side retrieval RPC", migration.includes("get_platform_ci_environment") && migration.includes("vault.decrypted_secrets")],
   ["GitHub OIDC issuer and JWKS are verified", ciFunction.includes("token.actions.githubusercontent.com/.well-known/jwks") && ciFunction.includes('issuer: "https://token.actions.githubusercontent.com"')],
   ["GitHub OIDC repo/ref/workflow/audience are matched", ["payload.repository", "payload.ref", "payload.workflow_ref", "data.oidcAudience"].every(value => ciFunction.includes(value))],
