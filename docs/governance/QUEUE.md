@@ -368,3 +368,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - StudioSubmit now has a clearly labeled live/premiere page-and-pass preview derived from draft fields (commit 666036f14a472344183c66adcdbc150b4cb83499). It is a local preview only; final published event and price remain server-owned. Await CI and authenticated creation journey.
 
+
+
+- Creator dashboard data failure handling committed as 0d341885131f2ddae8a5bf3141420974c3c0d9ab / 6763497917a44355cef2874eaf7c6794dfc035ce. It reuses the existing wallet_ledger and user-scoped content queries; no duplicate finance system. Await CI and authenticated dashboard role tests.
+
