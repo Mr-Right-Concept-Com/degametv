@@ -197,7 +197,8 @@ export default function StudioLive() {
       setGrant({ streamId: data.streamId, ingestUrl: data.ingestUrl, streamKey: typeof data.streamKey==='string'?data.streamKey:'', playbackUrl: data.playbackUrl, ingestProtocol: data.ingestProtocol || 'rtmp', provider: data.provider || 'configured provider' });
       setProvisioningNotice(data.alreadyProvisioned ? (data.message || 'Stream already provisioned. The one-time stream key cannot be re-issued.') : null);
       setStatus('scheduled');
-      toast.success('Encoder credentials issued. Copy and store the stream key securely; it is shown only once.');
+      if (data.alreadyProvisioned) toast.message('This stream was already provisioned. Its one-time stream key cannot be re-issued; use the existing encoder credentials or end the stream.');
+      else toast.success('Encoder credentials issued. Copy and store the stream key securely; it is shown only once.');
     } catch {
       toast.error('Stream provisioning failed. Your event has not been marked live.');
     } finally { setBusy(false); }
