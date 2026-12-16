@@ -1,0 +1,72 @@
+# DeGame 17-Screen Route and Component Audit
+
+**Audit date:** 2026-12-16  
+**Repository:** `Mr-Right-Concept-Com/degametv`  
+**Branch:** `main`  
+**Audit baseline:** `15047e0cdb444c7d93e05b1d215019e86c33c667`  
+**Reference authority:** `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md`  
+**Disposition:** Source-level route/component audit only. No build, browser session, visual comparison, authenticated E2E or new database inspection was executed in this audit. No screen is certified complete.
+
+## Acceptance rule
+
+A screen is complete only when its original supplied reference is reconciled to the implementation and its visual, functional, connected, secure and authenticated-test checks pass. Existing routes and components are evidence of a starting point, not proof of completion. The duplicated M06/M07 live-room references remain one canonical implementation with two reference confirmations.
+
+## 17-screen route and component map
+
+| # | Screen | Existing route / source entry | Existing reusable implementation | Source-level disposition and next gap |
+|---:|---|---|---|---|
+| 1 | Home and discovery | `/`, `/cinema` | `src/pages/Index.tsx`, `src/pages/Cinema.tsx`, `src/integrations/supabase/catalog`, `PromoBanner` | **PARTIAL.** Catalog-backed discovery exists. Reconcile both original M09/D07 compositions, search/filter, rails, activity-aware hero and responsive parity against real records. |
+| 2 | Event and premiere details | `/movie/:slug`, `/content/:id`, `/production` | `MovieLanding`, `ContentLanding`, `ProductionStorefront` | **PARTIAL.** Content/release storefront paths exist. Confirm canonical event landing, lifecycle, seller identity, rights/trust information and M03/D02/D05 visual details without inventing event state. |
+| 3 | Ticket checkout and seat selection | `/buy/:slug`, `/payment/return` | `src/pages/BuyTicket.tsx`, existing payment-method discovery and server-mediated payment functions | **PARTIAL / BLOCKED ON CONTRACT GAPS.** Checkout exists; selected-seat hold binding, canonical QR/pass lifecycle, guest/authenticated compatibility, refund and retry reconciliation remain open. Do not display unverified QR or seat availability. |
+| 4 | Live viewing room | `/live/watch/:streamId` | `src/pages/LiveWatch.tsx`, `src/services/screeningCommunity.ts`, `src/components/events/LiveCommunityPanel.tsx`, contribution and gift components | **PARTIAL.** Playback, recovery, share/audio, chat/polls and seat UI foundations exist. Validate role controls, occupancy visibility, seat lifecycle, moderation and mobile/desktop M06/M07/D06 parity. |
+| 5 | Personal Creator storefront | No confirmed canonical public Creator profile route in the inspected route map; `/studio/profile` is a private settings surface | Existing creator identity, content catalogue and channel-related foundations | **GAP / NOT VERIFIED.** Do not mistake private profile settings or a content release microsite for a public Creator storefront. Reuse canonical identity/content and define public route only after confirming existing channel contract. |
+| 6 | Organization Page storefront | `/studio/page` | `src/pages/studio/StudioOrganizationPage.tsx` | **PARTIAL FOUNDATION, NOT PUBLIC STOREFRONT.** This is a protected workspace over existing Studio accounts, verification, membership, catalogue and earnings links. It explicitly identifies public handle/storefront, follower graph, claim/transfer and Page-scoped payout as awaiting a canonical Page contract. |
+| 7 | Creator/Page membership and upgrade | Creator Studio dashboard and `TierUpgradeCard`; no verified Page membership storefront route | `src/components/studio/TierUpgradeCard`, existing subscription/upgrade integration | **PARTIAL.** Creator upgrade entry exists. Public Creator/Page membership purchase, entitlements, subscription lifecycle and badge display need contract-level reconciliation. |
+| 8 | Film and series creation | `/studio/create` | `StudioCreate` → `StudioSubmit` | **PARTIAL.** Existing multi-step submission, validation, draft/media and publish foundations. Reconcile reference preview, series/episode structure, rights/delivery, readiness and safe draft-to-publish behavior. |
+| 9 | Event creation | `/studio/create`, `/studio/screenings` | `StudioSubmit`, `StudioScreenings`, `EventCommerceSettings`, lifecycle/invitation components | **PARTIAL.** Scheduling and event management exist. Full event-type, timezone, access/ticket tiers, poster/trailer, public pass preview and transactional readiness remain open. |
+| 10 | Live broadcasting setup | `/studio/live`, `/studio/live/manage` | Redirect to Create live flow; `src/pages/studio/StudioLive.tsx`; media-provider control function | **PARTIAL.** Existing provider-backed provisioning/lifecycle. Validate adapter boundary, ingest grants, destination selection, retries, permissions and telemetry; never hardcode a streaming vendor. |
+| 11 | Studio control room | `/studio/live/manage` | `StudioLive`, `StudioLayout`, provider/telemetry components | **PARTIAL.** Existing live management screen is not yet evidenced as full reference control room with live preview, destination health, meters, moderation and multi-panel parity. |
+| 12 | Creator dashboard | `/studio` | `src/pages/studio/StudioDashboard.tsx` | **PARTIAL.** Real content, screenings and ledger-backed earnings summaries exist. Add shared achievement/progression surfaces only when driven by canonical services; verify member-scoped access and metric provenance. |
+| 13 | Organization dashboard | `/studio/page` | `StudioOrganizationPage` | **PARTIAL FOUNDATION.** Existing Studio-account workspace is not yet a first-class Page dashboard. Must add Page ownership, public identity, analytics, sub-pages and seller scope only after canonical contracts exist. |
+| 14 | Team and permissions management | `/studio/team` | `src/pages/studio/StudioTeam.tsx`, existing `creator-onboarding` membership/invitation actions and shared team policy | **PARTIAL.** Owner/ADMIN and member invitation foundations exist. Requested Owner/Producer/Live Operator/Accountant/Analyst roles do not map one-to-one to existing ADMIN/PRODUCER/BROADCASTER/FINANCE_VIEWER/MODERATOR. Build a capability mapping without silently changing stored roles; test every action and denial. |
+| 15 | Earnings, wallet and financial management | `/studio/earnings` | `src/pages/studio/StudioEarnings.tsx`, existing wallet ledger, withdrawal and settlement functions | **PARTIAL.** Existing canonical wallet/ledger path must remain the only financial source. Organization ownership attribution and affiliate commissions require a reviewed ledger contract; never create a second wallet. |
+| 16 | Admin Mission Control | `/admin`, `/admin/godmode` | `src/pages/admin/Dashboard.tsx`, `src/pages/admin/Godmode.tsx`, admin panels | **PARTIAL.** Admin dashboard and God Mode foundations exist. Reconcile D01/M01 composition, queue, SLA/system pulse, entity inspection, logs, privileged action confirmation and audit/recovery. |
+| 17 | Verification, moderation and platform management | `/admin/filmmaker`, `/admin/filmmaker-applications`, `/admin/studio-applications`, `/admin/godmode` | Filmmaker/Studio application screens, God Mode, security/provider/governance panels | **PARTIAL.** Existing verification workflows are reusable. Badge/achievement administration, Page verification, moderation role coverage, expiration/revocation and cross-surface public explanation remain open. |
+
+## Original reference reconciliation
+
+The 17 supplied references remain the design authority: M01–M10 and D01–D07. M06 and M07 intentionally represent the same live-room screen and must not create duplicate routes or services. The implementation must preserve each reference's distinct mobile/desktop composition, density and interaction intent. This route map is not permission to replace the references with a generic redesign.
+
+## Organization Page architecture boundary
+
+Current inspected source shows `/studio/page` is a private Studio-account workspace. It reuses the existing Studio account, verification, team membership, catalogue and earnings paths. The page itself documents the following as unavailable pending canonical Page contracts: public handle/storefront, follower graph, sub-Pages, claim/ownership transfer and Page-scoped payouts. Existing Studio accounts/channels must not be silently repurposed as a new Page identity, and existing wallets/ledgers must not be duplicated.
+
+Before a Page implementation can claim end-to-end completion, its canonical model must define organization type, stable Page ID/handle, legal seller identity, owner and audited ownership transitions, tenant scope, team grants, verification subject, content/event ownership, follower relationships, analytics attribution and ledger ownership scope. Every user action remains attributable to that user's existing authenticated identity.
+
+## Achievement and affiliate architecture boundary
+
+No source-level evidence in this route audit establishes a complete shared badge registry, four independent server-calculated achievement tracks, plaque fulfilment state machine, Creator/Affiliate/Partner qualification engine or referral attribution/reversal subsystem. These are **not implemented/verified by the presence of a UI placeholder**.
+
+- Trust, Paid and Merit remain independent badge classes; paid subscription state cannot imply verification.
+- Audience, Tickets, Live and Watch are independent achievement tracks. A Page/studio can earn Tickets awards without live-broadcast activity.
+- Bronze/Silver/Gold/Diamond thresholds and commission rates must be configuration-owned, never embedded in frontend/domain constants.
+- Milestone eligibility must be server-calculated from authoritative records; virtual award issuance and physical fulfilment require audited state transitions.
+- Referral attribution and commissions must use the existing financial journal/ledger, verified payment events, idempotency and refund reversals. No parallel wallet or client-calculated commission.
+- Public display components should consume one canonical badge/achievement read contract across Creator storefront, Page storefront, event checkout, live room, chat and dashboards.
+
+## Revised execution order
+
+1. **P0 — 17-screen experience:** close route/component/reference gaps and deliver a navigable, responsive client-preview app using existing real contracts.
+2. **P1 — Organization Pages:** canonical Page contract and public/management surfaces, reusing Studio identity, Auth, memberships, content and ledger where appropriate.
+3. **P2 — Badge ecosystem:** shared Trust/Paid/Merit registry, qualification, admin lifecycle and consistent public display.
+4. **P3 — Milestones and plaques:** four independent tracks, virtual awards, gallery and physical fulfilment.
+5. **P4 — Creator progression:** Creator/Affiliate/Partner eligibility, tracker and reviewed fast-track applications.
+6. **P5 — Referral affiliates:** fan/promoter links, codes, attribution, analytics, ledger credit/reversal and fraud controls.
+7. **P6 — Integration:** close cross-surface wiring and provider/adapter boundaries.
+8. **P7 — Testing:** complete authenticated role journeys, security denials, visual regression, accessibility and runtime acceptance.
+
+Dependency note: P1–P5 may be developed as source contracts, UI and additive migration proposals where safe, but no feature may depend on unapplied schema or pretend a missing backend operation succeeded. Migration reconciliation is deferred to Lovable after credits refresh. Do not edit historical migration files, alter remote migration history, apply production DDL or weaken guards. Keep the exact blocker and evidence in governance for the Lovable handoff.
+
+## Immediate next engineering slice
+
+Start with the P0 screen that can be improved against existing contracts without creating schema dependencies. For each slice: inspect current source and backend contract, reuse existing service, implement one cohesive change, read back the exact main commit, run applicable static and functional tests, and record unavailable runtime/E2E checks honestly. Do not advance a slice under ADR-017 without its required evidence.
