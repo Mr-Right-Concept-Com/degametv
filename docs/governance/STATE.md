@@ -650,3 +650,12 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Live-only manage-live-pricing remains in place for access model/replay settings, and its failure is still surfaced as a published-but-incomplete warning. This avoids an unauthorized/ineffective client update and removes a false legacy-price failure path.
 - T1 exact source readback passed; blob 89c3827e1cbcbb06e733baf4ff1cbe070c119d57. T2/T4/T5 NOT RUN at this exact commit; check Actions. T3 read-only contract/security inspection passed.
 
+
+
+## 2026-12-16 — P0 event creation preview
+
+- **Commit:** 666036f14a472344183c66adcdbc150b4cb83499 — src/pages/studio/StudioSubmit.tsx.
+- Added a responsive event page/pass preview to the existing creation step for live events and ticketed premieres. It derives artwork, title, description, date/time, device timezone and price from the creator's current form inputs and clearly labels itself as a preview, not a published event or valid ticket.
+- No fake event data, backend calls, schema changes or new provider dependencies were added. Existing creator-screening RPC and pricing adapters remain authoritative.
+- T1 exact source readback passed; blob 675e30eef073be47f69d0e860b8593a29db095f4. T2/T4/T5 NOT RUN at this exact commit; check CI. The underlying event creation flow remains PARTIAL pending authenticated lifecycle, timezone persistence and runtime testing.
+
