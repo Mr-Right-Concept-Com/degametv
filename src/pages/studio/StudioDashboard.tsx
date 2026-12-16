@@ -34,7 +34,7 @@ export default function StudioDashboard(){
  const earningsLabel=Object.entries(earnings).sort(([a],[b])=>a.localeCompare(b)).map(([currency,amount])=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency,maximumFractionDigits:2}).format(amount);}catch{return currency+' '+amount.toLocaleString();}}).join(' · ')||'—';
  return <StudioLayout title="Creator Studio" description="One workspace for your catalogue, releases, live events and earnings.">
   <div className="mb-6"><TierUpgradeCard/></div>
-  <div className="mb-6 flex flex-wrap gap-3"><Button asChild><Link to="/studio/create"><Upload className="mr-2 h-4 w-4"/>Create & publish</Link></Button><Button asChild variant="outline"><Link to="/studio/movies"><Film className="mr-2 h-4 w-4"/>My catalogue</Link></Button></div>
+  <div className="mb-6 flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/studio/page"><span className="mr-2">▣</span>Organization Page</Link></Button><Button asChild><Link to="/studio/create"><Upload className="mr-2 h-4 w-4"/>Create & publish</Link></Button><Button asChild variant="outline"><Link to="/studio/movies"><Film className="mr-2 h-4 w-4"/>My catalogue</Link></Button></div>
   <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
    {[{label:'My titles',value:items.length,icon:Film},{label:'Published',value:published,icon:Upload},{label:'Audience views',value:views.toLocaleString(),icon:Eye},{label:'Net earnings',value:earningsLabel,icon:DollarSign}].map(s=><Card key={s.label}><CardContent className="pt-5"><s.icon className="mb-2 h-5 w-5 text-primary"/><p className="text-xl font-bold">{s.value}</p><p className="text-xs text-muted-foreground">{s.label}</p></CardContent></Card>)}
   </div>
