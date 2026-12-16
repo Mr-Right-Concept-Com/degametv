@@ -22,6 +22,24 @@ test('public sign-in route renders', async ({ page }) => {
   await expect(page.locator('#password')).toBeVisible();
 });
 
+test('organization workspace remains protected from anonymous access', async ({ page }) => {
+  await page.goto('/studio/page');
+  await expect(page).toHaveURL(/\\/auth(?:\\?|$)/);
+});
+
+test('approved creator can open the organization workspace', async ({ page }) => {
+  test.skip(!creatorEmail || !creatorPassword, 'Set dedicated approved-creator E2E credentials to run this test.');
+  await page.goto('/auth');
+  await page.locator('#email').fill(creatorEmail!);
+  await page.locator('#password').fill(creatorPassword!);
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page).not.toHaveURL(/\\/auth$/);
+  await page.goto('/studio/page');
+  await expect(page.getByRole('heading', { name: 'Your Page workspace' })).toBeVisible();
+  await expect(page.getByText('Organization Page capabilities')).toBeVisible();
+  await expect(page.getByText(/does not create a second identity or wallet/i)).toBeVisible();
+});
+
 test('approved creator can select free admission without entering prices', async ({ page }) => {
   test.skip(!creatorEmail || !creatorPassword, 'Set dedicated approved-creator E2E credentials to run this test.');
 
