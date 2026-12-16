@@ -678,3 +678,12 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - T1 exact source readbacks passed. Re-run accessibility is queued in Quality Gate run 49922402656 at last check; these changes are not yet certified until that run completes.
 - No schema changes. Public browser E2E/authenticated test state remains separately tracked.
 
+
+
+## 2026-12-16 — P0 Creator dashboard truthful data/error states
+
+- **Commits:** 0d341885131f2ddae8a5bf3141420974c3c0d9ab and 6763497917a44355cef2874eaf7c6794dfc035ce — src/pages/studio/StudioDashboard.tsx.
+- Content, screening and wallet-ledger query errors are now tracked independently. The dashboard distinguishes unavailable data from a genuinely empty creator catalogue or no scheduled events, marks affected metrics “Unavailable” rather than showing misleading zeroes, and provides a retry action. A failed request no longer looks like a new creator account with no titles or no earnings.
+- Existing content ownership filter and the existing wallet_ledger source remain unchanged; no new ledger or wallet was introduced.
+- T1 exact source readback passed; latest blob aab543dbabf5ac53f1e86c9cefadb23e534c1293. T2/T4/T5 NOT RUN at this exact commit; CI pending. No schema changes.
+
