@@ -97,7 +97,9 @@ export default function AdminDashboard() {
             <div className="h-60 flex items-center justify-center text-muted-foreground">
               {loading ? (
                 <Loader2 className="w-6 h-6 animate-spin" />
-              ) : metrics.totalRevenue === 0 ? (
+              ) : metrics.revenueByCurrency === null ? (
+                <p role="alert" className="text-sm text-destructive">Revenue data is unavailable. Retry to load ticket sales.</p>
+              ) : Object.keys(metrics.revenueByCurrency).length === 0 ? (
                 <div className="text-center">
                   <Film className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
                   <p className="font-medium">No sales data yet</p>
@@ -106,7 +108,7 @@ export default function AdminDashboard() {
               ) : (
                 <div className="text-center">
                   <p className="text-4xl font-bold text-primary">{revenueLabel}</p>
-                  <p className="text-sm mt-2">Gross ticket sales across {metrics.completedTickets ?? 0} completed ticket(s)</p>
+                  <p className="text-sm mt-2">Gross ticket sales grouped by transaction currency</p>
                 </div>
               )}
             </div>
