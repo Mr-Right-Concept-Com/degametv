@@ -70,3 +70,12 @@ Dependency note: P1–P5 may be developed as source contracts, UI and additive m
 ## Immediate next engineering slice
 
 Start with the P0 screen that can be improved against existing contracts without creating schema dependencies. For each slice: inspect current source and backend contract, reuse existing service, implement one cohesive change, read back the exact main commit, run applicable static and functional tests, and record unavailable runtime/E2E checks honestly. Do not advance a slice under ADR-017 without its required evidence.
+
+
+## 2026-12-16 — P0 viewer route resilience updates
+
+- Home `src/pages/Index.tsx`: Live Now rail reads canonical public lifecycle; retry state distinguishes catalogue failure from a genuinely empty schedule. Commits `77bd10148b74b8e06897c6eb8480f002066d2a3d`, `e91708b53126047cd475554c1f5a712e819aa0a1`, `d7ad68b28a7bbe505f528a826fa85767ba755940`.
+- Cinema `src/pages/Cinema.tsx`: live discovery filter also accepts canonical lifecycle `live`; commit `a4d30b97fbbefeb66269188d4935d4d1254bc1fc`.
+- Event details `src/pages/MovieLanding.tsx`: fetch failure has a retry state distinct from a real missing/unpublished event; commit `e4c9f01a977eae378ccc502e37363bf678598ab5`.
+- All source changes have exact GitHub readbacks. No local build, browser E2E, visual regression or runtime acceptance has been run; do not mark these screens complete.
+
