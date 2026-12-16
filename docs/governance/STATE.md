@@ -626,3 +626,13 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Failed only at the protected authenticated-test environment bootstrap step, “Load admin-managed test environment using GitHub OIDC”, because the DEGAME_CI_CONTROL_* test-control variables are empty. This is not evidence of an application-code failure, but it means authenticated E2E did not run.
 - The workflow conclusion is therefore FAILURE / BLOCKED for full certification; do not report the checkout screen as fully tested or complete. Remote disposable DB and local migration replay jobs are tracked separately and remain blocked by the deferred migration/test-environment issues.
 
+
+
+## 2026-12-16 — P0 Studio publishing truthful partial-success handling
+
+- **Commits:** 2dfba809e6b7d62d7628a6030b3931f38da532ef and aea581d8e53c5df1bf48eb18223f10a22962dbe0 — src/pages/studio/StudioSubmit.tsx.
+- Fixed a false-success path: when the canonical base-currency price update or manage-live-pricing operation fails after create_creator_screening has already created/published the screening, the UI now preserves the created screening identity, records an explicit setup warning, suppresses the generic success toast, and displays an amber warning state. It does not invite the user to resubmit and accidentally create a duplicate screening.
+- This is honest partial-success reporting, not a fix to the underlying backend transaction boundary. The current RPC publishes before subsequent pricing/provider configuration; the public event may therefore exist while pricing is incomplete. A server-side atomic readiness/publish gate remains a Lovable migration/backend handoff blocker. Do not apply a schema workaround here.
+- T1 exact readback passed for the source changes; latest blob 3a1caea500b528090953a7e30eec7dd2172b001f.
+- T2/T4/T5 NOT RUN at this exact commit; CI must be checked. No database/schema changes.
+
