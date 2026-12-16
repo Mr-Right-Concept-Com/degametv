@@ -352,3 +352,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 
 - Verified seller identity on public checkout remains a contract blocker: current public catalogue view does not expose seller identity; profiles, creator_verification_cases and studio_accounts policies are owner/admin scoped. Do not leak KYC/KYB/banking data. Safe public projection requires future backend design/reconciliation by Lovable or an approved additive contract.
+
+
+- Cinema discovery retry/empty-state correction committed as 2e842f22a27d84ed5a380977a4b6218059442161; exact source readback passed. Await lint/typecheck/build and public browser E2E for this commit.
+
