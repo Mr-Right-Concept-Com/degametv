@@ -6,12 +6,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Loader2, ShieldCheck, AlertCircle, Share2, Volume2, VolumeX, Scissors, RefreshCw } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
 import { LiveGiftOverlay } from '@/components/events/LiveGiftOverlay';
 import { z } from 'zod';
+import { toast } from 'sonner';
 
 const liveStreamSummarySchema = z.object({ id: z.string().uuid(), title: z.string(), description: z.string().nullable().optional(), thumbnail_url: z.string().nullable().optional(), viewer_count: z.number().nullable().optional(), lifecycle_status: z.string() }).passthrough();
 
@@ -34,6 +35,8 @@ export default function LiveWatch() {
   const [error, setError] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [currency, setCurrency] = useState('NGN');
+  const [muted, setMuted] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [streamSummary, setStreamSummary] = useState<z.infer<typeof liveStreamSummarySchema> | null>(null);
 
   useEffect(() => {
@@ -113,16 +116,58 @@ export default function LiveWatch() {
     };
   }, [streamId, mode, user?.id, retryCount]);
 
+
+  const shareEvent = async () => {
+    if (!streamId || sharing) return;
+    setSharing(true);
+    const shareUrl = window.location.href;
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title: streamSummary?.title || 'DeGame live event', url: shareUrl });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success('Event link copied.');
+      } else {
+        toast.error('Sharing is unavailable in this browser. Copy the page address to share.');
+      }
+    } catch (shareError) {
+      if (shareError instanceof Error && shareError.name !== 'AbortError') {
+        toast.error('The event link could not be shared. Copy the page address instead.');
+      }
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const toggleAudio = () => {
+    const video = videoRef.current;
+    if (!video) {
+      toast.error('The playback audio control is not available yet.');
+      return;
+    }
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
+    setMuted(nextMuted);
+  };
+
   return <MainLayout>
     <div className="mx-auto max-w-7xl space-y-4 px-3 py-5 sm:px-4 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-primary">{mode === 'live' ? 'Live screening room' : 'On-demand replay'}</p><h1 className="text-2xl font-bold">{streamSummary?.title || (mode === 'live' ? 'Live event' : 'Event replay')}</h1>{streamSummary?.description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{streamSummary.description}</p>}</div>{mode === 'live' && streamSummary && <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs"><span className="h-2 w-2 rounded-full bg-destructive" aria-hidden="true"/><span className="font-semibold">LIVE</span>{typeof streamSummary.viewer_count === 'number' && <span className="text-muted-foreground">{streamSummary.viewer_count.toLocaleString()} watching</span>}</div>}</div>
       {error ? <Card><CardContent className="p-8 text-center space-y-3"><AlertCircle className="mx-auto h-10 w-10 text-destructive"/><p className="font-medium">{error}</p><div className="flex flex-wrap justify-center gap-2"><Button onClick={() => { setError(''); setLoading(true); setRetryCount(count => count + 1); }}>Retry secure playback</Button><Button variant="outline" asChild><Link to="/tickets">Return to My Tickets</Link></Button></div></CardContent></Card> :
         <div className="overflow-hidden rounded-2xl bg-black aspect-video relative">
-          <video ref={videoRef} controls playsInline autoPlay className="h-full w-full" />
+          <video ref={videoRef} controls playsInline autoPlay muted={muted} onVolumeChange={(event) => setMuted(event.currentTarget.muted)} className="h-full w-full" />
           {mode === "live" && streamId && <LiveGiftOverlay streamId={streamId} />}
           {mode === "live" && streamId && <EventContribution liveStreamId={streamId} currency={currency} overlay />}
           {loading && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black text-white"><Loader2 className="h-8 w-8 animate-spin"/><span className="text-sm">Checking ticket and authorizing playback…</span></div>}
         </div>}
+
+      {!error && !loading && streamId && <section aria-label="Live room actions" className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3">
+        <Button type="button" size="sm" variant="outline" onClick={shareEvent} disabled={sharing}><Share2 className="mr-2 h-4 w-4"/>{sharing ? 'Sharing…' : 'Share event'}</Button>
+        <Button type="button" size="sm" variant="outline" onClick={toggleAudio}><span className="sr-only">{muted ? 'Unmute playback' : 'Mute playback'}</span>{muted ? <VolumeX className="h-4 w-4"/> : <Volume2 className="h-4 w-4"/>}<span className="ml-2">{muted ? 'Unmute' : 'Mute'}</span></Button>
+        <Button type="button" size="sm" variant="outline" disabled title="Clipping is unavailable because no DVR/clip capability is currently configured for this stream."><Scissors className="mr-2 h-4 w-4"/>Clip unavailable</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => { setError(''); setLoading(true); setRetryCount(count => count + 1); }}><RefreshCw className="mr-2 h-4 w-4"/>Recover playback</Button>
+        <p className="basis-full text-xs text-muted-foreground">Live chat, polls and seat reservations are unavailable until their canonical services are configured for this event. No sample interactions or seat inventory are displayed.</p>
+      </section>}
       {!error && !loading && streamId && <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="min-w-0"><EventContributionFeed liveStreamId={streamId} /></div><aside className="h-fit rounded-2xl border border-border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">Event information</h2><p className="text-sm text-muted-foreground">{streamSummary?.description || 'Event details will appear here when provided by the organiser.'}</p><div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs"><span className="text-muted-foreground">Broadcast status</span><span className="font-semibold capitalize">{streamSummary?.lifecycle_status?.replace(/_/g,' ') || 'Authorised'}</span></div></aside></div>}
       {!error && !loading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 text-green-600"/> Playback is protected by your ticket. This temporary playback grant expires {expiresAt ? new Date(expiresAt).toLocaleTimeString() : 'soon'}.</p>}
       <Button variant="outline" asChild><Link to="/tickets">Back to My Tickets</Link></Button>
