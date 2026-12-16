@@ -876,3 +876,13 @@
 - T3 read-only PostgreSQL inspection confirmed the RPC filters wallet_ledger by the requested user_id and enforces _user_id = auth.uid() or super-admin; it subtracts non-rejected/non-failed withdrawals and separates escrow from withdrawable balance. No new wallet, ledger or balance calculation introduced.
 - T1 exact source readback passed; blob 1663114c0970c7133ad816d60567068001465b16. T2/T4/T5 pending CI and authenticated dashboard journeys.
 
+
+
+## 2026-12-16 — P1–P5 backend contract inventory (read-only)
+
+- Read-only public-schema inventory found no base tables with names/contracts for organization Pages, Page followers/sub-Pages/ownership claims, badge registry, achievement/milestone tracks, plaques/fulfilment, referrals or affiliate attribution.
+- Read-only function inventory found no public Creator storefront/profile, organization Page or achievement/referral RPC contract. Existing studio_accounts and creator verification are the current Studio onboarding/identity foundation, not a canonical multi-type organization Page model.
+- Therefore P1–P5 cannot be delivered as connected, secure functionality on the current deployed schema without additive backend contracts. A frontend-only implementation would be disconnected/fake and violates the founder's completion standard. Do not create client-side mock registries, localStorage-based achievements, or a second wallet/commission ledger.
+- The founder has explicitly deferred migration reconciliation and final schema work to Lovable. Keep P1–P5 queued behind Lovable's certified additive schema/backend contract work. Source-level UI/contract design can be prepared later, but must not be presented as functional until the deployed contract exists and passes ADR-017.
+- No DDL, data writes, migration edits or project changes were performed.
+
