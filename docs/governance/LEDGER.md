@@ -786,3 +786,12 @@
 - Existing creator-onboarding Edge Function and stored role vocabulary remain unchanged. No role records, memberships, schema or provider configuration changed. Requested Page capability roles still require a future mapping to the existing Studio role contracts.
 - T1 exact source readback passed; latest blob 4c0814873513337f4e2cbecf4909357274f60f90 (prior to the small pending-approval copy follow-up; follow-up commit 749a5953cf631b411d6489776bd83fa23ab451c3). T2/T4/T5 not yet verified; CI pending.
 
+
+
+## 2026-12-16 — P0 Admin Mission Control dashboard currency and error integrity
+
+- **Commits:** d52f95b6b3344f9406712e90781b2a78354f7ef1 and 819f643966d47d0e48ff1ba6f3a08a4907510abd — src/pages/admin/Dashboard.tsx.
+- Replaced the hardcoded NGN/USD formatting with Intl currency formatting using each ticket's stored currency. Gross ticket sales are grouped and displayed by transaction currency rather than incorrectly summing NGN, USD and other currencies into one number. The label is explicitly “Gross ticket sales”; Creator net earnings remain in the canonical wallet/ledger surface.
+- Ticket, screening, recent-ticket and submission query failures now produce unavailable states with retry instead of fabricated zero/empty dashboard data. “Non-completed tickets” replaces the inaccurate “Pending Tickets” count.
+- T1 exact readback passed; latest blob ac4a5c329f6907c6208d6a3b44e05fe8a96e9e25. T2/T4/T5 not yet verified for these commits; CI pending. No schema changes.
+
