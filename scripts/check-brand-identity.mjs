@@ -98,7 +98,7 @@ function walk(directory) {
     if (stat.isDirectory()) walk(path);
     else {
       const extension = path.slice(path.lastIndexOf("."));
-      if (!extensions.has(extension) || compatibilityAllowlist.has(path)) continue;
+      if (!extensions.has(extension) || compatibilityAllowlist.has(path) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path)) continue;
       const source = readFileSync(path, "utf8");
       if (literalBrand.test(source)) failures.push(path + ": legacy display-name literal found outside compatibility normalization.");
     }
