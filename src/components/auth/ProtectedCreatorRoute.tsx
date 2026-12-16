@@ -95,7 +95,7 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
     );
   }
 
-  if (access === 'signin') return <Navigate to="/auth" replace />;
+  if (access === 'signin') return <Navigate to="/auth" replace state={{ from: location }} />;
   if (access === 'error') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-6 text-center" role="alert">
