@@ -69,19 +69,30 @@ export default function LiveWatch() {
     if (!streamId) return;
     let active = true;
     void (async () => {
-      const { data: stream } = await (supabase as any).from('live_streams').select('creator_id,metadata').eq('id', streamId).maybeSingle();
-      if (!active || !stream) return;
-      const sid = typeof stream.metadata?.screening_id === 'string' ? stream.metadata.screening_id : null;
-      if (!sid) return;
-      const [{ data: screening }, { data: auth }] = await Promise.all([
-        (supabase as any).from('screenings').select('content_id').eq('id', sid).maybeSingle(),
+      const { data: stream, error: streamError } = await (supabase as any)
+        .from('live_streams').select('creator_id,screening_id').eq('id', streamId).maybeSingle();
+      if (!active || streamError || !stream?.screening_id) {
+        if (active) { setCommunityScreeningId(null); setCommunityHost(false); }
+        return;
+      }
+      const [{ data: screening, error: screeningError }, { data: auth }] = await Promise.all([
+        (supabase as any).from('screenings').select('id,content_id').eq('id', stream.screening_id).maybeSingle(),
         supabase.auth.getUser(),
       ]);
-      if (!active || !screening) return;
-      const { data: content } = await (supabase as any).from('content').select('creator_id').eq('id', screening.content_id).maybeSingle();
+      if (!active || screeningError || !screening) {
+        if (active) { setCommunityScreeningId(null); setCommunityHost(false); }
+        return;
+      }
+      const { data: content, error: contentError } = await (supabase as any)
+        .from('content').select('creator_id').eq('id', screening.content_id).maybeSingle();
       if (!active) return;
-      setCommunityScreeningId(sid);
-      setCommunityHost(Boolean(auth.user?.id && (stream.creator_id === auth.user.id || content?.creator_id === auth.user.id)));
+      if (contentError || !content?.creator_id || content.creator_id !== stream.creator_id) {
+        setCommunityScreeningId(null);
+        setCommunityHost(false);
+        return;
+      }
+      setCommunityScreeningId(screening.id);
+      setCommunityHost(Boolean(auth.user?.id && auth.user.id === content.creator_id));
     })().catch(() => { if (active) setCommunityScreeningId(null); });
     return () => { active = false; };
   }, [streamId, user?.id]);
