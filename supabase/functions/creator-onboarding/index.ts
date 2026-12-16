@@ -48,7 +48,9 @@ Deno.serve(async req=>{
    if(!targetStudio)return json(404,{error:"Studio membership not found."});
    const {data:studio}=await db.from("studio_accounts").select("id,user_id").eq("id",targetStudio).maybeSingle();
    const {data:actorMembership}=await db.from("studio_memberships").select("role").eq("studio_account_id",targetStudio).eq("user_id",user.id).is("revoked_at",null).not("accepted_at","is",null).maybeSingle();
-   if(studio?.user_id!==user.id&&![ "OWNER","ADMIN" ].includes(actorMembership?.role))return json(403,{error:"Studio owner or administrator permission is required."});
+   const isStudioOwner=studio?.user_id===user.id||actorMembership?.role==="OWNER";
+   const isStudioAdmin=actorMembership?.role==="ADMIN";
+   if(!isStudioOwner&&!isStudioAdmin)return json(403,{error:"Studio owner or administrator permission is required."});
    if(p.action==="list_team"){
     const [{data:members,error:membersError},{data:invitations,error:invitationError}]=await Promise.all([
      db.from("studio_memberships").select("id,user_id,role,accepted_at,revoked_at,created_at").eq("studio_account_id",targetStudio).is("revoked_at",null).not("accepted_at","is",null).order("created_at",{ascending:true}),
@@ -58,6 +60,7 @@ Deno.serve(async req=>{
     return json(200,{success:true,members:members??[],invitations:invitations??[]});
    }
    if(!target||target.role==="OWNER")return json(409,{error:"The studio owner membership cannot be changed."});
+   if(!isStudioOwner&&(target.role==="ADMIN"||(p.action==="update_member_role"&&p.role==="ADMIN")))return json(403,{error:"Only the studio owner can grant or change administrator access."});
    if(p.action==="update_member_role"){
     const {error}=await db.from("studio_memberships").update({role:p.role}).eq("id",target.id).eq("studio_account_id",targetStudio).is("revoked_at",null);
     if(error)return json(503,{error:"Studio member role could not be updated."});
@@ -89,7 +92,10 @@ Deno.serve(async req=>{
    if(!inv)return json(404,{error:"Pending invitation not found."});
    const {data:studio}=await db.from("studio_accounts").select("user_id").eq("id",inv.studio_account_id).maybeSingle();
    const {data:membership}=await db.from("studio_memberships").select("role").eq("studio_account_id",inv.studio_account_id).eq("user_id",user.id).is("revoked_at",null).not("accepted_at","is",null).maybeSingle();
-   if(studio?.user_id!==user.id&&!["OWNER","ADMIN"].includes(membership?.role))return json(403,{error:"Studio owner or administrator permission is required."});
+   const isStudioOwner=studio?.user_id===user.id||membership?.role==="OWNER";
+   const isStudioAdmin=membership?.role==="ADMIN";
+   if(!isStudioOwner&&!isStudioAdmin)return json(403,{error:"Studio owner or administrator permission is required."});
+   if(!isStudioOwner&&inv.role==="ADMIN")return json(403,{error:"Only the studio owner can revoke an administrator invitation."});
    const {error}=await db.from("studio_invitations").update({revoked_at:new Date().toISOString()}).eq("id",inv.id);
    return error?json(503,{error:"Invitation could not be revoked."}):json(200,{success:true,status:"REVOKED"});
   }
@@ -124,7 +130,10 @@ Deno.serve(async req=>{
   const p=i.data,{data:studio,error}=await db.from("studio_accounts").select("id,user_id,status,seats").eq("id",p.studioAccountId).maybeSingle();
   if(error||!studio)return json(404,{error:"Studio account not found."});
   const {data:membership}=await db.from("studio_memberships").select("role").eq("studio_account_id",studio.id).eq("user_id",user.id).is("revoked_at",null).not("accepted_at","is",null).maybeSingle();
-  if(studio.user_id!==user.id&&!["OWNER","ADMIN"].includes(membership?.role))return json(403,{error:"Only a studio owner or administrator can invite members."});
+  const isStudioOwner=studio.user_id===user.id||membership?.role==="OWNER";
+  const isStudioAdmin=membership?.role==="ADMIN";
+  if(!isStudioOwner&&!isStudioAdmin)return json(403,{error:"Only a studio owner or administrator can invite members."});
+  if(!isStudioOwner&&p.role==="ADMIN")return json(403,{error:"Only the studio owner can invite a studio administrator."});
   if(studio.status!=="approved")return json(409,{error:"Studio must be approved before team invitations can be issued."});
   let invitedUserId=p.userId??null,email=p.email?.toLowerCase()??null;
   if(invitedUserId){const {data:target,error:targetError}=await db.auth.admin.getUserById(invitedUserId);if(targetError||!target.user?.email)return json(404,{error:"The invited account could not be found."});email=target.user.email.toLowerCase();}
