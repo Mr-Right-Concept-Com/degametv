@@ -144,16 +144,16 @@ export default function WatchMovie() {
   };
 
   if (loading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center"><div className="text-center animate-fade-in"><div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" /><p className="text-muted-foreground">Validating your ticket and authorizing secure playback...</p></div></div>;
+    return <main className="min-h-screen bg-background flex items-center justify-center"><div className="text-center animate-fade-in"><div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" /><p className="text-muted-foreground">Validating your ticket and authorizing secure playback...</p></div></main>;
   }
 
   if (error || !ticket) {
-    return <div className="min-h-screen bg-background flex items-center justify-center p-4"><Card className="max-w-md w-full animate-fade-in"><CardContent className="p-8 text-center"><div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4"><AlertCircle className="w-8 h-8 text-destructive" /></div><h2 className="text-xl font-bold mb-2">Access Denied</h2><p className="text-muted-foreground mb-6 text-sm">{error}</p><Button className="w-full rounded-full" asChild><Link to="/"><Home className="w-4 h-4 mr-2" /> Back to Home</Link></Button></CardContent></Card></div>;
+    return <main className="min-h-screen bg-background flex items-center justify-center p-4"><Card className="max-w-md w-full animate-fade-in"><CardContent className="p-8 text-center"><div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4"><AlertCircle className="w-8 h-8 text-destructive" /></div><h1 className="text-xl font-bold mb-2">Access Denied</h1><p className="text-muted-foreground mb-6 text-sm">{error}</p><Button className="w-full rounded-full" asChild><Link to="/"><Home className="w-4 h-4 mr-2" /> Back to Home</Link></Button></CardContent></Card></main>;
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+    <main className="min-h-screen bg-background">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
         <div className="flex items-start justify-between gap-4"><div><h1 className="text-2xl sm:text-3xl font-bold mb-1">{ticket.movieTitle}</h1><p className="text-sm text-muted-foreground">Valid until {new Date(ticket.expiresAt).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</p></div><Button variant="outline" size="sm" className="rounded-full shrink-0" onClick={handleShare}><Share2 className="w-4 h-4 mr-1.5"/>Share</Button></div>
         <div className="relative aspect-video overflow-hidden rounded-2xl border bg-black shadow-2xl">
           {playbackUrl ? <video ref={videoRef} controls playsInline preload="metadata" className="h-full w-full bg-black" aria-label={"Secure playback: "+ticket.movieTitle}/> :
@@ -173,6 +173,6 @@ export default function WatchMovie() {
         {ticket.country&&<div className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground bg-secondary/30 rounded-full px-3 py-1"><Globe className="w-3 h-3"/>Streaming from {ticket.country}</div>}
         <div className="flex gap-3 pt-2"><Button variant="outline" className="rounded-full flex-1 sm:flex-none" asChild><Link to="/tickets">My Tickets</Link></Button><Button variant="outline" className="rounded-full flex-1 sm:flex-none" asChild><Link to="/">Browse More</Link></Button></div>
       </div>
-    </div>
+    </main>
   );
 }
