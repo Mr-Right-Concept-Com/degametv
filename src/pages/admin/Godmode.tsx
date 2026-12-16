@@ -55,28 +55,50 @@ export default function Godmode() {
   const [auditQ, setAuditQ] = useState('');
   const [adj, setAdj] = useState({ userId: '', amount: '', currency: 'USD', reason: '' });
   const [currencyOptions, setCurrencyOptions] = useState<{ currency_code: string; currency_symbol: string | null }[]>([]);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const [s, p, r, t, sc, a, currencies] = await Promise.all([
-      supabase.from('platform_settings').select('setting_key, setting_value, description').neq('setting_key','email_provider').neq('setting_key','currency_rates').neq('setting_key','escrow_hold_days').order('setting_key'),
-      supabase.from('profiles').select('user_id, email, full_name').order('created_at', { ascending: false }).limit(500),
-      supabase.from('user_roles').select('user_id, role'),
-      supabase.from('studio_accounts').select('*').order('created_at', { ascending: false }),
-      supabase.from('screenings').select('id, title, lifecycle').order('created_at', { ascending: false }).limit(200),
-      supabase.from('audit_logs').select('id,user_id,action,entity_type,entity_id,created_at').order('created_at', { ascending: false }).limit(100),
-      supabase.from('country_currency_rules').select('currency_code,currency_symbol').eq('enabled', true).order('currency_code'),
-    ]);
-    const editableSettings = (s.data || []).filter(item => !['email_provider','currency_rates','escrow_hold_days'].includes(item.setting_key));
-    setSettings(editableSettings);
-    setDrafts(Object.fromEntries(editableSettings.map(x => [x.setting_key, JSON.stringify(x.setting_value, null, 2)])));
-    setProfiles(p.data || []);
-    setRoles(r.data || []);
-    setTiers(t.data || []);
-    setScreenings(sc.data || []);
-    setAudit(a.data || []);
-    setCurrencyOptions(Array.from(new Map((currencies.data || []).map(row => [row.currency_code, row])).values()));
-    const { data: bn } = await supabase.from('promo_banners').select('*').order('sort_order').order('created_at', { ascending: false });
-    setBanners(bn || []);
+    setLoading(true);
+    setLoadErrors([]);
+    const issues: string[] = [];
+    try {
+      const [s, p, r, t, sc, a, currencies, bn] = await Promise.all([
+        supabase.from('platform_settings').select('setting_key, setting_value, description').neq('setting_key','email_provider').neq('setting_key','currency_rates').neq('setting_key','escrow_hold_days').order('setting_key'),
+        supabase.from('profiles').select('user_id, email, full_name').order('created_at', { ascending: false }).limit(500),
+        supabase.from('user_roles').select('user_id, role'),
+        supabase.from('studio_accounts').select('*').order('created_at', { ascending: false }),
+        supabase.from('screenings').select('id, title, lifecycle').order('created_at', { ascending: false }).limit(200),
+        supabase.from('audit_logs').select('id,user_id,action,entity_type,entity_id,created_at').order('created_at', { ascending: false }).limit(100),
+        supabase.from('country_currency_rules').select('currency_code,currency_symbol').eq('enabled', true).order('currency_code'),
+        supabase.from('promo_banners').select('*').order('sort_order').order('created_at', { ascending: false }),
+      ]);
+      if (s.error) issues.push('Platform settings');
+      if (p.error) issues.push('User profiles');
+      if (r.error) issues.push('User roles');
+      if (t.error) issues.push('Studio accounts');
+      if (sc.error) issues.push('Screenings');
+      if (a.error) issues.push('Audit trail');
+      if (currencies.error) issues.push('Currency configuration');
+      if (bn.error) issues.push('Promotion banners');
+      const editableSettings = (s.data || []).filter(item => !['email_provider','currency_rates','escrow_hold_days'].includes(item.setting_key));
+      setSettings(editableSettings);
+      setDrafts(Object.fromEntries(editableSettings.map(x => [x.setting_key, JSON.stringify(x.setting_value, null, 2)])));
+      setProfiles(p.data || []);
+      setRoles(r.data || []);
+      setTiers(t.data || []);
+      setScreenings(sc.data || []);
+      setAudit(a.data || []);
+      setCurrencyOptions(Array.from(new Map((currencies.data || []).map(row => [row.currency_code, row])).values()));
+      setBanners(bn.data || []);
+    } catch (error) {
+      console.error('admin_godmode_load_failed', error);
+      issues.push('God Mode data');
+      setSettings([]); setDrafts({}); setProfiles([]); setRoles([]); setTiers([]); setScreenings([]); setAudit([]); setCurrencyOptions([]); setBanners([]);
+    } finally {
+      setLoadErrors(issues);
+      setLoading(false);
+    }
   }, []);
 
   const bannerSchema = z.object({ title: z.string().trim().min(2, 'Add a title').max(120), subtitle: z.string().max(200), image_url: z.string().trim().url('Image URL is invalid'), link_url: z.string().trim().max(500), placement: z.enum(['home', 'cinema', 'all']) });
@@ -148,6 +170,7 @@ export default function Godmode() {
 
   return (
     <AdminLayout title="Godmode" description="Platform-wide control: settings, roles, wallets, tiers, events and audit trail">
+      {loadErrors.length > 0 && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some privileged control data is unavailable ({loadErrors.join(', ')}). Empty panels may not mean there are no records.</p><Button type="button" size="sm" variant="outline" disabled={loading} onClick={() => void load()}>{loading ? 'Refreshing…' : 'Retry'}</Button></div>}
       <Tabs defaultValue="settings">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="settings">Settings</TabsTrigger>
