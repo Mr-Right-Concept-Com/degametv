@@ -404,3 +404,7 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 
 - StudioScreenings now has explicit error/retry and published-only empty-state messaging; lifecycle controls, commerce settings and invitations unchanged. Commit bc236bd708780d72582740a294e57506b2bf8c1e. Await CI and authenticated creator event lifecycle tests.
 
+
+
+- Ticket checkout seat selection is BLOCKED by current RLS/contracts: seat map/reservation reads are authenticated-only; reserve_screening_seat requires authenticated order binding; no reservation finalization/release triggers/functions were found. Lovable must reconcile a safe public seat availability contract and idempotent payment→seat confirmation/reversal before UI wiring. Do not fake availability or create orphaned holds.
+
