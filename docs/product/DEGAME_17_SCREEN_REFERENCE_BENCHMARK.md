@@ -162,3 +162,14 @@ The route-by-route audit is recorded in `docs/product/DEGAME_17_SCREEN_ROUTE_AUD
 - Canonical Supabase read-only inspection confirmed the view exposes lifecycle/event type and is restricted to published public/unlisted non-invite-only screenings. No active live_streams rows were present at inspection time.
 - T1 exact source readback passed (blob `7b3dba0feaf3fdcde7ded805f54a9b589e33b3ba`). T2/T4/T5 not run; visual and runtime acceptance remains open. No screen marked complete.
 
+
+
+## 2026-12-16 — P0 discovery live-filter alignment
+
+- **Commit:** `a4d30b97fbbefeb66269188d4935d4d1254bc1fc` — `src/pages/Cinema.tsx`.
+- The `/cinema?type=live` filter now includes either existing live event type or the canonical public catalogue lifecycle value `live`, so it agrees with the Home Live Now projection.
+- Query adds the already-existing `lifecycle` column from `public_screenings_catalog`; no schema change.
+- T1 exact commit readback passed; blob `bd03d177378e761d02c664feadcf02b7533751f5`; diff limited to the screening schema, selected column and client filter.
+- T2/T4/T5 NOT RUN in this connector session; no build/browser/runtime claim. T3 contract compatibility is covered by the previous read-only Supabase inspection confirming the public view exposes `lifecycle`.
+- Disposition: [STATIC-VERIFIED] only; Cinema discovery remains UNVERIFIED and not complete.
+
