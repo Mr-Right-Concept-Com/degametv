@@ -37,24 +37,46 @@ export default function StudioScreenings() {
   const [screenings, setScreenings] = useState<ScreeningRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!user?.id) return;
-    const fetch = async () => {
-      const { data: owned } = await supabase.from('content').select('id').eq('creator_id', user.id);
-      const contentIds = (owned || []).map(c => c.id);
-      if (contentIds.length === 0) { setLoading(false); return; }
-      const { data } = await supabase
-        .from('screenings')
-        .select('id, title, status, screening_date, slug, lifecycle, event_visibility, invite_only, sales_open_at, sales_close_at, early_bird_ends_at, early_bird_capacity, presale_enabled, event_timezone, early_bird_price, early_bird_currency')
-        .in('content_id', contentIds)
-        .order('screening_date', { ascending: false });
-
-      setScreenings((data as ScreeningRow[]) || []);
-      setLoading(false);
+    if (!userId) { setLoading(false); return; }
+    let active = true;
+    const fetchScreenings = async () => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const { data: owned, error: ownedError } = await supabase.from('content').select('id').eq('creator_id', userId);
+        if (ownedError) throw new Error('Your approved content list could not be loaded.');
+        const contentIds = (owned || []).map(item => item.id);
+        if (contentIds.length === 0) { if (active) setScreenings([]); return; }
+        const { data, error } = await supabase
+          .from('screenings')
+          .select('id, title, status, screening_date, slug, lifecycle, event_visibility, invite_only, sales_open_at, sales_close_at, early_bird_ends_at, early_bird_capacity, presale_enabled, event_timezone, early_bird_price, early_bird_currency')
+          .in('content_id', contentIds)
+          .order('screening_date', { ascending: false });
+        if (error) throw new Error('Your screening schedule could not be loaded.');
+        if (active) setScreenings((data as ScreeningRow[]) || []);
+      } catch (error) {
+        if (active) {
+          console.error('studio_screenings_load_failed', error);
+          setScreenings([]);
+          setLoadError(error instanceof Error ? error.message : 'Your screenings could not be loaded.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
     };
-    fetch();
-  }, [user?.id, reload]);
+    void fetchScreenings();
+    return () => { active = false; };
+  }, [userId, reload]);
+
+  const retryScreenings = () => {
+    setLoadError(null);
+    setLoading(true);
+    setReload(value => value + 1);
+  };
 
   const statusColor: Record<string, string> = {
     draft: 'bg-muted text-muted-foreground',
@@ -64,15 +86,16 @@ export default function StudioScreenings() {
 
   return (
     <StudioLayout title="My Screenings" description="Virtual premieres for your approved films">
+      {loadError && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 p-4 text-sm"><p className="text-destructive">{loadError}</p><Button type="button" size="sm" variant="outline" onClick={retryScreenings}>Retry</Button></div>}
       {loading ? (
         <div className="flex justify-center py-16">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
-      ) : screenings.length === 0 ? (
+      ) : loadError ? null : screenings.length === 0 ? (
         <div className="text-center py-20">
           <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground/30" />
-          <h3 className="font-semibold mb-1">No screenings yet</h3>
-          <p className="text-sm text-muted-foreground">Once your films are approved, screenings will appear here</p>
+          <h3 className="font-semibold mb-1">No published screenings are visible</h3>
+          <p className="text-sm text-muted-foreground">Screenings for your approved, published content will appear here.</p>
         </div>
       ) : (
         <div className="grid gap-4">
