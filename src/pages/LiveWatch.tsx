@@ -11,6 +11,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
 import { LiveGiftOverlay } from '@/components/events/LiveGiftOverlay';
+import { LiveCommunityPanel } from '@/components/events/LiveCommunityPanel';
 import { z } from 'zod';
 import { toast } from 'sonner';
 
@@ -38,6 +39,8 @@ export default function LiveWatch() {
   const [muted, setMuted] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [streamSummary, setStreamSummary] = useState<z.infer<typeof liveStreamSummarySchema> | null>(null);
+  const [communityScreeningId, setCommunityScreeningId] = useState<string | null>(null);
+  const [communityHost, setCommunityHost] = useState(false);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -61,6 +64,27 @@ export default function LiveWatch() {
     });
     return () => { active = false; };
   }, [streamId]);
+
+  useEffect(() => {
+    if (!streamId) return;
+    let active = true;
+    void (async () => {
+      const { data: stream } = await (supabase as any).from('live_streams').select('creator_id,metadata').eq('id', streamId).maybeSingle();
+      if (!active || !stream) return;
+      const sid = typeof stream.metadata?.screening_id === 'string' ? stream.metadata.screening_id : null;
+      if (!sid) return;
+      const [{ data: screening }, { data: auth }] = await Promise.all([
+        (supabase as any).from('screenings').select('content_id').eq('id', sid).maybeSingle(),
+        supabase.auth.getUser(),
+      ]);
+      if (!active || !screening) return;
+      const { data: content } = await (supabase as any).from('content').select('creator_id').eq('id', screening.content_id).maybeSingle();
+      if (!active) return;
+      setCommunityScreeningId(sid);
+      setCommunityHost(Boolean(auth.user?.id && (stream.creator_id === auth.user.id || content?.creator_id === auth.user.id)));
+    })().catch(() => { if (active) setCommunityScreeningId(null); });
+    return () => { active = false; };
+  }, [streamId, user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -166,9 +190,13 @@ export default function LiveWatch() {
         <Button type="button" size="sm" variant="outline" onClick={toggleAudio}><span className="sr-only">{muted ? 'Unmute playback' : 'Mute playback'}</span>{muted ? <VolumeX className="h-4 w-4"/> : <Volume2 className="h-4 w-4"/>}<span className="ml-2">{muted ? 'Unmute' : 'Mute'}</span></Button>
         <Button type="button" size="sm" variant="outline" disabled title="Clipping is unavailable because no DVR/clip capability is currently configured for this stream."><Scissors className="mr-2 h-4 w-4"/>Clip unavailable</Button>
         <Button type="button" size="sm" variant="outline" onClick={() => { setError(''); setLoading(true); setRetryCount(count => count + 1); }}><RefreshCw className="mr-2 h-4 w-4"/>Recover playback</Button>
-        <p className="basis-full text-xs text-muted-foreground">Live chat, polls and seat reservations are unavailable until their canonical services are configured for this event. No sample interactions or seat inventory are displayed.</p>
+        <p className="basis-full text-xs text-muted-foreground">Chat, polls and seating use the screening community linked to this broadcast.</p>
       </section>}
-      {!error && !loading && streamId && <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="min-w-0"><EventContributionFeed liveStreamId={streamId} /></div><aside className="h-fit rounded-2xl border border-border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">Event information</h2><p className="text-sm text-muted-foreground">{streamSummary?.description || 'Event details will appear here when provided by the organiser.'}</p><div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs"><span className="text-muted-foreground">Broadcast status</span><span className="font-semibold capitalize">{streamSummary?.lifecycle_status?.replace(/_/g,' ') || 'Authorised'}</span></div></aside></div>}
+      {!error && !loading && streamId && <div className="space-y-4">
+        {communityScreeningId ? <LiveCommunityPanel screeningId={communityScreeningId} host={communityHost}/> : <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">This stream is not linked to a screening record. Chat, polls and seat inventory are unavailable for this broadcast.</p>}
+        <EventContributionFeed liveStreamId={streamId}/>
+        <div className="rounded-xl border border-border bg-card p-4"><h2 className="mb-2 text-sm font-semibold">Event information</h2><p className="text-sm text-muted-foreground">{streamSummary?.description || 'Event details will appear here when provided by the organiser.'}</p></div>
+      </div>
       {!error && !loading && <p className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 text-green-600"/> Playback is protected by your ticket. This temporary playback grant expires {expiresAt ? new Date(expiresAt).toLocaleTimeString() : 'soon'}.</p>}
       <Button variant="outline" asChild><Link to="/tickets">Back to My Tickets</Link></Button>
     </div>
