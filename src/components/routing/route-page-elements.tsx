@@ -66,7 +66,6 @@ const StudioProfile = lazy(() => import("@/pages/studio/StudioProfile"));
 export const routePageElements = {
   home: <Index />,
   cinema: <Cinema />,
-  cinemaDetail: <Navigate to="/cinema" replace />,
   movie: <FeatureGate featureKey="cinema.catalogue"><MovieLanding /></FeatureGate>,
   content: <FeatureGate featureKey="cinema.catalogue"><ContentLanding /></FeatureGate>,
   auth: <Auth />,
@@ -80,7 +79,6 @@ export const routePageElements = {
   faq: <FAQ />,
   contact: <Contact />,
   producers: <Producers />,
-  applyFilmmaker: <Navigate to="/creator/onboarding" replace />,
   buy: <FeatureGate featureKey="cinema.ticketing"><BuyTicket /></FeatureGate>,
   watch: <FeatureGate featureKey="cinema.replay"><WatchMovie /></FeatureGate>,
   liveWatch: <FeatureGate featureKey="cinema.live_playback"><LiveWatch /></FeatureGate>,
@@ -92,7 +90,6 @@ export const routePageElements = {
   dashboard: <ProtectedRoute><UserDashboard /></ProtectedRoute>,
   support: <ProtectedRoute><SupportCenter /></ProtectedRoute>,
   supportAgent: <ProtectedRoute><SupportAgentInbox /></ProtectedRoute>,
-  filmmaker: <Navigate to="/creator/onboarding" replace />,
   studio: <ProtectedCreatorRoute><FeatureGate featureKey="creator.dashboard"><StudioDashboard /></FeatureGate></ProtectedCreatorRoute>,
   studioPage: <ProtectedCreatorRoute><FeatureGate featureKey="creator.dashboard"><StudioOrganizationPage /></FeatureGate></ProtectedCreatorRoute>,
   studioCreate: <ProtectedCreatorRoute><FeatureGate featureKey="creator.submissions"><StudioCreate /></FeatureGate></ProtectedCreatorRoute>,
