@@ -1,6 +1,42 @@
-import { readFile,writeFile,mkdir } from 'node:fs/promises';import path from 'node:path';import {spawnSync} from 'node:child_process';
-const root=process.cwd(),baselinePath=path.join(root,'supabase/reconciliation/production-schema-baseline.json');
-const baseline=JSON.parse(await readFile(baselinePath,'utf8'));const url=process.env.DEGAME_REPLAY_DATABASE_URL;if(!url)throw new Error('DEGAME_REPLAY_DATABASE_URL is required; this script is read-only.');
-const queries={functions:`select n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')' as object, md5(pg_get_functiondef(p.oid)) as definition_hash from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('pg_catalog','information_schema') order by 1`,policies:`select schemaname||'.'||tablename||'.'||policyname as object,md5(coalesce(cmd,'')||coalesce(roles::text,'')||coalesce(qual,'')||coalesce(with_check,'')) as definition_hash from pg_policies order by 1`,table_grants:`select table_schema||'.'||table_name||'.'||grantee||'.'||privilege_type as object,'grant' as definition_hash from information_schema.role_table_grants order by 1`,routine_grants:`select routine_schema||'.'||routine_name||'.'||grantee||'.'||privilege_type as object,'grant' as definition_hash from information_schema.routine_privileges order by 1`,extensions:`select extname as object,extversion as definition_hash from pg_extension order by 1`};
-const result={generated_at:new Date().toISOString(),baseline_counts:baseline.counts,compared:{}};for(const [k,q] of Object.entries(queries)){const p=spawnSync('psql',[url,'-At','-F','\\t','-c',q],{encoding:'utf8'});if(p.status!==0)throw new Error(k+' query failed: '+p.stderr);const rows=p.stdout.trim()?p.stdout.trim().split('\\n').map(x=>x.split('\\t')):[];const actual=Object.fromEntries(rows.map(x=>[x[0],x[1]]));const expected=baseline.objects?.[k]??null;result.compared[k]={actual_count:rows.length,expected_count:baseline.counts[k],baseline_object_inventory_available:!!expected,differences:expected?{missing:Object.keys(expected).filter(x=>!(x in actual)),added:Object.keys(actual).filter(x=>!(x in expected)),changed:Object.keys(expected).filter(x=>x in actual&&expected[x]!==actual[x])}:null};}
-await mkdir(path.join(root,'artifacts'),{recursive:true});await writeFile(path.join(root,'artifacts/schema-diff.json'),JSON.stringify(result,null,2)+'\\n');console.log(JSON.stringify(result,null,2));
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const root = process.cwd();
+const baseline = JSON.parse(await readFile(path.join(root, 'supabase/reconciliation/production-schema-baseline.json'), 'utf8'));
+const url = process.env.DEGAME_REPLAY_DATABASE_URL;
+if (!url) throw new Error('DEGAME_REPLAY_DATABASE_URL is required; this script is read-only.');
+const queries = {
+  functions: `select jsonb_build_object('schema',n.nspname,'name',p.proname,'identity_arguments',pg_get_function_identity_arguments(p.oid),'definition',pg_get_functiondef(p.oid)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('pg_catalog','information_schema') order by 1::text`,
+  policies: `select jsonb_build_object('schema',schemaname,'table',tablename,'name',policyname,'command',cmd,'permissive',permissive,'roles',roles,'qual',qual,'with_check',with_check) from pg_policies order by 1::text`,
+  table_grants: `select jsonb_build_object('schema',table_schema,'table',table_name,'grantee',grantee,'grantor',grantor,'privilege',privilege_type,'grantable',is_grantable) from information_schema.role_table_grants order by 1::text`,
+  routine_grants: `select jsonb_build_object('schema',routine_schema,'routine',routine_name,'grantee',grantee,'grantor',grantor,'privilege',privilege_type,'grantable',is_grantable) from information_schema.routine_privileges order by 1::text`,
+  extensions: `select jsonb_build_object('name',extname,'version',extversion) from pg_extension order by 1::text`
+};
+const canonical = value => JSON.stringify(value, Object.keys(value ?? {}).sort());
+const identity = (kind, object) => {
+  if (kind === 'functions') return [object.schema, object.name, object.identity_arguments].join('.');
+  if (kind === 'policies') return [object.schema, object.table, object.name].join('.');
+  if (kind === 'table_grants') return [object.schema, object.table, object.grantee, object.privilege].join('.');
+  if (kind === 'routine_grants') return [object.schema, object.routine, object.grantee, object.privilege].join('.');
+  return object.name;
+};
+const result = { generated_at: new Date().toISOString(), baseline_counts: baseline.counts, compared: {} };
+for (const [kind, query] of Object.entries(queries)) {
+  const process = spawnSync('psql', [url, '-X', '-q', '-t', '-A', '-c', query], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  if (process.status !== 0) throw new Error(kind + ' catalog query failed: ' + process.stderr);
+  const actualRows = process.stdout.split('\n').map(line => line.trim()).filter(Boolean).map(line => JSON.parse(line));
+  const expectedRows = baseline.objects?.[kind];
+  if (!Array.isArray(expectedRows)) throw new Error('Baseline objects.' + kind + ' is not an object array; refusing count-only comparison.');
+  const expected = new Map(expectedRows.map(object => [identity(kind, object), object]));
+  const actual = new Map(actualRows.map(object => [identity(kind, object), object]));
+  const missing = [...expected.keys()].filter(key => !actual.has(key));
+  const added = [...actual.keys()].filter(key => !expected.has(key));
+  const changed = [...expected.keys()].filter(key => actual.has(key) && canonical(expected.get(key)) !== canonical(actual.get(key)));
+  result.compared[kind] = { actual_count: actualRows.length, expected_count: expectedRows.length, missing, added, changed };
+}
+result.has_differences = Object.values(result.compared).some(diff => diff.missing.length || diff.added.length || diff.changed.length);
+await mkdir(path.join(root, 'artifacts'), { recursive: true });
+await writeFile(path.join(root, 'artifacts/schema-diff.json'), JSON.stringify(result, null, 2) + '\n');
+console.log(JSON.stringify(result, null, 2));
+if (result.has_differences) process.exitCode = 1;
