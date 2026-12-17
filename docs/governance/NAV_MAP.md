@@ -322,3 +322,11 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 ## Mandatory verification invariant — ADR-017
 
 [ADR-017 — Independent T1–T5 + PostgreSQL verification](ADR-017-INDEPENDENT-VERIFICATION.md) is binding for every implementation slice until founder-declared launch or supersession by a new accepted ADR. This map records topology, not proof of operation. Every route, service, database object, provider and user journey changed by a slice must be independently checked at the exact commit under T1–T5 + PG as applicable. GitHub Actions/OIDC, Vercel and third-party CI/deployment status are supplementary telemetry only, never acceptance authority. Do not infer runtime, persistence, permission or production behaviour from source presence or remote status. Record evidence in `LEDGER.md`; unresolved items remain partial/unverified.
+
+
+## 2026-12-17 — Local production-derived baseline
+
+- [20261217135129_production_schema_baseline.sql](../../supabase/migrations/20261217135129_production_schema_baseline.sql) is the single active migration used for disposable local resets only. It was generated from a read-only public-schema dump after `db pull --linked` was blocked by migration-history mismatch; it must not be used for production deployment.
+- [migrations_legacy_archive/](../../supabase/migrations_legacy_archive/) retains all 278 historical SQL migrations; no historical file was deleted.
+- Exact-commit local PostgreSQL read-back confirms the baseline migration row and `public.create_creator_submission(jsonb)` with `live_event_format`, `release_strategy`, `dynamic_metadata`, and `industry_metadata`. Read-back counts: 88 public tables with RLS enabled, 10 FORCE RLS tables, 135 policies, 40 public triggers, 127 public functions and 464 constraints.
+- PostgreSQL lint and current SQL security tests expose unresolved function, grant, policy and fixture failures. The baseline is PARTIALLY_COMPLETED, not a certification of production security or app runtime; details are in [LEDGER.md](./LEDGER.md).
