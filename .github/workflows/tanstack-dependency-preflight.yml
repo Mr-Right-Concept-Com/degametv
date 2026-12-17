@@ -1,0 +1,48 @@
+name: TanStack dependency preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/tanstack-dependency-preflight.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tanstack-dependency-preflight
+  cancel-in-progress: false
+
+jobs:
+  lockfile-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+      - name: Regenerate npm lockfile
+        run: npm install --package-lock-only --no-audit --no-fund
+      - name: Commit synchronized lockfile
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore(deps): synchronize TanStack npm lockfile"
+            git push origin main
+          fi
+      - name: Install exactly from lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Verify existing TypeScript application
+        run: npm run typecheck
+      - name: Verify existing production build
+        run: npm run build
