@@ -35,7 +35,7 @@ export function useLocation() {
 }
 
 export function useParams<T extends Record<string, string | undefined> = Record<string, string | undefined>>() {
-  return useTanStackParams({ strict: false }) as T;
+  return useRouterState({ select: (state) => state.matches[state.matches.length - 1]?.params ?? {} }) as T;
 }
 
 export function useSearchParams(): [URLSearchParams, (next: URLSearchParams | ((current: URLSearchParams) => URLSearchParams), options?: NavigateOptions) => void] {
@@ -55,7 +55,7 @@ export function Link({ to, ...props }: LinkProps) {
   return <TanStackLink to={to as never} {...props} />;
 }
 
-type NavLinkProps = LinkProps & {
+export type NavLinkProps = Omit<LinkProps, "className"> & {
   activeClassName?: string;
   pendingClassName?: string;
   className?: string | ((state: { isActive: boolean; isPending: boolean }) => string);
