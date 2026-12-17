@@ -88,7 +88,7 @@ async function walk(directory) {
       ...(lazyDeclarations.length ? [""] : []),
       `export const Route = createFileRoute(${JSON.stringify(routePath)})({`,
       "  component: () => (",
-      `    <Suspense fallback={${JSON.stringify(fallback)} }>`,
+      `    <Suspense fallback={${fallback}}>`,
       `      ${element}`,
       "    </Suspense>",
       "  ),",
