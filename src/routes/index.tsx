@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RoutePage } from "@/components/routing/RoutePage";
+import { lazy, Suspense } from "react";
+
+const Index = lazy(() => import("@/pages/Index"));
 
 export const Route = createFileRoute("/")({
-  component: () => <RoutePage page={"home"} />,
+  component: () => (
+    <Suspense fallback={<div className="grid min-h-[35vh] place-items-center bg-background text-foreground"><span className="text-sm text-muted-foreground">Loading…</span></div>}>
+      <Index />
+    </Suspense>
+  ),
 });

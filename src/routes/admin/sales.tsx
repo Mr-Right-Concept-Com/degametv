@@ -1,6 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RoutePage } from "@/components/routing/RoutePage";
+import { lazy, Suspense } from "react";
+import { ProtectedAdminRoute } from "@/components/auth/ProtectedAdminRoute";
+import { FeatureGate } from "@/components/auth/FeatureGate";
+
+const ProducerDashboard = lazy(() => import("@/pages/admin/ProducerDashboard"));
 
 export const Route = createFileRoute("/admin/sales")({
-  component: () => <RoutePage page={"adminSales"} />,
+  component: () => (
+    <Suspense fallback={<div className="grid min-h-[35vh] place-items-center bg-background text-foreground"><span className="text-sm text-muted-foreground">Loading…</span></div>}>
+      <ProtectedAdminRoute><FeatureGate featureKey="admin.finance"><ProducerDashboard /></FeatureGate></ProtectedAdminRoute>
+    </Suspense>
+  ),
 });

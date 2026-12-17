@@ -1,6 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RoutePage } from "@/components/routing/RoutePage";
+import { lazy, Suspense } from "react";
+import { ProtectedCreatorRoute } from "@/components/auth/ProtectedCreatorRoute";
+import { FeatureGate } from "@/components/auth/FeatureGate";
+
+const StudioTeam = lazy(() => import("@/pages/studio/StudioTeam"));
 
 export const Route = createFileRoute("/studio/team")({
-  component: () => <RoutePage page={"studioTeam"} />,
+  component: () => (
+    <Suspense fallback={<div className="grid min-h-[35vh] place-items-center bg-background text-foreground"><span className="text-sm text-muted-foreground">Loading…</span></div>}>
+      <ProtectedCreatorRoute><FeatureGate featureKey="creator.team"><StudioTeam /></FeatureGate></ProtectedCreatorRoute>
+    </Suspense>
+  ),
 });
