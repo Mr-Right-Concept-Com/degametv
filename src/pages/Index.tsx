@@ -5,7 +5,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Play, Ticket, Clock, Calendar, ArrowRight, Loader2, Film, Radio } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from "@/lib/routing/router-compat";
 import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
