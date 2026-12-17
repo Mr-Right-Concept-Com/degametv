@@ -1,4 +1,4 @@
-import { NavLink as RouterNavLink, NavLinkProps } from "@/lib/routing/router-compat";
+import { NavLink as RouterNavLink } from "@/lib/routing/router-compat";\nimport type { NavLinkProps } from "@/lib/routing/router-compat";
 import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
