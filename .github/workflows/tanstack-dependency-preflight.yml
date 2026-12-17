@@ -28,7 +28,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22.12.0
+          node-version: 22.22.0
       - name: Regenerate npm lockfile from the manifest
         run: |
           rm -f package-lock.json
@@ -40,6 +40,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
             git commit -m "chore(deps): synchronize TanStack npm lockfile"
+            git pull --rebase origin main
             git push origin main
           fi
       - name: Install exactly from lockfile
