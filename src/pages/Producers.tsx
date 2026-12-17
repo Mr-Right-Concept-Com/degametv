@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from "@/lib/routing/router-compat";
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Globe, Ticket, Tv2, BarChart3, ShieldCheck, Bell, Check } from 'lucide-react';
