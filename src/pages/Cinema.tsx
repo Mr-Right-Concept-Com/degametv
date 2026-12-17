@@ -6,7 +6,7 @@ import { FeatureGate } from '@/components/auth/FeatureGate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Calendar, Clock, Search, Ticket, Film, Star } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from "@/lib/routing/router-compat";
 import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
