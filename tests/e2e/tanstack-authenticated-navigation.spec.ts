@@ -63,6 +63,7 @@ test("platform administrator can navigate protected admin file routes", async ({
 
 
 test("anonymous access to viewer, creator and admin workspaces remains protected", async ({ page }) => {
+  test.skip(!process.env.DEGAMETV_E2E_BASE_URL, "Run auth-guard E2E against a configured Supabase-backed test deployment.");
   for (const path of ["/dashboard", "/studio", "/admin"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/auth(?:\?|$)/);
