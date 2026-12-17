@@ -9,7 +9,7 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 
 type NavigateOptions = { replace?: boolean; state?: unknown };
-type NavigateTarget = string | { to: string; replace?: boolean; state?: unknown };
+type NavigateTarget = number | string | { to: string; replace?: boolean; state?: unknown };
 
 export function useNavigate() {
   const navigate = useTanStackNavigate();
