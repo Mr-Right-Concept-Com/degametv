@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { RoutePage } from "@/components/routing/RoutePage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/cinema/$id")({
-  component: () => <RoutePage page={"cinemaDetail"} />,
+  beforeLoad: () => {
+    throw redirect({ to: "/cinema" });
+  },
 });
