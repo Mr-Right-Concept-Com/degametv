@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegacyRouteBridge } from "@/components/routing/LegacyRouteBridge";
+import { RoutePage } from "@/components/routing/RoutePage";
 
 export const Route = createFileRoute("/apply-filmmaker")({
-  component: () => <LegacyRouteBridge routeKey={"applyFilmmaker"} />,
+  component: () => <RoutePage page={"applyFilmmaker"} />,
 });
