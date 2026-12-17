@@ -1,5 +1,5 @@
 import { ArrowRight, Clapperboard, Radio, CalendarDays, Building2, Compass, Ticket, UserRound, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/routing/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useBranding } from "@/components/branding/BrandingProvider";
