@@ -57,3 +57,5 @@ jobs:
         run: npm run build
       - name: Verify TypeScript application
         run: npm run typecheck
+      - name: Smoke test Nitro SSR routes and PWA assets
+        run: npm run test:start:smoke

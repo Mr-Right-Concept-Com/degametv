@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test:e2e": "playwright test",
     "test:e2e:public": "playwright test tests/e2e/premiere-week.spec.ts",
-    "start": "node .output/server/index.mjs"
+    "start": "node .output/server/index.mjs",
+    "test:start:smoke": "node scripts/tanstack-start-smoke.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
