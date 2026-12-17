@@ -858,3 +858,14 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Migration replay workflow run [50071512143](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50071512143) failed for that SHA. GitHub returned no job details or logs; treat this as supplementary telemetry only.
 - No production DB operation was authorized or needed after that push.
 
+
+
+## 2026-12-17 — DEG-TANSTACK-001 — TanStack Start and file-route migration
+
+- **Current exact source SHA:** `da2dd93a762e3e617c9a22ef873478d2825a5bba` on `main`.
+- **Implementation:** Vite 8 + TanStack Start + TanStack Router + Nitro 3; all current public/viewer/creator/studio/admin paths are represented by file routes under `src/routes/`. The former SPA entry `index.html`/`src/main.tsx` and central route table `src/App.tsx` were removed. Vercel is configured for the TanStack Start framework. PWA moved to the TanStack/Nitro integration with a Workbox service worker and generated manifest.
+- **Compatibility boundary:** Existing page components and guards still use React Router APIs inside `LegacyRouteBridge` and the canonical TanStack route registry. TanStack owns request handling, SSR, browser URL and outer route matching. The adapter is transitional; React Router has not yet been fully removed.
+- **Security boundary:** Only `/` is prerendered. Automatic route discovery and link crawling are disabled. The SSR smoke test asserts that `/admin`, `/dashboard` and `/studio` do not exist as public static HTML files.
+- **Exact-SHA verification:** GitHub Actions run [50181023561](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181023561) passed lockfile regeneration, `npm ci`, production build, TypeScript typecheck and production Nitro smoke tests for 64 routes. The test also verified `/sw.js` and `/manifest.webmanifest`. Build output reported exactly one prerendered route (homepage).
+- **Not certified:** This does not prove authenticated E2E, complete removal of React Router, Vercel production deployment, or full T1–T5/ADR-017 acceptance. No Supabase production schema, data, migrations, auth, wallet, ledger or provider configuration was changed.
+- **Next:** Convert page/guard navigation and params to TanStack APIs, remove `LegacyRouteBridge` and `react-router-dom`, then add authenticated browser E2E and verify Vercel deployment.

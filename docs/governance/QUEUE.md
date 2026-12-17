@@ -32,6 +32,7 @@ Read `docs/governance/CONTROL_INDEX.md` and the complete product specification, 
 | 16 | DEG-ADMIN-001 | Complete Mission Control: platform pulse, alerts, verification queue, entity management, controlled impersonation, providers, branding, modules, fees, policies, domains and homepage curation. | DEG-IDENTITY-001; DEG-OPS-001; DEG-COMMERCE-001 | todo | RBAC, audit, step-up and rollback E2E evidence |
 | 17 | DEG-MOBILE-001 | Complete PWA/native cross-device experience, mobile player, swipe-up panel, ticket wallet, deep links, push and shared API/entitlement contracts. | DEG-VIEWER-001; DEG-PLAYBACK-001; DEG-OPS-001 | todo | Cross-device identity, ticket and playback E2E evidence |
 | 18 | DEG-RELEASE-001 | Full acceptance E2E, accessibility, security, performance, resilience, backup/restore, payment reconciliation, provider failure, legal/rights, operations and production GO/NO-GO. | All applicable prior items | todo | Exact-commit T1+T2 release evidence; no unresolved P0/P1 |
+| 19 | DEG-TANSTACK-001 | Upgrade the frontend runtime to TanStack Start/Router: SSR server runtime, Vite/Nitro build, file routes for every existing URL, PWA integration, Vercel framework config, and full removal of the temporary React Router compatibility layer. | Founder-directed independent frontend-runtime slice; does not alter database/provider domains. | in-progress | Exact-SHA build/typecheck/SSR route evidence; no protected static prerender; authenticated E2E; no React Router imports/dependency; Vercel deployment smoke; ADR-017 acceptance |
 
 ## Current baseline evidence and hard stops
 
@@ -444,3 +445,8 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 - GitHub combined status reports Vercel = FAILURE with target `upgradeToPro=build-rate-limit`. This is a Vercel build quota/plan limit, not a source build result. Phase 2 Certification separately passed lint/typecheck/build/public browser E2E for code at 9ec144e2c1736b98f70acdd77bc5ec9e5e844094.
 - No deployment was forced and no hosting plan/billing changes were made. Client preview is source-buildable but the latest Vercel preview deployment is BLOCKED by the current Vercel build-rate limit.
 
+
+
+## 2026-12-17 — Founder-directed independent frontend runtime increment — DEG-TANSTACK-001
+
+This work is an independent frontend-runtime slice explicitly directed by the founder. It preserves the baseline/migration hard stop: no production DDL, migration-history repair, Supabase production changes, provider activation or financial-domain changes. Current progress and exact verification are recorded in [STATE.md](./STATE.md) and [LEDGER.md](./LEDGER.md). The TanStack migration remains in progress until the React Router compatibility adapter is removed and authenticated E2E plus Vercel deployment evidence passes.

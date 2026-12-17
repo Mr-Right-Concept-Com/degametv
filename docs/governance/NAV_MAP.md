@@ -23,7 +23,7 @@
 - [Implementation and Evidence Ledger](LEDGER.md)
 - [Connected Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md)
 
-## 1. Current route inventory — `src/App.tsx`
+## 1. Current route inventory — TanStack file routes (`src/routes/**`)
 
 ### Public/viewer
 | Route | Component / behavior | Status |
@@ -39,7 +39,7 @@
 | `/reset-password` | `ResetPassword` | Existing |
 | `/refund-policy`, `/terms`, `/privacy`, `/faq`, `/contact` | Static information pages | Existing |
 | `/producers` | `Producers` | Existing |
-| `/apply-filmmaker` | `ApplyFilmmaker` | Separate routed creator application |
+| `/apply-filmmaker` | Redirect to `/creator/onboarding` | Legacy alias |
 | `/buy/:slug` | `BuyTicket` behind route-level `FeatureGate` | Checkout entry; default gated fallback is semantic. Real payment/guest checkout E2E not verified. |
 | `/watch/:watchCode` | `WatchMovie` behind route-level `FeatureGate` | VOD/watch-code player; default gated fallback is semantic. Guest VOD flow exists but email delivery/provider readiness remains blocked. |
 | `/live/watch/:streamId` | `LiveWatch` behind route-level `FeatureGate` | Separate live/replay player; currently requires authenticated user; guest live entry remains a P0 gap. |
@@ -50,7 +50,7 @@
 | `/tickets` | Protected redirect to `/dashboard?tab=tickets` | Alias |
 | `/dashboard` | `UserDashboard` behind `ProtectedRoute` | Viewer dashboard; not yet Premiere Night My Seats |
 | `/support`, `/support/agent` | Support pages | Support domain, not broadcast chat |
-| `/filmmaker` | Redirect to `/apply-filmmaker` | Legacy alias |
+| `/filmmaker` | Redirect to `/creator/onboarding` | Legacy alias |
 
 ### Studio
 | Route | Component / behavior | Status |
@@ -94,7 +94,7 @@
 
 | Capability | Current source | Related route | Status |
 |---|---|---|---|
-| Root router/providers | `src/App.tsx` | All | Route inventory above; separate layouts |
+| Root router/providers | `src/routes/__root.tsx`, `src/router.tsx`, `src/components/routing/AppProviders.tsx` | All | TanStack Start document/runtime and file-route tree; page internals remain behind a temporary React Router memory adapter. |
 | Public shell | `src/components/layout/MainLayout.tsx`, Navbar, Footer | Public/viewer | MainLayout includes Navbar/Footer/AIConcierge; Footer uses h2 section headings and DeGame brand copy. |
 | Studio shell | `src/components/studio/StudioLayout.tsx` | Studio | Separate shell; no unified three-mode shell proven |
 | Homepage | `src/pages/Index.tsx`, `PremiereWeekStrip` | `/` | Seven-day published-future-screening timeline, local countdown, price-aware CTA and explicit loading/empty states. No fabricated LIVE status. |
@@ -330,3 +330,13 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 - [migrations_legacy_archive/](../../supabase/migrations_legacy_archive/) retains all 278 historical SQL migrations; no historical file was deleted.
 - Exact-commit local PostgreSQL read-back confirms the baseline migration row and `public.create_creator_submission(jsonb)` with `live_event_format`, `release_strategy`, `dynamic_metadata`, and `industry_metadata`. Read-back counts: 88 public tables with RLS enabled, 10 FORCE RLS tables, 135 policies, 40 public triggers, 127 public functions and 464 constraints.
 - PostgreSQL lint and current SQL security tests expose unresolved function, grant, policy and fixture failures. The baseline is PARTIALLY_COMPLETED, not a certification of production security or app runtime; details are in [LEDGER.md](./LEDGER.md).
+
+
+## 7. TanStack Start migration — 2026-12-17
+
+- Canonical route source: `src/routes/**`; generated route tree: `src/routeTree.gen.ts` (generated during Vite build).
+- Root document and metadata: `src/routes/__root.tsx`; router registration: `src/router.tsx`; providers: `src/components/routing/AppProviders.tsx`.
+- Route registry and temporary page bridge: `src/components/routing/legacy-route-registry.tsx`, `src/components/routing/LegacyRouteBridge.tsx`. The bridge exists only to keep existing page-level React Router hooks/links working while components are converted; all incoming routes are TanStack file routes.
+- Runtime/build: `vite.config.ts` (TanStack Start + Nitro + PWA), `package.json`/lockfile (Vite 8, TanStack Start/Router, Nitro 3, Node >=22.22), `vercel.json` (TanStack Start framework).
+- PWA: `src/sw.ts`, generated `/sw.js` and `/manifest.webmanifest`; no SPA `index.html` navigation fallback. Only homepage prerendered; no protected/admin/dashboard/studio static HTML.
+- Verification: [TanStack dependency preflight 50181023561](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181023561) passed build, typecheck and 64-route SSR/PWA smoke tests. Authenticated E2E, Vercel production deployment and React Router removal remain open.

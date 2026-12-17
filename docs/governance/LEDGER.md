@@ -932,3 +932,15 @@
 - GitHub Actions migration replay run [50071512143](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50071512143) for that exact SHA completed FAILURE. `gh run view --json` returned no job details and `gh run view --log-failed` returned “log not found”; the cause is unavailable. This is supplementary telemetry, not acceptance authority.
 - The push changed repository `main` only; no production database command was run.
 
+
+
+## 2026-12-17 — DEG-TANSTACK-001 — TanStack Start SSR and file-route migration increment
+
+- **Source:** `main`, exact tested SHA `da2dd93a762e3e617c9a22ef873478d2825a5bba`. Direct commits only; no branch or PR.
+- **Runtime:** Vite 8, TanStack Start, TanStack Router, Nitro 3, Node `>=22.22.0`. Added Vercel TanStack Start framework configuration; removed the old SPA rewrite and `index.html`/React createRoot entry. Root document, metadata and CSS now live in `src/routes/__root.tsx`; every existing route is represented by TanStack file routes.
+- **Route compatibility:** Existing pages, feature gates, ProtectedRoute/ProtectedAdminRoute/ProtectedCreatorRoute, AuthProvider, RuntimeConfigProvider, BrandingProvider, TenantProvider, QueryClient and Supabase client were retained. Page-level React Router APIs are isolated behind `LegacyRouteBridge` while those components are migrated. Do not describe React Router as fully removed.
+- **PWA:** Replaced the SPA PWA navigation fallback with the TanStack/Nitro PWA integration, Workbox service worker and generated manifest. Existing Unsplash image caching is retained. The server build prerenders only `/`; link crawling and automatic static-route discovery are disabled.
+- **Security verification:** The smoke script fails if protected `/admin`, `/dashboard` or `/studio` pages are emitted as public static HTML. Build logs confirm exactly one prerendered route, the homepage.
+- **Exact-SHA CI evidence:** TanStack dependency preflight run [50181023561](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181023561) passed: lockfile regeneration, `npm ci`, production build, TypeScript typecheck, Nitro server startup, 64 SSR route requests, service-worker and manifest HTTP checks, and protected-route static-output assertions.
+- **Limitations:** Authenticated browser E2E, full React Router removal, production Vercel deployment and complete ADR-017 T1–T5 acceptance remain open. The workflow's npm install uses `--legacy-peer-deps` for the documented optional Nitro v3 prerelease peer mismatch in `@vite-pwa/tanstack`; exact lockfile installation and production build passed.
+- **Database/provider safety:** No production Supabase calls, schema/DDL/data changes, migration edits, Auth changes, wallet/ledger changes, provider activation or deployment were performed.
