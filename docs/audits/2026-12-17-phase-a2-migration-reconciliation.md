@@ -64,7 +64,7 @@ A name-based join of the live ledger to repository filename suffixes uniquely ma
 - Three records are ambiguous because each remote name matches two local candidates:
   - `revalidate_content_settlement_target_updates`: local prefixes 20261120014010 and 20261120014055.
   - `enable_ordered_multi_provider_failover`: local prefixes 20261120024654 and 20261120024733. These two files have the same Git blob SHA-1, `1245b20cf76c1fe8dd6ae441a9957b986c1949e0`, but remain two distinct migration filenames/versions.
-  - The third unresolved item is the other duplicate-name/filename collision represented by the remote version mapping; it must be resolved from SQL hashes and historical Git evidence, not inferred from name alone.
+  - The two remote failover records each have two local same-name candidates; exact raw SQL hashes and Git history are required to prove which local file maps to each remote record.
 
 A matching migration name is not proof of SQL equivalence. A Git blob SHA-1 is useful for Git object identity but is not the requested raw SQL SHA-256.
 
