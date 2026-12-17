@@ -36,6 +36,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.22.0
+      - name: Inventory remaining React Router imports
+        run: node scripts/audit-router-imports.mjs
       - name: Regenerate npm lockfile from the manifest
         run: |
           rm -f package-lock.json
