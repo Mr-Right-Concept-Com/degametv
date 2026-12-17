@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegacyRouteBridge } from "@/components/routing/LegacyRouteBridge";
+import { RoutePage } from "@/components/routing/RoutePage";
 
 export const Route = createFileRoute("/studio/fan-blast")({
-  component: () => <LegacyRouteBridge routeKey={"studioFanBlast"} />,
+  component: () => <RoutePage page={"studioFanBlast"} />,
 });
