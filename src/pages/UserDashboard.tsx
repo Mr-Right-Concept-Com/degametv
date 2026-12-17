@@ -11,7 +11,7 @@ import {
   Ticket, Play, Clock, CheckCircle, Copy, Film, User, Wallet,
   LogOut, ArrowRight, Calendar, Loader2, Settings, Star, Shield, Award, Sparkles, Download
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from "@/lib/routing/router-compat";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
