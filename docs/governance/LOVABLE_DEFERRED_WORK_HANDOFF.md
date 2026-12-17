@@ -150,3 +150,61 @@ See `docs/product/DEGAME_17_SCREEN_ROUTE_AUDIT.md` and the append-only `STATE.md
 10. Re-run ADR-017 T1–T5, record exact commit/environment/commands/exit codes/test IDs/SQL readbacks/runtime logs and certify only applicable passes.
 
 **Do not mark P1–P5 connected or complete until the deployed backend contracts exist and pass this certification.**
+
+
+---
+
+## 7. Frontend-safe contracts and deferred SQL specification batch (2026-12-17)
+
+**Source baseline:** `aa20c10e0d99de581f3ddffb7cb8fa971bb24615`  
+**Policy:** These files are additive source/specification only. No historical migration was edited, no SQL was applied, no live database was mutated, and no provider or financial setting was activated.
+
+### 7.1 Exact deferred specification files
+
+Lovable must inspect the deployed schema and existing equivalent contracts before preparing any executable migration. The following files are deliberately stored outside `supabase/migrations/`; every SQL statement is commented and the files are non-executable design specifications:
+
+1. `supabase/deferred_specs/001_creator_drafts_and_safe_seller_identity.sql`
+   - Creator-owned draft/pending reads with ownership/RLS acceptance criteria.
+   - Explicit allowlist public seller identity projection; excludes KYC/KYB, legal identity evidence, tax and banking data.
+2. `supabase/deferred_specs/002_seat_reservation_lifecycle.sql`
+   - Public-safe seat availability, order-bound holds, trusted payment confirmation, release, expiry, refund, idempotency and concurrency contract.
+   - Preserves the distinction between guest screening-ticket IDs and canonical live-ticket IDs.
+3. `supabase/deferred_specs/003_pages_badges_achievements_progression.sql`
+   - Organization Pages and existing Studio role capability mapping.
+   - Independent Trust/Paid/Merit badges.
+   - Audience/Tickets/Live/Watch tracks and Bronze/Silver/Gold/Diamond awards.
+   - Creator → Affiliate → Partner progression and fast-track review.
+4. `supabase/deferred_specs/004_referral_affiliates_existing_ledger.sql`
+   - Referral links, attribution, conversion, reversal, fraud and idempotency.
+   - Commission posting and reversals through the existing `wallet_ledger`; no parallel wallet or balance.
+
+### 7.2 Frontend contracts and reusable UI
+
+- `src/domains/creator-platform/contracts.ts` defines branded IDs, typed Page/badge/progress/plaque/progression/referral/ledger contracts, Studio-role-to-capability mapping, a typed service port and an explicit unavailable default adapter.
+- `src/components/creator-platform/CreatorPlatformComponents.tsx` provides Page header/sub-page switcher, BadgePill/BadgeList/BadgeExplanationPanel, four-track progress, virtual plaque gallery, progression card, referral link card and ledger-backed referral earnings list.
+- Components accept typed props and render explicit empty/unavailable states. They do not seed records, invent metrics, create fake links or calculate referral balances.
+- The default service adapter reports unavailable until a deployed and certified backend adapter is wired. Do not describe P1–P5 as connected based on these frontend contracts.
+- Page capability mapping is an application-level translation of existing Studio roles only; it does not alter stored role records.
+
+### 7.3 Lovable execution checklist
+
+- [ ] Inspect all four deferred specs against the exact current DeGame production schema and existing functions before drafting executable DDL.
+- [ ] Confirm the actual creator submission table, owner FK, status enum and existing public catalogue security model; add least-privilege creator-owned draft/pending reads without broadening anonymous access.
+- [ ] Design and test the safe seller projection from explicit public columns only; run a sensitive-column leakage test covering KYC/KYB, legal identity, tax and banking.
+- [ ] Reconcile reservation/order/ticket FK domains and payment completion/refund paths; implement trusted confirmation, release and expiry only after order/payment verification.
+- [ ] Reconcile Page identity and ownership against Studio accounts, membership and identity; avoid a duplicate organization or membership registry.
+- [ ] Reconcile badge definitions/assignments against any existing badge or entitlement source; prove Trust, Paid and Merit are independent.
+- [ ] Implement server-calculated independent achievement tracks and idempotent plaque awards; keep physical delivery data private.
+- [ ] Implement configurable Creator → Affiliate → Partner rules and fast-track review; no frontend thresholds or fixed commission values.
+- [ ] Implement referral attribution/reversal with fraud controls and idempotent postings to the existing financial ledger only.
+- [ ] Validate RLS/FORCE RLS, role grants, SECURITY DEFINER ownership/search_path/EXECUTE, auditability, tenant isolation, concurrency and replay safety.
+- [ ] Replay the complete additive migration candidate set on a disposable local Supabase/PostgreSQL database after the historical migration chain is reconciled.
+- [ ] Obtain separate explicit founder approval before any production DDL, migration application, provider activation, secret change or data mutation.
+- [ ] Wire the frontend service adapter only after the deployed contracts pass certification; remove unavailable states only where live evidence supports it.
+- [ ] Run authenticated E2E and ADR-017 T1–T5 against the certified deployed environment; record exact commit, environment, test IDs and evidence.
+
+### 7.4 Frontend route acceptance still outstanding
+
+The 17-screen route audit remains the visual/functional acceptance authority. The new reusable components do not certify route parity. Lovable/frontend follow-up must still verify all 17 destinations at representative mobile and desktop viewports against `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md`, including loading, empty, unavailable, denied, error, pending and offline states. Routes that depend on missing backend contracts must disable the dependent action and explain the blocker rather than display sample data.
+
+**Disposition:** Frontend contracts and deferred backend specifications are prepared. Backend schema, production connection, authenticated workflows and visual route parity remain pending certification.

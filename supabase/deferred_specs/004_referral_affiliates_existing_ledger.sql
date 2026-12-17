@@ -1,0 +1,33 @@
+-- DeGame deferred additive specification 004
+-- STATUS: DESIGN ONLY. NOT A MIGRATION. DO NOT APPLY OR EXECUTE.
+-- Referral earnings MUST be posted to the existing wallet_ledger and existing
+-- settlement/withdrawal contracts. This spec does not authorize a new wallet,
+-- balance table, ledger, commission cache or direct balance mutation.
+
+-- Required domain concepts:
+--   referral code/link ownership and lifecycle;
+--   attribution with immutable source, conversion reference and expiry;
+--   campaign/event commission policy read from admin-managed configuration;
+--   idempotent conversion, reversal, fraud review and audit trail.
+-- Attribution must reject self-referral, duplicate conversion, invalid or
+-- expired codes, cross-tenant spoofing and ineligible/refunded purchases.
+--
+-- Candidate RPC contract signatures (proposals only):
+--   create_referral_code(owner_subject uuid, campaign_id uuid)
+--   attribute_referral(conversion_reference text, referral_code text)
+--   calculate_referral_commission(conversion_reference text)
+--   reverse_referral_commission(conversion_reference text, reason text)
+--   get_referral_ledger_entries(owner_subject uuid, cursor text)
+--
+-- Financial invariant:
+--   calculate eligible commission from authoritative settled transaction
+--   and admin-configured policy; post exactly once using existing ledger
+--   posting/journal contract with source type + source reference + idempotency
+--   key. Reversals are compensating ledger entries, never destructive edits.
+--   Withdrawable eligibility continues through existing wallet withdrawal
+--   policy. UI reads ledger entries and never computes a separate balance.
+--
+-- Required tests: self-referral, duplicate conversion, attribution expiry,
+-- provider webhook replay, refunded ticket, chargeback, partial refund,
+-- commission policy change, tenant isolation, fraud hold, reversal idempotency,
+-- ledger reconciliation and withdrawal eligibility.
