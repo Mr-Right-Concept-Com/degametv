@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/routing/router-compat";
 import { useRuntimeConfig } from "@/contexts/RuntimeConfigContext";
 
 export function FeatureGate({ featureKey, children, fallback }: { featureKey: string; children: ReactNode; fallback?: ReactNode }) {
