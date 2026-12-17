@@ -925,3 +925,10 @@
 - **T5:** `[RUNTIME-LOCAL]` The disposable Supabase PostgreSQL container started healthy, reset successfully from the committed migration, and passed direct SQL read-back. The application/browser runtime was not exercised.
 - **CI/next action:** The main-branch migration-replay workflow is configured but its post-push result is pending and is supplementary only. Do not use this baseline for production deployment. Triage the lint/security failures and required local fixtures without weakening guards or mutating production, then resume the queued product journey. Full slice acceptance remains UNVERIFIED.
 
+
+## 2026-12-17 — DEG-BASELINE-001 — publication outcome
+
+- `git push origin main` succeeded. `git ls-remote origin refs/heads/main` confirmed `6cd2ce4f855777e3ad4ad8ce8e61bcc7b738001d`, including the baseline and initial governance records.
+- GitHub Actions migration replay run [50071512143](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50071512143) for that exact SHA completed FAILURE. `gh run view --json` returned no job details and `gh run view --log-failed` returned “log not found”; the cause is unavailable. This is supplementary telemetry, not acceptance authority.
+- The push changed repository `main` only; no production database command was run.
+
