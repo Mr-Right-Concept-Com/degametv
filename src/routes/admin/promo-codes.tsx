@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegacyRouteBridge } from "@/components/routing/LegacyRouteBridge";
+import { RoutePage } from "@/components/routing/RoutePage";
 
 export const Route = createFileRoute("/admin/promo-codes")({
-  component: () => <LegacyRouteBridge routeKey={"adminPromoCodes"} />,
+  component: () => <RoutePage page={"adminPromoCodes"} />,
 });
