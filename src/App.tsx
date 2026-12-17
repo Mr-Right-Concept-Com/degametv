@@ -1,9 +1,9 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { BrandingProvider } from "@/components/branding/BrandingProvider";
 import { ReleaseDomainRouter } from "@/components/domains/ReleaseDomainRouter";
@@ -78,9 +78,9 @@ const StudioFanBlast = lazy(() => import("./pages/studio/StudioFanBlast"));
 const StudioTeam = lazy(() => import("./pages/studio/StudioTeam"));
 const StudioProfile = lazy(() => import("./pages/studio/StudioProfile"));
 
-const queryClient = new QueryClient();
-
-const App = () => (
+const App = () => {
+  const [queryClient] = useState(() => new QueryClient());
+  return (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <RuntimeConfigProvider>
@@ -89,8 +89,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
-            <ReleaseDomainRouter />
+          <ReleaseDomainRouter />
             <Suspense fallback={<div className="min-h-screen bg-background text-foreground grid place-items-center"><span className="text-sm text-muted-foreground">Loading…</span></div>}>
             <Routes>
               {/* ============ END-USER EXPERIENCE ============ */}
@@ -169,13 +168,13 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>
-          </BrowserRouter>
         </TooltipProvider>
       </TenantProvider>
       </BrandingProvider>
       </RuntimeConfigProvider>
     </AuthProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
