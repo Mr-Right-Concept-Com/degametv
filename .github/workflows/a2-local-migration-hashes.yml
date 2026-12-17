@@ -1,0 +1,39 @@
+name: A2 Local Migration Hash Inventory
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a2-local-migration-hashes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hash-local-migrations:
+    name: Hash all local migration files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Compute raw and normalized SHA-256
+        run: node scripts/a2/hash-local-migrations.mjs
+
+      - name: Upload migration hash inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: a2-local-migration-hashes
+          path: a2-local-migration-hashes.json
+          if-no-files-found: error
+          retention-days: 30
