@@ -18,7 +18,7 @@ if (process.argv.includes("--self-test")) {
     { status: "D", paths: [VERIFIED_MIGRATION_RENAME.from] },
     { status: "A", paths: [VERIFIED_MIGRATION_RENAME.to] },
   ]) assert.equal(isPermittedMigrationChange(change), false);
-  assert.deepEqual(parseMigrationDiffLine("R100\\told.sql\\tnew.sql"), {
+  assert.deepEqual(parseMigrationDiffLine("R100\told.sql\tnew.sql"), {
     status: "R100", paths: ["old.sql", "new.sql"],
   });
   console.log("Migration immutability guard self-tests passed.");
@@ -38,7 +38,7 @@ try {
 }
 
 const violations = changed
-  ? changed.split("\\n").filter(Boolean).map(parseMigrationDiffLine)
+  ? changed.split("\n").filter(Boolean).map(parseMigrationDiffLine)
     .filter((change) => !change || (change.status !== "A" && !isPermittedMigrationChange(change)))
   : [];
 
@@ -51,7 +51,7 @@ if (violations.length) {
 }
 
 const allowedRename = changed
-  ? changed.split("\\n").filter(Boolean).map(parseMigrationDiffLine).find(isPermittedMigrationChange)
+  ? changed.split("\n").filter(Boolean).map(parseMigrationDiffLine).find(isPermittedMigrationChange)
   : undefined;
 
 if (allowedRename) {

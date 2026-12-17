@@ -5,7 +5,7 @@ export const VERIFIED_MIGRATION_RENAME = Object.freeze({
 });
 
 export function parseMigrationDiffLine(line) {
-  const fields = line.split("\\t");
+  const fields = line.split("\t");
   const [status, ...paths] = fields;
   if (!status || paths.length === 0) return null;
   return { status, paths };

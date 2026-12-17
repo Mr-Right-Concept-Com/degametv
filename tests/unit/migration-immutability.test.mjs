@@ -28,7 +28,7 @@ test("rejects modified, deleted, partial rename and alternate rename cases", () 
 });
 
 test("parses Git name-status rename records without losing either path", () => {
-  assert.deepEqual(parseMigrationDiffLine("R100\\told.sql\\tnew.sql"), {
+  assert.deepEqual(parseMigrationDiffLine("R100\told.sql\tnew.sql"), {
     status: "R100",
     paths: ["old.sql", "new.sql"],
   });
