@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from "@/lib/routing/router-compat";
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users, Film, Tag, TrendingUp, CreditCard, Building2,
