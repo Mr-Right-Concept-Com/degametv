@@ -1,1388 +1,1665 @@
 {
   "project_id": "dxijsbbdtwtbwdaajiyn",
-  "captured_at": "2026-12-17T11:54:42.325Z",
-  "source": "Supabase list_migrations (read-only)",
+  "captured_at": "2026-12-17",
+  "source": "Read-only Supabase query of supabase_migrations.schema_migrations",
+  "fingerprint_algorithm": "SHA-256(UTF-8(array_to_string(statements, E'\\n')))",
+  "statement_count_per_record": 1,
   "records": [
     {
+      "name": "",
       "version": "20251214202843",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "bb791ca7f6537d37ec1582416b32a9f7995cfc7548d240a4f1617682125bb2e3"
     },
     {
+      "name": "",
       "version": "20251214202850",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "7b7ced79f7e630f9f15a1a07758c6fb5b30f80c5f1782b3498a73492bde48978"
     },
     {
+      "name": "",
       "version": "20260211223601",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "b4c43d9a0b80581677effc26207a1d663eb172582a20e21da968a4b0e9f224e8"
     },
     {
+      "name": "",
       "version": "20260211223610",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "0fdd33144a41de4933b43a59f38928c9b091342afee892276cc7d6da98566f57"
     },
     {
+      "name": "",
       "version": "20260218195018",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "34ce920ce5c1780e3e2c301d0cde400f152b6daff2caff1b0a7593072d482b5e"
     },
     {
+      "name": "",
       "version": "20260301212729",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "608e421eea22acdc52f49d9ef48e147268e1e9c26549600ab692efc16bc83a48"
     },
     {
+      "name": "",
       "version": "20260313025016",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "011145f739814f418ddcb4395bb58d37172279e2ae9060d776cb7958b28aa5cf"
     },
     {
+      "name": "",
       "version": "20260604232045",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "5bda79486a02efae5d5ea19238dc57b3647b9f10058cdec85efcd07c0d5741c5"
     },
     {
+      "name": "",
       "version": "20260604232316",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "acd277cb283e76ff581d4d82a12cc0444fc432dc858521a57bd8d4d9e707935c"
     },
     {
+      "name": "",
       "version": "20260607233437",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "af85279bfdf2ae260e7a321bcfacd36032c75107eb29df8eddf8473c0c0a8af3"
     },
     {
+      "name": "",
       "version": "20260611063525",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "6fdf93ec84ee18f9db63b1fe168a8617c9d870af339a14a67deca2af38622350"
     },
     {
+      "name": "",
       "version": "20260611063946",
-      "name": "",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "8320f7f554ade2187d199738906586437a3075931c0f2265798deb62df3f308d"
     },
     {
-      "version": "20260705083557",
       "name": "20260705083556_1826eb19-4953-481d-97d3-8a168ce1fffa",
-      "statements": null
+      "version": "20260705083557",
+      "statement_count": 1,
+      "statements_sha256": "50967068c80a5fd6b39ec69da25c9a39000e4c0f651ffd5b214708629e85cada"
     },
     {
-      "version": "20261001161553",
       "name": "eb9c5fd7-ea6a-4215-8677-09e7b2efba61",
-      "statements": null
+      "version": "20261001161553",
+      "statement_count": 1,
+      "statements_sha256": "aaf116d45489e8470109e1468bb1b648d9218fa9b4e85c6818cc8aa89e13e744"
     },
     {
-      "version": "20261001161630",
       "name": "4c3e24e9-ecf8-4aeb-84db-92f8f75af862",
-      "statements": null
+      "version": "20261001161630",
+      "statement_count": 1,
+      "statements_sha256": "d15bbf127329fc9c420b1a49bb2b27a6241ddd77c46eae194a84952e46909b96"
     },
     {
-      "version": "20261001161643",
       "name": "57782007-2abe-4cda-83eb-381c44bbe921",
-      "statements": null
+      "version": "20261001161643",
+      "statement_count": 1,
+      "statements_sha256": "e85438b7e4907ac439db007676721d6dede7cae72201a5834c5447e9655343a2"
     },
     {
-      "version": "20261001161756",
       "name": "7a23de1d-581f-4970-b457-3c83574a7344",
-      "statements": null
+      "version": "20261001161756",
+      "statement_count": 1,
+      "statements_sha256": "11af13848ec2a1fcc36d4df3305ee5fd605a8c69c3a9d863eeaa00e470ad6048"
     },
     {
-      "version": "20261003000218",
       "name": "0c20f29c-add8-4150-b9f5-65ad2fb0e9d3",
-      "statements": null
+      "version": "20261003000218",
+      "statement_count": 1,
+      "statements_sha256": "8ac9a97ab3210ff5573b3fd1eddc211393081df77937c3af0fff2eff741a212e"
     },
     {
-      "version": "20261003000225",
       "name": "26f7a17d-17cb-4e9c-a4ac-5aa8e6563b75",
-      "statements": null
+      "version": "20261003000225",
+      "statement_count": 1,
+      "statements_sha256": "625924ec19680935737e2abe443ec5ba37907210915449102d9457cb6bdc6666"
     },
     {
-      "version": "20261009091720",
       "name": "576b6727-b465-444d-a414-e5fb0d478401",
-      "statements": null
+      "version": "20261009091720",
+      "statement_count": 1,
+      "statements_sha256": "cb4799390aff1d00fcb9c58f932425f0f542b5c6e084032f98b66667bdcfb25f"
     },
     {
-      "version": "20261106011651",
       "name": "dc11e3ea-0a2a-4b9d-80fd-9fb7be6a75eb",
-      "statements": null
+      "version": "20261106011651",
+      "statement_count": 1,
+      "statements_sha256": "45da4ea8df4f44a7dc861cab97a5f590a6403fe36237b74f299dafebcfc092bc"
     },
     {
-      "version": "20261107200145",
       "name": "96a5a251-bafa-437c-ae2d-4751e16aac1c",
-      "statements": null
+      "version": "20261107200145",
+      "statement_count": 1,
+      "statements_sha256": "d01630deb3d17ccfa376534e3df5ea3549697bff5438616527111664ef198a9d"
     },
     {
-      "version": "20261117234746",
       "name": "restrict_security_definer_rpc_execution",
-      "statements": null
+      "version": "20261117234746",
+      "statement_count": 1,
+      "statements_sha256": "e8f852baff215507c640c14c743cbbac89e91d8f849e6950d2f545f2d4f5bda1"
     },
     {
-      "version": "20261117235657",
       "name": "secure_identity_document_storage",
-      "statements": null
+      "version": "20261117235657",
+      "statement_count": 1,
+      "statements_sha256": "9af2d74fc759c9481f31fdd8f4c8b11c0784ec972508edfc3452e9af0f7c6484"
     },
     {
-      "version": "20261117235802",
       "name": "identity_retention_and_index_cost",
-      "statements": null
+      "version": "20261117235802",
+      "statement_count": 1,
+      "statements_sha256": "dcd726142fd8480011c017275444593e03ee20f248b169131133397aeda0451b"
     },
     {
-      "version": "20261118000003",
       "name": "lock_profile_verification_columns",
-      "statements": null
+      "version": "20261118000003",
+      "statement_count": 1,
+      "statements_sha256": "19b88ed8afe886e27612bf073d14ab7e71a7389002c482f9e1cbce0346c81557"
     },
     {
-      "version": "20261118000024",
       "name": "atomic_kyc_review",
-      "statements": null
+      "version": "20261118000024",
+      "statement_count": 1,
+      "statements_sha256": "930345cd7a60ec890af55ab00de4967a737ec77fcb54ab042cde85666aebce9e"
     },
     {
-      "version": "20261118000050",
       "name": "atomic_creator_role_grant",
-      "statements": null
+      "version": "20261118000050",
+      "statement_count": 1,
+      "statements_sha256": "f21fafe1389ed9adbe6bb0ee6308dbf12f81083c9dc7d1a4837feefa141a275a"
     },
     {
-      "version": "20261118000122",
       "name": "lock_profile_row_lifecycle",
-      "statements": null
+      "version": "20261118000122",
+      "statement_count": 1,
+      "statements_sha256": "2231e201062e7d1f8537d6d9b408c634e13be80cdbf4fea4e0427f6a1d6274ec"
     },
     {
-      "version": "20261118041947",
       "name": "restrict_client_audit_log_writes",
-      "statements": null
+      "version": "20261118041947",
+      "statement_count": 1,
+      "statements_sha256": "632c7b59408420a549fe75760a105be54d07ed9aa31e15868bec553c69cd8e88"
     },
     {
-      "version": "20261118042013",
       "name": "atomic_kyc_submission",
-      "statements": null
+      "version": "20261118042013",
+      "statement_count": 1,
+      "statements_sha256": "cf1990249fa514dfe966c6b61610db1d72a20f5dc475dda7f1d08a6b64e1a3cf"
     },
     {
-      "version": "20261118042232",
       "name": "harden_kyc_submission_validation",
-      "statements": null
+      "version": "20261118042232",
+      "statement_count": 1,
+      "statements_sha256": "9c87b8695ba0e0120fe29e590011301e37f993caccdb5a956b0cb695936afca1"
     },
     {
-      "version": "20261118042850",
       "name": "revoke_anonymous_private_table_reads",
-      "statements": null
+      "version": "20261118042850",
+      "statement_count": 1,
+      "statements_sha256": "4c3d67cf2786f03606cc7d08e8f64fb1af6840c6a2f2bec938cf2d7b683513bb"
     },
     {
-      "version": "20261118043252",
       "name": "scope_identity_helpers_to_caller",
-      "statements": null
+      "version": "20261118043252",
+      "statement_count": 1,
+      "statements_sha256": "2176464f7255ee2a82470932c5e8cb60ea7e3419fb4154b28c930325d9aa5a32"
     },
     {
-      "version": "20261118043322",
       "name": "prevent_kyc_self_review",
-      "statements": null
+      "version": "20261118043322",
+      "statement_count": 1,
+      "statements_sha256": "8d251b0b845965bdb99ebcbe5fe660d82a2ecd43b10feef71048880a90836e8d"
     },
     {
-      "version": "20261118043743",
       "name": "atomic_creator_submission",
-      "statements": null
+      "version": "20261118043743",
+      "statement_count": 1,
+      "statements_sha256": "27f090a03eda7e073e3d9ce6310834fc90f61e7953875c11519a359af5e83b17"
     },
     {
-      "version": "20261118043756",
       "name": "private_creator_master_storage",
-      "statements": null
+      "version": "20261118043756",
+      "statement_count": 1,
+      "statements_sha256": "303ef83c48c2b8d6c2dfdb0eb188b4def448e5685ff11aa76922a46059b9a55a"
     },
     {
-      "version": "20261118044336",
       "name": "harden_creator_submission_concurrency_and_validation",
-      "statements": null
+      "version": "20261118044336",
+      "statement_count": 1,
+      "statements_sha256": "07f06dafef5370ede07e0e81ebac75c96d91cb1d7793816576d3880251ec62dd"
     },
     {
-      "version": "20261118045256",
       "name": "payment_provider_vault_control_plane",
-      "statements": null
+      "version": "20261118045256",
+      "statement_count": 1,
+      "statements_sha256": "8c664e724774f8dbfb6461f26d3c863c00604c657f2787c01c96e9f2898303b0"
     },
     {
-      "version": "20261118045343",
       "name": "payment_provider_toggle_existing_vault_credentials",
-      "statements": null
+      "version": "20261118045343",
+      "statement_count": 1,
+      "statements_sha256": "d76fd47cb6ca8df488baa34a9eed6d52fa1087a1b772a5e67b9ae0c7a9d60235"
     },
     {
-      "version": "20261118045419",
       "name": "migrate_legacy_payment_credentials_into_vault",
-      "statements": null
+      "version": "20261118045419",
+      "statement_count": 1,
+      "statements_sha256": "1b9271dc699c4c71939b244f693a81ff02a8251093c1a637813d9e1329b39dfa"
     },
     {
-      "version": "20261118045454",
       "name": "guest_checkout_orders_and_atomic_fulfillment",
-      "statements": null
+      "version": "20261118045454",
+      "statement_count": 1,
+      "statements_sha256": "e67f466649b788a21b462d12a2fe29915a5bcd41d0f656699ccb70c237f74fb2"
     },
     {
-      "version": "20261118045702",
       "name": "limit_checkout_to_verified_paystack_adapter",
-      "statements": null
+      "version": "20261118045702",
+      "statement_count": 1,
+      "statements_sha256": "925c62115218aadbbad5dac6994e3da00f3b588a9bf3ca0a6fa504113c3c3a9b"
     },
     {
-      "version": "20261118045842",
       "name": "enforce_approved_creator_publishing",
-      "statements": null
+      "version": "20261118045842",
+      "statement_count": 1,
+      "statements_sha256": "3746a8e1bbc8009f13124b0a8187b648200022574ff4ae915f51e09329da5d1b"
     },
     {
-      "version": "20261118045922",
       "name": "fix_guest_checkout_email_validation",
-      "statements": null
+      "version": "20261118045922",
+      "statement_count": 1,
+      "statements_sha256": "cbd9d3e60048f92ef39a1ad23c4d7025a7c3e28b33aefa36517d5ecda6358471"
     },
     {
-      "version": "20261118045934",
       "name": "preserve_replay_ticket_kind",
-      "statements": null
+      "version": "20261118045934",
+      "statement_count": 1,
+      "statements_sha256": "6efae533f4231b8c74f9967dec75f1466b3d42167250e9c829e61c950afe803e"
     },
     {
-      "version": "20261118045956",
       "name": "require_approved_studio_for_creator_submissions",
-      "statements": null
+      "version": "20261118045956",
+      "statement_count": 1,
+      "statements_sha256": "e775251553b6c2deea54c75b54ff72840dab0e71e7d0eab56651653f6b3c0520"
     },
     {
-      "version": "20261118050016",
       "name": "atomic_creator_submission_review",
-      "statements": null
+      "version": "20261118050016",
+      "statement_count": 1,
+      "statements_sha256": "2e75ea7d3af25c60946b42ca13b89e49f2410c4e65feb7d5ffb146adb54c08bb"
     },
     {
-      "version": "20261118050023",
       "name": "prevent_duplicate_payment_transaction_fulfillment",
-      "statements": null
+      "version": "20261118050023",
+      "statement_count": 1,
+      "statements_sha256": "e4be570f798ef5229a531b00c1fac8e3e42372af0f19fba34d4c19070f9eee58"
     },
     {
-      "version": "20261118050057",
       "name": "configure_canonical_payment_return_origin",
-      "statements": null
+      "version": "20261118050057",
+      "statement_count": 1,
+      "statements_sha256": "04d6c1ddcafe5e09307b3408799c296b20fcd99d3f9726ddf5452c7ac3e8282d"
     },
     {
-      "version": "20261118050112",
       "name": "studio_account_approval_workflow",
-      "statements": null
+      "version": "20261118050112",
+      "statement_count": 1,
+      "statements_sha256": "e8e4c9a046292e34415bd7769738ca6b65c071b53d2e4978146d2b385ddc3a93"
     },
     {
-      "version": "20261118050126",
       "name": "allow_platform_admin_studio_application_review",
-      "statements": null
+      "version": "20261118050126",
+      "statement_count": 1,
+      "statements_sha256": "365ff39ed3222533a38349187d7e7e2ea91bf1af0a3a569982ade5cc49e39c2c"
     },
     {
-      "version": "20261118050216",
       "name": "publish_approved_creator_content",
-      "statements": null
+      "version": "20261118050216",
+      "statement_count": 1,
+      "statements_sha256": "ba349715dc0d6d26cfd342a49099c8c1ed15e4588df754e2da0990f3bf9324a1"
     },
     {
-      "version": "20261118050228",
       "name": "remove_demo_payment_credentials",
-      "statements": null
+      "version": "20261118050228",
+      "statement_count": 1,
+      "statements_sha256": "a665552fa3f3011f9cd1b4b1fa2c154cb3fb874d90bd562dd84dda86d377440f"
     },
     {
-      "version": "20261118050246",
       "name": "validate_paystack_credentials_before_vault_activation",
-      "statements": null
+      "version": "20261118050246",
+      "statement_count": 1,
+      "statements_sha256": "8d1fc2bf77f98d4f810d06ed14f357b27eb8bec61e56a7c1f766269f5fd34554"
     },
     {
-      "version": "20261118050444",
       "name": "guest_payment_email_delivery_state",
-      "statements": null
+      "version": "20261118050444",
+      "statement_count": 1,
+      "statements_sha256": "4eba147518d130d916a7cd9919e5863d6aab0fd21aa1a023a9bbf1d26b0eee80"
     },
     {
-      "version": "20261118050609",
       "name": "audit_payment_provider_changes_and_protect_pending_orders",
-      "statements": null
+      "version": "20261118050609",
+      "statement_count": 1,
+      "statements_sha256": "8d3a2ac5548d80a73091b024e2b27c62bf7b6a0c5bcd716754b77bcc061afc89"
     },
     {
-      "version": "20261118050649",
       "name": "protect_studio_account_review_metadata",
-      "statements": null
+      "version": "20261118050649",
+      "statement_count": 1,
+      "statements_sha256": "803f6d1a1085ae562057de4c83832ac54412695dc340ee70825112b6e9405986"
     },
     {
-      "version": "20261118050806",
       "name": "vault_backed_email_provider_control_plane",
-      "statements": null
+      "version": "20261118050806",
+      "statement_count": 1,
+      "statements_sha256": "d55f5bda8ff11caedfec9f6f1be5e8e8e5bc0c91dc75f5968fec39f8414394a2"
     },
     {
-      "version": "20261118050954",
       "name": "guest_checkout_origin_for_email_fulfillment",
-      "statements": null
+      "version": "20261118050954",
+      "statement_count": 1,
+      "statements_sha256": "10d4397494fa82879dd7b9103efa2dc3ecce7b4f2dfd5d0e03dd36c17ec0ef16"
     },
     {
-      "version": "20261118051438",
       "name": "creator_screening_draft_creation",
-      "statements": null
+      "version": "20261118051438",
+      "statement_count": 1,
+      "statements_sha256": "b0b51ea6664d1608d838301d7bb6a5b3f1acb8ae7393ffc2e8bcab53a31aa0a3"
     },
     {
-      "version": "20261118051518",
       "name": "identity_verification_and_creator_policy",
-      "statements": null
+      "version": "20261118051518",
+      "statement_count": 1,
+      "statements_sha256": "57dd0beed82f2521a48fc459649e4f3e9db0c3fc9771387559682078f56b6715"
     },
     {
-      "version": "20261118051809",
       "name": "reconcile_payment_provider_vault_references",
-      "statements": null
+      "version": "20261118051809",
+      "statement_count": 1,
+      "statements_sha256": "99f972142aab5c96d4e861b51ce7e0b10e3f406453f9dc8b170f891f31332b2e"
     },
     {
-      "version": "20261118051850",
       "name": "creator_direct_publishing_for_approved_accounts",
-      "statements": null
+      "version": "20261118051850",
+      "statement_count": 1,
+      "statements_sha256": "205168f37ea18b1910c12d8392e672b2dd8ecf33236aa25a679cec308fe2b9d3"
     },
     {
-      "version": "20261118052114",
       "name": "country_aware_video_liveness_identity_submission",
-      "statements": null
+      "version": "20261118052114",
+      "statement_count": 1,
+      "statements_sha256": "838a7849be2b7d6464daa88ac997a3d9121b0dd6f8abd05a4bcb28b58cfe7c22"
     },
     {
-      "version": "20261118052220",
       "name": "vault_backed_business_verification_submission",
-      "statements": null
+      "version": "20261118052220",
+      "statement_count": 1,
+      "statements_sha256": "59ebd3f0eb7d8d33372ee424677cb34848205808858a3da5d22f851605591c7b"
     },
     {
-      "version": "20261118052236",
       "name": "enforce_business_kyb_evidence_on_studio_approval",
-      "statements": null
+      "version": "20261118052236",
+      "statement_count": 1,
+      "statements_sha256": "ac2ef371ba40af3b73fae70c9705fee67cbe7f4e09047daa76c8b7842b48e467"
     },
     {
-      "version": "20261118052256",
       "name": "secure_kyb_storage_and_identity_name_match",
-      "statements": null
+      "version": "20261118052256",
+      "statement_count": 1,
+      "statements_sha256": "17ac205918515cddd5523e16ff45183582aafde4e3e444b36da13f8b1f44c531"
     },
     {
-      "version": "20261118052323",
       "name": "support_verified_identity_for_business_submission",
-      "statements": null
+      "version": "20261118052323",
+      "statement_count": 1,
+      "statements_sha256": "91b875471a82082c6b623ef7b15161d0b4345d4265b889dfd47b4178fd17426a"
     },
     {
-      "version": "20261118052334",
       "name": "claim_guest_tickets_by_verified_email",
-      "statements": null
+      "version": "20261118052334",
+      "statement_count": 1,
+      "statements_sha256": "f6b561cc3e63158baceeada470e7364634c573c38a393ce9c39b22b3e7c7a5a3"
     },
     {
-      "version": "20261118052532",
       "name": "sync_identity_review_records",
-      "statements": null
+      "version": "20261118052532",
+      "statement_count": 1,
+      "statements_sha256": "4c93856a35161d23024a24cb4df1361fdbd06e4ecc1d42a815d39a4a790c7e19"
     },
     {
-      "version": "20261118052556",
       "name": "lock_legacy_studio_financial_columns",
-      "statements": null
+      "version": "20261118052556",
+      "statement_count": 1,
+      "statements_sha256": "6e3e0653434351a2ac91b6b53d0dbe5f9cbfc708d166ccb48ff469b67aba7a23"
     },
     {
-      "version": "20261118053035",
       "name": "revoke_business_identity_trigger_rpc_access",
-      "statements": null
+      "version": "20261118053035",
+      "statement_count": 1,
+      "statements_sha256": "9028c118fa45ab3e3446ca83f502bb636a72d902372919365da50c0e7e5d9b1f"
     },
     {
-      "version": "20261118053327",
       "name": "service_provider_registry_v1",
-      "statements": null
+      "version": "20261118053327",
+      "statement_count": 1,
+      "statements_sha256": "5e8b2bd4c2231f4ece5de7d46b6591fbd1068c6e747692891ea46f1cd2a6f9dc"
     },
     {
-      "version": "20261118053423",
       "name": "enforce_single_active_provider_per_capability",
-      "statements": null
+      "version": "20261118053423",
+      "statement_count": 1,
+      "statements_sha256": "d8688d05e6efc6dc75bbc4b6551372f9fac633ca266e6c72e10894404800c354"
     },
     {
-      "version": "20261118053512",
       "name": "secure_business_verification_runtime_material",
-      "statements": null
+      "version": "20261118053512",
+      "statement_count": 1,
+      "statements_sha256": "63a1f0462db51004f9e1b1fb3c5115912af7dcc6053c1337e847010251cdb20a"
     },
     {
-      "version": "20261118053540",
       "name": "sync_business_verification_from_studio_review",
-      "statements": null
+      "version": "20261118053540",
+      "statement_count": 1,
+      "statements_sha256": "4ddaa60cd4e144c99f681f7078710a22f38ea66362ef374a17581aa58b9ddeda"
     },
     {
-      "version": "20261118053628",
       "name": "allow_registry_payment_adapter_keys",
-      "statements": null
+      "version": "20261118053628",
+      "statement_count": 1,
+      "statements_sha256": "939b3dd74a9f7fd7147c073285308911c4958e4ab8b9f61777fb72c5abea7df4"
     },
     {
-      "version": "20261118054937",
       "name": "20261118160000_paid_live_streaming_lifecycle",
-      "statements": null
+      "version": "20261118054937",
+      "statement_count": 1,
+      "statements_sha256": "82ba9e930d12592123f10b526a3a82fe61eaedfad5a5f328b11b600bce9ce084"
     },
     {
-      "version": "20261118055750",
       "name": "lock_stream_configs_to_service_role",
-      "statements": null
+      "version": "20261118055750",
+      "statement_count": 1,
+      "statements_sha256": "fbece233a926296ad5ffdb97d384bf49ea01231c77c7376f6eb3b1eaaa5fb613"
     },
     {
-      "version": "20261118060453",
       "name": "live_ticket_payment_fulfillment",
-      "statements": null
+      "version": "20261118060453",
+      "statement_count": 1,
+      "statements_sha256": "02f416bf4b67840be68c7dc1e5e57a9852fa8b78d38b15f9cc62f7646b4c4be5"
     },
     {
-      "version": "20261118061431",
       "name": "creator_live_vod_submission_types",
-      "statements": null
+      "version": "20261118061431",
+      "statement_count": 1,
+      "statements_sha256": "47a2fdd356e3f58bc5c95c4b574121bd4eb959fd71a50f076ce9b46e4ad31402"
     },
     {
-      "version": "20261118061715",
       "name": "live_guest_ticket_claim",
-      "statements": null
+      "version": "20261118061715",
+      "statement_count": 1,
+      "statements_sha256": "193783d5a617bf94fd25fd66df6482d28205973634655028a14bb46cf1629849"
     },
     {
-      "version": "20261118061835",
       "name": "require_verified_email_live_ticket_claim",
-      "statements": null
+      "version": "20261118061835",
+      "statement_count": 1,
+      "statements_sha256": "d8129a2532e89883d6dc1b4ee0a5b413f714a4f580771ff9f2c3177f88dc1f2f"
     },
     {
-      "version": "20261118063107",
       "name": "creator_self_publish_content_context_validation",
-      "statements": null
+      "version": "20261118063107",
+      "statement_count": 1,
+      "statements_sha256": "18a1051ab9532afcb099c19841fe54595f7ae9076ded101519ee938ed09e679a"
     },
     {
-      "version": "20261118063440",
       "name": "allow_guest_ticket_claim_after_expiry",
-      "statements": null
+      "version": "20261118063440",
+      "statement_count": 1,
+      "statements_sha256": "380b74006749c30cad46a2404f6951f906c5cc2dbe5a3f97169cbf4dc64a5fa9"
     },
     {
-      "version": "20261118063741",
       "name": "creator_live_event_self_publish",
-      "statements": null
+      "version": "20261118063741",
+      "statement_count": 1,
+      "statements_sha256": "e44169ee0cc2002d74a366f45e8ee4b4f38ab9714a78b2b0659c42dc1d088b66"
     },
     {
-      "version": "20261118064211",
       "name": "creator_live_event_initial_admission_prices",
-      "statements": null
+      "version": "20261118064211",
+      "statement_count": 1,
+      "statements_sha256": "10b8cccbb02d7eb0f804e8f84359aa1bd5cbb291a7b70f08f1eb377e7bd49895"
     },
     {
-      "version": "20261118064737",
       "name": "provider_registry_priority_runtime_selection",
-      "statements": null
+      "version": "20261118064737",
+      "statement_count": 1,
+      "statements_sha256": "e5e648e01ec078dfe03814d9daaf8e627b5da76dc5f2b5c9189009b1e7539a43"
     },
     {
-      "version": "20261118064909",
       "name": "provider_registry_priority_from_runtime_settings",
-      "statements": null
+      "version": "20261118064909",
+      "statement_count": 1,
+      "statements_sha256": "b51ff887ddc9d8c606c41b0c91e91d8e2e667eda781a5435a80e7f0c6df8ce0e"
     },
     {
-      "version": "20261118065241",
       "name": "provider_admin_vault_secret_resolution",
-      "statements": null
+      "version": "20261118065241",
+      "statement_count": 1,
+      "statements_sha256": "2eca3204cd916f3d22c9d04974edc8fc362cd2158032c79f973202df12f8f179"
     },
     {
-      "version": "20261118065521",
       "name": "provider_test_live_vault_credentials",
-      "statements": null
+      "version": "20261118065521",
+      "statement_count": 1,
+      "statements_sha256": "1261c6dab639afe9443182bb0520ebe868fd4920f4fbdb8c63f5871d19d5516d"
     },
     {
-      "version": "20261118065843",
       "name": "require_webhook_secrets_for_active_payment_and_stream_providers",
-      "statements": null
+      "version": "20261118065843",
+      "statement_count": 1,
+      "statements_sha256": "86db431c0e20658d2abb5f534c59036fe5b568a37978463c1311c4e48347af70"
     },
     {
-      "version": "20261118065922",
       "name": "register_existing_paystack_test_vault_credential",
-      "statements": null
+      "version": "20261118065922",
+      "statement_count": 1,
+      "statements_sha256": "9d771a22995506488d714f5f4bf0666b0dcacf37f9b85bbc3b025e57751e1e65"
     },
     {
-      "version": "20261118070300",
       "name": "atomic_creator_live_event_publish",
-      "statements": null
+      "version": "20261118070300",
+      "statement_count": 1,
+      "statements_sha256": "24920e845789ede0051506f91a0498f321b0d8660323ff74da4106fa854f6cf2"
     },
     {
-      "version": "20261118072107",
       "name": "native_release_domain_routing",
-      "statements": null
+      "version": "20261118072107",
+      "statement_count": 1,
+      "statements_sha256": "04c3aa0e4e8058a31a434ba392448ef63a39ae026c638dd4f57dd744eb4a9442"
     },
     {
-      "version": "20261118072203",
       "name": "release_domain_owner_visibility_and_defaults",
-      "statements": null
+      "version": "20261118072203",
+      "statement_count": 1,
+      "statements_sha256": "a8206ecb6bffe73cf49788a94c98d22b23a3a8362c7e30d59b7f0ab6d6416d37"
     },
     {
-      "version": "20261118073013",
       "name": "set_degametv_domains_and_runtime_release_root",
-      "statements": null
+      "version": "20261118073013",
+      "statement_count": 1,
+      "statements_sha256": "26e915ebe2ff807b445468d0197e2b753522877bb3e93bb78baf6ae25bcdf74b"
     },
     {
-      "version": "20261118073519",
       "name": "canonical_screening_ticket_playback_sessions",
-      "statements": null
+      "version": "20261118073519",
+      "statement_count": 1,
+      "statements_sha256": "f1e5650f8e34aafbf4b9ed16716e3ff4a26492355b3e0b33001076d10dfcc760"
     },
     {
-      "version": "20261118073700",
       "name": "align_playback_sessions_to_canonical_live_tickets",
-      "statements": null
+      "version": "20261118073700",
+      "statement_count": 1,
+      "statements_sha256": "6120063121247a2b73f866d39e98b719e1ca8cce7a75fe868699fec94224a2aa"
     },
     {
-      "version": "20261118073724",
       "name": "mode_aware_canonical_ticket_playback",
-      "statements": null
+      "version": "20261118073724",
+      "statement_count": 1,
+      "statements_sha256": "9eab549d69b0784693eddfbe41cea7f623abb5a5983450d8a401970f898b6d8b"
     },
     {
-      "version": "20261118073813",
       "name": "runtime_domain_root_reconciliation",
-      "statements": null
+      "version": "20261118073813",
+      "statement_count": 1,
+      "statements_sha256": "70b140483d7ff5ff2e54a061a9cae3605d9c11c9f0d0b021fc34c16e9cba1387"
     },
     {
-      "version": "20261118081859",
       "name": "public_guest_catalog_access",
-      "statements": null
+      "version": "20261118081859",
+      "statement_count": 1,
+      "statements_sha256": "46f7a8f28e07fa1608cf102fd2a5ed55b73ab39163dafdd06efdfc3213d875cc"
     },
     {
-      "version": "20261118081915",
       "name": "harden_guest_catalog_column_grants",
-      "statements": null
+      "version": "20261118081915",
+      "statement_count": 1,
+      "statements_sha256": "30b6e58fd2e6ffdc356a2b89e5e628ca734752093eed27c66314d8331d30ee8b"
     },
     {
-      "version": "20261118081934",
       "name": "scope_catalog_admin_policies_to_authenticated",
-      "statements": null
+      "version": "20261118081934",
+      "statement_count": 1,
+      "statements_sha256": "4d00663ec9feb16882ab1b0d068f63326953e864477299aefecc9a0ccee87040"
     },
     {
-      "version": "20261118090425",
       "name": "creator_studio_publish_metadata_contract",
-      "statements": null
+      "version": "20261118090425",
+      "statement_count": 1,
+      "statements_sha256": "16860fbccf7442e4714b84e6f28abde36e314626bf660185188bb42bb5f53312"
     },
     {
-      "version": "20261118090706",
       "name": "creator_release_strategy_metadata",
-      "statements": null
+      "version": "20261118090706",
+      "statement_count": 1,
+      "statements_sha256": "83e725481c5d83560e2e744a6a649de39f017a9ac38a60e253453185ce1ada94"
     },
     {
-      "version": "20261118120106",
       "name": "grant_authenticated_studio_account_access",
-      "statements": null
+      "version": "20261118120106",
+      "statement_count": 1,
+      "statements_sha256": "7fe9d0897c8592c6f61979a9f0e6a4752f86926a63d8ce02988bb5b91cb6299b"
     },
     {
-      "version": "20261118120652",
       "name": "persist_live_event_format_metadata",
-      "statements": null
+      "version": "20261118120652",
+      "statement_count": 1,
+      "statements_sha256": "183332eb28e5236e76eefbc5a3e22e0472ff7c097e64bdae3c5c51dc4a70b2c9"
     },
     {
-      "version": "20261118122139",
       "name": "persist_creator_industry_metadata",
-      "statements": null
+      "version": "20261118122139",
+      "statement_count": 1,
+      "statements_sha256": "b2be41e756eb203adccee37c576cdac76e53b6294595bdcd04b644420fa614e0"
     },
     {
-      "version": "20261118122201",
       "name": "validate_creator_industry_metadata",
-      "statements": null
+      "version": "20261118122201",
+      "statement_count": 1,
+      "statements_sha256": "0311c1d4012bac9eb29fe9126b97d5ed5231fe12150c2abd892e18ce4e93deda"
     },
     {
-      "version": "20261118124053",
       "name": "secure_studio_account_self_status_rpc",
-      "statements": null
+      "version": "20261118124053",
+      "statement_count": 1,
+      "statements_sha256": "42195c497f0547876eebd8744cfae3e45b8fdc49cfaf2c25de636ff0428d5bd9"
     },
     {
-      "version": "20261118130756",
       "name": "secure_studio_account_submission_rpc",
-      "statements": null
+      "version": "20261118130756",
+      "statement_count": 1,
+      "statements_sha256": "0324ab526d588a3b9c8c815ee7eb3c73df9d66cd12344026f1b49f37ed893987"
     },
     {
-      "version": "20261118225453",
       "name": "creator_os_lifecycle_entitlements_and_provider_events",
-      "statements": null
+      "version": "20261118225453",
+      "statement_count": 1,
+      "statements_sha256": "4aa746502549219dfc5cf60ab3aa866b7c5dacfc413b158d58784563324db230"
     },
     {
-      "version": "20261118230054",
       "name": "qualify_pgcrypto_random_bytes",
-      "statements": null
+      "version": "20261118230054",
+      "statement_count": 1,
+      "statements_sha256": "df9f5dba05226fd67adf98450d35fe64b0df2cfb5bfcd6d3198aff2f7c5e735d"
     },
     {
-      "version": "20261118230226",
       "name": "creator_os_hot_path_indexes",
-      "statements": null
+      "version": "20261118230226",
+      "statement_count": 1,
+      "statements_sha256": "bb2d33889c35ff2916258ab17969272151e01cc398babe434de7ee95f6181911"
     },
     {
-      "version": "20261119055046",
       "name": "global_runtime_localization_and_safe_release_control_plane",
-      "statements": null
+      "version": "20261119055046",
+      "statement_count": 1,
+      "statements_sha256": "2ccd9e8f265c105afe67dd7a6a0731a4ae5b68ddcad34c9f8dec38d70a30ee52"
     },
     {
-      "version": "20261119055805",
       "name": "add_vault_managed_fx_rates_provider_capability",
-      "statements": null
+      "version": "20261119055805",
+      "statement_count": 1,
+      "statements_sha256": "c42552f3ce354f3c5bd744aebb7e8699f120af1bf160ab16ebec90f261315446"
     },
     {
-      "version": "20261119060309",
       "name": "seed_runtime_feature_control_baseline",
-      "statements": null
+      "version": "20261119060309",
+      "statement_count": 1,
+      "statements_sha256": "bb460e459b1f1164fdf99f8ea043370a7f231d5174c2037bd8a2ef43de53cc28"
     },
     {
-      "version": "20261119063139",
       "name": "configurable_platform_base_currency_and_retire_static_fx_rates",
-      "statements": null
+      "version": "20261119063139",
+      "statement_count": 1,
+      "statements_sha256": "2dc71578d731593493be7671f2654157b7c455c0a18b0572eec10684709f1895"
     },
     {
-      "version": "20261119063321",
       "name": "index_uncovered_public_foreign_keys",
-      "statements": null
+      "version": "20261119063321",
+      "statement_count": 1,
+      "statements_sha256": "e44bff5475cb765cdb397ac62cdd77ec1785489b15f234bc251c4525ef39f101"
     },
     {
-      "version": "20261119063337",
       "name": "optimize_rls_auth_function_initplans",
-      "statements": null
+      "version": "20261119063337",
+      "statement_count": 1,
+      "statements_sha256": "b1ae0c2dd013d91bc49b5bc31559029419afe85a1f5afb533fab310781bd2800"
     },
     {
-      "version": "20261119063359",
       "name": "wallet_balances_by_currency",
-      "statements": null
+      "version": "20261119063359",
+      "statement_count": 1,
+      "statements_sha256": "74cd81602dcb14cf083d687d0a3edcf929b009d65592f949e6f3041a6806751d"
     },
     {
-      "version": "20261119063919",
       "name": "expand_country_currency_rules_to_iso_territories",
-      "statements": null
+      "version": "20261119063919",
+      "statement_count": 1,
+      "statements_sha256": "18a02740d3db2b9e6a15786d66e5433d02f4e68cfbf71f8423f06d60d6c381f9"
     },
     {
-      "version": "20261119064013",
       "name": "secure_multi_currency_wallet_withdrawal_requests",
-      "statements": null
+      "version": "20261119064013",
+      "statement_count": 1,
+      "statements_sha256": "4343958052ef22af19edcb8ebb432952c6cb05d0be6700a05fe9fc868fcc60f3"
     },
     {
-      "version": "20261119064059",
       "name": "fix_wallet_withdrawal_audit_entity_uuid",
-      "statements": null
+      "version": "20261119064059",
+      "statement_count": 1,
+      "statements_sha256": "b2f45c65273c65d76572a07d65c4264d787999095000d3eca30602d2e8c6768f"
     },
     {
-      "version": "20261119064344",
       "name": "seed_global_route_feature_controls",
-      "statements": null
+      "version": "20261119064344",
+      "statement_count": 1,
+      "statements_sha256": "be1cac8f0cd5d571da8749a2a286cc040a1cf97f3735ed91d196fa4df2fb0ae4"
     },
     {
-      "version": "20261119064406",
       "name": "seed_admin_dashboard_marketing_feature_controls",
-      "statements": null
+      "version": "20261119064406",
+      "statement_count": 1,
+      "statements_sha256": "300507d4ad9ef37c8659ad7011e8d4dcc0698556683e87d306808cbbc19199e9"
     },
     {
-      "version": "20261119064426",
       "name": "enforce_canary_before_full_feature_release",
-      "statements": null
+      "version": "20261119064426",
+      "statement_count": 1,
+      "statements_sha256": "6b64f95377ec2a3fc9d3e6d62ca2965b8d68b3c48e08b2ed23e6f2e14486fb2a"
     },
     {
-      "version": "20261119064801",
       "name": "add_provider_routing_priority_control",
-      "statements": null
+      "version": "20261119064801",
+      "statement_count": 1,
+      "statements_sha256": "6d661063298eeda25106178d56ed533d0e2beb76b9cb018ba2e2726488d8f92c"
     },
     {
-      "version": "20261119065704",
       "name": "global_currency_guest_order_and_provider_mode",
-      "statements": null
+      "version": "20261119065704",
+      "statement_count": 1,
+      "statements_sha256": "56beebe22a70b92d1ad8fd8f4990e371324033c3717ac44b97ac066a8d9ecf43"
     },
     {
-      "version": "20261119065807",
       "name": "preserve_live_payment_major_amount_and_guest_claim_recovery",
-      "statements": null
+      "version": "20261119065807",
+      "statement_count": 1,
+      "statements_sha256": "055ff7e18eaf4da04c610fe83a7165b85714b546921fb2de70a478fc3786fc39"
     },
     {
-      "version": "20261119070104",
       "name": "claim_guest_live_payment_email_delivery",
-      "statements": null
+      "version": "20261119070104",
+      "statement_count": 1,
+      "statements_sha256": "9d8a6f40107738ca17e6fec36acb1e2e11a2a455f8c488e61c52f07dce1bc1b5"
     },
     {
-      "version": "20261119070122",
       "name": "allow_claiming_live_payment_email_before_fulfillment",
-      "statements": null
+      "version": "20261119070122",
+      "statement_count": 1,
+      "statements_sha256": "a6f9ad3a8bf5a7b6f55f83360c81833b76c1b5020a4326b622d7437d86114775"
     },
     {
-      "version": "20261119070334",
       "name": "creator_revenue_ledger_for_global_ticket_sales",
-      "statements": null
+      "version": "20261119070334",
+      "statement_count": 1,
+      "statements_sha256": "75d6dba3910609b185f353f671ca42abff92da55814a1c3a788d99d229c9956a"
     },
     {
-      "version": "20261119070412",
       "name": "central_payment_refunds_and_creator_ledger_reversal",
-      "statements": null
+      "version": "20261119070412",
+      "statement_count": 1,
+      "statements_sha256": "b205ee7a582d19b0ec70240ecc238c29a9315c731383e8c1a4dddd0394049f1b"
     },
     {
-      "version": "20261119070529",
       "name": "make_refund_finalization_retryable",
-      "statements": null
+      "version": "20261119070529",
+      "statement_count": 1,
+      "statements_sha256": "e4d3ae414b95fb1c0452297ffe73c3cbaf01a68e4acf4930a7cde02ed867b66e"
     },
     {
-      "version": "20261119070625",
       "name": "retain_provider_checkout_references",
-      "statements": null
+      "version": "20261119070625",
+      "statement_count": 1,
+      "statements_sha256": "30b04221ee4cbf8846b2f83939c9f7431b3e7ac11f730f05bf11802ec74eb4c4"
     },
     {
-      "version": "20261119071027",
       "name": "tighten_public_rpc_grants_and_refund_fk_indexes",
-      "statements": null
+      "version": "20261119071027",
+      "statement_count": 1,
+      "statements_sha256": "19ab2f5d62d84b9f95c3c00d1fa3f5b5bc1f8ad2cc45185ad6a8a7f0cfb5d934"
     },
     {
-      "version": "20261119071329",
       "name": "creator_pricing_in_platform_base_currency",
-      "statements": null
+      "version": "20261119071329",
+      "statement_count": 1,
+      "statements_sha256": "04223b8093e6f6504c707c5a845d90082b5dbae4e316ef85159b97f6de71c925"
     },
     {
-      "version": "20261119074220",
       "name": "scheduled_presales_private_screenings_gifting_and_settlement_holds",
-      "statements": null
+      "version": "20261119074220",
+      "statement_count": 1,
+      "statements_sha256": "4220ff69484342a1f262e9da42e97cd80fc83156455d4ff131c8c018c877a179"
     },
     {
-      "version": "20261119074256",
       "name": "require_verified_event_delivery_before_creator_settlement",
-      "statements": null
+      "version": "20261119074256",
+      "statement_count": 1,
+      "statements_sha256": "59e4c36e111a0dd9a91c8e9b758a79b16df3bc1314a2cddc6d71c4a51456f453"
     },
     {
-      "version": "20261120004747",
       "name": "settlement_hold_release_after_verified_delivery",
-      "statements": null
+      "version": "20261120004747",
+      "statement_count": 1,
+      "statements_sha256": "880921b00e0e33a92a168e427d63ec2d8c435c2764e3c72607635298b4ec2192"
     },
     {
-      "version": "20261120004804",
       "name": "restrict_public_event_discovery_visibility",
-      "statements": null
+      "version": "20261120004804",
+      "statement_count": 1,
+      "statements_sha256": "a941ea90f8dee0900ecab6eccd766b5d2d47a450aaf51fe659e764c3490c6330"
     },
     {
-      "version": "20261120005548",
       "name": "restrict_direct_access_to_event_financial_tables",
-      "statements": null
+      "version": "20261120005548",
+      "statement_count": 1,
+      "statements_sha256": "3af5ad6d1de5ddd7da7e3d895e270dd3cd901f78ae8de4d3c3404b5ff22f71fb"
     },
     {
-      "version": "20261120005608",
       "name": "atomic_early_bird_capacity_reservations",
-      "statements": null
+      "version": "20261120005608",
+      "statement_count": 1,
+      "statements_sha256": "04e2a8764d7d2bd6c48824c2514369825968684bb189c6cd360ff5bcb704eb22"
     },
     {
-      "version": "20261120005650",
       "name": "count_paid_early_bird_tickets",
-      "statements": null
+      "version": "20261120005650",
+      "statement_count": 1,
+      "statements_sha256": "c41628909da9edf6bdb8e2986f6deaed3ed09c658a5ebf469f23a70c7dc2ed09"
     },
     {
-      "version": "20261120005723",
       "name": "enforce_event_settlement_before_wallet_eligibility",
-      "statements": null
+      "version": "20261120005723",
+      "statement_count": 1,
+      "statements_sha256": "cb3631bf0214071f8f01fb30afa0b8ae8f04d9c4a259e30e62f272221b82f538"
     },
     {
-      "version": "20261120005731",
       "name": "count_canonical_ticket_sales_for_early_bird",
-      "statements": null
+      "version": "20261120005731",
+      "statement_count": 1,
+      "statements_sha256": "3ed3310325a54a39a040e4c6654e757364f126d7b601b970029e4e3959dd5e1a"
     },
     {
-      "version": "20261120010000",
       "name": "event_notification_outbox_worker_claim",
-      "statements": null
+      "version": "20261120010000",
+      "statement_count": 1,
+      "statements_sha256": "821c3aac3b3d916926f6d8367142dd1986ee770fd10b06e97afb218bd7a3e21a"
     },
     {
-      "version": "20261120010029",
       "name": "schedule_settlement_and_event_reservation_maintenance",
-      "statements": null
+      "version": "20261120010029",
+      "statement_count": 1,
+      "statements_sha256": "3681d576486f32f4c431100caf4fc561ec9863804b0f66e86de0fcc4bf29a2c2"
     },
     {
-      "version": "20261120010118",
       "name": "revoke_early_bird_trigger_function_execute",
-      "statements": null
+      "version": "20261120010118",
+      "statement_count": 1,
+      "statements_sha256": "2b5f7290b97e3bff09c16ce22ad544f68caf8ccd5fcc8ac3fae35d271b950936"
     },
     {
-      "version": "20261120010231",
       "name": "secure_free_ticket_claim_for_private_events",
-      "statements": null
+      "version": "20261120010231",
+      "statement_count": 1,
+      "statements_sha256": "aa52cd6bd1a5ebcbfc1135fe2b75a70fca4fea7ecff73c0a218e761f45c234e6"
     },
     {
-      "version": "20261120010320",
       "name": "event_contribution_payment_and_settlement",
-      "statements": null
+      "version": "20261120010320",
+      "statement_count": 1,
+      "statements_sha256": "a431d9e91432f4d4ef7b65d295f995e9943f351847ca87135df909e4cba8c0af"
     },
     {
-      "version": "20261120010449",
       "name": "release_contribution_ledger_after_event_hold",
-      "statements": null
+      "version": "20261120010449",
+      "statement_count": 1,
+      "statements_sha256": "0ec1d9b97ff4bbec546abaf7117ef1c3656dcc2ffdeb49f72cdd2ae86ab3eded"
     },
     {
-      "version": "20261120010624",
       "name": "creator_contribution_history_rpc",
-      "statements": null
+      "version": "20261120010624",
+      "statement_count": 1,
+      "statements_sha256": "e596832a570a1cd5e4882af19c39f510383d5c9f43a7fed9f0f5ce322f66f3ed"
     },
     {
-      "version": "20261120010644",
       "name": "public_event_contribution_feed",
-      "statements": null
+      "version": "20261120010644",
+      "statement_count": 1,
+      "statements_sha256": "4bde9b3f90014b6200274e9e844ec695867bf96b84ed4ff19fcbad15eb45ef9a"
     },
     {
-      "version": "20261120010653",
       "name": "allow_live_stream_invitation_feed",
-      "statements": null
+      "version": "20261120010653",
+      "statement_count": 1,
+      "statements_sha256": "d4c704fdfee72cc2bd3a42bcfae6e806fbf1ebb2879dba29b7eadb2293b404e8"
     },
     {
-      "version": "20261120010928",
       "name": "mark_event_settlement_hold_refunded",
-      "statements": null
+      "version": "20261120010928",
+      "statement_count": 1,
+      "statements_sha256": "22f2135c7e7cfb686f1e4c4de495b869a90877a3162951d5f4c325ae8905c351"
     },
     {
-      "version": "20261120011133",
       "name": "event_contribution_refund_support",
-      "statements": null
+      "version": "20261120011133",
+      "statement_count": 1,
+      "statements_sha256": "1f2385afed56c834840d81b333b57744b6f6e90c5dc4a6fd7197ae5a47f89510"
     },
     {
-      "version": "20261120011237",
       "name": "schedule_private_event_notification_delivery",
-      "statements": null
+      "version": "20261120011237",
+      "statement_count": 1,
+      "statements_sha256": "511b19ae79289e61e0e7af9e00b1561bfe0b5bb3b5aafe4efc1299ef1f500d80"
     },
     {
-      "version": "20261120011409",
       "name": "public_read_enabled_currency_rules",
-      "statements": null
+      "version": "20261120011409",
+      "statement_count": 1,
+      "statements_sha256": "96b0484ebec580084dd89f4ab6f5a54a07fec34b47839ccfdf4294bd759c5b3a"
     },
     {
-      "version": "20261120011532",
       "name": "notify_creator_on_contribution",
-      "statements": null
+      "version": "20261120011532",
+      "statement_count": 1,
+      "statements_sha256": "df31c40b9d85eb1fc986f1d267fa8cb90999e0dac797bcf1cca6b3b74c01e92f"
     },
     {
-      "version": "20261120011603",
       "name": "event_cancellation_notifications",
-      "statements": null
+      "version": "20261120011603",
+      "statement_count": 1,
+      "statements_sha256": "dadb0ee07150f80e143afe2458b89aad71bcb916494cccd0f14bcc795f476cae"
     },
     {
-      "version": "20261120011635",
       "name": "block_free_claim_after_event_cancellation",
-      "statements": null
+      "version": "20261120011635",
+      "statement_count": 1,
+      "statements_sha256": "5e4575438261ca7737632aa0ac5e209cce08ea78d2503bbeab64967e60452dbc"
     },
     {
-      "version": "20261120013052",
       "name": "support_center_foundation",
-      "statements": null
+      "version": "20261120013052",
+      "statement_count": 1,
+      "statements_sha256": "ac157ffbf9f5a3fe33366e55ce613acfcb01a05f5e07c01115d7c81e5a4d2307"
     },
     {
-      "version": "20261120013102",
       "name": "support_agent_workflow_and_private_grants",
-      "statements": null
+      "version": "20261120013102",
+      "statement_count": 1,
+      "statements_sha256": "dbaf6dc4b4e9e20bdbb0ed4a6f5db304360ab0d419c1c8fd45b4a294fe7631df"
     },
     {
-      "version": "20261120013222",
       "name": "support_least_privilege_table_grants",
-      "statements": null
+      "version": "20261120013222",
+      "statement_count": 1,
+      "statements_sha256": "69a8f79ad02b16f54bbf6af22bdc3d39b49541b0a9c1802800d2f7ccb0341762"
     },
     {
-      "version": "20261120013243",
       "name": "support_realtime_publication",
-      "statements": null
+      "version": "20261120013243",
+      "statement_count": 1,
+      "statements_sha256": "3a783927242860072a41f6a58eab525264d144a462d50c5a1662eb5e2e4a7682"
     },
     {
-      "version": "20261120013536",
       "name": "universal_content_tipping_and_gift_catalog",
-      "statements": null
+      "version": "20261120013536",
+      "statement_count": 1,
+      "statements_sha256": "9350bd349a5a8567c6871b15be3e87ea25bdc6d4d4a4f7ff081e593e80ca5f76"
     },
     {
-      "version": "20261120013602",
       "name": "content_support_feed_and_creator_history",
-      "statements": null
+      "version": "20261120013602",
+      "statement_count": 1,
+      "statements_sha256": "2a3773b680902fa06e1636885be17bb48610ed9095aa6edd378c7c894092f873"
     },
     {
-      "version": "20261120013718",
       "name": "allow_gift_catalog_currency_variants",
-      "statements": null
+      "version": "20261120013718",
+      "statement_count": 1,
+      "statements_sha256": "4cca7347b39c0f8906993c8eb4d381dad17981faa9e53a4774cee31be76d8db0"
     },
     {
-      "version": "20261120013758",
       "name": "support_agent_inbox_sla_and_message_lifecycle",
-      "statements": null
+      "version": "20261120013758",
+      "statement_count": 1,
+      "statements_sha256": "ab20c3681371b59a1817bf4fa85f28df6fc631aca5b5af2f11fe84c4645d7660"
     },
     {
-      "version": "20261120013850",
       "name": "support_agent_queue_and_message_lifecycle",
-      "statements": null
+      "version": "20261120013850",
+      "statement_count": 1,
+      "statements_sha256": "bd9b6b2d964599e1915571c22ff1cd20e9272029b3c3f0767a8cf920fde6adf1"
     },
     {
-      "version": "20261120013852",
       "name": "unified_user_support_transaction_history",
-      "statements": null
+      "version": "20261120013852",
+      "statement_count": 1,
+      "statements_sha256": "834b63f0887de343685ca2710097d43b31793a71410dac1038c8007efc9dbf42"
     },
     {
-      "version": "20261120013931",
       "name": "restrict_support_agent_ticket_assignment_and_replies",
-      "statements": null
+      "version": "20261120013931",
+      "statement_count": 1,
+      "statements_sha256": "3b299d852472f72aae13d5aa2ec2a3609097104c1188db5074d790facc99806c"
     },
     {
-      "version": "20261120013944",
       "name": "content_contribution_notification_outbox_support",
-      "statements": null
+      "version": "20261120013944",
+      "statement_count": 1,
+      "statements_sha256": "4c5f8d7a2023fbcf9fd045e979e8bf3aaaf0710f29e9b186de0611c373c7dc17"
     },
     {
-      "version": "20261120013958",
       "name": "fix_contribution_ledger_idempotency",
-      "statements": null
+      "version": "20261120013958",
+      "statement_count": 1,
+      "statements_sha256": "7105f80b5b2b87668e002a6e570cec21e6a40c55eccb161c2720e29d2b697505"
     },
     {
-      "version": "20261120014004",
       "name": "support_live_chat_channel_and_knowledgebase_admin",
-      "statements": null
+      "version": "20261120014004",
+      "statement_count": 1,
+      "statements_sha256": "8fd897d295445623aa56baf033ac897ad05df5e6af8e4fc85a0aa25ca28ac98c"
     },
     {
-      "version": "20261120014049",
       "name": "gift_visual_metadata_in_public_support_feeds",
-      "statements": null
+      "version": "20261120014049",
+      "statement_count": 1,
+      "statements_sha256": "79a92501062ed81e1080167a4199a4e3457f946f9d83a3c601f041902bc4c3e4"
     },
     {
-      "version": "20261120014055",
       "name": "revalidate_content_settlement_target_updates",
-      "statements": null
+      "version": "20261120014055",
+      "statement_count": 1,
+      "statements_sha256": "2702c8218c09841bdc45666ddee12bfe4f94b3a49d8fa738be4a3ab7296429c3"
     },
     {
-      "version": "20261120014207",
       "name": "support_live_chat_and_knowledgebase_admin",
-      "statements": null
+      "version": "20261120014207",
+      "statement_count": 1,
+      "statements_sha256": "dd39b2d8e5430c4d1b4217e7c499a3a822b9bbfaf8ed42d47d677b766c5581fc"
     },
     {
-      "version": "20261120014211",
       "name": "support_column_level_privileges_and_ticket_integrity",
-      "statements": null
+      "version": "20261120014211",
+      "statement_count": 1,
+      "statements_sha256": "9752506f32810e157adbec485bd3dc1909aec01b15ee9716309572f876fe7014"
     },
     {
-      "version": "20261120014219",
       "name": "allow_admin_agent_upsert_conflict_key",
-      "statements": null
+      "version": "20261120014219",
+      "statement_count": 1,
+      "statements_sha256": "d91fece9947ede782901a78e3d3ba6e02a5a9cae98d5bd248d84b00f93dcf008"
     },
     {
-      "version": "20261120014258",
       "name": "reopen_resolved_support_tickets_on_user_reply",
-      "statements": null
+      "version": "20261120014258",
+      "statement_count": 1,
+      "statements_sha256": "82261a4e72c63c4f0f5938ab3cf613b140c168fb837efbe54803f9f5d566d941"
     },
     {
-      "version": "20261120014338",
       "name": "configurable_support_sla_policies_and_deadlines",
-      "statements": null
+      "version": "20261120014338",
+      "statement_count": 1,
+      "statements_sha256": "252af92aad22154db6e33e8ae365f4a7696b30e95608610a6bb04b671f836789"
     },
     {
-      "version": "20261120014359",
       "name": "record_support_first_response_sla",
-      "statements": null
+      "version": "20261120014359",
+      "statement_count": 1,
+      "statements_sha256": "b7245393f9d2a19761fc5dfe44fc900485e5819e3d400f08fa1d44a912a90703"
     },
     {
-      "version": "20261120014459",
       "name": "private_support_attachments_and_message_validation",
-      "statements": null
+      "version": "20261120014459",
+      "statement_count": 1,
+      "statements_sha256": "564303a00822988468813cb9c83d535dabf4d51189463d3b70d9bfea6feb7894"
     },
     {
-      "version": "20261120014521",
       "name": "improve_wallet_support_transaction_counterparties",
-      "statements": null
+      "version": "20261120014521",
+      "statement_count": 1,
+      "statements_sha256": "8952c3ae65e553b50c6ac714ce8fd6fd5bbb2ea278f19854da5d47f57ab86a43"
     },
     {
-      "version": "20261120014552",
       "name": "hide_internal_support_attachments_from_ticket_owners",
-      "statements": null
+      "version": "20261120014552",
+      "statement_count": 1,
+      "statements_sha256": "67fd8200fc9f1226170100c865c0616d8d78afe7576a26182c18e9c7cd76787e"
     },
     {
-      "version": "20261120014903",
       "name": "contribution_checkout_idempotency",
-      "statements": null
+      "version": "20261120014903",
+      "statement_count": 1,
+      "statements_sha256": "361fd591799f2e5cbd4a1ccb4375030465b6b33d02a4ac5b99de6b6b632525df"
     },
     {
-      "version": "20261120015009",
       "name": "restrict_wallet_ledger_to_read_only_clients",
-      "statements": null
+      "version": "20261120015009",
+      "statement_count": 1,
+      "statements_sha256": "1006191cc536a32cf018d7389b171bd2185933ad0ed96e98b76d11150028d199"
     },
     {
-      "version": "20261120015027",
       "name": "restrict_withdrawal_request_client_mutations",
-      "statements": null
+      "version": "20261120015027",
+      "statement_count": 1,
+      "statements_sha256": "247751d00f580832730b349869ba203462359510977e7372e7cae1cc62ee2cf2"
     },
     {
-      "version": "20261120015123",
       "name": "unified_authenticated_wallet_activity",
-      "statements": null
+      "version": "20261120015123",
+      "statement_count": 1,
+      "statements_sha256": "ee4bf3b27cadfdd70f5c24380a3ca072a5962b610d3008189a318d7872dda875"
     },
     {
-      "version": "20261120015300",
       "name": "protect_live_stream_credentials_from_client_reads",
-      "statements": null
+      "version": "20261120015300",
+      "statement_count": 1,
+      "statements_sha256": "81f09af2a5d5740eb2e8466bd71899837326186411b76d87926903b2f90408c8"
     },
     {
-      "version": "20261120015354",
       "name": "secure_public_catalog_views",
-      "statements": null
+      "version": "20261120015354",
+      "statement_count": 1,
+      "statements_sha256": "05418c00b844fd481212f5dfd75ada3d62c0d9a3251f4e399baa2e9a91e7106d"
     },
     {
-      "version": "20261120015440",
       "name": "public_catalog_views_select_only",
-      "statements": null
+      "version": "20261120015440",
+      "statement_count": 1,
+      "statements_sha256": "6f208986edc56a40f8c5de033a85dd8ba9e0f588c633c5dbefe2c234148cdd7a"
     },
     {
-      "version": "20261120015503",
       "name": "public_content_catalog_creation_sorting",
-      "statements": null
+      "version": "20261120015503",
+      "statement_count": 1,
+      "statements_sha256": "622137d818fefef3d45d0f16b16b5aca37e0bff4c721bb3284ae2e4084779317"
     },
     {
-      "version": "20261120015620",
       "name": "isolate_public_catalogue_from_creator_media",
-      "statements": null
+      "version": "20261120015620",
+      "statement_count": 1,
+      "statements_sha256": "9b438283063d1e8544f8c8161f7de5f22317bb58801d076b2b89ed32c04f66e7"
     },
     {
-      "version": "20261120015658",
       "name": "extend_public_screening_checkout_fields",
-      "statements": null
+      "version": "20261120015658",
+      "statement_count": 1,
+      "statements_sha256": "5d9230daf0e008f65700d8bc59b4b6cfd646d3df832bb62afc1a1849331fb2f0"
     },
     {
-      "version": "20261120015926",
       "name": "authorize_legacy_screening_ticket_playback",
-      "statements": null
+      "version": "20261120015926",
+      "statement_count": 1,
+      "statements_sha256": "a5613d7d9832264128bf3e8269d8a3c055ec1841f47c49e46041ccbbb386938b"
     },
     {
-      "version": "20261120020047",
       "name": "fail_closed_legacy_playback_session_authorization",
-      "statements": null
+      "version": "20261120020047",
+      "statement_count": 1,
+      "statements_sha256": "b423dfa79f7e78d913d7125be412b4f04bd62de65bc693c3f8a874423566c52c"
     },
     {
-      "version": "20261120020218",
       "name": "unify_screening_playback_concurrency_limits",
-      "statements": null
+      "version": "20261120020218",
+      "statement_count": 1,
+      "statements_sha256": "a6123cfd81005c49c635a22c6af0c2d2df7c4ff4adb51ce6d93001f2165a88ef"
     },
     {
-      "version": "20261120020550",
       "name": "secure_column_scoped_public_catalogue",
-      "statements": null
+      "version": "20261120020550",
+      "statement_count": 1,
+      "statements_sha256": "d404ac63048fa90f8436ffc411a1536f4a8242ef6bdada5818721412f4ee493c"
     },
     {
-      "version": "20261120020655",
       "name": "restrict_client_financial_and_identity_table_mutations",
-      "statements": null
+      "version": "20261120020655",
+      "statement_count": 1,
+      "statements_sha256": "78f1fe2b98f3255e48c396b9faa51a43a94962a27ea89945776c8cdde58e7ab4"
     },
     {
-      "version": "20261120020759",
       "name": "restrict_tenant_channel_and_promo_public_data",
-      "statements": null
+      "version": "20261120020759",
+      "statement_count": 1,
+      "statements_sha256": "9f4e0f0668c32cd96d70b7279440efe1a75a680bbaaf3547e8eb9df7e5e402b2"
     },
     {
-      "version": "20261120021040",
       "name": "admin_tenant_inventory_and_status_controls",
-      "statements": null
+      "version": "20261120021040",
+      "statement_count": 1,
+      "statements_sha256": "ce329b47b27cbcc13b652ce1b9c19a943c499ec2d42b655011eb4785019df9a9"
     },
     {
-      "version": "20261120021124",
       "name": "support_ticket_reopen_and_customer_rating",
-      "statements": null
+      "version": "20261120021124",
+      "statement_count": 1,
+      "statements_sha256": "5de2e88d4fe9da32e655890790ea8e5f0db7e410e8beb1ac87d836cdb132d5aa"
     },
     {
-      "version": "20261120021233",
       "name": "provider_health_status_tracking",
-      "statements": null
+      "version": "20261120021233",
+      "statement_count": 1,
+      "statements_sha256": "1b1017a4f008b820b32d68314c2f0516689603046c34908235d56379a3b33841"
     },
     {
-      "version": "20261120021406",
       "name": "route_only_to_healthy_provider_bindings",
-      "statements": null
+      "version": "20261120021406",
+      "statement_count": 1,
+      "statements_sha256": "0edb04890fd24d10108820eed976434e794b113024b12cca294232622dfe7c65"
     },
     {
-      "version": "20261120021502",
       "name": "expose_public_event_visibility_flags_in_catalogue",
-      "statements": null
+      "version": "20261120021502",
+      "statement_count": 1,
+      "statements_sha256": "90e41e0864a3bb7d6d27e8583e3df97125f1c40d6adee94b2cd1ec14b7f1bb66"
     },
     {
-      "version": "20261120022851",
       "name": "phase1_platform_foundations",
-      "statements": null
+      "version": "20261120022851",
+      "statement_count": 1,
+      "statements_sha256": "b9be8bf42bd9a7cf1093d5de21576faf0ed70f4e75437ff79d6e02997ba64ea6"
     },
     {
-      "version": "20261120023008",
       "name": "phase1_runtime_adapters",
-      "statements": null
+      "version": "20261120023008",
+      "statement_count": 1,
+      "statements_sha256": "8e40d0a8cc56bb7876433b560eac3409aee75ccbaeb7efd7dc0502a554e838e6"
     },
     {
-      "version": "20261120023626",
       "name": "allow_ai_provider_capabilities",
-      "statements": null
+      "version": "20261120023626",
+      "statement_count": 1,
+      "statements_sha256": "92d06356c0d3dc591c96c199164ec367d342c7de152dbccb3a2c39be92c4a0cd"
     },
     {
-      "version": "20261120023813",
       "name": "financial_currency_snapshots",
-      "statements": null
+      "version": "20261120023813",
+      "statement_count": 1,
+      "statements_sha256": "1b2e53131d0bb65b5f8ad9189632aaa3f65763dddbaadd074c6fcc43f57d8d0a"
     },
     {
-      "version": "20261120024254",
       "name": "harden_financial_currency_snapshots_and_classify_internal_tables",
-      "statements": null
+      "version": "20261120024254",
+      "statement_count": 1,
+      "statements_sha256": "7a8fbc3a1b3f242d2b6b1052a662acad66ab44737b0e1eb1d0d90645798087c4"
     },
     {
-      "version": "20261120024312",
       "name": "fix_currency_snapshot_safe_ticket_lookup",
-      "statements": null
+      "version": "20261120024312",
+      "statement_count": 1,
+      "statements_sha256": "2cb5a10f2da79804270e4edefb13dbbc193fca77932f5f27e52a32c294c40782"
     },
     {
-      "version": "20261120024424",
       "name": "atomic_platform_release_transitions",
-      "statements": null
+      "version": "20261120024424",
+      "statement_count": 1,
+      "statements_sha256": "19c8dad0830f6912aca1398a9c61a8c749475d477b055849294b75b714e0b6f4"
     },
     {
-      "version": "20261120024502",
       "name": "fix_atomic_release_actor_verification",
-      "statements": null
+      "version": "20261120024502",
+      "statement_count": 1,
+      "statements_sha256": "2a16423d8354e6df5413ba9b800b6ab1f81ce8db6ee79effb581c3c541155b15"
     },
     {
+      "name": "enable_ordered_multi_provider_failover",
       "version": "20261120024654",
-      "name": "enable_ordered_multi_provider_failover",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "8fa83c75f431b8c38b1c85b65b29fc443058e3ffeaa533e9c8a0a6d004424a02"
     },
     {
+      "name": "enable_ordered_multi_provider_failover",
       "version": "20261120024733",
-      "name": "enable_ordered_multi_provider_failover",
-      "statements": null
+      "statement_count": 1,
+      "statements_sha256": "7aba257a9bae4df5d56ad5b24c5e4239acd85b7ffd9bcd06b481e90ef30056be"
     },
     {
-      "version": "20261120024755",
       "name": "remove_single_provider_enforcement_trigger",
-      "statements": null
+      "version": "20261120024755",
+      "statement_count": 1,
+      "statements_sha256": "f0c2a76ec0bf1138d79c038c11b57e1ddabf9527d38dbeba60a9a496b952ebd3"
     },
     {
-      "version": "20261120024956",
       "name": "derive_only_authoritative_settlement_currency",
-      "statements": null
+      "version": "20261120024956",
+      "statement_count": 1,
+      "statements_sha256": "e1bbb199594e4ed3994da5d7b1d31b5022b4dc5cd55da7d56b930329ee410cbf"
     },
     {
-      "version": "20261120025052",
       "name": "version_vault_provider_secret_rotations",
-      "statements": null
+      "version": "20261120025052",
+      "statement_count": 1,
+      "statements_sha256": "df1f458d17962db22fb399eb0761b5e6abab328165e007cf9fbbfc0b2323d91c"
     },
     {
-      "version": "20261120025151",
       "name": "reactivate_existing_provider_vault_versions",
-      "statements": null
+      "version": "20261120025151",
+      "statement_count": 1,
+      "statements_sha256": "df2a79ccd0bd8a92118d3ea3574f47dbf675bfde2571f3e8987fcc3a79b4da1f"
     },
     {
-      "version": "20261120030048",
       "name": "canonicalize_provider_priority_order",
-      "statements": null
+      "version": "20261120030048",
+      "statement_count": 1,
+      "statements_sha256": "6a51eec189a92b6d79cae98132928a072d4522e46ac2e6accb30fb87c0df4400"
     },
     {
-      "version": "20261120030256",
       "name": "classify_graphql_and_scope_public_content",
-      "statements": null
+      "version": "20261120030256",
+      "statement_count": 1,
+      "statements_sha256": "bd42e563ee1f48ead6d7ab598a8af5f0ad267d7b9a1a03ed14d4530b3412640a"
     },
     {
-      "version": "20261120030343",
       "name": "restrict_withdrawal_bank_account_access",
-      "statements": null
+      "version": "20261120030343",
+      "statement_count": 1,
+      "statements_sha256": "87ddf85143315840735671e6b91921d74311402e32e42023b97aee015fdc46e0"
     },
     {
-      "version": "20261120030402",
       "name": "atomic_withdrawal_approval_transitions",
-      "statements": null
+      "version": "20261120030402",
+      "statement_count": 1,
+      "statements_sha256": "0c389139145e786ec35d8b53ca9f33cdd1dddbb119d9c384289f884210aec919"
     },
     {
-      "version": "20261120030823",
       "name": "vault_encrypt_withdrawal_bank_details",
-      "statements": null
+      "version": "20261120030823",
+      "statement_count": 1,
+      "statements_sha256": "2a251b17d486aaab77bcdc6a72850e04fbfc813b59fdc23bac21583951f21ed7"
     },
     {
-      "version": "20261120030831",
       "name": "hide_vault_references_from_withdrawal_transition",
-      "statements": null
+      "version": "20261120030831",
+      "statement_count": 1,
+      "statements_sha256": "6fa94ac1cfdf4495dd4a117534a8e7c741a16839014090a8e97d193b61728bf9"
     },
     {
-      "version": "20261120030928",
       "name": "enforce_vault_only_withdrawal_bank_data",
-      "statements": null
+      "version": "20261120030928",
+      "statement_count": 1,
+      "statements_sha256": "6354215f0e5dd05357def338db2f60053871e8c7cde03a9338273bb59fed6a9a"
     },
     {
-      "version": "20261120031318",
       "name": "validate_normalized_withdrawal_account_identifier",
-      "statements": null
+      "version": "20261120031318",
+      "statement_count": 1,
+      "statements_sha256": "0124707ffa7f61784a69b64e491aca7541969c6286816323e7f2ab6bdb993ce8"
     },
     {
-      "version": "20261120031656",
       "name": "capture_high_risk_platform_security_alerts",
-      "statements": null
+      "version": "20261120031656",
+      "statement_count": 1,
+      "statements_sha256": "c0d41f392c2928e6ce832bed0a1f2b2593f1edb4b2f2b7917ffc4bc980daedc9"
     },
     {
-      "version": "20261120031710",
       "name": "atomic_security_alert_resolution",
-      "statements": null
+      "version": "20261120031710",
+      "statement_count": 1,
+      "statements_sha256": "04bd2ee94b8ae19feb97e5f4697661025827346f8f18f0294035b8a4d9933507"
     },
     {
-      "version": "20261120031936",
       "name": "retire_legacy_provider_and_runtime_admin_rpc_paths",
-      "statements": null
+      "version": "20261120031936",
+      "statement_count": 1,
+      "statements_sha256": "6591026870d2babc815df310b956aeb193a38e8ec04ffa121b5458c419cc7518"
     },
     {
-      "version": "20261120032048",
       "name": "flag_canary_health_anomalies",
-      "statements": null
+      "version": "20261120032048",
+      "statement_count": 1,
+      "statements_sha256": "7065c4b68b8613239b1f207b02bb7fc80c84858ca6fe84139f790d4982057d1e"
     },
     {
-      "version": "20261120032145",
       "name": "fix_canary_observation_timestamp_column",
-      "statements": null
+      "version": "20261120032145",
+      "statement_count": 1,
+      "statements_sha256": "99c367037672d11839ab28a4c23716139ca47702d0c85f432f9dfba5b6e0dbac"
     },
     {
-      "version": "20261120032203",
       "name": "fix_canary_alert_dedupe_conflict_target",
-      "statements": null
+      "version": "20261120032203",
+      "statement_count": 1,
+      "statements_sha256": "9b8d3c34db7ee35deb65b1432a2711d494727b2046f72f36aaa886b0e385891e"
     },
     {
-      "version": "20261120032313",
       "name": "classify_public_graphql_catalogue_surfaces",
-      "statements": null
+      "version": "20261120032313",
+      "statement_count": 1,
+      "statements_sha256": "9adbdbd5c256b7625cbc53f997e472e15148c73609f5d17961e56135a1931a8e"
     },
     {
-      "version": "20261120032427",
       "name": "atomic_audited_platform_branding_update",
-      "statements": null
+      "version": "20261120032427",
+      "statement_count": 1,
+      "statements_sha256": "2329f5c69294dffe2978dd31c88dc6ba9e97ca54d01a9b98812ee04427cb17aa"
     },
     {
-      "version": "20261120054914",
       "name": "20261120120000_phase2_creator_os_spixie_media",
-      "statements": null
+      "version": "20261120054914",
+      "statement_count": 1,
+      "statements_sha256": "d231c752893e29b766164fcbe091a61564d0dffbbecc2754514cb94c13d0f0bd"
     },
     {
-      "version": "20261120055545",
       "name": "20261120150000_phase2_storefront_runtime_metadata",
-      "statements": null
+      "version": "20261120055545",
+      "statement_count": 1,
+      "statements_sha256": "58b28b0349794739df26cf860efacb040e61ebae8f5b81a74b9d487189ba3030"
     },
     {
-      "version": "20261120055701",
       "name": "20261120160000_phase2_screening_currency_immutable",
-      "statements": null
+      "version": "20261120055701",
+      "statement_count": 1,
+      "statements_sha256": "abc53f818a274612f7c5eea6bcc255f1f2fa314399c644a706ea8d8bb74a0d1a"
     },
     {
-      "version": "20261120060201",
       "name": "20261120170000_phase2_screening_base_currency_immutable",
-      "statements": null
+      "version": "20261120060201",
+      "statement_count": 1,
+      "statements_sha256": "4b732eb19b65f1fbb82fe46b84a6b0d8c59ddefd72df643a338f2c0ad3de6cfa"
     },
     {
-      "version": "20261120061443",
       "name": "20261120180000_phase2_atomic_invitation_acceptance",
-      "statements": null
+      "version": "20261120061443",
+      "statement_count": 1,
+      "statements_sha256": "4d0246b8a08deb29a88b9577542f863a75e994e98eb54ee6b1aef5e5c4618413"
     },
     {
-      "version": "20261120061824",
       "name": "20261120190000_phase2_durable_media_worker_schedule",
-      "statements": null
+      "version": "20261120061824",
+      "statement_count": 1,
+      "statements_sha256": "f4f20bc540ef49e801a6dc2b80edfd0c5874e45dd92141ec1df2a1866b56cd2c"
     },
     {
-      "version": "20261120061848",
       "name": "20261120200000_phase2_worker_header_alignment",
-      "statements": null
+      "version": "20261120061848",
+      "statement_count": 1,
+      "statements_sha256": "80479fa73f4759bba51b6ca37c00b4053dc8dc6f10f46519886f5e2bc06514f9"
     },
     {
-      "version": "20261120061909",
       "name": "20261120210000_phase2_transcoder_callback_secret",
-      "statements": null
+      "version": "20261120061909",
+      "statement_count": 1,
+      "statements_sha256": "e9c484e8355fa847dea6898d5899da98a671527402aae648d71926e1b09f51cf"
     },
     {
-      "version": "20261120063052",
       "name": "phase2_multi_hostname_per_production",
-      "statements": null
+      "version": "20261120063052",
+      "statement_count": 1,
+      "statements_sha256": "b2581e723de2f4590ac41969ae2fb95ea56fe41ae9be062c60aa1d870f7e4f64"
     },
     {
-      "version": "20261120063114",
       "name": "phase2_domain_ssl_provider_binding",
-      "statements": null
+      "version": "20261120063114",
+      "statement_count": 1,
+      "statements_sha256": "57ff36707b8f9834d60ad5740e7f16ec3e57d1c25c6d9fe0394411a4c8300b89"
     },
     {
-      "version": "20261120221825",
       "name": "personal_stored_value_wallet_and_wallet_funded_gifting",
-      "statements": null
+      "version": "20261120221825",
+      "statement_count": 1,
+      "statements_sha256": "9b6a91f88dfbad3ae20177997463b5a765e255c45468e324f89edea04ff65d3a"
     },
     {
-      "version": "20261120221956",
       "name": "personal_wallet_leaderboard_currency_partition",
-      "statements": null
+      "version": "20261120221956",
+      "statement_count": 1,
+      "statements_sha256": "341907f2c81bd47592d54899242305f12aefe65f3e4dd210afab933229cc3dad"
     },
     {
-      "version": "20261120222947",
       "name": "personal_wallet_contribution_refund_hold_reversal",
-      "statements": null
+      "version": "20261120222947",
+      "statement_count": 1,
+      "statements_sha256": "1fa117bd17c7c62323b377c95cd5befa312320626dd3a3a6a1ad17ecb98b2207"
     },
     {
-      "version": "20261120223049",
       "name": "personal_wallet_definer_search_path_hardening",
-      "statements": null
+      "version": "20261120223049",
+      "statement_count": 1,
+      "statements_sha256": "b0b22a0bb0598c6dbdf8240b66c8f667a457efa8b4ce0028ecf89323ae31af20"
     },
     {
-      "version": "20261120223327",
       "name": "unify_personal_and_creator_wallet_activity_without_duplicates",
-      "statements": null
+      "version": "20261120223327",
+      "statement_count": 1,
+      "statements_sha256": "b87da84b4fde32d88d1b7b04099bad7a95775845d8e8cbd8774a09a746cbbb51"
     },
     {
-      "version": "20261121034227",
       "name": "unified_ticket_entitlements_and_screening_settlement_alignment",
-      "statements": null
+      "version": "20261121034227",
+      "statement_count": 1,
+      "statements_sha256": "915ee41d7b67c1967bd12cd9f9e25763d05d54ca38d9a69e92926cbc972d5261"
     },
     {
-      "version": "20261121034814",
       "name": "personal_wallet_ticket_purchase_and_refund",
-      "statements": null
+      "version": "20261121034814",
+      "statement_count": 1,
+      "statements_sha256": "9118a8bac126f1504a8b9fc96dcdf615de423b51038d2d45477110ed512b99bf"
     },
     {
-      "version": "20261121034852",
       "name": "fix_personal_wallet_live_ticket_stream_mapping",
-      "statements": null
+      "version": "20261121034852",
+      "statement_count": 1,
+      "statements_sha256": "3074aca1b367219f9d0a72a58672758796fc02badaa0284dcf355d3a4d0ff5d1"
     },
     {
-      "version": "20261121035409",
       "name": "assert_authenticated_wallet_ticket_owner",
-      "statements": null
+      "version": "20261121035409",
+      "statement_count": 1,
+      "statements_sha256": "fe3e1c1fb73e825465b1a350de45dee7d02669afdb731fc675d08d503e52e3db"
     },
     {
-      "version": "20261121165701",
       "name": "pass3b_stream_idempotency_support_operating_hours_sla_escalation",
-      "statements": null
+      "version": "20261121165701",
+      "statement_count": 1,
+      "statements_sha256": "568bfe5ffaff4f5f94b506bd93bf67ba093e0829af136ecec778a3b4e35b1102"
     },
     {
-      "version": "20261121173956",
       "name": "pass3b_replay_callback_ordering",
-      "statements": null
+      "version": "20261121173956",
+      "statement_count": 1,
+      "statements_sha256": "312ec40f6477835f2127043a88793235b769bad0648b900032e9580eed157752"
     },
     {
-      "version": "20261121174045",
       "name": "pass3b_support_escalation_admin_read",
-      "statements": null
+      "version": "20261121174045",
+      "statement_count": 1,
+      "statements_sha256": "2a95d1448049e8aba58497760c7606dbffe0232d970a3cf13fc9ac73fff66d4e"
     },
     {
-      "version": "20261121174103",
       "name": "pass3b_webhook_replay_draft_reconciliation",
-      "statements": null
+      "version": "20261121174103",
+      "statement_count": 1,
+      "statements_sha256": "aa578cdfcc7dd4dedc58839a5dfc141a8207417e53fe76089481b75c1205501f"
     },
     {
-      "version": "20261121174229",
       "name": "pass3b_support_operating_hours_public_read",
-      "statements": null
+      "version": "20261121174229",
+      "statement_count": 1,
+      "statements_sha256": "8aaaff88a52a3e4a471709c6226ef63a9011b55f277a9529dc8fc5ef33f86caa"
     },
     {
-      "version": "20261121191353",
       "name": "pass4b_remove_duplicate_provider_event_index",
-      "statements": null
+      "version": "20261121191353",
+      "statement_count": 1,
+      "statements_sha256": "74fe384faa3359911de8605f5e552b2eec662da29fc4cfa1c794e1a27ba3fd53"
     },
     {
-      "version": "20261121192055",
       "name": "pass4b_harden_media_worker_definer_grants",
-      "statements": null
+      "version": "20261121192055",
+      "statement_count": 1,
+      "statements_sha256": "abdb3c0fe1278e7daf9db34959aa47b2fb1cf7b08061179bfaccbf3e75039229"
     },
     {
-      "version": "20261121192151",
       "name": "pass4b_correct_definer_search_path_tokens",
-      "statements": null
+      "version": "20261121192151",
+      "statement_count": 1,
+      "statements_sha256": "886d47cd0de3d0f835cdda93be621f9ac6509a59037d7eee4d99a973135909a0"
     },
     {
-      "version": "20261121203027",
       "name": "align_wallet_withdrawal_reservations",
-      "statements": null
+      "version": "20261121203027",
+      "statement_count": 1,
+      "statements_sha256": "67bdc2bcef78a2a177e015653e9ebdfd091df6693e692ad063b3180b1cc72174"
     },
     {
-      "version": "20261121203413",
       "name": "scope_financial_and_ticket_policies_to_authenticated",
-      "statements": null
+      "version": "20261121203413",
+      "statement_count": 1,
+      "statements_sha256": "a4c921cbc2f6df11f588569ac443a78d719e97e45c908e61113b61e678127f71"
     },
     {
-      "version": "20261121203858",
       "name": "20261121230000_revoke_client_structural_table_privileges",
-      "statements": null
+      "version": "20261121203858",
+      "statement_count": 1,
+      "statements_sha256": "30cdb405e46428aa79764c3e391c3bca957d8b9c8337915985def9c859bf7fea"
     },
     {
-      "version": "20261121204623",
       "name": "enforce_private_invitation_at_legacy_playback",
-      "statements": null
+      "version": "20261121204623",
+      "statement_count": 1,
+      "statements_sha256": "d7e98c73684a184d3e3befc9cdc9f62508f2ea82fe947839399d5e62ca3c64b1"
     },
     {
-      "version": "20261216012739",
       "name": "20261216020000_canonical_live_chat_polls_and_seat_reservations",
-      "statements": null
+      "version": "20261216012739",
+      "statement_count": 1,
+      "statements_sha256": "5cdf2582d1a237063a3adae8c8bfaabac3653ab43b93372121038005f95620be"
     },
     {
-      "version": "20261216013504",
       "name": "20261216030000_link_live_streams_to_screenings",
-      "statements": null
+      "version": "20261216013504",
+      "statement_count": 1,
+      "statements_sha256": "5e6c043794d0ea48966181964f3cbdc6416a2835172c41bab3d43554a46caf87"
     },
     {
-      "version": "20261216014311",
       "name": "fix_screening_community_ticket_scope",
-      "statements": null
+      "version": "20261216014311",
+      "statement_count": 1,
+      "statements_sha256": "df72baf80c5a94cbedac47c56dc2e74e354ca1dda821001372bd6abaee22bdf9"
     },
     {
-      "version": "20261217004859",
       "name": "creator_owned_content_lifecycle_reads",
-      "statements": null
+      "version": "20261217004859",
+      "statement_count": 1,
+      "statements_sha256": "47d8a8b42edac32966a85cbebe0690deb885b4c6569f560d4fc9a70334c0277a"
     }
-  ],
-  "note": "The connected list_migrations API exposes version/name only; statements are not returned. No SQL text or per-migration hashes are fabricated."
+  ]
 }
