@@ -60,3 +60,20 @@ test("platform administrator can navigate protected admin file routes", async ({
   await expect(page).toHaveURL(/\/admin\/godmode$/);
   await expect(page.locator("main")).toBeVisible();
 });
+
+
+test("anonymous access to viewer, creator and admin workspaces remains protected", async ({ page }) => {
+  for (const path of ["/dashboard", "/studio", "/admin"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\\/auth(?:\\?|$)/);
+  }
+});
+
+test("public TanStack navigation preserves search state across browser history", async ({ page }) => {
+  await page.goto("/cinema?view=schedule&type=live");
+  await expect(page).toHaveURL(/\\/cinema\\?view=schedule&type=live/);
+  await page.goto("/contact");
+  await expect(page).toHaveURL(/\\/contact$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\\/cinema\\?view=schedule&type=live/);
+});
