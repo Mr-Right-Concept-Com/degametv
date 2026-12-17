@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { z } from 'zod';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link } from "@/lib/routing/router-compat";
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
