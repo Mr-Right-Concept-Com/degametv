@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {z} from 'zod';
-import {Link,useSearchParams} from 'react-router-dom';
+import {Link,useSearchParams} from "@/lib/routing/router-compat";
 import {MainLayout} from '@/components/layout/MainLayout';
 import {Card,CardContent} from '@/components/ui/card';
 import {Button} from '@/components/ui/button';
