@@ -40,7 +40,7 @@ export function useLocation() {
 
 export function useParams<T extends Record<string, string | undefined> = Record<string, string | undefined>>() {
   return useRouterState({
-    select: (state) => state.matches[state.matches.length - 1]?.params ?? {},
+    select: (state) => (state.matches[state.matches.length - 1]?.params ?? {}) as T,
   }) as T;
 }
 
