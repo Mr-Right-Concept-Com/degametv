@@ -88,7 +88,7 @@ export function ReleaseDomainRouter() {
           void router.navigate({
             to: '/production',
             replace: true,
-            state: { releaseDomain: true, hostname: host },
+            state: { releaseDomain: true, hostname: host } as never,
           });
         }
       } catch (error: unknown) {

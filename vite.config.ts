@@ -36,7 +36,16 @@ export default defineConfig(({ mode }) => ({
     tanstackStart({
       prerender: {
         enabled: true,
+        autoStaticPathsDiscovery: false,
+        crawlLinks: false,
+        filter: ({ path }) => path === "/",
       },
+      pages: [
+        {
+          path: "/",
+          prerender: { enabled: true },
+        },
+      ],
     }),
     react(),
     mode === "development" && componentTagger(),

@@ -47,6 +47,11 @@ try {
     }
   }
 
+  for (const protectedStaticPath of [".output/public/admin/index.html", ".output/public/dashboard/index.html", ".output/public/studio/index.html"]) {
+    const { existsSync } = await import("node:fs");
+    if (existsSync(protectedStaticPath)) throw new Error(`Protected route was prerendered into a public static file: ${protectedStaticPath}`);
+  }
+
   for (const path of ["/sw.js", "/manifest.webmanifest"]) {
     const response = await fetch(new URL(path, origin));
     if (!response.ok) throw new Error(`PWA asset ${path} returned ${response.status}.`);
