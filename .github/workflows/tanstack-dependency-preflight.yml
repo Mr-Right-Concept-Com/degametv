@@ -11,6 +11,7 @@ on:
       - vercel.json
       - tsconfig*.json
       - src/**
+      - scripts/tanstack-start-smoke.mjs
       - supabase/functions/_shared/**
       - .github/workflows/tanstack-dependency-preflight.yml
 
