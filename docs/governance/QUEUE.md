@@ -350,6 +350,14 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 - Checkout resilience update: `c12045aabb1cd653aa93d0805c1f4d86ca7162a6` adds a truthful catalogue/pricing error state and retry before checkout. No payment operation is called by the retry. Check the commit's Actions runs; do not claim completion until checkout journeys, seller identity and seat/payment lifecycle are tested.
 
 
+## 2026-12-17 — Founder-authorized local baseline disposition
+
+- ADR-018 authorizes a production-derived schema snapshot for **local disposable rebuilds only**. All 278 prior SQL files remain in [migrations_legacy_archive/](../../supabase/migrations_legacy_archive/); one active baseline is committed at [20261217135129_production_schema_baseline.sql](../../supabase/migrations/20261217135129_production_schema_baseline.sql) (`cdc90b8c42f7545d59bb4f9fb1847032da7da117`).
+- `supabase db pull --linked` was blocked by the remote migration-history mismatch. No `migration repair`, production DDL, production data mutation, or `db push` is allowed. A schema-only read-only dump supplied the local baseline.
+- Exact-commit local reset and `create_creator_submission(jsonb)` metadata read-back pass; local schema diff is empty. PostgreSQL lint and the SQL security suite fail on existing function/grant/policy/configuration assertions and incomplete test fixtures. The baseline slice is PARTIALLY_COMPLETED, not VERIFIED; see [LEDGER.md](./LEDGER.md).
+- No user-facing product slice was implemented during this baseline-only request. The next product cursor remains the existing P0 viewer checkout/seller-identity work, subject to inspecting its actual public/server-side contracts and preserving payment, ticket, and authorization boundaries. Triage the failing DB checks before changing affected security contracts.
+
+
 
 - Verified seller identity on public checkout remains a contract blocker: current public catalogue view does not expose seller identity; profiles, creator_verification_cases and studio_accounts policies are owner/admin scoped. Do not leak KYC/KYB/banking data. Safe public projection requires future backend design/reconciliation by Lovable or an approved additive contract.
 
