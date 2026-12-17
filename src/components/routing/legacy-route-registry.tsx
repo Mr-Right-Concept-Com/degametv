@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { lazy } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/routing/router-compat";
 import { FeatureGate } from "@/components/auth/FeatureGate";
 import { ProtectedAdminRoute } from "@/components/auth/ProtectedAdminRoute";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
