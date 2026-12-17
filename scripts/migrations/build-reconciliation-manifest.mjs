@@ -56,7 +56,7 @@ const entries = ledger.records.map(record => {
   else if (!matches.length) reason = 'No current or reachable historical migration blob has the recorded raw or normalized SQL SHA-256 fingerprint.';
   else reason = 'A fingerprint match exists, but multiple distinct SQL contents remain after version-scoped matching.';
   const chosen = status === 'VERIFIED' ? candidates[0] : null;
-  return { ...record, file: chosen?.file ?? null, source: chosen?.source ?? null, matched_hash_kind: chosen ? (chosen.raw_sha256 === fingerprint ? 'raw' : 'normalized') : null, source_raw_sha256: chosen?.raw_sha256 ?? null, source_normalized_sql_sha256: chosen?.normalized_sql_sha256 ?? null, historical_paths: chosen?.paths ?? [], status, reason };
+  return { ...record, file: chosen?.file ?? null, source: chosen?.source ?? null, matched_hash_kind: chosen ? (chosen.raw_sha256 === fingerprint ? 'raw' : 'normalized') : null, git_blob_sha: chosen?.blob ?? null, source_raw_sha256: chosen?.raw_sha256 ?? null, source_normalized_sql_sha256: chosen?.normalized_sql_sha256 ?? null, historical_paths: chosen?.paths ?? [], status, reason };
 });
 const used = new Set(entries.filter(entry => entry.source === 'current' && entry.file).map(entry => entry.file));
 const unmatchedLocal = local.filter(item => !used.has(item.file));
