@@ -94,4 +94,5 @@ Execution remains main-only. Preserve the existing creator verification, studio 
 - External CI/deployment status is supplementary telemetry only; it never certifies acceptance.
 
 
-- [ADR-017 — Independent T1–T5 + PostgreSQL verification](ADR-017-INDEPENDENT-VERIFICATION.md) — standalone accepted decision; mandatory stop-the-line gate until launch.\n- [ADR-018 — TanStack Start and Router migration](../architecture/ADR-018-TANSTACK-START-MIGRATION.md) — frontend runtime, SSR, file-route, PWA and compatibility-adapter decision.
+- [ADR-017 — Independent T1–T5 + PostgreSQL verification](ADR-017-INDEPENDENT-VERIFICATION.md) — standalone accepted decision; mandatory stop-the-line gate until launch.
+- [ADR-018 — TanStack Start and Router migration](../architecture/ADR-018-TANSTACK-START-MIGRATION.md) — frontend runtime, SSR, file-route, PWA and compatibility-adapter decision.
