@@ -12,6 +12,7 @@ on:
       - tsconfig*.json
       - src/**
       - scripts/tanstack-start-smoke.mjs
+      - scripts/audit-router-imports.mjs
       - supabase/functions/_shared/**
       - .github/workflows/tanstack-dependency-preflight.yml
 
