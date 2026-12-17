@@ -32,6 +32,8 @@ jobs:
           cache: npm
       - name: Enforce immutable migration history
         run: node scripts/check-migration-immutability.mjs
+      - name: Test migration immutability exception boundaries
+        run: node scripts/check-migration-immutability.mjs --self-test
       - name: Inventory migration SQL hashes
         run: node scripts/migration-content-inventory.mjs
       - name: Enforce provider adapter boundaries
