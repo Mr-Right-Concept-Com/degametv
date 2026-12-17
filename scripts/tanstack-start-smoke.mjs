@@ -36,7 +36,27 @@ try {
 
   if (!ready) throw new Error("Nitro server did not become ready within 15 seconds.");
 
-  for (const path of ["/", "/auth", "/movie/tanstack-ssr-smoke", "/dashboard", "/studio/analytics/smoke"]) {
+  const routeSmokePaths = [
+    "/", "/cinema", "/cinema/ssr-smoke", "/movie/ssr-smoke", "/content/ssr-smoke",
+    "/auth", "/start", "/creator/onboarding", "/production", "/reset-password",
+    "/refund-policy", "/terms", "/privacy", "/faq", "/contact", "/producers",
+    "/apply-filmmaker", "/buy/ssr-smoke", "/watch/ssr-smoke", "/live/watch/ssr-smoke",
+    "/live/claim", "/payment/return", "/event-invite/accept", "/invited/ssr-smoke",
+    "/tickets", "/dashboard", "/support", "/support/agent", "/filmmaker",
+    "/studio", "/studio/page", "/studio/create", "/studio/movies", "/studio/submit",
+    "/studio/screenings", "/studio/earnings", "/studio/analytics",
+    "/studio/analytics/ssr-smoke", "/studio/live", "/studio/live/manage",
+    "/studio/team", "/studio/profile", "/studio/fan-blast",
+    "/admin", "/admin/users", "/admin/screenings", "/admin/tickets",
+    "/admin/promo-codes", "/admin/sales", "/admin/payouts", "/admin/gifts",
+    "/admin/support", "/admin/support/knowledgebase", "/admin/godmode",
+    "/admin/filmmaker", "/admin/filmmaker-applications", "/admin/studio-applications",
+    "/admin/settings/payment-gateways", "/admin/settings/email",
+    "/admin/settings/branding", "/admin/settings/brand-profiles",
+    "/admin/settings/verification",
+  ];
+
+  for (const path of routeSmokePaths) {
     const response = await fetch(new URL(path, origin));
     const body = await response.text();
     if (!response.ok) {
