@@ -140,3 +140,38 @@ The local stack failure is an infrastructure/startup failure, not a proven migra
 | Production DDL applied in A2 | NO |
 
 **Decision:** A2 has produced a current evidence-based reconciliation and isolated the reasons a clean replay cannot honestly be certified. It is not marked complete/green. Resolving the remaining 19 mappings and duplicate prefixes requires exact byte-level reconciliation and a clean local Supabase runner; guessing or rewriting applied SQL would risk corrupting the migration history.
+
+
+## 8. Follow-up replay evidence (CI run 49954348329)
+
+The earlier statement that the local Supabase stack failed during startup was inaccurate. Inspection of the complete failed job log shows:
+
+- Docker images were pulled; one transient public ECR `Rate exceeded` response retried successfully.
+- The local PostgreSQL/Supabase stack started and initialized.
+- Stock `supabase db reset` began applying repository migrations.
+- Replay stopped specifically at `20261118121500_persist_live_event_format_metadata.sql` with SQLSTATE `P0001` and message `create_creator_submission metadata contract changed; refusing unsafe replacement`.
+- The failure is therefore a **migration ordering / dependency failure**, not a local stack startup failure.
+
+The CI log confirms the stock CLI applies `20261118121500_persist_live_event_format_metadata.sql` before the repository's later-prefixed release-strategy migration, although the live ledger records `creator_release_strategy_metadata` at remote version `20261118090706` before `persist_live_event_format_metadata` at `20261118120652`.
+
+The OIDC failure is separate: the environment loader stopped at the explicit shell guard because `DEGAME_CI_CONTROL_URL` was empty. The run also showed empty `DEGAME_CI_CONTROL_PUBLISHABLE_KEY` and `DEGAME_CI_OIDC_AUDIENCE`.
+
+## 9. Refined mapping classification
+
+The raw live ledger snapshot contains 276 rows. Direct comparison of ledger names to local filename suffixes yields seven unresolved groups, rather than treating all nineteen previously noted rows as equally unresolved:
+
+- Twelve remote rows have empty names. Twelve local legacy files are plausible version-neighbour candidates (typically a one-second prefix offset), but the ledger API does not expose source SQL bytes or a content hash. These are **candidate mappings, not byte-verified matches**.
+- Four named remote rows have no exact current local filename suffix: `limit_checkout_to_verified_paystack_adapter`, `configure_canonical_payment_return_origin`, `require_verified_email_live_ticket_claim`, and `creator_self_publish_content_context_validation`. These require Git history/source-blob verification before assigning a replacement local file.
+- `revalidate_content_settlement_target_updates` is disambiguated by remote version `20261120014055` to local prefix `20261120014055`; the similarly named `20261120014010` file is a distinct migration.
+- The two remote `enable_ordered_multi_provider_failover` records at `20261120024654` and `20261120024733` map to same-named local files with the same Git blob SHA-1 `1245b20cf76c1fe8dd6ae441a9957b986c1949e0`. Their bytes are identical in Git object storage, although their distinct version prefixes still represent two ledger events.
+
+The three duplicate local prefixes remain unchanged:
+- `20261118133000`: `persist_creator_industry_metadata`, `service_provider_registry_v1`.
+- `20261118140000`: `creator_os_lifecycle_entitlements_and_provider_events`, `secure_business_verification_runtime_material`.
+- `20261118150000`: `qualify_pgcrypto_random_bytes`, `secure_studio_account_self_status_rpc`.
+
+## 10. Phase A2 status correction
+
+A2 is **not complete**. No ordered replay harness has yet been proven, and no full 278-row raw/normalized SHA-256 manifest has been committed. The connected Supabase migration-ledger API returns version/name metadata only; it does not return the deployed historical SQL bytes. Therefore a remote SQL digest cannot be truthfully computed from that ledger response. Local hashes can be computed from the repository checkout, but cannot establish remote byte identity without retained deployed source artifacts.
+
+The required next step is to build an isolated replay workspace that maps each local SQL file to a reconciled remote version, refusing to run when a mapping is ambiguous. The workspace must never rewrite the source migration directory. It must then run stock Supabase replay against that temporary ordered directory and test the creator RPC and SQL security suite. No production DDL or migration-history mutation is appropriate while the replay order is unresolved.
