@@ -29,8 +29,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.12.0
-      - name: Regenerate npm lockfile
-        run: npm install --package-lock-only --no-audit --no-fund
+      - name: Regenerate npm lockfile from the manifest
+        run: |
+          rm -f package-lock.json
+          npm install --package-lock-only --no-audit --no-fund
       - name: Commit synchronized lockfile
         run: |
           if ! git diff --quiet -- package-lock.json; then
