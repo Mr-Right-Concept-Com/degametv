@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegacyAppBridge } from "@/components/routing/LegacyAppBridge";
+import { LegacyRouteBridge } from "@/components/routing/LegacyRouteBridge";
 
 export const Route = createFileRoute("/")({
-  component: LegacyAppBridge,
+  component: () => <LegacyRouteBridge routeKey={"home"} />,
 });

@@ -6,6 +6,8 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import "@/index.css";
+import { AppProviders } from "@/components/routing/AppProviders";
+import { ReleaseDomainRouter } from "@/components/domains/ReleaseDomainRouter";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -43,7 +45,10 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RootDocument>
-      <Outlet />
+      <AppProviders>
+        <ReleaseDomainRouter />
+        <Outlet />
+      </AppProviders>
     </RootDocument>
   );
 }

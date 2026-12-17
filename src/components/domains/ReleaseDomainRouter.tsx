@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useRouter } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 
 type DomainSettings = {
@@ -40,7 +40,7 @@ function hasResolvedContent(value: unknown): boolean {
 
 export function ReleaseDomainRouter() {
   const location = useLocation();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
     if (location.pathname !== '/') return;
@@ -85,7 +85,8 @@ export function ReleaseDomainRouter() {
         }
 
         if (active && hasResolvedContent(data)) {
-          navigate('/production', {
+          void router.navigate({
+            to: '/production',
             replace: true,
             state: { releaseDomain: true, hostname: host },
           });
@@ -99,7 +100,7 @@ export function ReleaseDomainRouter() {
     return () => {
       active = false;
     };
-  }, [location.pathname, navigate]);
+  }, [location.pathname, router]);
 
   return null;
 }

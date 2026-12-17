@@ -1,14 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import {
   MemoryRouter,
+  Routes,
+  Route,
   useLocation as useLegacyLocation,
   useNavigationType,
 } from "react-router-dom";
-import {
-  useLocation as useTanStackLocation,
-  useRouter,
-} from "@tanstack/react-router";
-import App from "@/App";
+import { useLocation as useTanStackLocation, useRouter } from "@tanstack/react-router";
+import { getLegacyRouteDefinition, type LegacyRouteKey } from "./legacy-route-registry";
 
 function LegacyNavigationSync({ outerHref }: { outerHref: string }) {
   const legacyLocation = useLegacyLocation();
@@ -24,25 +23,14 @@ function LegacyNavigationSync({ outerHref }: { outerHref: string }) {
       replace: navigationType === "REPLACE",
       state: legacyLocation.state as never,
     });
-  }, [
-    legacyLocation.key,
-    outerHref,
-    navigationType,
-    router,
-  ]);
+  }, [legacyLocation.key, outerHref, navigationType, router]);
 
   return null;
 }
 
-/**
- * Transitional route adapter: TanStack Start owns the document, SSR request and
- * browser URL. The existing React Router page tree runs in memory while its
- * navigation is mirrored into TanStack, preserving every existing page and guard
- * during the incremental file-route conversion.
- */
-export function LegacyAppBridge() {
+export function LegacyRouteBridge({ routeKey }: { routeKey: LegacyRouteKey }) {
   const location = useTanStackLocation();
-  const outerHref = location.href;
+  const definition = getLegacyRouteDefinition(routeKey);
   const entry = {
     pathname: location.pathname,
     search: location.searchStr,
@@ -52,11 +40,15 @@ export function LegacyAppBridge() {
 
   return (
     <MemoryRouter
-      key={`${outerHref}:${JSON.stringify(location.state)}`}
+      key={`${location.href}:${JSON.stringify(location.state)}`}
       initialEntries={[entry]}
     >
-      <LegacyNavigationSync outerHref={outerHref} />
-      <App />
+      <LegacyNavigationSync outerHref={location.href} />
+      <Suspense fallback={<div className="grid min-h-[35vh] place-items-center bg-background text-foreground"><span className="text-sm text-muted-foreground">Loading…</span></div>}>
+        <Routes>
+          <Route path={definition.path} element={definition.element} />
+        </Routes>
+      </Suspense>
     </MemoryRouter>
   );
 }
