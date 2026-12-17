@@ -944,3 +944,9 @@
 - **Exact-SHA CI evidence:** TanStack dependency preflight run [50181023561](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181023561) passed: lockfile regeneration, `npm ci`, production build, TypeScript typecheck, Nitro server startup, 64 SSR route requests, service-worker and manifest HTTP checks, and protected-route static-output assertions.
 - **Limitations:** Authenticated browser E2E, full React Router removal, production Vercel deployment and complete ADR-017 T1–T5 acceptance remain open. The workflow's npm install uses `--legacy-peer-deps` for the documented optional Nitro v3 prerelease peer mismatch in `@vite-pwa/tanstack`; exact lockfile installation and production build passed.
 - **Database/provider safety:** No production Supabase calls, schema/DDL/data changes, migration edits, Auth changes, wallet/ledger changes, provider activation or deployment were performed.
+
+
+### 2026-12-17 — DEG-TANSTACK-001 — route inventory follow-up
+
+- Added the explicit /admin/settings not-found index route to preserve the previous unknown-route behavior under the new TanStack parent layout.
+- Exact source SHA `3ebdd5c23ca94f7388d7730d2c8e2a7720ccde8d`; TanStack preflight run [50181534993](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181534993) passed build, typecheck, 65 SSR route requests, PWA asset checks and protected static-prerender assertions.

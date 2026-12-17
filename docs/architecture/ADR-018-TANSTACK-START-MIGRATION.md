@@ -33,7 +33,7 @@ The founder directed that the entire project be upgraded to TanStack. The migrat
 
 - Commit: `da2dd93a762e3e617c9a22ef873478d2825a5bba`.
 - GitHub Actions TanStack dependency preflight run `50181023561`: npm lockfile generation, `npm ci`, production build, TypeScript check and production Nitro smoke test all passed.
-- The smoke test exercised 64 existing route URLs, confirmed SSR HTML responses, verified `/sw.js` and `/manifest.webmanifest`, and asserted that protected route HTML was not prerendered.
+- The initial smoke test exercised 64 existing route URLs, confirmed SSR HTML responses, verified `/sw.js` and `/manifest.webmanifest`, and asserted that protected route HTML was not prerendered.
 - Build output confirmed exactly one prerendered route (the homepage), a generated service worker and manifest.
 - No production database operation, migration change, Supabase schema/data change, deployment or provider activation occurred.
 
@@ -43,3 +43,9 @@ The founder directed that the entire project be upgraded to TanStack. The migrat
 - Add authenticated route/action E2E, navigation/back-forward tests, route-level error boundaries and loader/data-cache integration.
 - Verify Vercel deployment and production-domain routing when the existing deployment quota permits.
 - Complete independent T1–T5 and authenticated journey evidence under ADR-017. This ADR does not certify release readiness.
+
+
+## 2026-12-17 route inventory follow-up
+
+- Added an explicit TanStack /admin/settings/ index route to preserve the former NotFound behavior rather than returning an empty parent layout.
+- Exact source SHA `3ebdd5c23ca94f7388d7730d2c8e2a7720ccde8d`; verification run [50181534993](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181534993) passed build, typecheck and 65 SSR route checks with PWA asset and protected-static-output assertions.

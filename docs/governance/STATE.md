@@ -869,3 +869,10 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - **Exact-SHA verification:** GitHub Actions run [50181023561](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181023561) passed lockfile regeneration, `npm ci`, production build, TypeScript typecheck and production Nitro smoke tests for 64 routes. The test also verified `/sw.js` and `/manifest.webmanifest`. Build output reported exactly one prerendered route (homepage).
 - **Not certified:** This does not prove authenticated E2E, complete removal of React Router, Vercel production deployment, or full T1–T5/ADR-017 acceptance. No Supabase production schema, data, migrations, auth, wallet, ledger or provider configuration was changed.
 - **Next:** Convert page/guard navigation and params to TanStack APIs, remove `LegacyRouteBridge` and `react-router-dom`, then add authenticated browser E2E and verify Vercel deployment.
+
+
+### DEG-TANSTACK-001 follow-up — exact route smoke completion
+
+- Added the missing /admin/settings not-found index route so the new TanStack parent layout does not render an empty page for a URL that was not present in the former route table.
+- Exact source SHA: `3ebdd5c23ca94f7388d7730d2c8e2a7720ccde8d`.
+- Exact verification run [50181534993](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181534993) passed: build, typecheck, and production Nitro SSR smoke tests across 65 route URLs plus PWA assets and protected static-output checks.

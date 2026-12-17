@@ -3,7 +3,7 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
-**Audited source SHA:** `da2dd93a762e3e617c9a22ef873478d2825a5bba`  
+**Audited source SHA:** `3ebdd5c23ca94f7388d7730d2c8e2a7720ccde8d`  
 **Status:** Route inventory reconciled to TanStack file routes. Existing page components still use a temporary React Router memory adapter; this is not a production certification. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md) and [ADR-018](../architecture/ADR-018-TANSTACK-START-MIGRATION.md).
 
 ## Authoritative target documents
