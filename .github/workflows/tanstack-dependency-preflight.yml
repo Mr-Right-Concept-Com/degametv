@@ -38,7 +38,9 @@ jobs:
       - name: Regenerate npm lockfile from the manifest
         run: |
           rm -f package-lock.json
-          npm install --package-lock-only --no-audit --no-fund
+          # @vite-pwa/tanstack declares Nitro as an optional v3 peer; npm's strict
+          # prerelease range check rejects the documented Nitro v3 RC despite API compatibility.
+          npm install --package-lock-only --legacy-peer-deps --no-audit --no-fund
       - name: Commit synchronized lockfile
         run: |
           if ! git diff --quiet -- package-lock.json; then
@@ -50,7 +52,7 @@ jobs:
             git push origin main
           fi
       - name: Install exactly from lockfile
-        run: npm ci --no-audit --no-fund
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Verify TanStack production build and generate route tree
         run: npm run build
       - name: Verify TypeScript application
