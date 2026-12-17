@@ -841,3 +841,13 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - GitHub combined status reports Vercel = FAILURE with target `upgradeToPro=build-rate-limit`. This is a Vercel build quota/plan limit, not a source build result. Phase 2 Certification separately passed lint/typecheck/build/public browser E2E for code at 9ec144e2c1736b98f70acdd77bc5ec9e5e844094.
 - No deployment was forced and no hosting plan/billing changes were made. Client preview is source-buildable but the latest Vercel preview deployment is BLOCKED by the current Vercel build-rate limit.
 
+
+## 2026-12-17 — DEG-BASELINE-001 — local baseline status
+
+- **Status:** PARTIALLY_COMPLETED; the requested local replay and function metadata read-back passed, but database lint and SQL security gates failed. The evidence and exact commands are recorded in [LEDGER.md](./LEDGER.md).
+- **Source:** [20261217135129_production_schema_baseline.sql](../../supabase/migrations/20261217135129_production_schema_baseline.sql), baseline commit `cdc90b8c42f7545d59bb4f9fb1847032da7da117`. All 278 prior SQL files remain archived; exactly one active migration exists.
+- **Extraction:** `db pull --linked` was blocked by migration-history mismatch; no remote migration repair was run. A read-only schema dump supplied the baseline. No production DDL, data change, or `db push`.
+- **Verification:** Exact-commit `supabase db reset --local` passed; `supabase db diff --local --schema public` reported no differences; local PostgreSQL confirmed the requested function and fields. `supabase db lint` returned 1 for five function errors; `supabase test db --local` returned 1 with 18 SQL files and zero TAP subtests.
+- **User-facing feature slices:** 0. Exact cause: this run's active request was limited to completing the migration-baseline operation; no separate feature was authorized, and the failed security checks make expanding into unrelated product work unsafe.
+- **Next:** Triage schema/security failures and local test fixtures without weakening guards or touching production; then resume the queued P0 viewer journey. Baseline is for local rebuilds only.
+
