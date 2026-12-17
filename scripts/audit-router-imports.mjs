@@ -35,3 +35,8 @@ for (const [label, paths] of [
   console.log(`\n${label} (${paths.length}):`);
   for (const path of paths.sort()) console.log(` - ${path}`);
 }
+
+if (reactRouterImports.length || legacyBridgeReferences.length || routePageCatalogReferences.length) {
+  console.error("TanStack router migration audit failed: legacy routing references remain.");
+  process.exitCode = 1;
+}
