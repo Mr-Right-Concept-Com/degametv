@@ -51,7 +51,7 @@ try {
     "/admin/promo-codes", "/admin/sales", "/admin/payouts", "/admin/gifts",
     "/admin/support", "/admin/support/knowledgebase", "/admin/godmode",
     "/admin/filmmaker", "/admin/filmmaker-applications", "/admin/studio-applications",
-    "/admin/settings/payment-gateways", "/admin/settings/email",
+    "/admin/settings", "/admin/settings/payment-gateways", "/admin/settings/email",
     "/admin/settings/branding", "/admin/settings/brand-profiles",
     "/admin/settings/verification",
   ];
