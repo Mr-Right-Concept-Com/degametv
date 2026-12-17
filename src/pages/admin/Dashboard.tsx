@@ -10,7 +10,7 @@ import type { Tables } from '@/integrations/supabase/types';
 import { 
   Users, DollarSign, Activity, TrendingUp, Film, Loader2, Ticket, Upload
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from "@/lib/routing/router-compat";
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 type RecentTicket = Pick<Tables<'screening_tickets'>, 'id' | 'email' | 'price' | 'currency' | 'payment_status'> & { screening: { title: string } | null };
