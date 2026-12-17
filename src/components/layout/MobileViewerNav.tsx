@@ -1,5 +1,5 @@
 import { CalendarDays, Compass, House, Ticket, UserRound } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/routing/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 
 const items = [
