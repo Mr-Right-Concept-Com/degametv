@@ -4,7 +4,7 @@ import { TierUpgradeCard } from '@/components/studio/TierUpgradeCard';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
-import { Navigate } from 'react-router-dom';
+import { Navigate } from "@/lib/routing/router-compat";
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { Film, Globe, DollarSign, Users, Loader2, Clock, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
