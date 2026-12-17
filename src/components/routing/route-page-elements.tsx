@@ -129,8 +129,8 @@ export const routePageElements = {
   notFound: <NotFound />,
 } satisfies Record<string, ReactNode>;
 
-export type RoutePageKey = keyof typeof legacyRouteDefinitions;
+export type RoutePageKey = keyof typeof routePageElements;
 
-export function getRoutePageElement(key: LegacyRouteKey) {
-  return legacyRouteDefinitions[key];
+export function getRoutePageElement(key: RoutePageKey) {
+  return routePageElements[key];
 }
