@@ -6,6 +6,7 @@ const sourceRoot = join(root, "src");
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx"]);
 const reactRouterImports = [];
 const legacyBridgeReferences = [];
+const routePageCatalogReferences = [];
 
 async function walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -21,6 +22,7 @@ async function walk(directory) {
       reactRouterImports.push(relativePath);
     }
     if (/LegacyRouteBridge/.test(source)) legacyBridgeReferences.push(relativePath);
+    if (/RoutePage|route-page-elements/.test(source)) routePageCatalogReferences.push(relativePath);
   }
 }
 
@@ -28,6 +30,7 @@ await walk(sourceRoot);
 for (const [label, paths] of [
   ["Remaining direct React Router imports", reactRouterImports],
   ["Remaining LegacyRouteBridge references", legacyBridgeReferences],
+  ["Remaining RoutePage catalog references", routePageCatalogReferences],
 ]) {
   console.log(`\n${label} (${paths.length}):`);
   for (const path of paths.sort()) console.log(` - ${path}`);
