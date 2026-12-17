@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "@/lib/routing/router-compat";
 import { 
   ArrowRight, ArrowLeft, Check, Zap, Building2, 
   Loader2, Play, Globe, CreditCard, Rocket,
