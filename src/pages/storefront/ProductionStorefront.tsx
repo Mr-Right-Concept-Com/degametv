@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from "react";
 import type {CSSProperties} from "react";
-import {useNavigate} from "react-router-dom";
+import {useNavigate} from "@/lib/routing/router-compat";
 import {supabase} from "@/integrations/supabase/client";
 import {useBranding} from "@/components/branding/BrandingProvider";
 type Production={id:string;title:string;description:string|null;poster_url:string|null;trailer_url:string|null;dynamic_metadata:Record<string,unknown>;cast_crew:unknown;release_date:string|null;price:number|null;currency:string|null;status:string};
