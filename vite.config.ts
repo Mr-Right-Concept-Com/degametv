@@ -45,19 +45,9 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["robots.txt", "brand/degametv-icon.svg", "brand/degametv-lockup.svg"],
       manifest: brandManifest,
-      workbox: {
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/images\.unsplash\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "images-cache",
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
-        ],
+      maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+      buildSW: {
+        swSrc: "src/sw.ts",
       },
     }),
   ].filter(Boolean),
