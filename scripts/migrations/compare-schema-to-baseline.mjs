@@ -13,7 +13,7 @@ const queries = {
   routine_grants: `select jsonb_build_object('schema',routine_schema,'routine',routine_name,'grantee',grantee,'grantor',grantor,'privilege',privilege_type,'grantable',is_grantable) from information_schema.routine_privileges order by 1::text`,
   extensions: `select jsonb_build_object('name',extname,'version',extversion) from pg_extension order by 1::text`
 };
-const canonical = value => JSON.stringify(value, Object.keys(value ?? {}).sort());
+const canonical = value => {\n  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';\n  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';\n  return JSON.stringify(value);\n};
 const identity = (kind, object) => {
   if (kind === 'functions') return [object.schema, object.name, object.identity_arguments].join('.');
   if (kind === 'policies') return [object.schema, object.table, object.name].join('.');
@@ -39,4 +39,4 @@ result.has_differences = Object.values(result.compared).some(diff => diff.missin
 await mkdir(path.join(root, 'artifacts'), { recursive: true });
 await writeFile(path.join(root, 'artifacts/schema-diff.json'), JSON.stringify(result, null, 2) + '\n');
 console.log(JSON.stringify(result, null, 2));
-if (result.has_differences) process.exitCode = 1;
+if (result.has_differences) globalThis.process.exitCode = 1;
