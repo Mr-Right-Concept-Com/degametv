@@ -9,19 +9,23 @@ jobs:
   replay:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      DEGAME_REPLAY_WORKSPACE: ${{ runner.temp }}/degame-replay-workspace
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - uses: supabase/setup-cli@v1
         with:
           version: 2.75.0
-      - name: Build reconciliation manifest
+      - name: Build manifest and materialize isolated workspace
         run: node scripts/migrations/build-reconciliation-manifest.mjs
       - name: Start isolated Supabase local stack
-        run: supabase start
-      - name: Ordered replay and schema assertions
+        run: supabase start --workdir "$DEGAME_REPLAY_WORKSPACE"
+      - name: Ordered replay and creator RPC assertions
         env:
           DEGAME_REPLAY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: node scripts/migrations/run-ordered-replay.mjs
