@@ -1,7 +1,7 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "@/lib/routing/router-compat";
 import { useAuth } from '@/hooks/useAuth';
 import { Film, Globe, Star, Users, ArrowRight, Clapperboard } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
