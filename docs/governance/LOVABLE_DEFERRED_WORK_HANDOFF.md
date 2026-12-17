@@ -208,3 +208,16 @@ Lovable must inspect the deployed schema and existing equivalent contracts befor
 The 17-screen route audit remains the visual/functional acceptance authority. The new reusable components do not certify route parity. Lovable/frontend follow-up must still verify all 17 destinations at representative mobile and desktop viewports against `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md`, including loading, empty, unavailable, denied, error, pending and offline states. Routes that depend on missing backend contracts must disable the dependent action and explain the blocker rather than display sample data.
 
 **Disposition:** Frontend contracts and deferred backend specifications are prepared. Backend schema, production connection, authenticated workflows and visual route parity remain pending certification.
+
+## 8. P0 creator-owned content read policy — applied 2026-12-17
+
+- Repository migration: `supabase/migrations/20261217004859_creator_owned_content_lifecycle_reads.sql`.
+- Applied Supabase migration version: `20261217004859` (`creator_owned_content_lifecycle_reads`) on project `dxijsbbdtwtbwdaajiyn`.
+- Policy: `Approved creators can view their own content lifecycle`, SELECT for `authenticated` only, constrained by `content.creator_id = auth.uid()` and `is_approved_creator(auth.uid())`.
+- The existing anonymous/authenticated public catalogue policy remains published-only; no write, admin, tenant or public grants were changed.
+- SQL regression assertion: `supabase/tests/phase2_creator_owned_content_reads.sql`.
+- Read-only live verification confirmed both the new owner-scoped policy and the existing published-only policy coexist, and RLS remains enabled on `public.content`.
+- No content rows or user data were changed. No historical migration was edited.
+- The Supabase migration tool assigned version `20261217004859`; the repository filename is aligned to that exact version to prevent migration-ledger drift.
+
+This closes only the creator-owned content SELECT slice of P0. Public seller identity, seat payment confirmation/release/refund wiring, full 17-screen acceptance and all P1–P7 work remain open.
