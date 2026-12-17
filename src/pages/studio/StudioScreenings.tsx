@@ -3,7 +3,7 @@ import { StudioLayout } from '@/components/studio/StudioLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import { Link } from "@/lib/routing/router-compat";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Calendar, Loader2, Film, BarChart3 } from 'lucide-react';
