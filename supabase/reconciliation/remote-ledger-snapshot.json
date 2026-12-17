@@ -1,0 +1,1388 @@
+{
+  "project_id": "dxijsbbdtwtbwdaajiyn",
+  "captured_at": "2026-12-17T11:54:42.325Z",
+  "source": "Supabase list_migrations (read-only)",
+  "records": [
+    {
+      "version": "20251214202843",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20251214202850",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260211223601",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260211223610",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260218195018",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260301212729",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260313025016",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260604232045",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260604232316",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260607233437",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260611063525",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260611063946",
+      "name": "",
+      "statements": null
+    },
+    {
+      "version": "20260705083557",
+      "name": "20260705083556_1826eb19-4953-481d-97d3-8a168ce1fffa",
+      "statements": null
+    },
+    {
+      "version": "20261001161553",
+      "name": "eb9c5fd7-ea6a-4215-8677-09e7b2efba61",
+      "statements": null
+    },
+    {
+      "version": "20261001161630",
+      "name": "4c3e24e9-ecf8-4aeb-84db-92f8f75af862",
+      "statements": null
+    },
+    {
+      "version": "20261001161643",
+      "name": "57782007-2abe-4cda-83eb-381c44bbe921",
+      "statements": null
+    },
+    {
+      "version": "20261001161756",
+      "name": "7a23de1d-581f-4970-b457-3c83574a7344",
+      "statements": null
+    },
+    {
+      "version": "20261003000218",
+      "name": "0c20f29c-add8-4150-b9f5-65ad2fb0e9d3",
+      "statements": null
+    },
+    {
+      "version": "20261003000225",
+      "name": "26f7a17d-17cb-4e9c-a4ac-5aa8e6563b75",
+      "statements": null
+    },
+    {
+      "version": "20261009091720",
+      "name": "576b6727-b465-444d-a414-e5fb0d478401",
+      "statements": null
+    },
+    {
+      "version": "20261106011651",
+      "name": "dc11e3ea-0a2a-4b9d-80fd-9fb7be6a75eb",
+      "statements": null
+    },
+    {
+      "version": "20261107200145",
+      "name": "96a5a251-bafa-437c-ae2d-4751e16aac1c",
+      "statements": null
+    },
+    {
+      "version": "20261117234746",
+      "name": "restrict_security_definer_rpc_execution",
+      "statements": null
+    },
+    {
+      "version": "20261117235657",
+      "name": "secure_identity_document_storage",
+      "statements": null
+    },
+    {
+      "version": "20261117235802",
+      "name": "identity_retention_and_index_cost",
+      "statements": null
+    },
+    {
+      "version": "20261118000003",
+      "name": "lock_profile_verification_columns",
+      "statements": null
+    },
+    {
+      "version": "20261118000024",
+      "name": "atomic_kyc_review",
+      "statements": null
+    },
+    {
+      "version": "20261118000050",
+      "name": "atomic_creator_role_grant",
+      "statements": null
+    },
+    {
+      "version": "20261118000122",
+      "name": "lock_profile_row_lifecycle",
+      "statements": null
+    },
+    {
+      "version": "20261118041947",
+      "name": "restrict_client_audit_log_writes",
+      "statements": null
+    },
+    {
+      "version": "20261118042013",
+      "name": "atomic_kyc_submission",
+      "statements": null
+    },
+    {
+      "version": "20261118042232",
+      "name": "harden_kyc_submission_validation",
+      "statements": null
+    },
+    {
+      "version": "20261118042850",
+      "name": "revoke_anonymous_private_table_reads",
+      "statements": null
+    },
+    {
+      "version": "20261118043252",
+      "name": "scope_identity_helpers_to_caller",
+      "statements": null
+    },
+    {
+      "version": "20261118043322",
+      "name": "prevent_kyc_self_review",
+      "statements": null
+    },
+    {
+      "version": "20261118043743",
+      "name": "atomic_creator_submission",
+      "statements": null
+    },
+    {
+      "version": "20261118043756",
+      "name": "private_creator_master_storage",
+      "statements": null
+    },
+    {
+      "version": "20261118044336",
+      "name": "harden_creator_submission_concurrency_and_validation",
+      "statements": null
+    },
+    {
+      "version": "20261118045256",
+      "name": "payment_provider_vault_control_plane",
+      "statements": null
+    },
+    {
+      "version": "20261118045343",
+      "name": "payment_provider_toggle_existing_vault_credentials",
+      "statements": null
+    },
+    {
+      "version": "20261118045419",
+      "name": "migrate_legacy_payment_credentials_into_vault",
+      "statements": null
+    },
+    {
+      "version": "20261118045454",
+      "name": "guest_checkout_orders_and_atomic_fulfillment",
+      "statements": null
+    },
+    {
+      "version": "20261118045702",
+      "name": "limit_checkout_to_verified_paystack_adapter",
+      "statements": null
+    },
+    {
+      "version": "20261118045842",
+      "name": "enforce_approved_creator_publishing",
+      "statements": null
+    },
+    {
+      "version": "20261118045922",
+      "name": "fix_guest_checkout_email_validation",
+      "statements": null
+    },
+    {
+      "version": "20261118045934",
+      "name": "preserve_replay_ticket_kind",
+      "statements": null
+    },
+    {
+      "version": "20261118045956",
+      "name": "require_approved_studio_for_creator_submissions",
+      "statements": null
+    },
+    {
+      "version": "20261118050016",
+      "name": "atomic_creator_submission_review",
+      "statements": null
+    },
+    {
+      "version": "20261118050023",
+      "name": "prevent_duplicate_payment_transaction_fulfillment",
+      "statements": null
+    },
+    {
+      "version": "20261118050057",
+      "name": "configure_canonical_payment_return_origin",
+      "statements": null
+    },
+    {
+      "version": "20261118050112",
+      "name": "studio_account_approval_workflow",
+      "statements": null
+    },
+    {
+      "version": "20261118050126",
+      "name": "allow_platform_admin_studio_application_review",
+      "statements": null
+    },
+    {
+      "version": "20261118050216",
+      "name": "publish_approved_creator_content",
+      "statements": null
+    },
+    {
+      "version": "20261118050228",
+      "name": "remove_demo_payment_credentials",
+      "statements": null
+    },
+    {
+      "version": "20261118050246",
+      "name": "validate_paystack_credentials_before_vault_activation",
+      "statements": null
+    },
+    {
+      "version": "20261118050444",
+      "name": "guest_payment_email_delivery_state",
+      "statements": null
+    },
+    {
+      "version": "20261118050609",
+      "name": "audit_payment_provider_changes_and_protect_pending_orders",
+      "statements": null
+    },
+    {
+      "version": "20261118050649",
+      "name": "protect_studio_account_review_metadata",
+      "statements": null
+    },
+    {
+      "version": "20261118050806",
+      "name": "vault_backed_email_provider_control_plane",
+      "statements": null
+    },
+    {
+      "version": "20261118050954",
+      "name": "guest_checkout_origin_for_email_fulfillment",
+      "statements": null
+    },
+    {
+      "version": "20261118051438",
+      "name": "creator_screening_draft_creation",
+      "statements": null
+    },
+    {
+      "version": "20261118051518",
+      "name": "identity_verification_and_creator_policy",
+      "statements": null
+    },
+    {
+      "version": "20261118051809",
+      "name": "reconcile_payment_provider_vault_references",
+      "statements": null
+    },
+    {
+      "version": "20261118051850",
+      "name": "creator_direct_publishing_for_approved_accounts",
+      "statements": null
+    },
+    {
+      "version": "20261118052114",
+      "name": "country_aware_video_liveness_identity_submission",
+      "statements": null
+    },
+    {
+      "version": "20261118052220",
+      "name": "vault_backed_business_verification_submission",
+      "statements": null
+    },
+    {
+      "version": "20261118052236",
+      "name": "enforce_business_kyb_evidence_on_studio_approval",
+      "statements": null
+    },
+    {
+      "version": "20261118052256",
+      "name": "secure_kyb_storage_and_identity_name_match",
+      "statements": null
+    },
+    {
+      "version": "20261118052323",
+      "name": "support_verified_identity_for_business_submission",
+      "statements": null
+    },
+    {
+      "version": "20261118052334",
+      "name": "claim_guest_tickets_by_verified_email",
+      "statements": null
+    },
+    {
+      "version": "20261118052532",
+      "name": "sync_identity_review_records",
+      "statements": null
+    },
+    {
+      "version": "20261118052556",
+      "name": "lock_legacy_studio_financial_columns",
+      "statements": null
+    },
+    {
+      "version": "20261118053035",
+      "name": "revoke_business_identity_trigger_rpc_access",
+      "statements": null
+    },
+    {
+      "version": "20261118053327",
+      "name": "service_provider_registry_v1",
+      "statements": null
+    },
+    {
+      "version": "20261118053423",
+      "name": "enforce_single_active_provider_per_capability",
+      "statements": null
+    },
+    {
+      "version": "20261118053512",
+      "name": "secure_business_verification_runtime_material",
+      "statements": null
+    },
+    {
+      "version": "20261118053540",
+      "name": "sync_business_verification_from_studio_review",
+      "statements": null
+    },
+    {
+      "version": "20261118053628",
+      "name": "allow_registry_payment_adapter_keys",
+      "statements": null
+    },
+    {
+      "version": "20261118054937",
+      "name": "20261118160000_paid_live_streaming_lifecycle",
+      "statements": null
+    },
+    {
+      "version": "20261118055750",
+      "name": "lock_stream_configs_to_service_role",
+      "statements": null
+    },
+    {
+      "version": "20261118060453",
+      "name": "live_ticket_payment_fulfillment",
+      "statements": null
+    },
+    {
+      "version": "20261118061431",
+      "name": "creator_live_vod_submission_types",
+      "statements": null
+    },
+    {
+      "version": "20261118061715",
+      "name": "live_guest_ticket_claim",
+      "statements": null
+    },
+    {
+      "version": "20261118061835",
+      "name": "require_verified_email_live_ticket_claim",
+      "statements": null
+    },
+    {
+      "version": "20261118063107",
+      "name": "creator_self_publish_content_context_validation",
+      "statements": null
+    },
+    {
+      "version": "20261118063440",
+      "name": "allow_guest_ticket_claim_after_expiry",
+      "statements": null
+    },
+    {
+      "version": "20261118063741",
+      "name": "creator_live_event_self_publish",
+      "statements": null
+    },
+    {
+      "version": "20261118064211",
+      "name": "creator_live_event_initial_admission_prices",
+      "statements": null
+    },
+    {
+      "version": "20261118064737",
+      "name": "provider_registry_priority_runtime_selection",
+      "statements": null
+    },
+    {
+      "version": "20261118064909",
+      "name": "provider_registry_priority_from_runtime_settings",
+      "statements": null
+    },
+    {
+      "version": "20261118065241",
+      "name": "provider_admin_vault_secret_resolution",
+      "statements": null
+    },
+    {
+      "version": "20261118065521",
+      "name": "provider_test_live_vault_credentials",
+      "statements": null
+    },
+    {
+      "version": "20261118065843",
+      "name": "require_webhook_secrets_for_active_payment_and_stream_providers",
+      "statements": null
+    },
+    {
+      "version": "20261118065922",
+      "name": "register_existing_paystack_test_vault_credential",
+      "statements": null
+    },
+    {
+      "version": "20261118070300",
+      "name": "atomic_creator_live_event_publish",
+      "statements": null
+    },
+    {
+      "version": "20261118072107",
+      "name": "native_release_domain_routing",
+      "statements": null
+    },
+    {
+      "version": "20261118072203",
+      "name": "release_domain_owner_visibility_and_defaults",
+      "statements": null
+    },
+    {
+      "version": "20261118073013",
+      "name": "set_degametv_domains_and_runtime_release_root",
+      "statements": null
+    },
+    {
+      "version": "20261118073519",
+      "name": "canonical_screening_ticket_playback_sessions",
+      "statements": null
+    },
+    {
+      "version": "20261118073700",
+      "name": "align_playback_sessions_to_canonical_live_tickets",
+      "statements": null
+    },
+    {
+      "version": "20261118073724",
+      "name": "mode_aware_canonical_ticket_playback",
+      "statements": null
+    },
+    {
+      "version": "20261118073813",
+      "name": "runtime_domain_root_reconciliation",
+      "statements": null
+    },
+    {
+      "version": "20261118081859",
+      "name": "public_guest_catalog_access",
+      "statements": null
+    },
+    {
+      "version": "20261118081915",
+      "name": "harden_guest_catalog_column_grants",
+      "statements": null
+    },
+    {
+      "version": "20261118081934",
+      "name": "scope_catalog_admin_policies_to_authenticated",
+      "statements": null
+    },
+    {
+      "version": "20261118090425",
+      "name": "creator_studio_publish_metadata_contract",
+      "statements": null
+    },
+    {
+      "version": "20261118090706",
+      "name": "creator_release_strategy_metadata",
+      "statements": null
+    },
+    {
+      "version": "20261118120106",
+      "name": "grant_authenticated_studio_account_access",
+      "statements": null
+    },
+    {
+      "version": "20261118120652",
+      "name": "persist_live_event_format_metadata",
+      "statements": null
+    },
+    {
+      "version": "20261118122139",
+      "name": "persist_creator_industry_metadata",
+      "statements": null
+    },
+    {
+      "version": "20261118122201",
+      "name": "validate_creator_industry_metadata",
+      "statements": null
+    },
+    {
+      "version": "20261118124053",
+      "name": "secure_studio_account_self_status_rpc",
+      "statements": null
+    },
+    {
+      "version": "20261118130756",
+      "name": "secure_studio_account_submission_rpc",
+      "statements": null
+    },
+    {
+      "version": "20261118225453",
+      "name": "creator_os_lifecycle_entitlements_and_provider_events",
+      "statements": null
+    },
+    {
+      "version": "20261118230054",
+      "name": "qualify_pgcrypto_random_bytes",
+      "statements": null
+    },
+    {
+      "version": "20261118230226",
+      "name": "creator_os_hot_path_indexes",
+      "statements": null
+    },
+    {
+      "version": "20261119055046",
+      "name": "global_runtime_localization_and_safe_release_control_plane",
+      "statements": null
+    },
+    {
+      "version": "20261119055805",
+      "name": "add_vault_managed_fx_rates_provider_capability",
+      "statements": null
+    },
+    {
+      "version": "20261119060309",
+      "name": "seed_runtime_feature_control_baseline",
+      "statements": null
+    },
+    {
+      "version": "20261119063139",
+      "name": "configurable_platform_base_currency_and_retire_static_fx_rates",
+      "statements": null
+    },
+    {
+      "version": "20261119063321",
+      "name": "index_uncovered_public_foreign_keys",
+      "statements": null
+    },
+    {
+      "version": "20261119063337",
+      "name": "optimize_rls_auth_function_initplans",
+      "statements": null
+    },
+    {
+      "version": "20261119063359",
+      "name": "wallet_balances_by_currency",
+      "statements": null
+    },
+    {
+      "version": "20261119063919",
+      "name": "expand_country_currency_rules_to_iso_territories",
+      "statements": null
+    },
+    {
+      "version": "20261119064013",
+      "name": "secure_multi_currency_wallet_withdrawal_requests",
+      "statements": null
+    },
+    {
+      "version": "20261119064059",
+      "name": "fix_wallet_withdrawal_audit_entity_uuid",
+      "statements": null
+    },
+    {
+      "version": "20261119064344",
+      "name": "seed_global_route_feature_controls",
+      "statements": null
+    },
+    {
+      "version": "20261119064406",
+      "name": "seed_admin_dashboard_marketing_feature_controls",
+      "statements": null
+    },
+    {
+      "version": "20261119064426",
+      "name": "enforce_canary_before_full_feature_release",
+      "statements": null
+    },
+    {
+      "version": "20261119064801",
+      "name": "add_provider_routing_priority_control",
+      "statements": null
+    },
+    {
+      "version": "20261119065704",
+      "name": "global_currency_guest_order_and_provider_mode",
+      "statements": null
+    },
+    {
+      "version": "20261119065807",
+      "name": "preserve_live_payment_major_amount_and_guest_claim_recovery",
+      "statements": null
+    },
+    {
+      "version": "20261119070104",
+      "name": "claim_guest_live_payment_email_delivery",
+      "statements": null
+    },
+    {
+      "version": "20261119070122",
+      "name": "allow_claiming_live_payment_email_before_fulfillment",
+      "statements": null
+    },
+    {
+      "version": "20261119070334",
+      "name": "creator_revenue_ledger_for_global_ticket_sales",
+      "statements": null
+    },
+    {
+      "version": "20261119070412",
+      "name": "central_payment_refunds_and_creator_ledger_reversal",
+      "statements": null
+    },
+    {
+      "version": "20261119070529",
+      "name": "make_refund_finalization_retryable",
+      "statements": null
+    },
+    {
+      "version": "20261119070625",
+      "name": "retain_provider_checkout_references",
+      "statements": null
+    },
+    {
+      "version": "20261119071027",
+      "name": "tighten_public_rpc_grants_and_refund_fk_indexes",
+      "statements": null
+    },
+    {
+      "version": "20261119071329",
+      "name": "creator_pricing_in_platform_base_currency",
+      "statements": null
+    },
+    {
+      "version": "20261119074220",
+      "name": "scheduled_presales_private_screenings_gifting_and_settlement_holds",
+      "statements": null
+    },
+    {
+      "version": "20261119074256",
+      "name": "require_verified_event_delivery_before_creator_settlement",
+      "statements": null
+    },
+    {
+      "version": "20261120004747",
+      "name": "settlement_hold_release_after_verified_delivery",
+      "statements": null
+    },
+    {
+      "version": "20261120004804",
+      "name": "restrict_public_event_discovery_visibility",
+      "statements": null
+    },
+    {
+      "version": "20261120005548",
+      "name": "restrict_direct_access_to_event_financial_tables",
+      "statements": null
+    },
+    {
+      "version": "20261120005608",
+      "name": "atomic_early_bird_capacity_reservations",
+      "statements": null
+    },
+    {
+      "version": "20261120005650",
+      "name": "count_paid_early_bird_tickets",
+      "statements": null
+    },
+    {
+      "version": "20261120005723",
+      "name": "enforce_event_settlement_before_wallet_eligibility",
+      "statements": null
+    },
+    {
+      "version": "20261120005731",
+      "name": "count_canonical_ticket_sales_for_early_bird",
+      "statements": null
+    },
+    {
+      "version": "20261120010000",
+      "name": "event_notification_outbox_worker_claim",
+      "statements": null
+    },
+    {
+      "version": "20261120010029",
+      "name": "schedule_settlement_and_event_reservation_maintenance",
+      "statements": null
+    },
+    {
+      "version": "20261120010118",
+      "name": "revoke_early_bird_trigger_function_execute",
+      "statements": null
+    },
+    {
+      "version": "20261120010231",
+      "name": "secure_free_ticket_claim_for_private_events",
+      "statements": null
+    },
+    {
+      "version": "20261120010320",
+      "name": "event_contribution_payment_and_settlement",
+      "statements": null
+    },
+    {
+      "version": "20261120010449",
+      "name": "release_contribution_ledger_after_event_hold",
+      "statements": null
+    },
+    {
+      "version": "20261120010624",
+      "name": "creator_contribution_history_rpc",
+      "statements": null
+    },
+    {
+      "version": "20261120010644",
+      "name": "public_event_contribution_feed",
+      "statements": null
+    },
+    {
+      "version": "20261120010653",
+      "name": "allow_live_stream_invitation_feed",
+      "statements": null
+    },
+    {
+      "version": "20261120010928",
+      "name": "mark_event_settlement_hold_refunded",
+      "statements": null
+    },
+    {
+      "version": "20261120011133",
+      "name": "event_contribution_refund_support",
+      "statements": null
+    },
+    {
+      "version": "20261120011237",
+      "name": "schedule_private_event_notification_delivery",
+      "statements": null
+    },
+    {
+      "version": "20261120011409",
+      "name": "public_read_enabled_currency_rules",
+      "statements": null
+    },
+    {
+      "version": "20261120011532",
+      "name": "notify_creator_on_contribution",
+      "statements": null
+    },
+    {
+      "version": "20261120011603",
+      "name": "event_cancellation_notifications",
+      "statements": null
+    },
+    {
+      "version": "20261120011635",
+      "name": "block_free_claim_after_event_cancellation",
+      "statements": null
+    },
+    {
+      "version": "20261120013052",
+      "name": "support_center_foundation",
+      "statements": null
+    },
+    {
+      "version": "20261120013102",
+      "name": "support_agent_workflow_and_private_grants",
+      "statements": null
+    },
+    {
+      "version": "20261120013222",
+      "name": "support_least_privilege_table_grants",
+      "statements": null
+    },
+    {
+      "version": "20261120013243",
+      "name": "support_realtime_publication",
+      "statements": null
+    },
+    {
+      "version": "20261120013536",
+      "name": "universal_content_tipping_and_gift_catalog",
+      "statements": null
+    },
+    {
+      "version": "20261120013602",
+      "name": "content_support_feed_and_creator_history",
+      "statements": null
+    },
+    {
+      "version": "20261120013718",
+      "name": "allow_gift_catalog_currency_variants",
+      "statements": null
+    },
+    {
+      "version": "20261120013758",
+      "name": "support_agent_inbox_sla_and_message_lifecycle",
+      "statements": null
+    },
+    {
+      "version": "20261120013850",
+      "name": "support_agent_queue_and_message_lifecycle",
+      "statements": null
+    },
+    {
+      "version": "20261120013852",
+      "name": "unified_user_support_transaction_history",
+      "statements": null
+    },
+    {
+      "version": "20261120013931",
+      "name": "restrict_support_agent_ticket_assignment_and_replies",
+      "statements": null
+    },
+    {
+      "version": "20261120013944",
+      "name": "content_contribution_notification_outbox_support",
+      "statements": null
+    },
+    {
+      "version": "20261120013958",
+      "name": "fix_contribution_ledger_idempotency",
+      "statements": null
+    },
+    {
+      "version": "20261120014004",
+      "name": "support_live_chat_channel_and_knowledgebase_admin",
+      "statements": null
+    },
+    {
+      "version": "20261120014049",
+      "name": "gift_visual_metadata_in_public_support_feeds",
+      "statements": null
+    },
+    {
+      "version": "20261120014055",
+      "name": "revalidate_content_settlement_target_updates",
+      "statements": null
+    },
+    {
+      "version": "20261120014207",
+      "name": "support_live_chat_and_knowledgebase_admin",
+      "statements": null
+    },
+    {
+      "version": "20261120014211",
+      "name": "support_column_level_privileges_and_ticket_integrity",
+      "statements": null
+    },
+    {
+      "version": "20261120014219",
+      "name": "allow_admin_agent_upsert_conflict_key",
+      "statements": null
+    },
+    {
+      "version": "20261120014258",
+      "name": "reopen_resolved_support_tickets_on_user_reply",
+      "statements": null
+    },
+    {
+      "version": "20261120014338",
+      "name": "configurable_support_sla_policies_and_deadlines",
+      "statements": null
+    },
+    {
+      "version": "20261120014359",
+      "name": "record_support_first_response_sla",
+      "statements": null
+    },
+    {
+      "version": "20261120014459",
+      "name": "private_support_attachments_and_message_validation",
+      "statements": null
+    },
+    {
+      "version": "20261120014521",
+      "name": "improve_wallet_support_transaction_counterparties",
+      "statements": null
+    },
+    {
+      "version": "20261120014552",
+      "name": "hide_internal_support_attachments_from_ticket_owners",
+      "statements": null
+    },
+    {
+      "version": "20261120014903",
+      "name": "contribution_checkout_idempotency",
+      "statements": null
+    },
+    {
+      "version": "20261120015009",
+      "name": "restrict_wallet_ledger_to_read_only_clients",
+      "statements": null
+    },
+    {
+      "version": "20261120015027",
+      "name": "restrict_withdrawal_request_client_mutations",
+      "statements": null
+    },
+    {
+      "version": "20261120015123",
+      "name": "unified_authenticated_wallet_activity",
+      "statements": null
+    },
+    {
+      "version": "20261120015300",
+      "name": "protect_live_stream_credentials_from_client_reads",
+      "statements": null
+    },
+    {
+      "version": "20261120015354",
+      "name": "secure_public_catalog_views",
+      "statements": null
+    },
+    {
+      "version": "20261120015440",
+      "name": "public_catalog_views_select_only",
+      "statements": null
+    },
+    {
+      "version": "20261120015503",
+      "name": "public_content_catalog_creation_sorting",
+      "statements": null
+    },
+    {
+      "version": "20261120015620",
+      "name": "isolate_public_catalogue_from_creator_media",
+      "statements": null
+    },
+    {
+      "version": "20261120015658",
+      "name": "extend_public_screening_checkout_fields",
+      "statements": null
+    },
+    {
+      "version": "20261120015926",
+      "name": "authorize_legacy_screening_ticket_playback",
+      "statements": null
+    },
+    {
+      "version": "20261120020047",
+      "name": "fail_closed_legacy_playback_session_authorization",
+      "statements": null
+    },
+    {
+      "version": "20261120020218",
+      "name": "unify_screening_playback_concurrency_limits",
+      "statements": null
+    },
+    {
+      "version": "20261120020550",
+      "name": "secure_column_scoped_public_catalogue",
+      "statements": null
+    },
+    {
+      "version": "20261120020655",
+      "name": "restrict_client_financial_and_identity_table_mutations",
+      "statements": null
+    },
+    {
+      "version": "20261120020759",
+      "name": "restrict_tenant_channel_and_promo_public_data",
+      "statements": null
+    },
+    {
+      "version": "20261120021040",
+      "name": "admin_tenant_inventory_and_status_controls",
+      "statements": null
+    },
+    {
+      "version": "20261120021124",
+      "name": "support_ticket_reopen_and_customer_rating",
+      "statements": null
+    },
+    {
+      "version": "20261120021233",
+      "name": "provider_health_status_tracking",
+      "statements": null
+    },
+    {
+      "version": "20261120021406",
+      "name": "route_only_to_healthy_provider_bindings",
+      "statements": null
+    },
+    {
+      "version": "20261120021502",
+      "name": "expose_public_event_visibility_flags_in_catalogue",
+      "statements": null
+    },
+    {
+      "version": "20261120022851",
+      "name": "phase1_platform_foundations",
+      "statements": null
+    },
+    {
+      "version": "20261120023008",
+      "name": "phase1_runtime_adapters",
+      "statements": null
+    },
+    {
+      "version": "20261120023626",
+      "name": "allow_ai_provider_capabilities",
+      "statements": null
+    },
+    {
+      "version": "20261120023813",
+      "name": "financial_currency_snapshots",
+      "statements": null
+    },
+    {
+      "version": "20261120024254",
+      "name": "harden_financial_currency_snapshots_and_classify_internal_tables",
+      "statements": null
+    },
+    {
+      "version": "20261120024312",
+      "name": "fix_currency_snapshot_safe_ticket_lookup",
+      "statements": null
+    },
+    {
+      "version": "20261120024424",
+      "name": "atomic_platform_release_transitions",
+      "statements": null
+    },
+    {
+      "version": "20261120024502",
+      "name": "fix_atomic_release_actor_verification",
+      "statements": null
+    },
+    {
+      "version": "20261120024654",
+      "name": "enable_ordered_multi_provider_failover",
+      "statements": null
+    },
+    {
+      "version": "20261120024733",
+      "name": "enable_ordered_multi_provider_failover",
+      "statements": null
+    },
+    {
+      "version": "20261120024755",
+      "name": "remove_single_provider_enforcement_trigger",
+      "statements": null
+    },
+    {
+      "version": "20261120024956",
+      "name": "derive_only_authoritative_settlement_currency",
+      "statements": null
+    },
+    {
+      "version": "20261120025052",
+      "name": "version_vault_provider_secret_rotations",
+      "statements": null
+    },
+    {
+      "version": "20261120025151",
+      "name": "reactivate_existing_provider_vault_versions",
+      "statements": null
+    },
+    {
+      "version": "20261120030048",
+      "name": "canonicalize_provider_priority_order",
+      "statements": null
+    },
+    {
+      "version": "20261120030256",
+      "name": "classify_graphql_and_scope_public_content",
+      "statements": null
+    },
+    {
+      "version": "20261120030343",
+      "name": "restrict_withdrawal_bank_account_access",
+      "statements": null
+    },
+    {
+      "version": "20261120030402",
+      "name": "atomic_withdrawal_approval_transitions",
+      "statements": null
+    },
+    {
+      "version": "20261120030823",
+      "name": "vault_encrypt_withdrawal_bank_details",
+      "statements": null
+    },
+    {
+      "version": "20261120030831",
+      "name": "hide_vault_references_from_withdrawal_transition",
+      "statements": null
+    },
+    {
+      "version": "20261120030928",
+      "name": "enforce_vault_only_withdrawal_bank_data",
+      "statements": null
+    },
+    {
+      "version": "20261120031318",
+      "name": "validate_normalized_withdrawal_account_identifier",
+      "statements": null
+    },
+    {
+      "version": "20261120031656",
+      "name": "capture_high_risk_platform_security_alerts",
+      "statements": null
+    },
+    {
+      "version": "20261120031710",
+      "name": "atomic_security_alert_resolution",
+      "statements": null
+    },
+    {
+      "version": "20261120031936",
+      "name": "retire_legacy_provider_and_runtime_admin_rpc_paths",
+      "statements": null
+    },
+    {
+      "version": "20261120032048",
+      "name": "flag_canary_health_anomalies",
+      "statements": null
+    },
+    {
+      "version": "20261120032145",
+      "name": "fix_canary_observation_timestamp_column",
+      "statements": null
+    },
+    {
+      "version": "20261120032203",
+      "name": "fix_canary_alert_dedupe_conflict_target",
+      "statements": null
+    },
+    {
+      "version": "20261120032313",
+      "name": "classify_public_graphql_catalogue_surfaces",
+      "statements": null
+    },
+    {
+      "version": "20261120032427",
+      "name": "atomic_audited_platform_branding_update",
+      "statements": null
+    },
+    {
+      "version": "20261120054914",
+      "name": "20261120120000_phase2_creator_os_spixie_media",
+      "statements": null
+    },
+    {
+      "version": "20261120055545",
+      "name": "20261120150000_phase2_storefront_runtime_metadata",
+      "statements": null
+    },
+    {
+      "version": "20261120055701",
+      "name": "20261120160000_phase2_screening_currency_immutable",
+      "statements": null
+    },
+    {
+      "version": "20261120060201",
+      "name": "20261120170000_phase2_screening_base_currency_immutable",
+      "statements": null
+    },
+    {
+      "version": "20261120061443",
+      "name": "20261120180000_phase2_atomic_invitation_acceptance",
+      "statements": null
+    },
+    {
+      "version": "20261120061824",
+      "name": "20261120190000_phase2_durable_media_worker_schedule",
+      "statements": null
+    },
+    {
+      "version": "20261120061848",
+      "name": "20261120200000_phase2_worker_header_alignment",
+      "statements": null
+    },
+    {
+      "version": "20261120061909",
+      "name": "20261120210000_phase2_transcoder_callback_secret",
+      "statements": null
+    },
+    {
+      "version": "20261120063052",
+      "name": "phase2_multi_hostname_per_production",
+      "statements": null
+    },
+    {
+      "version": "20261120063114",
+      "name": "phase2_domain_ssl_provider_binding",
+      "statements": null
+    },
+    {
+      "version": "20261120221825",
+      "name": "personal_stored_value_wallet_and_wallet_funded_gifting",
+      "statements": null
+    },
+    {
+      "version": "20261120221956",
+      "name": "personal_wallet_leaderboard_currency_partition",
+      "statements": null
+    },
+    {
+      "version": "20261120222947",
+      "name": "personal_wallet_contribution_refund_hold_reversal",
+      "statements": null
+    },
+    {
+      "version": "20261120223049",
+      "name": "personal_wallet_definer_search_path_hardening",
+      "statements": null
+    },
+    {
+      "version": "20261120223327",
+      "name": "unify_personal_and_creator_wallet_activity_without_duplicates",
+      "statements": null
+    },
+    {
+      "version": "20261121034227",
+      "name": "unified_ticket_entitlements_and_screening_settlement_alignment",
+      "statements": null
+    },
+    {
+      "version": "20261121034814",
+      "name": "personal_wallet_ticket_purchase_and_refund",
+      "statements": null
+    },
+    {
+      "version": "20261121034852",
+      "name": "fix_personal_wallet_live_ticket_stream_mapping",
+      "statements": null
+    },
+    {
+      "version": "20261121035409",
+      "name": "assert_authenticated_wallet_ticket_owner",
+      "statements": null
+    },
+    {
+      "version": "20261121165701",
+      "name": "pass3b_stream_idempotency_support_operating_hours_sla_escalation",
+      "statements": null
+    },
+    {
+      "version": "20261121173956",
+      "name": "pass3b_replay_callback_ordering",
+      "statements": null
+    },
+    {
+      "version": "20261121174045",
+      "name": "pass3b_support_escalation_admin_read",
+      "statements": null
+    },
+    {
+      "version": "20261121174103",
+      "name": "pass3b_webhook_replay_draft_reconciliation",
+      "statements": null
+    },
+    {
+      "version": "20261121174229",
+      "name": "pass3b_support_operating_hours_public_read",
+      "statements": null
+    },
+    {
+      "version": "20261121191353",
+      "name": "pass4b_remove_duplicate_provider_event_index",
+      "statements": null
+    },
+    {
+      "version": "20261121192055",
+      "name": "pass4b_harden_media_worker_definer_grants",
+      "statements": null
+    },
+    {
+      "version": "20261121192151",
+      "name": "pass4b_correct_definer_search_path_tokens",
+      "statements": null
+    },
+    {
+      "version": "20261121203027",
+      "name": "align_wallet_withdrawal_reservations",
+      "statements": null
+    },
+    {
+      "version": "20261121203413",
+      "name": "scope_financial_and_ticket_policies_to_authenticated",
+      "statements": null
+    },
+    {
+      "version": "20261121203858",
+      "name": "20261121230000_revoke_client_structural_table_privileges",
+      "statements": null
+    },
+    {
+      "version": "20261121204623",
+      "name": "enforce_private_invitation_at_legacy_playback",
+      "statements": null
+    },
+    {
+      "version": "20261216012739",
+      "name": "20261216020000_canonical_live_chat_polls_and_seat_reservations",
+      "statements": null
+    },
+    {
+      "version": "20261216013504",
+      "name": "20261216030000_link_live_streams_to_screenings",
+      "statements": null
+    },
+    {
+      "version": "20261216014311",
+      "name": "fix_screening_community_ticket_scope",
+      "statements": null
+    },
+    {
+      "version": "20261217004859",
+      "name": "creator_owned_content_lifecycle_reads",
+      "statements": null
+    }
+  ],
+  "note": "The connected list_migrations API exposes version/name only; statements are not returned. No SQL text or per-migration hashes are fabricated."
+}

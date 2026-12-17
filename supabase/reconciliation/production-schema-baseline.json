@@ -1,0 +1,11 @@
+{
+  "source": "Founder-provided baseline counts; object-level production definitions were not exposed by connected source.",
+  "counts": {
+    "functions": 261,
+    "policies": 153,
+    "table_grants": 1935,
+    "routine_grants": 642,
+    "extensions": 8
+  },
+  "objects": null
+}

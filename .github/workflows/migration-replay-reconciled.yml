@@ -1,0 +1,46 @@
+name: Migration Replay Reconciled
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Build reconciliation manifest
+        run: node scripts/migrations/build-reconciliation-manifest.mjs
+      - name: Start isolated Supabase local stack
+        run: supabase start
+      - name: Ordered replay and schema assertions
+        env:
+          DEGAME_REPLAY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: node scripts/migrations/run-ordered-replay.mjs
+      - name: Existing SQL security checks
+        run: |
+          for f in supabase/tests/*.sql; do
+            echo "Running $f"
+            psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Schema comparison
+        env:
+          DEGAME_REPLAY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: node scripts/migrations/compare-schema-to-baseline.mjs
+      - name: Upload reconciliation and replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-replay-evidence
+          path: |
+            supabase/reconciliation/manifest.json
+            artifacts/**
+          if-no-files-found: warn
