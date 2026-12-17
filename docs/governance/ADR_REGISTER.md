@@ -126,3 +126,27 @@ Each new ADR must include: ID, title, status (proposed/accepted/rejected/superse
 **Migration/rollback plan:** Governance-only adoption; no schema migration or runtime behavior change. Existing code is not retroactively certified. Re-evaluate every in-progress slice against this protocol before accepting it.
 
 **Verification evidence:** Governance documentation read-back at exact commit is required for this ADR. Runtime/product acceptance is not implied by accepting this decision.
+
+
+## ADR-018 — Production-derived baseline for local disposable replay
+
+**Status:** Accepted — founder/repository owner explicitly authorized 2026-12-17.
+**Scope:** Establish a reproducible local Supabase/PostgreSQL starting schema for DeGame feature development.
+**Context:** The repository contains 278 historical migration files, and their lexical replay order does not reliably reproduce the current canonical schema. The existing reconciliation gate blocks local database rebuilds. The founder authorized a new baseline sourced from the canonical project's current schema, with no production reset or DDL.
+
+**Decision:**
+1. Move, do not delete, all existing SQL files from `supabase/migrations/` into `supabase/migrations_legacy_archive/`. Preserve their bytes and names; do not rewrite their contents.
+2. Authenticate and link the existing canonical project only to pull its current schema read-only. With the installed Supabase CLI 2.75.0, use `supabase db pull --linked` (the CLI does not support `--remote`).
+3. Keep exactly one generated baseline migration in `supabase/migrations/`. This baseline is the local disposable replay starting point and a snapshot of the pulled schema; it does not replace the archived historical record.
+4. Verify the baseline with `supabase db reset` against the local disposable Docker database only, then query that local PostgreSQL database for `public.create_creator_submission(jsonb)` and the required metadata fields.
+5. This decision supersedes the historical reconciliation gate only for local development rebuilds. It does not reconcile or rewrite remote migration history, authorize `db push`, migration repair, production DDL, or use of the baseline to deploy to production. Future production changes still require a separately reviewed, forward-only migration strategy.
+
+**Alternatives considered:** (a) continue replaying all historical files lexically — rejected because the clean replay is blocked by ordering/guard mismatches; (b) delete old files — rejected because it destroys audit history; (c) change production schema or migration history — rejected as unauthorized and unnecessary.
+
+**Consequences:** Local fresh database rebuilds use the current schema baseline. Historical migrations remain available for audit in the archive but are not run by the local CLI's default migration scan. Source changes and the baseline must be committed on `main`; existing user changes must remain untouched. Single-file commit discipline and verification evidence requirements remain in force.
+
+**Security/data implications:** The remote operation is schema read-only and uses the existing canonical Supabase project/Auth; no credentials are committed or placed in source. `db reset` and verification are confined to the local disposable database. Do not run `supabase db push` from this baseline.
+
+**Migration/rollback plan:** Git history and the archived files preserve the original migration sources. If local reset fails, stop and retain the archive; do not weaken guards or modify production. A future rollback must restore a reviewed migration directory through new commits and rerun local verification; never restore by mutating remote history.
+
+**Verification evidence:** Pending execution of the read-only pull, local reset, direct PostgreSQL function-definition read-back, exact-commit verification and push attempt. Acceptance of this ADR authorizes the local baseline procedure only; it is not evidence that the baseline or runtime has passed.
