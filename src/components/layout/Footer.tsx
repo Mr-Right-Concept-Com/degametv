@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from "@/lib/routing/router-compat";
 import { useBranding } from '@/components/branding/BrandingProvider';
 
 export function Footer() {
