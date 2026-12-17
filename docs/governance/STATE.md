@@ -851,3 +851,10 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - **User-facing feature slices:** 0. Exact cause: this run's active request was limited to completing the migration-baseline operation; no separate feature was authorized, and the failed security checks make expanding into unrelated product work unsafe.
 - **Next:** Triage schema/security failures and local test fixtures without weakening guards or touching production; then resume the queued P0 viewer journey. Baseline is for local rebuilds only.
 
+
+## 2026-12-17 — DEG-BASELINE-001 — publication status
+
+- `git push origin main` succeeded; remote `main` was verified at `6cd2ce4f855777e3ad4ad8ce8e61bcc7b738001d` for the baseline and initial governance records.
+- Migration replay workflow run [50071512143](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50071512143) failed for that SHA. GitHub returned no job details or logs; treat this as supplementary telemetry only.
+- No production DB operation was authorized or needed after that push.
+
