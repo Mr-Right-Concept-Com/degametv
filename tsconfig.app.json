@@ -25,6 +25,7 @@
     "strict": false,
     "strictNullChecks": true,
     "target": "ES2021",
+    "types": ["node"],
     "useDefineForClassFields": true
   },
   "include": [
