@@ -993,3 +993,29 @@ The three-journey unified live-entertainment target, four zones, Free/PPV/Hybrid
 - Music publishing and live shopping/physical product sales are explicitly out of current scope. Gifts, tips, subscriptions, paid VOD and ticketing remain separate commercial products over canonical financial/entitlement infrastructure.
 - This is requirements/control reconciliation only. No source implementation, migration, production DB, provider activation, secrets, deployment or workflow change was made. Current execution cursor remains governed by the latest Source-of-Truth Reconciliation; no baseline, mobile audit or A2 gate is bypassed.
 - Status: SCOPE RECONCILED; IMPLEMENTATION NOT STARTED; runtime/DB/provider/device acceptance NOT TESTED.
+
+
+## 2026-12-18 — Current HEAD execution checkpoint
+
+**Current source/control disposition:** DEG-BASE-002 remains PARTIALLY COMPLETED / BLOCKED from closure. The current main application source baseline is still 1eef0750f441442b23ac9674a1ac00e72c546b3c; 24 subsequent commits to the previous control baseline were docs/governance-only, and the only implementation/configuration change in this run is the workflow path-filter commit 574db11f830cb96ffaaa4f00428da54a381c6a99.
+
+### Exact current evidence
+
+- GitHub: repository Mr-Right-Concept-Com/degametv; default branch main; push permission available; branch protection disabled. Current main moved forward through the current governance updates; no branch or PR was created.
+- Tree snapshot: 1,183 entries; 82 TanStack route files; Expo 169 files / 10 route files.
+- Function parity blocker: one tracked Edge Function entrypoint (admin-godmode) versus 51 ACTIVE functions in the canonical Supabase project. This prevents safe source-level modification/redeployment of the other deployed functions until their deployed source and shared imports are reconciled. No deployed function was changed.
+- Active SQL migration directory: one production-schema baseline file; legacy archive contains 278 historical SQL files; connected Supabase ledger contains 276 records. No migration file, history row, or production schema was changed.
+- Direct read-only PostgreSQL inventory: PostgreSQL 17.6; 88/88 public tables have RLS enabled; 10 FORCE RLS; 135 public policies; 113 public SECURITY DEFINER routines; 40 non-internal public triggers; 276 migration rows; expected database roles present. Full policy, grant, routine and tenant-behavior audit remains open.
+- Baseline local replay run 50327904289: local Supabase startup and baseline replay passed; DB lint and SQL security suite failed. Specific SQL failures are recorded in QUEUE and the current source-of-truth reconciliation. These are unresolved security/test-contract findings, not grounds to weaken checks.
+- Tracked root .env has six public Supabase URL/project/publishable-key entries only in the key-name review; no privileged key-name was found. Values were not emitted. Runtime-config hygiene remains an audit item.
+
+### DEG-CI-007 — workflow cost control
+
+- Commit 574db11f830cb96ffaaa4f00428da54a381c6a99 scopes migration replay push runs to migration, SQL test, Supabase config and workflow paths. Existing PR filters, manual dispatch, remote-configuration refusal and concurrency behavior remain.
+- Exact-commit source read-back passed.
+- Controlled push run 50329815619 was queued for the workflow-file change. Await its outcome and confirm a later docs-only commit does not trigger replay. GitHub Actions is supplementary telemetry, not product acceptance evidence.
+- Status: PARTIALLY IMPLEMENTED / UNVERIFIED. No local YAML lint/runtime environment was available. No database contract was changed.
+
+### Stop-the-line and next action
+
+DEG-BASE-002 is not closed. Restore/reconcile the 50 missing deployed Edge Function source packages, including shared imports, before any related function edits; diagnose baseline lint and SQL-security failures; complete the Expo/API/runtime source audit. Do not run production DDL, db push, migration repair/history mutation, production reset, provider activation or function deployment. The next queue order remains DEG-MOBILE-007 then DEG-DB-A2-001 after baseline disposition; DEG-CI-007 is a documented independent bypass only.
