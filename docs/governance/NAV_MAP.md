@@ -346,3 +346,12 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 - Phone app: `expo/` (Expo Router; routes in `expo/app/`, theme in `expo/global.css` + `expo/lib/theme.ts`, API transport `expo/lib/lovable-api.ts`, update gate `expo/components/lovable-api-gate.tsx`).
 - Phone-called operations: `src/routes/api/public/**` declared with `src/lib/api-route.ts`; shared schemas `src/lib/api-schemas/**`; auth selector `src/lib/api-auth.server.ts`; contract generator `scripts/api-contract.ts`, `scripts/gen-api.ts` (not yet working here — LEDGER `DEG-MOBILE-001`).
 - Parked screen: `docs/mobile/whats-on-screen.tsx.txt`. Rule test: `tests/whats-on.test.ts` (`bun test ./tests/whats-on.test.ts`).
+
+
+---
+
+## 2026-12-18 — Current topology verification boundary
+
+The current-status authority is [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md). This map's existing route/module inventories are historical until revalidated against exact HEAD `1eef0750f441442b23ac9674a1ac00e72c546b3c`.
+
+Known top-level surfaces in the current tree include the TanStack Start web/PWA app, portable Nitro Node runtime, existing Flutter client under `native/`, and Expo client under `expo/`. Do not infer that every mapped route or mobile screen has a functioning backend contract. Update this map only after exact-source, API, schema, provider and test verification.
