@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "test:e2e:public": "playwright test tests/e2e/premiere-week.spec.ts",
     "start": "node .output/server/index.mjs",
-    "test:start:smoke": "node scripts/tanstack-start-smoke.mjs"
+    "test:start:smoke": "node scripts/tanstack-start-smoke.mjs",
+    "gen:api": "bun scripts/gen-api.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -88,6 +89,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
+    "json-schema-to-typescript": "^16.0.0",
     "nitro": "3.0.261211-rc",
     "playwright": "^1.61.1",
     "postcss": "^8.5.6",
