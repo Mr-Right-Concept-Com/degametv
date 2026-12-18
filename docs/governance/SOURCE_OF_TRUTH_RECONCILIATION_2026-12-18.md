@@ -3,7 +3,7 @@
 **Status:** ACTIVE CONTROL OVERLAY — authoritative current status as of 2026-12-18  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
 **Branch:** `main`  
-**Audited HEAD:** `1eef0750f441442b23ac9674a1ac00e72c546b3c`  
+**Last audited application-source HEAD:** `1eef0750f441442b23ac9674a1ac00e72c546b3c`  
 **Product:** DeGame  
 **Canonical public origin configured in runtime:** `https://degame.tv`  
 **Production certification:** NOT GRANTED  
