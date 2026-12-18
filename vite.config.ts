@@ -28,6 +28,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     nitro({
       baseURL: "/",
+      // Portable Node server artifact: dist/server/index.mjs + dist/public.
+      output: { dir: "dist" },
       routeRules: {
         "/": { prerender: true },
       },
