@@ -1,0 +1,96 @@
+# DeGame native iOS and Android plan
+
+## Decision and current state
+
+**Conditional GO for Expo here; NO-GO for immediate full/store release.** Lovable supports one Expo + React Native app in an existing newer TanStack Start project and repository, retaining the website. It belongs in `expo/`; no conversion, branch or second project is needed. [Lovable mobile documentation](https://docs.lovable.dev/features/mobile-apps)
+
+- Main advanced from supplied `ea7d2523687718ba46befaddcdaa272263c28297` to `19b512e60c2aedf38338a32ee05911558cd858cd` with package/lock/route-tree changes only; no Expo artifact exists.
+- Preserve the TanStack Start/Router + Vite/Nitro web app, 62 page routes, PWA and deployment artifact.
+- Existing `native/` is Flutter with auth, catalogue, entitlements, playback, wallet and links. Retain it until Expo parity/cutover; never create competing listings.
+- Only `admin-godmode` has tracked function source and no typed `src/routes/api` exists. Backend parity is a Phase 0 gate. Public Pages, follows, memberships and push registration are unproven; never substitute private Studio data or samples.
+- SQL baseline lint/security gates remain failed; no production DDL/history repair is included.
+
+## Architecture
+
+```text
+Existing TanStack web/PWA ─────────────┐
+                                      ├─ typed DeGame API façade → existing domain services → canonical Supabase
+New Expo UI (`expo/`) ────────────────┘                                      │
+                                                                             └─ Provider Fabric → configured adapters
+Flutter (`native/`): unchanged reference; no new backend or store cutover
+```
+
+- Keep Expo dependencies in `expo/`; do not alter TanStack routing, create a new monorepo or share web UI/router code.
+- Add Zod operations under `src/routes/api/public/`, generating `expo/lib/api.gen.ts` and `api-contract.json`. These versioned façades call canonical RPCs/functions, not new workflows.
+- Native business data uses this API. Direct Supabase use is limited to Auth and approved private realtime “doorbells” triggering API refetch; no native CRUD/RPC/function calls.
+- Screens use DeGame ports. Server vendors use existing registry/bindings/secret references; native platform code stays in adapters with explicit unavailable states.
+
+## Journey map
+
+| Native destination | Canonical source/scope |
+|---|---|
+| Home/Discover/search | `/`, `/cinema`, `/live`; published catalogue/lifecycle |
+| Event details/checkout | `/movie/$slug`, `/content/$id`, `/cinema/$id`, `/buy/$slug`, `/payment/return`; server quote/status |
+| Live/replay | `/live/watch/$streamId`, `/watch/$watchCode`; existing authorization/policy checks |
+| Passes/account/receipts | `/dashboard`, claim/watch-email contracts; registered and guest recovery |
+| Wallet/ledger | Existing wallet/earnings APIs; offline values labelled stale |
+| Creator/partner Pages | Studio identity; storefront requires safe `page.resolve_public` |
+| Follows/memberships | Canonical APIs after authorization/billing proof; otherwise unavailable |
+| Notifications/settings | Existing outbox plus device consent, registration and preferences |
+| Creator status/context | Existing onboarding, verification, Studio/Page switcher and capabilities |
+
+## Authentication
+
+- Reuse Supabase users, roles, RLS and refresh lifecycle. Native/web hold separate device sessions for one identity; no copied browser tokens or second user store.
+- Use `@supabase/supabase-js`, PKCE, automatic refresh and chunked `expo-secure-store`. Test oversized/corrupt sessions, revocation and sign-out. Never put tokens in AsyncStorage, logs or analytics.
+- OAuth/recovery uses `expo-auth-session`, `expo-web-browser` and registered canonical HTTPS links. Server routes verify `auth.getClaims()` and use caller-scoped RLS; roles stay server-resolved.
+- Guest playback retains the scoped watch-code/email contract. Cached passes never unlock media; every start/restart requires fresh authorization.
+
+## Provider and store-policy contracts
+
+- Define Expo ports for `Purchase`, `Playback`, `PushNotifications`, `Analytics`, `DeepLinks`, `DeviceCapabilities`, `SecureStorage` and `AppDistribution`, implemented under `expo/lib/adapters/`.
+- Prove HTTPS/HLS using `expo-video`. ABR, DRM, downloads and anti-capture require provider/device evidence.
+- For store-required digital goods, select a billing adapter after Expo/policy proof (candidate `react-native-iap`). Configured products, server verification, signed notifications and deduplication fulfil existing orders/tickets/ledger; client callbacks never mark success. Browser checkout is offered only where store rules permit.
+- Push uses existing outbox semantics and revocable device registrations; tokens stay private. Analytics requires consent/configuration. Links carry opaque IDs and allow registered hosts only.
+
+## Workspace and configuration changes
+
+- **Expo:** `expo/app/_layout.tsx`, tab and dynamic event/watch/page/checkout routes, `components/`, `lib/{supabase,auth,runtime-config}.ts`, `lib/{ports,adapters}/*`, `app.config.ts`, `package.json`, generated assets and tests.
+- **Server/API:** installer-owned `src/lib/api-route.ts`, `api-auth.server.ts`, `supabase-auth-api.server.ts`, `scripts/{api-contract,gen-api}.ts`, `src/lib/api-schemas/*`, façade routes for catalogue/events/viewer/playback/checkout/pages/notifications/version, and `src/lib/lovable-api-floor.json`.
+- **Links/release:** `public/.well-known/{apple-app-site-association,assetlinks.json}`, app-config permissions/link associations and `.github/workflows/native-expo-validate.yml`. Add `expo/eas.json` only for a deliberate direct-EAS path; otherwise use Lovable signing.
+- **Packages:** SDK-aligned `expo-router`, `expo-secure-store`, `expo-auth-session`, `expo-web-browser`, `expo-linking`, `expo-notifications`, `expo-video`, `expo-application`, `@supabase/supabase-js`, `react-native-url-polyfill`, `@tanstack/react-query`, `zod`; AsyncStorage only for non-sensitive cache. Tests: `jest-expo`, React Native Testing Library and Maestro. Billing is conditional.
+- **Config:** only public Supabase/API/release values use `EXPO_PUBLIC_*`; secrets stay server-side. Branding is runtime-driven, while store name/icon/splash/identifiers/version come from an approved Admin release profile and require a binary. Reuse confirmed store identities/signing and increment beyond Flutter `1.0.0+1`.
+
+## Phased delivery and acceptance
+
+1. **Compatibility proof — 0.5–1 day / 4–8 credits**
+   - Scaffold on main; prove Quick view, Expo typecheck, web/Nitro smoke, generated API and token verification with one read-only operation.
+   - Recover canonical function source; record Expo/Flutter ADR and queue/NAV_MAP. Stop on web regression or auth/API failure.
+2. **Shell and auth — 2–3 days / 10–18 credits**
+   - Tabs, branding, safe areas, state shells, email/OAuth/recovery and secure sign-out.
+   - Pass: existing user works cross-client; revoked tokens and protected APIs fail correctly; bundles/logs contain no secrets.
+3. **Discovery and playback — 3–5 days / 18–30 credits**
+   - Real catalogue/events, lifecycle, pass validation, live/replay player, heartbeat and recovery.
+   - Pass: allowed/denied playback, expiry/refund/concurrency/geo and reconnect/background tests; no offline unlock.
+4. **Ticketing/account/creator — 4–7 days / 24–40 credits**
+   - Passes/receipts, wallet, purchase routing; Pages/follows/memberships only after canonical API gates.
+   - Pass: idempotent purchase-to-pass, refunds/revocation/account linking, ledger reconciliation and role/privacy negative tests.
+5. **Push and verified links — 2–4 days / 12–24 credits**
+   - Device registration/revocation, consent, outbox delivery, inbox, custom scheme and Universal/App Links.
+   - Pass on physical devices: background/killed delivery, opt-out, cold/warm links, unknown-host rejection and web fallback.
+6. **Release hardening — 3–5 days / 18–30 credits**
+   - Accessibility, permissions, caches, version floor, icons/splash, CI, signing, privacy and store packages.
+   - Pass: web+Expo checks, contract compatibility, Maestro journeys, two adapter-swap tests, real-device evidence and reproducible artifacts.
+
+## Quality, migrations and external responsibilities
+
+- Provide skeletons, distinct empty/error/offline states, retry/backoff, foreground refetch and bounded public caching; no private financial cache or offline video. Support screen readers, dynamic type, contrast, reduced motion, captions and focus. Request device permissions only when needed; no background location.
+- Reuse outbox, subscriptions, payments and provider bindings first. Possible additive gaps are device registration, purchase-transaction linkage and app-release configuration. After live-contract review, propose forward-only migrations with owner-only RLS, service-only sensitive writes and replay evidence; none is authorized here.
+- Lovable can scaffold, implement adapters, generate contracts, run simulator checks and produce supported signed builds. Operators supply developer accounts, signing/API material, Play upload, push credentials, store products, domain association hosting, test identities and provider configuration.
+- Store review, privacy declarations and device certification are manual. Account fees are external; eligible personal Play accounts require closed testing. Lovable builds consume no credits; agent work and running simulators do.
+
+## Effort, risks and decision
+
+Allow **15–25 engineering days and roughly 86–150 build credits**, excluding store review/fees; this is an estimate, not a Lovable quote. **4.00 workspace credits remain**; replenish before Phase 0.
+
+Risks: backend source parity, migration/security gates, deferred social APIs, store billing/receipts, absent Flutter CI, media differences, binary branding and unverified authenticated E2E. Proceed on main, preserving web and Flutter until each gate has exact-commit ADR-017 evidence.
