@@ -12,7 +12,7 @@ DeGame is a portable application, not a product of any hosting vendor. Hosting a
 
 - TanStack Start owns application routing, SSR and document rendering.
 - Nitro owns the server runtime and emits a portable Node server as the baseline deployment artifact.
-- The baseline start command is `node .output/server/index.mjs`; the build is `npm run build`.
+- The baseline start command is `node dist/server/index.mjs`; the build is `npm run build`.
 - A compatible Node host, VM, container, or platform may run this artifact. A platform-specific Nitro preset may be selected at build time only when needed.
 - Keep platform-specific deployment files, adapters, environment mappings and operational instructions outside the core product contract. Their removal must not break local development, CI build, SSR, PWA, or application runtime.
 - No vendor SDK, host-specific runtime API, deployment URL, build service, proprietary function binding, or host-specific auth integration may be required by product code.
