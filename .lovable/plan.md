@@ -4,12 +4,11 @@
 
 **Conditional GO for one Expo client here; NO-GO for immediate full/store-release implementation.** Lovable supports one Expo + React Native app in an existing newer TanStack Start project and repository, retaining the website. It belongs in `expo/`; no conversion, branch or second project is needed. [Lovable mobile documentation](https://docs.lovable.dev/features/mobile-apps)
 
-- Supplied HEAD was `ea7d2523687718ba46befaddcdaa272263c28297`; main advanced during planning to `19b512e60c2aedf38338a32ee05911558cd858cd` with package/lock/route-tree changes only. No Expo artifact exists.
-- Web is TanStack Start/Router + Vite/Nitro with 62 page routes. Preserve its routes, PWA, dependencies and deployment artifact.
-- Existing `native/` is a Flutter client with auth, catalogue, entitlements, playback, wallet and deep links. Retain it as a reference until Expo parity and explicit cutover; never create competing store listings.
-- Only `admin-godmode` has tracked function source despite many deployed-function consumers; no typed `src/routes/api` exists. Backend source/contract parity is a Phase 0 gate.
-- Public Pages are deferred contracts; follows, memberships and push registration are unproven. Do not substitute private Studio data or samples.
-- SQL baseline lint/security gates remain failed. No production DDL/history repair is included.
+- Main advanced from supplied `ea7d2523687718ba46befaddcdaa272263c28297` to `19b512e60c2aedf38338a32ee05911558cd858cd` with package/lock/route-tree changes only; no Expo artifact exists.
+- Preserve the TanStack Start/Router + Vite/Nitro web app, its 62 page routes, PWA and deployment artifact.
+- Existing `native/` is Flutter with auth, catalogue, entitlements, playback, wallet and links. Retain it until Expo parity/cutover; never create competing store listings.
+- Only `admin-godmode` has tracked function source and no typed `src/routes/api` exists. Backend parity is a Phase 0 gate. Public Pages, follows, memberships and push registration are unproven; do not substitute private Studio data or samples.
+- SQL baseline lint/security gates remain failed; no production DDL/history repair is included.
 
 ## Architecture
 
@@ -21,10 +20,10 @@ New Expo UI (`expo/`) ────────────────┘       
 Flutter (`native/`): unchanged reference; no new backend or store cutover
 ```
 
-- Keep Expo dependencies isolated in `expo/`; do not alter TanStack routing, create a new monorepo or share web UI/router code.
-- Add supported Zod operations under `src/routes/api/public/`, generating `expo/lib/api.gen.ts` and `api-contract.json`. Routes are versioned façades over canonical RPCs/functions, not new workflows.
-- Native business data uses this API. Supabase is direct only for Auth and approved private realtime “doorbells” triggering API refetch; no native CRUD/RPC/function calls or table-shape coupling.
-- Screens use DeGame-owned ports. Server vendors use existing registry/bindings/secret references; native platform code is isolated in adapters with explicit unavailable states.
+- Keep Expo dependencies in `expo/`; do not alter TanStack routing, create a new monorepo or share web UI/router code.
+- Add Zod operations under `src/routes/api/public/`, generating `expo/lib/api.gen.ts` and `api-contract.json`. These versioned façades call canonical RPCs/functions, not new workflows.
+- Native business data uses this API. Direct Supabase use is limited to Auth and approved private realtime “doorbells” triggering API refetch; no native CRUD/RPC/function calls.
+- Screens use DeGame ports. Server vendors use existing registry/bindings/secret references; native platform code stays in adapters with explicit unavailable states.
 
 ## Journey map
 
@@ -92,11 +91,11 @@ Only public Supabase URL/publishable key and public API/release configuration us
 
 ## Quality, migrations and external responsibilities
 
-- Provide skeletons, distinct empty/error/offline states, retry/backoff, foreground refetch and bounded public caching. Do not cache private financial evidence; no offline video without separate authorization.
-- Support screen readers, dynamic type, contrast, reduced motion, large touch targets, captions and focus management. Request notifications/camera/mic/photos only at point of need; no background location.
-- Reuse outbox, subscriptions, payments and provider bindings first. Possible additive gaps: device/installation registration, generic purchase-transaction linkage and app-release configuration. Confirm live contracts, then propose forward-only migrations with owner-only RLS, service-only token/payment writes and replay evidence; none is authorized here.
-- Lovable can scaffold, implement native/API adapters, generate contracts, run browser/cloud-simulator checks and produce supported signed builds. Operators supply Apple/Google accounts, signing/API material, Play upload, push credentials, store products, domain association hosting, test identities and provider configuration.
-- Store submission/review, privacy declarations and physical-device certification are manual. Apple/Google fees are external; eligible personal Play accounts require closed testing. Lovable builds consume no credits; agent work and running simulators do.
+- Provide skeletons, distinct empty/error/offline states, retry/backoff, foreground refetch and bounded public caching. No private financial cache or offline video without separate authorization.
+- Support screen readers, dynamic type, contrast, reduced motion, touch targets, captions and focus. Request device permissions only at point of need; no background location.
+- Reuse outbox, subscriptions, payments and provider bindings first. Possible additive gaps are device registration, purchase-transaction linkage and app-release configuration. Confirm live contracts, then propose forward-only migrations with owner-only RLS, service-only sensitive writes and replay evidence; none is authorized here.
+- Lovable can scaffold, implement adapters, generate contracts, run simulator checks and produce supported signed builds. Operators supply developer accounts, signing/API material, Play upload, push credentials, store products, domain association hosting, test identities and provider configuration.
+- Store review, privacy declarations and physical-device certification are manual. Account fees are external; eligible personal Play accounts require closed testing. Lovable builds consume no credits; agent work and running simulators do.
 
 ## Effort, risks and decision
 
