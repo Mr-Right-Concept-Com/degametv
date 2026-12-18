@@ -537,3 +537,10 @@ The detailed target is `docs/product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`. Pr
 | P1 | DEG-RELEASE-MOBILE-001 | Android/iOS signing, IDs, builds, links, diagnostics, device/store readiness. | NOT CERTIFIED | Inspect current IDs before changes; physical device and store checks required. |
 
 Work may run in parallel only where dependencies, database writes, financial state and verification fixtures are independent.
+
+
+## Cross-product acceptance program — DEG-OBI-001
+
+**DEG-OBI-001 — Obi viewer-to-creator-to-organisation E2E (scope reconciled; implementation not started).** Canonical scenario: [docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md). This is a parent acceptance spine, not a replacement for the ordered domain queue and not permission to skip dependencies. Current cursor remains the one in the latest Source-of-Truth Reconciliation: DEG-BASE-002, followed by the independent mobile-source audit and A2 migration-recovery evidence gate. Once prerequisites are dispositioned, execute existing queue items in dependency order and attach Obi scenario IDs to each slice. Do not duplicate existing capabilities or create a parallel identity, creator account, wallet, ledger, ticketing, subscription, gift, catalogue, media or provider system.
+
+Obi coverage is complete only when every in-scope scenario has exact-source readback and applicable T1–T5 + PG evidence, including positive, denied, failure, timeout, retry, idempotency, recovery, financial reconciliation, rights/moderation and cross-device behavior. Music publishing and live shopping/physical product sales are out of scope; rights-managed music-library use is gated by exact-use clearance. Obi completion is not DeGame production certification.
