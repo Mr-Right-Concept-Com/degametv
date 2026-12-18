@@ -93,6 +93,6 @@ Upload, KYC capture, RTMP control and Mission Control stay on web in release one
 
 ## Effort, risks and decision
 
-Allow **15–25 engineering days and roughly 86–150 build credits**, excluding store review and external fees; this is an estimate, not a Lovable quote. **4.00 workspace credits remain**, constrained rather than zero. Replenish before Phase 0 rather than leaving a partial scaffold.
+Allow **15–25 engineering days and roughly 86–150 build credits**, excluding store review/fees; this is an estimate, not a Lovable quote. **4.00 workspace credits remain**, so replenish before Phase 0 rather than leave a partial scaffold.
 
-Primary risks: missing backend source parity; unresolved migration/security baseline; deferred Page/follow/membership APIs; store-policy/receipt reconciliation; Flutter README referencing absent CI; media capability differences; runtime branding versus binary assets; and unverified authenticated E2E. Proceed phase-by-phase on main, preserving web and Flutter until every gate has exact-commit ADR-017 evidence.
+Risks: backend source parity, migration/security gates, deferred social APIs, store billing/receipts, absent Flutter CI, media differences, binary branding and unverified authenticated E2E. Proceed on main, preserving web and Flutter until each gate has exact-commit ADR-017 evidence.
