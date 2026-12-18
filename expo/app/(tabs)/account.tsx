@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useCallback, useState } from "react";
-import { Platform, RefreshControl, ScrollView, View } from "react-native";
+import { Linking, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -23,6 +23,14 @@ export default function AccountScreen() {
   const account = useLoad(getMyAccount, "your account", signedIn);
   const wallet = useLoad(listMyWalletBalances, "your wallet", signedIn);
   const [signingOut, setSigningOut] = useState(false);
+  const creatorUrl = (() => {
+    const configured = process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.trim();
+    if (!configured) return null;
+    try {
+      const origin = new URL(configured);
+      return origin.protocol === "https:" || origin.protocol === "http:" ? new URL("/creator/onboarding", origin).toString() : null;
+    } catch { return null; }
+  })();
 
   const refresh = useCallback(async () => {
     await Promise.all([account.refresh(), wallet.refresh()]);
@@ -128,7 +136,10 @@ export default function AccountScreen() {
             ))
           )}
 
-          <View className="mt-group px-margin">
+          <View className="mt-group px-margin gap-item">
+            <Button variant="outline" className="min-h-[52px]" disabled={!creatorUrl} onPress={() => creatorUrl && void Linking.openURL(creatorUrl)}>
+              Creator Studio
+            </Button>
             <Button variant="tinted" className="min-h-[52px]" disabled={signingOut} onPress={leave}>
               {signingOut ? "Signing out…" : "Sign out"}
             </Button>
