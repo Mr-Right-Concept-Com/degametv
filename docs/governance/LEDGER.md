@@ -1021,3 +1021,18 @@
 - [RUNTIME-LOCAL] `npm run build` exit 0; `dist/server/index.mjs`, `dist/public/index.html`, `sw.js`, `manifest.webmanifest` present; `.output` no longer produced.
 - [RUNTIME-LOCAL] `npm run test:start:smoke` exit 0: "TanStack Start SSR routes and PWA assets passed smoke checks."
 - [UNVERIFIED] Whether the hosted publish step serves this Node server artifact; only the dist-check precondition was addressed. PG: not applicable (no database change).
+
+
+---
+
+## 2026-12-18 — Governance source-of-truth reconciliation
+
+- Added [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md) as the authoritative current-state overlay and updated CONTROL_INDEX to establish a single implementation authority.
+- Audited repository tree at `main` HEAD `1eef0750f441442b23ac9674a1ac00e72c546b3c`.
+- Recent Expo commits prove source changes for account/pass access, checkout entry/CTA, notification capability configuration, password recovery/deep links and creator onboarding connection. They do not prove full functional/runtime/device acceptance.
+- Reconciled stale mobile task statuses, old build artifact path, hosting-specific historical statements, canonical public-origin status and migration recovery conflicts. Historical evidence is retained; no historical migration files or production schema were changed.
+- Current mobile state remains PARTIAL; authenticated role E2E, API/auth binding, playback, push delivery, OTA and release certification remain unproven/open.
+- No application code, database, provider binding, credential, DNS, hosting account, production deployment or GitHub Actions workflow was changed or triggered by this documentation-only reconciliation.
+- Commit introducing overlay: `30f5054be381a5763f40736d728c761ba252e055`.
+- Commit updating Control Index: `57811cbbbd0a3d10f2631e28e3edc103a0ede333`.
+- This governance reconciliation is documentation-only; it is not an implementation slice acceptance and does not certify product readiness.
