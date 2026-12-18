@@ -950,3 +950,15 @@
 
 - Added the explicit /admin/settings not-found index route to preserve the previous unknown-route behavior under the new TanStack parent layout.
 - Exact source SHA `3ebdd5c23ca94f7388d7730d2c8e2a7720ccde8d`; TanStack preflight run [50181534993](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181534993) passed build, typecheck, 65 SSR route requests, PWA asset checks and protected static-prerender assertions.
+
+
+## 2026-12-18 — DEG-TANSTACK-001 — native route generation and CI evidence
+
+- **Committed output:** `790f647e8f6129aaf6a2cf8ecceb5d7d4cb9da85`, direct on `main`. CI generated 62 native TanStack file-route components, replacing the shared page-key registry/renderer with direct lazy page imports and route-local authorization/feature wrappers.
+- **Removed:** `src/components/routing/LegacyRouteBridge.tsx`, `src/components/routing/legacy-route-registry.tsx`, `src/components/routing/RoutePage.tsx`, `src/components/routing/route-page-elements.tsx`, and direct `react-router-dom` dependency. The npm lockfile was regenerated from `package.json`.
+- **Audit:** Exact CI output: 0 direct React Router imports; 0 LegacyRouteBridge references; 0 RoutePage catalog references. The page-level navigation adapter is implemented with TanStack Router APIs and remains only to preserve existing component call signatures.
+- **CI run:** [50187859135](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50187859135) passed all executed steps: route generation, audit, lockfile regeneration, npm ci, production build, TypeScript typecheck, Nitro SSR smoke (65 route URLs, PWA assets and protected static-output assertions), Chromium installation and focused E2E. Playwright: 1 passed, 4 skipped.
+- **Skipped tests:** Viewer/creator/admin authenticated journeys require `DEGAMETV_E2E_VIEWER_EMAIL/PASSWORD`, `DEGAMETV_E2E_CREATOR_EMAIL/PASSWORD`, and `DEGAMETV_E2E_ADMIN_EMAIL/PASSWORD` GitHub secrets. Anonymous guard checks require `DEGAMETV_E2E_BASE_URL` for a dedicated Supabase-backed test deployment. These were not available in the run; authenticated behavior is not certified.
+- **Vercel:** The latest main production deployment inspected was CANCELED because the project's Ignored Build Step command skipped the build (`dpl_CmET9uRigrJ22i7W1DWcdNUUTxhe`). No READY deployment for the current main SHA was found. The setting was not changed and no deployment was forced.
+- **Scope guard:** No production Supabase operation, DDL, migration edit, Auth change, wallet/ledger change or provider configuration change was made.
+- **Disposition:** Implementation of the TanStack runtime/file-route migration is materially complete at source/CI level. Queue item remains IN PROGRESS pending authenticated role E2E, a READY Vercel deployment for current main, production-domain smoke and ADR-017 T1–T5 acceptance.
