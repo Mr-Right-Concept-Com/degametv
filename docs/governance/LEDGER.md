@@ -962,3 +962,10 @@
 - **Vercel:** The latest main production deployment inspected was CANCELED because the project's Ignored Build Step command skipped the build (`dpl_CmET9uRigrJ22i7W1DWcdNUUTxhe`). No READY deployment for the current main SHA was found. The setting was not changed and no deployment was forced.
 - **Scope guard:** No production Supabase operation, DDL, migration edit, Auth change, wallet/ledger change or provider configuration change was made.
 - **Disposition:** Implementation of the TanStack runtime/file-route migration is materially complete at source/CI level. Queue item remains IN PROGRESS pending authenticated role E2E, a READY Vercel deployment for current main, production-domain smoke and ADR-017 T1–T5 acceptance.
+
+
+### 2026-12-18 — DEG-TANSTACK-001 — post-generation idempotence verification
+
+- Follow-up TanStack preflight [50188528511](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50188528511) passed on the committed native file-route tree. The generator correctly no-oped after the catalog had been removed; the audit again reported zero direct React Router imports, zero LegacyRouteBridge references and zero RoutePage catalog references.
+- Lockfile regeneration, npm ci, production build, TypeScript typecheck, Nitro SSR/PWA smoke, Playwright installation, focused navigation E2E and the now-idempotent generated-route commit step all passed.
+- Playwright again reported 1 passed and 4 skipped; authenticated viewer/creator/admin journeys remain unexecuted without the dedicated GitHub Secrets and Supabase-backed test URL.
