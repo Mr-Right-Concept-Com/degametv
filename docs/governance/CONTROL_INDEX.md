@@ -108,3 +108,8 @@ A slice is complete only when its real user journey, canonical domain contract, 
 - [17-screen route audit](../product/DEGAME_17_SCREEN_ROUTE_AUDIT.md)
 
 These are dated evidence snapshots. Consult the newest evidence and current source before making a decision; never treat a historical count, branch state, workflow result or deployment status as current without re-verification.
+
+
+## Founder requirements register
+
+Read [Founder Requirements Register — 2026-12-18](../product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md) as the durable reconciliation of the founder's recent DeGame conversation inputs. It supplements, but does not replace, the Constitution, accepted ADRs, Master Product Specification and detailed domain contracts. New requirements must be reconciled here and in their canonical detailed contracts before implementation.

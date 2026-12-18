@@ -1036,3 +1036,18 @@
 - Commit introducing overlay: `30f5054be381a5763f40736d728c761ba252e055`.
 - Commit updating Control Index: `57811cbbbd0a3d10f2631e28e3edc103a0ede333`.
 - This governance reconciliation is documentation-only; it is not an implementation slice acceptance and does not certify product readiness.
+
+
+## GOV-2026-12-18-B — Founder requirements and current-source correction
+
+- **Status:** DOCUMENTATION RECONCILIATION ONLY; no application or database changes.
+- **Current main HEAD before this update:** c9df10dc3467f9d127df8feb644476d3b83866e7; audited application-source baseline remains 1eef0750f441442b23ac9674a1ac00e72c546b3c.
+- **Current-tree read-back:** 1 active SQL migration; 278 SQL files in supabase/migrations_legacy_archive/; Expo generated client expo/lib/api.gen.ts and contract expo/lib/api-contract.json; native routes include What's On, event detail, sign-in, reset-password, account and passes.
+- **Workflow evidence:** run 50282356803 (push, main) replayed the active local baseline successfully. Database function lint and SQL security tests failed. Failure diagnostics were not retrieved; do not invent causes. This is not a production DB test and does not prove remote migration-history consistency.
+- **CI trigger evidence:** .github/workflows/migration-replay-reconciled.yml has an unfiltered push: branches: [main] trigger, so documentation-only commits invoke the database replay workflow. Existing PR path filters do not constrain push events. New queue item DEG-CI-007 records the narrow fix.
+- **Expo source evidence:** current API client uses existing Supabase Auth helpers; event detail routes purchase to the configured public web checkout; local notification scheduling is present. Remote push delivery, native checkout, secure playback/live, OTA and iOS/Android release acceptance remain unproven.
+- **Lovable coupling evidence:** current Expo source includes Lovable-named API transport, environment variables and preview components. Founder direction is to complete DeGame independently. New queue item DEG-MOBILE-008 records decoupling; no source was changed in this reconciliation.
+- **New founder requirements artifact:** docs/product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md; linked from CONTROL_INDEX and Master Product Specification. It records product identity/experience, canonical domain invariants, mobile parallel workstreams, no Lovable dependency, creator/partner systems, test-data recovery intent, verification and CI cost rules.
+- **No source code, migration SQL, live database, provider binding, credential, DNS, hosting account, workflow definition or deployment was changed.** Only control/product documentation is changed by this reconciliation commit.
+- **Verification:** repository read-back before commit; after commit, read back every changed document and verify exact main HEAD. Workflow may trigger because its current push filter is broad; this known cost issue is queued for a separate fix.
+

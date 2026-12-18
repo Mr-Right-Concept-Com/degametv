@@ -120,3 +120,16 @@ The Studio team management Edge Function now uses a shared, tested permission po
 Verification: exact-commit CI reports lint, typecheck, production build, public browser tests (4/4), accessibility and Edge Function contract/type checks passing. Protected authenticated E2E remains unexecuted because CI OIDC bootstrap variables are not configured. Local database migration replay remains blocked by the guarded historical metadata migration; no production schema was changed.
 
 Page modelling remains a separate additive design task: the live schema has no Page table; `channels` is not a substitute. Reuse existing Studio identity/memberships, creator verification, tenant boundaries and financial ledger without duplicating wallet/journal systems.
+
+
+## Founder direction addendum — native product and operating constraints (2026-12-18)
+
+The native roadmap is not merely a shell or preview deliverable. It must reach cross-device product parity using the canonical DeGame domains:
+
+1. Viewer: discover live/upcoming/replay events, guest-first purchase, canonical pass wallet, secure playback, live access, account lifecycle and support.
+2. Creator/Partner: onboarding, verification/approval, Studio/Page/partner capabilities, permissions, referrals, earnings and financial reversal.
+3. Platform operations: remote push, deep links, DeGame-controlled OTA, signed update/rollback governance, app release configuration and observability.
+4. Cross-device: same identity, tickets, entitlements, rights and financial truth across web/PWA and iOS/Android; no separate native backend or duplicate systems.
+
+Workstreams may run concurrently where independent. The current mobile source has an interim web checkout handoff and local notification utilities; native checkout, remote push, secure playback/live, OTA and store/device acceptance remain explicit roadmap exits. The Founder Requirements Register is the canonical detail for these acceptance obligations.
+

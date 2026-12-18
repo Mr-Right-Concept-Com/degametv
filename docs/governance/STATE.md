@@ -948,3 +948,23 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 - Verification: ADR-017 T1–T5 + PG remains mandatory; CI/deployment is supplementary. Unrun checks are NOT TESTED; skipped authenticated E2E is not a pass.
 - Current cursor: DEG-BASE-002 current-HEAD source/control reconciliation, followed by DEG-MOBILE-007 audit and DEG-DB-A2-001 evidence refresh. See the authoritative queue override at the end of QUEUE.md.
 - Production certification: NOT GRANTED.
+
+
+## 2026-12-18 — Current-source and founder-input override
+
+**Current main HEAD:** c9df10dc3467f9d127df8feb644476d3b83866e7 (documentation-only descendant of application-source baseline 1eef0750f441442b23ac9674a1ac00e72c546b3c). Production certification remains NOT GRANTED.
+
+- **Expo API generation:** expo/lib/api.gen.ts and expo/lib/api-contract.json now exist in the current tree. Earlier LEDGER text saying they do not exist is historical. Generator reproducibility and current endpoint runtime have not been proved.
+- **Expo identity:** source uses the existing Supabase Auth client and has session read/subscription, sign-in, sign-up and sign-out helpers. Full verification/recovery/revocation/deletion and authenticated API lifecycle remain open.
+- **Expo commerce:** event detail currently opens the canonical web /buy/{slug} flow using EXPO_PUBLIC_PUBLIC_SITE_URL. This is an interim handoff; native checkout is not certified. Existing account/pass/wallet API client methods are present but not proof of a fully wired journey.
+- **Expo push:** local notification permission, scheduling, categories and response handling are present. Remote push token registration, server outbox, provider delivery, retries and revocation remain unproven.
+- **Expo OTA/release:** no expo/eas.json, expo-updates dependency or DeGame-controlled OTA implementation found in the reviewed tree. Android/iOS build, signing, store and physical-device acceptance remain open.
+- **Lovable independence:** current Expo files still contain Lovable-named API/config/preview scaffolding and EXPO_PUBLIC_LOVABLE_API_URL; this is a known non-conformance against the founder's explicit no-Lovable-dependency requirement. Do not rely on a Lovable service, workspace or generator to build/release DeGame.
+- **Current mobile runtime:** the historical /api/public/whats-on 500 has not been re-tested against current source. Status is NOT TESTED at current HEAD, not PASS and not asserted as a current failure.
+- **Migration replay:** current tree has 1 active baseline migration and 278 archived historical SQL files. Run 50282356803 successfully replayed the local baseline, then failed at database function lint and SQL security tests. Exact diagnostics are still needed. Remote migration ledger and production compatibility are not proven.
+- **CI spend:** migration-replay-reconciled.yml runs on every main push; docs-only pushes currently trigger it. Queue DEG-CI-007 is the next cost-control correction after this baseline reconciliation.
+- **Data recovery intent:** founder's preference for a fresh baseline applies only after the exact target is confirmed as disposable test data. No production reset, DDL, db push or migration-history repair is authorized.
+- **New accepted requirement supplement:** see docs/product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md. It captures mobile workstreams, The Premiere Night, 17-screen target, creator/partner/Page/badge/milestone/referral requirements, no hardcoding/provider neutrality, true E2E and strict CI cost controls.
+
+**Current cursor:** finish DEG-BASE-002 current-source/control audit; then DEG-CI-007 and DEG-MOBILE-007/008 in dependency order, while keeping DEG-DB-A2-001 blocked pending exact current remote evidence. Do not infer implementation completion from this documentation update.
+

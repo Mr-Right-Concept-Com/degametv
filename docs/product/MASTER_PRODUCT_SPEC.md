@@ -601,3 +601,29 @@ This is the authoritative founder-approved target specification as of 2026-12-15
 - Fees, commission rates, thresholds, page types, badge rules, milestone rules and fulfilment providers are configuration, not hardcoded constants.
 - Payments, identity, KYC/KYB, email, media, streaming, storage and physical fulfilment remain capability-based adapters with replaceable providers and Vault-managed credentials.
 - AI may assist discovery, moderation, prechecks and creator workflows; it cannot grant verification, bypass rights, publish around approval, or alter financial truth.
+
+
+## 27. Founder Requirements Register and native application completion
+
+The accepted founder requirements supplement is maintained in [FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md](./FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md). It is part of the mandatory product specification set and captures conversation-derived product constraints without allowing chat prompts to become competing specifications.
+
+### 27.1 Native iOS and Android client
+- DeGame's Expo/React Native client is a first-class native application, not a webview and not a second backend. It must use the canonical identity, API contracts, event/catalogue, ticket/pass, payment, entitlement, creator/partner and ledger domains.
+- Native acceptance includes guest-first ticket purchase through the canonical payment contracts; secure live/VOD/replay playback; complete account/session lifecycle; Creator and Partner journeys; remote push registration and delivery; deep links; and tested Android/iOS release configuration.
+- The current web-checkout handoff is an interim compatibility bridge, not the final native ticket purchase experience. It must preserve canonical order/payment/ticket/entitlement identifiers and return users safely to the app.
+- Push acceptance requires device registration, permission and preference management, remote server dispatch, retries/idempotency, token revocation, notification actions and deep-link routing. Local scheduled notifications alone do not satisfy push.
+
+### 27.2 DeGame-controlled updates
+- OTA/update delivery is a DeGame-owned product capability and must not depend on Lovable or a single hosting/distribution vendor.
+- Before implementation, accept an ADR defining signed manifests and bundles, integrity, compatibility floor, channels, staged cohorts, kill switch, rollback, auditability, offline behavior and native-binary/store boundaries.
+- Distribution providers remain adapters selected through capability contracts and runtime configuration. No provider-specific SDK or URL may leak into domain logic.
+
+### 27.3 Creator, partner and screen acceptance
+- Creator and Partner experiences reuse canonical Studio, Page, verification, role, referral and ledger contracts. Badge classes (Trust/Paid/Merit), Audience/Tickets/Live/Watch milestone tracks, Bronze/Silver/Gold/Diamond plaques and referral earnings remain distinct governed systems.
+- The 17-screen reference benchmark is a screen-by-screen acceptance target. Each screen requires verified route, data contract, permission, persistence, state handling and E2E coverage before parity is claimed.
+
+### 27.4 Implementation independence and quality
+- Lovable is not an accepted runtime, API host, generator, build, OTA or release dependency. Inherited scaffolding must be mapped and replaced with DeGame-owned neutral transport/configuration without blindly deleting useful code.
+- Continue strict provider/host/domain neutrality, server-side authorization, one identity authority, one wallet/ledger and no fake integrations.
+- Apply ADR-017 T1–T5 + PG, exact-commit read-back and true end-to-end acceptance. CI cost is a release-engineering constraint: documentation-only changes must not launch expensive database replay; no duplicate runs or unnecessary paid infrastructure.
+

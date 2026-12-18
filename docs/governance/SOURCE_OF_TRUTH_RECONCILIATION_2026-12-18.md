@@ -181,3 +181,22 @@ DeGame is not production-certified until every launch-critical capability has:
 - an explicit founder GO decision.
 
 Documentation reconciliation does not equal implementation completion. This overlay authorizes the next work to be the current-HEAD audit and reconciliation, not an assumption that all product features are ready.
+
+
+## 12. Founder conversation reconciliation and exact-current-source correction (2026-12-18)
+
+The durable founder inputs and mobile acceptance requirements are captured in [FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md](../product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md). It is a binding requirement supplement under the Control Index, not a substitute for the product Constitution, accepted ADRs or detailed contracts.
+
+**Current repository evidence, correcting earlier snapshot wording:**
+- Current main HEAD is c9df10dc3467f9d127df8feb644476d3b83866e7. Its parent chain after application-source baseline 1eef0750f441442b23ac9674a1ac00e72c546b3c contains documentation-only governance commits; no application source change is represented by those governance commits.
+- The current tree has one active SQL migration in supabase/migrations/ and 278 SQL files in supabase/migrations_legacy_archive/. The active 20261217135129_production_schema_baseline.sql is configured for disposable local replay only. This does not establish remote migration-history reconciliation or authorize production deployment/reset.
+- Workflow run 50282356803 (push on c9df10d...) completed with failure. Job step Replay baseline and forward migrations succeeded; Lint database functions and SQL security tests failed. The status response did not include their failure diagnostics, so causes remain undiagnosed. The run proves local baseline replay reached the lint/test stages, not database certification.
+- .github/workflows/migration-replay-reconciled.yml currently runs on every push to main; its pull-request trigger is path-filtered to migration/test/config/workflow files. Documentation-only commits therefore trigger an unnecessary database workflow. This is a cost-control defect to fix in a separate, narrowly scoped CI slice; do not change it during this documentation reconciliation.
+- The current Expo tree contains generated expo/lib/api.gen.ts and expo/lib/api-contract.json; the earlier claim that these files were absent is stale. Reproducible generation and endpoint runtime remain unverified.
+- Expo source currently uses existing Supabase Auth in expo/lib/supabase-auth.ts; event detail hands ticket purchase to the configured public web checkout; local notification scheduling exists but remote push registration/delivery is not proven. No expo/eas.json, expo-updates dependency or DeGame OTA update system was found in the reviewed tree.
+- Expo contains Lovable-named generated scaffolding and EXPO_PUBLIC_LOVABLE_API_URL / EXPO_PUBLIC_LOVABLE_BUILD_KIND configuration. This conflicts with the founder's explicit requirement to implement independently of Lovable. Treat it as inherited scaffolding to decouple, not as an accepted product dependency.
+- The last recorded /api/public/whats-on 500 belongs to an earlier source snapshot. Current runtime has not been re-tested; do not call it either currently broken or fixed without a fresh request against exact HEAD.
+
+**Founder constraints now explicitly carried forward:** true E2E completion; native purchase/playback/live/push/creator-partner/deep-link/account/OTA/release workstreams; no Lovable dependency; one Supabase Auth/project and one wallet/ledger; vendor/provider-neutral adapters; no hardcoded provider/host/domain/secret; 17-screen target acceptance; strict Actions-minute discipline; and safe test-database reset intent without production mutation.
+
+**Updated status:** current-source audit is still IN PROGRESS. This documentation update does not implement features, diagnose the failing lint/security checks, certify device journeys or grant production readiness.

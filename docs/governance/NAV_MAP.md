@@ -355,3 +355,18 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 The current-status authority is [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md). This map's existing route/module inventories are historical until revalidated against exact HEAD `1eef0750f441442b23ac9674a1ac00e72c546b3c`.
 
 Known top-level surfaces in the current tree include the TanStack Start web/PWA app, portable Nitro Node runtime, existing Flutter client under `native/`, and Expo client under `expo/`. Do not infer that every mapped route or mobile screen has a functioning backend contract. Update this map only after exact-source, API, schema, provider and test verification.
+
+
+## 2026-12-18 — Expo current-source topology correction
+
+The current Expo tree is more advanced than the earlier DEG-MOBILE-001 snapshot, but it is not end-to-end certified:
+
+- App shell/routes: expo/app/_layout.tsx; tabs under expo/app/(tabs)/; event detail expo/app/event/[id].tsx; sign-in and reset-password routes; account and passes screens.
+- Shared API contract: generated client expo/lib/api.gen.ts and expo/lib/api-contract.json; server API route source remains under src/routes/api/public/**. Reproducible generation and runtime contract parity remain unverified.
+- Identity: expo/lib/supabase-auth.ts uses the existing Supabase client for session restoration/subscription, sign-in, sign-up and sign-out. This is a source-level integration, not full authenticated lifecycle acceptance.
+- Event purchase: event detail opens the configured canonical public web checkout at /buy/{slug}; native checkout is not yet proven.
+- Notifications: expo/lib/os/notifications.ts contains local notification permission/scheduling/response behavior. No complete remote push registration/delivery path is certified.
+- Lovable-named files and EXPO_PUBLIC_LOVABLE_API_URL remain in the current source and must be decoupled under DEG-MOBILE-008. Do not treat Lovable as a DeGame runtime/build dependency.
+- No expo/eas.json, expo-updates package dependency or DeGame-controlled OTA implementation was found in the reviewed tree. Release configuration and physical iOS/Android tests remain open.
+- The existing Flutter client under native/ remains in the repository. Before duplicating capabilities, reconcile whether it is legacy, auxiliary or still supported; Expo is the current founder-directed native implementation path.
+

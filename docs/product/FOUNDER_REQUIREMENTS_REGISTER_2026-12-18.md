@@ -1,0 +1,93 @@
+# DeGame Founder Requirements Register — 2026-12-18
+
+**Status:** Accepted founder direction; implementation and acceptance remain governed by the ordered queue and ADR-017.  
+**Repository:** Mr-Right-Concept-Com/degametv · **Branch:** main · **Product:** DeGame  
+**Purpose:** Preserve and normalize requirements and constraints supplied across the 2026-12-14–2026-12-18 DeGame planning and implementation conversations. This register is a durable requirements input to the Constitution, Master Product Specification, accepted ADRs and detailed domain contracts; it is not proof that the requirements are implemented.
+
+## 1. Authority and intake
+
+- This repository's accepted control documents are the sole implementation source of truth. Chat messages, pasted prompts, screenshots, plans, editor-generated tasks, external handoffs and PR descriptions are requirement inputs only.
+- Before implementation, classify each new founder input as a requirement, correction, enhancement, design reference, evidence, dependency or rejected/out-of-scope proposal. Preserve its origin and disposition here or in the relevant detailed contract.
+- Do not silently discard a detail because it appears in an older prompt, was delivered in a screenshot, or is not yet represented in code. Resolve conflicts explicitly; retain historical decisions as history, not as active authority.
+- Work directly on main under the established repository governance. Do not create new branches or PRs. Do not bypass branch protection or overwrite unrelated work.
+- No feature is complete because a route, screen, component, commit, migration, generated client or CI run exists. Completion requires the full applicable user journey and ADR-017 evidence.
+
+## 2. Product identity and experience
+
+- Public product name: **DeGame**. The degame.tv address is the domain, not the brand name. Legacy technical identifiers may remain where renaming adds risk.
+- Product concept: a unified digital entertainment, virtual cinema, live broadcasting, media distribution and creator-economy platform. It must serve viewers, creators, partners, businesses and platform operators.
+- The core experience is **The Premiere Night**: time is the primary interface; users should immediately understand what is live, coming soon or available to replay, and how to get access.
+- Preserve the five experience principles: time-led discovery; one canonical ticket/pass everywhere; low-friction guest access; creator identity leads within DeGame's trust frame; premium cinematic dark visual language with restrained warm/live accents.
+- Keep the experience event-like rather than a generic streaming catalogue. The product includes premieres, scheduled events, cinema, VOD, live broadcasts, sports/concert/event formats, creator channels, community and commerce.
+- The 17-screen reference benchmark and route audit are acceptance/design inputs. Treat all 17 screens as a target acceptance matrix, not as evidence that 17 screens are implemented. Each mapped screen must be traced to its component, API, domain contract, database object, permission, loading/empty/error state and end-to-end test.
+
+## 3. Canonical product and data invariants
+
+- Reuse one canonical identity/session authority, catalogue, event/screening, media, ticket/pass, payment, entitlement, wallet, immutable financial ledger, settlement, notification, provider registry and lifecycle model. Do not create duplicate systems.
+- The current configured identity/database adapter is the existing Supabase project and existing Supabase Auth. No second cloud project, identity system, wallet or ledger is authorized as a development shortcut.
+- Guest-first purchase is a core path: where policy permits, email → payment → ticket/pass → entry must work without forced account creation before purchase. Guest access must be scoped, expiring, secure and claimable without duplicate identities or tickets.
+- Ticket/access truth is server-calculated and payment-confirmed. A client redirect, callback, success screen or provider message alone cannot grant access.
+- One canonical ticket/pass must be visible through supported web/native clients, account wallet, email and event page. Refunds/reversals use compensating financial entries and revoke/update entitlement correctly.
+- Financial operations reuse the existing order/payment/wallet/creator revenue ledger and settlement engine. No parallel wallet, gift ledger, referral ledger or payout truth.
+- Creator/business capabilities require the appropriate application, identity/business verification, legal seller identity, review and approval gates. AI and client UI cannot bypass them.
+- Rights, territories, age, device, playback windows, refund terms, moderation and user privacy must be explicit and enforced server-side.
+- External metrics must retain provenance and remain distinct from DeGame-native metrics.
+
+## 4. Mobile client — Expo / iOS / Android
+
+- DeGame's native client is a real Expo/React Native iOS and Android application, not a webview wrapper and not a separate backend or identity product. It shares DeGame's canonical API contracts, Supabase Auth, database, tickets, entitlements, creator systems and financial ledger.
+- Continue the existing expo/ implementation; do not restart it or create a duplicate native app. The repository also contains an existing Flutter client under native/; reconcile its role and avoid duplicate product capability before expanding it.
+- Founder requested the native workstreams to be advanced in parallel where independent, without bypassing prerequisites: (a) native ticket purchasing against existing payment contracts; (b) playback and live-event access; (c) push notification registration and delivery; (d) creator and partner experiences; (e) deep links and complete account lifecycle; (f) DeGame-controlled OTA updates; and (g) Android/iOS release configuration.
+- Native ticket flow must be the canonical checkout, not a second payment implementation: event discovery/detail → guest or signed-in checkout → payment confirmation/return → idempotent ticket/pass → receipt → account claim/recovery → entry → refund/reversal. Existing web checkout handoff is an interim bridge, not final native purchase parity.
+- Native playback must use the same server-authoritative entitlement and playback policy as web: signed/short-lived access, live and VOD/replay, expiry, territory/device/age policy, denied access, reconnect, background/foreground transitions and lifecycle failures.
+- Push means real remote delivery, not merely local notification scheduling or permission prompts. Acceptance includes user consent/preferences, native device token registration and rotation, revocation on sign-out/device removal, outbox/event dispatch, provider adapter delivery, retry/idempotency, failure visibility, notification tap/action routing and cold/warm deep links.
+- Creator/partner native experiences reuse canonical Creator Studio, Page, verification, role, partner/affiliate, referral and ledger contracts. They must prove owner/admin/member/partner permissions and verified-payment earnings/refund reversal; do not build a parallel creator or partner model.
+- Account lifecycle acceptance includes sign-up, sign-in, email verification, session persistence/refresh, sign-out, session/device revocation, password recovery/reset, deep-link handling, account status and deletion/closure behavior as defined by the identity contract.
+- Deep links must be verified for cold and warm starts, supported HTTPS and app-scheme links, valid/invalid/expired tokens, unknown hosts, safe web fallback and route authorization. A deep link is navigation input, never authorization by itself.
+- Native release readiness includes stable app identifiers, signing/build profiles, environment separation, store metadata, permissions/privacy disclosures, version/build numbers, crash/diagnostic handling, release channels, rollback/recovery and tested iOS/Android builds. No secret may be embedded in the client.
+- OTA must be **DeGame-controlled** and independent of Lovable or any one deployment vendor. The future contract must define signed update manifests/bundles, integrity verification, app/runtime compatibility floor, channels/cohorts, staged rollout, kill switch, rollback, audit trail and safe behavior when the update service is unavailable. Platform store rules and native binary boundaries must be respected. Select the distribution implementation only after an ADR and provider-capability review.
+
+## 5. No Lovable runtime or delivery dependency
+
+- Founder explicitly directed that the Expo/native implementation be completed independently, without depending on Lovable. Lovable may remain historical provenance for generated scaffolding, but it is not a required runtime, API host, deployment service, build system, update service, source of truth or implementation agent.
+- Current source audit found Lovably named scaffolding in expo/lib/lovable-api.ts, expo/lib/lovable-api-version.ts, expo/components/lovable-*, imports in expo/app/_layout.tsx, generated-file comments and environment names including EXPO_PUBLIC_LOVABLE_API_URL / EXPO_PUBLIC_LOVABLE_BUILD_KIND. This is an observed portability/ownership gap, not proof of an active third-party SDK dependency.
+- Replace inherited naming and assumptions with DeGame-owned, neutral API transport, runtime configuration, version policy, preview/error boundaries and generated-contract tooling. Keep API base URLs environment-injected and provider-neutral. Do not point native production clients at a Lovable preview or make Lovable-generated files the only way to regenerate contracts.
+- Preserve useful Expo components and behavior after reviewing them; do not perform a blind rename or delete generated code without mapping imports, build behavior and runtime consumers.
+
+## 6. Creator, partner, pages and growth systems
+
+- Creator and Partner are distinct account/capability levels with governed onboarding and permission boundaries. Studio roles and team permissions must be enforced by server-side policy, not by hiding UI.
+- A canonical organization/Page entity must reuse existing Studio, identity, verification, legal seller identity, content, storefront, follower, finance and audit infrastructure. A channel label or social profile is not a substitute for the Page contract.
+- Badge classes remain distinct: Trust (identity/Page/team verification), Paid (viewer subscription or creator plan; payment status is not verification), and Merit (partner/top-creator achievement). Rules, issue/revoke/expiry and display are registry-driven and auditable.
+- Milestones are server-calculated and independently tracked for Audience, Tickets, Live and Watch. Plaques have Bronze/Silver/Gold/Diamond tiers, with virtual award/gallery and controlled physical fulfilment.
+- Referral, affiliate and partner programs require unique attribution, anti-self-referral/fraud controls, configured rates and caps, verified-payment earnings, refund reversals and a ledger-backed earnings view. Do not invent balances or credit referrals on client events.
+- Preserve the earlier 17-screen benchmark and creator/partner/page journeys as the target. The prior blueprint noted that Pages, badges and 17-screen completion were still open; re-audit current source before carrying those historical statuses forward.
+
+## 7. Data recovery and migration intent
+
+- Founder stated that the existing database under discussion contained test data and preferred a fresh baseline/rebuild over risky migration-history repair. This is a decision input, not blanket authorization to reset the canonical project.
+- Before any destructive reset, first identify the exact project/environment and prove it is disposable test data. Preserve a read-only structure/data snapshot as required, identify retained test fixtures and secrets, and record the rollback/recreation plan.
+- Current repository state has one active SQL file under supabase/migrations/ and 278 SQL files under supabase/migrations_legacy_archive/. The active production-derived baseline is for disposable local replay only. This current repo arrangement does not prove the remote migration ledger is reconciled or authorize production baseline deployment.
+- No production db push, DDL, reset, migration repair or remote migration-history mutation is authorized by this register. Keep the canonical project untouched until exact environment and founder authorization are established. Any production correction must be reviewed, additive/forward-only and separately authorized.
+- Reconcile the historic 274-local/272-remote and earlier 277-file audit counts as dated historical snapshots, not current counts. Record the exact current remote ledger count only after read-only verification.
+
+## 8. Verification and execution discipline
+
+- The founder requires real end-to-end implementation, not a checklist of disconnected screens. Every slice must connect client → API/action → domain/service → persistence → provider/worker/event where applicable → user-visible outcome.
+- Use the established verification methods: exact-source/read-back (T1), static/type/lint/security/build (T2), local database replay and SQL security tests, direct authorized Supabase read-only verification, PostgreSQL schema/policy/constraint/trigger/routine read-back (PG/T3), real API/auth/negative/retry/idempotency journeys (T4), and real runtime/device execution (T5).
+- Preserve ADR-017 T1–T5 + PG as the mandatory independent acceptance standard. Do not substitute workflow-green, source-presence, mock data, screenshots or generated types for runtime/database proof.
+- Run independent workstreams in parallel only when their prerequisites are satisfied and their evidence does not mutate shared production state. Record cross-workstream dependencies explicitly.
+- CI minutes are a product constraint. Avoid documentation-only workflow triggers, duplicate push/dispatch/PR runs, unnecessary full matrix runs and paid test infrastructure. Prefer local deterministic checks and the smallest applicable CI path. Preserve existing OIDC workflows; do not remove or redesign OIDC as a side effect.
+- One task/slice at a time per dependency chain; small focused commits on main; no unnecessary branches/PRs; do not claim completion while a blocker or required test remains open.
+
+## 9. Current implementation caveats captured on 2026-12-18
+
+The current repository contains Expo routes for home/What's On, event detail, sign-in, password reset, account and passes; generated API client and JSON contract files are present. The account module uses the existing Supabase Auth client. These source facts do not prove all flows are functional.
+
+The current event detail source hands ticket purchase to the configured public web checkout at /buy/{slug}; it is an interim web-checkout handoff, not native checkout. The local notification module schedules and handles local notifications, but the reviewed source does not prove remote push token registration or server delivery. No expo/eas.json, expo-updates dependency or DeGame OTA implementation was found in the reviewed tree. Exact iOS/Android build and device acceptance remains open.
+
+Historical runtime evidence recorded a 500 from /api/public/whats-on due to a missing server auth module at that earlier commit. The current endpoint has not been re-proven at the latest source baseline; do not report that historical 500 as the current runtime result, and do not report it fixed without a new test.
+
+## 10. Acceptance rule
+
+A requirement becomes implementation-ready only when its canonical detailed contract, owner/permission model, persistence and provider boundary, failure/denial/retry semantics, observability and exact T1–T5 + PG acceptance are defined. If an architecture choice is still open (especially OTA distribution, push delivery provider, Pages schema, migration recovery or external streaming integrations), create/accept the required ADR before selecting a vendor or changing production.

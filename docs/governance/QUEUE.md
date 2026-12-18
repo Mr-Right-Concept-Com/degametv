@@ -500,3 +500,20 @@ This work is an independent frontend-runtime slice explicitly directed by the fo
 | 17 | DEG-RELEASE-001 | Full release certification. | TODO | Applicable ADR-017 T1–T5 + PG, accessibility, security, resilience, financial and operational GO/NO-GO. |
 
 No task is DONE based only on source presence, a route, a UI, a commit title, a workflow run or a historical audit. Preserve all earlier IDs and history.
+
+
+## 2026-12-18 — Founder-input and current-source queue additions
+
+The requirements register at docs/product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md is now part of the mandatory product control set. Preserve the existing historical queue and use this current override for the newly surfaced gaps:
+
+| Priority after DEG-BASE-002 | ID | Work | Status | Acceptance / constraint |
+|---|---|---|---|---|
+| Next | DEG-CI-007 | Stop unnecessary documentation-only runs of Migration Replay Reconciled; add push path filters equivalent to the existing PR scope, preserve manual dispatch and required migration/test/config triggers, and prove concurrency/cancellation behavior. | TODO | One controlled workflow run; docs-only push does not launch DB replay; migration/test/config changes still do; no OIDC workflow removal. |
+| After current-source audit | DEG-MOBILE-008 | Decouple Expo from inherited Lovable naming/config/scaffolding and establish DeGame-owned API transport, version policy, preview/runtime config and reproducible contract generation. | TODO | Source/import/env inventory, no Lovable runtime or build dependency, neutral injected API origin, regenerated contract diff, iOS/Android type/build tests. |
+| After mobile API contract audit | DEG-OTA-001 | Define and implement DeGame-controlled OTA/update governance for Expo clients. | NOT DESIGNED | Accepted ADR before provider choice; signed manifest/bundle integrity, compatibility floor, channel/cohort rollout, kill switch, rollback, audit and offline behavior; real device acceptance. |
+| In parallel when dependencies allow | DEG-PUSH-001 | Complete remote push from consent and device registration through server outbox/provider adapter, delivery, retry, revocation and deep-link/action handling. | PARTIAL / NOT CERTIFIED | Physical iOS and Android delivery tests; local notification scheduling alone does not pass. |
+| In parallel when dependencies allow | DEG-NATIVE-PLAY-001 | Complete native secure playback and live/replay access using canonical entitlements and playback policy. | TODO / NOT PROVEN | Entitlement-positive/negative, signed access, expiry, reconnect, lifecycle, territory/device/age and replay tests. |
+| After identity/creator contract audit | DEG-PARTNER-001 | Complete native Creator and Partner journeys against canonical Studio, Page, role, verification, referral and ledger contracts. | TODO | Role matrix, onboarding/approval, ownership isolation, verified-payment earnings and refund reversal E2E. |
+
+Do not parallelize shared database or financial writes without isolation. The user's "target all in parallel" instruction means run independent workstreams concurrently where their prerequisites and verification fixtures permit; it does not authorize skipping identity, payment, migration or security dependencies.
+
