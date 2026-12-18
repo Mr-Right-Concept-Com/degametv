@@ -1,0 +1,201 @@
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { useCallback, useEffect, useState } from "react";
+import { FlatList, RefreshControl, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Button } from "@/components/ui/Button";
+import { Text } from "@/components/ui/Text";
+import { listWhatsOn, type ListWhatsOnOutput } from "@/lib/api.gen";
+import { BackendUnavailableError } from "@/lib/lovable-api";
+import { hairline, useThemeColors } from "@/lib/theme";
+
+type Listing = ListWhatsOnOutput["items"][number];
+
+type Load =
+  | { state: "loading" }
+  | { state: "failed"; message: string }
+  | { state: "ready"; items: Listing[] };
+
+/** "Sat 2 Jan, 19:00" in the phone's own locale and time zone; an unscheduled listing says so. */
+function whenLabel(startsAt: string | null): string {
+  if (!startsAt) return "Date to be announced";
+  const date = new Date(startsAt);
+  const day = date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const time = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  return `${day}, ${time}`;
+}
+
+function Lead({ item, width }: { item: Listing; width: number }) {
+  const colors = useThemeColors();
+  const art = item.bannerUrl ?? item.posterUrl;
+  const height = Math.round(width * 1.15);
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${item.isLive ? "Live now" : whenLabel(item.startsAt)}: ${item.title}`}
+      style={{ width, height }}
+      className="bg-muted"
+    >
+      {art ? (
+        <Image source={{ uri: art }} contentFit="cover" transition={200} style={{ width, height }} />
+      ) : undefined}
+      <LinearGradient
+        colors={["transparent", colors.background]}
+        locations={[0.35, 1]}
+        style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+      />
+      <View className="absolute bottom-0 left-0 right-0 px-margin pb-inset">
+        <Text
+          className={item.isLive ? "font-bold text-primary" : "font-semibold text-muted-foreground"}
+          style={{ fontSize: 15, lineHeight: 20 }}
+        >
+          {item.isLive ? "Live now" : whenLabel(item.startsAt)}
+        </Text>
+        <Text className="mt-inline font-extrabold text-foreground" style={{ fontSize: 34, lineHeight: 40, letterSpacing: -0.6 }}>
+          {item.title}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function Row({ item, last }: { item: Listing; last: boolean }) {
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${item.title}, ${item.isLive ? "live now" : whenLabel(item.startsAt)}`}
+      className="flex-row items-center gap-item px-margin"
+    >
+      <View className="my-item overflow-hidden rounded-control bg-muted" style={{ width: 56, height: 84 }}>
+        {item.posterUrl ? (
+          <Image source={{ uri: item.posterUrl }} contentFit="cover" transition={200} style={{ width: 56, height: 84 }} />
+        ) : undefined}
+      </View>
+      <View
+        className="flex-1 justify-center self-stretch border-border"
+        style={{ borderBottomWidth: last ? 0 : hairline }}
+      >
+        <Text className="font-semibold text-foreground" style={{ fontSize: 17, lineHeight: 22 }}>
+          {item.title}
+        </Text>
+        <Text
+          className={item.isLive ? "mt-inline font-semibold text-primary" : "mt-inline text-muted-foreground"}
+          style={{ fontSize: 15, lineHeight: 20 }}
+        >
+          {item.isLive ? "Live now" : whenLabel(item.startsAt)}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function Skeleton({ width }: { width: number }) {
+  return (
+    <View accessibilityLabel="Loading what's on">
+      <View className="bg-muted" style={{ width, height: Math.round(width * 1.15) }} />
+      {[0, 1, 2].map((key) => (
+        <View key={key} className="flex-row items-center gap-item px-margin">
+          <View className="my-item rounded-control bg-muted" style={{ width: 56, height: 84 }} />
+          <View className="flex-1 gap-stack">
+            <View className="rounded-control bg-muted" style={{ height: 16, width: "70%" }} />
+            <View className="rounded-control bg-muted" style={{ height: 12, width: "40%" }} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export default function WhatsOnScreen() {
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const { width } = useWindowDimensions();
+  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchListings = useCallback(async () => {
+    try {
+      const { items } = await listWhatsOn();
+      setLoad({ state: "ready", items });
+    } catch (error) {
+      setLoad({
+        state: "failed",
+        message:
+          error instanceof BackendUnavailableError
+            ? "DeGame can't be reached from here right now."
+            : "We couldn't load what's on. Check your connection and try again.",
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchListings();
+  }, [fetchListings]);
+
+  const retry = useCallback(() => {
+    setLoad({ state: "loading" });
+    void fetchListings();
+  }, [fetchListings]);
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchListings();
+    setRefreshing(false);
+  }, [fetchListings]);
+
+  const items = load.state === "ready" ? load.items : [];
+  const [lead, ...rest] = items;
+
+  return (
+    <FlatList
+      className="flex-1 bg-background"
+      data={rest}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item, index }) => <Row item={item} last={index === rest.length - 1} />}
+      contentContainerStyle={{ paddingBottom: insets.bottom + 32, flexGrow: 1 }}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.foreground} />}
+      ListHeaderComponent={
+        load.state === "loading" ? (
+          <Skeleton width={width} />
+        ) : lead ? (
+          <View>
+            <Lead item={lead} width={width} />
+            {rest.length > 0 ? (
+              <Text className="mt-group px-margin font-bold text-foreground" style={{ fontSize: 22, lineHeight: 28 }}>
+                Coming up
+              </Text>
+            ) : undefined}
+          </View>
+        ) : undefined
+      }
+      ListEmptyComponent={
+        load.state === "failed" ? (
+          <View className="flex-1 justify-center gap-inset px-margin" style={{ paddingTop: insets.top + 32 }}>
+            <Text className="font-extrabold text-foreground" style={{ fontSize: 28, lineHeight: 34 }}>
+              What's on
+            </Text>
+            <Text className="text-muted-foreground" style={{ fontSize: 17, lineHeight: 22 }}>
+              {load.message}
+            </Text>
+            <Button className="min-h-[52px]" onPress={retry}>
+              Try again
+            </Button>
+          </View>
+        ) : load.state === "ready" && !lead ? (
+          <View className="flex-1 justify-center gap-inset px-margin" style={{ paddingTop: insets.top + 32 }}>
+            <Text className="font-extrabold text-foreground" style={{ fontSize: 28, lineHeight: 34 }}>
+              What's on
+            </Text>
+            <Text className="text-muted-foreground" style={{ fontSize: 17, lineHeight: 22 }}>
+              New premieres will appear here as soon as they are announced.
+            </Text>
+            <Button className="min-h-[52px]" variant="tinted" onPress={retry}>
+              Check again
+            </Button>
+          </View>
+        ) : undefined
+      }
+    />
+  );
+}
