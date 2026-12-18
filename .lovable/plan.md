@@ -5,9 +5,9 @@
 **Conditional GO for one Expo client here; NO-GO for immediate full/store-release implementation.** Lovable supports one Expo + React Native app in an existing newer TanStack Start project and repository, retaining the website. It belongs in `expo/`; no conversion, branch or second project is needed. [Lovable mobile documentation](https://docs.lovable.dev/features/mobile-apps)
 
 - Main advanced from supplied `ea7d2523687718ba46befaddcdaa272263c28297` to `19b512e60c2aedf38338a32ee05911558cd858cd` with package/lock/route-tree changes only; no Expo artifact exists.
-- Preserve the TanStack Start/Router + Vite/Nitro web app, its 62 page routes, PWA and deployment artifact.
-- Existing `native/` is Flutter with auth, catalogue, entitlements, playback, wallet and links. Retain it until Expo parity/cutover; never create competing store listings.
-- Only `admin-godmode` has tracked function source and no typed `src/routes/api` exists. Backend parity is a Phase 0 gate. Public Pages, follows, memberships and push registration are unproven; do not substitute private Studio data or samples.
+- Preserve the TanStack Start/Router + Vite/Nitro web app, 62 page routes, PWA and deployment artifact.
+- Existing `native/` is Flutter with auth, catalogue, entitlements, playback, wallet and links. Retain it until Expo parity/cutover; never create competing listings.
+- Only `admin-godmode` has tracked function source and no typed `src/routes/api` exists. Backend parity is a Phase 0 gate. Public Pages, follows, memberships and push registration are unproven; never substitute private Studio data or samples.
 - SQL baseline lint/security gates remain failed; no production DDL/history repair is included.
 
 ## Architecture
@@ -64,30 +64,30 @@ Media upload, KYC capture, RTMP control and Mission Control stay on independent 
 
 **Links/release:** `public/.well-known/apple-app-site-association` and `assetlinks.json`; app-config plugins/permissions/associated domains/intent filters; `.github/workflows/native-expo-validate.yml`. Add `expo/eas.json` only if direct EAS is deliberately selected; default to Lovable's supported signing path.
 
-Install SDK-aligned versions through Expo: `expo-router`, `expo-secure-store`, `expo-auth-session`, `expo-web-browser`, `expo-linking`, `expo-notifications`, `expo-video`, `expo-image`, `expo-network`, `expo-constants`, `expo-application`, `expo-device`, plus `@supabase/supabase-js`, `react-native-url-polyfill`, `@tanstack/react-query`, `zod` and AsyncStorage for non-sensitive cache only. Tests use `jest-expo`, React Native Testing Library and Maestro. Billing remains conditional.
+Install SDK-aligned versions through Expo: generated `expo-router`, plus `expo-secure-store`, `expo-auth-session`, `expo-web-browser`, `expo-linking`, `expo-notifications`, `expo-video`, `expo-application`, `@supabase/supabase-js`, `react-native-url-polyfill`, `@tanstack/react-query`, `zod` and AsyncStorage for non-sensitive cache only. Tests use `jest-expo`, React Native Testing Library and Maestro. Billing remains conditional.
 
 Only public Supabase URL/publishable key and public API/release configuration use `EXPO_PUBLIC_*`; secrets stay server-side. In-app branding is runtime-driven. Store name/icon/splash/identifiers/version are generated from an approved Admin release profile; asset changes require a binary. Reuse confirmed store identities/signing and increment beyond Flutter `1.0.0+1` for an update, not a duplicate listing.
 
 ## Phased delivery and acceptance
 
 1. **Compatibility proof — 0.5–1 day / 4–8 credits**
-   - Scaffold on main; prove Quick view, Expo typecheck, web build/Nitro smoke, API generation and token verification with one read-only operation.
-   - Inventory/recover canonical function source; record Expo/Flutter ADR and update queue/NAV_MAP. Stop on web regression or auth/API failure.
+   - Scaffold on main; prove Quick view, Expo typecheck, web/Nitro smoke, generated API and token verification with one read-only operation.
+   - Recover canonical function source; record Expo/Flutter ADR and queue/NAV_MAP. Stop on web regression or auth/API failure.
 2. **Shell and auth — 2–3 days / 10–18 credits**
-   - Tabs, branding, safe areas, loading/error/offline shells, email/OAuth/recovery and secure sign-out.
-   - Pass: existing user works cross-client; revoked tokens fail; protected APIs return 401/403; bundles/logs contain no secrets.
+   - Tabs, branding, safe areas, state shells, email/OAuth/recovery and secure sign-out.
+   - Pass: existing user works cross-client; revoked tokens and protected APIs fail correctly; bundles/logs contain no secrets.
 3. **Discovery and playback — 3–5 days / 18–30 credits**
    - Real catalogue/events, lifecycle, pass validation, live/replay player, heartbeat and recovery.
-   - Pass: allowed/denied playback, expiry/refund/concurrency/geo, reconnect/background tests; no offline unlock.
+   - Pass: allowed/denied playback, expiry/refund/concurrency/geo and reconnect/background tests; no offline unlock.
 4. **Ticketing/account/creator — 4–7 days / 24–40 credits**
-   - Passes/claim/receipts, wallet, purchase routing; Pages/follows/memberships only after canonical API gates.
-   - Pass: idempotent purchase-to-pass, refund/revocation/account linking, ledger reconciliation and role/privacy negative tests.
+   - Passes/receipts, wallet, purchase routing; Pages/follows/memberships only after canonical API gates.
+   - Pass: idempotent purchase-to-pass, refunds/revocation/account linking, ledger reconciliation and role/privacy negative tests.
 5. **Push and verified links — 2–4 days / 12–24 credits**
    - Device registration/revocation, consent, outbox delivery, inbox, custom scheme and Universal/App Links.
-   - Pass on physical devices: foreground/background/killed delivery, opt-out, cold/warm links, unknown-host rejection and web fallback.
+   - Pass on physical devices: background/killed delivery, opt-out, cold/warm links, unknown-host rejection and web fallback.
 6. **Release hardening — 3–5 days / 18–30 credits**
-   - Accessibility, permissions, bounded caches, version floor, icons/splash, CI, signing, privacy and store packages.
-   - Pass: clean web+Expo checks, contract compatibility, Maestro journeys, two adapter-swap tests, real-device purchase/playback/link/push evidence and reproducible artifacts.
+   - Accessibility, permissions, caches, version floor, icons/splash, CI, signing, privacy and store packages.
+   - Pass: web+Expo checks, contract compatibility, Maestro journeys, two adapter-swap tests, real-device evidence and reproducible artifacts.
 
 ## Quality, migrations and external responsibilities
 
