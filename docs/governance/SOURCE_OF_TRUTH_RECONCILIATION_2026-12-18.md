@@ -292,3 +292,39 @@ Read-only calls to the existing project dxijsbbdtwtbwdaajiyn confirm ACTIVE_HEAL
 - DEG-CI-007 is a narrow independent bypass because workflow path filtering does not depend on the missing function source or DB security diagnosis. It does not close the baseline.
 - Next sequence remains DEG-MOBILE-007 after baseline disposition, then DEG-DB-A2-001 under the immutable migration safeguards. Obi remains the cross-product acceptance spine but does not bypass these controls.
 - No production DDL, db push, migration repair/history mutation, production reset, provider activation, function deployment, secret mutation, paid infrastructure or domain/hosting change occurred.
+
+
+## 16. Deployed Edge Function source recovery and CI cost-control reconciliation (2026-12-18)
+
+### Exact source snapshot
+
+- Main source snapshot before this control update: ff6f8972b89c3462f47f2967d6af31449dab0b76.
+- Git tree: 1,295 entries; 82 TanStack route files; 169 Expo files / 10 Expo route files; 51 Supabase Edge Function entrypoints.
+- Connected canonical Supabase project reports 51 ACTIVE Edge Functions. The source tree now contains all 51 corresponding function entrypoints. Fifty missing function entrypoints were restored from the connected deployed source, one file per main commit; the previously tracked admin-godmode entrypoint was preserved.
+- Twelve shared function files were restored: ai-inference-adapter, country-currency, crypto, database.types, email-delivery, json, payment-checkout, payment-refund, payment-verification, provider-health, S3-compatible-storage and Supabase client. Existing cors and creator-team-permissions helpers were preserved.
+- Exact-commit GitHub read-back matched every restored source file. Relative import closure was checked across all 51 deployed function packages against the current tree; zero missing relative imports.
+- The generated public-schema database.types.ts output from the canonical project was byte-identical to src/integrations/supabase/types.ts (231,352 characters). This is type generation only; no DDL or data mutation.
+- A basic literal-pattern scan found no obvious private-key, service-role, password or token literals in restored files. This is not a complete secret scan.
+- No Edge Function was deployed, activated, changed in the Supabase project or invoked for a business transaction. The recovery changes Git source only.
+
+### Remaining source and provider risk
+
+- Deno is not installed in the available local container and outbound network is unavailable. No Deno typecheck, local function serve, authenticated Edge Function test or function runtime T4/T5 was executed. These remain NOT TESTED/BLOCKED.
+- The source review identified a Cloudflare-specific DNS-over-HTTPS endpoint in domain-control/index.ts. This is a concrete provider-coupling defect. Route DNS through the existing provider registry and capability adapter before claiming vendor neutrality. Other provider and financial behavior still needs a full audit of adapter boundaries, secret resolution, idempotency, RLS, grants, ownership and failure behavior.
+
+### CI trigger cost and controlled verification
+
+- DEG-CI-007: commit 574db11f830cb96ffaaa4f00428da54a381c6a99 scopes Migration Replay Reconciled push events to migrations, SQL tests, Supabase config and its own workflow. Controlled run 50329815619 triggered; local baseline replay passed, but DB lint and SQL security tests failed. Subsequent docs-only commits did not trigger the migration workflow. Positive migration/test/config path behavior has not been separately exercised because no migration/test/config change is authorized.
+- DEG-CI-008: commit ff6f8972b89c3462f47f2967d6af31449dab0b76 removes supabase/functions/** and supabase/config.toml from TanStack dependency preflight push paths. Frontend/package/route/test paths and manual workflow_dispatch remain. Concurrency was not changed.
+- The overbroad TanStack path filter caused 62 runs during function source restoration: 8 completed successfully and 54 were cancelled. This is the observed cost of triggering a full frontend preflight for backend-only source commits.
+- Controlled run 50332935083 passed route generation, React Router import inventory, lockfile sync, npm ci, production build, TypeScript, Nitro SSR/PWA smoke and Playwright step. Playwright: 1 passed, 4 skipped. Run 50332176219 had the same result. These runs do not certify authenticated role coverage or Edge Function behavior.
+- GitHub Actions bot commit b68e90aeac6129ae2aa99bb69aae67cbb6363e39 modified package-lock.json only to synchronize the manifest. It was preserved as an automatic workflow output.
+- The TanStack workflow-file change itself launched one controlled run successfully. A later backend-function-only commit has not yet been used to test the new negative trigger path.
+
+### Current disposition
+
+- DEG-BASE-002: source/deployed function parity subtask COMPLETE; overall baseline remains IN PROGRESS / BLOCKED by local DB lint and SQL-security failures, incomplete provider/security review, incomplete Expo/API audit and unavailable function runtime verification.
+- DEG-TANSTACK-001: frontend build/typecheck/SSR/PWA smoke pass; four authenticated navigation cases skipped; remains IN PROGRESS pending authenticated role E2E and ADR-017.
+- DEG-CI-007: observed workflow-file positive trigger and docs-only negative trigger; database gate itself remains failing.
+- DEG-CI-008: workflow path list narrowed and controlled run passed; backend-only non-trigger is not independently proven.
+- The execution cursor remains DEG-BASE-002. No production DDL, db push, migration repair/history mutation, production reset, Edge Function deployment, provider activation, secrets mutation, hosting/DNS change, or customer/financial mutation occurred.
