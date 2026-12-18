@@ -29,17 +29,17 @@ Flutter (`native/`): unchanged reference; no new backend or store cutover
 
 | Native destination | Canonical source/scope |
 |---|---|
-| Home, Discover, calendar/search | `/`, `/cinema`, `/live`; published catalogue/lifecycle |
-| Event details and checkout | `/movie/$slug`, `/content/$id`, `/cinema/$id`, `/buy/$slug`, `/payment/return`; server quote/status |
-| Live/replay room | `/live/watch/$streamId`, `/watch/$watchCode`; existing authorization, heartbeat and policy checks |
-| Passes, account, receipts | `/dashboard`, ticket-claim/watch-email contracts; registered and guest recovery |
-| Wallet/ledger | Existing personal-wallet and Studio earnings APIs; offline values labelled stale |
-| Creator/partner Pages | Studio identity where available; storefront waits for safe `page.resolve_public` |
+| Home/Discover/search | `/`, `/cinema`, `/live`; published catalogue/lifecycle |
+| Event details/checkout | `/movie/$slug`, `/content/$id`, `/cinema/$id`, `/buy/$slug`, `/payment/return`; server quote/status |
+| Live/replay | `/live/watch/$streamId`, `/watch/$watchCode`; existing authorization/policy checks |
+| Passes/account/receipts | `/dashboard`, claim/watch-email contracts; registered and guest recovery |
+| Wallet/ledger | Existing wallet/earnings APIs; offline values labelled stale |
+| Creator/partner Pages | Studio identity; storefront requires safe `page.resolve_public` |
 | Follows/memberships | Canonical APIs after authorization/billing proof; otherwise unavailable |
-| Notifications/settings | Existing outbox semantics plus device consent, registration and preferences |
-| Creator status/context | Existing onboarding, verification, Studio/Page switcher and server capabilities |
+| Notifications/settings | Existing outbox plus device consent, registration and preferences |
+| Creator status/context | Existing onboarding, verification, Studio/Page switcher and capabilities |
 
-Media upload, KYC capture, RTMP control and Mission Control stay on independent web surfaces in release one; native UI must not imply they work.
+Upload, KYC capture, RTMP control and Mission Control stay on web in release one; native UI must not imply they work.
 
 ## Authentication
 
@@ -51,10 +51,9 @@ Media upload, KYC capture, RTMP control and Mission Control stay on independent 
 ## Provider and store-policy contracts
 
 - Define Expo ports for `Purchase`, `Playback`, `PushNotifications`, `Analytics`, `DeepLinks`, `DeviceCapabilities`, `SecureStorage` and `AppDistribution`, implemented under `expo/lib/adapters/`.
-- Prove HTTPS/HLS using `expo-video`. Adaptive bitrate, DRM, downloads and anti-capture require provider/device evidence and are not baseline claims.
-- For store-required digital goods, select a billing adapter after Expo/policy proof (candidate `react-native-iap`). Products are configured, not coded; server verification, signed notifications and deduplication fulfil existing orders/tickets/ledger. Client callbacks never mark success.
-- Existing browser checkout is offered only where store rules permit; unsupported methods are disabled and explained.
-- Push uses existing outbox semantics and revocable user/installation registrations; tokens are private server data. Analytics requires consent/configuration. Links carry opaque IDs and allow registered hosts only.
+- Prove HTTPS/HLS using `expo-video`. ABR, DRM, downloads and anti-capture require provider/device evidence.
+- For store-required digital goods, select a billing adapter after Expo/policy proof (candidate `react-native-iap`). Configured products, server verification, signed notifications and deduplication fulfil existing orders/tickets/ledger; client callbacks never mark success. Browser checkout is offered only where store rules permit.
+- Push uses existing outbox semantics and revocable device registrations; tokens stay private. Analytics requires consent/configuration. Links carry opaque IDs and allow registered hosts only.
 
 ## Workspace and configuration changes
 
@@ -91,11 +90,10 @@ Only public Supabase URL/publishable key and public API/release configuration us
 
 ## Quality, migrations and external responsibilities
 
-- Provide skeletons, distinct empty/error/offline states, retry/backoff, foreground refetch and bounded public caching. No private financial cache or offline video without separate authorization.
-- Support screen readers, dynamic type, contrast, reduced motion, touch targets, captions and focus. Request device permissions only at point of need; no background location.
-- Reuse outbox, subscriptions, payments and provider bindings first. Possible additive gaps are device registration, purchase-transaction linkage and app-release configuration. Confirm live contracts, then propose forward-only migrations with owner-only RLS, service-only sensitive writes and replay evidence; none is authorized here.
+- Provide skeletons, distinct empty/error/offline states, retry/backoff, foreground refetch and bounded public caching; no private financial cache or offline video. Support screen readers, dynamic type, contrast, reduced motion, captions and focus. Request device permissions only when needed; no background location.
+- Reuse outbox, subscriptions, payments and provider bindings first. Possible additive gaps are device registration, purchase-transaction linkage and app-release configuration. After live-contract review, propose forward-only migrations with owner-only RLS, service-only sensitive writes and replay evidence; none is authorized here.
 - Lovable can scaffold, implement adapters, generate contracts, run simulator checks and produce supported signed builds. Operators supply developer accounts, signing/API material, Play upload, push credentials, store products, domain association hosting, test identities and provider configuration.
-- Store review, privacy declarations and physical-device certification are manual. Account fees are external; eligible personal Play accounts require closed testing. Lovable builds consume no credits; agent work and running simulators do.
+- Store review, privacy declarations and device certification are manual. Account fees are external; eligible personal Play accounts require closed testing. Lovable builds consume no credits; agent work and running simulators do.
 
 ## Effort, risks and decision
 
