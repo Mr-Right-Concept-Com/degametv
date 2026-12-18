@@ -387,3 +387,28 @@ Founder review cites app source SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c`. 
 ## Obi acceptance mapping — target only, not implementation proof
 
 Canonical scenario and scope: docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md. Map each of its 22 journey steps to the existing verified route, API, domain service, persistence object, provider capability and test as each slice is audited/implemented. Expected domain families: canonical Auth/profile/capability grants; discovery/follows/catalogue; checkout/tickets/entitlements; playback/live/recording/replay; community/moderation; gifts/tips/subscriptions; Creator onboarding/Studio; media/rights/QC/paid VOD; events/screenings; Page/team/RBAC; ledger/settlement/payout; notification/outbox; web/PWA/native account and player lifecycle. This is a target map only. Do not infer a route, table, API, provider, or runtime behavior exists from this list. Update individual mappings only with exact-source, schema and runtime evidence under ADR-017.
+
+
+## 2026-12-18 — exact current-main source and connected-runtime inventory
+
+**Audited tree:** pre-control-update main commit 574db11f830cb96ffaaa4f00428da54a381c6a99. Application-source baseline: 1eef0750f441442b23ac9674a1ac00e72c546b3c.
+
+| Surface | Current source evidence | Runtime/database evidence | Disposition |
+|---|---|---|---|
+| TanStack web routes | 82 route files under src/routes, including 6 public API route handlers and layout/route boundary files | No current exact-HEAD app runtime test in this audit | Source inventory only; route-to-domain acceptance remains open |
+| Expo | 169 files under expo; 10 route/screen files; Expo SDK ~58.1.4, React 19.3, React Native 0.88.2 | Existing Supabase Auth client source; no device/build/runtime acceptance here | Partial; full mobile-source audit is DEG-MOBILE-007 |
+| Supabase Edge Functions | Only supabase/functions/admin-godmode/index.ts tracked as a function entrypoint, plus two shared helper files | Canonical project reports 51 ACTIVE deployed Edge Functions | CRITICAL SOURCE/PARITY GAP. Do not modify or redeploy missing-source functions until deployed files and shared imports are reconciled |
+| SQL migrations | One active file: supabase/migrations/20261217135129_production_schema_baseline.sql; 278 archived historical SQL files | 276 rows in supabase_migrations.schema_migrations | Not reconciled; immutable history; no production mutation |
+| PostgreSQL public schema | Source baseline migration only; generated types and application SQL consumers need separate mapping | 88 public tables, all RLS-enabled; 10 FORCE RLS; 135 public policies; 113 SECURITY DEFINER routines; 40 non-internal triggers | Inventory only; policy/grant/function security and tenant behavior audit remains open |
+| Workflow | migration-replay-reconciled.yml now filters main push events by migration, SQL test, Supabase config and workflow paths | Run 50329815619 queued at audit time | Partially implemented; observe controlled run and docs-only no-trigger behavior |
+
+### Verified canonical domain objects observed in connected schema
+
+Existing objects include profiles/user_roles, tenants, content, screenings, live_streams, screening_tickets, tickets, guest_payment_orders, live_payment_orders, payment_refunds, event_access_invites, screening_playback_sessions, screening_seats/reservations, creator_verification_cases, filmmaker_submissions, studio_accounts/memberships/members/invitations, content_rights_declarations, media_upload_sessions, media_processing_jobs, creator_content_lifecycle_audit, creator_gift_catalog, wallet_ledger, personal_wallet_accounts/personal_wallet_ledger, event_contributions, event_settlement_holds and event_notification_outbox. These are observed names only; do not infer that each user journey is complete or create parallel objects.
+
+### Unverified / blocked topology
+
+- Deployed Edge Function source for 50 of 51 active functions is absent from the current repository tree. Reconcile function code and transitive shared imports before implementation changes or deployment.
+- Direct database inventory did not inspect every policy predicate, column grant, function body/ownership/search_path, secret binding, or cross-tenant behavioral outcome.
+- No native iOS/Android device execution, remote push delivery, payment provider transaction, live media provider transaction, or production-domain reachability was performed.
+- This section records exact inventory only. Do not mark any route, table, function, provider or user journey VERIFIED from presence alone.
