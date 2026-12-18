@@ -1098,3 +1098,39 @@
 - **T4:** product functional tests not applicable to workflow trigger configuration.
 - **T5:** workflow execution and docs-only non-trigger behavior remain unverified pending the queued run and a later docs-only commit observation.
 - **No** OIDC workflow removal, migration edit, database mutation, deployment or new paid infrastructure.
+
+
+## 2026-12-18 — DEG-BASE-002 — restore deployed Edge Function source parity
+
+- **Repository:** Mr-Right-Concept-Com/degametv, main. Source-recovery snapshot before control updates: ff6f8972b89c3462f47f2967d6af31449dab0b76.
+- **Baseline:** canonical Supabase project reported 51 ACTIVE deployed Edge Functions; source tree initially contained one entrypoint.
+- **Change:** restored 50 missing function entrypoints and 12 shared files directly from the connected canonical Supabase project's deployed source. All restored files were committed one file per commit on main; no branch/PR.
+- **Read-back:** each restored file was fetched at its commit SHA and matched the deployed source content. The final tree contains 51/51 function entrypoints. Relative imports across all 51 function packages were checked against the tree; zero unresolved relative imports.
+- **Generated types:** canonical live-schema TypeScript output was identical to existing src/integrations/supabase/types.ts and was added as supabase/functions/_shared/database.types.ts. This was a read-only generation; no schema mutation.
+- **Secret scan:** basic literal-pattern check found no private key, service-role, password or token literals in restored files. Not a comprehensive credential scan.
+- **Provider finding:** domain-control/index.ts contains a Cloudflare DNS-over-HTTPS endpoint. This is a known vendor-coupling issue to move behind the existing DNS provider capability adapter. No provider was activated.
+- **Verification:** T1 exact source readback PASS; relative import closure PASS; direct PG inventory remains read-only. Deno typecheck/local function runtime/authenticated function E2E NOT TESTED because Deno/local Supabase function runtime is unavailable in the container. No Edge Function deployment was performed.
+- **Scope:** no production DDL, db push, migration history edit, production reset, payment, customer or provider mutation.
+
+## 2026-12-18 — DEG-CI-007 — Migration Replay trigger scoping
+
+- Commit 574db11f830cb96ffaaa4f00428da54a381c6a99; .github/workflows/migration-replay-reconciled.yml.
+- Added push path filters for migrations, SQL tests, Supabase config and workflow itself. Manual dispatch and remote-DB refusal preserved.
+- Run 50329815619 triggered on the workflow-file change. Baseline replay passed; DB lint and SQL security tests failed. Later docs-only pushes did not trigger Migration Replay Reconciled.
+- Status: path-filter behavior verified for observed events; full database workflow remains failing and positive migration/test/config path was not separately exercised.
+
+## 2026-12-18 — DEG-CI-008 — TanStack preflight trigger scope
+
+- Commit ff6f8972b89c3462f47f2967d6af31449dab0b76; .github/workflows/tanstack-dependency-preflight.yml.
+- Removed supabase/functions/** and supabase/config.toml from the frontend preflight push path list. Frontend/package/route/test paths, workflow self-trigger and workflow_dispatch remain. Concurrency behavior was not changed.
+- Before correction, source restoration commits caused 62 TanStack preflight runs: 8 success, 54 cancelled. This is the observed cost of the overbroad trigger.
+- Controlled run 50332935083 passed native route generation, route import inventory, lockfile sync, npm ci, production build, TypeScript, Nitro SSR/PWA smoke and Playwright step. Playwright: 1 passed, 4 skipped.
+- Run 50332176219 also passed the same build/typecheck/smoke checks with 1 passed and 4 skipped.
+- Bot commit b68e90aeac6129ae2aa99bb69aae67cbb6363e39 updated package-lock.json only and was preserved.
+- Status: workflow source and controlled run verified; backend-only non-trigger behavior not yet tested by a subsequent function commit.
+
+## 2026-12-18 — DEG-TANSTACK-001 — current preflight acceptance
+
+- Frontend build, TypeScript, Nitro SSR/PWA smoke and route generation pass in run 50332935083.
+- Playwright navigation suite: 1 passed, 4 skipped. The skipped authenticated role journeys prevent full acceptance; no authenticated viewer/creator/admin coverage is claimed.
+- Status remains IN PROGRESS pending authenticated E2E and ADR-017 exact-commit acceptance.
