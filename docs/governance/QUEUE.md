@@ -457,3 +457,11 @@ This work is an independent frontend-runtime slice explicitly directed by the fo
 - `public_site_url` now stores the product-owned canonical origin `https://degame.tv`, not a host's deployment URL. Checkout and native runtime consume this configurable setting; the payment provider remains selected through the provider registry. Supabase `admin-godmode` source is now tracked and its setting description is vendor-neutral.
 - No Vercel deployment, DNS, TLS or hosting-provider action is required for TanStack completion. DNS/TLS/reachability for the canonical domain remain a separate operational verification.
 - Separate follow-up: trace and reconcile legacy runtime records (`email_provider`, `domain_settings`, `media_ingest_worker_endpoint`, `supabase_project_url`, deprecated `currency_rates`, legacy branding) before changing/removing them. Do not bulk-edit configuration without identifying active consumers and adapter boundaries.
+
+
+## Portability audit follow-up — domain-control adapter
+
+- `public_site_url` is now provider-neutral and points to `https://degame.tv`; this is a product-owned runtime origin, not a host URL. The canonical-origin setting and generic `admin-godmode` description are deployed and read back.
+- TanStack preflight run [50199555286](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50199555286) passed build, typecheck, Nitro SSR/PWA smoke and the focused navigation E2E. Authenticated viewer/creator/admin journeys remain skipped until dedicated test credentials are provisioned.
+- Separate remaining portability item: deployed `domain-control` still hardcodes a Cloudflare DNS-over-HTTPS resolver and `degametv.com` platform subdomain/verification conventions. No active DNS/domain-SSL provider binding exists. Replace these with a configured DNS-resolution adapter plus runtime domain settings before enabling domain registration/verification; do not guess or change the release root until domain ownership and DNS are verified.
+- Additional legacy settings requiring consumer tracing: `email_provider` (legacy `resend` record; dispatch-email uses provider registry), `media_ingest_worker_endpoint`, `supabase_project_url`, `domain_settings`, and deprecated `currency_rates`. No bulk cleanup or provider activation was performed.
