@@ -924,3 +924,7 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 ## Native Expo client — 2026-12-18
 
 - DEG-MOBILE-001 is PARTIALLY IMPLEMENTED: `expo/` client scaffolded with DeGame's dark palette and an honest launch screen; web typecheck and platform build pass; web home 200. Phone data and sign-in are BLOCKED on the generated phone Supabase client and on contract generation under the current Vite/Nitro configuration. `GET /api/public/whats-on` exists and answers 500 until the auth binding is installed. No database object changed. Evidence: LEDGER `DEG-MOBILE-001`.
+
+## Build artifact location — 2026-12-18
+
+- DEG-BUILD-002: the portable Nitro Node server artifact is now written to `dist/` (start entry `node dist/server/index.mjs`), replacing `.output/`. [RUNTIME-LOCAL] `npm run build` exit 0 and `npm run test:start:smoke` passed (SSR routes and PWA assets). [UNVERIFIED] hosted publishing of this artifact. Any external host or container using `.output/server/index.mjs` must switch to `dist/server/index.mjs`.
