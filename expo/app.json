@@ -1,12 +1,12 @@
 {
   "expo": {
     "name": "DeGame",
-    "slug": "p3b6cff5acd3d4328b5ebc06e0a4fdce3",
+    "slug": "degame",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "scheme": "p3b6cff5acd3d4328b5ebc06e0a4fdce3",
+    "scheme": "degame",
     "platforms": [
       "ios",
       "android",
@@ -22,7 +22,7 @@
       "output": "single"
     },
     "plugins": [
-      "./plugins/lovable-android-min-sdk",
+      "./plugins/with-degame-android-min-sdk",
       "expo-router",
       "expo-asset",
       "expo-status-bar",
