@@ -35,6 +35,6 @@ describe("toWhatsOnItems", () => {
     const items = toWhatsOnItems([row({ id: null }), row({ title: null }), row({})]);
     expect(items).toHaveLength(1);
     expect(Object.keys(items[0]).some((key) => /price|currency/i.test(key))).toBe(false);
-    expect(WhatsOnOutput.parse({ items }).items[0].startsAt).toBe("2027-01-02T18:00:00.000Z");
+    expect(WhatsOnOutput.parse({ items, past: [] }).items[0].startsAt).toBe("2027-01-02T18:00:00.000Z");
   });
 });

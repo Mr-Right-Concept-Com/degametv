@@ -1,50 +1,73 @@
 name: Migration Replay Reconciled
+# Replays the single production schema baseline (plus any forward-only migrations after it) on a disposable
+# local Supabase database inside the runner. It holds no production credentials and never contacts the live project.
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/config.toml"
+      - ".github/workflows/migration-replay-reconciled.yml"
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: migration-replay-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
-      DEGAME_REPLAY_WORKSPACE: ${{ runner.temp }}/degame-replay-workspace
+      DEGAME_BASELINE: supabase/migrations/20261217135129_production_schema_baseline.sql
+      DEGAME_EVIDENCE_DIR: artifacts/migration-replay
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - uses: supabase/setup-cli@v1
         with:
           version: 2.75.0
-      - name: Build manifest and materialize isolated workspace
-        run: node scripts/migrations/build-reconciliation-manifest.mjs
-      - name: Start isolated Supabase local stack
-        run: supabase start --workdir "$DEGAME_REPLAY_WORKSPACE"
-      - name: Ordered replay and creator RPC assertions
-        env:
-          DEGAME_REPLAY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
-        run: node scripts/migrations/run-ordered-replay.mjs
-      - name: Existing SQL security checks
+      - name: Refuse any remote database configuration
         run: |
-          for f in supabase/tests/*.sql; do
-            echo "Running $f"
-            psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f "$f"
+          set -euo pipefail
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL SUPABASE_DB_PASSWORD DATABASE_URL PGHOST; do
+            if [ -n "${!name:-}" ]; then
+              echo "::error::$name is set; this workflow must run without remote database access."
+              exit 1
+            fi
           done
-      - name: Schema comparison
-        env:
-          DEGAME_REPLAY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
-        run: node scripts/migrations/compare-schema-to-baseline.mjs
-      - name: Upload reconciliation and replay evidence
+          test -f "$DEGAME_BASELINE" || { echo "::error::baseline migration $DEGAME_BASELINE is missing"; exit 1; }
+          first="$(ls supabase/migrations/*.sql | sort | head -n 1)"
+          if [ "$first" != "$DEGAME_BASELINE" ]; then
+            echo "::error::$first sorts before the baseline; migrations must be forward-only after it."
+            exit 1
+          fi
+          mkdir -p "$DEGAME_EVIDENCE_DIR"
+          ls -1 supabase/migrations/*.sql | tee "$DEGAME_EVIDENCE_DIR/migrations.txt"
+      - name: Start the local database
+        run: supabase db start
+      - name: Replay baseline and forward migrations
+        run: |
+          set -o pipefail
+          supabase db reset --local 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-reset.log"
+      - name: Lint database functions
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          supabase db lint --local --schema public --level error --fail-on error 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-lint.log"
+      - name: SQL security tests
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          supabase test db --local 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-test.log"
+      - name: Stop the local database
+        if: always()
+        run: supabase stop --no-backup || true
+      - name: Upload replay evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: migration-replay-evidence
-          path: |
-            supabase/reconciliation/manifest.json
-            artifacts/**
+          path: artifacts/migration-replay/**
           if-no-files-found: warn

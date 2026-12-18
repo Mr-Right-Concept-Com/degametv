@@ -14,7 +14,8 @@ export const WhatsOnItem = z.object({
   durationMinutes: z.number().nullable(),
 });
 
-export const WhatsOnOutput = z.object({ items: z.array(WhatsOnItem) });
+// `items` is what is on now or coming up; `past` is the most recent premieres that have already screened.
+export const WhatsOnOutput = z.object({ items: z.array(WhatsOnItem), past: z.array(WhatsOnItem) });
 
 export interface WhatsOnRow {
   id: string | null;

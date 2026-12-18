@@ -79,13 +79,17 @@ import { Route as AdminSettingsPaymentGatewaysRouteImport } from './routes/admin
 import { Route as AdminSettingsVerificationRouteImport } from './routes/admin/settings/verification'
 import { Route as AdminSupportIndexRouteImport } from './routes/admin/support/index'
 import { Route as AdminSupportKnowledgebaseRouteImport } from './routes/admin/support/knowledgebase'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicPassesRouteImport } from './routes/api/public/passes'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
 import { Route as ApiPublicWhatsOnRouteImport } from './routes/api/public/whats-on'
 import { Route as LiveWatchStreamIdRouteImport } from './routes/live/watch/$streamId'
 import { Route as StudioAnalyticsIndexRouteImport } from './routes/studio/analytics/index'
 import { Route as StudioAnalyticsScreeningIdRouteImport } from './routes/studio/analytics/$screeningId'
 import { Route as StudioLiveIndexRouteImport } from './routes/studio/live/index'
 import { Route as StudioLiveManageRouteImport } from './routes/studio/live/manage'
+import { Route as ApiPublicEventsIdRouteImport } from './routes/api/public/events.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -442,9 +446,24 @@ const AdminSupportKnowledgebaseRoute =
     path: '/knowledgebase',
     getParentRoute: () => AdminSupportRouteRoute,
   } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPassesRoute = ApiPublicPassesRouteImport.update({
+  id: '/api/public/passes',
+  path: '/api/public/passes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWalletRoute = ApiPublicWalletRouteImport.update({
+  id: '/api/public/wallet',
+  path: '/api/public/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicWhatsOnRoute = ApiPublicWhatsOnRouteImport.update({
@@ -477,6 +496,11 @@ const StudioLiveManageRoute = StudioLiveManageRouteImport.update({
   id: '/manage',
   path: '/manage',
   getParentRoute: () => StudioLiveRouteRoute,
+} as any)
+const ApiPublicEventsIdRoute = ApiPublicEventsIdRouteImport.update({
+  id: '/api/public/events/$id',
+  path: '/api/public/events/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -548,7 +572,10 @@ export interface FileRoutesByFullPath {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/passes': typeof ApiPublicPassesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRoute
   '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
@@ -557,6 +584,7 @@ export interface FileRoutesByFullPath {
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
   '/studio/live/': typeof StudioLiveIndexRoute
+  '/api/public/events/$id': typeof ApiPublicEventsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -617,7 +645,10 @@ export interface FileRoutesByTo {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/passes': typeof ApiPublicPassesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRoute
   '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
@@ -626,6 +657,7 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportIndexRoute
   '/studio/analytics': typeof StudioAnalyticsIndexRoute
   '/studio/live': typeof StudioLiveIndexRoute
+  '/api/public/events/$id': typeof ApiPublicEventsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -697,7 +729,10 @@ export interface FileRoutesById {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/passes': typeof ApiPublicPassesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRoute
   '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
@@ -706,6 +741,7 @@ export interface FileRoutesById {
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
   '/studio/live/': typeof StudioLiveIndexRoute
+  '/api/public/events/$id': typeof ApiPublicEventsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -778,7 +814,10 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/public/account'
+    | '/api/public/passes'
     | '/api/public/version'
+    | '/api/public/wallet'
     | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
@@ -787,6 +826,7 @@ export interface FileRouteTypes {
     | '/admin/support/'
     | '/studio/analytics/'
     | '/studio/live/'
+    | '/api/public/events/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -847,7 +887,10 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/public/account'
+    | '/api/public/passes'
     | '/api/public/version'
+    | '/api/public/wallet'
     | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
@@ -856,6 +899,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/studio/analytics'
     | '/studio/live'
+    | '/api/public/events/$id'
   id:
     | '__root__'
     | '/'
@@ -926,7 +970,10 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/public/account'
+    | '/api/public/passes'
     | '/api/public/version'
+    | '/api/public/wallet'
     | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
@@ -935,6 +982,7 @@ export interface FileRouteTypes {
     | '/admin/support/'
     | '/studio/analytics/'
     | '/studio/live/'
+    | '/api/public/events/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -966,8 +1014,12 @@ export interface RootRouteChildren {
   MovieSlugRoute: typeof MovieSlugRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   WatchWatchCodeRoute: typeof WatchWatchCodeRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicPassesRoute: typeof ApiPublicPassesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   ApiPublicWhatsOnRoute: typeof ApiPublicWhatsOnRoute
+  ApiPublicEventsIdRoute: typeof ApiPublicEventsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1462,11 +1514,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportKnowledgebaseRouteImport
       parentRoute: typeof AdminSupportRouteRoute
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/passes': {
+      id: '/api/public/passes'
+      path: '/api/public/passes'
+      fullPath: '/api/public/passes'
+      preLoaderRoute: typeof ApiPublicPassesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
       fullPath: '/api/public/version'
       preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/wallet': {
+      id: '/api/public/wallet'
+      path: '/api/public/wallet'
+      fullPath: '/api/public/wallet'
+      preLoaderRoute: typeof ApiPublicWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/whats-on': {
@@ -1510,6 +1583,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/studio/live/manage'
       preLoaderRoute: typeof StudioLiveManageRouteImport
       parentRoute: typeof StudioLiveRouteRoute
+    }
+    '/api/public/events/$id': {
+      id: '/api/public/events/$id'
+      path: '/api/public/events/$id'
+      fullPath: '/api/public/events/$id'
+      preLoaderRoute: typeof ApiPublicEventsIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -1733,8 +1813,12 @@ const rootRouteChildren: RootRouteChildren = {
   MovieSlugRoute: MovieSlugRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   WatchWatchCodeRoute: WatchWatchCodeRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicPassesRoute: ApiPublicPassesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWalletRoute: ApiPublicWalletRoute,
   ApiPublicWhatsOnRoute: ApiPublicWhatsOnRoute,
+  ApiPublicEventsIdRoute: ApiPublicEventsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
