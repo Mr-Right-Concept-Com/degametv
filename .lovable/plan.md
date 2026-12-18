@@ -57,15 +57,11 @@ Upload, KYC capture, RTMP control and Mission Control stay on web in release one
 
 ## Workspace and configuration changes
 
-**Expo:** `expo/app/_layout.tsx`; home/discover/passes/account tabs; dynamic event/watch/page/checkout routes; `expo/components/`; `expo/lib/{supabase,auth,runtime-config}.ts`; `expo/lib/{ports,adapters}/*`; `expo/app.config.ts`, `expo/package.json`, generated brand assets and tests.
-
-**Server/API:** installer-owned `src/lib/api-route.ts`, `api-auth.server.ts`, `supabase-auth-api.server.ts`; `scripts/{api-contract,gen-api}.ts`; `src/lib/api-schemas/*`; façade routes `catalogue`, `events`, `viewer`, `playback`, `checkout`, `pages`, `notifications`, `version`; `src/lib/lovable-api-floor.json` and native version headers for installed-build compatibility.
-
-**Links/release:** `public/.well-known/apple-app-site-association` and `assetlinks.json`; app-config plugins/permissions/associated domains/intent filters; `.github/workflows/native-expo-validate.yml`. Add `expo/eas.json` only if direct EAS is deliberately selected; default to Lovable's supported signing path.
-
-Install SDK-aligned versions through Expo: generated `expo-router`, plus `expo-secure-store`, `expo-auth-session`, `expo-web-browser`, `expo-linking`, `expo-notifications`, `expo-video`, `expo-application`, `@supabase/supabase-js`, `react-native-url-polyfill`, `@tanstack/react-query`, `zod` and AsyncStorage for non-sensitive cache only. Tests use `jest-expo`, React Native Testing Library and Maestro. Billing remains conditional.
-
-Only public Supabase URL/publishable key and public API/release configuration use `EXPO_PUBLIC_*`; secrets stay server-side. In-app branding is runtime-driven. Store name/icon/splash/identifiers/version are generated from an approved Admin release profile; asset changes require a binary. Reuse confirmed store identities/signing and increment beyond Flutter `1.0.0+1` for an update, not a duplicate listing.
+- **Expo:** `expo/app/_layout.tsx`, tab and dynamic event/watch/page/checkout routes, `components/`, `lib/{supabase,auth,runtime-config}.ts`, `lib/{ports,adapters}/*`, `app.config.ts`, `package.json`, generated assets and tests.
+- **Server/API:** installer-owned `src/lib/api-route.ts`, `api-auth.server.ts`, `supabase-auth-api.server.ts`, `scripts/{api-contract,gen-api}.ts`, `src/lib/api-schemas/*`, façade routes for catalogue/events/viewer/playback/checkout/pages/notifications/version, and `src/lib/lovable-api-floor.json`.
+- **Links/release:** `public/.well-known/{apple-app-site-association,assetlinks.json}`, app-config permissions/link associations and `.github/workflows/native-expo-validate.yml`. Add `expo/eas.json` only for a deliberate direct-EAS path; otherwise use Lovable signing.
+- **Packages:** SDK-aligned `expo-router`, `expo-secure-store`, `expo-auth-session`, `expo-web-browser`, `expo-linking`, `expo-notifications`, `expo-video`, `expo-application`, `@supabase/supabase-js`, `react-native-url-polyfill`, `@tanstack/react-query`, `zod`; AsyncStorage only for non-sensitive cache. Tests: `jest-expo`, React Native Testing Library and Maestro. Billing is conditional.
+- **Config:** only public Supabase/API/release values use `EXPO_PUBLIC_*`; secrets stay server-side. Branding is runtime-driven, while store name/icon/splash/identifiers/version come from an approved Admin release profile and require a binary. Reuse confirmed store identities/signing and increment beyond Flutter `1.0.0+1`.
 
 ## Phased delivery and acceptance
 
