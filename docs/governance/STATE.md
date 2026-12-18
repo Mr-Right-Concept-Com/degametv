@@ -928,3 +928,23 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 ## Build artifact location — 2026-12-18
 
 - DEG-BUILD-002: the portable Nitro Node server artifact is now written to `dist/` (start entry `node dist/server/index.mjs`), replacing `.output/`. [RUNTIME-LOCAL] `npm run build` exit 0 and `npm run test:start:smoke` passed (SSR routes and PWA assets). [UNVERIFIED] hosted publishing of this artifact. Any external host or container using `.output/server/index.mjs` must switch to `dist/server/index.mjs`.
+
+
+---
+
+# 2026-12-18 — Authoritative current-HEAD reconciliation overlay
+
+**This section supersedes the 2026-12-15 header snapshot and any older current-status claims.** The full authoritative matrix, limitations, migration safeguards and execution order are in [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md).
+
+- Audited `main` HEAD: `1eef0750f441442b23ac9674a1ac00e72c546b3c`.
+- Control authority: latest dated reconciliation overlay + CONTROL_INDEX; older audits and status paragraphs are historical evidence.
+- Product origin runtime setting: `https://degame.tv` read-back recorded. DNS/TLS/reachability and production deployment remain unverified.
+- Web: TanStack 62-route migration is source-implemented and has prior build/SSR evidence; authenticated role E2E and current exact-HEAD ADR-017 acceptance remain open.
+- Runtime: latest build record says `dist/server/index.mjs`; older `.output/server/index.mjs` references are historical unless current build output proves otherwise.
+- Expo: native client exists and recent main commits add account/pass, ticket checkout entry, notification capability config, password recovery/deep links and creator onboarding. These are source increments only. DEG-MOBILE-001 remains PARTIAL pending current-HEAD contract, auth, playback, push, deep-link and device verification.
+- Current mobile API limitation from the last recorded evidence: `/api/public/whats-on` returned 500 while auth/API binding was incomplete; re-test current HEAD before changing status.
+- Database: historical migration counts and recovery proposals conflict. Production schema/history remain untouched. No `db push`, repair, destructive DDL, migration-file move/archive/reorder/delete or production reset is authorized by this status update. Refresh A2 evidence in isolation.
+- Domain/provider: residual domain-control DNS/vendor coupling and legacy runtime setting consumers remain open; do not bulk-edit settings or enable custom-domain workflows before adapter and ownership verification.
+- Verification: ADR-017 T1–T5 + PG remains mandatory; CI/deployment is supplementary. Unrun checks are NOT TESTED; skipped authenticated E2E is not a pass.
+- Current cursor: DEG-BASE-002 current-HEAD source/control reconciliation, followed by DEG-MOBILE-007 audit and DEG-DB-A2-001 evidence refresh. See the authoritative queue override at the end of QUEUE.md.
+- Production certification: NOT GRANTED.
