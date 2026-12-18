@@ -117,3 +117,8 @@ Read [Founder Requirements Register — 2026-12-18](../product/FOUNDER_REQUIREME
 ## Unified live-platform and OTA control
 
 Before implementation, read [Unified Live Entertainment Contract](../product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md) and ADR-020 below. The founder's example SQL/Redis design is not approved schema/DDL. Current mobile review SHA is a historical source snapshot; runtime/device completion requires ADR-017 evidence.
+
+
+## Obi cross-product acceptance spine
+
+Read [Obi — Canonical DeGame End-to-End Creator Case Study](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md) alongside the Master Product Specification and detailed domain contracts. Obi starts as a viewer and progressively gains creator/organisation capabilities under the existing canonical identity and authorization model. The case study is an acceptance composition across existing DeGame systems, not a parallel architecture or a claim of implementation. The current Source-of-Truth Reconciliation and ordered QUEUE remain the execution authority; Obi does not bypass baseline, mobile audit, migration-recovery or ADR-017 gates.
