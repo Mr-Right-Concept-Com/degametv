@@ -79,6 +79,8 @@ import { Route as AdminSettingsPaymentGatewaysRouteImport } from './routes/admin
 import { Route as AdminSettingsVerificationRouteImport } from './routes/admin/settings/verification'
 import { Route as AdminSupportIndexRouteImport } from './routes/admin/support/index'
 import { Route as AdminSupportKnowledgebaseRouteImport } from './routes/admin/support/knowledgebase'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWhatsOnRouteImport } from './routes/api/public/whats-on'
 import { Route as LiveWatchStreamIdRouteImport } from './routes/live/watch/$streamId'
 import { Route as StudioAnalyticsIndexRouteImport } from './routes/studio/analytics/index'
 import { Route as StudioAnalyticsScreeningIdRouteImport } from './routes/studio/analytics/$screeningId'
@@ -440,6 +442,16 @@ const AdminSupportKnowledgebaseRoute =
     path: '/knowledgebase',
     getParentRoute: () => AdminSupportRouteRoute,
   } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWhatsOnRoute = ApiPublicWhatsOnRouteImport.update({
+  id: '/api/public/whats-on',
+  path: '/api/public/whats-on',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveWatchStreamIdRoute = LiveWatchStreamIdRouteImport.update({
   id: '/watch/$streamId',
   path: '/watch/$streamId',
@@ -536,6 +548,8 @@ export interface FileRoutesByFullPath {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
@@ -603,6 +617,8 @@ export interface FileRoutesByTo {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
@@ -681,6 +697,8 @@ export interface FileRoutesById {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
@@ -760,6 +778,8 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/public/version'
+    | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
     | '/studio/live/manage'
@@ -827,6 +847,8 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/public/version'
+    | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
     | '/studio/live/manage'
@@ -904,6 +926,8 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/public/version'
+    | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
     | '/studio/live/manage'
@@ -942,6 +966,8 @@ export interface RootRouteChildren {
   MovieSlugRoute: typeof MovieSlugRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   WatchWatchCodeRoute: typeof WatchWatchCodeRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWhatsOnRoute: typeof ApiPublicWhatsOnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1436,6 +1462,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportKnowledgebaseRouteImport
       parentRoute: typeof AdminSupportRouteRoute
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whats-on': {
+      id: '/api/public/whats-on'
+      path: '/api/public/whats-on'
+      fullPath: '/api/public/whats-on'
+      preLoaderRoute: typeof ApiPublicWhatsOnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live/watch/$streamId': {
       id: '/live/watch/$streamId'
       path: '/watch/$streamId'
@@ -1693,6 +1733,8 @@ const rootRouteChildren: RootRouteChildren = {
   MovieSlugRoute: MovieSlugRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   WatchWatchCodeRoute: WatchWatchCodeRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWhatsOnRoute: ApiPublicWhatsOnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
