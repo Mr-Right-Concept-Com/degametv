@@ -576,3 +576,42 @@ The migration replay workflow's push trigger previously ran on every main push, 
 - **Status: PARTIALLY IMPLEMENTED / UNVERIFIED** until the controlled run and subsequent docs-only push behavior are observed. Local YAML lint was unavailable in this execution environment; no product DB contract is affected by this workflow-only slice.
 
 **Execution cursor remains DEG-BASE-002.** DEG-CI-007 is an explicitly documented independent bypass, not a declaration that the baseline is complete. Next eligible work after baseline disposition remains DEG-MOBILE-007, then DEG-DB-A2-001 under the immutable migration controls.
+
+
+## 2026-12-18 — Deployed Edge Function source recovery and CI trigger-cost correction
+
+### DEG-BASE-002 — source/deployed Edge Function parity recovered
+
+**Status: SOURCE PARITY SUBTASK COMPLETE; BASELINE ITEM STILL IN PROGRESS / BLOCKED.** Current main snapshot before this control update: ff6f8972b89c3462f47f2967d6af31449dab0b76.
+
+- Canonical Supabase project reports 51 ACTIVE Edge Functions. The previous Git tree had only one tracked function entrypoint. Restored the other 50 deployed entrypoints directly into supabase/functions on main, one file per commit, using the deployed function source returned by the connected canonical Supabase project.
+- Restored 12 shared function files: ai-inference-adapter.ts, country-currency.ts, crypto.ts, database.types.ts, email-delivery-adapter.ts, json.ts, payment-checkout-adapter.ts, payment-refund-adapter.ts, payment-verification-adapter.ts, provider-health-adapter.ts, s3-compatible-storage-adapter.ts and supabase.ts. Existing cors.ts and creator-team-permissions.ts were preserved.
+- Exact GitHub read-back matched the deployed source for every restored function/shared file. Current tree contains 51/51 deployed function entrypoints; no deployed function is missing from the repository.
+- Relative-import closure was checked across all 51 deployed function packages against the current tree: zero missing relative imports.
+- database.types.ts was generated read-only from the canonical live schema and compared byte-for-byte with src/integrations/supabase/types.ts; the generated output was identical (231,352 characters). No schema or data was changed.
+- Basic private-key/service-role/password/token literal-pattern scan found no matches in the restored files. This is not a substitute for a complete secret scan.
+- No function was deployed, updated, activated or invoked for a business transaction. This is source recovery only.
+- Provider-agnostic review is not complete. domain-control/index.ts contains a Cloudflare-specific DNS-over-HTTPS endpoint (cloudflare-dns.com); this is a concrete vendor-coupling finding. Route DNS operations through the existing provider registry/capability adapter before claiming vendor neutrality. Other provider-specific payment/email/storage logic must remain inside their adapter files.
+- Deno is not installed in the available local container and outbound GitHub/network access is unavailable, so no independent Deno typecheck, function serve, local Supabase function runtime or authenticated Edge Function T4/T5 test was run. Mark those checks BLOCKED/NOT TESTED, not PASS.
+
+### DEG-CI-007 — Migration Replay path filtering
+
+- Commit 574db11f830cb96ffaaa4f00428da54a381c6a99 adds push path filters for migrations, SQL tests, Supabase config and the workflow itself; manual dispatch and remote-DB refusal remain.
+- Run 50329815619 was the one controlled workflow-file push. Baseline replay passed; DB lint and SQL security suite failed with the already-recorded current-schema/fixture assertions. This is not a path-filter failure.
+- Subsequent documentation-only commits did not launch Migration Replay Reconciled. The path-filter behavior is verified for workflow-file and docs-only events; positive migration/test/config event behavior has not been separately exercised because no migration/test/config change is authorized.
+- Status: PATH FILTER VERIFIED; DATABASE GATE STILL FAILING; DEG-CI-007 is not a green database certification.
+
+### DEG-CI-008 — TanStack preflight path-filter correction
+
+- The TanStack dependency preflight previously ran for every push under supabase/functions/** and supabase/config.toml. During restoration, 62 preflight runs were observed: 8 completed successfully and 54 were cancelled by the existing concurrency behavior. This caused unnecessary frontend build/Playwright work on backend-function-only commits.
+- Commit ff6f8972b89c3462f47f2967d6af31449dab0b76 removes those two irrelevant paths while preserving frontend/package/route/test/workflow paths and workflow_dispatch. Concurrency settings are unchanged; no workflow or OIDC system was removed.
+- Controlled run 50332935083 passed the complete lockfile sync, npm ci, TanStack production build, TypeScript, Nitro SSR/PWA smoke and Playwright workflow. Playwright result: 1 passed, 4 skipped; authenticated role coverage remains unverified.
+- The preceding successful run 50332176219 had the same result. The GitHub Actions bot lockfile sync commit b68e90aeac6129ae2aa99bb69aae67cbb6363e39 is preserved; it updated package-lock.json only. No manual lockfile overwrite was made.
+- Exact-commit workflow read-back passed. The workflow-file change itself correctly launched one controlled run. Future backend-function-only non-trigger behavior is implied by the path list but has not been tested by another function commit.
+- Status: FRONTEND PREFLIGHT VERIFIED; AUTHENTICATED E2E PARTIAL; PATH-FILTER COST CORRECTION IMPLEMENTED.
+
+### Remaining baseline blockers and execution cursor
+
+DEG-BASE-002 remains the current cursor. Source parity is no longer the blocker. Remaining closure work: diagnose and resolve the baseline DB lint findings and SQL security test failures without weakening assertions; complete current Expo/API source and supported-runtime audit; audit every restored function's provider/secret/security boundaries; remove the Cloudflare hardcode through the existing provider abstraction; and obtain Deno/function runtime and authenticated T4/T5 evidence. No production DDL, db push, migration repair/history mutation, production reset, function deployment, provider activation or customer/financial mutation is authorized.
+
+DEG-TANSTACK-001 remains IN PROGRESS: frontend build/typecheck/SSR/PWA smoke pass, but 4 authenticated navigation tests are skipped. Do not claim the frontend runtime slice fully accepted until role E2E and ADR-017 evidence pass.
