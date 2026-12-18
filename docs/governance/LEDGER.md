@@ -1063,3 +1063,13 @@
 - **Source snapshot:** `1eef0750f441442b23ac9674a1ac00e72c546b3c` (not current Git HEAD).
 - **Disposition:** Requirements and status distinctions recorded in State and Queue. Web checkout ≠ native checkout; local notification ≠ remote push; backend auth ≠ native playback; onboarding handoff ≠ native Creator product; route config ≠ full deep links; OTA design ≠ signed update/device acceptance.
 - **Verification:** No source/runtime changes; exact current-source and device re-test required.
+
+
+## 2026-12-18 — DEG-OBI-001 — canonical viewer-first creator case study reconciled
+
+- Added docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md as the single detailed scenario and acceptance composition for Obi.
+- Synchronized the Master Product Specification, Founder Requirements Register, Unified Live Entertainment Contract, Control Index, Roadmap, Queue, State and Navigation Map with the new case study.
+- Founder clarifications captured: viewer-first single identity with progressive creator/organisation capabilities; music performance/concerts in scope but music publishing out; rights-managed creator music-library capability only; vlogging and paid VOD in scope; live shopping/physical product sales out of current scope; gifts, tips and live subscriptions distinct but using canonical payment/wallet/ledger/entitlement infrastructure.
+- Personality/platform references are capability benchmarks, not copied formats, endorsements or provider selections.
+- No application source, migration, database, provider, secret, deployment or workflow was changed. No T1–T5/PG implementation verification was run because this commit set is documentation/control reconciliation only.
+- Status: SCOPE RECONCILED; IMPLEMENTATION NOT STARTED; NOT A PRODUCTION READINESS CLAIM.
