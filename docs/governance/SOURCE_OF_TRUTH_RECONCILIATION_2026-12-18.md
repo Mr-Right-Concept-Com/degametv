@@ -3,7 +3,7 @@
 **Status:** ACTIVE CONTROL OVERLAY — authoritative current status as of 2026-12-18  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
 **Branch:** `main`  
-**Last audited application-source HEAD:** `1eef0750f441442b23ac9674a1ac00e72c546b3c`  
+**Audited HEAD:** `1eef0750f441442b23ac9674a1ac00e72c546b3c`  
 **Product:** DeGame  
 **Canonical public origin configured in runtime:** `https://degame.tv`  
 **Production certification:** NOT GRANTED  
@@ -188,7 +188,7 @@ Documentation reconciliation does not equal implementation completion. This over
 The durable founder inputs and mobile acceptance requirements are captured in [FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md](../product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md). It is a binding requirement supplement under the Control Index, not a substitute for the product Constitution, accepted ADRs or detailed contracts.
 
 **Current repository evidence, correcting earlier snapshot wording:**
-- At the start of this documentation reconciliation, main HEAD was c9df10dc3467f9d127df8feb644476d3b83866e7. Its parent chain after application-source baseline 1eef0750f441442b23ac9674a1ac00e72c546b3c contains documentation-only governance commits; no application source change is represented by those governance commits.
+- Current main HEAD is c9df10dc3467f9d127df8feb644476d3b83866e7. Its parent chain after application-source baseline 1eef0750f441442b23ac9674a1ac00e72c546b3c contains documentation-only governance commits; no application source change is represented by those governance commits.
 - The current tree has one active SQL migration in supabase/migrations/ and 278 SQL files in supabase/migrations_legacy_archive/. The active 20261217135129_production_schema_baseline.sql is configured for disposable local replay only. This does not establish remote migration-history reconciliation or authorize production deployment/reset.
 - Workflow run 50282356803 (push on c9df10d...) completed with failure. Job step Replay baseline and forward migrations succeeded; Lint database functions and SQL security tests failed. The status response did not include their failure diagnostics, so causes remain undiagnosed. The run proves local baseline replay reached the lint/test stages, not database certification.
 - .github/workflows/migration-replay-reconciled.yml currently runs on every push to main; its pull-request trigger is path-filtered to migration/test/config/workflow files. Documentation-only commits therefore trigger an unnecessary database workflow. This is a cost-control defect to fix in a separate, narrowly scoped CI slice; do not change it during this documentation reconciliation.

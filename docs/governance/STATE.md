@@ -952,7 +952,7 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 
 ## 2026-12-18 — Current-source and founder-input override
 
-**main HEAD at the start of this documentation update:** c9df10dc3467f9d127df8feb644476d3b83866e7 (documentation-only descendant of application-source baseline 1eef0750f441442b23ac9674a1ac00e72c546b3c). Production certification remains NOT GRANTED.
+**Current main HEAD:** c9df10dc3467f9d127df8feb644476d3b83866e7 (documentation-only descendant of application-source baseline 1eef0750f441442b23ac9674a1ac00e72c546b3c). Production certification remains NOT GRANTED.
 
 - **Expo API generation:** expo/lib/api.gen.ts and expo/lib/api-contract.json now exist in the current tree. Earlier LEDGER text saying they do not exist is historical. Generator reproducibility and current endpoint runtime have not been proved.
 - **Expo identity:** source uses the existing Supabase Auth client and has session read/subscription, sign-in, sign-up and sign-out helpers. Full verification/recovery/revocation/deletion and authenticated API lifecycle remain open.
