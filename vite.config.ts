@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { fileURLToPath } from "node:url";
-import { componentTagger } from "lovable-tagger";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 import { TanStackNitroPWAPlugin } from "@vite-pwa/tanstack/vite/nitro";
@@ -48,7 +47,6 @@ export default defineConfig(({ mode }) => ({
       ],
     }),
     react(),
-    mode === "development" && componentTagger(),
     TanStackNitroPWAPlugin({
       strategies: "build-sw",
       registerType: "autoUpdate",
