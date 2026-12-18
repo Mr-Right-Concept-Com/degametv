@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import * as Linking from "expo-linking";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type TextInputInstance, View } from "react-native";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { signIn } from "@/lib/supabase-auth";
+import { supabase } from "@/integrations/supabase/client";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -21,6 +23,8 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [sendingReset, setSendingReset] = useState(false);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
 
   const submit = useCallback(async () => {
     if (busy) return;
@@ -44,6 +48,27 @@ export default function SignInScreen() {
       setBusy(false);
     }
   }, [busy, email, password]);
+
+  const sendPasswordReset = useCallback(async () => {
+    if (sendingReset) return;
+    if (!email.trim()) {
+      setProblem("Enter your email address first, then request a password reset.");
+      return;
+    }
+    setSendingReset(true);
+    setProblem(null);
+    setResetMessage(null);
+    try {
+      const redirectTo = Linking.createURL("reset-password");
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+      if (error) throw error;
+      setResetMessage("If an account exists for that email, DeGame will send a password reset link.");
+    } catch {
+      setProblem("We couldn't request a password reset. Check your connection and try again.");
+    } finally {
+      setSendingReset(false);
+    }
+  }, [email, sendingReset]);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -106,6 +131,14 @@ export default function SignInScreen() {
           <Button className="mt-stack min-h-[52px]" disabled={busy} onPress={submit}>
             {busy ? "Signing in…" : "Sign in"}
           </Button>
+          <Button variant="tinted" className="min-h-[48px]" disabled={sendingReset} onPress={sendPasswordReset}>
+            {sendingReset ? "Sending reset link…" : "Forgot password?"}
+          </Button>
+          {resetMessage ? (
+            <Text accessibilityLiveRegion="polite" className="text-muted-foreground" style={{ fontSize: 14, lineHeight: 20 }}>
+              {resetMessage}
+            </Text>
+          ) : undefined}
           <Text className="pt-stack text-muted-foreground" style={{ fontSize: 15, lineHeight: 22 }}>
             New to DeGame, or forgot your password? Create your account or reset it on the DeGame website, then sign in
             here.
