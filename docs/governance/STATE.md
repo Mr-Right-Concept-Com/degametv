@@ -982,3 +982,14 @@ The founder's mobile review references application-source SHA `1eef0750f441442b2
 The three-journey unified live-entertainment target, four zones, Free/PPV/Hybrid modes, event microsite, lobby, protected adaptive watch room, simulcast, engagement, live-to-VOD, replay and settlement are specified in `docs/product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`. Founder-provided SQL tables, enums, UUIDv7, Redis Lua/Sorted Set and heartbeat/eviction examples are non-adopted proposals. Map to existing schema first. No duplicate domain systems or production DB mutation.
 
 **Cursor:** DEG-BASE-002 exact source/schema/API reconciliation, then DEG-MOBILE-007 and P0 commerce/playback/event contracts. Production readiness NOT GRANTED.
+
+
+## 2026-12-18 — DEG-OBI-001 scope reconciliation
+
+- Added the canonical founder-approved Obi viewer-to-creator-to-organisation case study at docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md.
+- Reconciled its scope into the Master Product Specification, Founder Requirements Register, Unified Live Entertainment Contract, Control Index, Roadmap and Queue.
+- Obi begins as a normal viewer under the existing canonical identity. Progression uses existing onboarding, verification, Page/team and server-side authorization contracts; no duplicate account or financial system is authorized.
+- Coverage includes viewer discovery and purchases; short-form/vlogging/paid VOD/films/series; live/IRL/multi-guest; artist performances/concerts; rights-managed creator music-library use; challenges/shows; recurring faith broadcasts; tickets/screenings; memberships/subscriptions/gifts/tips; Pages/teams; ledger-backed settlement; notifications and web/PWA/native continuity.
+- Music publishing and live shopping/physical product sales are explicitly out of current scope. Gifts, tips, subscriptions, paid VOD and ticketing remain separate commercial products over canonical financial/entitlement infrastructure.
+- This is requirements/control reconciliation only. No source implementation, migration, production DB, provider activation, secrets, deployment or workflow change was made. Current execution cursor remains governed by the latest Source-of-Truth Reconciliation; no baseline, mobile audit or A2 gate is bypassed.
+- Status: SCOPE RECONCILED; IMPLEMENTATION NOT STARTED; runtime/DB/provider/device acceptance NOT TESTED.
