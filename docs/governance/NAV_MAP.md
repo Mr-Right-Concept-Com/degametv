@@ -412,3 +412,21 @@ Existing objects include profiles/user_roles, tenants, content, screenings, live
 - Direct database inventory did not inspect every policy predicate, column grant, function body/ownership/search_path, secret binding, or cross-tenant behavioral outcome.
 - No native iOS/Android device execution, remote push delivery, payment provider transaction, live media provider transaction, or production-domain reachability was performed.
 - This section records exact inventory only. Do not mark any route, table, function, provider or user journey VERIFIED from presence alone.
+
+
+## 2026-12-18 — restored deployed Edge Function source topology
+
+**Current source snapshot:** ff6f8972b89c3462f47f2967d6af31449dab0b76.
+
+- Repository source now contains 51 function entrypoints matching the 51 ACTIVE deployed functions in the canonical Supabase project. Fifty missing entrypoints were restored from deployed source; one existing entrypoint was retained.
+- Shared function infrastructure now includes AI inference, CORS, country/currency, creator-team permissions, crypto, canonical generated database types, email delivery, JSON, payment checkout/refund/verification, provider health, S3-compatible storage and Supabase client modules.
+- Relative imports across all 51 deployed function packages resolve against the current source tree; zero missing relative imports were found.
+- Domain mapping by function family:
+  - Payments/financial: process-payment, process-live-payment, payment-webhook, payment-status, process-refund, creator-request-refund, personal-wallet-topup, process-event-contribution, admin-payouts, manage-payment-provider, list-payment-methods, convert-currency.
+  - Viewer/playback/live/media: get-playback-url, authorize-live-playback, record-watch-heartbeat, validate-watch-code, live-stream-webhook, media-provider-control, media-ingest-control, media-ingest-worker.
+  - Creator/identity/verification: creator-onboarding, submit-kyc, review-kyc, admin-creator-verification, creator-request-refund, run-identity-provider.
+  - Events/community/notifications: manage-event, manage-event-settings, manage-event-invites, manage-live-pricing, process-event-contribution, dispatch-event-notifications, send-screening-reminders, send-fan-blast, send-watch-email, dispatch-email.
+  - Platform/provider/operations: runtime-config, admin-platform-control, admin-platform-branding, admin-provider-control, ci-test-environment, admin-test-environment, run-business-provider, domain-control, manage-email-provider, test-email-provider, support-sla-escalation, seed-data, validate-promo-code, platform-ai, ai-concierge.
+- This family mapping is an inventory of deployed function names, not proof of complete business journeys. Each function still needs source review, schema/RLS/grant review, provider contract review, idempotency/security tests and runtime evidence.
+- Provider neutrality warning: domain-control contains a Cloudflare-specific DNS-over-HTTPS endpoint. The DNS capability must be abstracted through the existing provider registry before claiming vendor independence.
+- No function deployment occurred; source parity is restored in Git only. Deno typecheck and actual Edge Function runtime are not yet verified.
