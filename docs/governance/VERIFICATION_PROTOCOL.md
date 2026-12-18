@@ -113,3 +113,16 @@ Use only honest labels: [SUPABASE-VERIFIED], [STATIC-VERIFIED], [RUNTIME-LOCAL],
 - Verification policy: use the existing canonical Supabase project for read-only schema/auth/config inspection and explicitly non-destructive integration smoke tests. Run migration replay, SQL security suites and destructive/lifecycle fixtures against the repository's ephemeral local Supabase/PostgreSQL stack (the same Supabase engine and migration contracts), not against production and not against a newly provisioned paid cloud project. Authenticated browser fixtures should use Supabase Auth in that isolated local stack unless a separately approved non-production fixture on the canonical project is available. Do not mutate real user, wallet, payment, ticket, identity or creator data to satisfy tests.
 - The GitHub OIDC remote-test-environment control plane and `DEGAME_CI_CONTROL_*` variables are not prerequisites for the normal local-Supabase verification path. Do not configure them to point tests at the canonical production project: the existing `ci-test-environment` function explicitly rejects using its own project as the disposable test target. Reconcile/remove that unnecessary remote-target dependency only after local migration replay and equivalent verification are working; do not weaken safety checks.
 - No new Supabase project/branch, database migration, production setting change, or auth mutation is authorized by this mandate. This is an architecture and verification direction, not permission to alter production data.
+
+## Unified live-platform verification additions
+
+For each applicable slice, use ADR-017 T1–T5 + PG and verify:
+1. Event lifecycle: draft/publish/schedule/pre-show/live-open/live-gated/ended/processing/VOD-ready/archive plus cancel/postpone/failure, invalid/replayed commands and scheduler failures.
+2. Commerce: capacity/seat race, guest and signed-in checkout, reservation expiry, pending/failure/timeout, duplicate/out-of-order webhook, idempotent pass, receipt failure, claim, refund/chargeback/reversal and ledger reconciliation.
+3. Playback: allowed/denied, expiry/revocation, territory/age/device, concurrent sessions, stale lease, cache failure, signed-token expiry, network reconnect and background/foreground.
+4. Simulcast: OAuth scope, connect, bounded retry/backoff, quota/revocation, teaser cutoff and destination-failure isolation.
+5. VOD: recording finalization, transcode/QC failure, rights hold, delayed ready state, included replay, standalone purchase and expiry.
+6. Engagement/settlement: role-scoped moderation, abuse/rate limits, truthful metrics, gifts ledger, split snapshot, fees/taxes/refunds/chargebacks/payout.
+7. Native: physical iOS/Android purchase return/deep links, protected player, remote push, session revocation, OTA compatibility/rollback and binary upgrade.
+
+Illustrative table names/status enums, Redis scripts, heartbeat values, 4K/DRM claims and provider availability are not acceptance contracts. A mock stream, static QR, client gate, redirect or source-only test cannot pass T4/T5.

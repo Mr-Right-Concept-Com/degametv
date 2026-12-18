@@ -200,3 +200,13 @@ The durable founder inputs and mobile acceptance requirements are captured in [F
 **Founder constraints now explicitly carried forward:** true E2E completion; native purchase/playback/live/push/creator-partner/deep-link/account/OTA/release workstreams; no Lovable dependency; one Supabase Auth/project and one wallet/ledger; vendor/provider-neutral adapters; no hardcoded provider/host/domain/secret; 17-screen target acceptance; strict Actions-minute discipline; and safe test-database reset intent without production mutation.
 
 **Updated status:** current-source audit is still IN PROGRESS. This documentation update does not implement features, diagnose the failing lint/security checks, certify device journeys or grant production readiness.
+
+
+
+## 13. Founder live-platform and mobile review reconciliation (2026-12-18)
+
+Detailed target: `../product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`. It is linked from the Founder Requirements Register, Control Index, Master Product Specification and ordered Queue. It unifies Creator/Organizer, Paid Viewer/Ticket Buyer and Free/Social Discovery Viewer across discovery/event microsite, adaptive watch room, Creator broadcast deck and Viewer Wallet/Library; Free/PPV/Hybrid modes; lobby; canonical tickets; protected playback; simulcast; engagement; live-to-VOD; replay; clips; analytics and ledger-backed splits.
+
+Founder mobile review cites application-source SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c` (snapshot, not current Git HEAD). A web checkout handoff is not native checkout; local notifications are not remote push; backend playback authorization is not native player acceptance; Creator onboarding handoff is not native Creator/Partner management; route config is not complete deep-link lifecycle; OTA design is not signed update/device/store acceptance. Re-test exact source/runtime before changing status.
+
+Sample SQL entities/status enums, UUIDv7, Redis Lua/Sorted Set, heartbeat/eviction values and split percentages are conceptual proposals only. Map to existing canonical schema/services first. No duplicate ticket/payment/entitlement/wallet/ledger/media/provider systems; no provider-specific SQL concepts, raw secrets/tokens, production DDL, migration repair, reset or `db push`. Implementation remains NOT CERTIFIED; follow Queue and ADR-017 T1–T5 + PG.

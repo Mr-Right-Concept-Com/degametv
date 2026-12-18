@@ -370,3 +370,15 @@ The current Expo tree is more advanced than the earlier DEG-MOBILE-001 snapshot,
 - No expo/eas.json, expo-updates package dependency or DeGame-controlled OTA implementation was found in the reviewed tree. Release configuration and physical iOS/Android tests remain open.
 - The existing Flutter client under native/ remains in the repository. Before duplicating capabilities, reconcile whether it is legacy, auxiliary or still supported; Expo is the current founder-directed native implementation path.
 
+## Unified live-entertainment target map (not implementation proof)
+
+| Target surface | Route family | Canonical dependencies | Acceptance boundary |
+|---|---|---|---|
+| Event microsite | `/e/:slug` or verified alias | screening/event, media/trailer, tiers, sale window, rights/geo | Server-derived CTA/state; no per-domain event DB |
+| Unified watch room | `/watch/:id` | playback authorization, entitlement, live/VOD, session policy | One player adapts to Free/Teaser/PPV/Live/VOD; no private URL/client gate |
+| Creator event builder | Existing Studio route family | creator approval, event, media, rights/QC, tiers/split agreement | Draft/publish guards and tenant isolation |
+| Live control deck | `/studio/live/:id` | ingest, stream state, simulcast adapters, moderation, gate, recording | Destination failure isolation; honest metrics; audit trail |
+| Viewer wallet/library | Existing account/My Seats/Passes routes | canonical tickets, entitlement, receipt, claim, replay expiry/refund | Same pass across web/native/email |
+| Social funnel | event microsite/watch room + adapters | permitted teaser/full mirror, shortlink/QR, purchase CTA | Official API eligibility; no scraping |
+
+Founder review cites app source SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c`. Expo API/Auth files exist in the reviewed control snapshot; native checkout/player/remote push/full deep links/OTA/device/store readiness remain unverified. Reconcile existing Flutter `native/` tree before duplicating Expo features. Lovable scaffolding is inherited debt, not an accepted dependency. Target paths must be mapped against actual TanStack routes before adding routes.

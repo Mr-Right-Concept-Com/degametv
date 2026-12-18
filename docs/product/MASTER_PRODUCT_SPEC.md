@@ -627,3 +627,12 @@ The accepted founder requirements supplement is maintained in [FOUNDER_REQUIREME
 - Continue strict provider/host/domain neutrality, server-side authorization, one identity authority, one wallet/ledger and no fake integrations.
 - Apply ADR-017 T1–T5 + PG, exact-commit read-back and true end-to-end acceptance. CI cost is a release-engineering constraint: documentation-only changes must not launch expensive database replay; no duplicate runs or unnecessary paid infrastructure.
 
+
+
+## 28. Unified live-entertainment and virtual-venue product contract
+
+The canonical target and acceptance matrix are defined in [Unified Live Entertainment, Ticketing, Simulcast and Paid VOD Contract](UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md). It extends the existing cinema, screening, live, event, ticket, playback and Studio requirements; it does not create parallel domains.
+
+The target unifies Creator/Organizer, Paid Viewer/Ticket Buyer and Free/Social Discovery Viewer journeys through four zones: public discovery/event microsite, one adaptive watch room, Creator Studio/broadcast deck and Viewer Wallet/Library. It supports Free/Public, Ticketed/PPV and Hybrid/Gated modes; lobby, canonical ticket tiers, guest-first access, protected live and replay/VOD, simulcast, engagement, recording/QC, clips, analytics and ledger-backed settlement.
+
+All event, price, inventory, entitlement, access, rights, geo/age, session, refund and replay decisions are server-authoritative. Social destinations, payment rails, DRM, media protocols, high resolutions, custom domains and analytics are optional adapter capabilities, not guarantees or hardcoded dependencies. The sample SQL/Redis design is not approved schema/DDL. Map to existing canonical entities first; no production DB mutation is authorized.

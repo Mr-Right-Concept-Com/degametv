@@ -968,3 +968,17 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 
 **Current cursor:** finish DEG-BASE-002 current-source/control audit; then DEG-CI-007 and DEG-MOBILE-007/008 in dependency order, while keeping DEG-DB-A2-001 blocked pending exact current remote evidence. Do not infer implementation completion from this documentation update.
 
+## 2026-12-18 — Mobile review and unified live-platform requirements
+
+The founder's mobile review references application-source SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c`; it is a source snapshot, not current Git HEAD or runtime certification. Current reviewed controls indicate generated Expo API client/contract and Supabase Auth integration exist, but contract generation/runtime, route loading, historical What's On 500, session refresh/revocation/recovery/deletion and role boundaries require fresh exact-source testing.
+
+- Event detail's web checkout handoff is not native checkout; native payment return, canonical pass, receipt, claim/recovery, QR entry and refund are unproven.
+- Local notification scheduling is not remote push; token registration, outbox, delivery, retries, preferences and revocation remain unproven.
+- Backend playback authorization is not native player or protected-media acceptance; live/VOD, session policy and device playback remain unproven.
+- Creator onboarding handoff is not Creator/Partner management. Pages, badges, milestones, plaques, referrals and earnings require backend contracts.
+- Deep-link configuration is not full payment/ticket/event/notification/universal-link acceptance.
+- No DeGame-owned OTA or Android/iOS signing, physical-device and store certification is proven. Lovable-named scaffolding remains inherited debt, not a runtime/build dependency.
+
+The three-journey unified live-entertainment target, four zones, Free/PPV/Hybrid modes, event microsite, lobby, protected adaptive watch room, simulcast, engagement, live-to-VOD, replay and settlement are specified in `docs/product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`. Founder-provided SQL tables, enums, UUIDv7, Redis Lua/Sorted Set and heartbeat/eviction examples are non-adopted proposals. Map to existing schema first. No duplicate domain systems or production DB mutation.
+
+**Cursor:** DEG-BASE-002 exact source/schema/API reconciliation, then DEG-MOBILE-007 and P0 commerce/playback/event contracts. Production readiness NOT GRANTED.

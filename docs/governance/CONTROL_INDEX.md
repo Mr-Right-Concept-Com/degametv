@@ -113,3 +113,7 @@ These are dated evidence snapshots. Consult the newest evidence and current sour
 ## Founder requirements register
 
 Read [Founder Requirements Register — 2026-12-18](../product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md) as the durable reconciliation of the founder's recent DeGame conversation inputs. It supplements, but does not replace, the Constitution, accepted ADRs, Master Product Specification and detailed domain contracts. New requirements must be reconciled here and in their canonical detailed contracts before implementation.
+
+## Unified live-platform and OTA control
+
+Before implementation, read [Unified Live Entertainment Contract](../product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md) and ADR-020 below. The founder's example SQL/Redis design is not approved schema/DDL. Current mobile review SHA is a historical source snapshot; runtime/device completion requires ADR-017 evidence.

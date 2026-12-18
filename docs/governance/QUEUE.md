@@ -517,3 +517,23 @@ The requirements register at docs/product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-
 
 Do not parallelize shared database or financial writes without isolation. The user's "target all in parallel" instruction means run independent workstreams concurrently where their prerequisites and verification fixtures permit; it does not authorize skipping identity, payment, migration or security dependencies.
 
+## 2026-12-18 — Unified live-platform / mobile review queue additions
+
+The detailed target is `docs/product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`. Preserve dependencies and do not infer implementation from the supplied source review (SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c`).
+
+| Priority | ID | Work | Status | Acceptance / constraint |
+|---|---|---|---|---|
+| P0 | DEG-MOBILE-007 | Re-audit Expo foundation, Supabase Auth, generated API contracts, route loading, What's On, anonymous/authenticated requests and reproducible native build at exact source. | IN PROGRESS / NOT CERTIFIED | Generated client/contract files and Auth integration are present in the control snapshot; runtime parity and historical What's On 500 are NOT RETESTED. |
+| P0 | DEG-NATIVE-PLAY-001 | Native protected player, live and VOD/replay using canonical playback authorization. | TODO / NOT PROVEN | Positive/negative entitlement, signed expiry, rights/geo/age/device, revocation, reconnect and real media on devices. |
+| P0 | DEG-ENTERTAINMENT-001 | Unified event lifecycle, microsite, Free/PPV/Hybrid, tier/access, lobby, gate, watch room and viewer library. | NOT CERTIFIED | Map current screening/event/live schema first; no duplicate event/ticket/pass/entitlement. |
+| P0 | DEG-COMMERCE-001 | Guest/signed-in checkout, reservation, payment confirmation, ticket/pass, replay entitlement, refund/reversal and settlement. | PARTIAL / NOT CERTIFIED | Preserve canonical wallet/ledger and seller/seat blockers; callback or redirect alone never grants access. |
+| P1 | DEG-LIVE-001 | Ingest, live deck, gate, independent simulcast, recording and VOD processing. | PARTIAL / NOT CERTIFIED | Social destination failure cannot interrupt primary stream; prove actual adapters and provider eligibility. |
+| P1 | DEG-PLAYBACK-001 | Shared playback policy and session concurrency. | PARTIAL / NOT CERTIFIED | PostgreSQL durable truth; Redis optional only after benchmark and ADR; no assumed eviction timing/DRM guarantee. |
+| P1 | DEG-SIMULCAST-001 | Provider-neutral full-mirror/teaser relays and destination management. | NOT CERTIFIED | Official API eligibility, OAuth scopes, encrypted secrets, bounded retry/cutoff; no scraping. |
+| P1 | DEG-VOD-001 | Recording, QC, VOD-ready, replay rights/expiry, clips and analytics. | NOT CERTIFIED | No publish before rights/QC/delivery; canonical entitlement and ledger. |
+| P1 | DEG-PUSH-001 | Remote push registration, consent, server dispatch, rotation/revocation, retries and deep links. | PARTIAL / NOT CERTIFIED | Physical iOS/Android delivery; local scheduling is not remote push. |
+| P1 | DEG-OTA-001 | DeGame-controlled Expo OTA governance and update service. | NOT DESIGNED | Follow ADR-020; signed manifests, compatibility, rollout, kill switch, rollback; no provider choice yet. |
+| P1 | DEG-PARTNER-001 | Native Creator/Partner dashboard and management. | TODO / NOT CERTIFIED | Canonical Studio/Page/verification/referral/ledger contracts only. |
+| P1 | DEG-RELEASE-MOBILE-001 | Android/iOS signing, IDs, builds, links, diagnostics, device/store readiness. | NOT CERTIFIED | Inspect current IDs before changes; physical device and store checks required. |
+
+Work may run in parallel only where dependencies, database writes, financial state and verification fixtures are independent.

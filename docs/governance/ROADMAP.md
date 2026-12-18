@@ -133,3 +133,14 @@ The native roadmap is not merely a shell or preview deliverable. It must reach c
 
 Workstreams may run concurrently where independent. The current mobile source has an interim web checkout handoff and local notification utilities; native checkout, remote push, secure playback/live, OTA and store/device acceptance remain explicit roadmap exits. The Founder Requirements Register is the canonical detail for these acceptance obligations.
 
+## Unified live-entertainment programme addendum — 2026-12-18
+
+Cross-cutting programme across existing phases, not a separate backend:
+- **Discovery:** Live Now, upcoming premieres, replays, channel identity, microsites, countdown and lifecycle-aware CTA.
+- **Commerce/access:** Free RSVP, PPV, Hybrid, tiers, guest purchase/claim, reservation, payment reconciliation, canonical pass, refunds/reversals.
+- **Watch room:** one adaptive entitlement-aware player, lobby/gate, protected live/VOD, data-aware renditions, device/session and rights policy.
+- **Studio/broadcast:** event builder, rights/QC/publishing gate, ingest, control deck, moderation, polls/tips/gifts/merch, gate switch and simulcast.
+- **Post-show:** recording finalization, transcode/package/QC, replay entitlement/expiry, clips, analytics and ledger-backed settlement.
+- **Native:** Expo shares identity/API/tickets/entitlements; native checkout, player, remote push, deep links, OTA and device/store acceptance are separate gates.
+
+See the Unified Live Entertainment Contract. Example schema, Redis mechanics and split percentages are not adopted. Phase exits require ADR-017 T1–T5 + PG and external/device evidence as applicable.

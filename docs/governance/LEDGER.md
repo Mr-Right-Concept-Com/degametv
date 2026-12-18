@@ -1051,3 +1051,15 @@
 - **No source code, migration SQL, live database, provider binding, credential, DNS, hosting account, workflow definition or deployment was changed.** Only control/product documentation is changed by this reconciliation commit.
 - **Verification:** repository read-back before commit; after commit, read back every changed document and verify exact main HEAD. Workflow may trigger because its current push filter is broad; this known cost issue is queued for a separate fix.
 
+## FOUNDER-LIVE-001 — Unified live entertainment / paid VOD requirements
+- **Input:** Founder-supplied three-journey platform brief, unified navigation, event lifecycle, ticket tiers, guest magic links, protected playback, simulcast, live control room, VOD/replay, session concurrency and illustrative schema/Redis design.
+- **Disposition:** Canonical target contract: `docs/product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`; queue/state/navigation/roadmap/verification/ADR register updated.
+- **Accepted:** Product journeys, Free/PPV/Hybrid modes, four navigation zones, server-authoritative access, provider-neutral simulcast, replay lifecycle, creator engagement and ledger-backed split settlement.
+- **Not adopted:** Sample SQL DDL, table/status names, UUIDv7, Redis implementation/thresholds, DRM promises, provider/rail choices, stablecoin availability, custom-domain behavior and example split percentages.
+- **Safety:** Reuse canonical screening/event/ticket/payment/entitlement/wallet/ledger/media/provider contracts. No duplicate models, raw secrets/tokens, production DDL, migration repair or `db push`.
+- **Verification:** Documentation only; no app/schema/provider/device/runtime/payment/media changes or tests. NOT CERTIFIED.
+
+## MOBILE-REVIEW-002 — Founder-supplied Expo status review
+- **Source snapshot:** `1eef0750f441442b23ac9674a1ac00e72c546b3c` (not current Git HEAD).
+- **Disposition:** Requirements and status distinctions recorded in State and Queue. Web checkout ≠ native checkout; local notification ≠ remote push; backend auth ≠ native playback; onboarding handoff ≠ native Creator product; route config ≠ full deep links; OTA design ≠ signed update/device acceptance.
+- **Verification:** No source/runtime changes; exact current-source and device re-test required.

@@ -155,3 +155,16 @@ Each new ADR must include: ID, title, status (proposed/accepted/rejected/superse
 ## ADR-018 — TanStack Start and Router as the DeGame frontend runtime
 **Status:** Accepted target architecture; implementation in progress — 2026-12-17.  
 TanStack Start/Nitro owns the server runtime and TanStack Router owns all incoming URL/file-route matching. The migration preserves existing product domains and uses a temporary React Router memory adapter only for page-component compatibility. Protected routes are never statically prerendered. Full decision, evidence and remaining work: [ADR-018](../architecture/ADR-018-TANSTACK-START-MIGRATION.md).
+
+## ADR-020 — DeGame-controlled Expo update governance (OTA)
+**Status:** Accepted architectural constraint; implementation design OPEN. **Date:** 2026-12-18.
+
+**Context:** DeGame OTA must be controlled by DeGame and independent of Lovable or a mandatory single update-hosting vendor. Required capabilities: signed manifests/assets, integrity validation, app/runtime compatibility floor, channels/cohorts, staged rollout, kill switch, rollback and audit. OTA cannot replace native binary distribution for native code, permissions or dependency changes.
+
+**Decision:** DeGame owns update trust policy, release authorization, signing-key custody, compatibility decision, rollout state and audit. Expo client may implement a compatible update protocol; hosting/storage/edge distribution are replaceable adapters. Signing private keys remain server-side in approved secret management; clients receive public verification material. Apply only after signature/integrity, app/runtime compatibility and rollout eligibility checks. DeGame must halt rollout and roll back to a compatible known-good release. Native runtime incompatibility requires a new store/binary release.
+
+**Open:** Fully DeGame-operated Expo Updates Protocol server versus compatible distribution adapter; manifest/version details; cryptographic algorithm/key rotation; storage/CDN; deployment automation; cohort percentages and rollback thresholds. Require threat model, protocol review, cost analysis and implementation design before code/provider selection.
+
+**Consequences:** No Lovable update service, fixed third-party update host or hardcoded provider URL. No unsigned custom updater or compatibility bypass. OTA and app-store binaries are coordinated but separate release tracks. Test tamper/invalid signature, downgrade, wrong runtime, interrupted/offline download, staged rollout, kill switch and rollback on physical iOS/Android.
+
+**Verification:** Architecture constraint only; no OTA code, keys, service, deployment or device tests implemented.
