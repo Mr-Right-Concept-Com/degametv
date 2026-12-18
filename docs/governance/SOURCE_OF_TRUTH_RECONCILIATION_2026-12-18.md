@@ -210,3 +210,42 @@ Detailed target: `../product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`. It is link
 Founder mobile review cites application-source SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c` (snapshot, not current Git HEAD). A web checkout handoff is not native checkout; local notifications are not remote push; backend playback authorization is not native player acceptance; Creator onboarding handoff is not native Creator/Partner management; route config is not complete deep-link lifecycle; OTA design is not signed update/device/store acceptance. Re-test exact source/runtime before changing status.
 
 Sample SQL entities/status enums, UUIDv7, Redis Lua/Sorted Set, heartbeat/eviction values and split percentages are conceptual proposals only. Map to existing canonical schema/services first. No duplicate ticket/payment/entitlement/wallet/ledger/media/provider systems; no provider-specific SQL concepts, raw secrets/tokens, production DDL, migration repair, reset or `db push`. Implementation remains NOT CERTIFIED; follow Queue and ADR-017 T1–T5 + PG.
+
+
+## 14. Founder Obi case-study reconciliation — 2026-12-18
+
+The founder approved Obi as the primary cross-product acceptance spine and clarified that Obi must enter DeGame as an ordinary viewer/user, then progressively receive creator, professional-creator and optional organisation capabilities under one canonical identity. The canonical specification is [OBI_END_TO_END_CREATOR_CASE_STUDY.md](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md).
+
+### Reconciled scope
+
+- Viewer-first profile, discovery, follows, free/live/VOD playback, community participation, tickets/passes, receipts, subscriptions, gifts/tips and cross-device account continuity.
+- Progressive Creator onboarding and Studio grants; short-form, vlogging, paid VOD, films/series, live/IRL, multi-guest, scheduled shows, challenges, recurring faith broadcasts, artist performance/concert/tour events, virtual premieres and exclusive screenings.
+- Rights-managed creator music-library use only when the exact use/territory/term/surface is cleared. Music publishing, label administration and music-rights ownership business are out of scope.
+- Gifts, direct tips, live subscriptions, memberships, tickets and paid VOD are distinct products with separate entitlement/accounting/refund semantics over existing canonical payment, wallet and immutable ledger infrastructure.
+- Page/organisation, teams, roles, badges, milestones, analytics, settlement, notifications, deep links, native/web parity and payout reconciliation.
+- Live shopping and physical product sales during livestreams are out of current scope. Digital tickets, memberships and paid content remain in scope.
+- Named personalities and competing platforms are capability benchmarks only, not copied proprietary formats, endorsements, or selected providers.
+
+### Architecture and execution disposition
+
+- One canonical Auth identity with progressive server-side capabilities; no duplicate creator account.
+- Reuse existing Creator onboarding, verification, Page/RBAC, catalogue/media, live/event, ticket/checkout, entitlement, wallet/ledger, notification/outbox and provider registry/Vault contracts.
+- No new provider, vendor, credential, project, wallet, ledger, ticketing, subscription, gift or media system is authorized.
+- Obi is an acceptance composition, not permission to bypass baseline, mobile audit, migration recovery or the ordered queue. Current execution cursor remains DEG-BASE-002; subsequent gates and domain order remain unchanged.
+- Obi completion is not DeGame production certification. Independent personas, safety, accessibility, security, scale, legal/rights, operations, recovery and release gates remain mandatory.
+
+### Documentation commits
+
+The canonical case study and cross-links were committed directly to main:
+- Case study: 6f66f2d6940d63e589bd8a81586c5af5d3c95b84
+- Master Product Specification: c8f8190092c12702cab470bd922eb94ceb68dadb
+- Founder Requirements Register: bd10bcd3e0db6e037e78e20d678f3e34ab60220e
+- Unified Live Entertainment Contract: 1a899d9f8ce3ea369d4f1a6122067bd534249563
+- Control Index: faf765bd69f03f82c2f3a5a98f069562861dfb42
+- Queue: 66d8f71b5bb683402adecb483b8858189dc46513
+- Roadmap: 9a56f91008347c6658419546454d26a3359a3e40
+- State: 91b3b5ed224780fdadd82408df7e900dbef52699
+- Navigation Map: 4ba2aaab11f201b6ed65f9cad7d599d47dcce81c
+- Ledger: 3dcf6eed1f9c1f70a1e9bb84f5cf070c1e9e34c7
+
+This is a documentation/control-only change. No application code, migration, production database, provider activation, secret, deployment or workflow was changed. No implementation T1–T5/PG evidence was produced. Status: SCOPE RECONCILED; IMPLEMENTATION NOT STARTED; NOT A PRODUCTION READINESS CLAIM.
