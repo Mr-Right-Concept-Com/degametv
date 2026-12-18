@@ -471,3 +471,32 @@ This work is an independent frontend-runtime slice explicitly directed by the fo
 - DEG-MOBILE-001 — compatibility proof: PARTIALLY IMPLEMENTED (see LEDGER). Open: install Supabase Auth Expo binding once `expo/integrations/supabase/client.ts` exists; make phone API contract generation work with the Vite 8 + Nitro config; restore `docs/mobile/whats-on-screen.tsx.txt` to `expo/app/index.tsx`.
 - DEG-MOBILE-002 — native shell and sign-in (existing Supabase Auth, secure storage, account deletion entry): NOT STARTED, depends on 001.
 - DEG-MOBILE-003 — discovery and playback; DEG-MOBILE-004 — ticketing/account/creator; DEG-MOBILE-005 — push and deep links; DEG-MOBILE-006 — release hardening: NOT STARTED.
+
+
+---
+
+## 2026-12-18 — Authoritative current cursor override
+
+**This section supersedes the stale top-of-file cursor and all older mobile queue status paragraphs.** Current status and scope are governed by [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md). The older queue is retained as historical task detail; its previous 2026-12-15 baseline and mobile statuses are not current.
+
+| Order | ID | Work item | Status | Exit evidence |
+|---:|---|---|---|---|
+| 1 | DEG-BASE-002 | Reconcile current HEAD source, controls, API contracts, workflows, migration files, tests and runtime; update all control documents. | IN PROGRESS | Current-HEAD path/contract/status matrix; conflicts resolved or explicitly blocked; exact source and evidence references. |
+| 2 | DEG-MOBILE-007 | Audit current Expo source and verify the newer account, checkout, recovery, creator, playback and notification changes. | TODO | Per-screen/API status; Expo typecheck/build; auth and API contract tests; real device/runtime evidence; no inferred completion. |
+| 3 | DEG-DB-A2-001 | Refresh A2 migration inventory/hash/replay evidence in isolation. | BLOCKED pending exact current evidence | Exact local/remote inventory, raw+normalized hashes, ordering/duplicate analysis and clean isolated replay. No historical file edits or production mutation. |
+| 4 | DEG-IDENTITY-001 | Verify identity, Creator/Business onboarding and permission lifecycle. | TODO | Authenticated viewer/creator/admin positive and denied journeys, server authorization and revocation. |
+| 5 | DEG-CATALOG-001 | Reconcile catalogue, media, rights, QC and publishing lifecycle. | TODO | Persisted create/update/review/publish/unpublish journeys. |
+| 6 | DEG-COMMERCE-001 | Verify guest checkout, ticket/pass lifecycle, refunds and canonical ledger. | TODO | Purchase-to-entry, duplicate/failure/refund/reversal, idempotency and ledger reconciliation. |
+| 7 | DEG-PLAYBACK-001 | Verify secure playback, live/replay access and expiry. | TODO | Allowed/denied playback, policy and expiry E2E. |
+| 8 | DEG-LIVE-001 | Verify broadcast, ingest, recording, transcode, replay and provider lifecycle. | TODO | Provider-backed or explicitly blocked capability proof. |
+| 9 | DEG-CREATOR-001 | Studio/Create, Pages, badges, milestones, plaques, creator progression and referrals. | TODO | Canonical Page/Studio/ledger integration and role-secure lifecycle. |
+| 10 | DEG-COMMUNITY-001 | Chat, moderation, polls, gifts, reports and appeals. | TODO | Multi-role safety and financial tests. |
+| 11 | DEG-DISCOVERY-001 | Search, premieres, live directory, follows, channels and recommendations. | TODO | Discovery-to-follow-to-watch journey and metric provenance. |
+| 12 | DEG-OPS-001 | Provider Fabric, Vault, DNS/domain/email/storage/queue adapters and runtime controls. | TODO | Adapter conformance, provider swap and no-vendor-leak architecture tests. |
+| 13 | DEG-MOBILE-001 | Complete Expo/native parity, push delivery, deep links, OTA and release hardening. | PARTIAL — continue existing work, do not restart | Cross-device identity/ticket/playback/notification journeys, signed update/rollback policy and real-device acceptance. |
+| 14 | DEG-ADMIN-001 | Mission Control / God Mode. | TODO | Privileged-action RBAC, step-up, audit and rollback E2E. |
+| 15 | DEG-INTEGRATIONS-001 | External OAuth, platform events and multistream. | TODO | Sandbox/approved capability and failure tests. |
+| 16 | DEG-AI-001 | AI assistance with human approval, safety, privacy and cost controls. | TODO | Permission/safety/privacy/quality evidence. |
+| 17 | DEG-RELEASE-001 | Full release certification. | TODO | Applicable ADR-017 T1–T5 + PG, accessibility, security, resilience, financial and operational GO/NO-GO. |
+
+No task is DONE based only on source presence, a route, a UI, a commit title, a workflow run or a historical audit. Preserve all earlier IDs and history.
