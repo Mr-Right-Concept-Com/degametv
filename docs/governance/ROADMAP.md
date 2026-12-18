@@ -144,3 +144,8 @@ Cross-cutting programme across existing phases, not a separate backend:
 - **Native:** Expo shares identity/API/tickets/entitlements; native checkout, player, remote push, deep links, OTA and device/store acceptance are separate gates.
 
 See the Unified Live Entertainment Contract. Example schema, Redis mechanics and split percentages are not adopted. Phase exits require ADR-017 T1–T5 + PG and external/device evidence as applicable.
+
+
+## Cross-product acceptance spine — Obi
+
+The founder-approved [Obi End-to-End Creator Case Study](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md) is the integrated acceptance journey across viewer-first identity, creator progression, content, live/IRL, VOD, events, community, monetisation, Pages/teams, finance and native continuity. It is not a new product phase that supersedes dependency order. Existing roadmap phases and queue items remain authoritative; Obi scenario coverage is attached to each relevant phase after the current baseline, mobile audit and A2 safety gates. Music publishing and live shopping/physical product sales are excluded from this scope.
