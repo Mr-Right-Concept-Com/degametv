@@ -544,3 +544,35 @@ Work may run in parallel only where dependencies, database writes, financial sta
 **DEG-OBI-001 — Obi viewer-to-creator-to-organisation E2E (scope reconciled; implementation not started).** Canonical scenario: [docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md). This is a parent acceptance spine, not a replacement for the ordered domain queue and not permission to skip dependencies. Current cursor remains the one in the latest Source-of-Truth Reconciliation: DEG-BASE-002, followed by the independent mobile-source audit and A2 migration-recovery evidence gate. Once prerequisites are dispositioned, execute existing queue items in dependency order and attach Obi scenario IDs to each slice. Do not duplicate existing capabilities or create a parallel identity, creator account, wallet, ledger, ticketing, subscription, gift, catalogue, media or provider system.
 
 Obi coverage is complete only when every in-scope scenario has exact-source readback and applicable T1–T5 + PG evidence, including positive, denied, failure, timeout, retry, idempotency, recovery, financial reconciliation, rights/moderation and cross-device behavior. Music publishing and live shopping/physical product sales are out of scope; rights-managed music-library use is gated by exact-use clearance. Obi completion is not DeGame production certification.
+
+
+## 2026-12-18 — Current-HEAD baseline evidence and independent CI cost-control slice
+
+### DEG-BASE-002 — current source/control reconciliation
+
+**Status: PARTIALLY COMPLETED / BLOCKED from closure.** Audited main at pre-reconciliation HEAD 574db11f830cb96ffaaa4f00428da54a381c6a99; current application-source SHA remains 1eef0750f441442b23ac9674a1ac00e72c546b3c. Compare confirms the 24 commits between that application SHA and the pre-audit docs baseline were governance/product documentation; the subsequent 574db11 commit changes only the migration replay workflow.
+
+Current evidence:
+- Git tree: 1,183 entries; 82 TanStack route files; Expo tree 169 files / 10 route files.
+- Supabase source tree: only supabase/functions/admin-godmode/index.ts is tracked as a function entrypoint, while the connected project reports 51 ACTIVE deployed Edge Functions. This is a critical source/deployed parity gap; do not change or redeploy a deployed function until its source and shared dependencies are reconciled into the repository.
+- Active migration directory: one file, 20261217135129_production_schema_baseline.sql; legacy archive: 278 SQL files. Connected migration ledger: 276 rows. Historical migration files and remote history remain immutable.
+- Read-only direct PostgreSQL inventory on canonical project dxijsbbdtwtbwdaajiyn / PostgreSQL 17.6: 88 public tables, all 88 RLS-enabled, 10 FORCE RLS, 135 public policies, 113 public SECURITY DEFINER routines, 40 non-internal public triggers, 276 migration records; expected roles anon, authenticated, service_role, postgres present. This is inventory evidence, not a full policy/routine security audit.
+- The latest baseline replay run 50327904289 successfully started local Supabase and replayed the active baseline, then failed database lint and SQL security tests. SQL test failures include wallet-ledger mutation, missing verified-super-admin fixture, client structural privileges on event_notification_outbox, missing platform base currency/branding seed, playback RPC grants, runtime Vault credential exposure, anonymous financial/table grants, missing FORCE RLS on test-environment table, and canonical public-origin fixture. Diagnose each against current source/schema before changing SQL or test expectations.
+- Root .env is tracked and contains only six Supabase URL/project/publishable-key entries; no service-role/private/password/token key names were present in the read-only key-name audit. Do not print values; review tracked runtime-config hygiene separately.
+- Current-source tree and connected DB counts disagree with historical snapshots; this update supersedes only the exact facts above. No production DB mutation was made.
+
+**Unresolved baseline exit gates:** reconcile and restore the 50 deployed function sources absent from the current tree (including transitive shared files), audit actual provider/source parity, diagnose the local lint/security failures, complete current Expo/API/runtime audit, and run applicable independent T1–T5 + PG checks. Baseline is not closed.
+
+### Independent bypass — DEG-CI-007
+
+The migration replay workflow's push trigger previously ran on every main push, including documentation-only commits. This is independent of the missing deployed-function source recovery and baseline SQL-security diagnosis, so the founder-approved queue bypass rule permits this narrow cost-control change while DEG-BASE-002 remains open.
+
+- Commit: 574db11f830cb96ffaaa4f00428da54a381c6a99
+- Changed file: .github/workflows/migration-replay-reconciled.yml
+- Added push path filters matching the existing pull-request scope: supabase/migrations/**, supabase/tests/**, supabase/config.toml, and the workflow itself.
+- Exact-commit GitHub read-back matched the written content.
+- One controlled push run was queued as 50329815619 for the workflow-file change itself. It is telemetry only; no runtime or DB acceptance is inferred.
+- No OIDC workflow was removed; manual workflow_dispatch remains; concurrency/cancellation settings are unchanged.
+- **Status: PARTIALLY IMPLEMENTED / UNVERIFIED** until the controlled run and subsequent docs-only push behavior are observed. Local YAML lint was unavailable in this execution environment; no product DB contract is affected by this workflow-only slice.
+
+**Execution cursor remains DEG-BASE-002.** DEG-CI-007 is an explicitly documented independent bypass, not a declaration that the baseline is complete. Next eligible work after baseline disposition remains DEG-MOBILE-007, then DEG-DB-A2-001 under the immutable migration controls.
