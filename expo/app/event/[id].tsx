@@ -124,6 +124,20 @@ export default function EventScreen() {
                     ? "Check the passes attached to your DeGame account. Your existing ticket and access records remain on the same account."
                     : "Sign in with your DeGame account to check your tickets and event access."}
                 </Text>
+                {load.data.phase !== "cancelled" && load.data.slug ? (
+                  <Button
+                    className="mt-stack min-h-[48px]"
+                    disabled={!checkoutUrl}
+                    onPress={() => checkoutUrl && void Linking.openURL(checkoutUrl)}
+                  >
+                    Get tickets
+                  </Button>
+                ) : undefined}
+                {!checkoutUrl && load.data.slug ? (
+                  <Text className="mt-inline text-muted-foreground" style={{ fontSize: 13, lineHeight: 18 }}>
+                    Ticket checkout is unavailable in this build. Your existing tickets and account remain accessible.
+                  </Text>
+                ) : undefined}
                 <Button
                   className="mt-stack min-h-[48px]"
                   onPress={() =>
