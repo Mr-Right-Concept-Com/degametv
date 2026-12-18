@@ -880,7 +880,7 @@ Record exact source SHA, migration IDs, provider version, test command, result, 
 
 ## 2026-12-18 — DEG-TANSTACK-001 — native file-route migration checkpoint
 
-- **Current main:** `790f647e8f6129aaf6a2cf8ecceb5d7d4cb9da85` — generated and committed 62 native TanStack file-route components directly on `main`; no branch or PR.
+- **Tested source commit:** `790f647e8f6129aaf6a2cf8ecceb5d7d4cb9da85`; **current main after documentation-only reconciliation:** `8492d7a55f3647f879bd960b508c25ec650e2e54`. The 62 native TanStack file-route components were generated and committed directly on `main`; no branch or PR.
 - **Routing:** Removed the duplicate legacy route registry, `LegacyRouteBridge`, `RoutePage` catalog and `react-router-dom` dependency. Each of the 62 page routes now imports its lazy page component and preserves the existing ProtectedRoute, ProtectedCreatorRoute, ProtectedAdminRoute and FeatureGate wrappers in the TanStack file route. Public redirects for filmmaker onboarding and cinema detail now use TanStack `beforeLoad` redirects.
 - **Navigation:** No direct React Router imports remain under `src/`; no LegacyRouteBridge or RoutePage catalog references remain. Existing page-level navigation, location, parameter, search and link consumers use the TanStack-backed navigation adapter at `src/lib/routing/router-compat.tsx`; it is not a React Router runtime or package dependency.
 - **Dependency:** `react-router-dom` removed from `package.json`; CI regenerated `package-lock.json` and `npm ci --legacy-peer-deps` passed.
