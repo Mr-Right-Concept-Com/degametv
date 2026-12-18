@@ -1050,3 +1050,31 @@ DEG-BASE-002 is not closed. Restore/reconcile the 50 missing deployed Edge Funct
 - DEG-CI-007: migration workflow path filtering works for docs-only negative case and workflow-file positive case; DB gate remains failing and positive migration/test/config path has not been independently triggered.
 - DEG-CI-008: TanStack preflight path narrowed; controlled workflow run passed. Backend-only non-trigger behavior has not yet been exercised by a subsequent function commit.
 - Current execution cursor remains DEG-BASE-002. No migration repair, production DDL, db push, production reset, provider activation, function deployment, hosting/DNS change, or customer/financial mutation occurred.
+
+
+## 2026-12-18 — Final batch checkpoint after source recovery and CI correction
+
+**Pre-checkpoint main HEAD:** 8f6ab0ebb21ed1edc5b7f17af0e4aecaf3ae3bc4. The source snapshot used for exact tree/Edge Function count is ff6f8972b89c3462f47f2967d6af31449dab0b76; subsequent commits are tracking-only.
+
+### Completed implementation work in this batch
+
+1. Restored 50 missing deployed Edge Function entrypoints and 12 shared source/type/adapter files on main. Current tree has 51/51 entrypoints for 51 ACTIVE functions; relative import closure across all 51 has zero missing paths. Exact source read-back passed for each restored file. No function deployment occurred.
+2. Added canonical generated Edge Function database types, byte-identical to the existing frontend generated types. No DDL or data mutation.
+3. DEG-CI-007 narrowed Migration Replay Reconciled push paths. Docs-only commits after the change did not trigger the workflow. The controlled workflow run still fails its DB lint/security test stages after baseline replay passes.
+4. DEG-CI-008 narrowed TanStack dependency preflight paths to frontend/package/route/test/workflow inputs. The previous broad filter caused 62 runs during source restoration (8 success, 54 cancelled). Controlled run 50332935083 passed build/typecheck/SSR/PWA and the Playwright step.
+5. Preserved the GitHub Actions bot package-lock sync commit b68e90aeac6129ae2aa99bb69aae67cbb6363e39; no manual package-lock rewrite.
+
+### Exact verification disposition
+
+- **T1:** Exact source read-back and current 51/51 entrypoint count PASS. Relative import closure PASS. Basic secret-literal scan had no matches; comprehensive secret scan not run.
+- **T2:** TanStack workflow run 50332935083 passed npm ci, production build, TypeScript, Nitro SSR/PWA smoke and route generation. This is supplementary CI telemetry, not independent ADR-017 acceptance. No local Deno typecheck is possible in the current container (Deno absent; network unavailable).
+- **T3/PG:** Read-only PostgreSQL 17.6 inventory on the canonical project remains: 88 public tables (all RLS enabled), 10 FORCE RLS, 135 policies, 113 SECURITY DEFINER routines, 40 non-internal triggers and 276 migration records. No production DB mutation.
+- **T4:** Edge Function business behavior, auth/negative paths and cross-tenant tests NOT TESTED.
+- **T5:** Edge Function local/runtime execution NOT TESTED. No deployment or live provider call.
+- **TanStack Playwright:** 1 passed, 4 skipped. Authenticated viewer/creator/admin acceptance remains open.
+- **Migration replay:** run 50329815619 replayed the baseline successfully, then DB lint and SQL security tests failed. Do not weaken tests or apply production DDL to force green.
+- **Provider boundary:** domain-control/index.ts contains a Cloudflare-specific DNS-over-HTTPS endpoint; provider-agnostic architecture is not yet satisfied. No provider activation.
+
+### Stop-the-line disposition
+
+DEG-BASE-002 remains IN_PROGRESS / PARTIALLY_COMPLETED / BLOCKED from closure. Source/deployed Edge Function parity is resolved, but DB lint/security findings, provider adapter review, Expo/API audit and function T4/T5 evidence remain. ADR-017 prevents starting DEG-MOBILE-007 until this slice has a verified or explicitly blocked final disposition. No production DDL, db push, migration repair/history mutation, production reset, function deployment, provider activation, secret mutation, hosting/DNS change, real payment, customer communication or financial mutation occurred.
