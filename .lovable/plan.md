@@ -91,6 +91,6 @@ Flutter (`native/`): unchanged reference; no new backend or store cutover
 
 ## Effort, risks and decision
 
-Allow **15–25 engineering days and roughly 86–150 build credits**, excluding store review/fees; this is an estimate, not a Lovable quote. **4.00 workspace credits remain**, so replenish before Phase 0 rather than leave a partial scaffold.
+Allow **15–25 engineering days and roughly 86–150 build credits**, excluding store review/fees; this is an estimate, not a Lovable quote. **4.00 workspace credits remain**; replenish before Phase 0.
 
 Risks: backend source parity, migration/security gates, deferred social APIs, store billing/receipts, absent Flutter CI, media differences, binary branding and unverified authenticated E2E. Proceed on main, preserving web and Flutter until each gate has exact-commit ADR-017 evidence.
