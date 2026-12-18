@@ -273,3 +273,171 @@ Map the proposed ledger_accounts, ledger_entries, ledger_postings, event_split_r
 - Before implementation, audit current source, schema, RLS/grants, RPCs, triggers, payment/webhook/outbox functions, provider adapters, media pipeline and tests. Record exact current main SHA; the last audited application-source snapshot is not necessarily current HEAD.
 - Every implementation slice requires ADR-017 T1–T5 + PG evidence as applicable, including concurrent-load and failure-injection proof. Production changes remain separately approval-gated.
 - No provider, CDN, DRM, Redis engine, payment rail, currency, fee percentage, reserve percentage, region, endpoint URL, key name or commercial default may be hardcoded into domain logic.
+
+
+---
+
+# 16. Financial settlement, reserve, payout, liquidity and adapter architecture
+
+**Status:** Founder-proposed requirements reconciled as target architecture only. No SQL function, payout worker, reserve policy, provider, commercial rate, custody model, float strategy, or financial product is approved or implemented by this document.
+
+## 16.1 Deterministic split settlement — exact minor-unit invariant
+
+For each verified captured/cleared payment:
+- `distributable_minor = gross_minor - gateway_fee_minor - platform_fee_minor - other explicitly agreed deductions`.
+- All amounts are non-negative, currency-consistent integer minor units. No floating-point money.
+- Sum of every recipient's AVAILABLE + RESERVE_BUFFER credits must equal `distributable_minor` exactly; every journal entry balances per currency.
+- Snapshot the effective, versioned split agreement/rules at the order/payment acceptance point, including recipients, owner identities, split basis points, reserve policy, currency and agreement version. Never calculate historical settlements from mutable live rules.
+- Validate non-empty eligible rules, integer basis points, each range, total exactly 10,000 bps, active verified recipients, no ambiguous duplicates and currency compatibility.
+- Use largest remainder: calculate each exact numerator `distributable_minor * split_bps` with overflow-safe exact arithmetic; assign floor(numerator / 10000); rank fractional remainders descending; distribute the remaining minor units to the highest remainders, with a stable documented rule/recipient key as tie-break. Assert the final sum exactly equals distributable. Do not depend on mutable row order.
+- Split each recipient amount into reserve and available under a separately versioned policy; validate reserve bps in [0,10000] and assert reserve + available equals that recipient amount exactly.
+- BIGINT × BIGINT intermediates can overflow. Use checked arithmetic or PostgreSQL NUMERIC with explicit bounds, then validate storage range.
+- Record calculation inputs, snapshot version, algorithm version, exact outputs and journal entry linkage for audit/replay.
+
+**Correction to submitted SQL:** assigning the whole remainder to the last rule ordered by ID is deterministic but biased; it is not the largest-remainder algorithm. The sample `fn_settle_payment_intent_split` is illustrative and not deployable. It also requires correction/review for:
+- settlement must require canonical server-verified capture/cleared funds, not CREATED/PENDING_PAYMENT/PROCESSING_WEBHOOK alone;
+- idempotency must be scoped to intent + business operation + payload and validate that an existing entry belongs to the same intent; a global key lookup alone is unsafe;
+- freeze split rules at order time; live rule reads can change historical economics;
+- replace hardcoded sentinel platform/gateway UUIDs with the existing governed account registry;
+- validate non-null event/payment linkage, fee signs, reserve bounds, currency/account compatibility, recipient status and canonical ledger entry/account-role vocabulary;
+- prove entry header, postings, intent state transition and outbox/audit records commit atomically;
+- inspect actual trigger/constraint names and deferrability, RLS, grants, function owner, SECURITY INVOKER/DEFINER choice and fixed safe search_path; never expose privileged settlement to client/anonymous roles;
+- cover refunds, partial refunds, disputes, chargebacks, cancellation, failed capture, duplicate/out-of-order webhook, zero-value, zero-split and overflow cases;
+- use the existing canonical ledger and payment vocabulary, not a duplicate VOD/TICKET financial model.
+
+If the gateway remits net rather than gross, define the actual receivable/clearing model. Do not force gross accounting onto a net-settlement rail.
+
+## 16.2 Reserve policy and release schedule
+
+Founder examples (stablecoins/tips 0 bps T+0; local transfers/mobile money 500 bps and 24h after VOD_READY; cards/digital wallets 1,500 bps and 7 days after VOD_READY; cancellation refunds) are proposals, not defaults. Rail labels do not prove finality: stablecoins can be misdirected/frozen/reorganized, transfers can be recalled, and tips are not automatically exempt from fraud/refund obligations.
+
+- Reserve policy is versioned and based on actual provider/rail contract, settlement finality, jurisdiction, organizer risk, event status, dispute/refund history and contractual terms.
+- A reserve is a held liability, not platform revenue.
+- Event VOD_READY is not by itself enough to release: rights/QC, cancellation, refund, dispute, chargeback, sanctions/compliance and cleared-funds checks must pass.
+- Standalone VOD needs its own defined dispute/refund release condition.
+- Release is idempotent and posts balanced same-currency entries: debit the recipient's RESERVE_BUFFER liability and credit that recipient's AVAILABLE liability.
+- Worker uses durable job/outbox state, unique operation keys, bounded retries, dead-letter visibility and reconciliation. Re-running a tick must not double-release.
+- Cancellation/refund uses the canonical refund/reversal workflow and actual available funds. Partial refunds, prior payout/advance, card dispute and force majeure need explicit allocation and escalation rules.
+- No reserve percentage/window or named payment rail is hardcoded into domain logic.
+
+## 16.3 Payout dispatch and multi-currency reconciliation
+
+Required sequence:
+1. Validate seller/payee identity, destination, currency, available funds, risk/compliance, fees and minimum policy.
+2. In one database transaction, reserve funds with a balanced `PAYOUT_INITIATED` entry (AVAILABLE debit → same-currency PAYOUT_CLEARING credit), update payout state and write durable outbox dispatch command.
+3. Commit, then call the selected payout adapter. Never call an external rail while holding a database transaction open.
+4. Adapter acceptance is DISPATCHED/PENDING_EXTERNAL, not SETTLED.
+5. Verified success posts the clearing-to-settled entry and marks SETTLED atomically.
+6. Verified failure posts one idempotent clearing-to-available reversal and marks FAILED.
+7. Timeout/unknown response becomes UNKNOWN / RECONCILIATION_REQUIRED. Query provider status/statement before retry; never create a second transfer while first outcome is unknown.
+8. Verify webhook signature over raw bytes, deduplicate provider event IDs, correlate provider reference + amount + currency + beneficiary, handle out-of-order events and reconcile against statements.
+
+NGN, USD, GBP, EUR, GHS, KES, USDC and USDT are separate currency/asset ledgers. Never net currencies or treat tokens on different chains as interchangeable. FX is a separately consented, priced, auditable transaction with source/target amounts, quote, spread, timestamp, fees and balanced currency legs. Minimum payout thresholds and rail/gas fees are versioned configuration, not hardcoded examples (including ₦5,000 / $25). Display fees before confirmation and journal actual fees.
+
+Stablecoin payouts require network/asset/address validation, chain selection, confirmation depth, reorg/failure handling, sanctions/AML/legal review and secure key custody. A transaction hash alone is not finality. Payout workers require bounded backoff, durable outbox, lease/claim expiry, dead-letter and operator replay with reason. Periodic three-way reconciliation is mandatory: DeGame payout batch ↔ immutable ledger ↔ provider/bank/chain evidence. Correct errors with compensating entries; never edit/delete postings.
+
+## 16.4 Float, escrow and creator advance — legal/safeguarding boundary
+
+The bootstrap model (advance ticket float, organizer setup/bandwidth bundles, commission, VOD, FX, optional payout acceleration and reserves) is a commercial hypothesis, not permission to use customer/creator money as working capital.
+
+- Customer/creator liabilities must be safeguarded, segregated/ring-fenced as required, and fully matched by liquid assets.
+- Never invest, lend, pledge, sweep, rehypothecate, commingle or spend escrow/reserve funds for operations without explicit legal authority, required consent and approved treasury governance.
+- No float yield/interest, breakage, wallet-credit monetization or treasury sweep is assumed until local legal/regulatory, custody, account, tax and disclosure review is approved. Never promise 10% APY or other yield.
+- Any permitted treasury activity requires capital preservation, maturity matching to event/refund/payout obligations, liquidity and counterparty limits, independent reconciliation and stress tests. Volatile/illiquid assets are prohibited for matched liabilities.
+- FX spread (proposed 1–2%) is a separate disclosed commercial fee subject to licensing, rate disclosure and consent.
+- Creator advances (proposed 25/50/70% draws and 2–4% fees) may constitute lending, factoring, credit or regulated payment activity. No build/offer until jurisdiction-specific legal analysis, licenses/regulated partner, underwriting policy, verified organizer/event, written terms, transparent fees, loss reserves, cancellation/force-majeure/shortfall treatment and liquidity stress controls are approved.
+- Advance eligibility must be based on actual cleared funds, net of fees/taxes/refund/dispute/cancellation buffers; never uncleared/high-chargeback proceeds.
+- Direct-to-verified-vendor draw and broadcast-readiness gates may reduce misuse but do not eliminate credit risk.
+- Recoupment is only through canonical ledger under enforceable signed agreements. No unilateral cross-event lien, collateral seizure, personal guarantee or account freeze without legal basis and due process.
+- No advance/yield/FX/breakage assumption is included in launch revenue until approved.
+
+## 16.5 Unit economics and self-funding model
+
+The 10-event cohort (2,500 live buyers + 600 replay buyers/event, ₦5,000/$15 live average, ₦3,500/$12 replay, tips, 1.8 Mbps, $0.025/GB, ₦1,550/USD, 12% take, FX/advance/yield) is a scenario, not a validated forecast. The claimed 90%+ contribution margin is not accepted.
+
+Arithmetic review:
+- At 2.0 GB/viewer × $0.025/GB, 3,100 live + replay viewers imply about $155/event direct egress/transcode before fixed ingest/relay, storage, packaging, DRM, support, payment, fraud, refunds, taxes or compliance. The supplied ~$240/event needs a reconciled cost basis.
+- The stated GMV conversion is approximately $21,884/event at ₦1,550/USD, subject to transaction-level validation and no double counting.
+- FX, advance and float revenue bases are underspecified and cannot be reproduced from the assumptions as written.
+- 12% take-rate is not net revenue after payment gateway, taxes, creator splits, refunds, chargebacks and payout fees.
+- Model fixed and variable ingest/transcode/CDN/storage/relay, messaging, DRM/license, gateway/payout, FX slippage, refunds/chargebacks, moderation/support, creator acquisition, production, tax, legal/compliance, insurance, fraud, observability, device QA and operator time.
+- Social simulcast does not make delivery free: relay compute, egress, encoding, monitoring and API/eligibility costs remain; social viewers are not necessarily monetizable or measurable by DeGame.
+- Run low/base/high sensitivities for concurrency, bitrate/duration, conversion, ticket mix, replay attach, refunds/disputes, FX, fees, provider outage and cash runway. Do not promise 90% margins, 10× audience, 80% travel savings or zero upfront spend without evidence.
+
+Advance ticket proceeds remain customer/creator liabilities until contractual settlement conditions are met.
+
+## 16.6 Port-and-adapter architecture
+
+Accept the modular-monolith-first and strict Ports & Adapters direction as an architectural preference, subject to mapping the existing repository. Do not create a separate `live-venue-os` monorepo or duplicate DeGame apps/packages/services.
+
+Internal capability ports should cover payment collection/webhook/refund/payout; media ingest/record/transcode/simulcast/VOD; object storage; CDN signing/edge authorization; DRM licensing; notifications; and optional concurrency lease store. Domain services depend only on normalized internal contracts. Adapters own vendor SDKs, wire formats, OAuth, credentials, URLs and provider-specific errors.
+
+- Reuse the existing provider registry, Vault/secret facility, config and modular app layout. Runtime resolution must consider operation, account, region, currency, capability, health and policy.
+- No silent provider failover for an in-flight payment/payout if it can duplicate a charge/transfer; reconcile the original attempt first.
+- Provider names may be adapter metadata/admin config, never financial ownership or hardcoded core domain enums/SQL rules.
+- No secret in source, client bundle, DB plaintext, logs or telemetry. Raw ingest/decrypted simulcast keys are accessed only by narrowly scoped workers through secret references.
+- PostgreSQL remains durable source of truth. Redis is optional only after measured need and ADR; no new dependency implied.
+- Keep edge signing separate from DRM license issuance where trust boundaries differ. An HMAC token is not a DRM license.
+- Capability identifiers must not be closed hardcoded TypeScript unions that require core-domain edits for every new rail/provider. Validate identifiers against governed registry metadata.
+- Named providers/platforms (Mux, Livepeer, Cloudflare Stream, MediaMTX, SRS, FFmpeg, R2, B2, MinIO, YouTube, TikTok, Instagram, Facebook, X, payment gateways, CDN and DRM vendors) are examples only. No vendor selected.
+
+The proposed `IPaymentRailAdapter`, `IMediaIngestAndSimulcastAdapter`, `IEdgeSignerAndDRMAdapter` and folder layout are design inputs, not copy-ready contracts. Validate raw webhook bytes/signatures, normalized errors, idempotency, timeout/unknown outcomes, secret handling, URL/path validation and capability semantics before implementation. Do not pass decrypted stream keys through ordinary application objects or logs.
+
+## 16.7 Playback lease, edge signer and route code review
+
+The supplied Ed25519 signer, Redis Lua/ZSET and `/playback/handshake` / `heartbeat` samples are not approved to wire into routes. Additional gaps:
+- Redis Cluster multi-key Lua requires keys sharing a hash slot; sample key names do not guarantee this.
+- Expiring Redis revoked-set is not durable revocation; PostgreSQL session revocation remains authoritative.
+- Lease granted before PostgreSQL session insert needs compensation/reconciliation if insert fails.
+- Heartbeat must re-check event lifecycle, geo/age/rights, pass expiry/status, refund/dispute/revocation, device/session ownership and playback window.
+- REPLAY_ONLY is valid only inside a replay/VOD entitlement window, not a universal live pass.
+- Handshake needs request idempotency/session reuse to prevent retries consuming multiple slots.
+- Paid playback must fail closed on lease authority outage unless an approved fallback preserves the cap.
+- Pub/Sub is best-effort; persist durable eviction/outbox state and deny on next renewal/edge expiry.
+- Authenticate heartbeat/close ownership, validate positive caps/timeouts and request schema, rate-limit, and never trust client country/fingerprint/device label as proof.
+- Minimize and retention-limit IP/fingerprint/device data. Do not expose PII in watermark payloads.
+- CDN must verify authorization before cache hit, enforce exact path boundaries and reject traversal/encoding confusion; cache keys retain asset/rendition identity.
+- Ed25519 key rotation, cookie flags, issuer/audience/algorithm validation, TTL bounds, path prefix and CDN verification need adversarial tests. A `__Host-` cookie requires Secure, Path=/ and no Domain attribute; do not combine it with a parent-domain Domain setting.
+- HMAC metadata token is not Widevine/FairPlay/PlayReady licensing. License issuance must independently check session, entitlement and device capability.
+- Session/lease/credential creation needs compensation and durable reconciliation across partial failures.
+
+## 16.8 Revenue streams, ticket tiers and commercial terms
+
+Target revenue classes include ticketed PPV/virtual premieres, paid VOD replay, live tips/gifts, channel subscriptions/fan clubs, pinned merch/commerce and enterprise/white-label setup or usage pricing. Indicative creator shares (PPV 85–90%, VOD 85%, tips/gifts 90–95%, subscriptions 90%, merch 92%) are hypotheses only. Terms must define gross/net basis, processing fees, taxes/withholding, refunds, chargebacks, FX, reserves, payout fees, rounding, minimums and effective date. Changes are versioned and disclosed before purchase; never retroactively alter accepted orders.
+
+Collaborator splits require verified legal/payee identity, accepted agreement, eligible destination and required tax/compliance status. A split allocation is not a promise of immediate payout; funds may remain pending/reserved/frozen until settlement and compliance checks pass.
+
+Free/teaser, data-saver/audio, standard, VIP/backstage/4K, group/watch-party and late VOD tiers are candidate products. Sample NGN/diaspora prices, 2.5–4x VIP multipliers, four-device group pass and 24h/72h/7d/30d replay windows are not defaults. Each tier is a versioned server-enforced entitlement policy for supported renditions/devices, concurrency, replay, territory, sale window, inventory and backstage rights.
+
+Local transfer/virtual account, USSD, mobile money, local/global cards, Apple/Google Pay and stablecoins are capability goals only. Availability depends on market, merchant, buyer, event, provider, currency and legal eligibility. Stablecoins are not automatically risk-free: wallet ownership, sanctions/AML, custody, chain/network, volatility, refund and jurisdiction risks require separate approval. Show fee/FX/charge currency and refund terms before confirmation.
+
+## 16.9 Ledger and payment event invariants
+
+- Reuse the canonical immutable ledger. Posted journal entries/postings are immutable; corrections use linked reversal/adjustment entries.
+- Use integer minor units and governed currency/asset metadata; currency exponent varies and USDC/USDT on different networks are distinct assets. Never use floating point.
+- Each entry balances independently per currency; every posting account currency matches entry currency. FX requires explicit paired currency legs, clearing, rate, timestamp and fees.
+- Enforce at least two postings and zero signed sum at transaction commit. A deferred row trigger alone must be tested for header-only entries, moved postings, concurrent writes, deletion and final visibility; use controlled posting functions and restricted table grants.
+- Mutable balances are projections only, rebuildable and reconcilable from immutable postings.
+- Idempotency, unique journal action keys, payment-intent locking and webhook inbox dedupe are all required; none substitutes for the others.
+- Refund/chargeback never erases original sale; post compensating entries with original-entry reference and reason.
+- Verify webhook signature over raw bytes before normalization. Deduplicate provider + event ID, lock the canonical intent, enforce a transition matrix and handle out-of-order events. Do not mark inbox processed before financial transaction commits.
+- Apply allowed payment transition, canonical ticket/entitlement change, balanced postings and webhook processed state atomically; use outbox for email, notification, payout and revocation. No external network call while DB locks are held.
+- Restrict direct writes and privileged routines. Verify RLS/grants, function owner, safe search_path, trigger timing and account role semantics.
+- Proposed table names (ledger_accounts, ledger_entries, ledger_postings, event_split_rules, payment_intents, webhook events, payout_batches), CHAR(4) currency, sample account roles and SQL function are not adopted schema. Map to existing objects read-only first; replay reviewed additive changes in disposable DB only. No production DDL, reset, migration-history edit or db push is authorized.
+
+## 16.10 Dependency-gated delivery and acceptance
+
+Suggested sequencing is a hypothesis, not a calendar promise:
+1. Canonical commerce, ticket/pass, event microsite, verified payment/webhook and balanced split ledger.
+2. Protected ingest/live playback, session policy, signed edge access and event gate.
+3. Authorized simulcast, teaser cutoff, engagement and reminder outbox.
+4. VOD/QC/replay, reserve release, payout reconciliation and creator finance.
+5. Load/device breadth, supported DRM, multi-angle/casting/TV and self-hosted media where justified.
+
+Required evidence: property-based largest-remainder tests (ties, amounts, recipient counts, overflow, reserve conservation); concurrent settlement and duplicate key/webhook tests; direct PostgreSQL function/trigger/RLS/grant read-back; reserve release boundaries and dispute holds; payout timeout-after-acceptance and exactly-once reversal; currency/FX and statement reconciliation; advance denial/cancellation/shortfall tests after legal approval; adapter contract/failover tests without duplicate charge/payout; playback key rotation/path/cache/cookie/Redis-cluster/lease compensation/revocation tests; and peak-load separation of checkout/API/webhooks/handshakes from CDN media.
+
+All applicable slices require ADR-017 T1–T5 + PG. Green CI alone does not certify accounting correctness, payout completion, legal compliance or runtime/device acceptance.
+
+## 16.11 Explicit non-approvals
+
+This founder input does not authorize production SQL/DDL, migrations, function replacement, migration-history edits, reset or db push; a duplicate ledger/payment/payout/wallet/reserve system; hardcoded account IDs/providers/fees/reserve percentages; real payout dispatch, stablecoin custody or creator advances; use of customer/creator funds for operations or unapproved yield; or adoption of Redis, a new monorepo, named vendor or external social integration without source audit and ADR.
