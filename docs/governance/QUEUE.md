@@ -450,3 +450,10 @@ Work on P0 first, one cohesive source slice at a time, directly on `main`. Prese
 ## 2026-12-17 — Founder-directed independent frontend runtime increment — DEG-TANSTACK-001
 
 This work is an independent frontend-runtime slice explicitly directed by the founder. It preserves the baseline/migration hard stop: no production DDL, migration-history repair, Supabase production changes, provider activation or financial-domain changes. Current progress and exact verification are recorded in [STATE.md](./STATE.md) and [LEDGER.md](./LEDGER.md). The legacy React Router runtime, package, bridge and page registry are removed. The TanStack-backed navigation adapter remains for established component call signatures. The migration remains in progress until authenticated role E2E and ADR-017 acceptance pass; no specific hosting vendor or deployment is required.
+
+
+## 2026-12-18 — Canonical origin and hosting-neutral runtime configuration
+
+- `public_site_url` now stores the product-owned canonical origin `https://degame.tv`, not a host's deployment URL. Checkout and native runtime consume this configurable setting; the payment provider remains selected through the provider registry. Supabase `admin-godmode` source is now tracked and its setting description is vendor-neutral.
+- No Vercel deployment, DNS, TLS or hosting-provider action is required for TanStack completion. DNS/TLS/reachability for the canonical domain remain a separate operational verification.
+- Separate follow-up: trace and reconcile legacy runtime records (`email_provider`, `domain_settings`, `media_ingest_worker_endpoint`, `supabase_project_url`, deprecated `currency_rates`, legacy branding) before changing/removing them. Do not bulk-edit configuration without identifying active consumers and adapter boundaries.
