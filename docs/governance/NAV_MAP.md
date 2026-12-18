@@ -340,3 +340,9 @@ Full evidence: `docs/audits/2026-12-15-provider-migration-reconciliation.md` and
 - Runtime/build: `vite.config.ts` (TanStack Start + Nitro + PWA), `package.json`/lockfile (Vite 8, TanStack Start/Router, Nitro 3, Node >=22.22), `vercel.json` (TanStack Start framework).
 - PWA: `src/sw.ts`, generated `/sw.js` and `/manifest.webmanifest`; no SPA `index.html` navigation fallback. Only homepage prerendered; no protected/admin/dashboard/studio static HTML.
 - Verification: [TanStack dependency preflight 50181023561](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50181023561) passed build, typecheck and 64-route SSR/PWA smoke tests. Authenticated E2E, Vercel production deployment and React Router removal remain open.
+
+## 8. Native Expo client — 2026-12-18
+
+- Phone app: `expo/` (Expo Router; routes in `expo/app/`, theme in `expo/global.css` + `expo/lib/theme.ts`, API transport `expo/lib/lovable-api.ts`, update gate `expo/components/lovable-api-gate.tsx`).
+- Phone-called operations: `src/routes/api/public/**` declared with `src/lib/api-route.ts`; shared schemas `src/lib/api-schemas/**`; auth selector `src/lib/api-auth.server.ts`; contract generator `scripts/api-contract.ts`, `scripts/gen-api.ts` (not yet working here — LEDGER `DEG-MOBILE-001`).
+- Parked screen: `docs/mobile/whats-on-screen.tsx.txt`. Rule test: `tests/whats-on.test.ts` (`bun test ./tests/whats-on.test.ts`).
