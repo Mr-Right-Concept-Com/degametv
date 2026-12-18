@@ -2,7 +2,7 @@
 
 ## Decision and current state
 
-**Conditional GO for one Expo client here; NO-GO for immediate full/store-release implementation.** Lovable supports one Expo + React Native app in an existing newer TanStack Start project and repository, retaining the website. It belongs in `expo/`; no conversion, branch or second project is needed. [Lovable mobile documentation](https://docs.lovable.dev/features/mobile-apps)
+**Conditional GO for Expo here; NO-GO for immediate full/store release.** Lovable supports one Expo + React Native app in an existing newer TanStack Start project and repository, retaining the website. It belongs in `expo/`; no conversion, branch or second project is needed. [Lovable mobile documentation](https://docs.lovable.dev/features/mobile-apps)
 
 - Main advanced from supplied `ea7d2523687718ba46befaddcdaa272263c28297` to `19b512e60c2aedf38338a32ee05911558cd858cd` with package/lock/route-tree changes only; no Expo artifact exists.
 - Preserve the TanStack Start/Router + Vite/Nitro web app, 62 page routes, PWA and deployment artifact.
@@ -38,8 +38,6 @@ Flutter (`native/`): unchanged reference; no new backend or store cutover
 | Follows/memberships | Canonical APIs after authorization/billing proof; otherwise unavailable |
 | Notifications/settings | Existing outbox plus device consent, registration and preferences |
 | Creator status/context | Existing onboarding, verification, Studio/Page switcher and capabilities |
-
-Upload, KYC capture, RTMP control and Mission Control stay on web in release one; native UI must not imply they work.
 
 ## Authentication
 
