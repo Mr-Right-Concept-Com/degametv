@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/integrations/supabase/client";
-import { useThemeColors } from "@/lib/theme";
 
 function recoveryTokens(url: string | null) {
   if (!url) return null;
@@ -23,7 +22,6 @@ function recoveryTokens(url: string | null) {
 
 export default function ResetPasswordScreen() {
   const insets = useSafeAreaInsets();
-  const colors = useThemeColors();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [ready, setReady] = useState(false);
