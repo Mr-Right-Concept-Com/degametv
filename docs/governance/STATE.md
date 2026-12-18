@@ -1019,3 +1019,34 @@ The three-journey unified live-entertainment target, four zones, Free/PPV/Hybrid
 ### Stop-the-line and next action
 
 DEG-BASE-002 is not closed. Restore/reconcile the 50 missing deployed Edge Function source packages, including shared imports, before any related function edits; diagnose baseline lint and SQL-security failures; complete the Expo/API/runtime source audit. Do not run production DDL, db push, migration repair/history mutation, production reset, provider activation or function deployment. The next queue order remains DEG-MOBILE-007 then DEG-DB-A2-001 after baseline disposition; DEG-CI-007 is a documented independent bypass only.
+
+
+## 2026-12-18 — Deployed function source recovery and CI control checkpoint
+
+**Current audited main snapshot:** ff6f8972b89c3462f47f2967d6af31449dab0b76. This snapshot is prior to the current STATE/QUEUE/LEDGER/NAV_MAP/SOURCE_OF_TRUTH tracking commits.
+
+### Source recovery result
+
+- Connected canonical Supabase project reports 51 ACTIVE Edge Functions. Repository now contains 51/51 corresponding supabase/functions/<slug>/index.ts entrypoints.
+- Restored the 50 previously absent deployed function entrypoints and 12 shared function files on main. Each restored file was written in its own DEG-BASE-002 commit and read back from the exact commit SHA; the returned content matched the deployed function source. Existing admin-godmode, cors and creator-team-permissions sources were preserved.
+- Relative import closure checked across all 51 deployed function packages against the repository tree: zero missing relative imports.
+- Generated database.types.ts from the canonical live schema; it is byte-identical to src/integrations/supabase/types.ts. No production DDL or data operation occurred.
+- Basic secret-literal pattern scan found no private-key/service-role/password/token literals in restored files. This is not a comprehensive secret scan.
+- No function deployment or runtime invocation occurred. Deno is unavailable in the local container and outbound network is unavailable, so independent Deno typecheck, local serve, function runtime and authenticated function T4/T5 remain BLOCKED/NOT TESTED.
+- Vendor neutrality is not yet certified: domain-control/index.ts contains a Cloudflare-specific DNS-over-HTTPS endpoint. Route DNS behavior through the existing provider registry/capability adapter before claiming provider-agnostic operation.
+
+### CI and TanStack verification
+
+- DEG-CI-007 commit 574db11f830cb96ffaaa4f00428da54a381c6a99 scopes Migration Replay Reconciled push events to database inputs and its own workflow. Controlled run 50329815619 confirmed the workflow was triggered; baseline replay passed, but DB lint and SQL security tests failed. Documentation-only commits after the filter change did not trigger Migration Replay Reconciled.
+- DEG-CI-008 commit ff6f8972b89c3462f47f2967d6af31449dab0b76 removes supabase/functions/** and supabase/config.toml from TanStack dependency preflight push paths. The prior overbroad path caused 62 runs during source restoration: 8 successful, 54 cancelled. No queued/running duplicates remained after the run window.
+- Controlled TanStack run 50332935083 completed successfully: native route generation, React Router import inventory, lockfile synchronization, npm ci, production build, TypeScript, Nitro SSR/PWA smoke and Playwright step all passed. Playwright: 1 passed, 4 skipped. The prior run 50332176219 showed the same result.
+- Bot-generated package-lock-only commit b68e90aeac6129ae2aa99bb69aae67cbb6363e39 was preserved. It is an automatic TanStack preflight output, not a manual application dependency change.
+- Both workflow files were read back at exact commit SHA. No OIDC workflow was removed; manual dispatch remains.
+
+### Current status
+
+- DEG-BASE-002: SOURCE PARITY SUBTASK COMPLETE; OVERALL BASELINE STILL BLOCKED by local DB lint/security failures, full provider/source review, Expo/API audit and unavailable function runtime verification.
+- DEG-TANSTACK-001: FRONTEND BUILD/TYPECHECK/SSR/PWA SMOKE VERIFIED; AUTHENTICATED ROLE E2E PARTIAL (4 skipped); ADR-017 acceptance remains open.
+- DEG-CI-007: migration workflow path filtering works for docs-only negative case and workflow-file positive case; DB gate remains failing and positive migration/test/config path has not been independently triggered.
+- DEG-CI-008: TanStack preflight path narrowed; controlled workflow run passed. Backend-only non-trigger behavior has not yet been exercised by a subsequent function commit.
+- Current execution cursor remains DEG-BASE-002. No migration repair, production DDL, db push, production reset, provider activation, function deployment, hosting/DNS change, or customer/financial mutation occurred.
