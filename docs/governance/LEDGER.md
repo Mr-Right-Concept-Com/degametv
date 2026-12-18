@@ -969,3 +969,12 @@
 - Follow-up TanStack preflight [50188528511](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50188528511) passed on the committed native file-route tree. The generator correctly no-oped after the catalog had been removed; the audit again reported zero direct React Router imports, zero LegacyRouteBridge references and zero RoutePage catalog references.
 - Lockfile regeneration, npm ci, production build, TypeScript typecheck, Nitro SSR/PWA smoke, Playwright installation, focused navigation E2E and the now-idempotent generated-route commit step all passed.
 - Playwright again reported 1 passed and 4 skipped; authenticated viewer/creator/admin journeys remain unexecuted without the dedicated GitHub Secrets and Supabase-backed test URL.
+
+
+## 2026-12-18 — Hosting portability and Supabase Auth reuse
+
+- Founder clarified that hosting/deployment must be vendor-agnostic, swappable and removable; Vercel is not required. ADR-018 was corrected and ADR-019 added to define the portable TanStack Start/Nitro Node runtime and isolated optional host adapters.
+- Removed `vercel.json`; no hosting-provider deployment status remains a product release gate. The portable start entry is `node .output/server/index.mjs` after `npm run build`.
+- The existing shared Supabase client remains the sole auth client. Removed the Lovable/editor preview session broker and returned to Supabase Auth's standard browser persistence; existing AuthProvider, authorization guards, Supabase project, users, sessions, roles and RLS remain canonical.
+- Main commits: `c802db154e54d3405f4c2235a9b87256b0ebfa51`, `508fd6e767403ade73022046aebb9a949e0b3ff7`, `71479e6204cabe4d09349ae7a0e48c9414426ce6`, `776b16b83d712c77354d1590f0a74934d1e19719`, `c7e1292a4f82759cbd8d2d28e29ea7eaa02a4563`.
+- Verification: repository search returned no references to `brokeredPreviewStorage`, `vercel.json`, `Vercel deployment` or `vercel deploy`. TanStack preflight run `50197424895` was pending at the time of this entry; no pass is claimed. No production Supabase or hosting account settings were changed.
