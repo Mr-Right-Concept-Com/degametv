@@ -1,5 +1,3 @@
-// lovable-skill: supabase-auth-expo@1. A newer skill release replaces this file; extend behavior in app code.
-
 import type { Session } from "@supabase/supabase-js";
 
 import { useEffect, useState } from "react";
@@ -7,22 +5,64 @@ import { useEffect, useState } from "react";
 import { supabase } from "../integrations/supabase/client";
 
 export async function getAccessToken(): Promise<string | null> {
-  const { data } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
   return data.session?.access_token ?? null;
 }
 
-export function useSession(): { session: Session | null; loading: boolean } {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+export interface SessionState {
+  session: Session | null;
+  loading: boolean;
+  error: Error | null;
+}
+
+/**
+ * One authoritative session subscription shared by native screens.
+ * The initial read and auth events can race; subscription is installed first,
+ * and the initial snapshot is ignored if an auth event has already arrived.
+ */
+export function useSession(): SessionState {
+  const [state, setState] = useState<SessionState>({
+    session: null,
+    loading: true,
+    error: null,
+  });
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
+    let active = true;
+    let observedAuthEvent = false;
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      observedAuthEvent = true;
+      if (active) setState({ session, loading: false, error: null });
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => data.subscription.unsubscribe();
+
+    void supabase.auth.getSession().then(
+      ({ data, error }) => {
+        if (!active || observedAuthEvent) return;
+        setState({
+          session: data.session,
+          loading: false,
+          error: error ?? null,
+        });
+      },
+      (cause: unknown) => {
+        if (!active || observedAuthEvent) return;
+        setState({
+          session: null,
+          loading: false,
+          error: cause instanceof Error ? cause : new Error("Unable to restore your session."),
+        });
+      },
+    );
+
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
+    };
   }, []);
-  return { session, loading };
+
+  return state;
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
@@ -36,5 +76,6 @@ export async function signUp(email: string, password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
 }
