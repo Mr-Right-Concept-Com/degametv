@@ -4,6 +4,11 @@ name: Migration Replay Reconciled
 on:
   push:
     branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/config.toml"
+      - ".github/workflows/migration-replay-reconciled.yml"
   pull_request:
     paths:
       - "supabase/migrations/**"
