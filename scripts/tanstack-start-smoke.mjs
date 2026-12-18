@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 
 const port = Number(process.env.SMOKE_PORT ?? 4173);
 const origin = `http://127.0.0.1:${port}`;
-const child = spawn(process.execPath, [".output/server/index.mjs"], {
+const child = spawn(process.execPath, ["dist/server/index.mjs"], {
   env: {
     ...process.env,
     HOST: "127.0.0.1",
@@ -67,7 +67,7 @@ try {
     }
   }
 
-  for (const protectedStaticPath of [".output/public/admin/index.html", ".output/public/dashboard/index.html", ".output/public/studio/index.html"]) {
+  for (const protectedStaticPath of ["dist/public/admin/index.html", "dist/public/dashboard/index.html", "dist/public/studio/index.html"]) {
     const { existsSync } = await import("node:fs");
     if (existsSync(protectedStaticPath)) throw new Error(`Protected route was prerendered into a public static file: ${protectedStaticPath}`);
   }
