@@ -465,3 +465,9 @@ This work is an independent frontend-runtime slice explicitly directed by the fo
 - TanStack preflight run [50199555286](https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/50199555286) passed build, typecheck, Nitro SSR/PWA smoke and the focused navigation E2E. Authenticated viewer/creator/admin journeys remain skipped until dedicated test credentials are provisioned.
 - Separate remaining portability item: deployed `domain-control` still hardcodes a Cloudflare DNS-over-HTTPS resolver and `degametv.com` platform subdomain/verification conventions. No active DNS/domain-SSL provider binding exists. Replace these with a configured DNS-resolution adapter plus runtime domain settings before enabling domain registration/verification; do not guess or change the release root until domain ownership and DNS are verified.
 - Additional legacy settings requiring consumer tracing: `email_provider` (legacy `resend` record; dispatch-email uses provider registry), `media_ingest_worker_endpoint`, `supabase_project_url`, `domain_settings`, and deprecated `currency_rates`. No bulk cleanup or provider activation was performed.
+
+## Native Expo client queue — 2026-12-18
+
+- DEG-MOBILE-001 — compatibility proof: PARTIALLY IMPLEMENTED (see LEDGER). Open: install Supabase Auth Expo binding once `expo/integrations/supabase/client.ts` exists; make phone API contract generation work with the Vite 8 + Nitro config; restore `docs/mobile/whats-on-screen.tsx.txt` to `expo/app/index.tsx`.
+- DEG-MOBILE-002 — native shell and sign-in (existing Supabase Auth, secure storage, account deletion entry): NOT STARTED, depends on 001.
+- DEG-MOBILE-003 — discovery and playback; DEG-MOBILE-004 — ticketing/account/creator; DEG-MOBILE-005 — push and deep links; DEG-MOBILE-006 — release hardening: NOT STARTED.
