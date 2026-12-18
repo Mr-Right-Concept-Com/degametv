@@ -115,3 +115,16 @@ Local/diaspora payment rails and named social platforms are candidate adapter ca
 The supplied `events`, `ticket_tiers`, `ticket_passes`, `playback_sessions`, `simulcast_targets`, `vod_entitlements` SQL, state enums, UUIDv7, Redis Lua/Sorted Set, heartbeat thresholds and example 60/25/15 split are conceptual proposals only. Map to existing schema first. No duplicate ticket/payment/entitlement/wallet/ledger/media/provider model; no provider-specific SQL concepts; no production DDL/migration repair/reset/`db push`.
 
 Founder mobile review cites application-source SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c`; treat as a historical source snapshot, not current Git HEAD or runtime proof. A web checkout handoff is not native checkout; local notification scheduling is not remote push; backend playback authorization is not native player acceptance; onboarding handoff is not native Creator/Partner management; link configuration is not full deep-link lifecycle; OTA design is not signed update/device/store acceptance. Re-test exact source and device journeys under ADR-017.
+
+
+## 13. Obi — viewer-first creator lifecycle and integrated product case study
+
+Founder-approved: Obi is a fictional composite archetype used to exercise DeGame as one connected product. The canonical scenario and scope matrix are in [OBI_END_TO_END_CREATOR_CASE_STUDY.md](./OBI_END_TO_END_CREATOR_CASE_STUDY.md).
+
+- Everyone enters as an ordinary viewer/user under one canonical identity. Creator, professional creator and organisation capabilities are progressively enabled through existing onboarding, verification, server-side authorization and Page/team contracts. No duplicate creator identity or account.
+- The journey must span discovery/follows, free/live/VOD viewing, short-form, vlogging, paid VOD, films/series, IRL and scheduled live, multi-guest/community, artist performances/concerts/tours, challenges/shows, recurring faith broadcasts, ticketed premieres/screenings, memberships, live subscriptions, gifts, tips, Pages, teams, analytics, ledger-backed settlement and web/PWA/native continuity.
+- Music publishing is explicitly excluded. A DeGame music library for creator/streamer use is in scope only as a rights-managed capability with exact use/territory/term/format clearance. Live clearance does not imply replay/VOD/clip/simulcast clearance.
+- Live shopping and physical product sales during streams are excluded from current Obi scope. Digital tickets, memberships and paid content remain in scope.
+- Gifts, tips, subscriptions, tickets, paid VOD and memberships are separate products, but reuse the existing canonical payment, entitlement, wallet and immutable ledger systems. Supporter recognition is not identity verification.
+- Competitor/personality references are capability benchmarks only, not integrations, endorsements or permission to copy proprietary formats.
+- Obi is the primary cross-product acceptance spine, not proof that all DeGame personas or launch gates are complete. Every slice still requires applicable ADR-017 T1–T5 + PG evidence and independent safety/security/accessibility/scale/release coverage.
