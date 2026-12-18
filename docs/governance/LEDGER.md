@@ -978,3 +978,13 @@
 - The existing shared Supabase client remains the sole auth client. Removed the Lovable/editor preview session broker and returned to Supabase Auth's standard browser persistence; existing AuthProvider, authorization guards, Supabase project, users, sessions, roles and RLS remain canonical.
 - Main commits: `c802db154e54d3405f4c2235a9b87256b0ebfa51`, `508fd6e767403ade73022046aebb9a949e0b3ff7`, `71479e6204cabe4d09349ae7a0e48c9414426ce6`, `776b16b83d712c77354d1590f0a74934d1e19719`, `c7e1292a4f82759cbd8d2d28e29ea7eaa02a4563`.
 - Verification: repository search returned no references to `brokeredPreviewStorage`, `vercel.json`, `Vercel deployment` or `vercel deploy`. TanStack preflight run `50197424895` was pending at the time of this entry; no pass is claimed. No production Supabase or hosting account settings were changed.
+
+
+## 2026-12-18 — Canonical application origin host-independence
+
+- Updated `platform_settings.public_site_url` to `https://degame.tv` and its description to the product-owned canonical HTTPS origin independent of hosting/deployment. Read-back verified.
+- Read-only inspection of deployed `process-payment` confirms it requires a public, valid HTTPS origin from this setting and uses it for provider callback construction. Payment adapters remain resolved through the provider registry. `runtime-config` publishes the origin only when the setting is public and valid HTTPS.
+- Updated the Runtime Control panel copy. Recovered and committed the deployed `admin-godmode` source and its CORS dependency, declared its existing JWT verification mode in Supabase config, changed its legacy brand-specific setting description to generic wording, and redeployed `admin-godmode`. Supabase Auth user validation and super-admin authorization in the function remain intact.
+- Source commits: `e73353cc72a8f3f829997a2de2d42441dfd33796`, `985529c7aa6c45bbc54fce54ee8b339da38484dd`, `6d0aceac1639b884fb3e51c605172b97e3407968`, `bc45537a313588d31639b5432b7393c6ff51c451`, `a385b5c1cfef133010502ca7a781d9db8226b0e4`, `24b9c4f348f5c0654250faeb2bc8f1eed7eaa7c4`.
+- Supabase function redeploy succeeded; read-back confirmed generic description. Database read-back confirmed the canonical origin value. DNS/TLS/reachability remains unverified. No schema/migration, auth, wallet/ledger, provider binding or provider credential change was made.
+- A read-only settings inventory surfaced legacy/stale runtime records requiring separate consumer tracing: `email_provider`, `domain_settings`, `media_ingest_worker_endpoint`, `supabase_project_url`, deprecated `currency_rates` and legacy branding. These were not bulk-modified; each must be reconciled against active consumers and adapter contracts before cleanup.
