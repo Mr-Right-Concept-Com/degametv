@@ -7,9 +7,11 @@ import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Notice } from "@/components/states";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getEvent, type GetEventOutput } from "@/lib/api.gen";
 import { whenLabel } from "@/lib/format";
+import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -42,6 +44,7 @@ export default function EventScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const { width } = useWindowDimensions();
+  const { session } = useSession();
   const fetcher = useCallback(() => getEvent({ id }), [id]);
   const { load, retry } = useLoad(fetcher, "this event");
   const height = Math.round(Math.min(width, 520) * 1.1);
@@ -112,12 +115,21 @@ export default function EventScreen() {
               ) : undefined}
               <View className="mt-group rounded-card bg-card p-inset">
                 <Text className="font-semibold text-foreground" style={{ fontSize: 17, lineHeight: 22 }}>
-                  Tickets
+                  Your access
                 </Text>
                 <Text className="mt-inline text-muted-foreground" style={{ fontSize: 15, lineHeight: 22 }}>
-                  Buying a ticket and watching are not available in this app yet. Passes you already hold are listed
-                  under Passes.
+                  {session
+                    ? "Check the passes attached to your DeGame account. Your existing ticket and access records remain on the same account."
+                    : "Sign in with your DeGame account to check your tickets and event access."}
                 </Text>
+                <Button
+                  className="mt-stack min-h-[48px]"
+                  onPress={() =>
+                    router.push(session ? "/(tabs)/passes" : "/sign-in")
+                  }
+                >
+                  {session ? "View my passes" : "Sign in to DeGame"}
+                </Button>
               </View>
             </View>
           </View>
