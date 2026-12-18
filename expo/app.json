@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Degametv",
+    "name": "DeGame",
     "slug": "p3b6cff5acd3d4328b5ebc06e0a4fdce3",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "p3b6cff5acd3d4328b5ebc06e0a4fdce3",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,8 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.degametv.j2xs7k"
