@@ -188,7 +188,7 @@ Documentation reconciliation does not equal implementation completion. This over
 The durable founder inputs and mobile acceptance requirements are captured in [FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md](../product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md). It is a binding requirement supplement under the Control Index, not a substitute for the product Constitution, accepted ADRs or detailed contracts.
 
 **Current repository evidence, correcting earlier snapshot wording:**
-- Current main HEAD is c9df10dc3467f9d127df8feb644476d3b83866e7. Its parent chain after application-source baseline 1eef0750f441442b23ac9674a1ac00e72c546b3c contains documentation-only governance commits; no application source change is represented by those governance commits.
+- Historical main HEAD at the Section 12 snapshot was c9df10dc3467f9d127df8feb644476d3b83866e7. This is superseded by the current-main inventory in Section 15 below.
 - The current tree has one active SQL migration in supabase/migrations/ and 278 SQL files in supabase/migrations_legacy_archive/. The active 20261217135129_production_schema_baseline.sql is configured for disposable local replay only. This does not establish remote migration-history reconciliation or authorize production deployment/reset.
 - Workflow run 50282356803 (push on c9df10d...) completed with failure. Job step Replay baseline and forward migrations succeeded; Lint database functions and SQL security tests failed. The status response did not include their failure diagnostics, so causes remain undiagnosed. The run proves local baseline replay reached the lint/test stages, not database certification.
 - .github/workflows/migration-replay-reconciled.yml currently runs on every push to main; its pull-request trigger is path-filtered to migration/test/config/workflow files. Documentation-only commits therefore trigger an unnecessary database workflow. This is a cost-control defect to fix in a separate, narrowly scoped CI slice; do not change it during this documentation reconciliation.
@@ -249,3 +249,46 @@ The canonical case study and cross-links were committed directly to main:
 - Ledger: 3dcf6eed1f9c1f70a1e9bb84f5cf070c1e9e34c7
 
 This is a documentation/control-only change. No application code, migration, production database, provider activation, secret, deployment or workflow was changed. No implementation T1–T5/PG evidence was produced. Status: SCOPE RECONCILED; IMPLEMENTATION NOT STARTED; NOT A PRODUCTION READINESS CLAIM.
+
+
+## 15. Current-main execution reconciliation — DEG-BASE-002 / DEG-CI-007 (2026-12-18)
+
+### Exact repository and application-source baseline
+
+- Repository: Mr-Right-Concept-Com/degametv; default branch main; branch is not protected and connected account has push permission. No branch or PR was created.
+- Pre-reconciliation main HEAD: 574db11f830cb96ffaaa4f00428da54a381c6a99. This commit changes only .github/workflows/migration-replay-reconciled.yml.
+- Application-source SHA remains 1eef0750f441442b23ac9674a1ac00e72c546b3c. The 24 commits between that source SHA and the preceding docs baseline were documentation/governance-only. Subsequent updates to STATE, QUEUE, LEDGER, NAV_MAP and this overlay are tracking-document commits only.
+- Current tree snapshot at the audited commit: 1,183 entries; 82 TanStack route files; 169 Expo files / 10 Expo route files.
+- Root .env is tracked. A safe key-name-only review found six entries limited to Supabase URL, project identifier and publishable-key variables; no service-role, private-key, password or token key names. Values were not emitted. Tracked environment-file hygiene remains a follow-up.
+
+### Connected canonical Supabase and PostgreSQL evidence
+
+Read-only calls to the existing project dxijsbbdtwtbwdaajiyn confirm ACTIVE_HEALTHY, PostgreSQL 17.6.1.054, 88 public tables, all 88 RLS-enabled, 10 FORCE RLS, 135 public policies, 113 public SECURITY DEFINER routines, 40 non-internal public triggers, 276 migration records and expected roles anon/authenticated/service_role/postgres. The table inventory includes canonical profile/role, content, screening/live, ticket/payment/refund, playback, creator verification/Studio, media/rights, gifting, event settlement/outbox and wallet objects. This is an inventory, not a full audit of every policy predicate, column grant, function body/owner/search_path, or tenant-isolation behavior.
+
+### Critical source/deployed Edge Function parity discrepancy
+
+- The current Git tree contains only one tracked Edge Function entrypoint: supabase/functions/admin-godmode/index.ts (plus two shared helper source files).
+- The connected Supabase project reports 51 ACTIVE deployed Edge Functions.
+- Therefore 50 deployed function source packages and their transitive shared dependencies are not present in the current source tree. This is a P0 source-of-truth and release-integrity blocker. Do not modify or redeploy these functions from incomplete source. Retrieve/reconcile deployed source and imports into version control, review vendor boundaries and secrets, then establish exact source/deployed parity before function-level implementation.
+- No Edge Function was deployed, changed, or activated during this run.
+
+### Migration and local replay disposition
+
+- Current active migration directory contains only 20261217135129_production_schema_baseline.sql; supabase/migrations_legacy_archive contains 278 historical SQL files; connected migration ledger has 276 records.
+- No historical SQL file, archive, migration history row, production schema or production data was modified.
+- GitHub Actions run 50327904289 on the prior main commit started local Supabase and successfully replayed the active baseline. DB lint failed with multiple error-level findings. SQL security tests failed with assertions including: authenticated wallet-ledger mutation, missing verified-super-admin fixture, client structural privileges on event_notification_outbox, missing base currency and branding seed, playback RPC grants, runtime Vault credential exposure, anonymous financial/table grants, missing FORCE RLS for platform test environments, and canonical public-origin fixture. Exact assertion output was read from the job log. These failures must be diagnosed against actual current schema, function source and fixtures; do not weaken the assertions or alter production to obtain green results.
+- This run does not establish that all historical archived migrations replay cleanly or that remote migration history is reconciled.
+
+### DEG-CI-007 — controlled migration workflow trigger
+
+- Commit 574db11f830cb96ffaaa4f00428da54a381c6a99 adds push paths to migration-replay-reconciled.yml for supabase/migrations/**, supabase/tests/**, supabase/config.toml and the workflow itself. Existing pull_request path filters, manual workflow_dispatch, refusal of remote DB configuration and concurrency/cancellation are preserved.
+- Exact-commit read-back passed.
+- One controlled push run, 50329815619, was queued for the workflow-file change. Its result is supplementary telemetry. Confirm docs-only commits do not launch migration replay after the run finishes.
+- Status: PARTIALLY IMPLEMENTED / UNVERIFIED. Local YAML validation and workflow runtime observation are not yet available. No DB contract was changed; T3/PG and product T4/T5 are not applicable to the workflow file itself.
+
+### Current execution disposition
+
+- DEG-BASE-002 remains PARTIALLY COMPLETED / BLOCKED from closure due to 50 missing deployed function source packages, incomplete provider/source parity, local DB lint and SQL-security failures, and incomplete Expo/API/runtime verification.
+- DEG-CI-007 is a narrow independent bypass because workflow path filtering does not depend on the missing function source or DB security diagnosis. It does not close the baseline.
+- Next sequence remains DEG-MOBILE-007 after baseline disposition, then DEG-DB-A2-001 under the immutable migration safeguards. Obi remains the cross-product acceptance spine but does not bypass these controls.
+- No production DDL, db push, migration repair/history mutation, production reset, provider activation, function deployment, secret mutation, paid infrastructure or domain/hosting change occurred.
