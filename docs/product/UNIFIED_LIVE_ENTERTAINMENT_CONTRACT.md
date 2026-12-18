@@ -441,3 +441,12 @@ All applicable slices require ADR-017 T1–T5 + PG. Green CI alone does not cert
 ## 16.11 Explicit non-approvals
 
 This founder input does not authorize production SQL/DDL, migrations, function replacement, migration-history edits, reset or db push; a duplicate ledger/payment/payout/wallet/reserve system; hardcoded account IDs/providers/fees/reserve percentages; real payout dispatch, stablecoin custody or creator advances; use of customer/creator funds for operations or unapproved yield; or adoption of Redis, a new monorepo, named vendor or external social integration without source audit and ADR.
+
+
+## 19. Obi case-study composition and explicit product boundaries
+
+The [Obi End-to-End Creator Case Study](./OBI_END_TO_END_CREATOR_CASE_STUDY.md) composes this live-entertainment contract with DeGame's existing viewer identity, creator onboarding, catalogue, Studio, Page, community, monetisation, mobile and operations contracts. It adds no competing event, ticket, playback, wallet, ledger, provider or identity system.
+
+Obi's scope includes live and scheduled shows, vertical/mobile/IRL broadcasts, multi-guest participation, artist performances and concerts, recurring faith/community programming, ticketed and hybrid events, protected playback, recording/replay, gifts, direct tips, live subscriptions, paid VOD and creator organisation workflows. Music publishing and live shopping/physical product sales are explicitly excluded. A creator music library is permitted only as a rights-managed capability: each track must be cleared for the exact territory, surface, term and use (live, recording, replay, VOD, clips or simulcast); no implied blanket rights.
+
+Gifts, tips, subscriptions, ticket sales and paid VOD are distinct commercial products with separate entitlements, receipts, refund/dispute treatment and reporting, while reusing the canonical payment, wallet and immutable ledger contracts. Animation is not proof of payment; supporter status is not identity verification. The detailed progression, 22-step scenario, failure coverage and completion criteria are defined in the Obi case study. This section does not approve conceptual schema/DDL, financial policy examples, provider activation or production mutation.
