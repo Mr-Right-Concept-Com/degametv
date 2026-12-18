@@ -1073,3 +1073,28 @@
 - Personality/platform references are capability benchmarks, not copied formats, endorsements or provider selections.
 - No application source, migration, database, provider, secret, deployment or workflow was changed. No T1–T5/PG implementation verification was run because this commit set is documentation/control reconciliation only.
 - Status: SCOPE RECONCILED; IMPLEMENTATION NOT STARTED; NOT A PRODUCTION READINESS CLAIM.
+
+
+## 2026-12-18 — DEG-BASE-002 current-HEAD reconciliation checkpoint
+
+- **Disposition:** PARTIALLY COMPLETED / BLOCKED; baseline not closed.
+- **Repository:** Mr-Right-Concept-Com/degametv, main. Pre-control-update HEAD 574db11f830cb96ffaaa4f00428da54a381c6a99. Current application-source baseline remains 1eef0750f441442b23ac9674a1ac00e72c546b3c; compare shows the preceding 24 commits were documentation/governance-only.
+- **Tree evidence:** 1,183 entries; 82 TanStack route files; Expo 169 files / 10 route files; one tracked Edge Function entrypoint versus 51 ACTIVE deployed Edge Functions.
+- **Database evidence:** canonical Supabase project dxijsbbdtwtbwdaajiyn; read-only PG 17.6 inventory: 88 public tables with RLS, 10 FORCE RLS, 135 public policies, 113 public SECURITY DEFINER routines, 40 non-internal public triggers, 276 migration records; expected roles present.
+- **Migration evidence:** one active baseline migration and 278 archived historical SQL files; remote ledger has 276 records. No historical SQL or production migration history changed.
+- **Replay evidence:** run 50327904289 started local Supabase and replayed baseline successfully; DB lint and SQL security tests failed. Failures include wallet-ledger client mutation, missing admin fixture/seed settings, structural grants, playback RPC grants, Vault credential exposure, anonymous financial/table grants, FORCE RLS and canonical-origin test setup. The failures require source/schema/fixture diagnosis; no security assertion was weakened.
+- **Environment:** root .env tracked; safe key-name audit found only public Supabase URL/project/publishable-key entries and no service-role/private/password/token names. Values were not printed. Container has no GitHub network access, so local repository install/build/YAML validation was unavailable; no claim of local T1/T2 pass.
+- **Blocker:** only admin-godmode function source is tracked, but 51 deployed functions are ACTIVE. Restore/reconcile missing deployed sources and shared dependencies before editing/deploying those functions. No function deployment, provider activation, production DDL, db push, migration repair or production data mutation occurred.
+
+## 2026-12-18 — DEG-CI-007 — migration replay push path filtering
+
+- **Status:** PARTIALLY IMPLEMENTED / UNVERIFIED.
+- **Commit:** 574db11f830cb96ffaaa4f00428da54a381c6a99.
+- **File:** .github/workflows/migration-replay-reconciled.yml.
+- **Change:** added push path filters for supabase/migrations/**, supabase/tests/**, supabase/config.toml and the workflow file itself. Existing pull_request filters, workflow_dispatch, remote-configuration refusal and concurrency/cancellation settings were preserved.
+- **T1:** GitHub exact-commit read-back matched the written workflow content.
+- **T2:** local YAML lint was unavailable because the container could not resolve github.com and no repository checkout/dependency environment was present. One controlled GitHub Actions run, 50329815619, was queued for the workflow-file change; it is supplementary trigger telemetry.
+- **T3/PG:** not applicable; no database contract changed.
+- **T4:** product functional tests not applicable to workflow trigger configuration.
+- **T5:** workflow execution and docs-only non-trigger behavior remain unverified pending the queued run and a later docs-only commit observation.
+- **No** OIDC workflow removal, migration edit, database mutation, deployment or new paid infrastructure.
