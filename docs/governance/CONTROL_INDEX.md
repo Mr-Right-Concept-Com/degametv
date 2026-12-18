@@ -1,98 +1,110 @@
 # DeGame Governance Control Index
 
-**Product identity:** DeGame  
-**Primary domain:** `degame.tv`  
-**Repository:** `Mr-Right-Concept-Com/degametv` (technical repository slug only).  
-**Authority:** Product-specific governance entry point. DeGame does not inherit another portfolio product's architecture.
+**Product:** DeGame  
+**Canonical public origin:** `https://degame.tv` (runtime-configured; DNS/TLS/reachability not yet certified)  
+**Repository:** `Mr-Right-Concept-Com/degametv` (technical slug only)  
+**Execution branch:** `main` only  
+**Control authority:** This index + accepted governance/product contracts + the current reconciliation overlay linked below.
+
+## Mandatory current-status authority
+
+**Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-18](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md).
+
+That overlay records the current audited HEAD, reconciles newer Expo commits with older queue entries, distinguishes source changes from verified journeys, sets the current execution cursor, preserves database/provider/hosting safety, and explicitly supersedes stale status statements in older snapshots. It is the authoritative current status until a newer dated overlay is committed.
 
 ## Mandatory reading order before implementation
 
-1. `../MASTER_PROMPT.md` — autonomous engineering execution contract.
+1. `../MASTER_PROMPT.md` — execution procedure; subordinate to accepted controls.
 2. Root `AGENTS.md` and applicable repository instructions.
-3. `PRODUCT_CONSTITUTION.md` — product identity, mission, scope and invariants.
-4. `ADR_REGISTER.md` — accepted decisions and decision process.
-5. `../product/MASTER_PRODUCT_SPEC.md` — complete founder-approved product scope and E2E acceptance journeys.
-6. `../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md` — official UX and visual design baseline.
-7. `../product/COMPETITOR_BENCHMARK.md` — capability parity targets and DeGame differentiation.
-8. `../product/ARCHITECTURE_DOMAIN_CONTRACTS.md` — canonical domain boundaries and reconciliation rules.
-9. `../product/PROVIDER_FABRIC_CONTRACT.md` — mandatory zero-hardcoded-provider, swappable adapter and routing architecture.
-10. `../product/FRONTEND_BACKEND_BRIDGE.md` — independently deployable frontend/backend surfaces and CMS/API bridge.
-11. `VERIFICATION_PROTOCOL.md` — evidence and release gates.
-12. `ROADMAP.md` — strategic phases.
-13. `QUEUE.md` — ordered execution and current cursor.
-14. `STATE.md` — verified state, blockers and owner decisions.
-15. `LEDGER.md` — append-only implementation and verification evidence.
-16. `NAV_MAP.md` — verified current routes, modules, APIs, database objects, providers, tests and deployment topology.
-17. `../audits/2026-12-15-degame-baseline-audit.md` — current connected GitHub/Supabase/CI baseline findings, limitations and hard stops.
-16. Existing detailed product specifications, migrations, policies, build standards and tests remain authoritative in their domain unless explicitly superseded by an ADR.
+3. This Control Index and the current Source-of-Truth Reconciliation overlay.
+4. `PRODUCT_CONSTITUTION.md` — identity, mission, scope and invariants.
+5. `ADR_REGISTER.md` and accepted standalone ADRs — durable architecture.
+6. `../product/MASTER_PRODUCT_SPEC.md` — complete product outcomes and acceptance journeys.
+7. `../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md` — official UX/interaction baseline.
+8. `../product/COMPETITOR_BENCHMARK.md` — parity targets and DeGame differentiation.
+9. `../product/ARCHITECTURE_DOMAIN_CONTRACTS.md` — canonical domain boundaries.
+10. `../product/PROVIDER_FABRIC_CONTRACT.md` — provider-neutral typed capability architecture.
+11. `../product/FRONTEND_BACKEND_BRIDGE.md` — independently deployable surfaces and API contracts.
+12. Detailed domain contracts under `docs/product/`, including Page, onboarding, scheduled events and 17-screen references.
+13. `VERIFICATION_PROTOCOL.md` and `ADR-017-INDEPENDENT-VERIFICATION.md` — mandatory evidence gates.
+14. `ROADMAP.md` — strategic phases.
+15. `QUEUE.md` plus the current reconciliation overlay — ordered implementation cursor.
+16. `STATE.md` — current blockers and evidence pointers.
+17. `LEDGER.md` — append-only historical evidence.
+18. `NAV_MAP.md` — verified routes, APIs, data objects, providers, tests and runtime topology.
+19. Relevant audits, migration evidence, build standards, workflows and tests. Historical audits are point-in-time evidence, not current status.
 
 ## Authority and conflict resolution
 
-The constitution defines identity and invariants; accepted ADRs define durable architectural choices; the master product specification defines intended product outcomes; the design system defines the user experience; architecture contracts define domain boundaries; detailed domain specifications define implementation contracts; roadmap defines strategic phases; queue defines execution order.
+- Constitution defines identity and invariants.
+- Accepted ADRs define durable architecture and explicit supersession.
+- Master Product Specification and detailed domain contracts define intended behavior and acceptance.
+- Design System defines experience.
+- Verification Protocol defines proof.
+- Roadmap defines strategic phases.
+- The latest dated Source-of-Truth Reconciliation overlay defines current status and supersedes stale status text in older documents.
+- QUEUE defines task order and acceptance; STATE records blockers/current state; LEDGER preserves history; NAV_MAP describes verified topology.
+- If source, schema, migrations, runtime, provider behavior or documents conflict, stop the affected work, record the discrepancy and resolve it through the ADR/control process. Never silently choose a convenient interpretation.
 
-If documents, source, schema, migrations or external provider behavior conflict, stop the affected change, record the conflict in STATE and resolve it through an ADR. Do not silently overwrite existing product-specific contracts or create duplicate domain systems.
+## One source-of-truth rule
+
+Repository controls are the only implementation authority. Chat messages, founder submissions, screenshots, editor plans, vendor-generated plans, old prompts and unreviewed PRs are input material only. Reconcile each new input into the appropriate product contract, ADR (when architectural), roadmap, queue, state and verification evidence before treating it as build scope.
+
+No coding agent may implement from an old prompt, stale queue paragraph, historical audit or screenshot that conflicts with the latest controls. Do not delete historical evidence; mark it superseded or historical.
 
 ## Product naming
 
-The canonical public product name is **DeGame**. The primary domain is **degame.tv**. Do not use “DeGame TV” as the public product name. The repository slug `degametv` and any existing database/project identifiers are technical identifiers and must not be renamed without dependency analysis and a migration plan.
+Canonical public name: **DeGame**. Canonical public origin: `https://degame.tv`. Do not use “DeGame TV” as the public product name. The repository slug and existing technical identifiers are not public naming authority and must not be renamed without dependency analysis.
 
-## Change control
+## Binding execution constraints
 
-Classify each material idea as an in-scope enhancement, new capability, architectural change, scope change, external/legal dependency or out-of-scope proposal. Update affected specifications, ADRs, roadmap, queue, STATE and LEDGER. Preserve history. Founder-approved scope is not proof of implementation or external-provider readiness.
+- Main-only commits; no new branches or PRs.
+- Provider, database, Auth, storage, hosting, DNS, media, AI and payment vendors must be replaceable behind typed adapters/capability contracts.
+- No hardcoded vendor, provider, credential, project ID, deployment URL or environment-specific endpoint in product/domain logic.
+- Reuse the existing canonical Supabase project and Supabase Auth. No second identity store/project.
+- Preserve one canonical wallet and immutable financial ledger; no duplicate ticket, identity, provider or lifecycle systems.
+- No production DDL, `db push`, migration repair/history mutation, production reset or destructive operation without a separately approved, evidence-backed ADR and explicit authorization.
+- Preserve historical migration files. Current migration recovery uses isolated evidence/replay; do not choose an old baseline/archive proposal over the later A2 replay mandate without resolving the conflict explicitly.
+- ADR-017 T1–T5 + PG is mandatory until launch. CI/deployment statuses are supplementary, never acceptance authority.
+- Avoid unnecessary GitHub Actions runs, deployments, paid infrastructure and provider activation.
+
+## Change control and document synchronization
+
+For every accepted implementation or scope change:
+1. Update the detailed product/architecture contract.
+2. Add/update ADRs for durable architectural decisions.
+3. Update ROADMAP only for strategic scope/phase changes.
+4. Update QUEUE with stable IDs, dependencies, precise status and exit evidence.
+5. Update STATE with current blockers and exact evidence.
+6. Append LEDGER with immutable dated history and commit SHA.
+7. Update NAV_MAP only from verified source/schema/runtime evidence.
+8. Update this index/overlay when authority, reading order or current status changes.
+9. Keep execution prompts procedural; link them to controls rather than duplicating mutable status.
 
 ## Definition of done
 
-A slice is complete only with a real user journey, canonical domain contract, persistence, server-side authorization, failure handling, observability, tests and exact-commit T1/T2 evidence. UI-only work, documentation-only work and unproven external integrations are not completion.
+A slice is complete only when its real user journey, canonical domain contract, persistence, server-side authorization, failure/idempotency behavior, observability and tests are proven. Record exact commit SHA, source read-back, commands/results, database evidence, runtime/device observations, skipped checks and residual risks. UI presence, docs, generated types, workflow status, mock tests or commit messages alone do not prove completion.
 
 ## AI execution entry points
 
-- [Autonomous Engineering Master Prompt](../MASTER_PROMPT.md) — mandatory preflight, queue/refill, implementation, commit, T1/T2 and end-of-run procedure.
-- [Master Product Specification](../product/MASTER_PRODUCT_SPEC.md) — complete target product.
-- [Premiere Night Design System](../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md) — UX and visual baseline.
-- [Competitor Benchmark](../product/COMPETITOR_BENCHMARK.md) — parity and differentiation.
-- [Architecture and Domain Contracts](../product/ARCHITECTURE_DOMAIN_CONTRACTS.md) — canonical system and integration boundaries.
-- [Product Navigation and Implementation Map](NAV_MAP.md) — verified current topology.
-- Root `AGENTS.md` — automatically discoverable agent entry point.
+- [Autonomous Engineering Master Prompt](../MASTER_PROMPT.md)
+- [Root Agent Instructions](../../AGENTS.md)
+- [Authoritative Source-of-Truth Reconciliation](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md)
+- [Master Product Specification](../product/MASTER_PRODUCT_SPEC.md)
+- [Premiere Night Design System](../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md)
+- [Architecture and Domain Contracts](../product/ARCHITECTURE_DOMAIN_CONTRACTS.md)
+- [Provider Fabric Contract](../product/PROVIDER_FABRIC_CONTRACT.md)
+- [Verification Protocol](./VERIFICATION_PROTOCOL.md)
+- [Product Navigation Map](./NAV_MAP.md)
 
-Every coding agent must read the Master Prompt and the complete control set before acting.
+## Historical evidence pointers
 
+- [Baseline audit](../audits/2026-12-15-degame-baseline-audit.md)
+- [Migration content-hash reconciliation](../audits/2026-12-15-migration-content-hash-reconciliation.md)
+- [Provider/migration reconciliation](../audits/2026-12-15-provider-migration-reconciliation.md)
+- [A2 migration reconciliation](../audits/2026-12-17-phase-a2-migration-reconciliation.md)
+- [Migration replay and CI audit](../audits/2026-12-17-migration-replay-and-ci-audit.md)
+- [PR #2 reconciliation](../audits/2026-12-15-pr-2-reconciliation.md)
+- [17-screen route audit](../product/DEGAME_17_SCREEN_ROUTE_AUDIT.md)
 
-## Founder execution rule (2026-12-15)
-
-All future implementation is main-only: commit directly to `main`; do not create new branches or pull requests. Existing PRs/branches are legacy reconciliation inputs only. Frontend, backend and marketing surfaces must remain independently deployable through DeGame-owned API/event contracts. All external vendors are isolated behind the canonical Provider Fabric.
-
-
-## Provider and migration reconciliation evidence
-
-- [Provider, database and migration reconciliation — 2026-12-15](../audits/2026-12-15-provider-migration-reconciliation.md) — current-main provider-specific code and DB routine findings, 274-local/272-remote migration reconciliation status, connected project evidence and hard stops.
-- [Migration Content-Hash Reconciliation — 2026-12-15](../audits/2026-12-15-migration-content-hash-reconciliation.md) — exact 274-local/272-remote SQL hash comparison, 245 exact local files, 29/29 unmatched content records and no-push safety decision.
-- [Database Provider Adapter Boundary](../architecture/DATABASE_PROVIDER_ADAPTER_BOUNDARY.md) — four remaining provider-specific public routines, two legacy constraints, generic registry/Vault state and forward-only remediation plan.
-- [Guest Payment Order SQL Proposal](../architecture/sql/DB-ADAPTER-001-create-guest-payment-order.sql) — review-only forward function replacement that validates opaque payment bindings; not a migration and not applied.
-- [PR #2 Reconciliation — 2026-12-15](../audits/2026-12-15-pr-2-reconciliation.md) — 55-path feature disposition; PR #2 closed without merge.
-- ADR-016 in `ADR_REGISTER.md` extends provider independence to persistence/database, Auth, Storage, Realtime, queues and Vault. The Provider Fabric contract now defines these adapter boundaries and documents current non-conformance.
-
-
-## Founder visual benchmark
-- [DeGame 17-Screen Reference Benchmark](../product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md) — founder-approved mobile and desktop UI/interaction benchmark and acceptance checklist.
-
-## 2026-12-16 — Current founder execution cursor
-
-The live implementation cursor and remaining founder blueprint work are tracked in:
-- LEDGER.md — append-only source commits, exact CI evidence, migration blockers and implementation disposition.
-- QUEUE.md — ordered Creator, Page, badge, milestone, creator-level, referral and 17-screen work items with exit criteria.
-- STATE.md — current CI, environment and migration status.
-- ../production/REMEDIATION_LEDGER_AND_NEXT_BUILD_BRIEF.md — implementation remediation and next build dependencies.
-
-Execution remains main-only. Preserve the existing creator verification, studio team, ticket, wallet and financial ledger domains. Do not create duplicate identity, team, wallet or financial journal systems. Production migrations and provider activation require explicit approval.
-
-
-## Founder verification constitution — ADR-017 (mandatory until launch)
-
-- [ADR-017 — Independent T1–T5 + PostgreSQL verification; CI is non-authoritative](ADR_REGISTER.md#adr-017--independent-t1t5--postgresql-verification-ci-is-non-authoritative) is a binding engineering rule for every slice and every agent until the founder explicitly declares launch and supersedes it with a new accepted ADR.
-- [Verification Protocol](VERIFICATION_PROTOCOL.md) contains the mandatory stop-the-line gate, direct PostgreSQL evidence rules, exact-commit read-backs and T1–T5 evidence record.
-- Root `AGENTS.md`, `agent.md` and `docs/MASTER_PROMPT.md` repeat the requirement so agents discover and apply it before work.
-- External CI/deployment status is supplementary telemetry only; it never certifies acceptance.
-
-
-- [ADR-017 — Independent T1–T5 + PostgreSQL verification](ADR-017-INDEPENDENT-VERIFICATION.md) — standalone accepted decision; mandatory stop-the-line gate until launch.
-- [ADR-018 — TanStack Start and Router migration](../architecture/ADR-018-TANSTACK-START-MIGRATION.md) — frontend runtime, SSR, file-route, PWA and compatibility-adapter decision.
+These are dated evidence snapshots. Consult the newest evidence and current source before making a decision; never treat a historical count, branch state, workflow result or deployment status as current without re-verification.
