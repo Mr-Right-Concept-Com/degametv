@@ -11,8 +11,8 @@ const brandManifest = {
   description: "Experience exclusive African cinema premieres from anywhere in the world.",
   theme_color: "#ed1c18",
   background_color: "#0f0f0f",
-  display: "standalone",
-  orientation: "any",
+  display: "standalone" as const,
+  orientation: "any" as const,
   start_url: "/",
   scope: "/",
   icons: [
