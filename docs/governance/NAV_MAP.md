@@ -382,3 +382,8 @@ The current Expo tree is more advanced than the earlier DEG-MOBILE-001 snapshot,
 | Social funnel | event microsite/watch room + adapters | permitted teaser/full mirror, shortlink/QR, purchase CTA | Official API eligibility; no scraping |
 
 Founder review cites app source SHA `1eef0750f441442b23ac9674a1ac00e72c546b3c`. Expo API/Auth files exist in the reviewed control snapshot; native checkout/player/remote push/full deep links/OTA/device/store readiness remain unverified. Reconcile existing Flutter `native/` tree before duplicating Expo features. Lovable scaffolding is inherited debt, not an accepted dependency. Target paths must be mapped against actual TanStack routes before adding routes.
+
+
+## Obi acceptance mapping — target only, not implementation proof
+
+Canonical scenario and scope: docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md. Map each of its 22 journey steps to the existing verified route, API, domain service, persistence object, provider capability and test as each slice is audited/implemented. Expected domain families: canonical Auth/profile/capability grants; discovery/follows/catalogue; checkout/tickets/entitlements; playback/live/recording/replay; community/moderation; gifts/tips/subscriptions; Creator onboarding/Studio; media/rights/QC/paid VOD; events/screenings; Page/team/RBAC; ledger/settlement/payout; notification/outbox; web/PWA/native account and player lifecycle. This is a target map only. Do not infer a route, table, API, provider, or runtime behavior exists from this list. Update individual mappings only with exact-source, schema and runtime evidence under ADR-017.
