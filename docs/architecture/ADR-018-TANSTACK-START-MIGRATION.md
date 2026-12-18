@@ -17,7 +17,7 @@ The founder directed that the entire project be upgraded to TanStack. The migrat
 3. Represent all existing public, viewer, creator, studio and admin URLs as TanStack file routes under `src/routes/`. Root document metadata and CSS belong to `src/routes/__root.tsx`; router registration belongs to `src/router.tsx`.
 4. Use the TanStack/Nitro PWA integration and a Workbox service worker. Keep installability and the existing image cache behavior. Do not use an SPA `index.html` navigation fallback.
 5. Prerender only the public homepage. Disable link crawling and automatic static route discovery. Protected, authenticated, transaction, ticket, creator and admin routes must remain runtime-rendered and must never be emitted as public static HTML.
-6. Keep the application runtime and build output hosting-provider-neutral. The canonical deployment artifact is the Nitro Node server (`.output/server/index.mjs`); no hosting vendor configuration belongs in the product source. Platform-specific Nitro presets and deployment manifests are optional external adapters, never runtime dependencies.
+6. Keep the application runtime and build output hosting-provider-neutral. The canonical deployment artifact is the Nitro Node server (`dist/server/index.mjs`); no hosting vendor configuration belongs in the product source. Platform-specific Nitro presets and deployment manifests are optional external adapters, never runtime dependencies.
 7. Preserve the existing Supabase browser client, AuthProvider, RuntimeConfigProvider, BrandingProvider, TenantProvider, React Query and page-level authorization/feature-gate behavior. No database, migration, production Supabase or provider configuration changes are part of this decision.
 8. A temporary React Router memory compatibility bridge may be used inside TanStack route components while page-level components and guards are incrementally converted. It is not the canonical router and must ultimately be removed, along with `react-router-dom`, once all component navigation/params/search APIs are migrated and verified.
 
@@ -48,7 +48,7 @@ The founder directed that the entire project be upgraded to TanStack. The migrat
 
 ## Hosting portability and identity boundary
 
-- TanStack Start + Nitro is the application runtime; hosting is an interchangeable execution target. The portable baseline is a Node-compatible server/container, with `.output/server/index.mjs` as the start entry point.
+- TanStack Start + Nitro is the application runtime; hosting is an interchangeable execution target. The portable baseline is a Node-compatible server/container, with `dist/server/index.mjs` as the start entry point.
 - No Vercel-specific configuration, SDK, environment variable, deployment API, or domain assumption may be required by application code. Do not make Vercel deployment or its status a release gate.
 - If a host requires a special runtime, use a replaceable Nitro preset or external deployment adapter. Keep such files isolated under deployment/infrastructure documentation and ensure removing them leaves the application build and runtime intact.
 - Supabase remains the one canonical authentication and session authority. Reuse the existing `@supabase/supabase-js` client, AuthProvider and existing authorization guards; do not introduce a second identity provider, auth database, token store, or parallel session lifecycle. Supabase URL and publishable key remain environment-injected.
