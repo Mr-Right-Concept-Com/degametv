@@ -84,7 +84,7 @@ jobs:
           DEGAMETV_E2E_ADMIN_PASSWORD: ${{ secrets.DEGAMETV_E2E_ADMIN_PASSWORD }}
       - name: Commit generated native TanStack route modules
         run: |
-          git add -A src/routes src/components/routing/RoutePage.tsx src/components/routing/route-page-elements.tsx
+          git add -A src/routes src/components/routing
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
