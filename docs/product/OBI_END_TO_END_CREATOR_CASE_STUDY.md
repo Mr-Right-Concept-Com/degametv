@@ -1,0 +1,228 @@
+# Obi — Canonical DeGame End-to-End Creator Case Study
+
+**Status:** Founder-approved product acceptance scenario; implementation status is NOT implied.  
+**Product:** DeGame · **Repository:** Mr-Right-Concept-Com/degametv · **Branch:** main
+
+## 1. Product thesis
+
+Obi is a fictional composite creator archetype, not an imitation or endorsement of any real person. His career spans personality-led live entertainment, IRL broadcasts, vlogging, short-form discovery, film/series production, music performance and concerts, large-scale challenges and shows, recurring faith/community broadcasts, ticketed premieres, paid VOD, memberships, audience support and eventually a creator-led organisation.
+
+This is DeGame's primary cross-product integration spine. It should exercise a very large share of connected capabilities, but completing Obi does not by itself prove launch readiness. Independent coverage remains mandatory for other personas, accessibility, safety, abuse, security, scale, legal/rights, operational recovery and edge cases.
+
+## 2. Inspirations translated into capability patterns
+
+These are capability references only; DeGame does not copy personalities, brands, proprietary formats or platform implementations.
+
+| Reference | DeGame capability pattern |
+|---|---|
+| Jay-Z / Roc Nation | Creator as entrepreneur; ownership, partnerships, teams, long-term catalogue and organisation operations |
+| Kai Cenat | Personality-led live shows, community, collaborations, guests and recurring formats |
+| Funke Akindele | Acting, directing, filmmaking, production, story-led content, films, series and franchises |
+| Burna Boy | Artist identity, live performance, concerts, tours, festivals and global distribution |
+| Rema | Contemporary artist identity, youth culture, evolving performance formats and collaboration |
+| MrBeast | High-production challenges, competitions, repeatable show formats, spectacle and social-impact programming |
+| IShowSpeed | High-energy IRL streaming, travel, real-world interaction and mobile broadcasts |
+| Peller | Nigerian/African livestream culture, spontaneous conversation, humour, reactions and local community |
+| Pastor Jerry Eze | Recurring scheduled faith broadcasts, prayer gatherings, ministry programming and global digital community |
+| TikTok LIVE (product benchmark) | Mobile-first live discovery, vertical video, recommendations, comments, multi-guest interaction, gifts, subscriptions and reactivation |
+
+Twitch, YouTube Live, Kick, BIGO LIVE, Spixie, Netflix and creator-led event models are product benchmarks, not selected providers or hard-coded integrations.
+
+## 3. Foundational lifecycle: everyone starts as a viewer
+
+DeGame has one canonical user identity and progressively enabled capabilities. Obi registers as an ordinary viewer/user. He does not create a separate creator account. Becoming a creator must not duplicate identity, followers, purchases, watch history, wallet, tickets, entitlements or notifications.
+
+Progression is capability- and policy-driven, not merely a profile label:
+
+1. **Viewer / User:** profile, discovery, follows, watch history, free and entitled playback, community participation, tickets, receipts, notifications and eligible purchases/support.
+2. **Community participant:** audience interactions, supporter recognition and eligible guest participation.
+3. **Emerging creator:** guided creator application/onboarding, review and verification gates, creator profile, uploads, short-form and VOD publishing, live/IRL tools, analytics and eligible monetisation.
+4. **Professional creator:** scheduled and recurring shows, Studio, paid VOD, memberships, subscriptions, ticketed events, screenings, production workflows, moderation, financial reporting and payout eligibility.
+5. **Creator organisation:** optional Page/company/production entity, team invitations, scoped roles, projects, collaborations, productions, events, permissions and business operations.
+
+Grants, verification, KYC/KYB, seller identity, payout eligibility and restricted actions reuse existing identity, onboarding, verification, Studio/RBAC, Page and financial contracts. Server-side policy is authoritative. Never grant privileged capability from a client-side role string or badge.
+
+## 4. Viewer foundation
+
+Obi's first experience must be complete before creator activation:
+
+- Register or use permitted guest experience; verify and recover through canonical Auth lifecycle.
+- Create/edit viewer profile; set privacy, notification and accessibility preferences.
+- Discover live, upcoming, replay, short-form, film, series, creator and event content through truthful catalogue/search surfaces.
+- Follow creators and Pages; manage follows and notification preferences.
+- Watch free, teaser, live, replay and VOD according to server-authoritative rights and entitlements.
+- Participate in chat, reactions, polls, reports and permitted multi-guest sessions under moderation policy.
+- Buy/claim tickets and passes, receive receipts, recover/claim guest purchases and see access in canonical wallet/library/My Seats.
+- Subscribe to eligible creator/Page memberships and live subscriptions; understand benefits, renewal, cancellation and access status.
+- Send gifts and tips where enabled; see clear pricing and confirmation, never confuse supporter recognition with identity verification.
+- Move between web/PWA and native clients using the same account, purchase, ticket and entitlement state.
+
+Guest access remains scoped and recoverable. Claim links must be secure, rate-limited and resistant to enumeration/replay. Do not require account creation where existing guest-first contracts permit access.
+
+## 5. Creator content and catalogue
+
+Obi creates and distributes multiple content forms through the canonical catalogue and publishing lifecycle:
+
+- Short-form vertical clips and social discovery assets.
+- Vlogs and episodic creator video.
+- Free, teaser, subscriber-only and paid VOD.
+- Films, series, episodes, trailers, replays and special releases.
+- Live recordings converted to replay/VOD after processing and rights/QC checks.
+- Challenge, competition, documentary, comedy, talk, podcast and faith-program formats.
+- Event pages, virtual premieres and exclusive screenings.
+
+All formats use shared media ingestion, metadata, rights, QC, moderation, publication, takedown, storage, playback and analytics contracts. Publishing enforces ownership/tenant isolation, review state, content policy, rights, territory, age, captions/accessibility and media processing as applicable. An upload form or player alone is not completion.
+
+**Paid VOD is in scope.** A vlogger or filmmaker may sell access to a video, film, episode, replay or collection through canonical commerce/entitlement. This is not a separate storefront or payment system.
+
+## 6. Live entertainment and broadcast formats
+
+The same broadcast domain should support, where configured capabilities and policies permit:
+
+- Instant and scheduled live shows; horizontal and vertical broadcasts.
+- Mobile/IRL streams, travel and field reporting.
+- Studio/encoder-based productions and multi-guest collaborations.
+- Interviews, comedy, podcasts, reactions, challenges and competitions.
+- Artist performances, concert streams, festivals and tour events.
+- Recurring faith/ministry broadcasts and scheduled community gatherings.
+- Ticketed, free, subscriber-only, PPV and hybrid/gated broadcasts.
+- Simulcast to approved external destinations through explicit capability-declared adapters.
+
+One canonical stream/event lifecycle, ingest abstraction, broadcast control room, moderation model, recording pipeline and playback authorization path serves these formats. Browser, mobile and encoder ingest are capabilities, not separate products. External metrics are labelled by source and never silently merged with DeGame-native analytics. Destination failure must not corrupt the DeGame-native event. Never silently fail over an in-flight payment or payout.
+
+## 7. Music and artist performance — explicit boundary
+
+Music performance, concerts, tours, festivals, artist pages and music-related live/VOD programming are in scope. **Music publishing is out of scope.** DeGame is not a music publishing company, label administration system or rights-ownership registry.
+
+A DeGame music library may let eligible creators/streamers select tracks for a show or livestream. This is a rights-managed platform capability, not a blanket licence. Each track/use is governed by recorded rights, permitted use, territory, platform/surface, live/VOD/replay/simulcast scope, term, attribution and takedown rules. If rights cannot be verified for the intended use, the track is not offered for that use. Live clearance does not imply replay, VOD, clips, downloads or external simulcast clearance.
+
+No music provider, catalogue owner, label, publisher, PRO/CMO or rights holder is hardcoded into product/domain logic. Future integrations use the provider fabric and approved rights contracts.
+
+## 8. Monetisation products and accounting separation
+
+Distinct commercial products with distinct terms, entitlements, pricing, accounting and lifecycle:
+
+1. Event tickets and digital passes.
+2. Exclusive screenings and virtual premieres.
+3. Paid VOD, films, episodes, replays and premium content.
+4. Recurring memberships and creator/Page subscriptions.
+5. Live subscriptions and subscriber benefits.
+6. Virtual gifts purchased and sent during eligible interactions.
+7. Direct tips/support contributions.
+8. Approved sponsorship/advertising products.
+
+Gifts, tips and subscriptions are explicit requirements. Gift catalogues may include prices, animations, live alerts, eligible leaderboards and supporter recognition. Direct tips remain distinct from gifts. Live subscriptions may provide subscriber badges, subscriber-only chat/content/live access, emotes, events or recognition where configured.
+
+Financial invariants:
+- Reuse one canonical wallet and immutable ledger; no second coin wallet, gift ledger, ticket ledger or creator balance system.
+- Gift purchase/delivery is server-authoritative and idempotent. Animation/client event is never proof of payment.
+- Subscription entitlements follow verified billing state, grace/cancellation/refund policy and webhook reconciliation.
+- Tips, gifts, tickets, paid VOD and subscriptions remain separately identifiable for reporting, fees, tax, refunds, chargebacks and settlement.
+- Virtual credits/rewards are not cash or withdrawable unless expressly approved by product/legal policy.
+- Supporter badges/leaderboards are not identity verification and do not imply Trust status.
+- Earnings, available/reserved balances, payout history and settlement reports derive from canonical ledger postings, not UI arithmetic.
+- Reserves, refunds, chargebacks, payout eligibility, FX, custody and provider dispatch obey the Unified Live Entertainment Contract and accepted financial controls. No use of customer/creator funds as operating float or lending capital without separate legal authority and explicit approval.
+
+## 9. Community, safety and moderation
+
+Audience lifecycle includes follows, comments, chat, reactions, polls, multi-guest participation, memberships, supporter recognition, reports, blocks, moderation, appeals and replay moderation where applicable.
+
+Provide creator/team moderator roles with least privilege, auditable actions, rate limits, spam/abuse controls, safety escalation, user reporting, appeal handling and age/territory/content restrictions. Gifts/tips do not buy immunity from moderation. AI may assist triage or recommendations only within accepted privacy, safety, human-review and cost controls; no autonomous regulated/high-impact decisions.
+
+## 10. Pages, teams and organisation
+
+As Obi grows, he may create or claim an official Page/business/production entity under the existing canonical Page contract. He may invite managers, producers, editors, moderators, finance staff and collaborators using individual identities and scoped, revocable permissions. Shared credentials are prohibited.
+
+Reuse identity, verification, seller identity, Studio, project, Page, audit and ledger systems. Trust (identity/Page/team verification), Paid (subscription/plan status) and Merit (achievement/partner status) badges remain separate. Milestones and plaques are calculated from authoritative server-side events and cannot be self-awarded. Physical plaque fulfilment is a separate operational process.
+
+## 11. Cross-device, notification and account lifecycle
+
+Web, PWA and native clients are surfaces over shared DeGame contracts, not separate accounts or business systems. Cover session restoration, refresh, sign-out, revocation, recovery, verification; secure deep links for events/content/tickets/Pages/invitations/recovery; push consent, device registration/revocation, server outbox delivery, retries and preferences; ticket recovery and consistent entitlement status; live/VOD player lifecycle, reconnect, background/foreground, expiry and denial.
+
+DeGame-controlled OTA is governed by the accepted signed-manifest, compatibility, staged-rollout and rollback contract; no vendor OTA dependency in product logic. Local notification scheduling is not proof of remote push delivery. Web checkout handoff is not proof of native checkout. Source/route presence is not device acceptance.
+
+## 12. Integrated Obi end-to-end scenario
+
+1. Discover DeGame and register as a viewer.
+2. Complete profile, contact verification and privacy/notification preferences.
+3. Discover creators, follow Pages and watch free/live/VOD content.
+4. Participate in community interactions and moderation-safe multi-guest sessions.
+5. Purchase/claim an event pass and retrieve it in My Seats/wallet on web and native.
+6. Watch ticketed live content and replay under entitlement, rights, territory and expiry policy.
+7. Send a gift and a direct tip; verify distinct receipts, supporter state and ledger treatment.
+8. Start a live subscription/membership; check renewal, cancellation and entitlement transitions.
+9. Apply for creator capability through existing onboarding/review.
+10. Receive only server-authorized creator grants and enter Studio.
+11. Publish a short-form clip and a vlog/VOD through media ingestion, rights/QC and catalogue.
+12. Schedule/run a vertical/mobile IRL stream; handle chat, reports, guests and moderation.
+13. Publish paid VOD/film/episode and sell access through canonical checkout/entitlement.
+14. Produce a recurring show or faith/community broadcast with schedule, notifications and replay.
+15. Create a ticketed virtual premiere/exclusive screening with sale windows, tiers, guest claim and protected playback.
+16. Organise a challenge/competition or large-scale show with production collaborators and event controls.
+17. Publish an artist/performance event or concert; use only music cleared for the exact intended use.
+18. Build a Page, verify eligible business identity, invite a team and exercise role boundaries/revocation.
+19. Review analytics, gifts/tips/subscriptions/VOD/ticket revenue, reserves, refunds and payout state.
+20. Execute payout only when eligibility, cleared funds, compliance and provider capability are verified; reconcile provider and ledger.
+21. Operate the creator organisation with recurring content, events, collaborators and audience continuity.
+22. Repeat core viewer/creator journeys across web/PWA/native, including failure, recovery and denied-access cases.
+
+## 13. Product boundaries and exclusions
+
+**In scope:** viewer-first identity, creator progression, short-form, vlogging, livestreaming, IRL, multi-guest, VOD/paid VOD, films/series, artist performances/concerts/tours, rights-managed creator music library, challenges/shows, recurring faith programming, community, tickets, screenings, memberships, subscriptions, gifts, tips, Pages, teams, organisation, analytics, settlement and native/web continuity.
+
+**Out of current scope:** music publishing, label administration and music-rights ownership business; live shopping and physical product sales during livestreams; physical product commerce/storefront inventory as an Obi requirement. Reconsider only through explicit founder-approved scope change.
+
+## 14. Architecture reconciliation rules
+
+Obi tests existing DeGame; it does not authorize parallel systems:
+- One canonical user/Auth identity and progressive capability grants.
+- One canonical Creator onboarding/review and verification process.
+- One canonical Page/organisation and RBAC model.
+- One canonical catalogue, media pipeline, rights/QC and publishing lifecycle.
+- One canonical live/event/recording/replay lifecycle.
+- One canonical ticket, checkout, payment, entitlement and refund path.
+- One canonical wallet and immutable ledger.
+- One canonical notification/outbox and delivery preference model.
+- One provider registry/Vault and typed capability adapters.
+- One shared web/native API contract and account lifecycle.
+- No provider/vendor/project/credential/host/URL hardcoding in product/domain logic.
+- No parallel Auth, wallet, ledger, ticketing, subscription, gift, media catalogue or creator account.
+- Preserve the existing Supabase project/Auth as current implementation adapter. This case study authorizes no new project, production DDL, migration repair/history mutation or production reset.
+- Do not change migration files or apply production schema changes as part of this documentation reconciliation.
+
+Existing contracts remain authoritative for exact semantics. This case study composes them and identifies gaps; it does not override ADRs or adopt conceptual schema proposals.
+
+## 15. Coverage and verification
+
+Obi is the primary cross-product acceptance spine, not the only acceptance suite. Every scenario step maps to user capability/authorization, route/screen and API, domain service and canonical persistence, provider capability/status, positive/denied/failure/timeout/retry/idempotency/recovery tests, audit/analytics provenance and web/PWA/native coverage.
+
+Use statuses NOT_AUDITED, SOURCE_ONLY, PARTIAL, BLOCKED and VERIFIED. Never mark the journey complete from UI/source presence, mocks, build or CI alone. External rights, payment, email, media, push, DNS and distribution dependencies must be explicit.
+
+Independent suites additionally cover guest viewers, ordinary viewers, creators without organisations, organisation owners/members, moderators, partners, administrators, age-restricted content where lawful, accessibility, security abuse, concurrency, provider outages, financial disputes/refunds, privacy/deletion and disaster recovery.
+
+## 16. Execution strategy
+
+The current Source-of-Truth Reconciliation remains the execution authority. Obi does not bypass current baseline, mobile-source audit or A2 migration-recovery gates. Keep the current queue cursor until prerequisites are honestly dispositioned.
+
+After baseline gates, implement and verify one vertical slice at a time in dependency order, reusing existing queue items:
+1. Viewer identity/profile/session and progressive capability model.
+2. Viewer discovery/follow/watch/library.
+3. Checkout, tickets, receipts, claim/recovery and entitlements.
+4. Protected playback, live/replay and media lifecycle.
+5. Community/chat/moderation and supporter interactions.
+6. Gifts, tips, subscriptions and ledger-backed monetisation.
+7. Creator onboarding, Studio, catalogue, short-form and VOD.
+8. Live/IRL, guests, scheduled shows and recording/replay.
+9. Paid VOD, premieres, screenings and event monetisation.
+10. Music rights/library and performance-event gates.
+11. Pages, teams, organisation, badges and milestones.
+12. Analytics, payout/reconciliation and operations.
+13. Native parity, deep links, push, OTA and release/device acceptance.
+
+A slice may run earlier only if the authoritative queue marks it independent and prerequisites are satisfied. Record links/evidence in QUEUE, STATE, LEDGER and NAV_MAP. Never call DeGame ready until the complete release gate passes.
+
+## 17. Definition of Obi completion
+
+Obi is complete only when every in-scope scenario has an implemented real journey connected to canonical domain/persistence; correct server authorization, tenant isolation, rights and entitlements; verified positive and negative/failure/recovery behavior; financial conservation and ledger reconciliation; rights/QC/moderation/operational safeguards; cross-device behavior proven on supported runtimes; exact-commit T1–T5 + PG evidence and read-back; and no unresolved P0/P1 defect or unowned external dependency.
+
+**Obi complete is not synonymous with DeGame production-ready.** DeGame additionally requires independent persona coverage, full security/accessibility/performance/resilience, legal and operational readiness, restore/recovery, domain/runtime verification and formal release GO/NO-GO.
