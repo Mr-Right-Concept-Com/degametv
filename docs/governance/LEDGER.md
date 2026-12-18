@@ -1013,3 +1013,11 @@
 - BLOCKED (1): the phone's generated Supabase client `expo/integrations/supabase/client.ts` is produced by the platform at the start of the next run; the Supabase Auth phone/server binding installer refuses to run without it, so every phone operation answers 500 and sign-in is not built.
 - BLOCKED (2): the phone API contract generator (`scripts/gen-api.ts`, `apiContractPlugin`) cannot load route modules under this repository's Vite 8 + Nitro configuration (bun: `findPackageJSON` missing from `node:module`; node: `outsideEmitter` undefined in `createServerModuleRunner`; dev host: untransformed `import.meta.glob`). `expo/lib/api.gen.ts` therefore does not exist, the plugin is NOT registered in `vite.config.ts`, and the written "What's on" screen is parked at `docs/mobile/whats-on-screen.tsx.txt`.
 - Next action: after the phone Supabase client exists, run the Supabase Auth Expo binding install, resolve contract generation, restore the parked screen to `expo/app/index.tsx`, then verify `listWhatsOn` with and without a bearer.
+
+## DEG-BUILD-002 — Portable server artifact written to dist/ (2026-12-18)
+
+- Scope: the build check rejected the build because no `dist/` directory was produced. Nitro output root moved from `.output` to `dist` (`vite.config.ts`); `start`/`preview` scripts, `scripts/tanstack-start-smoke.mjs` and the ADR-018/ADR-019 start-entry wording now name `dist/server/index.mjs`. Runtime stays the same hosting-neutral Nitro Node server; no vendor preset, database or auth change.
+- Base SHA: 7ac8de67db54eae7aaa621bf748505bb2e070d0c.
+- [RUNTIME-LOCAL] `npm run build` exit 0; `dist/server/index.mjs`, `dist/public/index.html`, `sw.js`, `manifest.webmanifest` present; `.output` no longer produced.
+- [RUNTIME-LOCAL] `npm run test:start:smoke` exit 0: "TanStack Start SSR routes and PWA assets passed smoke checks."
+- [UNVERIFIED] Whether the hosted publish step serves this Node server artifact; only the dist-check precondition was addressed. PG: not applicable (no database change).
