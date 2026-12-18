@@ -16,7 +16,8 @@ on:
       - scripts/generate-native-tanstack-routes.mjs
       - tests/e2e/**
       - playwright.config.ts
-      - supabase/functions/_shared/**
+      - supabase/functions/**
+      - supabase/config.toml
       - .github/workflows/tanstack-dependency-preflight.yml
 
 permissions:
