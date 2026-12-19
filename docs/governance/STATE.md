@@ -1105,3 +1105,9 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Remaining replay failures must be corrected against the canonical schema without fake admin identities, fake runtime settings, placeholder provider tables or weakened security assertions.
 
 **Slice disposition:** replay workflow update — T1 exact read-back PASS, T2 pending, T3 not applicable to workflow code, T4/T5 not tested. JSONB migration — T1 exact read-back PASS, T2 replay pending, T3/PG production type read-back PASS, T4/T5 not tested. Neither slice is VERIFIED. No production migration applied in this continuation.
+
+## 2026-12-19 — DEG-17-OBI-001A event-timezone sub-slice
+
+- Implemented commit `60c6195904452a75e27f5b53a6bbcb5a560960c4` (`src/pages/MovieLanding.tsx`). Event detail now formats scheduled date/time in the canonical event timezone read from `public_screenings_catalog.event_timezone`; absent/invalid timezone safely falls back to viewer timezone, and invalid timestamp does not fabricate a date.
+- T1 exact commit diff/read-back PASS; blob `e4ec06f08a659e15b13783b3e0e8c34b8aed7990`. T2 local lint/typecheck/tests/build NOT RUN. T3/PG read-only live schema confirmed `event_timezone` column exists; five public screenings currently `published` / `upcoming`; no database changes. T4 timezone edge-case tests NOT RUN. T5 browser/runtime NOT RUN. No CI run triggered.
+- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED; Screen 2 remains PARTIAL and uncertified. Next: add focused formatter tests and run local T2/T4/T5 when supported. The main baseline cursor remains `DEG-BASE-002`; approved independent 17-screen bypass remains active for safe source-only work. Creator/Page storefronts remain blocked pending canonical public ownership/publication contracts.
