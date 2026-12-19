@@ -796,3 +796,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - `MovieLanding` now accepts only absolute HTTPS URLs for event poster, banner, trailer and cast imagery; invalid, malformed or non-HTTPS values resolve to an empty image source, while gallery URLs are filtered through the same rule. This prevents unsafe schemes from reaching CSS image or iframe sources and keeps URL handling provider-neutral.
 - Commit `1753363317b16563bd9b2008b731599fb0f27e00`; exact read-back blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b` PASS.
 - No database/API/provider contract changed. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; add focused URL allow/deny tests and validate legitimate media URLs in browser before acceptance.
+
+
+### 2026-12-19 — DEG-17-OBI-002I event notification request isolation
+
+- `MovieLanding` now invalidates in-flight notification submissions on event route change, clears submitting/confirmation state and closes a trailer dialog when the event changes. A stale response from the prior event can no longer confirm subscription for the newly displayed event.
+- Commit `fd15989f314e26891947707d97b0761fae24b58f`; exact read-back blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` PASS.
+- Existing `screening_notifications` unique `(screening_id,email)` contract previously read-only confirmed; no DB change. T1 PASS; T2/T4/T5 NOT TESTED; T3/PG contract inspection PASS. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
