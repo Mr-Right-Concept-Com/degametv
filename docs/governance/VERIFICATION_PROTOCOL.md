@@ -126,3 +126,15 @@ For each applicable slice, use ADR-017 T1–T5 + PG and verify:
 7. Native: physical iOS/Android purchase return/deep links, protected player, remote push, session revocation, OTA compatibility/rollback and binary upgrade.
 
 Illustrative table names/status enums, Redis scripts, heartbeat values, 4K/DRM claims and provider availability are not acceptance contracts. A mock stream, static QR, client gate, redirect or source-only test cannot pass T4/T5.
+
+
+## 8. Founder-approved live-database-first verification override — ADR-021
+
+This section supersedes any earlier section of this protocol that directs ordinary verification, migration replay or destructive fixtures to an isolated/disposable/ephemeral database. Do not create or use a separate disposable database as the normal workflow.
+
+- T3/PG database inspection and verification use the existing canonical live DeGame database, primarily through read-only PostgreSQL inspection and safe, non-destructive behavior probes.
+- Each DB-affecting feature slice must include its forward-only migration in GitHub with the feature code, apply that migration to the canonical live database during the same slice, then immediately read back schema, migration ledger, roles, grants, RLS, constraints, indexes, routines and relevant behavior.
+- Never mutate real customer, identity, wallet, payment, ticket, entitlement, creator or financial records to create test fixtures. Do not reset production, rewrite migration history, weaken security or run destructive tests against live data.
+- If a verification case requires destructive fixture semantics, redesign it as a non-destructive contract/read-back proof where possible; otherwise record that exact test as NOT TESTED/BLOCKED. Do not move it to a disposable database.
+- Destructive or irreversible live changes remain separately approval-gated with a specific recovery plan. An unsafe migration blocks only the affected DB-dependent slice; independent UI/API work continues.
+- ADR-017 T1–T5 + PG, exact-commit read-back and honest evidence states remain mandatory. This override changes the target database/workflow, not the proof standard.
