@@ -1471,3 +1471,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Screen 11 / `/studio/live/manage`: the provider-confirmed broadcast lifecycle badge is now exposed as a polite, atomic status region with an accessible name. State changes such as encoder connected/disconnected, live, ending and replay processing can be announced without forcing focus movement. No lifecycle state is inferred or changed.
 - Commit `f324b66e89b6c7bd3ff895384ea4f4a01e705329`; exact blob `4f46a29f0b5bbb3e3b019b8d26d0f1f9197af2d0`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4 screen-reader announcement behavior NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending axe and assistive-technology validation.
+
+
+### 2026-12-19 — DEG-17-OBI-011C Studio control-room action failure recovery
+
+- Screen 11 / `/studio/live/manage`: rejected transport/runtime promises from live pricing save and provider stream-termination requests are now caught and logged with stable diagnostics. Pricing failure is explicitly ambiguous and asks the creator to refresh event details before retrying; stream-end failure retains the existing encoder grant/state and asks the creator to refresh provider status before retrying. No optimistic price, ended lifecycle or replay draft is fabricated.
+- Commit `d14f6cc4a202db3232ed169c46acb9b8f394b067`; exact blob `1a7e04f4f2c447ab73fd02198f0be05cb705faf6`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration contract change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4 rejected/ambiguous transport paths NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending mocked network rejection and live non-destructive status refresh tests.
