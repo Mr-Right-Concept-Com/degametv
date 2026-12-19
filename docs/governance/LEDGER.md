@@ -1348,3 +1348,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - `LifecycleBanner` resets event-scoped waitlist form state on screening ID change and rejects stale async completion from a prior event using a monotonically increasing request sequence.
 - Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`; blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec`; exact read-back PASS.
 - Existing `event_waitlist` schema/index/RLS insert policy was inspected read-only; no DB change. T1 PASS; T2/T4/T5 NOT TESTED; PG read-only PASS. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## DEG-17-OBI-002H — Event media URL validation (2026-12-19)
+
+- Added HTTPS-only URL normalization in `src/pages/MovieLanding.tsx` for poster, banner, trailer, cast photo and gallery sources. Invalid or unsafe schemes are not rendered.
+- Commit `1753363317b16563bd9b2008b731599fb0f27e00`; blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b`; exact read-back PASS.
+- No DB/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. PARTIALLY_IMPLEMENTED / UNVERIFIED pending URL unit tests and browser validation.
