@@ -20,18 +20,18 @@ const dns=async(db:ReturnType<typeof createClient>,name:string,type:"TXT"|"CNAME
  const {data:bindings,error}=await db.rpc("get_service_provider_runtime_config",{p_capability:"dns_resolution"});
  if(error)throw new Error("dns_provider_unavailable");
  const providers=Array.isArray(bindings)?bindings:[];
- const provider=providers.find((item:{enabled?:boolean;health_status?:string;base_url?:string;endpoints?:Record<string,unknown>})=>item.enabled===true&&item.health_status==="healthy"&&typeof item.base_url==="string"&&typeof item.endpoints?.resolve==="string");
+ const provider=providers.find((item:{base_url?:string;endpoints?:Record<string,unknown>})=>typeof item.base_url==="string"&&typeof item.endpoints?.resolve==="string");
  if(!provider)throw new Error("dns_provider_unavailable");
  const credential=typeof provider.credential==="string"?provider.credential:null;
  const headers:Record<string,string>={"Content-Type":"application/json","Accept":"application/json"};
  if(credential)headers[typeof provider.settings?.credential_header==="string"?provider.settings.credential_header:"Authorization"]=(typeof provider.settings?.credential_prefix==="string"?provider.settings.credential_prefix:"Bearer ")+credential;
- const response=await fetch(providerUrl(provider.base_url,provider.endpoints.resolve as string),{method:"POST",headers,body:JSON.stringify({name,type}),signal:AbortSignal.timeout(10000)});
+ const response=await fetch(providerUrl(provider.base_url,provider.endpoints.resolve as string),{method:"POST",headers,body:JSON.stringify({name,type}),redirect:"manual",signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw new Error("dns_provider_unavailable");
  const parsed=DnsResponse.safeParse(await response.json());
  if(!parsed.success)throw new Error("dns_response_invalid");
  return parsed.data.answers.filter(answer=>!answer.type||answer.type.toUpperCase()===type).map(answer=>answer.data.replace(/^"|"$/g,"").replace(/\\.$/,"").toLowerCase());
 };
-type DomainConfig={rootDomain:string;verificationRecordPrefix:string;routingTarget:string;sslCallbackUrl:string};
+type DomainConfig={rootDomain:string;verificationRecordPrefix:string;routingTarget:string|null;sslCallbackUrl:string|null};
 const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfig>=>{
  const {data,error}=await db.from("platform_settings").select("setting_key,setting_value").in("setting_key",["public_site_url","domain_settings"]);
  if(error)throw new Error("domain_configuration_unavailable");
@@ -43,11 +43,13 @@ const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfi
  const cfg=settings&&typeof settings==="object"&&!Array.isArray(settings)?settings as Record<string,unknown>:{};
  const rootDomain=origin.hostname.toLowerCase().replace(/^www\./,"");
  const verificationRecordPrefix=typeof cfg.verificationRecordPrefix==="string"?cfg.verificationRecordPrefix:"_domain-verification";
- const routingTarget=typeof cfg.routingTarget==="string"?cfg.routingTarget.trim().toLowerCase().replace(/\.$/,""):"";
- const sslCallbackUrl=typeof cfg.sslCallbackUrl==="string"?cfg.sslCallbackUrl:"";
- const callback=sslCallbackUrl?new URL(sslCallbackUrl):null;
- if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(verificationRecordPrefix)||!routingTarget||!callback||callback.protocol!=="https:"||callback.username||callback.password)throw new Error("domain_settings_incomplete");
- return {rootDomain,verificationRecordPrefix,routingTarget,sslCallbackUrl:callback.toString()};
+ const routingTarget=typeof cfg.routingTarget==="string"?cfg.routingTarget.trim().toLowerCase().replace(/\.$/,""):null;
+ const sslCallbackUrl=typeof cfg.sslCallbackUrl==="string"?cfg.sslCallbackUrl.trim():"";
+ let callback:string|null=null;
+ if(sslCallbackUrl){const parsed=new URL(sslCallbackUrl);if(parsed.protocol!=="https:"||parsed.username||parsed.password)throw new Error("domain_settings_invalid");callback=parsed.toString();}
+ if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(verificationRecordPrefix))throw new Error("domain_settings_invalid");
+ if(routingTarget&&!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(routingTarget))throw new Error("domain_routing_target_invalid");
+ return {rootDomain,verificationRecordPrefix,routingTarget,sslCallbackUrl:callback};
 };
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -106,7 +108,7 @@ Deno.serve(async req=>{
   const host=p.hostname.toLowerCase().replace(/\.$/,"");
   const config=await domainConfig(db).catch(()=>null);if(!config)return json(503,{error:"Canonical domain settings are incomplete."});
   if(host.includes("/")||host.includes(":")||host===config.rootDomain||host.endsWith("."+config.rootDomain)||!host.includes(".")||!(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)))return json(400,{error:"A valid external custom domain is required."});
-  const dnsTarget=config.routingTarget;
+  const dnsTarget=config.routingTarget;if(!dnsTarget)return json(503,{error:"Custom-domain routing target is not configured."});
 
   const token=crypto.randomUUID()+"."+crypto.randomUUID(),tokenHash=await hash(token);
   const {data:domain,error:saveError}=await db.from("release_domains").upsert({tenant_id:content.tenant_id,content_id:content.id,subdomain:content.slug,hostname:host,domain_kind:"custom_domain",status:"pending_dns",verification_status:"PENDING_DNS",verification_token_hash:tokenHash,dns_target:dnsTarget,ssl_status:"not_requested",updated_at:new Date().toISOString()},{onConflict:"content_id,domain_kind"}).select("id,hostname,verification_status,dns_target").single();
@@ -120,7 +122,8 @@ Deno.serve(async req=>{
  if(!owned&&!adminRoles?.length)return json(403,{error:"You cannot verify another creator's domain."});
  if(domain.domain_kind!=="custom_domain"||!domain.verification_token_hash)return json(409,{error:"This domain does not require custom DNS verification."});
  try{
-  const [txt,cnames,ips]=await Promise.all([dns(db,(await domainConfig(db)).verificationRecordPrefix+"."+domain.hostname,"TXT"),dns(db,domain.hostname,"CNAME"),dns(db,domain.hostname,"A")]);
+  const config=await domainConfig(db);if(!config.sslCallbackUrl)return json(503,{error:"SSL callback configuration is incomplete."});
+  const [txt,cnames,ips]=await Promise.all([dns(db,config.verificationRecordPrefix+"."+domain.hostname,"TXT"),dns(db,domain.hostname,"CNAME"),dns(db,domain.hostname,"A")]);
   const txtHashes=await Promise.all(txt.map(v=>hash(v)));
   const tokenVerified=txtHashes.includes(domain.verification_token_hash);
   const target=(domain.dns_target??"").toLowerCase().replace(/\.$/,"");
@@ -134,7 +137,7 @@ Deno.serve(async req=>{
   const provider=Array.isArray(providers)?providers[0]:null;
   if(providerError||!provider?.credential||!provider?.base_url||!provider.endpoints?.add_domain){await db.from("release_domains").update({verification_error:"DNS is verified, but no complete domain_ssl provider binding is configured.",updated_at:new Date().toISOString()}).eq("id",domain.id);return json(503,{error:"DNS is verified, but no complete domain_ssl provider binding is configured. Domain remains non-active."});}
   await db.from("release_domains").update({verification_status:"PROVISIONING_SSL",ssl_status:"provisioning",last_verification_at:new Date().toISOString(),verified_at:new Date().toISOString(),verification_error:null,updated_at:new Date().toISOString()}).eq("id",domain.id);
-  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:"POST",headers:{"Authorization":"Bearer "+provider.credential,"Content-Type":"application/json","Idempotency-Key":"degametv-domain:"+domain.id},body:JSON.stringify({domain:domain.hostname,projectId:provider.settings?.projectId??null,domainId:domain.id,verification:"dns_verified",callbackUrl:(await domainConfig(db)).sslCallbackUrl}),signal:AbortSignal.timeout(20000)});
+  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:"POST",headers:{"Authorization":"Bearer "+provider.credential,"Content-Type":"application/json","Idempotency-Key":"degametv-domain:"+domain.id},body:JSON.stringify({domain:domain.hostname,projectId:provider.settings?.projectId??null,domainId:domain.id,verification:"dns_verified",callbackUrl:config.sslCallbackUrl}),signal:AbortSignal.timeout(20000)});
   if(!provision.ok){const detail=(await provision.text()).slice(0,300);await db.from("release_domains").update({verification_status:"FAILED",ssl_status:"failed",verification_error:"SSL provider rejected domain provisioning: "+detail,updated_at:new Date().toISOString()}).eq("id",domain.id);return json(502,{error:"SSL provisioning provider rejected the domain.",status:"FAILED"});}
   const providerResult=await provision.json().catch(()=>({}));
   if(providerResult?.status==="active"&&typeof providerResult.certificateExpiresAt==="string"){
