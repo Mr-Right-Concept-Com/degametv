@@ -761,3 +761,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Source commit `31ad14a4a0a3165c4d657d2057876745e626c58c`; exact current blob read-back `cfe9057b9544c8697abaae227ee72e43e55a7a6a` PASS.
 - Canonical live PG read-only inspection: `screening_comments` has RLS SELECT policy for public/authorized visibility, but `has_table_privilege` reports SELECT=false for both anon and authenticated; INSERT=true for both. This means comments cannot currently be read by those client roles despite the policy. Grant correction is a production privilege change and is NOT performed without explicit approval. The UI now reports a retryable unavailable state instead of a false empty state. No DB mutation.
 - T1 PASS; T2 NOT TESTED; T3/PG read-only PASS with privilege gap found; T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; comment read access remains BLOCKED on approval for least-privilege grant reconciliation.
+
+
+### 2026-12-19 — DEG-17-OBI-002D comment form accessibility
+
+- Added explicit accessible names, required semantics and nickname autocomplete to the event comment nickname and message fields in `src/pages/MovieLanding.tsx`; existing client length limits remain unchanged.
+- Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`; exact read-back blob `12b32a13fce8f718f883dec91d090ca60559cb9f` PASS.
+- No database/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and browser tests. Existing comments SELECT privilege gap remains separately approval-gated.
