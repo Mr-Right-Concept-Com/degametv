@@ -660,3 +660,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Broadcast lifecycle accessibility (source verified; runtime unverified)
 
 - `src/pages/studio/StudioLive.tsx` exposes provider-confirmed lifecycle changes in a named, polite, atomic status region; focus is not moved. Commit `f324b66e89b6c7bd3ff895384ea4f4a01e705329`, exact source read-back PASS. No DB contract changed; screen-reader/axe/browser checks NOT TESTED.
+
+
+## Screen 11 — Control-room action recovery (source verified; runtime unverified)
+
+- `src/pages/studio/StudioLive.tsx` catches transport failures for live pricing saves and provider stream termination, logs stable diagnostics, and avoids claiming success or clearing the encoder grant without provider confirmation. Commit `d14f6cc4a202db3232ed169c46acb9b8f394b067`, exact source read-back PASS. No DB contract changed; T2/T4/T5 NOT TESTED.
