@@ -1485,3 +1485,12 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Change:** catalogue and scheduled-event loading indicators now use named polite status regions; spinner SVGs are decorative. Visible “Loading…” metric text and loading behavior are unchanged.
 - **Source:** commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`; blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; exact-commit T1 read-back PASS.
 - **Verification:** T1 PASS; T2 local NOT TESTED (manual post-batch preflight planned); T3/PG NOT APPLICABLE; T4 screen-reader/keyboard tests NOT TESTED; T5 browser/runtime NOT TESTED. No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-014A Studio Team identity-generation isolation
+
+- **Route/file:** `/studio/team` — `src/pages/studio/StudioTeam.tsx`.
+- **Behavior:** team reads use a monotonically increasing load generation and authenticated owner ID. Old account responses cannot overwrite current state; sign-out clears account, member, invitation, event and banner state. The route shows a named loading status until current-user data is ready. Invite/banner form drafts reset on identity change; stale invite, role, revoke and banner action completions are ignored before UI feedback or old-user reload.
+- **Source evidence:** commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact-commit read-back PASS.
+- **Authorization:** existing creator-onboarding membership and role checks unchanged; no DB/API/provider/migration change.
+- **Verification:** T1 PASS; T2 local NOT TESTED (manual post-batch preflight planned); T3/PG NOT APPLICABLE; T4 owner/admin/member/invitation and A→B stale-response tests NOT TESTED; T5 browser/runtime NOT TESTED. PARTIALLY_IMPLEMENTED / UNVERIFIED.
