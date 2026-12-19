@@ -10,7 +10,7 @@ const navItems = [
   { label: 'Create', href: '/studio/create', icon: PlusCircle },
   { label: 'My Catalogue', href: '/studio/movies', icon: Film },
   { label: 'Events & Screenings', href: '/studio/screenings', icon: CalendarDays },
-  { label: 'Live Control Room', href: '/studio/live', icon: Radio },
+  { label: 'Live Control Room', href: '/studio/live/manage', icon: Radio },
   { label: 'Team & Promotion', href: '/studio/team', icon: Users },
   { label: 'Fan Blast', href: '/studio/fan-blast', icon: Megaphone },
   { label: 'Analytics', href: '/studio/analytics', icon: BarChart3 },
