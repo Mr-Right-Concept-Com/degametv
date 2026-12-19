@@ -713,3 +713,12 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **Build/typecheck telemetry:** workflow `50530432672` failed on the initial commit due to a missing JSX closing tag. Follow-up workflow `50530542497` passed production build but failed project typecheck on unrelated `BuyTicket.tsx:213` and `ContentLanding.tsx:196-197`; later SSR/E2E steps were skipped. No `StudioLive.tsx` type error was listed. CI remains supplementary.
 - **Database/API/provider topology:** unchanged. No new table, migration, grant, policy, RPC, function, provider binding or deployment.
 - **Verification:** corrected exact source read-back PASS; independent T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Route behavior remains PARTIAL / UNVERIFIED pending local static and authenticated browser tests.
+
+
+## 2026-12-19 — Screen 12 Creator Dashboard identity scope
+
+- **Route:** `/studio/` → `src/routes/studio/index.tsx` → `src/pages/studio/StudioDashboard.tsx`.
+- **Data sources:** existing authenticated `content.creator_id = auth.uid()` catalogue query, existing `wallet_balance_by_currency` RPC and existing screenings query; no data contract changed.
+- **Identity behavior:** dashboard results/errors are rendered only when their stored owner ID matches the current authenticated user. Sign-out clears prior state; stale async effects are cancelled. The nested TierUpgradeCard is only mounted once current-user dashboard data is ready.
+- **Source evidence:** `DEG-17-OBI-012A`, commits `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`.
+- **Topology:** no database, RLS, RPC, API, provider or migration change. T1 PASS; T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 12 remains PARTIAL / UNVERIFIED.
