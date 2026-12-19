@@ -1469,3 +1469,11 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 3. `DEG-17-OBI-014A` — Studio Team identity-generation isolation.
 4. `DEG-17-OBI-015A` — Wallet & Earnings identity isolation and payout-form clearing.
 5. Screen 11 remaining preview/telemetry/moderation work is blocked on authoritative provider/API contracts. Screen 13/17 Page/achievement work remains blocked on canonical Page ownership and achievement registry contracts.
+
+
+## 2026-12-19 — DEG-17-OBI-012B Creator Dashboard metric provenance wording
+
+- **Route/file:** `/studio` — `src/pages/studio/StudioDashboard.tsx`.
+- **Change:** renamed “Audience views” to “Content views”. The existing calculation sums per-title `view_count`; it does not establish unique audience members. Calculation, query and data source are unchanged.
+- **Source:** commit `1622265636dd55c750547dc0fcee7197f73dfcdd`; blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; exact-commit T1 read-back PASS.
+- **Verification:** T1 PASS; T2 local NOT TESTED (manual post-batch preflight planned); T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED pending metric/UI regression tests.
