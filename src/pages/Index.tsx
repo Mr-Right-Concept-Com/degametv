@@ -40,7 +40,7 @@ function formatStartsIn(target: Date, now: number): string {
 
 function LiveNowSection({ screenings, loading }: { screenings: Screening[]; loading: boolean }) {
   return (
-    <section className="border-b border-white/5 bg-[#0b0b0b] py-8 sm:py-10" aria-labelledby="live-now-heading">
+    <section className="border-b border-white/5 bg-background py-8 sm:py-10" aria-labelledby="live-now-heading">
       <div className="container mx-auto px-5">
         <div className="mb-5 flex items-center justify-between gap-3">
           <div>
@@ -262,16 +262,16 @@ export default function Index() {
     <MainLayout>
       <PromoBanner placement="home" />
       {/* Hero */}
-      <section className="relative isolate min-h-[560px] overflow-hidden bg-[#090909] animate-fade-in sm:min-h-[620px]">
+      <section className="relative isolate min-h-[560px] overflow-hidden bg-background animate-fade-in sm:min-h-[620px]">
         <div
           aria-hidden="true"
-          className={`absolute inset-0 -z-20 bg-gradient-to-br from-[#171717] via-[#090909] to-black ${featuredScreening?.banner_url || featuredScreening?.poster_url ? 'bg-cover bg-center opacity-55' : ''}`}
+          className={`absolute inset-0 -z-20 bg-gradient-to-br from-card via-background to-background ${featuredScreening?.banner_url || featuredScreening?.poster_url ? 'bg-cover bg-center opacity-55' : ''}`}
           style={featuredScreening?.banner_url || featuredScreening?.poster_url
             ? { backgroundImage: `url(${featuredScreening.banner_url || featuredScreening.poster_url})` }
             : undefined}
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/85 to-black/35" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-transparent to-black/20" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/85 to-background/35" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-transparent to-background/20" />
         <div className="container relative z-10 mx-auto flex min-h-[560px] flex-col items-start justify-center px-5 py-16 sm:min-h-[620px] sm:py-20">
           <Badge className="mb-5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-semibold tracking-[.18em] text-white backdrop-blur sm:mb-7 sm:text-xs">
             FEATURED ON DEGAME
