@@ -68,6 +68,9 @@ export default function MovieLanding() {
     setLoading(true);
     setLoadError(false);
     setScreening(null);
+    setComments([]);
+    setNewComment({ nickname: '', comment: '' });
+    setNotifySubmitted(false);
     const load = async () => {
       try {
         let resolvedSlug = slug;
