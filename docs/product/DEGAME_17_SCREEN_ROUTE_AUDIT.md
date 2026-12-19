@@ -444,3 +444,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 waitlist state isolation
 
 `DEG-17-OBI-002G` resets `LifecycleBanner` waitlist state when the event changes and ignores stale async completion from a previous event. Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`; exact blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec` read-back PASS. No database mutation; existing unique index and insert policy were verified read-only. T2/T4/T5 not tested.
+
+
+## 2026-12-19 — Screen 2 event media URL boundary
+
+`DEG-17-OBI-002H` validates event media sources as absolute HTTPS URLs before rendering poster, banner, trailer, cast and gallery assets. Invalid/unsafe schemes are suppressed. Commit `1753363317b16563bd9b2008b731599fb0f27e00`; exact blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b` read-back PASS. No DB/API contract changed; T2/T4/T5 not tested. Add URL allow/deny tests and browser validation before acceptance.
