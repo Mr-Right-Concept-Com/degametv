@@ -463,3 +463,14 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - Hero artwork: canonical record `banner_url` / `poster_url` only; if neither is present, a local gradient is used. No hardcoded third-party image URL.
 - Commit: `a23036f4701ba1164bd2966a168c20c0a51a9f50`; exact source read-back blob `1fbcb78e13e82406544107e6e372fa48baa50c5b`.
 - This is a narrow source improvement; route, full data path, visual parity, runtime and authenticated behavior remain unverified under ADR-017.
+
+
+## 2026-12-19 — Screen 2 event-timezone formatter mapping
+
+- Route: `/movie/:slug`.
+- Page: `src/pages/MovieLanding.tsx`.
+- Canonical read path: `fetchCatalogRows` → `public_screenings_catalog.event_timezone`.
+- Shared formatter: `src/lib/events/format-screening-date.ts`.
+- Test coverage added: `tests/e2e/event-timezone.spec.ts` (configured IANA timezone, invalid-zone fallback and malformed timestamp).
+- Source commits: `817e4222ecae96900f40cb6ee38b94b3601b62fc`, `78556eed090699aef62bc7ae7c3be2ecb210733b`, `42f234d0c7bf44a3f123afe8ac0cad1a586a637c`.
+- Canonical DB contract was read-only verified. Tests/runtime are not yet executed; this route remains PARTIAL / UNVERIFIED.
