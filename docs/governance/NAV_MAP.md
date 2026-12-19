@@ -525,3 +525,10 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - Route: `/movie/:slug` (`MovieLanding`). Source `src/pages/MovieLanding.tsx`, commit `3f081455097770d0b47a97daba4392630e0b295a`, blob `93607a249e5c826e3329bf483484fb8ac8005e5f`.
 - Event-scoped state reset: comments, comment draft and notify-me success state are cleared when slug changes. No API/schema/provider/DB object changed.
 - Verification: T1 exact read-back PASS; T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-002B event notification
+
+- Route `/movie/:slug`, `MovieLanding` notification submission now validates trimmed email, caps length at 255, prevents duplicate in-flight submission and presents a loading/retryable error state. Existing unique `(screening_id,email)` database contract is preserved.
+- Source commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`, blob `7540d135d0f7927814226c1346a287174e9c6ee4` exact read-back PASS.
+- PG read-only schema/index/RLS insert-policy inspection PASS; no DB object changed. T2/T4/T5 NOT TESTED. Status partial/unverified.
