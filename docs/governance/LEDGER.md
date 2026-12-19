@@ -1320,3 +1320,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Commit `31ad14a4a0a3165c4d657d2057876745e626c58c`; exact read-back blob `cfe9057b9544c8697abaae227ee72e43e55a7a6a`.
 - PG read-only evidence: RLS SELECT policy exists but anon/authenticated `has_table_privilege(...,'select')` is false; INSERT privilege is true. No production change. Grant fix requires explicit approval and must preserve RLS policy conditions.
 - T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only PASS with a privilege discrepancy identified. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; read capability BLOCKED pending approval.
+
+
+## DEG-17-OBI-002D — Comment form accessibility (2026-12-19)
+
+- Added explicit `aria-label`, required semantics and nickname autocomplete to comment form controls in `src/pages/MovieLanding.tsx`.
+- Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`; blob `12b32a13fce8f718f883dec91d090ca60559cb9f`; exact read-back PASS.
+- No database/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
