@@ -1206,3 +1206,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Commit `31ad14a4a0a3165c4d657d2057876745e626c58c`; exact blob read-back `cfe9057b9544c8697abaae227ee72e43e55a7a6a` PASS.
 - T1 PASS. T2 NOT TESTED; T4/T5 NOT TESTED. PG read-only inspection PASS but found anon/authenticated lack SELECT privilege on `screening_comments` while the table's RLS SELECT policy exists; both roles have INSERT. No grant/schema/data change was made. Resolving SELECT requires an explicit production privilege-change approval; do not bypass RLS.
 - Disposition PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: approval-gated least-privilege SELECT grant correction, then test public/authorized visibility and denial for invite-only/unentitled users.
+
+
+## 2026-12-19 — DEG-17-OBI-002D comment form accessibility
+
+- `src/pages/MovieLanding.tsx`: added accessible names, required attributes and nickname autocomplete to comment fields.
+- Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`; exact blob read-back `12b32a13fce8f718f883dec91d090ca60559cb9f` PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE (no DB contract changed). Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Existing `screening_comments` SELECT grant gap remains approval-gated.
