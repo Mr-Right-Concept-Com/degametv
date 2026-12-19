@@ -574,3 +574,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 
 - Home route `src/pages/Index.tsx` now consumes `event_timezone` from `public_screenings_catalog` and uses shared `formatScreeningTime` from `src/lib/events/format-screening-date.ts`. Added focused cases in `tests/e2e/event-timezone.spec.ts`. Exact source blobs read back: utility `0cd407fe3684c9fd82e9f469fb2249451d501f23`; tests `11144acab019a6e8c96066984915ec2151247e90`; Home `56978ac972833b1f29b88238d7446d834bdc4990`.
 - Live PG read-only field presence confirmed; no schema change. Runtime/test verification remains open.
+
+
+## 2026-12-19 — Home lifecycle filtering topology
+
+- `Index.tsx` upcoming and featured rails now use the canonical lifecycle projection when present and exclude non-upcoming records; existing `event_timezone` rendering remains wired. Source commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`, blob `10177da15edcb0d2de24e084bef402ac19f1bbec` exact read-back PASS. PG read-only catalogue evidence; no schema change. Runtime acceptance open.
