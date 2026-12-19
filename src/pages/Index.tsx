@@ -263,7 +263,13 @@ export default function Index() {
       <PromoBanner placement="home" />
       {/* Hero */}
       <section className="relative isolate min-h-[560px] overflow-hidden bg-[#090909] animate-fade-in sm:min-h-[620px]">
-        <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-55" style={{ backgroundImage: `url(${featuredScreening?.banner_url || featuredScreening?.poster_url || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1800&auto=format&fit=crop'})` }} />
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 -z-20 bg-gradient-to-br from-[#171717] via-[#090909] to-black ${featuredScreening?.banner_url || featuredScreening?.poster_url ? 'bg-cover bg-center opacity-55' : ''}`}
+          style={featuredScreening?.banner_url || featuredScreening?.poster_url
+            ? { backgroundImage: `url(${featuredScreening.banner_url || featuredScreening.poster_url})` }
+            : undefined}
+        />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/85 to-black/35" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-transparent to-black/20" />
         <div className="container relative z-10 mx-auto flex min-h-[560px] flex-col items-start justify-center px-5 py-16 sm:min-h-[620px] sm:py-20">
