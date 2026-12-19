@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-015A` (READY). Screen 14 Team workspace now isolates asynchronous reads and local form state by authenticated identity, with server authorization unchanged. Next, apply the same stale-response and sign-out protection to Wallet & Earnings, including clearing local payout details on identity loss. No financial contract or ledger behavior may change.
+**Current cursor:** `DEG-17-OBI-015B` (READY). Wallet & Earnings now isolates balances, payout history, contributions and payout form state by authenticated identity; the existing wallet ledger and withdrawal/refund contracts are unchanged. Next, add an accessible name to the existing financial loading state, then run one controlled full preflight and reconcile all batch dispositions.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -1026,3 +1026,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Source commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact-commit T1 read-back PASS.
 - Existing `creator-onboarding` server-side membership/role checks are unchanged. No DB/API/provider/migration contract change. T2 local NOT TESTED; manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 owner/admin/member/invitation and A→B stale-response tests NOT TESTED; T5 browser/runtime NOT TESTED.
 - Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending authenticated team permission and identity-switch E2E.
+
+
+### 2026-12-19 — DEG-17-OBI-015A Wallet & Earnings identity and payout-form isolation
+
+- Screen 15 / `/studio/earnings`, `src/pages/studio/StudioEarnings.tsx`: wallet balances, payout history, contributions and errors are gated by the authenticated user ID and a request generation. Old requests cannot overwrite a newer identity; sign-out clears all financial arrays and sensitive local payout fields (bank name, account number/IBAN, account holder, amount and currency). Identity changes reset the form, errors and busy states. Withdrawal/refund actions ignore stale completions and preserve the existing canonical wallet/withdrawal/refund APIs.
+- Source commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`; blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration contract change. T2 local NOT TESTED; manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 account-switch, payout validation, refund ownership and financial-state tests NOT TESTED; T5 authenticated browser/runtime NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending financial E2E and identity-switch tests.
