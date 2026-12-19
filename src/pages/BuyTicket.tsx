@@ -666,10 +666,11 @@ export default function BuyTicket() {
                 </div>
 
                 {/* Methods */}
-                <div className="space-y-2">
+                <div className="space-y-2" role="group" aria-label="Available payment methods">
                   {user && (
                     <button
                       type="button"
+                      aria-pressed={selectedPayment === 'personal_wallet'}
                       disabled={!walletCanPay}
                       onClick={() => setSelectedPayment('personal_wallet')}
                       className={`w-full p-3.5 border-2 rounded-xl transition-all flex items-center gap-3 ${selectedPayment === 'personal_wallet' ? 'border-primary bg-primary/5 shadow-sm' : 'border-border'} ${walletCanPay ? '' : 'opacity-60 cursor-not-allowed'}`}
@@ -721,6 +722,8 @@ export default function BuyTicket() {
                   {eligiblePaymentMethods.map((m) => (
                     <button
                       key={m.id}
+                      type="button"
+                      aria-pressed={selectedPayment === m.id}
                       disabled={!m.available}
                       onClick={() => m.available && setSelectedPayment(m.id)}
                       className={`w-full p-3.5 border-2 rounded-xl transition-all flex items-center gap-3 ${
