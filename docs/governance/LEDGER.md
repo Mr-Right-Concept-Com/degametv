@@ -1327,3 +1327,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Added explicit `aria-label`, required semantics and nickname autocomplete to comment form controls in `src/pages/MovieLanding.tsx`.
 - Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`; blob `12b32a13fce8f718f883dec91d090ca60559cb9f`; exact read-back PASS.
 - No database/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## DEG-17-OBI-002E — Semantic event schedule (2026-12-19)
+
+- Event schedule in `src/pages/MovieLanding.tsx` now uses a semantic `<time dateTime>` element around the existing localized formatter output.
+- Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; blob `c461c900f6aae3132ddda1bba160743229997f32`; exact read-back PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
