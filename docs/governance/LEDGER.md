@@ -1533,14 +1533,13 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 
 - **Changed file:** `src/pages/studio/StudioLive.tsx` only.
 - **Route:** `/studio/live/manage`.
-- **Change:** derived one canonical active-broadcast state set from the existing provider lifecycle statuses. The Creator event selector now remains disabled while lifecycle verification is pending/unavailable or when the selected event has an active provider-managed broadcast. A visible status message explains the lock. The recoverable provider-stop branch uses the same derived active-state predicate.
-- **Source commit:** `8224c526f5c3465470c9d06fc7532207ad72832b`; **blob:** `0c4cca6f0582a3712cf5147666ddecd46a4773a6`. Exact-commit read-back PASS; commit diff confirms one source file.
-- **T1:** PASS — source file fetched at exact commit and expected active-state, selector-lock and explanatory-message markers confirmed.
-- **T2:** NOT TESTED — no local npm/lint/typecheck/test/build execution interface in this connected GitHub session. No claim of static correctness.
+- **Change:** derived one canonical active-broadcast state set from the existing provider lifecycle statuses. The Creator event selector remains disabled while lifecycle status is pending/unavailable or when the selected event has an active provider-managed broadcast. A visible status message explains the lock. The recoverable stop branch uses the same active-state predicate.
+- **Initial source commit:** `8224c526f5c3465470c9d06fc7532207ad72832b`; **blob:** `0c4cca6f0582a3712cf5147666ddecd46a4773a6`. Exact-commit read-back PASS.
+- **Build failure and correction:** push workflow `50530432672` ran `npm run build` and failed because the initial selector replacement omitted `</SelectContent>`. This defect was corrected in single-file commit `33328cdc6a644d003174ca8cfa40ff6991d1aeaf`; corrected blob `ad3030b0b042f1c31c9760c96d1aa5306604e88a`. Exact-commit read-back confirms `</SelectContent></Select></div>` is present and the malformed sequence is absent. No post-fix build result is available.
+- **T1:** PASS — corrected source fetched at exact commit; expected active-state guard, selector lock, visible explanation and restored JSX closing tag confirmed.
+- **T2:** independent local lint/typecheck/tests/build NOT TESTED (no local execution interface in this connected GitHub session). CI build for the initial commit FAILED as above; this is supplementary evidence only, not acceptance. Post-fix CI result NOT OBSERVED.
 - **T3/PG:** NOT APPLICABLE — no database contract, query, migration, grant, RLS or persisted data changed.
 - **T4:** NOT TESTED — component/browser tests for active-after-reload, lifecycle loading/error, inactive lifecycle and provider-stop interaction remain required.
 - **T5:** NOT TESTED — no authenticated browser or real runtime session available.
-- **Live database:** no queries or writes required for this presentation-only guard; no production mutation.
-- **Provider/runtime:** no provider call or Edge Function deployment changed; provider status remains sourced from the existing canonical lifecycle RPC.
-- **CI:** no workflow manually dispatched. Immediate push-run lookup returned no run; existing source path is included in the TanStack dependency-preflight workflow filter. CI, if later observed, remains supplementary only.
+- **Live database/provider:** no database queries or writes, provider call, Edge Function deployment or activation occurred.
 - **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. Stop before the next product slice under ADR-017. Required next action: execute focused static and browser verification, then resume the ordered Screen 11 queue only after recording the evidence-backed disposition.
