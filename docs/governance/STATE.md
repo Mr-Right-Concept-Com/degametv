@@ -1372,3 +1372,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Screen 11 / `/studio/live/manage`: the Creator event selector now has a stable trigger ID associated with its visible label, improving keyboard/screen-reader identification without changing event selection or permission behavior.
 - Commit `175eb604e262d8f068cde85fc48ee8c8591712e5`; exact blob `42e5c21e8d6fdfe2740cd14fab4c455a1cb24435`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 accessibility/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending keyboard and assistive-technology checks.
+
+
+### 2026-12-19 — DEG-17-OBI-011E Studio Live Control Room navigation
+
+- Screen 11: the Studio sidebar's “Live Control Room” item now targets the existing `/studio/live/manage` route. It previously pointed at `/studio/live`, which is a legacy redirect into the live-create flow, not the actual control room. This reconnects the existing navigation affordance to the canonical control-room component without adding a route or changing authorization.
+- Commit `b5abc4503168a277e3d8cfef028c934bd4089ac1`; exact blob `37ac974a6b325cb78f7365f9ad0ae9f3af5d889f`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 route/type/build checks NOT TESTED; T3/PG NOT APPLICABLE; T4 authenticated navigation and redirect parity NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending route and role E2E.
