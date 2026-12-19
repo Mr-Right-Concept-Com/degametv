@@ -1442,3 +1442,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Screen 10 / Studio Live setup: rejected network/runtime promises from the existing `media-provider-control` provisioning call are now caught, logged with a stable diagnostic, and surfaced as an ambiguous provisioning state. Creators are told to refresh event status before retrying; the existing persisted idempotency key and provider capability boundary are preserved. Success copy no longer names a specific provider.
 - Commit `27300d6906dd972afc0d4b7303f1ae0263e81691`; exact blob `07fee0c9288cbd8aaed9c2f9601f318488f94ea3`; T1 exact read-back PASS.
 - No DB/API/provider activation/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; real provider, timeout, idempotent retry and device/encoder tests remain open.
+
+
+### 2026-12-19 — DEG-17-OBI-010B stale encoder request isolation
+
+- Screen 10 / Studio Live setup: encoder provisioning now uses a monotonically increasing request sequence. Results from an earlier event are ignored after the creator starts a new production; stale completion cannot overwrite the new event's encoder grant or clear the newer request's loading state. Starting a new production invalidates any prior provisioning request. A duplicate provisioning attempt is rejected while the current request is active.
+- Commit `ee129150ef5e8648e046367abdb97331879f917d`; exact blob `676490646e79b2744605b49f8fef29bcabf2ace3`; T1 exact read-back PASS.
+- No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending race-condition and runtime tests.
