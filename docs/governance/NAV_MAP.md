@@ -685,3 +685,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Recoverable provider stop after page reload (source/contract verified; runtime unverified)
 
 - Control room can request stop by selected screening when its one-time encoder grant is absent after reload. `media-provider-control` resolves the stream by both authenticated creator ID and existing `live_streams.screening_id`; direct stream-ID stop remains compatible and no key is reissued. Backend commit `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`, frontend commit `0cddae1d4bc7a39a55b75738529a099a30dcdf95`, exact source read-back PASS. Live PG read-only confirms the existing UUID column; no schema change. Owner-isolation, provider and browser tests NOT TESTED; function not deployed.
+
+
+## Screen 11 — Authoritative stream timing display (source/contract verified; runtime unverified)
+
+- Studio control room now displays provider-confirmed actual start/end times and, while encoder-disconnected, the server-provided reconnect grace expiry using semantic `<time>` elements. Invalid/missing values are suppressed. Commit `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`, exact source read-back PASS. Existing RPC contract read-only verified; UI tests NOT TESTED.
