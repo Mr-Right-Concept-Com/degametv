@@ -1416,3 +1416,15 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - T1 exact-commit source read-back PASS for all ten product commits. T2 lint/typecheck/Deno/tests/build NOT TESTED. T3/PG read-only confirmed existing `live_streams.screening_id` UUID column and `get_my_live_stream_lifecycle(uuid)` return contract; no DDL, grants, policies or migration changes. T4 ownership/denial/idempotency/network/race/accessibility paths NOT TESTED. T5 browser, deployed Edge Function, encoder and assistive-technology runtime NOT TESTED. The Edge Function source change was NOT deployed.
 - No database write/migration, provider activation, secret mutation, deployment, customer communication, payment operation or GitHub Actions workflow was initiated.
 - Disposition: 10 PARTIALLY_IMPLEMENTED / UNVERIFIED; 0 VERIFIED. Screen 11 remains active. Live preview, destination/ingest health, audio/bitrate/frame-drop telemetry, moderation/chat/polls and role-scoped controls require verified canonical provider/API contracts before implementation; do not invent data or activate a provider.
+
+
+## 2026-12-19 — DEG-17-OBI-011K active-broadcast event selection lock
+
+- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED; Screen 11 remains the active execution cursor. This is one source slice, not a screen-completion claim.
+- **Route/file:** `/studio/live/manage` — `src/pages/studio/StudioLive.tsx`.
+- **Behavior:** creator-event selection is locked while the selected event's provider lifecycle check is pending or unavailable, and while the authoritative lifecycle response indicates an active provider-managed broadcast. The active state set is shared with the recoverable stream-stop UI. A visible explanation tells the creator to wait for verification or end the stream before switching events.
+- **Source evidence:** commit `8224c526f5c3465470c9d06fc7532207ad72832b`; blob `0c4cca6f0582a3712cf5147666ddecd46a4773a6`; exact-commit read-back PASS. Queue tracking commit `77d6c2b91acf3e6d750baa2a3a0c4fd09c487870`.
+- **Verification:** T1 PASS (single-file commit and exact source read-back). T2 NOT TESTED (no local execution interface available through the connected GitHub tools). T3/PG NOT APPLICABLE (presentation guard only; no DB contract touched). T4 NOT TESTED (active-after-reload, pending/error, ended/draft and provider-stop interaction not executed). T5 NOT TESTED (authenticated browser/runtime not available).
+- **Database/provider/deployment:** no SQL, migration, live DB write, provider activation, Edge Function deployment, secret change or deployment action.
+- **CI/cost:** no workflow was manually dispatched. The source path matches the existing TanStack dependency-preflight push filter; its run was not present in the immediate post-commit workflow lookup. CI is supplementary and cannot replace T1–T5/PG.
+- **Stop-the-line:** do not begin 011L until local static/build checks and focused authenticated/browser tests have been executed and this slice has an evidence-backed T2/T4/T5 disposition. Existing Screen 11 preview/telemetry/moderation gaps remain blocked on authoritative provider/API contracts; do not fabricate metrics or UI.
