@@ -722,3 +722,10 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **Identity behavior:** dashboard results/errors are rendered only when their stored owner ID matches the current authenticated user. Sign-out clears prior state; stale async effects are cancelled. The nested TierUpgradeCard is only mounted once current-user dashboard data is ready.
 - **Source evidence:** `DEG-17-OBI-012A`, commits `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`.
 - **Topology:** no database, RLS, RPC, API, provider or migration change. T1 PASS; T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 12 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 2/3 typecheck source repairs
+
+- **Screen 2 route:** `/content/:id` → `src/pages/ContentLanding.tsx`. The existing loading, load-error and not-found branches now narrow `content` before poster/trailer property access. Source `d59d82c04715b202512e8ffdde8d531e4e3af1bb`, blob `f3b5847934c07a2303da5c9366a45bb3df72b670`.
+- **Screen 3 route:** `/buy/:slug` → `src/pages/BuyTicket.tsx`. The personal-wallet balance RPC uses an async `await`/try/catch/finally flow compatible with its Supabase PromiseLike return contract. Source `27e0a5621287e54210d4a1c312d34e1d376ce650`, blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`.
+- Both exact source read-backs PASS. No DB/RLS/RPC/provider/migration contract changed. T2 local NOT TESTED; post-fix CI results pending/cancelled at the time of recording. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Both screens remain PARTIAL / UNVERIFIED.
