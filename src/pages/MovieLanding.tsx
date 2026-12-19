@@ -274,7 +274,9 @@ export default function MovieLanding() {
               {screening.screening_date && (
                 <span className="flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
-                  {formatScreeningDate(screening.screening_date, screening.event_timezone) || 'Date to be announced'}
+                  <time dateTime={screening.screening_date}>
+                    {formatScreeningDate(screening.screening_date, screening.event_timezone) || 'Date to be announced'}
+                  </time>
                 </span>
               )}
               {screening.age_rating && (
