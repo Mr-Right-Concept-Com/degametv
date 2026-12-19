@@ -1503,3 +1503,18 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Source:** commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`; blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact-commit T1 read-back PASS.
 - **Verification:** T1 PASS; T2 local NOT TESTED (manual post-batch preflight planned); T3/PG NOT APPLICABLE; T4 account-switch, payout validation, refund ownership and financial-state tests NOT TESTED; T5 authenticated browser/runtime NOT TESTED.
 - **Financial integrity:** no wallet table, balance RPC, withdrawal RPC, refund function, provider, database, RLS, migration or production ledger changed. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-015B Wallet & Earnings accessible loading status
+
+- **Route/file:** `/studio/earnings` — `src/pages/studio/StudioEarnings.tsx`.
+- **Change:** the existing wallet loading indicator now exposes a named status region (“Loading wallet and earnings”); the spinner SVG is decorative. Financial data and loading behavior are unchanged.
+- **Source:** commit `9f57a6641c3221a11d1f16c7d053fcd72ff7b58d`; blob `035673f8439fd124fbe24f3c50de9d9152f334fa`; exact-commit T1 read-back PASS.
+- **Verification:** T1 PASS; T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4 screen-reader/keyboard tests NOT TESTED; T5 browser/runtime NOT TESTED. No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+## 2026-12-19 — Batch target reached (10 slices)
+
+- **Completed source/governance slices:** `DEG-17-OBI-011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`, and `DEG-CI-008`.
+- **Project-level verification already observed:** workflow `50531317889` PASS for production build, TypeScript application, Nitro SSR/PWA smoke and TanStack authenticated-navigation Playwright E2E. This run covered the corrected Screen 2/3 sources and Screen 12 identity guard, but preceded the later 012B/012C/014A/015A/015B changes.
+- **Remaining batch verification:** one manual `workflow_dispatch` on current main is required to cover the final page-level source changes and validate the narrowed workflow configuration. Feature-specific T4/T5 checks remain open; no product feature is certified complete.
+- **Stop:** stop after the one controlled preflight and its evidence read-back at the 10-slice target. Do not start another product slice in this batch.
