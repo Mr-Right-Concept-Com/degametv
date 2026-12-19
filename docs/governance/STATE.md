@@ -1255,3 +1255,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Added shared `formatScreeningTime`; extended the existing timezone Playwright suite with configured-zone, invalid-zone fallback and malformed-date cases; Home now requests and renders the event's configured timezone.
 - Exact source read-backs PASS: utility commit `061f82e964531c2308ed57d52f2d6b1d6db26dae`, blob `0cd407fe3684c9fd82e9f469fb2249451d501f23`; tests final commit `92694a77dba4a80dad36b640c120b0924979b7fc`, blob `11144acab019a6e8c96066984915ec2151247e90`; Home commit `d4fc2f66ddc51db354644296a1616073e1e6c782`, blob `56978ac972833b1f29b88238d7446d834bdc4990`.
 - T1 PASS. T2 NOT TESTED; T3/PG read-only PASS: canonical public catalogue exposes `event_timezone` text; no DB mutation. T4/T5 NOT TESTED. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-001F Home lifecycle filtering
+
+- `src/pages/Index.tsx` now excludes non-upcoming lifecycle states from upcoming/featured rails instead of relying only on a future timestamp.
+- Commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`; exact blob `10177da15edcb0d2de24e084bef402ac19f1bbec` PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only live catalogue check found lifecycle field and currently published/upcoming rows; no DB change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
