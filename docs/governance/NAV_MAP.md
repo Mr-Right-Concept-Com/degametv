@@ -553,3 +553,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## 2026-12-19 — Screen 2 lifecycle copy
 
 - `LifecycleBanner` cancellation message no longer promises a completed refund without transaction evidence; viewers are directed to their order's refund status. Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`, blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` exact read-back PASS. No DB/payment change. T2/T4/T5 NOT TESTED; partial/unverified.
+
+
+## 2026-12-19 — Screen 2 waitlist lifecycle
+
+- `LifecycleBanner` now resets waitlist input and confirmation state per screening and ignores stale prior-screening submissions. Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`, blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec` exact read-back PASS. Existing event_waitlist schema/index/policy read-back PASS; no DB change. T2/T4/T5 NOT TESTED; partial/unverified.
