@@ -1334,3 +1334,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Event schedule in `src/pages/MovieLanding.tsx` now uses a semantic `<time dateTime>` element around the existing localized formatter output.
 - Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; blob `c461c900f6aae3132ddda1bba160743229997f32`; exact read-back PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## DEG-17-OBI-002F — Cancellation status copy (2026-12-19)
+
+- `src/components/cinema/LifecycleBanner.tsx` no longer claims all ticket holders have been refunded on event cancellation; the UI now directs viewers to the order for current refund status.
+- Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d`; exact read-back PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. No financial state changed. PARTIALLY_IMPLEMENTED / UNVERIFIED.
