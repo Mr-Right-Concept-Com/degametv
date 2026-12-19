@@ -224,6 +224,8 @@ export default function Index() {
 
   const now = Date.now();
   const upcomingScreenings = screenings.filter(screening => {
+    const lifecycle = screening.lifecycle?.toLowerCase();
+    if (lifecycle && lifecycle !== 'upcoming') return false;
     if (!screening.screening_date) return false;
     const date = new Date(screening.screening_date).getTime();
     return Number.isFinite(date) && date >= now;
