@@ -617,3 +617,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## Screen 8 — Creator identity gate (source/contract read-back; behavior unverified)
 
 - `StudioSubmit` distinguishes a failed profile identity-status query from a successful query where `kyc_status` is not verified; both paths fail closed before submission. Live PG confirms the `profiles.kyc_status` text column and authenticated SELECT table privilege. Commit `446856b3582909b352df25989be6051df7e8ca4c`, exact read-back PASS. Row-level behavior, static, functional and runtime tests remain NOT TESTED.
+
+
+## Screen 9 — Studio event schedule/pricing controls (source verified; runtime unverified)
+
+- `StudioSubmit` event date/time, admission price, replay price and replay window controls have associated labels/IDs; the admission-model choice group uses its visible heading as its accessible name. Commit `a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d`, exact read-back PASS. No DB change; accessibility/runtime checks NOT TESTED.
