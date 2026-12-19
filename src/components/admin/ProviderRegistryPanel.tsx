@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
 
-type Capability = 'payments'|'identity'|'bank_verification'|'video_delivery'|'email'|'live_streaming'|'fx_rates'|'storage'|'cdn'|'drm'|'sms'|'push'|'geolocation'|'analytics'|'ai_text'|'ai_moderation'|'ai_embeddings';
+type Capability = 'payments'|'identity'|'bank_verification'|'video_delivery'|'email'|'live_streaming'|'fx_rates'|'storage'|'cdn'|'drm'|'sms'|'push'|'geolocation'|'analytics'|'ai_text'|'ai_moderation'|'ai_embeddings'|'dns_resolution'|'domain_ssl';
 type Provider = { id:string; capability:Capability; provider_key:string; enabled:boolean; is_live:boolean; base_url:string|null; endpoints:Record<string,unknown>; settings:Record<string,unknown>; updated_at:string; removed_at:string|null; priority:number; hasTestCredential:boolean; hasLiveCredential:boolean; hasTestWebhookSecret:boolean; hasLiveWebhookSecret:boolean; health_status:'unknown'|'healthy'|'unhealthy'; health_checked_at:string|null; health_error:string|null; secretVersions:Array<{secret_kind:string;version:number;created_at:string;retired_at:string|null}> };
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -24,9 +24,10 @@ const capabilities: {value:Capability;label:string}[] = [
   {value:'storage',label:'Object storage'},{value:'cdn',label:'Content delivery network'},{value:'drm',label:'Digital rights management'},
   {value:'sms',label:'SMS delivery'},{value:'push',label:'Push notifications'},{value:'geolocation',label:'Geolocation'},{value:'analytics',label:'Analytics'},
   {value:'ai_text',label:'AI text generation'},{value:'ai_moderation',label:'AI moderation'},{value:'ai_embeddings',label:'AI embeddings'},
+  {value:'dns_resolution',label:'DNS resolution'},{value:'domain_ssl',label:'Domain SSL provisioning'},
 ];
 const ProviderSchema = z.object({
-  id: z.string(), capability: z.enum(['payments','identity','bank_verification','video_delivery','email','live_streaming','fx_rates','storage','cdn','drm','sms','push','geolocation','analytics','ai_text','ai_moderation','ai_embeddings']),
+  id: z.string(), capability: z.enum(['payments','identity','bank_verification','video_delivery','email','live_streaming','fx_rates','storage','cdn','drm','sms','push','geolocation','analytics','ai_text','ai_moderation','ai_embeddings','dns_resolution','domain_ssl']),
   provider_key: z.string(), enabled: z.boolean(), is_live: z.boolean(), base_url: z.string().nullable(),
   endpoints: z.record(z.string(), z.unknown()), settings: z.record(z.string(), z.unknown()), updated_at: z.string(),
   removed_at: z.string().nullable(), priority: z.number(), hasTestCredential: z.boolean(), hasLiveCredential: z.boolean(),
@@ -111,7 +112,7 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
     catch(e: unknown){toast.error(errorMessage(e, 'Provider operation failed'));}finally{setSaving(false);}
   };
   return <div className="space-y-4">
-    <Card><CardHeader><CardTitle className="text-base">Unified provider registry</CardTitle><CardDescription>One runtime control plane for payments, identity, banking, media, live streaming, email and foreign exchange. Save test keys first, run a health check even while disabled, then enable test mode. Add live keys and switch to live only after a successful health check. Secrets stay in Vault and changes apply immediately without a rebuild.</CardDescription></CardHeader>
+    <Card><CardHeader><CardTitle className="text-base">Unified provider registry</CardTitle><CardDescription>One runtime control plane for payments, identity, banking, media, live streaming, email, DNS resolution and SSL provisioning. Save test keys first, run a health check even while disabled, then enable test mode. Add live keys and switch to live only after a successful health check. Secrets stay in Vault and changes apply immediately without a rebuild. DNS and SSL use the same configurable endpoint, credential and webhook contracts; select any compatible provider.</CardDescription></CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2"><Label>Capability</Label><Select value={capability} onValueChange={v=>{if(isCapability(v))setCapability(v)}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{capabilities.map(c=><SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-2"><Label>Provider adapter key</Label><Input value={providerKey} onChange={e=>setProviderKey(e.target.value.trim().toLowerCase())} placeholder="Your provider adapter identifier"/></div>
