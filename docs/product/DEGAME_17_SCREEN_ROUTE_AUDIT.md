@@ -414,3 +414,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 event-route transition refinement
 
 `DEG-17-OBI-002A` committed `src/pages/MovieLanding.tsx` change `3f081455097770d0b47a97daba4392630e0b295a`: event comments, draft input and notify-me confirmation are reset when the event slug changes. This prevents previous-event state from persisting during navigation. Exact blob read-back PASS. Static/build, browser transition and runtime checks remain NOT TESTED; Screen 2 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 2 premiere notification refinement
+
+`DEG-17-OBI-002B` updates `src/pages/MovieLanding.tsx` to validate a trimmed email address (max 255), expose accessible email input semantics, serialize submissions, and show an explicit retryable failure state. Duplicate `(screening_id,email)` remains treated as already subscribed. Source commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`; exact blob `7540d135d0f7927814226c1346a287174e9c6ee4` read-back PASS. Live PG read-only inspection confirmed the existing table/index/insert policy; no DB mutation. T2/T4/T5 not tested; Screen 2 remains partial/unverified.
