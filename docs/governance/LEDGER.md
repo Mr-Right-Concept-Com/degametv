@@ -1549,30 +1549,31 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 ### 2026-12-19 — DEG-17-OBI-012A creator dashboard identity-scoped data
 
 - **File:** `src/pages/studio/StudioDashboard.tsx`; **route:** `/studio`.
-- **Finding:** the previous implementation left catalogue, screening and earnings state in component memory when `userId` became absent; a different user could also render one frame before the effect cleared the old data. The nested `TierUpgradeCard` maintained its own account/commission state and was mounted throughout the transition.
-- **Change:** added a data-owner identity key; the dashboard only renders data/errors when the key matches the current authenticated user. Identity loss clears arrays/errors and cancels the effect. The tier card now unmounts until the current identity's dashboard query completes.
-- **Source commits:** `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`. Exact source read-back PASS.
-- **T1:** PASS — final exact-commit source read-back confirmed identity owner key, render guard, sign-out clearing and conditional tier-card mount.
-- **T2:** independent local lint/typecheck/tests/build NOT TESTED. Workflow `50530850937` was queued at last lookup; no result was available at recording time.
-- **T3/PG:** NOT APPLICABLE — existing `creator_id = userId` content query, existing wallet RPC and screening contract unchanged; no DB schema, RLS or data change.
-- **T4:** NOT TESTED — sign-out, account A→B switch, slow old response completion and nested card isolation need authenticated/component tests.
-- **T5:** NOT TESTED — no authenticated browser/device runtime.
-- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. No achievement/badge placeholders or new analytics data were introduced. Screen 12 remains partial pending independent verification.
-
-
+- **Finding:** prior component state could survive sign-out or an A→B identity transition for a render; the nested TierUpgradeCard had its own account/commission state and was mounted throughout the transition.
+- **Change:** added a data-owner identity key; catalogue, screenings, earnings and error summaries render only when the stored owner matches the current authenticated user. Identity loss clears old state and cancels stale effects. TierUpgradeCard unmounts until current-user dashboard data is ready.
+- **Source:** commits `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact read-back PASS.
+- **T1:** PASS. **T2:** workflow `50531317889` PASS — production build, TypeScript, Nitro SSR/PWA smoke and TanStack authenticated-navigation E2E. **T3/PG:** NOT APPLICABLE (no contract changes). **T4:** specific sign-out/A→B/stale-response tests NOT TESTED. **T5:** product browser/device runtime NOT TESTED.
+- No DB/API/provider/migration changes. No badge/achievement placeholders. PARTIALLY_IMPLEMENTED / UNVERIFIED.
 ### 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
 
 - **File/route:** `src/pages/ContentLanding.tsx` — `/content/:id`.
-- **Change:** moved existing loading, load-error and not-found returns before poster/trailer property access on nullable content.
+- **Change:** moved loading, load-error and not-found returns before poster/trailer property access on nullable content.
 - **Source:** initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; currency fallback correction `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final render-tail cleanup `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; final blob `3de18b25673224e7ce58fd09f06523be50f69088`; exact read-back PASS.
-- **Build telemetry:** `50531033363` failed on the initial truncated currency fallback. `50531179541` failed on a duplicated render tail in the intermediate correction. The final cleanup removes that tail; post-cleanup build not yet observed.
-- **T1:** PASS. **T2:** local checks NOT TESTED; post-cleanup CI pending. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
+- **Build telemetry:** runs `50531033363` and `50531179541` exposed intermediate defects; final run `50531317889` PASS — production build, TypeScript, Nitro SSR/PWA smoke and TanStack navigation E2E.
+- **T1:** PASS. **T2:** supplementary CI PASS; independent local checks NOT TESTED. **T3/PG:** NOT APPLICABLE. **T4/T5:** feature-specific error/not-found/browser tests NOT TESTED.
 - No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
-
 ### 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
 
 - **File/route:** `src/pages/BuyTicket.tsx` — `/buy/:slug`.
 - **Change:** replaced the Supabase RPC `PromiseLike` `.then().catch().finally()` chain with an async IIFE using `await` and `try/catch/finally`. Existing Zod validation, active flag, currency resolution, wallet state and failure recovery are retained.
 - **Source:** commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact read-back PASS.
-- **T1:** PASS. **T2:** local checks NOT TESTED; both prior workflows failed at ContentLanding build before typecheck. A post-cleanup build/typecheck run is pending. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
+- **T1:** PASS. **T2:** workflow `50531317889` PASS — production build, TypeScript, Nitro SSR/PWA smoke and TanStack navigation E2E. Ticket checkout, wallet failure/retry and payment-return tests NOT TESTED. **T3/PG:** NOT APPLICABLE. **T4/T5:** feature-specific tests NOT TESTED.
 - No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+### 2026-12-19 — DEG-CI-008 TanStack preflight trigger and concurrency hardening
+
+- **Workflow:** `.github/workflows/tanstack-dependency-preflight.yml`.
+- **Change:** replaced broad `src/**` and `tests/e2e/**` push filters with explicit dependency, route-tree, router/auth-boundary, generator and TanStack navigation-spec paths. Removed self-triggering on workflow-file edits. Concurrency now keys on `github.ref` and cancels superseded same-ref runs. Manual `workflow_dispatch` remains.
+- **Source:** commit `acdafb820b6f387ae8802c957c31b5d3394d82a4`; blob `918cf1f2c6968f72efe32554a3edc3f3ef1aaedf`; exact read-back PASS.
+- **Verification:** successful run `50531317889` used the prior workflow definition; narrowed path filter/concurrency behavior is not yet tested. YAML/action validation NOT TESTED; one controlled post-batch dispatch required.
+- No application, DB, provider or migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
