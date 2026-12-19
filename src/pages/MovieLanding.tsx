@@ -30,6 +30,16 @@ const screeningRowSchema = z.object({
  review_count:z.number().nullable().optional(), lifecycle:z.string().nullable().optional(), replay_price_ngn:z.number().nullable().optional(),
  replay_price_usd:z.number().nullable().optional(), replay_access_hours:z.number().nullable().optional(), base_currency:z.string().nullable().optional(),
 }).passthrough();
+const safeHttpsUrl = (value: string | null | undefined): string => {
+  if (!value?.trim()) return '';
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.toString() : '';
+  } catch {
+    return '';
+  }
+};
+
 type Screening = {
  id:string; title:string; slug:string; description:string; poster_url:string; banner_url:string; trailer_url:string;
  screening_date:string; event_timezone?:string|null; release_date:string; duration:number; location_pricing:{nigeria:number;international:number};
@@ -98,11 +108,13 @@ export default function MovieLanding() {
         const castValue = z.array(castMemberSchema).safeParse(parseJson(data.cast_crew));
         const galleryValue = z.array(z.string().url()).safeParse(parseJson(data.gallery_images));
         const normalized: Screening = {
-          id:data.id,title:data.title,slug:data.slug,description:data.description??'',poster_url:data.poster_url??'',
-          banner_url:data.banner_url??'',trailer_url:data.trailer_url??'',screening_date:data.screening_date??'',event_timezone:data.event_timezone,
+          id:data.id,title:data.title,slug:data.slug,description:data.description??'',poster_url:safeHttpsUrl(data.poster_url),
+          banner_url:safeHttpsUrl(data.banner_url),trailer_url:safeHttpsUrl(data.trailer_url),screening_date:data.screening_date??'',event_timezone:data.event_timezone,
           release_date:data.release_date??'',duration:data.duration??0,
           location_pricing:pricingValue.success?{nigeria:pricingValue.data.nigeria??0,international:pricingValue.data.international??0}:{nigeria:0,international:0},
-          status:data.status,cast_crew:castValue.success?castValue.data:[],gallery_images:galleryValue.success?galleryValue.data:[],
+          status:data.status,
+          cast_crew:castValue.success?castValue.data.map(member=>({...member,photo_url:safeHttpsUrl(member.photo_url)})):[],
+          gallery_images:galleryValue.success?galleryValue.data.map(safeHttpsUrl).filter(Boolean):[],
           age_rating:data.age_rating??'',star_rating:data.star_rating??0,review_count:data.review_count??0,
           lifecycle:data.lifecycle??undefined,replay_price_ngn:data.replay_price_ngn,replay_price_usd:data.replay_price_usd,
           replay_access_hours:data.replay_access_hours,base_currency:data.base_currency,
