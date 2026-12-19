@@ -1296,3 +1296,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Open Screen 3 contract:** seat selection/hold is not yet wired into checkout. Live `reserve_screening_seat` requires authenticated `auth.uid()` and exactly one verified ticket/pending-order binding. Do not create a guessed guest flow or claim a hold. Trace the existing pending-order/auth path before adding checkout seat selection. Preserve the server's atomic uniqueness contract.
 - **No screen/Obi step certified.** Screens 1–4 remain partial until full T1–T5 + PG evidence. Creator/Page storefronts remain gated by canonical Page ownership/publication contract.
 
+
+
+## DEG-17-OBI-002A — Event-route state isolation (2026-12-19)
+
+- Outcome: implemented one client-state correctness fix in `src/pages/MovieLanding.tsx`.
+- Behavior: clear comments, comment draft and notify-me confirmation on event slug transition; avoids stale event-specific UI leaking into the next event loading state.
+- Source commit: `3f081455097770d0b47a97daba4392630e0b295a`; exact blob: `93607a249e5c826e3329bf483484fb8ac8005e5f`.
+- T1 exact SHA/blob read-back PASS. T2 static/build NOT TESTED; T3/PG NOT APPLICABLE; T4 browser transition NOT TESTED; T5 runtime NOT TESTED. No DB/provider/migration changes. Next: execute static/build and route-switch functional/runtime checks.
