@@ -702,3 +702,13 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - `/studio/live/manage` → `src/pages/studio/StudioLive.tsx`; sidebar `src/components/studio/StudioSidebar.tsx` now targets the canonical manage route. Lifecycle RPC remains `get_my_live_stream_lifecycle(uuid)`; stop operation remains `media-provider-control`, now also accepting screening-scoped stop requests resolved against authenticated creator ownership. Existing `live_streams.screening_id` UUID contract confirmed read-only.
 - Source slices 011A–011J: poll serialization; lifecycle live-region semantics; pricing/stop error recovery; event selector label; sidebar route correction; ambiguous provisioning copy; server-side stop by screening after reload; authoritative lifecycle times; encoder credential labels. Exact SHAs are in QUEUE/LEDGER.
 - T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only contract check only. No schema or provider change; Edge Function not deployed. Screen 11 remains PARTIAL / UNVERIFIED. Missing preview/health/telemetry/moderation/polls are not inferred or fabricated.
+
+
+## 2026-12-19 — Screen 11 active-broadcast event selection guard
+
+- **Route:** `/studio/live/manage` → `src/routes/studio/live/manage.tsx` → `src/pages/studio/StudioLive.tsx`.
+- **Existing authoritative state source:** `get_my_live_stream_lifecycle(uuid)`; no new RPC or provider contract.
+- **Behavior:** the Creator event selector is disabled while lifecycle status is loading/unavailable and while the lifecycle response is one of `WAITING_FOR_ENCODER`, `ENCODER_CONNECTED`, `LIVE`, `ENCODER_DISCONNECTED` or `ENDING`. The existing provider-confirmed stop control remains the recovery action. This closes the post-reload path where an active stream could otherwise be abandoned by selecting another event.
+- **Source evidence:** `DEG-17-OBI-011K`, commit `8224c526f5c3465470c9d06fc7532207ad72832b`, blob `0c4cca6f0582a3712cf5147666ddecd46a4773a6`.
+- **Database/API/provider topology:** unchanged. No new table, migration, grant, policy, RPC, function, provider binding or deployment.
+- **Verification:** exact source read-back PASS; T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Route behavior remains PARTIAL / UNVERIFIED pending local static and authenticated browser tests.
