@@ -1312,3 +1312,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`; blob `7540d135d0f7927814226c1346a287174e9c6ee4`; exact GitHub read-back PASS.
 - PG read-only evidence: `screening_notifications` columns are id/screening_id/email/created_at; unique index on `(screening_id,email)`; INSERT policy applies to anon/authenticated. No DDL/data changes. `event_waitlist` is a separate table and was not merged or altered.
 - T1 PASS; T2/T4/T5 NOT TESTED. T3/PG read-only contract inspection PASS. Overall PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: focused valid/invalid/duplicate/concurrency/failure tests and browser runtime.
+
+
+## DEG-17-OBI-002C — Comment query failure state (2026-12-19)
+
+- Implemented distinct `commentsLoadError` state in `src/pages/MovieLanding.tsx`, reset on event change, with safe retry UI. The empty-state message now appears only after a successful empty query.
+- Commit `31ad14a4a0a3165c4d657d2057876745e626c58c`; exact read-back blob `cfe9057b9544c8697abaae227ee72e43e55a7a6a`.
+- PG read-only evidence: RLS SELECT policy exists but anon/authenticated `has_table_privilege(...,'select')` is false; INSERT privilege is true. No production change. Grant fix requires explicit approval and must preserve RLS policy conditions.
+- T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only PASS with a privilege discrepancy identified. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; read capability BLOCKED pending approval.
