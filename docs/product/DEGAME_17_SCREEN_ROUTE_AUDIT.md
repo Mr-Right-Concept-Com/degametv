@@ -343,3 +343,10 @@ Start with the P0 screen that can be improved against existing contracts without
 All 17 screens in this audit are required implementation targets. M01–M10/D01–D07 remain the visual authority; M06/M07 are duplicate reference confirmations for one live-room implementation. Use the 22-step [Obi case study](./OBI_END_TO_END_CREATOR_CASE_STUDY.md) as the cross-screen integration spine while retaining independent persona and negative/security/accessibility coverage.
 
 Per-screen completion requires reference-to-source visual reconciliation at desktop and mobile; real canonical data/services; every control wired to authorized server-side actions; persistence/read-back; truthful operational, error, retry, denial, revocation and expiry states; role/tenant boundaries; auditability; accessibility; and applicable ADR-017 T1–T5 + PG evidence. Screenshots, route presence, mocks and CI status alone do not pass. Use Premiere Night tokens: dark charcoal, Admin-configurable `brand.primary`, red LIVE/critical semantics, restrained gold premium accents. The current baseline and ordered mobile/A2 gates remain binding. This addendum accepts scope only; no screen is marked complete.
+
+
+## 2026-12-19 — Screen 2 event-timezone rendering refinement
+
+- `src/pages/MovieLanding.tsx` now selects and validates the existing `public_screenings_catalog.event_timezone` field, carries it through the typed screening model and formats the scheduled date/time in the event's configured IANA timezone. If the stored timezone is invalid or absent, the formatter safely falls back to the viewer's runtime timezone; malformed dates display a neutral date-to-be-announced label.
+- Live PostgreSQL read-only inspection confirmed `event_timezone` exists on `public_screenings_catalog`; the view currently exposes five published upcoming screenings. No database or data changes.
+- Commit `60c6195904452a75e27f5b53a6bbcb5a560960c4`; exact-commit source read-back passed. Local static/build, browser visual, authenticated T4 and runtime T5 checks were not run. Screen 2 remains PARTIAL/uncertified.
