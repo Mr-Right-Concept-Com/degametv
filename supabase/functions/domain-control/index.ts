@@ -106,7 +106,7 @@ Deno.serve(async req=>{
   const txtHashes=await Promise.all(txt.map(v=>hash(v)));
   const tokenVerified=txtHashes.includes(domain.verification_token_hash);
   const target=(domain.dns_target??"").toLowerCase().replace(/\.$/,"");
-  const routeVerified=cnames.includes(target)||(Deno.env.get("DEGAMETV_CUSTOM_DOMAIN_IPV4")?ips.includes(Deno.env.get("DEGAMETV_CUSTOM_DOMAIN_IPV4")!):false);
+  const routeVerified=cnames.includes(target);
   if(!tokenVerified||!routeVerified){
    await db.from("release_domains").update({verification_status:"VERIFYING",last_verification_at:new Date().toISOString(),verification_error:!tokenVerified?"TXT ownership record not found.":"CNAME/A target does not match platform target.",updated_at:new Date().toISOString()}).eq("id",domain.id);
    return json(409,{success:false,verified:false,txtVerified:tokenVerified,routeVerified});
