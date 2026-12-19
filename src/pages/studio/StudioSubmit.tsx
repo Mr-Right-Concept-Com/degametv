@@ -330,6 +330,7 @@ export default function StudioSubmit() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if ((form.project_type === 'live' || form.release_strategy === 'premiere') && !creatorBaseCurrency) {
       toast.error('Platform base currency is unavailable. Refresh Creator Studio before publishing a priced event.');
       return;
@@ -355,7 +356,8 @@ export default function StudioSubmit() {
     setSubmitting(true);
     setPublicationWarning(null);
 
-    const { data: identity, error: identityError } = await supabase
+    try {
+      const { data: identity, error: identityError } = await supabase
       .from('profiles')
       .select('kyc_status')
       .eq('user_id', user?.id || '')
@@ -515,7 +517,12 @@ export default function StudioSubmit() {
     }
 
     setSubmitted(true);
-    setSubmitting(false);
+    } catch (submissionError) {
+      console.error('creator_submission_unconfirmed', submissionError);
+      toast.error('Submission status could not be confirmed. Check My Content before retrying to avoid creating a duplicate.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handlePosterUpload = async (file: File) => {
