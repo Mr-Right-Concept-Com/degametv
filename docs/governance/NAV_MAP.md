@@ -650,3 +650,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 | DEG-17-OBI-010B | `/studio/live/manage` — stale encoder request isolation; same file | `ee129150ef5e8648e046367abdb97331879f917d` | PARTIAL / UNVERIFIED |
 
 All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was read-only for the two applicable schema contracts and not applicable to the remaining source-only changes. No migration, database write, provider activation or deployment occurred.
+
+
+## Screen 11 — Studio control-room lifecycle poll (source verified; runtime unverified)
+
+- `src/pages/studio/StudioLive.tsx`: `get_my_live_stream_lifecycle` polling now permits only one in-flight request per selected screening, preventing slow RPC calls from accumulating on the five-second interval. Existing effect cleanup guards stale updates after route/event change. Commit `5d2e373e08ab345c326627f42d44b9d176e95446`, exact source read-back PASS. No DB/API contract changed; T2/T4/T5 NOT TESTED.
