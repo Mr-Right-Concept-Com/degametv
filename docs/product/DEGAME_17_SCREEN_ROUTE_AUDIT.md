@@ -434,3 +434,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 semantic schedule
 
 `DEG-17-OBI-002E` wraps the localized event schedule in semantic `<time dateTime>` markup in `src/pages/MovieLanding.tsx`. Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; exact blob `c461c900f6aae3132ddda1bba160743229997f32` read-back PASS. No DB/API change; T2/T4/T5 not tested. Screen 2 remains partial/unverified.
+
+
+## 2026-12-19 — Screen 2 cancellation/refund truthfulness
+
+`DEG-17-OBI-002F` removes the unsupported statement that all ticket holders have already been refunded when an event is cancelled. `LifecycleBanner` now tells viewers to check their ticket/order for the latest refund status. Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; exact blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` read-back PASS. No financial mutation; T2/T4/T5 not tested.
