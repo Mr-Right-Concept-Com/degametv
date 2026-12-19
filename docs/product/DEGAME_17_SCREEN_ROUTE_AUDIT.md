@@ -620,3 +620,18 @@ The Creator Dashboard now binds its rendered catalogue, screenings, earnings and
 - File: `src/pages/studio/StudioDashboard.tsx`
 - Commits: `c066a8885a63dc15ad0253d97a966e04277740e7`, `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact source read-back PASS.
 - T2 independent local checks NOT TESTED; workflow `50530850937` queued at last lookup. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 12 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 2 nullable content guard (DEG-17-OBI-002L)
+
+The /content/:id route now handles loading, catalogue error and confirmed not-found states before reading poster/trailer fields from nullable content. Existing user-facing states and source contracts are unchanged.
+
+- Source: src/pages/ContentLanding.tsx, commit d59d82c04715b202512e8ffdde8d531e4e3af1bb, blob f3b5847934c07a2303da5c9366a45bb3df72b670; T1 exact read-back PASS.
+- T2 local NOT TESTED; push workflow 50531021789 cancelled before result. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 2 remains PARTIAL / UNVERIFIED.
+
+## 2026-12-19 — Screen 3 wallet-balance PromiseLike correction (DEG-17-OBI-003F)
+
+The /buy/:slug wallet-balance RPC now uses await with try/catch/finally instead of calling unsupported .catch()/.finally() methods on Supabase's PromiseLike return. Zod validation, request cleanup and currency selection are preserved.
+
+- Source: src/pages/BuyTicket.tsx, commit 27e0a5621287e54210d4a1c312d34e1d376ce650, blob b3a108d3e424e3da6d321b099641dc3ba750e0ff; T1 exact read-back PASS.
+- T2 local NOT TESTED; push workflow 50531033363 pending at last lookup. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 3 remains PARTIAL / UNVERIFIED.
