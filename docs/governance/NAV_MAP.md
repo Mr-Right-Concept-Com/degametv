@@ -538,3 +538,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 
 - `MovieLanding` comment query now presents a retryable unavailable state separately from the successful empty state. Commit `31ad14a4a0a3165c4d657d2057876745e626c58c`, blob `cfe9057b9544c8697abaae227ee72e43e55a7a6a` exact read-back PASS.
 - PG inspection discovered missing SELECT table privilege for anon/authenticated on `screening_comments` despite an RLS SELECT policy; no database mutation. A privilege grant requires explicit approval. T2/T4/T5 NOT TESTED; partial/unverified.
+
+
+## 2026-12-19 — Screen 2 comment form controls
+
+- `MovieLanding` nickname and comment fields now expose explicit accessible names, required semantics and nickname autocomplete. Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`, blob `12b32a13fce8f718f883dec91d090ca60559cb9f` exact read-back PASS. No DB contract changed. T2/T4/T5 NOT TESTED; partial/unverified.
