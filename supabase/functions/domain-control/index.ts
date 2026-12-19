@@ -83,9 +83,6 @@ Deno.serve(async req=>{
   let signature=req.headers.get(signatureHeader)??"";
   if(signaturePrefix&&signature.startsWith(signaturePrefix))signature=signature.slice(signaturePrefix.length);
   signature=signature.toLowerCase();
-  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(provider.webhook_secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  const expected=hex(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(rawBody)));
-  if(!signature||signature.length!==expected.length||![...signature].every((c,i)=>c===expected[i]))return json(401,{error:"Domain provider webhook signature is invalid."});"),"i"),"").toLowerCase();
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(provider.webhook_secret),{name:"HMAC",hash:signatureAlgorithm},false,["sign"]);
   const expected=hex(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(rawBody)));
   let difference=signature.length^expected.length;for(let i=0;i<Math.max(signature.length,expected.length);i++)difference|=(signature.charCodeAt(i)||0)^(expected.charCodeAt(i)||0);
