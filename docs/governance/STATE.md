@@ -1220,3 +1220,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - `src/pages/MovieLanding.tsx` now exposes the localized configured-timezone schedule through semantic `<time dateTime>` markup.
 - Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; exact blob `c461c900f6aae3132ddda1bba160743229997f32` PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE (no DB contract changed). PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-002F truthful cancellation/refund copy
+
+- Removed the unsupported assertion that all ticket holders have already been refunded when lifecycle is cancelled. Updated `LifecycleBanner` to point to the order's latest refund status.
+- Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; exact blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. No financial data, refund, payment, ledger or DB contract changed. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
