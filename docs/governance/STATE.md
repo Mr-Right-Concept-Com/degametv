@@ -1234,3 +1234,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - `src/components/cinema/LifecycleBanner.tsx` clears waitlist email/joined/loading state on event change and ignores stale async responses from the previous event via a request-sequence guard.
 - Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`; exact blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec` PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED. T3/PG read-only contract evidence: existing event_waitlist unique `(screening_id,email)` index and anon/authenticated INSERT policy; no database change. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-002H event media URL validation
+
+- `src/pages/MovieLanding.tsx` normalizes event poster/banner/trailer/cast/gallery media to absolute HTTPS URLs only; invalid/non-HTTPS inputs are suppressed before use in image/CSS/iframe sources.
+- Commit `1753363317b16563bd9b2008b731599fb0f27e00`; exact blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b` PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE (no DB contract changed). Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: focused allow/deny tests and browser validation of configured media URLs.
