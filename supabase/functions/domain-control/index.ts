@@ -61,7 +61,7 @@ const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfi
  const verificationRecordPrefix=typeof cfg.verificationRecordPrefix==="string"?cfg.verificationRecordPrefix:"_domain-verification";
  const routingTarget=typeof cfg.routingTarget==="string"?cfg.routingTarget.trim().toLowerCase().replace(/\.$/,""):null;
  if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(verificationRecordPrefix))throw new Error("domain_settings_invalid");
- if(routingTarget&&!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(routingTarget))throw new Error("domain_routing_target_invalid");
+ if(routingTarget&&!(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(routingTarget)||/^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/.test(routingTarget)))throw new Error("domain_routing_target_invalid");
  return {rootDomain,verificationRecordPrefix,routingTarget};
 };
 Deno.serve(async req=>{
@@ -134,7 +134,8 @@ Deno.serve(async req=>{
   const token=crypto.randomUUID()+"."+crypto.randomUUID(),tokenHash=await hash(token);
   const {data:domain,error:saveError}=await db.from("release_domains").upsert({tenant_id:content.tenant_id,content_id:content.id,subdomain:content.slug,hostname:host,domain_kind:"custom_domain",status:"pending_dns",verification_status:"PENDING_DNS",verification_token_hash:tokenHash,dns_target:dnsTarget,ssl_status:"not_requested",updated_at:new Date().toISOString()},{onConflict:"content_id,domain_kind"}).select("id,hostname,verification_status,dns_target").single();
   if(saveError)return json(409,{error:"Custom domain could not be registered."});
-  return json(201,{success:true,domain,verificationRecord:{type:"TXT",name:config.verificationRecordPrefix+"."+host,value:token},routingRecord:{type:"CNAME",name:host,value:domain.dns_target}});
+  const routingType=/^\d{1,3}(?:\.\d{1,3}){3}$/.test(domain.dns_target)?"A":"CNAME";
+  return json(201,{success:true,domain,verificationRecord:{type:"TXT",name:config.verificationRecordPrefix+"."+host,value:token},routingRecord:{type:routingType,name:host,value:domain.dns_target}});
  }
  const {data:domain,error:domainError}=await db.from("release_domains").select("id,content_id,hostname,verification_token_hash,dns_target,domain_kind").eq("id",p.domainId).maybeSingle();
  if(domainError||!domain)return json(404,{error:"Domain registration not found."});
@@ -149,7 +150,7 @@ Deno.serve(async req=>{
   const txtHashes=await Promise.all(txt.map(v=>hash(v)));
   const tokenVerified=txtHashes.includes(domain.verification_token_hash);
   const target=(domain.dns_target??"").toLowerCase().replace(/\.$/,"");
-  const routeVerified=cnames.includes(target);
+  const routeVerified=cnames.includes(target)||ips.includes(target);
   if(!tokenVerified||!routeVerified){
    await db.from("release_domains").update({verification_status:"VERIFYING",last_verification_at:new Date().toISOString(),verification_error:!tokenVerified?"TXT ownership record not found.":"CNAME/A target does not match platform target.",updated_at:new Date().toISOString()}).eq("id",domain.id);
    return json(409,{success:false,verified:false,txtVerified:tokenVerified,routeVerified});
