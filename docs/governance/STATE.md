@@ -1262,3 +1262,11 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - `src/pages/Index.tsx` now excludes non-upcoming lifecycle states from upcoming/featured rails instead of relying only on a future timestamp.
 - Commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`; exact blob `10177da15edcb0d2de24e084bef402ac19f1bbec` PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only live catalogue check found lifecycle field and currently published/upcoming rows; no DB change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-002J content-screening timezone parity
+
+- Screen 2 content/release route: `src/pages/ContentLanding.tsx` now selects the canonical `public_screenings_catalog.event_timezone` field and formats each screening date through the shared `formatScreeningDate` utility. The date is exposed with semantic `<time dateTime>` markup; malformed timestamps fall back to “Date to be announced” rather than rendering “Invalid Date”.
+- Commit: `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791`; exact-commit blob: `25437447ed6fc9a67623e1c82efeeac4ae490059`; T1 exact read-back PASS.
+- Canonical PostgreSQL 17.6 read-only query confirmed `public_screenings_catalog.event_timezone` is `text` and `screening_date` is `timestamp with time zone`. No schema, data, grants, policy, provider or migration change.
+- T2 NOT TESTED (no local lint/typecheck/test/build execution); T3/PG READ-ONLY PASS for the selected column contract; T4 NOT TESTED; T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED. The existing formatter unit coverage is present, but the page integration has not been executed in a browser.
