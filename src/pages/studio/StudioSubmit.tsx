@@ -362,7 +362,13 @@ export default function StudioSubmit() {
       .select('kyc_status')
       .eq('user_id', user?.id || '')
       .maybeSingle();
-    if (identityError || identity?.kyc_status !== 'verified') {
+    if (identityError) {
+      console.error('creator_identity_status_check_failed', identityError);
+      toast.error('We could not verify your identity status. Nothing was created. Please try again.');
+      setSubmitting(false);
+      return;
+    }
+    if (identity?.kyc_status !== 'verified') {
       toast.error('Verified identity is required before publishing creator content. Nothing was created.');
       setSubmitting(false);
       return;
