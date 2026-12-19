@@ -1,7 +1,7 @@
 export type ProviderHealthConfig = {
   baseUrl: string;
   healthPath: string;
-  credential: string;
+  credential?: string;
   authHeader?: string;
   authPrefix?: string;
   timeoutMs?: number;
@@ -42,7 +42,6 @@ export async function probeProviderHealth(
   config: ProviderHealthConfig,
   fetcher: typeof fetch = fetch,
 ): Promise<ProviderHealthResult> {
-  if (!config.credential) throw new Error("Provider health probe requires a configured credential.");
   if (!config.healthPath.startsWith("/") || config.healthPath.startsWith("//")) {
     throw new Error("Provider health endpoint must be a relative path.");
   }
@@ -52,7 +51,7 @@ export async function probeProviderHealth(
   const response = await fetcher(target, {
     method: "GET",
     headers: {
-      [config.authHeader ?? "Authorization"]: (config.authPrefix ?? "Bearer ") + config.credential,
+      ...(config.credential ? { [config.authHeader ?? "Authorization"]: (config.authPrefix ?? "Bearer ") + config.credential } : {}),
       Accept: "application/json",
     },
     redirect: "manual",
