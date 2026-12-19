@@ -426,7 +426,7 @@ export default function MovieLanding() {
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-sm font-semibold">{c.nickname}</span>
                   <span className="text-[10px] text-muted-foreground">
-                    {new Date(c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {new Date(c.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground">{c.comment}</p>
