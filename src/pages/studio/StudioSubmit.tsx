@@ -821,24 +821,24 @@ export default function StudioSubmit() {
                         </SelectContent>
                       </Select>
                     </div>
-                    {form.replay_access_model === 'SEPARATE_PRICE' && <div className="space-y-1"><Label>Replay price ({creatorBaseCurrency || "base currency"})</Label><Input inputMode="decimal" value={form.replay_base_price} onChange={e=>setForm(f=>({...f,replay_base_price:e.target.value}))} placeholder="Enter replay price"/></div>}
-                    <div className="space-y-1"><Label>Replay access window (hours)</Label><Input type="number" min="1" max="8760" value={form.replay_access_hours} onChange={e=>setForm(f=>({...f,replay_access_hours:e.target.value}))}/></div>
+                    {form.replay_access_model === 'SEPARATE_PRICE' && <div className="space-y-1"><Label htmlFor="replay-price">Replay price ({creatorBaseCurrency || "base currency"})</Label><Input id="replay-price" inputMode="decimal" value={form.replay_base_price} onChange={e=>setForm(f=>({...f,replay_base_price:e.target.value}))} placeholder="Enter replay price"/></div>}
+                    <div className="space-y-1"><Label htmlFor="replay-access-hours">Replay access window (hours)</Label><Input id="replay-access-hours" type="number" min="1" max="8760" value={form.replay_access_hours} onChange={e=>setForm(f=>({...f,replay_access_hours:e.target.value}))}/></div>
                   </>}
                 </div>}
                 {form.project_type === 'live' || form.release_strategy === 'premiere' ? <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2"><Label>Event date</Label><Input type="date" required value={form.premiere_date} onChange={e => setForm(f => ({ ...f, premiere_date: e.target.value }))} /></div>
-                    <div className="space-y-2"><Label>Start time</Label><Input type="time" required value={form.premiere_time} onChange={e => setForm(f => ({ ...f, premiere_time: e.target.value }))} /></div>
+                    <div className="space-y-2"><Label htmlFor="event-date">Event date</Label><Input id="event-date" type="date" required value={form.premiere_date} onChange={e => setForm(f => ({ ...f, premiere_date: e.target.value }))} /></div>
+                    <div className="space-y-2"><Label htmlFor="event-start-time">Start time</Label><Input id="event-start-time" type="time" required value={form.premiere_time} onChange={e => setForm(f => ({ ...f, premiere_time: e.target.value }))} /></div>
                   </div>
                   {form.project_type === 'live' && <div className="space-y-2">
-                    <Label>Admission model</Label>
-                    <div role="group" aria-label="Admission model" className="grid grid-cols-2 gap-2">
+                    <Label id="admission-model-label">Admission model</Label>
+                    <div role="group" aria-labelledby="admission-model-label" className="grid grid-cols-2 gap-2">
                       <Button type="button" variant={form.admission_model === 'FREE' ? 'default' : 'outline'} aria-pressed={form.admission_model === 'FREE'} onClick={() => setForm(f => ({ ...f, admission_model: 'FREE', base_price: '0' }))}>Free access</Button>
                       <Button type="button" variant={form.admission_model === 'TICKETED' ? 'default' : 'outline'} aria-pressed={form.admission_model === 'TICKETED'} onClick={() => setForm(f => ({ ...f, admission_model: 'TICKETED', base_price: f.base_price === '0' ? '' : f.base_price }))}>Paid tickets</Button>
                     </div>
                     {form.admission_model === 'FREE' && <p className="text-xs text-muted-foreground">Viewers can claim a free pass. No payment is collected.</p>}
                   </div>}
-                  {(form.project_type !== 'live' || form.admission_model === 'TICKETED') && <div className="space-y-2"><Label>Admission price ({creatorBaseCurrency || "base currency"})</Label><Input inputMode="decimal" required value={form.base_price} onChange={e => setForm(f => ({ ...f, base_price: e.target.value }))} placeholder="Enter ticket price"/>{errors.base_price && <p className="text-xs text-destructive">{errors.base_price}</p>}<p className="text-xs text-muted-foreground">Viewers see an automatically converted price in their supported local currency. Your creator price remains in the platform base currency.</p></div>}
+                  {(form.project_type !== 'live' || form.admission_model === 'TICKETED') && <div className="space-y-2"><Label htmlFor="admission-price">Admission price ({creatorBaseCurrency || "base currency"})</Label><Input id="admission-price" aria-invalid={Boolean(errors.base_price)} aria-describedby={errors.base_price ? 'admission-price-error' : undefined} inputMode="decimal" required value={form.base_price} onChange={e => setForm(f => ({ ...f, base_price: e.target.value }))} placeholder="Enter ticket price"/>{errors.base_price && <p id="admission-price-error" className="text-xs text-destructive" role="alert">{errors.base_price}</p>}<p className="text-xs text-muted-foreground">Viewers see an automatically converted price in their supported local currency. Your creator price remains in the platform base currency.</p></div>}
                 </div> : null}
 
                 {(form.project_type === 'live' || form.release_strategy === 'premiere') && (
