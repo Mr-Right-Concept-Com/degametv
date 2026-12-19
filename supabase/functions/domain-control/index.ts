@@ -80,9 +80,9 @@ Deno.serve(async req=>{
   const signaturePrefix=typeof settings.webhook_signature_prefix==="string"?settings.webhook_signature_prefix:"sha256=";
   const signatureAlgorithm=typeof settings.webhook_signature_algorithm==="string"?settings.webhook_signature_algorithm.toUpperCase():"SHA-256";
   if(!/^[A-Za-z0-9-]{1,80}$/.test(signatureHeader)||!["SHA-256","SHA-512"].includes(signatureAlgorithm))return json(503,{error:"SSL webhook adapter configuration is invalid."});
-  const signature=(req.headers.get(signatureHeader)??"").replace(new RegExp("^"+signaturePrefix.replace(/[.*+?^${}()|[\]\\]/g,"\\  const provider=Array.isArray(providers)?providers.find((v:{provider_key?:string})=>v.provider_key===p.providerKey):null;
-  if(providerError||!provider?.webhook_secret)return json(401,{error:"No matching SSL provider webhook binding is configured."});
-  const signature=(req.headers.get("x-domain-signature")??"").replace(/^sha256=/i,"").toLowerCase();
+  let signature=req.headers.get(signatureHeader)??"";
+  if(signaturePrefix&&signature.startsWith(signaturePrefix))signature=signature.slice(signaturePrefix.length);
+  signature=signature.toLowerCase();
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(provider.webhook_secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const expected=hex(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(rawBody)));
   if(!signature||signature.length!==expected.length||![...signature].every((c,i)=>c===expected[i]))return json(401,{error:"Domain provider webhook signature is invalid."});"),"i"),"").toLowerCase();
