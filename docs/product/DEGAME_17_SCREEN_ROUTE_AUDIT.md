@@ -572,3 +572,8 @@ The control room can now stop an existing stream after page reload even though i
 ## 2026-12-19 — Screen 11 authoritative stream timing
 
 The control room now displays provider-confirmed start/end timestamps and reconnect-grace expiry when disconnected, using semantic time elements and suppressing invalid/missing values. Commit `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4` exact read-back PASS. Timestamp/null rendering and browser tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 encoder credential accessibility
+
+The encoder server URL and one-time stream-key inputs now have associated visible labels and stable IDs; password masking and one-time credential handling remain unchanged. Commit `fdbd4f6b31b7879eb2711dac91bab307c9241b47` exact read-back PASS. Accessibility/runtime checks NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
