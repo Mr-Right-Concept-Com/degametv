@@ -474,3 +474,10 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - Test coverage added: `tests/e2e/event-timezone.spec.ts` (configured IANA timezone, invalid-zone fallback and malformed timestamp).
 - Source commits: `817e4222ecae96900f40cb6ee38b94b3601b62fc`, `78556eed090699aef62bc7ae7c3be2ecb210733b`, `42f234d0c7bf44a3f123afe8ac0cad1a586a637c`.
 - Canonical DB contract was read-only verified. Tests/runtime are not yet executed; this route remains PARTIAL / UNVERIFIED.
+
+## 2026-12-19 — DEG-17-OBI-001C Home semantic surface tokens
+
+- Screen 1 Home/discovery: replaced the Home live-rail and cinematic hero's literal charcoal/black background utility values with the existing semantic `background` and `card` surface tokens. Catalogue-supplied artwork remains the only hero image source; the gradient remains the fallback.
+- Source commit: `dfeba5547dee4297f2ccab5efe8253507c6d4c84`; exact read-back blob: `38cbc9ce0d9f3ed6b6632364cb026a185e249d3f`.
+- T1 exact main-branch read-back PASS. T2 NOT TESTED (no local lint/typecheck/build execution); T3/PG NOT APPLICABLE (no DB contract changed); T4 NOT TESTED; T5 NOT TESTED.
+- Disposition: PARTIALLY_IMPLEMENTED / UNVERIFIED. No visual parity or runtime acceptance is claimed.
