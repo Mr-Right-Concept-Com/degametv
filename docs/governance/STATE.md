@@ -1518,3 +1518,18 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Project-level verification already observed:** workflow `50531317889` PASS for production build, TypeScript application, Nitro SSR/PWA smoke and TanStack authenticated-navigation Playwright E2E. This run covered the corrected Screen 2/3 sources and Screen 12 identity guard, but preceded the later 012B/012C/014A/015A/015B changes.
 - **Remaining batch verification:** one manual `workflow_dispatch` on current main is required to cover the final page-level source changes and validate the narrowed workflow configuration. Feature-specific T4/T5 checks remain open; no product feature is certified complete.
 - **Stop:** stop after the one controlled preflight and its evidence read-back at the 10-slice target. Do not start another product slice in this batch.
+
+
+## 2026-12-19 — DEG-17-OBI-000A shared creator route identity/path gate
+
+- **File:** `src/components/auth/ProtectedCreatorRoute.tsx`.
+- **Change:** creator-route authorization state is tagged with the user ID and pathname that were verified. On sign-out, account switch or path/capability transition, the render gate immediately withholds children until authorization has been checked for the new identity/path. Existing role lookup, approved-studio membership contract, capability mapping and action-level server authorization remain unchanged.
+- **Source:** commit `8a255f88fdbdbb7c5d323d30a8a2d66bc4459cc8`; blob `9b9acb9aaf8e5e89f30f621c6e3a9f130c2d96e0`; exact-commit T1 read-back PASS.
+- **Verification:** T1 PASS; this explicit auth-boundary path triggers the narrowed TanStack preflight. T2/T4/T5 pending. T3/PG NOT APPLICABLE. No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+## 2026-12-19 — Batch target reached (11 slices)
+
+- **Slices:** `DEG-17-OBI-011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`, `DEG-CI-008`, `DEG-17-OBI-000A`.
+- **Earlier verification:** workflow `50531317889` PASS for production build, TypeScript, Nitro SSR/PWA smoke and TanStack authenticated-navigation E2E. It covered the corrected Screen 2/3 sources and Screen 12 identity guard, but preceded later Screen 12/14/15 and shared route-guard changes.
+- **Final verification:** the shared route-guard commit is on an explicit preflight path; wait for that single automatic run to validate current main after all 11 slices. Record exact run evidence and stop at the target.
+- **Remaining feature-specific checks:** dashboard sign-out/account switch, team owner/admin/member/invitation flows, wallet payout/refund ownership, ticket checkout/payment return, content not-found/error states, screen-reader behavior and live encoder interactions remain unverified. No product screen is certified complete.
