@@ -726,6 +726,13 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 
 ## 2026-12-19 — Screen 2/3 typecheck source repairs
 
-- **Screen 2 route:** `/content/:id` → `src/pages/ContentLanding.tsx`. Existing loading, load-error and not-found guards now precede poster/trailer dereference. Initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; currency fallback correction `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final render-tail cleanup `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; final blob `3de18b25673224e7ce58fd09f06523be50f69088`. The initial and intermediate push builds failed; the final cleanup removes the duplicate render tail and retains the complete USD fallback.
-- **Screen 3 route:** `/buy/:slug` → `src/pages/BuyTicket.tsx`. The personal-wallet balance RPC uses an async `await`/try/catch/finally flow compatible with its PromiseLike return contract. Source `27e0a5621287e54210d4a1c312d34e1d376ce650`, blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`.
-- Post-cleanup build/typecheck result is pending. No DB/RLS/RPC/provider/migration contract changed. T1 PASS; independent T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Both screens remain PARTIAL / UNVERIFIED.
+- **Screen 2 route:** `/content/:id` → `src/pages/ContentLanding.tsx`. Loading, load-error and not-found guards precede poster/trailer dereference. Final source commit `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`, blob `3de18b25673224e7ce58fd09f06523be50f69088`.
+- **Screen 3 route:** `/buy/:slug` → `src/pages/BuyTicket.tsx`. Personal-wallet RPC uses an async `await`/try/catch/finally flow compatible with the Supabase PromiseLike contract. Source `27e0a5621287e54210d4a1c312d34e1d376ce650`, blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`.
+- **Project verification:** workflow `50531317889` PASS — production build, TypeScript application, Nitro SSR/PWA smoke and TanStack authenticated-navigation E2E. Feature-specific checkout and content-route error-state tests remain outstanding. No DB/RLS/RPC/provider/migration contract changed.
+- **Status:** T1 PASS; supplementary T2 CI PASS; T3/PG NOT APPLICABLE; feature-specific T4/T5 NOT TESTED. Both screens remain PARTIAL / UNVERIFIED.
+
+## 2026-12-19 — CI-008 TanStack preflight scope and concurrency
+
+- Workflow `.github/workflows/tanstack-dependency-preflight.yml` now triggers only for dependency/configuration and route-tree/auth/router/generator/navigation-test paths, not all `src/**` or all `tests/e2e/**`. Workflow-file edits no longer self-trigger it.
+- Same-ref runs use a ref-scoped concurrency group with `cancel-in-progress: true`; manual `workflow_dispatch` remains available for one controlled full preflight.
+- Commit `acdafb820b6f387ae8802c957c31b5d3394d82a4`, blob `918cf1f2c6968f72efe32554a3edc3f3ef1aaedf`; exact workflow read-back PASS. New trigger behavior not yet exercised; one post-batch dispatch is required.
