@@ -1285,3 +1285,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Commit `43058cf898df50f9df5f1f45110cdb58933329ea`; exact blob `1b13453fce4a377812444800245a2c2dadd06302`; T1 exact read-back PASS.
 - No database/API contract/migration change; existing RPC and rights-recording flow preserved. T2 NOT TESTED (local lint/typecheck/tests/build unavailable); T3/PG NOT APPLICABLE; T4 NOT TESTED (network rejection, duplicate click and ambiguous commit scenarios not executed); T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
 - Separate publishing-safety issue remains open: the current screening-creation path can publish before live pricing configuration is confirmed. Do not claim the full publish transaction is safe; reconcile this against the canonical RPC/function contract before changing it.
+
+
+### 2026-12-19 — DEG-17-OBI-008B Studio title-field accessibility
+
+- Screen 8 `StudioSubmit`: the film/event title label is now programmatically associated with its input; invalid state is exposed through `aria-invalid`, and the field references its inline error message through `aria-describedby` with an alert role.
+- Commit `53beb8a8ed14fdd2bc2d6e7e995b80d326aacd66`; exact blob `b3741632859142ba374bef594fe55ead73759d0d`; T1 exact read-back PASS.
+- No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and browser execution.
