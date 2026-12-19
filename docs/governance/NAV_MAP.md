@@ -627,3 +627,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## Screen 10 — Studio Live encoder provisioning recovery (source verified; provider/runtime unverified)
 
 - `StudioSubmit` catches rejected `media-provider-control` provisioning requests, records a stable diagnostic, presents an ambiguous status and asks the creator to refresh before retrying. Existing persisted idempotency key is retained; no provider is activated. Commit `27300d6906dd972afc0d4b7303f1ae0263e81691`, exact read-back PASS. T2/T4/T5 NOT TESTED.
+
+
+## Screen 10 — Studio Live encoder request isolation (source verified; runtime unverified)
+
+- `StudioSubmit` now sequences encoder provisioning requests and invalidates an outstanding request when the creator starts a new production. Stale results cannot replace the new event's encoder grant or clear a newer loading state. Commit `ee129150ef5e8648e046367abdb97331879f917d`, exact read-back PASS. No DB change; race/runtime tests NOT TESTED.
