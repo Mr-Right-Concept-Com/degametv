@@ -16,7 +16,18 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
 
-function loadEventUrl(base: string | undefined, slug: string | null): string | null {\n  if (!base || !slug) return null;\n  try {\n    const origin = new URL(base);\n    if (origin.protocol !== "https:" && origin.protocol !== "http:") return null;\n    return new URL(`/buy/${encodeURIComponent(slug)}`, origin).toString();\n  } catch {\n    return null;\n  }\n}\n\nconst phaseLabel: Record<GetEventOutput["phase"] | "__unknown__", string> = {
+function loadEventUrl(base: string | undefined, slug: string | null): string | null {
+  if (!base || !slug) return null;
+  try {
+    const origin = new URL(base);
+    if (origin.protocol !== "https:" && origin.protocol !== "http:") return null;
+    return new URL(`/buy/${encodeURIComponent(slug)}`, origin).toString();
+  } catch {
+    return null;
+  }
+}
+
+const phaseLabel: Record<GetEventOutput["phase"] | "__unknown__", string> = {
   upcoming: "Coming up",
   live: "Live now",
   ended: "Premiere has ended",

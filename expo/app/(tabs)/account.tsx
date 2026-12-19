@@ -137,7 +137,7 @@ export default function AccountScreen() {
           )}
 
           <View className="mt-group px-margin gap-item">
-            <Button variant="outline" className="min-h-[52px]" disabled={!creatorUrl} onPress={() => creatorUrl && void Linking.openURL(creatorUrl)}>
+            <Button variant="tinted" className="min-h-[52px]" disabled={!creatorUrl} onPress={() => creatorUrl && void Linking.openURL(creatorUrl)}>
               Creator Studio
             </Button>
             <Button variant="tinted" className="min-h-[52px]" disabled={signingOut} onPress={leave}>
