@@ -442,3 +442,9 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - `.github/workflows/migration-replay-reconciled.yml`: after isolated `supabase db reset --local`, workflow aligns local `storage.objects.archived_at` and `storage.objects.is_delete_marker` metadata to the canonical storage contract. These ALTER statements execute only against the disposable local database.
 - Verified production contracts: `personal_wallet_ledger` and `wallet_ledger` are authenticated SELECT-only; `studio_accounts` does not grant table-wide authenticated SELECT but does grant safe `id` column SELECT; `authorize_screening_ticket_playback(uuid,text,text,text)` is service-role-only. `platform_test_environments` and `runtime_vault_credentials` are absent; canonical secret-version table is `service_provider_secret_versions`.
 - Local replay run `50471505431` is pending/in progress; no lint/security test acceptance or runtime journey is claimed.
+
+## 2026-12-19 — Screen 2 event-timezone data path
+
+- Route: `/movie/:slug` → `src/pages/MovieLanding.tsx` → `fetchCatalogRows` → existing `public_screenings_catalog.event_timezone` field.
+- The field is parsed through the screening Zod contract and carried into the normalized view model. The detail date/time formatter uses the configured event timezone; invalid/missing timezone falls back to the viewer runtime timezone. No new endpoint, provider, database object or hardcoded location is introduced.
+- Source commit `60c6195904452a75e27f5b53a6bbcb5a560960c4`; runtime/test coverage remains unverified.
