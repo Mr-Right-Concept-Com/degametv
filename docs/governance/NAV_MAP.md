@@ -675,3 +675,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Studio sidebar Live Control Room route (source verified; runtime unverified)
 
 - `src/components/studio/StudioSidebar.tsx` now points “Live Control Room” directly to the existing `/studio/live/manage` route rather than the legacy `/studio/live` redirect to the create flow. Commit `b5abc4503168a277e3d8cfef028c934bd4089ac1`, exact source read-back PASS. Route/authenticated navigation tests NOT TESTED.
+
+
+## Screen 11 — Encoder provisioning ambiguity handling (source verified; runtime unverified)
+
+- `StudioLive` now reports provisioning as unconfirmed after rejected transport requests, logs a stable diagnostic and tells the creator to refresh provider status before retrying while retaining the existing idempotency key. Commit `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`, exact read-back PASS. Provider timeout/retry and runtime tests NOT TESTED.
