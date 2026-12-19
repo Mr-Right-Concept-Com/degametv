@@ -245,7 +245,7 @@ export default function StudioLive() {
             <CardContent className="space-y-4">
               {eventsError && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 p-3 text-sm"><span className="text-destructive">{eventsError}</span><Button size="sm" variant="outline" onClick={retryEvents}>Retry events</Button></div>}
               {lifecycleError && <p role="alert" className="rounded-lg border border-destructive/30 p-3 text-sm text-destructive">{lifecycleError} Provisioning is disabled until the lifecycle can be verified.</p>}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2" role="status" aria-live="polite" aria-atomic="true" aria-label="Broadcast lifecycle status">
                 {lifecycleLoading ? <Badge variant="outline">Checking provider status…</Badge> : lifecycleError ? <Badge variant="destructive">Status unavailable</Badge> : broadcastLifecycle ? <Badge variant={broadcastLifecycle.lifecycle_status === 'LIVE' ? 'destructive' : ['ARCHIVED', 'CANCELLED'].includes(broadcastLifecycle.lifecycle_status) ? 'secondary' : 'outline'}>{lifecycleLabels[broadcastLifecycle.lifecycle_status] ?? broadcastLifecycle.lifecycle_status.replace(/_/g, ' ')}</Badge> : <Badge variant={status === 'ended' ? 'secondary' : status === 'scheduled' ? 'default' : 'outline'}>{status === 'scheduled' ? 'Provisioned — awaiting encoder ingest' : status === 'ended' ? 'Provider confirmed ended' : 'Not provisioned'}</Badge>}
               </div>
               {replayDraftId && <Button asChild variant="outline"><Link to="/studio/movies">Open replay draft in catalogue</Link></Button>}
