@@ -655,3 +655,11 @@ The Creator Dashboard metric label now reads “Content views” instead of “A
 
 - Source: `src/pages/studio/StudioDashboard.tsx`, commit `1622265636dd55c750547dc0fcee7197f73dfcdd`, blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; exact read-back PASS.
 - T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 metric/UI verification NOT TESTED. Screen 12 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 12 accessible dashboard loading announcements (DEG-17-OBI-012C)
+
+The published-catalogue and scheduled-event loading indicators now expose named status regions (“Loading published catalogue” and “Loading scheduled events”). Spinner SVGs are hidden from assistive technology; visible “Loading…” metrics and the existing query lifecycle are unchanged.
+
+- Source: `src/pages/studio/StudioDashboard.tsx`, commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`, blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; exact read-back PASS.
+- T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4 screen-reader/keyboard tests NOT TESTED; T5 browser/runtime NOT TESTED. Screen 12 remains PARTIAL / UNVERIFIED.
