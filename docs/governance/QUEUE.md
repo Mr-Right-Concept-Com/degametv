@@ -982,14 +982,14 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 
 ### 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
 
-- Screen 2 / `/content/:id`, `src/pages/ContentLanding.tsx`: moved the existing loading, load-error and not-found guards before poster/trailer property access. The existing not-found/error semantics are preserved; the TypeScript compiler no longer has to narrow `content` after it has already been dereferenced.
-- Source commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; blob `f3b5847934c07a2303da5c9366a45bb3df72b670`; exact-commit T1 read-back PASS.
-- No DB/API/provider/migration change. Independent local T2 NOT TESTED; its push workflow `50531021789` was cancelled by workflow concurrency before providing a result. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
-- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending project typecheck and route/browser verification.
+- Screen 2 / `/content/:id`, `src/pages/ContentLanding.tsx`: moved the existing loading, load-error and not-found guards before poster/trailer property access. Existing not-found/error semantics are preserved; the nullable content value is narrowed before use.
+- Initial source commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb` / blob `f3b5847934c07a2303da5c9366a45bb3df72b670` exposed an unterminated currency fallback string in the push build `50531033363`. Corrected in commit `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512` / final blob `ef777599700a9fbc40d88ace1dbaaa107f9e4b30`; exact-commit read-back confirms the USD fallback expression and guard ordering.
+- T1 exact source read-back PASS for correction. Workflow `50531033363` failed before typecheck due to the malformed string; follow-up workflow `50531179541` queued at last lookup. Independent local T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending post-fix build/typecheck and route/browser verification.
 
 ### 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
 
 - Screen 3 / `/buy/:slug`, `src/pages/BuyTicket.tsx`: replaced a Supabase `PromiseLike` chain that incorrectly called `.catch()` and `.finally()` with an async IIFE using `await`, `try/catch/finally`. Existing schema validation, active-request cleanup, wallet error state and currency selection are preserved.
 - Source commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact-commit T1 read-back PASS.
-- No DB/API/provider/migration change. Independent local T2 NOT TESTED; push workflow `50531033363` was pending at last lookup. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
+- Workflow `50531033363` failed at build before typecheck; follow-up workflow `50531179541` queued and is expected to verify the combined current-main source. Independent local T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
 - Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending project typecheck and checkout regression tests.
