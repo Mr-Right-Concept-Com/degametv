@@ -464,3 +464,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 1 Home lifecycle truthfulness
 
 `DEG-17-OBI-001F` updates Home upcoming/featured rails to exclude non-upcoming lifecycle records even when their scheduled timestamp is in the future. Commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`; exact blob `10177da15edcb0d2de24e084bef402ac19f1bbec` read-back PASS. Live catalogue lifecycle field was confirmed read-only; no DB mutation. T2/T4/T5 not tested.
+
+
+## 2026-12-19 — Screen 2 content screening timezone refinement
+
+`ContentLanding` now reads the existing `event_timezone` field and renders screening dates through the shared timezone-aware formatter in semantic `<time>` markup. Commit `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791` (exact read-back PASS). Live PG read-only confirms the field contract. Static/build, browser and runtime verification remain NOT TESTED; Screen 2 remains PARTIAL / UNVERIFIED.
