@@ -454,3 +454,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 route-scoped async state
 
 `DEG-17-OBI-002I` protects the event notification request from stale completion after route changes, resets notification state and closes any open trailer dialog when the event changes. Commit `fd15989f314e26891947707d97b0761fae24b58f`; exact blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` read-back PASS. No DB mutation; T2/T4/T5 not tested.
+
+
+## 2026-12-19 — Screen 1 Home event-timezone parity
+
+`DEG-17-OBI-001E` adds a shared event-time formatter and tests, then updates Home to select `public_screenings_catalog.event_timezone` and display each premiere in its configured event timezone. Exact read-backs PASS: formatter blob `0cd407fe3684c9fd82e9f469fb2249451d501f23`, test blob `11144acab019a6e8c96066984915ec2151247e90`, Home blob `56978ac972833b1f29b88238d7446d834bdc4990`. Live PG confirms the field exists. Playwright/build/browser runtime not executed; Home remains partial/unverified.
