@@ -726,6 +726,6 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 
 ## 2026-12-19 — Screen 2/3 typecheck source repairs
 
-- **Screen 2 route:** `/content/:id` → `src/pages/ContentLanding.tsx`. The existing loading, load-error and not-found branches now narrow `content` before poster/trailer property access. Source `d59d82c04715b202512e8ffdde8d531e4e3af1bb`, blob `f3b5847934c07a2303da5c9366a45bb3df72b670`.
-- **Screen 3 route:** `/buy/:slug` → `src/pages/BuyTicket.tsx`. The personal-wallet balance RPC uses an async `await`/try/catch/finally flow compatible with its Supabase PromiseLike return contract. Source `27e0a5621287e54210d4a1c312d34e1d376ce650`, blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`.
-- Both exact source read-backs PASS. No DB/RLS/RPC/provider/migration contract changed. T2 local NOT TESTED; post-fix CI results pending/cancelled at the time of recording. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Both screens remain PARTIAL / UNVERIFIED.
+- **Screen 2 route:** `/content/:id` → `src/pages/ContentLanding.tsx`. Existing loading, load-error and not-found guards now precede poster/trailer dereference. Initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; correction commit `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final blob `ef777599700a9fbc40d88ace1dbaaa107f9e4b30`. The initial build run failed on a truncated currency fallback; correction read-back confirms the full expression.
+- **Screen 3 route:** `/buy/:slug` → `src/pages/BuyTicket.tsx`. The personal-wallet balance RPC uses an async `await`/try/catch/finally flow compatible with its PromiseLike return contract. Source `27e0a5621287e54210d4a1c312d34e1d376ce650`, blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`.
+- Follow-up workflow `50531179541` queued to verify both current-main fixes. No DB/RLS/RPC/provider/migration contract changed. T1 PASS; independent T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Both screens remain PARTIAL / UNVERIFIED.
