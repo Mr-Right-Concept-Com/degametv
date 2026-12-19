@@ -1400,3 +1400,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Screen 11 / Studio control room: the existing lifecycle RPC's authoritative start/end timestamps are now rendered as semantic `<time>` elements. When the provider reports `ENCODER_DISCONNECTED`, the existing reconnect-grace expiry is also displayed. Invalid/missing timestamps are suppressed; no client clock is used to infer lifecycle state.
 - Commit `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`; exact blob `690521a2f678fd6a0ea5271165bade657483915d`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change; fields were confirmed in the existing `get_my_live_stream_lifecycle(uuid)` return contract and live schema. T2 NOT TESTED; T3/PG existing contract read-only confirmed; T4 timestamp/null/invalid-state rendering NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-011J encoder credential control accessibility
+
+- Screen 11 / Studio control room: the encoder server URL and one-time stream-key inputs now have stable IDs associated with their visible labels. Password masking and one-time credential handling are unchanged.
+- Commit `fdbd4f6b31b7879eb2711dac91bab307c9241b47`; exact blob `1eca85788e08ea25241670a7ebcb2eeca8f79b5f`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 keyboard, screen-reader and browser checks NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
