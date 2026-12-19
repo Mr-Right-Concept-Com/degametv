@@ -439,3 +439,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 cancellation/refund truthfulness
 
 `DEG-17-OBI-002F` removes the unsupported statement that all ticket holders have already been refunded when an event is cancelled. `LifecycleBanner` now tells viewers to check their ticket/order for the latest refund status. Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; exact blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` read-back PASS. No financial mutation; T2/T4/T5 not tested.
+
+
+## 2026-12-19 — Screen 2 waitlist state isolation
+
+`DEG-17-OBI-002G` resets `LifecycleBanner` waitlist state when the event changes and ignores stale async completion from a previous event. Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`; exact blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec` read-back PASS. No database mutation; existing unique index and insert policy were verified read-only. T2/T4/T5 not tested.
