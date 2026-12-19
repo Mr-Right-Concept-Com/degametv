@@ -552,3 +552,8 @@ Pricing-save and stream-termination transport failures now have explicit recover
 ## 2026-12-19 — Screen 11 event selector accessibility
 
 The Creator event selector now has an associated visible label and stable trigger ID. Commit `175eb604e262d8f068cde85fc48ee8c8591712e5` exact read-back PASS. Keyboard/screen-reader/browser verification NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 Live Control Room navigation
+
+The Studio sidebar Live Control Room item now navigates to the existing `/studio/live/manage` control-room route instead of the legacy `/studio/live` create-flow redirect. Commit `b5abc4503168a277e3d8cfef028c934bd4089ac1` exact read-back PASS. Route/authenticated/browser tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
