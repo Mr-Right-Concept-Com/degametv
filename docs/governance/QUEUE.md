@@ -634,3 +634,11 @@ DEG-TANSTACK-001 remains IN PROGRESS: frontend build/typecheck/SSR/PWA smoke pas
 - `DEG-17-OBI-001H`: 22-step Obi cross-surface E2E closure, web/PWA/native continuity and independent negative/security/accessibility coverage.
 
 Split each workstream into small eligible slices and single-file commits per Master Prompt. Acceptance requires visual reference fidelity desktop/mobile, real canonical data/actions, persistence/read-back, server authorization/audit, truthful failure/recovery states, accessibility and ADR-017 T1–T5 + PG. M06/M07 remain one implementation. Design uses dark charcoal, configured `brand.primary`, red LIVE/critical and restrained gold premium. This programme is not today's next eligible slice.
+
+## 2026-12-19 — Founder-approved independent bypass for DEG-17-OBI-001
+
+**Status change:** `DEG-17-OBI-001` is no longer blocked from starting by `DEG-BASE-002`. It may run in parallel, starting with `DEG-17-OBI-001A` (discovery, event detail, Creator/Page storefronts), because the screens are independent of the database security work.
+
+**Condition:** no screen or Obi step counts as certified until the DB/security gate (`DEG-BASE-002`) closes. Slices remain small, single-file commits with ADR-017 evidence.
+
+**Parallel cursors:** (a) `DEG-BASE-002` — remaining SQL security test fixtures and permission gaps; (b) `DEG-17-OBI-001A` — READY.
