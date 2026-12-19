@@ -1082,3 +1082,7 @@ DEG-BASE-002 remains IN_PROGRESS / PARTIALLY_COMPLETED / BLOCKED from closure. S
 ## 2026-12-19 — Founder scope confirmation: 17-screen + Obi E2E
 
 Founder confirms all 17 reference screens as required targets, to be tackled end to end with Obi's 22-step viewer-to-creator/organisation journey. Canonical inventories: [17-screen route audit](../product/DEGAME_17_SCREEN_ROUTE_AUDIT.md) and [Obi case study](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md). **Status: TARGET ACCEPTED / NOT IMPLEMENTED OR VERIFIED BY THIS ENTRY.** M06/M07 remain one live-room implementation. Per-screen acceptance requires reference fidelity, responsive desktop/mobile behavior, real canonical services/data, authorized server actions, persistence/read-back, operational and negative states, accessibility and applicable ADR-017 T1–T5 + PG. Use Premiere Night tokens: dark charcoal, configured `brand.primary`, red LIVE/critical, restrained gold premium. Current cursor remains `DEG-BASE-002`; ordered mobile/A2 gates are not overridden.
+
+### Governance synchronization commit references
+
+The 2026-12-19 scope update was committed as individual main-branch file commits. The complete reference list is recorded in [LEDGER.md](./LEDGER.md); the final ledger synchronization commit is `f5a51b8d30a3986958e484cc391a76d711b1d502`. No application implementation or runtime verification is claimed.
