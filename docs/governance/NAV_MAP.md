@@ -585,3 +585,9 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 
 - Route: `/content/:id` → `src/pages/ContentLanding.tsx` → `public_screenings_catalog.screening_date,event_timezone` → shared `src/lib/events/format-screening-date.ts::formatScreeningDate`.
 - Commit `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791` exact-read-back PASS. Live PostgreSQL read-only inspection confirms the selected fields and types. No DB change. T2/T4/T5 NOT TESTED; this is not runtime acceptance.
+
+
+## Screen 2 — Content release media source boundary (source verified; runtime unverified)
+
+- `ContentLanding` validates `poster_url` and `trailer_url` as absolute HTTPS URLs before rendering an image or external link. Invalid sources are suppressed and the poster uses the existing fallback.
+- Commit `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8`, exact read-back PASS. No DB contract changed. T2/T4/T5 NOT TESTED; runtime acceptance remains open.
