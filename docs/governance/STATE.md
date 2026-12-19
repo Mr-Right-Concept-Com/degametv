@@ -1213,3 +1213,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - `src/pages/MovieLanding.tsx`: added accessible names, required attributes and nickname autocomplete to comment fields.
 - Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`; exact blob read-back `12b32a13fce8f718f883dec91d090ca60559cb9f` PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE (no DB contract changed). Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Existing `screening_comments` SELECT grant gap remains approval-gated.
+
+
+## 2026-12-19 — DEG-17-OBI-002E semantic event schedule
+
+- `src/pages/MovieLanding.tsx` now exposes the localized configured-timezone schedule through semantic `<time dateTime>` markup.
+- Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; exact blob `c461c900f6aae3132ddda1bba160743229997f32` PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE (no DB contract changed). PARTIALLY_IMPLEMENTED / UNVERIFIED.
