@@ -1457,3 +1457,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - All ten exact source files were fetched at their commit SHAs and matched expected implementation markers. Governance records QUEUE/STATE/LEDGER/NAV_MAP and the route audit were updated and read back.
 - T1 PASS. T2 NOT TESTED. T3/PG read-only PASS only for the two directly affected schema contracts; NOT APPLICABLE for remaining UI-only slices. T4/T5 NOT TESTED. No database writes/migrations or CI workflow runs.
 - Final disposition: 10 PARTIALLY_IMPLEMENTED / UNVERIFIED; 0 VERIFIED. Do not infer completion from source changes. Next eligible independent screen is Screen 11 Studio control-room refinement, subject to a fresh source/contract read.
+
+
+### 2026-12-19 — DEG-17-OBI-011A Studio control-room lifecycle polling
+
+- Screen 11 / `/studio/live/manage`: the existing provider-confirmed lifecycle poll now prevents overlapping `get_my_live_stream_lifecycle` RPC requests. A slow response can no longer accumulate concurrent five-second poll requests; the next poll proceeds after the active request settles. The existing effect cleanup still prevents state updates after event change/unmount, and loading state is cleared in the request finalizer.
+- Commit `5d2e373e08ab345c326627f42d44b9d176e95446`; exact blob `8c1977f232400c338648f3f70666802c5d129177`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change; existing lifecycle RPC and provider-authoritative status remain unchanged. T2 lint/typecheck/tests/build NOT TESTED (no local execution interface in this connected GitHub session); T3/PG NOT APPLICABLE; T4 overlapping/slow-RPC behavior NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Next verification: deterministic delayed-RPC test proving one in-flight request, follow-up poll after settlement, and no post-cleanup state update.
