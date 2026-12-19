@@ -429,3 +429,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 comment form accessibility
 
 `DEG-17-OBI-002D` adds explicit accessible names, required semantics and nickname autocomplete to the comment form in `src/pages/MovieLanding.tsx`. Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`; exact blob `12b32a13fce8f718f883dec91d090ca60559cb9f` read-back PASS. No database/API/provider change. T2/T4/T5 not tested; Screen 2 remains partial/unverified.
+
+
+## 2026-12-19 — Screen 2 semantic schedule
+
+`DEG-17-OBI-002E` wraps the localized event schedule in semantic `<time dateTime>` markup in `src/pages/MovieLanding.tsx`. Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; exact blob `c461c900f6aae3132ddda1bba160743229997f32` read-back PASS. No DB/API change; T2/T4/T5 not tested. Screen 2 remains partial/unverified.
