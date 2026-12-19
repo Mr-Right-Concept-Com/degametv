@@ -1201,3 +1201,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **T1:** exact-commit diff and source read-back confirm the single-condition change. **T2/T4/T5:** not run; no browser, authenticated user or local build runtime was exercised in this slice. **PG/T3:** read-only inspection of canonical `public_screenings_catalog`, `public_content_catalog` and `channels` contracts was performed; no database change was needed for this UI filter correction.
 - Live schema check confirms `channels` is a generic channel table with `tenant_id`, name/slug and stream fields; it is not sufficient evidence of a canonical Creator/Page storefront contract. Do not wire a Creator storefront to it without confirming ownership, publication and public-read semantics. No DDL or production data changed.
 - Screen 1 remains PARTIAL and uncertified. The founder-approved 17-screen/Obi programme continues under the independent bypass; all certification remains subject to ADR-017 and the DB/security gate.
+
+
+## 2026-12-19 — DEG-17-OBI-001A event-detail failure/retry correction
+
+- **Commit:** `65b0f6eaa42617d6b74c4ba1ef3838fd52ab7476` — `src/pages/ContentLanding.tsx`.
+- Catalogue/API/schema failures previously cleared the title and rendered the same “not available/unpublished” state as a genuine empty result. The page now retains the distinction, presents a truthful service-failure message, and allows an explicit retry. A successful empty response still uses the unavailable/unpublished state. Existing public catalogue views, guest checkout invocation, and canonical content/screening records are unchanged.
+- **T1:** exact commit diff and source read-back passed. **T2/T4/T5:** not run; no local build/browser/authenticated purchase journey was executed. **T3/PG:** read-only live schema inspection confirmed the source uses the existing `public_content_catalog` and `public_screenings_catalog` views and their published-screening contract; no DB mutation was required.
+- Screen 2 remains PARTIAL/uncertified. No screen or Obi step is certified by this change.
