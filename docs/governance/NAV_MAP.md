@@ -543,3 +543,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## 2026-12-19 — Screen 2 comment form controls
 
 - `MovieLanding` nickname and comment fields now expose explicit accessible names, required semantics and nickname autocomplete. Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`, blob `12b32a13fce8f718f883dec91d090ca60559cb9f` exact read-back PASS. No DB contract changed. T2/T4/T5 NOT TESTED; partial/unverified.
+
+
+## 2026-12-19 — Screen 2 event schedule semantics
+
+- `MovieLanding` scheduled date/time now has machine-readable semantic `<time dateTime>` markup while preserving the event IANA timezone formatter. Commit `749706251f83afabdf0f4e97efd50b2bb0002986`, blob `c461c900f6aae3132ddda1bba160743229997f32` exact read-back PASS. T2/T4/T5 NOT TESTED; partial/unverified.
