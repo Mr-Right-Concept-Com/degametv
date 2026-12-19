@@ -1449,3 +1449,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Screen 10 / Studio Live setup: encoder provisioning now uses a monotonically increasing request sequence. Results from an earlier event are ignored after the creator starts a new production; stale completion cannot overwrite the new event's encoder grant or clear the newer request's loading state. Starting a new production invalidates any prior provisioning request. A duplicate provisioning attempt is rejected while the current request is active.
 - Commit `ee129150ef5e8648e046367abdb97331879f917d`; exact blob `676490646e79b2744605b49f8fef29bcabf2ace3`; T1 exact read-back PASS.
 - No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending race-condition and runtime tests.
+
+
+## 2026-12-19 — Ten-slice batch roll-up
+
+- Ten product source slices committed on main: DEG-17-OBI-002J 3a0b233ef87c94b2971c8d5bd82d9f3b130d1791; DEG-17-OBI-002K fd67b6e4767cf7371e7c4125f389e13e5bc21ce8; DEG-17-OBI-008A 43058cf898df50f9df5f1f45110cdb58933329ea; 008B 53beb8a8ed14fdd2bc2d6e7e995b80d326aacd66; 008C cbb330284b9ded8b2bb5617570ac934f5e164540; 008D 773fa5712af57876fd74ed88abdb128cf73f1d15; 008E 446856b3582909b352df25989be6051df7e8ca4c; 009A a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d; 010A 27300d6906dd972afc0d4b7303f1ae0263e81691; 010B ee129150ef5e8648e046367abdb97331879f917d.
+- All ten exact source files were fetched at their commit SHAs and matched expected implementation markers. Governance records QUEUE/STATE/LEDGER/NAV_MAP and the route audit were updated and read back.
+- T1 PASS. T2 NOT TESTED. T3/PG read-only PASS only for the two directly affected schema contracts; NOT APPLICABLE for remaining UI-only slices. T4/T5 NOT TESTED. No database writes/migrations or CI workflow runs.
+- Final disposition: 10 PARTIALLY_IMPLEMENTED / UNVERIFIED; 0 VERIFIED. Do not infer completion from source changes. Next eligible independent screen is Screen 11 Studio control-room refinement, subject to a fresh source/contract read.
