@@ -831,3 +831,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Screen 2 `ContentLanding` now accepts poster and trailer sources only when they parse as absolute HTTPS URLs. Invalid, malformed and non-HTTPS values are suppressed; an unavailable poster uses the existing neutral artwork fallback and an invalid trailer is not linked.
 - Commit `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8`; exact blob `7d2dae543e7a0a8f1a80f75afb000f5cdc28e8ec`; T1 exact read-back PASS.
 - No database/API/provider/migration change. T2 NOT TESTED (local static/test/build unavailable); T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; add allow/deny URL tests and browser validation before acceptance.
+
+
+### 2026-12-19 — DEG-17-OBI-008A creator submission failure recovery
+
+- Screen 8/Studio Create: `src/pages/studio/StudioSubmit.tsx` now guards against a second submit while one is already in flight and catches rejected transport/runtime promises across the asynchronous submission path. The handler always clears its submitting state in `finally`; an ambiguous outcome tells the creator to check My Content before retrying, avoiding a false success or an unsafe duplicate retry assumption.
+- Commit `43058cf898df50f9df5f1f45110cdb58933329ea`; exact blob `1b13453fce4a377812444800245a2c2dadd06302`; T1 exact read-back PASS.
+- No database/API contract/migration change; existing RPC and rights-recording flow preserved. T2 NOT TESTED (local lint/typecheck/tests/build unavailable); T3/PG NOT APPLICABLE; T4 NOT TESTED (network rejection, duplicate click and ambiguous commit scenarios not executed); T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- Separate publishing-safety issue remains open: the current screening-creation path can publish before live pricing configuration is confirmed. Do not claim the full publish transaction is safe; reconcile this against the canonical RPC/function contract before changing it.
