@@ -509,3 +509,8 @@ Studio event date/time, admission price, replay price and replay-window controls
 ## 2026-12-19 — Screen 10 encoder provisioning failure recovery
 
 The Studio Live setup now catches rejected provisioning calls and tells the creator to refresh event status before retrying, while preserving the existing idempotency key and provider capability boundary. Success copy is provider-neutral. Commit `27300d6906dd972afc0d4b7303f1ae0263e81691` exact read-back PASS. Real provider, timeout/retry and runtime verification NOT TESTED; Screen 10 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 10 encoder request isolation
+
+Studio Live encoder provisioning now ignores stale asynchronous results after the creator starts a new production and preserves the active request's loading state. Commit `ee129150ef5e8648e046367abdb97331879f917d` exact read-back PASS. Race-condition and runtime tests NOT TESTED; Screen 10 remains PARTIAL / UNVERIFIED.
