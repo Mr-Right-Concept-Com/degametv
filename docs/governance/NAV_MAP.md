@@ -743,3 +743,10 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **Route/file:** `/studio/` → `src/pages/studio/StudioDashboard.tsx`.
 - **Metric provenance:** “Content views” labels the sum of existing per-title `view_count` fields; no unique-audience claim is made. Query and calculation unchanged.
 - **Source:** `DEG-17-OBI-012B`, commit `1622265636dd55c750547dc0fcee7197f73dfcdd`, blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; T1 PASS. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 12 Creator Dashboard loading announcements
+
+- **Route/file:** `/studio/` → `src/pages/studio/StudioDashboard.tsx`.
+- **Behavior:** published-catalogue and scheduled-event loading states expose named `role=status` announcements; spinner SVGs are decorative. Existing loading state and data queries are unchanged.
+- **Source:** `DEG-17-OBI-012C`, commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`, blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; T1 PASS. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. PARTIAL / UNVERIFIED.
