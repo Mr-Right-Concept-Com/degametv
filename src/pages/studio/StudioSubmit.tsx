@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from "@/lib/routing/router-compat";
 import { StudioLayout } from '@/components/studio/StudioLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -123,6 +123,7 @@ export default function StudioSubmit() {
   const [createdScreeningId, setCreatedScreeningId] = useState<string | null>(null);
   const [encoderGrant, setEncoderGrant] = useState<{ streamId: string; ingestUrl: string; streamKey: string; playbackUrl?: string | null; ingestProtocol: string; provider: string } | null>(null);
   const [provisioningEncoder, setProvisioningEncoder] = useState(false);
+  const encoderRequestSequence = useRef(0);
   const draftKey = `degametv:studio:create:${user?.id || 'guest'}`;
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
@@ -239,7 +240,8 @@ export default function StudioSubmit() {
   }, [draftKey, form, submitted, user?.id]);
 
   const provisionCreatedLiveEvent = async () => {
-    if (!createdScreeningId) return;
+    if (!createdScreeningId || provisioningEncoder) return;
+    const requestId = ++encoderRequestSequence.current;
     setProvisioningEncoder(true);
     try {
       const { data, error } = await supabase.functions.invoke('media-provider-control', {
@@ -249,12 +251,15 @@ export default function StudioSubmit() {
         toast.error(data?.error || 'A configured streaming provider is required before an encoder can be provisioned.');
         return;
       }
+      if (encoderRequestSequence.current !== requestId) return;
       setEncoderGrant({ streamId: data.streamId, ingestUrl: data.ingestUrl, streamKey: data.streamKey, playbackUrl: data.playbackUrl, ingestProtocol: data.ingestProtocol, provider: data.provider });
       toast.success('Secure encoder provisioned by the configured streaming capability.');
     } catch (provisioningError) {
       console.error('live_encoder_provision_failed', provisioningError);
       toast.error('Encoder provisioning could not be confirmed. Refresh the event status before retrying.');
-    } finally { setProvisioningEncoder(false); }
+    } finally {
+      if (encoderRequestSequence.current === requestId) setProvisioningEncoder(false);
+    }
   };
 
   const copyEncoderValue = async (value: string) => {
@@ -584,7 +589,7 @@ export default function StudioSubmit() {
           </p>
           <div className="flex flex-col gap-3">
             {form.project_type === 'live' && createdScreeningId && <Card className="text-left"><CardHeader><CardTitle className="text-base">Go live · Secure encoder</CardTitle><CardDescription>Provisioning is performed by your configured streaming provider. The stream key is shown only after provider confirmation.</CardDescription></CardHeader><CardContent className="space-y-3">{encoderGrant ? <><Badge>Encoder provisioned · {encoderGrant.provider}</Badge><div><Label>Ingest server</Label><div className="flex gap-2"><Input readOnly value={encoderGrant.ingestUrl}/><Button type="button" variant="outline" onClick={() => copyEncoderValue(encoderGrant.ingestUrl)}>Copy</Button></div></div><div><Label>One-time stream key</Label><div className="flex gap-2"><Input readOnly type="password" value={encoderGrant.streamKey}/><Button type="button" variant="outline" onClick={() => copyEncoderValue(encoderGrant.streamKey)}>Copy</Button></div></div><p className="text-xs text-muted-foreground">Add the server and key to OBS, vMix or another supported encoder. Never share the stream key.</p></> : <Button className="w-full" disabled={provisioningEncoder} onClick={provisionCreatedLiveEvent}>{provisioningEncoder ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Film className="mr-2 h-4 w-4"/>}{provisioningEncoder ? 'Provisioning…' : 'Provision secure encoder'}</Button>}</CardContent></Card>}\n            <Button variant="outline" className="rounded-full" onClick={() => navigate('/studio/movies')}>View My Content</Button>
-            <Button variant="ghost" className="rounded-full" onClick={() => { setSubmitted(false); setPublished(false); setPublicationWarning(null); setStep(2); setCreatedContentId(null); setCreatedScreeningId(null); setEncoderGrant(null); setForm(f => ({ ...f, project_title: '', description: '', genres: [], duration_minutes: '', poster_url: '' })); }}>
+            <Button variant="ghost" className="rounded-full" onClick={() => { encoderRequestSequence.current += 1; setProvisioningEncoder(false); setSubmitted(false); setPublished(false); setPublicationWarning(null); setStep(2); setCreatedContentId(null); setCreatedScreeningId(null); setEncoderGrant(null); setForm(f => ({ ...f, project_title: '', description: '', genres: [], duration_minutes: '', poster_url: '' })); }}>
               Create another
             </Button>
           </div>
