@@ -817,3 +817,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Home's upcoming rails now include only records whose authoritative lifecycle is `upcoming` when lifecycle is present, plus the existing future-date requirement. Live, replay, archived, cancelled and other non-upcoming lifecycle records are no longer misrepresented as upcoming.
 - Commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`; exact read-back blob `10177da15edcb0d2de24e084bef402ac19f1bbec` PASS.
 - Canonical live catalogue lifecycle read-only inspection previously showed five published/upcoming rows; no DB mutation. T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only contract evidence PASS. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-002J content-screening timezone parity
+
+- Screen 2 `ContentLanding` now selects `public_screenings_catalog.event_timezone` and formats screening dates through the shared timezone-aware formatter, with semantic `<time dateTime>` markup and a safe malformed-date fallback.
+- Source commit `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791`; blob `25437447ed6fc9a67623e1c82efeeac4ae490059`; exact T1 read-back PASS. Live PG read-only confirms the selected fields/types; no DB change.
+- T2/T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Continue Screen 2 refinement only with existing canonical public catalogue contracts; do not claim runtime acceptance.
