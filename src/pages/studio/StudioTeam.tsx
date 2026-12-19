@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StudioLayout } from '@/components/studio/StudioLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,9 +41,20 @@ export default function StudioTeam() {
   const [req, setReq] = useState({ screeningId: '', imageUrl: '', placement: 'home' });
   const [loading, setLoading] = useState(true);
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [dataOwnerId, setDataOwnerId] = useState<string | null>(null);
+  const loadGeneration = useRef(0);
+  const previousUserId = useRef(userId);
 
   const load = useCallback(async () => {
-    if (!userId) { setLoading(false); return; }
+    const generation = ++loadGeneration.current;
+    const isCurrent = () => generation === loadGeneration.current;
+    if (!userId) {
+      setDataOwnerId(null);
+      setAcct(null); setMembers([]); setPendingInvitations([]); setMyInvitations([]);
+      setEvents([]); setBanners([]); setLoadErrors([]); setLoading(false);
+      return;
+    }
+    setDataOwnerId(null);
     setLoading(true);
     setLoadErrors([]);
     const issues: string[] = [];
@@ -53,6 +64,7 @@ export default function StudioTeam() {
         supabase.from('content').select('id').eq('creator_id', userId),
         supabase.from('promo_banners').select('*').eq('owner_id', userId).order('created_at', { ascending: false }),
       ]);
+      if (!isCurrent()) return;
       const a = studioResult.ok ? (studioResult.data?.studios ?? []).find(s => s.status === 'approved') ?? studioResult.data?.studios?.[0] ?? null : null;
       if (!studioResult.ok) issues.push('Studio access');
       setAcct(a);
@@ -63,28 +75,48 @@ export default function StudioTeam() {
         const ids = (contentResult.data ?? []).map(x => x.id);
         if (ids.length) {
           const { data: screeningRows, error: screeningError } = await supabase.from('screenings').select('id, title, slug, banner_url').in('content_id', ids);
+          if (!isCurrent()) return;
           if (screeningError) { issues.push('Events'); setEvents([]); }
           else setEvents(screeningRows ?? []);
         } else setEvents([]);
       }
       const invitations = await invokeFn<{invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_invitations'});
+      if (!isCurrent()) return;
       if (invitations.ok) setMyInvitations(invitations.data?.invitations ?? []);
       else { issues.push('Invitations'); setMyInvitations([]); }
       if (a?.id && (a.isOwner || a.role === 'ADMIN')) {
         const team = await invokeFn<{members:TeamMember[];invitations:TeamInvitation[]}>('creator-onboarding',{action:'list_team',studioAccountId:a.id});
+        if (!isCurrent()) return;
         if (team.ok) { setMembers(team.data?.members ?? []); setPendingInvitations(team.data?.invitations ?? []); }
         else { issues.push('Team roster'); setMembers([]); setPendingInvitations([]); }
       } else { setMembers([]); setPendingInvitations([]); }
     } catch (error) {
+      if (!isCurrent()) return;
       console.error('studio_team_load_failed', error);
       issues.push('Team workspace');
       setAcct(null); setMembers([]); setPendingInvitations([]); setMyInvitations([]); setEvents([]); setBanners([]);
     } finally {
-      setLoadErrors(issues);
-      setLoading(false);
+      if (isCurrent()) { setLoadErrors(issues); setLoading(false); setDataOwnerId(userId); }
     }
   }, [userId]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { loadGeneration.current += 1; };
+  }, [load]);
+  useEffect(() => {
+    if (previousUserId.current !== userId) {
+      previousUserId.current = userId;
+      setInvite({ email: '', role: 'PRODUCER' });
+      setReq({ screeningId: '', imageUrl: '', placement: 'home' });
+    }
+  }, [userId]);
+
+  const hasCurrentTeamData = Boolean(userId && dataOwnerId === userId);
+  if (!hasCurrentTeamData) {
+    return <StudioLayout title="Team & Promotion" description="Manage team seats and request homepage banners">
+      <div role="status" aria-label="Loading team workspace" className="flex items-center justify-center py-16 text-sm text-muted-foreground">Loading team workspace…</div>
+    </StudioLayout>;
+  }
 
   // Team access is an entitlement of an approved Studio account, not a legacy paid Business tier.
   const canManageTeam = acct?.status === 'approved' && (acct.isOwner || acct.role === 'ADMIN');
