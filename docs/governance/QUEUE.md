@@ -846,3 +846,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Screen 8 `StudioSubmit`: the film/event title label is now programmatically associated with its input; invalid state is exposed through `aria-invalid`, and the field references its inline error message through `aria-describedby` with an alert role.
 - Commit `53beb8a8ed14fdd2bc2d6e7e995b80d326aacd66`; exact blob `b3741632859142ba374bef594fe55ead73759d0d`; T1 exact read-back PASS.
 - No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and browser execution.
+
+
+### 2026-12-19 — DEG-17-OBI-008C Studio rights declaration accessibility
+
+- Screen 8 `StudioSubmit`: associated labels and stable control IDs were added for distribution-rights scope, ownership type, rights holder, exclusivity, territories and prior-screening details. The required scope selector now exposes `aria-required`. No rights semantics or submission payload changed.
+- Commit `cbb330284b9ded8b2bb5617570ac934f5e164540`; exact blob `d3b6f5a01f24c35ab1d518eb47f350aa8da98853`; T1 exact read-back PASS.
+- No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending axe and keyboard/screen-reader execution.
