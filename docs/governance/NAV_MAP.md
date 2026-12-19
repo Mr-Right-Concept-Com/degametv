@@ -448,3 +448,10 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - Route: `/movie/:slug` → `src/pages/MovieLanding.tsx` → `fetchCatalogRows` → existing `public_screenings_catalog.event_timezone` field.
 - The field is parsed through the screening Zod contract and carried into the normalized view model. The detail date/time formatter uses the configured event timezone; invalid/missing timezone falls back to the viewer runtime timezone. No new endpoint, provider, database object or hardcoded location is introduced.
 - Source commit `60c6195904452a75e27f5b53a6bbcb5a560960c4`; runtime/test coverage remains unverified.
+
+
+## 2026-12-19 — Local replay Storage alignment and refund function finding
+
+- `.github/workflows/migration-replay-reconciled.yml` commit `dd5bb4009cea77ed4ddcca3f677d0cea9ce4eab5` now performs a direct `to_regclass('storage.objects')` check and adds `archived_at` / `is_delete_marker` only to the disposable local replay database after reset. No production path.
+- Live PostgreSQL function `public.refund_personal_wallet_ticket(uuid,text)` writes to `public.personal_wallet_ledger` with `ON CONFLICT(idempotency_key)`, but canonical unique index is `(user_id,idempotency_key)`. This path requires forward-only function correction and explicit production approval; no live mutation performed. Current production privilege read-back still confirms authenticated INSERT/UPDATE/DELETE denied on `personal_wallet_ledger`.
+- Workflow correction is committed/read back; replay has not been rerun. Database/runtime acceptance remains blocked.
