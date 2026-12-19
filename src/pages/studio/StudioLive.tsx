@@ -216,10 +216,11 @@ export default function StudioLive() {
   };
 
   const endStream = async () => {
-    if (!grant) return;
+    if (!screeningId) return;
     setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('media-provider-control', { body: { action: 'stop_live', streamId: grant.streamId } });
+      const stopRequest = grant ? { action: 'stop_live', streamId: grant.streamId } : { action: 'stop_live', screeningId };
+      const { data, error } = await supabase.functions.invoke('media-provider-control', { body: stopRequest });
       if (error || !data?.success || data.status !== 'ended') {
         toast.error(data?.error || 'The provider did not confirm stream termination. The event remains unchanged.');
         return;
@@ -263,6 +264,9 @@ export default function StudioLive() {
                 {grant.streamKey ? <><div className="flex items-center justify-between"><Label>One-time stream key</Label><Button size="sm" variant="outline" onClick={() => copy(grant.streamKey, 'Stream key')}><Copy className="mr-1 h-4 w-4" />Copy</Button></div><Input readOnly type="password" value={grant.streamKey} /></> : <p className="text-sm text-amber-600">The stream was already provisioned for this request. Its one-time key was issued previously and is not recoverable here. Stop this stream before requesting a new one.</p>}
                 <p className="text-sm text-muted-foreground">Add these values to OBS or vMix as a custom RTMP/RTMPS destination. The stream key is not saved in your editable stream settings. Keep it private.</p>
                 <Button variant="destructive" disabled={busy} onClick={endStream}><Radio className="mr-2 h-4 w-4" />End stream with provider</Button>
+              </div> : broadcastLifecycle && ['WAITING_FOR_ENCODER', 'ENCODER_CONNECTED', 'LIVE', 'ENCODER_DISCONNECTED', 'ENDING'].includes(broadcastLifecycle.lifecycle_status) ? <div className="space-y-3 rounded-xl border border-amber-500/30 p-4">
+                <p className="text-sm text-muted-foreground">This event has an active provider-managed stream. Encoder credentials are not recoverable after this page is refreshed, but you can still request a provider-confirmed stop.</p>
+                <Button variant="destructive" className="w-full" disabled={busy || lifecycleLoading || !!lifecycleError} onClick={endStream}><Radio className="mr-2 h-4 w-4" />End stream with provider</Button>
               </div> : <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"><ShieldCheck className="mx-auto mb-2 h-8 w-8" />Provisioning requires an active, validated live-streaming provider binding. No credentials are fabricated or stored in browser configuration.</div>}
             </CardContent>
           </Card>
