@@ -663,3 +663,11 @@ The published-catalogue and scheduled-event loading indicators now expose named 
 
 - Source: `src/pages/studio/StudioDashboard.tsx`, commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`, blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; exact read-back PASS.
 - T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4 screen-reader/keyboard tests NOT TESTED; T5 browser/runtime NOT TESTED. Screen 12 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 14 Studio Team identity-generation isolation (DEG-17-OBI-014A)
+
+The Team & Promotion workspace now gates rendered account/team data by the authenticated user ID and load generation. Sign-out clears prior account, member, invitation, event and banner state; stale responses cannot overwrite a new session. Invite/banner drafts reset on identity change, and stale action completions cannot surface old-user UI feedback. Existing server-side creator-onboarding membership and role authorization is unchanged.
+
+- Source: `src/pages/studio/StudioTeam.tsx`, commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact read-back PASS.
+- T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4 authenticated owner/admin/member/invitation and identity-switch tests NOT TESTED; T5 browser/runtime NOT TESTED. Screen 14 remains PARTIAL / UNVERIFIED.
