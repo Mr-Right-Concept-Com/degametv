@@ -532,3 +532,9 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - Route `/movie/:slug`, `MovieLanding` notification submission now validates trimmed email, caps length at 255, prevents duplicate in-flight submission and presents a loading/retryable error state. Existing unique `(screening_id,email)` database contract is preserved.
 - Source commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`, blob `7540d135d0f7927814226c1346a287174e9c6ee4` exact read-back PASS.
 - PG read-only schema/index/RLS insert-policy inspection PASS; no DB object changed. T2/T4/T5 NOT TESTED. Status partial/unverified.
+
+
+## 2026-12-19 — Screen 2 comments read-state
+
+- `MovieLanding` comment query now presents a retryable unavailable state separately from the successful empty state. Commit `31ad14a4a0a3165c4d657d2057876745e626c58c`, blob `cfe9057b9544c8697abaae227ee72e43e55a7a6a` exact read-back PASS.
+- PG inspection discovered missing SELECT table privilege for anon/authenticated on `screening_comments` despite an RLS SELECT policy; no database mutation. A privilege grant requires explicit approval. T2/T4/T5 NOT TESTED; partial/unverified.
