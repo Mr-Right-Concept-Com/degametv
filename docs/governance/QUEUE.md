@@ -616,3 +616,21 @@ The migration replay workflow's push trigger previously ran on every main push, 
 DEG-BASE-002 remains the current cursor. Source parity is no longer the blocker. Remaining closure work: diagnose and resolve the baseline DB lint findings and SQL security test failures without weakening assertions; complete current Expo/API source and supported-runtime audit; audit every restored function's provider/secret/security boundaries; remove the Cloudflare hardcode through the existing provider abstraction; and obtain Deno/function runtime and authenticated T4/T5 evidence. No production DDL, db push, migration repair/history mutation, production reset, function deployment, provider activation or customer/financial mutation is authorized.
 
 DEG-TANSTACK-001 remains IN PROGRESS: frontend build/typecheck/SSR/PWA smoke pass, but 4 authenticated navigation tests are skipped. Do not claim the frontend runtime slice fully accepted until role E2E and ADR-017 evidence pass.
+
+## 2026-12-19 — Founder-confirmed 17-screen + Obi E2E programme
+
+**Programme:** `DEG-17-OBI-001` — implement and verify all 17 reference screens as responsive, connected DeGame experiences, composed with Obi's 22-step cross-product acceptance journey. **Status: TARGET ACCEPTED / BLOCKED BY ORDERED DEPENDENCIES.** Current cursor remains `DEG-BASE-002`.
+
+**Dependency chain:** resolve/disposition `DEG-BASE-002` under ADR-017 → complete ordered `DEG-MOBILE-007` audit → complete required `DEG-DB-A2-001` safety gate → begin eligible programme slices. Reconcile with the latest source-of-truth overlay before execution; do not bypass or silently reorder gates.
+
+**Programme workstreams (not permission to batch unrelated changes):**
+- `DEG-17-OBI-001A`: discovery, event detail, Creator/Page storefronts.
+- `DEG-17-OBI-001B`: checkout, seats/reservations, canonical pass, wallet/library, memberships.
+- `DEG-17-OBI-001C`: live room, protected playback, community and recovery.
+- `DEG-17-OBI-001D`: film/series and event creation, rights/QC/publishing.
+- `DEG-17-OBI-001E`: broadcast setup, Studio control room, ingest/moderation/destination health.
+- `DEG-17-OBI-001F`: Creator/organisation dashboards, Page/team/permissions.
+- `DEG-17-OBI-001G`: earnings/wallet, Admin Mission Control, verification/moderation/platform operations.
+- `DEG-17-OBI-001H`: 22-step Obi cross-surface E2E closure, web/PWA/native continuity and independent negative/security/accessibility coverage.
+
+Split each workstream into small eligible slices and single-file commits per Master Prompt. Acceptance requires visual reference fidelity desktop/mobile, real canonical data/actions, persistence/read-back, server authorization/audit, truthful failure/recovery states, accessibility and ADR-017 T1–T5 + PG. M06/M07 remain one implementation. Design uses dark charcoal, configured `brand.primary`, red LIVE/critical and restrained gold premium. This programme is not today's next eligible slice.
