@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-BATCH-VERIFY-2026-12-19` (READY). Ten source/governance slices have been completed in this batch. The final source batch is exact-read-back reconciled; run one manual TanStack preflight against current main, then record the final build/typecheck/SSR/navigation result. Stop at the 10-slice target after that run; do not begin another product slice in this batch.
+**Current cursor:** `DEG-BATCH-VERIFY-2026-12-19` (IN_PROGRESS). Eleven source/governance slices are now committed. The final slice hardens the shared ProtectedCreatorRoute identity/path gate and automatically triggers the narrowed TanStack preflight because it touches an explicit auth-boundary path. Wait for that single run, then record final build/typecheck/SSR/navigation evidence and stop; do not begin another product slice in this batch.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -1043,7 +1043,15 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - No DB/API/provider/migration change. T2 local NOT TESTED; one controlled manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 screen-reader/keyboard tests NOT TESTED; T5 browser/runtime NOT TESTED.
 - Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and wallet E2E checks.
 
-### 2026-12-19 — Batch target reached (10 slices)
+### 2026-12-19 — Batch target reached (11 slices)
 
 - Source slices: `DEG-17-OBI-011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`; CI/governance slice: `DEG-CI-008`.
 - Stop at the requested 10-slice target after one controlled manual preflight and evidence read-back. Do not start another product slice in this batch.
+
+
+### 2026-12-19 — DEG-17-OBI-000A shared creator route identity/path gate
+
+- Shared `ProtectedCreatorRoute`: authorization state is now tagged with the user ID and pathname it verified. If either changes, children are withheld immediately behind the existing loading state until the new identity/path has been checked. This closes the one-render stale protected-page window during sign-out, account switch and route-capability transition.
+- Source commit `8a255f88fdbdbb7c5d323d30a8a2d66bc4459cc8`; blob `9b9acb9aaf8e5e89f30f621c6e3a9f130c2d96e0`; exact-commit T1 read-back PASS.
+- Existing role lookup, creator-onboarding membership check, capability mapping and server-side action authorization are unchanged. No DB/API/provider/migration change.
+- This path is included in the narrowed preflight trigger; one final workflow run is expected. T2/T4/T5 pending until that run and feature-specific tests. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
