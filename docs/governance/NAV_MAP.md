@@ -632,3 +632,21 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## Screen 10 — Studio Live encoder request isolation (source verified; runtime unverified)
 
 - `StudioSubmit` now sequences encoder provisioning requests and invalidates an outstanding request when the creator starts a new production. Stale results cannot replace the new event's encoder grant or clear a newer loading state. Commit `ee129150ef5e8648e046367abdb97331879f917d`, exact read-back PASS. No DB change; race/runtime tests NOT TESTED.
+
+
+## 2026-12-19 — Batch slice index (source read-back only; acceptance unverified)
+
+| Slice | Route/surface | Source commit | Disposition |
+|---|---|---|---|
+| DEG-17-OBI-002J | `/content/:id` — screening timezone display; `src/pages/ContentLanding.tsx` | `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-002K | `/content/:id` — HTTPS-only poster/trailer sources; same file | `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-008A | `/studio/create` — async submission failure recovery; `src/pages/studio/StudioSubmit.tsx` | `43058cf898df50f9df5f1f45110cdb58933329ea` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-008B | `/studio/create` — title field accessibility; same file | `53beb8a8ed14fdd2bc2d6e7e995b80d326aacd66` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-008C | `/studio/create` — rights declaration control accessibility; same file | `cbb330284b9ded8b2bb5617570ac934f5e164540` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-008D | `/studio/create` — progress step semantics; same file | `773fa5712af57876fd74ed88abdb128cf73f1d15` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-008E | `/studio/create` — identity lookup failure distinction; same file | `446856b3582909b352df25989be6051df7e8ca4c` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-009A | `/studio/create` — event schedule/admission/replay control accessibility; same file | `a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-010A | `/studio/live/manage` — encoder provisioning failure recovery; same file | `27300d6906dd972afc0d4b7303f1ae0263e81691` | PARTIAL / UNVERIFIED |
+| DEG-17-OBI-010B | `/studio/live/manage` — stale encoder request isolation; same file | `ee129150ef5e8648e046367abdb97331879f917d` | PARTIAL / UNVERIFIED |
+
+All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was read-only for the two applicable schema contracts and not applicable to the remaining source-only changes. No migration, database write, provider activation or deployment occurred.
