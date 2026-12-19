@@ -58,6 +58,14 @@ const lifecycleLabels: Record<string, string> = {
   CANCELLED: 'Cancelled',
 };
 
+const ACTIVE_BROADCAST_LIFECYCLE_STATES = new Set([
+  'WAITING_FOR_ENCODER',
+  'ENCODER_CONNECTED',
+  'LIVE',
+  'ENCODER_DISCONNECTED',
+  'ENDING',
+]);
+
 export default function StudioLive() {
   usePageTitle('Go Live — Studio');
   const { user } = useAuth();
@@ -164,6 +172,10 @@ export default function StudioLive() {
       window.clearInterval(timer);
     };
   }, [screeningId, userId]);
+
+  const hasActiveBroadcast = Boolean(
+    broadcastLifecycle && ACTIVE_BROADCAST_LIFECYCLE_STATES.has(broadcastLifecycle.lifecycle_status),
+  );
 
   const savePricing = async () => {
     const hours = Number(replayHours);
@@ -275,7 +287,7 @@ export default function StudioLive() {
                 {grant.streamKey ? <><div className="flex items-center justify-between"><Label htmlFor="encoder-stream-key">One-time stream key</Label><Button size="sm" variant="outline" onClick={() => copy(grant.streamKey, 'Stream key')}><Copy className="mr-1 h-4 w-4" />Copy</Button></div><Input id="encoder-stream-key" readOnly type="password" value={grant.streamKey} /></> : <p className="text-sm text-amber-600">The stream was already provisioned for this request. Its one-time key was issued previously and is not recoverable here. Stop this stream before requesting a new one.</p>}
                 <p className="text-sm text-muted-foreground">Add these values to OBS or vMix as a custom RTMP/RTMPS destination. The stream key is not saved in your editable stream settings. Keep it private.</p>
                 <Button variant="destructive" disabled={busy} onClick={endStream}><Radio className="mr-2 h-4 w-4" />End stream with provider</Button>
-              </div> : broadcastLifecycle && ['WAITING_FOR_ENCODER', 'ENCODER_CONNECTED', 'LIVE', 'ENCODER_DISCONNECTED', 'ENDING'].includes(broadcastLifecycle.lifecycle_status) ? <div className="space-y-3 rounded-xl border border-amber-500/30 p-4">
+              </div> : hasActiveBroadcast ? <div className="space-y-3 rounded-xl border border-amber-500/30 p-4">
                 <p className="text-sm text-muted-foreground">This event has an active provider-managed stream. Encoder credentials are not recoverable after this page is refreshed, but you can still request a provider-confirmed stop.</p>
                 <Button variant="destructive" className="w-full" disabled={busy || lifecycleLoading || !!lifecycleError} onClick={endStream}><Radio className="mr-2 h-4 w-4" />End stream with provider</Button>
               </div> : <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"><ShieldCheck className="mx-auto mb-2 h-8 w-8" />Provisioning requires an active, validated live-streaming provider binding. No credentials are fabricated or stored in browser configuration.</div>}
@@ -285,7 +297,8 @@ export default function StudioLive() {
         <Card>
           <CardHeader><CardTitle className="text-base">Create encoder stream</CardTitle><CardDescription>Provision a server-managed stream for an existing creator event.</CardDescription></CardHeader>
           <CardContent className="space-y-3">
-            <div><Label htmlFor="live-screening">Creator event</Label><Select value={screeningId} onValueChange={value => { setBroadcastLifecycle(null); setLifecycleError(null); setLifecycleLoading(true); setStatus('idle'); setReplayDraftId(null); setProvisioningNotice(null); setScreeningId(value); }}><SelectTrigger id="live-screening" disabled={eventsLoading || !!eventsError || !!grant || busy}><SelectValue placeholder={eventsLoading ? 'Loading events…' : eventsError ? 'Events unavailable' : events.length ? 'Choose event' : 'No events available'} /></SelectTrigger><SelectContent>{events.map(event => <SelectItem key={event.id} value={event.id}>{event.title}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label htmlFor="live-screening">Creator event</Label><Select value={screeningId} onValueChange={value => { setBroadcastLifecycle(null); setLifecycleError(null); setLifecycleLoading(true); setStatus('idle'); setReplayDraftId(null); setProvisioningNotice(null); setScreeningId(value); }}><SelectTrigger id="live-screening" disabled={eventsLoading || !!eventsError || !!grant || busy || lifecycleLoading || !!lifecycleError || hasActiveBroadcast}><SelectValue placeholder={eventsLoading ? 'Loading events…' : eventsError ? 'Events unavailable' : events.length ? 'Choose event' : 'No events available'} /></SelectTrigger><SelectContent>{events.map(event => <SelectItem key={event.id} value={event.id}>{event.title}</SelectItem>)}</Select></div>
+            {screeningId && (lifecycleLoading || lifecycleError || hasActiveBroadcast) && <p role="status" className="text-xs text-muted-foreground">{lifecycleLoading ? 'Checking provider status before allowing event changes…' : lifecycleError ? 'Event switching is locked until provider status can be verified.' : 'End the provider-managed stream before switching to another event.'}</p>}
             <div><Label htmlFor="live-title">Stream title</Label><Input id="live-title" value={title} maxLength={180} onChange={event => setTitle(event.target.value)} /></div>
             <div><Label htmlFor="live-description">Description</Label><Input id="live-description" value={description} maxLength={2000} onChange={event => setDescription(event.target.value)} /></div>
             <div className="border-t pt-4 space-y-3">
