@@ -1384,3 +1384,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Commit: `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791`; exact-commit blob: `25437447ed6fc9a67623e1c82efeeac4ae490059`; T1 exact read-back PASS.
 - Canonical PostgreSQL 17.6 read-only query confirmed `public_screenings_catalog.event_timezone` is `text` and `screening_date` is `timestamp with time zone`. No schema, data, grants, policy, provider or migration change.
 - T2 NOT TESTED (no local lint/typecheck/test/build execution); T3/PG READ-ONLY PASS for the selected column contract; T4 NOT TESTED; T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED. The existing formatter unit coverage is present, but the page integration has not been executed in a browser.
+
+
+### 2026-12-19 — DEG-17-OBI-002K content media URL boundary
+
+- Screen 2 `ContentLanding` now accepts poster and trailer sources only when they parse as absolute HTTPS URLs. Invalid, malformed and non-HTTPS values are suppressed; an unavailable poster uses the existing neutral artwork fallback and an invalid trailer is not linked.
+- Commit `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8`; exact blob `7d2dae543e7a0a8f1a80f75afb000f5cdc28e8ec`; T1 exact read-back PASS.
+- No database/API/provider/migration change. T2 NOT TESTED (local static/test/build unavailable); T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; add allow/deny URL tests and browser validation before acceptance.
