@@ -579,3 +579,9 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## 2026-12-19 — Home lifecycle filtering topology
 
 - `Index.tsx` upcoming and featured rails now use the canonical lifecycle projection when present and exclude non-upcoming records; existing `event_timezone` rendering remains wired. Source commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`, blob `10177da15edcb0d2de24e084bef402ac19f1bbec` exact read-back PASS. PG read-only catalogue evidence; no schema change. Runtime acceptance open.
+
+
+## Screen 2 — Content release screening timezone path (source verified; runtime unverified)
+
+- Route: `/content/:id` → `src/pages/ContentLanding.tsx` → `public_screenings_catalog.screening_date,event_timezone` → shared `src/lib/events/format-screening-date.ts::formatScreeningDate`.
+- Commit `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791` exact-read-back PASS. Live PostgreSQL read-only inspection confirms the selected fields and types. No DB change. T2/T4/T5 NOT TESTED; this is not runtime acceptance.
