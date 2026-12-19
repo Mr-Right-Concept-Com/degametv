@@ -474,3 +474,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 content media URL boundary
 
 `ContentLanding` now rejects malformed, non-HTTPS and relative poster/trailer URLs before rendering them. Commit `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8` exact read-back PASS. No DB change. URL allow/deny tests and browser/runtime verification remain NOT TESTED; Screen 2 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 8 Studio Create submission recovery
+
+`StudioSubmit` now guards duplicate in-flight submissions and catches rejected asynchronous operations, always resetting the submitting state. Ambiguous results direct creators to check My Content before retrying. Commit `43058cf898df50f9df5f1f45110cdb58933329ea` exact read-back PASS. No DB change; T2/T4/T5 NOT TESTED. Screen 8 remains PARTIAL / UNVERIFIED. The create-screening-before-pricing publish-order issue remains a separate blocker.
