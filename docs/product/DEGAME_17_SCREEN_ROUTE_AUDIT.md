@@ -600,3 +600,12 @@ The encoder server URL and one-time stream-key inputs now have associated visibl
 - `DEG-17-OBI-011J` — encoder credential label association — `fdbd4f6b31b7879eb2711dac91bab307c9241b47`.
 
 All ten are source-verified only; none is certified complete. Screen 11 remains PARTIAL / UNVERIFIED pending T2/T4/T5 and provider-backed control-room reference parity.
+
+
+## 2026-12-19 — Screen 11 active-broadcast event selection lock (DEG-17-OBI-011K)
+
+The Studio Live control room now prevents changing the selected creator event while the existing provider lifecycle check is pending/unavailable or confirms an active provider-managed broadcast. This protects the recoverable stop path after page reload. The guard uses only the existing lifecycle RPC state; it does not invent encoder telemetry or change provider behavior.
+
+- File: `src/pages/studio/StudioLive.tsx`
+- Commit: `8224c526f5c3465470c9d06fc7532207ad72832b`; blob: `0c4cca6f0582a3712cf5147666ddecd46a4773a6`; exact source read-back PASS.
+- T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 11 remains PARTIAL / UNVERIFIED. Focused component/browser tests and actual authenticated runtime verification are still required.
