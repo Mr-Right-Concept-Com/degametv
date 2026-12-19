@@ -479,3 +479,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 8 Studio Create submission recovery
 
 `StudioSubmit` now guards duplicate in-flight submissions and catches rejected asynchronous operations, always resetting the submitting state. Ambiguous results direct creators to check My Content before retrying. Commit `43058cf898df50f9df5f1f45110cdb58933329ea` exact read-back PASS. No DB change; T2/T4/T5 NOT TESTED. Screen 8 remains PARTIAL / UNVERIFIED. The create-screening-before-pricing publish-order issue remains a separate blocker.
+
+
+## 2026-12-19 — Screen 8 Studio title-field accessibility
+
+The Studio Create title input now has an associated label, `aria-invalid`, and an `aria-describedby` link to its inline error alert. Commit `53beb8a8ed14fdd2bc2d6e7e995b80d326aacd66` exact read-back PASS. Accessibility/runtime checks NOT TESTED; Screen 8 remains PARTIAL / UNVERIFIED.
