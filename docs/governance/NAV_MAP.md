@@ -786,3 +786,11 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **File:** `src/components/auth/ProtectedCreatorRoute.tsx`.
 - **Behavior:** the access result is bound to the exact authenticated user ID and pathname verified. On sign-out, identity switch or route/capability transition, children are hidden immediately until the new identity/path is checked. Existing role, approved-studio membership, capability and server action contracts are unchanged.
 - **Source:** `DEG-17-OBI-000A`, commit `8a255f88fdbdbb7c5d323d30a8a2d66bc4459cc8`, blob `9b9acb9aaf8e5e89f30f621c6e3a9f130c2d96e0`; T1 PASS. Explicit auth-boundary path triggers the narrowed preflight; final T2 pending. T3/PG NOT APPLICABLE; T4/T5 pending.
+
+
+## 2026-12-19 — Final batch verification (11 slices)
+
+- Final current-main workflow `50532192030` PASS: native route generation, router import inventory, lockfile sync, clean install, production build, TypeScript, Nitro SSR/PWA smoke, authenticated-navigation Playwright E2E and generated route module step.
+- CI trigger scope verified: a page-only source commit did not trigger preflight; a shared creator auth-boundary commit did. Same-ref cancellation is configured but not load-tested.
+- All 11 source/governance slices have exact source/workflow read-back. Feature-specific E2E, screen-reader, payment, team permission, wallet/refund and live encoder checks remain open. No database/migration/provider mutation.
+- Batch closed at 11 slices.
