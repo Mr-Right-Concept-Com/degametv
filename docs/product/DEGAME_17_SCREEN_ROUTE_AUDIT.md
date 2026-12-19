@@ -611,3 +611,12 @@ The Studio Live control room prevents changing the selected creator event while 
 - Correction commit: `33328cdc6a644d003174ca8cfa40ff6991d1aeaf`; corrected blob: `ad3030b0b042f1c31c9760c96d1aa5306604e88a`; exact source read-back PASS. The first push build failed due to the missing JSX close tag; the correction restores it.
 - Follow-up workflow `50530542497`: production build PASS; project typecheck FAILED on unrelated `BuyTicket.tsx:213` (TS2339) and `ContentLanding.tsx:196-197` (TS18047). SSR smoke and Playwright/E2E steps were skipped. CI is supplementary, not acceptance evidence.
 - Independent local T2 NOT TESTED; T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 11 remains PARTIAL / UNVERIFIED. Resolve project typecheck blockers and execute focused component/browser tests plus authenticated runtime verification before continuing.
+
+
+## 2026-12-19 — Screen 12 Creator Dashboard identity isolation (DEG-17-OBI-012A)
+
+The Creator Dashboard now binds its rendered catalogue, screenings, earnings and error state to the authenticated user ID that loaded them. On identity loss it clears previous-user data and cancels stale requests; the nested TierUpgradeCard is unmounted until current-user dashboard data is ready. Existing content ownership filters, wallet RPC and screening contracts remain unchanged.
+
+- File: `src/pages/studio/StudioDashboard.tsx`
+- Commits: `c066a8885a63dc15ad0253d97a966e04277740e7`, `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact source read-back PASS.
+- T2 independent local checks NOT TESTED; workflow `50530850937` queued at last lookup. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 12 remains PARTIAL / UNVERIFIED.
