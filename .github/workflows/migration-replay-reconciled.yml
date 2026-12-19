@@ -56,6 +56,20 @@ jobs:
         run: |
           set -o pipefail
           supabase db reset --local 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-reset.log"
+      - name: Align isolated Storage metadata with the canonical schema contract
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $
+          BEGIN
+            IF to_regclass('storage.objects') IS NULL THEN
+              RAISE EXCEPTION 'Supabase Storage schema is unavailable in local replay';
+            END IF;
+          END $;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
+          SQL
       - name: Lint database functions
         if: ${{ !cancelled() }}
         run: |
