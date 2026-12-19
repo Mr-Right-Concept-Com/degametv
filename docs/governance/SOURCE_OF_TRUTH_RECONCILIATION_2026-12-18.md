@@ -328,3 +328,15 @@ Read-only calls to the existing project dxijsbbdtwtbwdaajiyn confirm ACTIVE_HEAL
 - DEG-CI-007: observed workflow-file positive trigger and docs-only negative trigger; database gate itself remains failing.
 - DEG-CI-008: workflow path list narrowed and controlled run passed; backend-only non-trigger is not independently proven.
 - The execution cursor remains DEG-BASE-002. No production DDL, db push, migration repair/history mutation, production reset, Edge Function deployment, provider activation, secrets mutation, hosting/DNS change, or customer/financial mutation occurred.
+
+
+## 2026-12-19 — Founder-approved live-first development and active 17-screen/Obi programme
+
+**Authority:** ADR-021, accepted by explicit founder direction. This dated addendum supersedes the database-workflow and feature-order clauses in this older overlay where they conflict.
+
+- Canonical development pair: GitHub `main` + the existing canonical live DeGame database. No isolated/disposable/ephemeral/branch database is the normal development, migration replay or verification target.
+- DB-affecting slices must include a forward-only migration with the code, apply it to the canonical live DB in the same slice, and immediately read back the resulting schema, migration ledger, grants, RLS and behavior. Use read-only/non-destructive verification. Destructive/irreversible actions still require specific approval; never mutate real customer or financial records as fixtures.
+- Unrelated DEG-BASE-002, DEG-DB-A2-001 and DEG-MOBILE-007 work may continue in parallel but do not block independent 17-screen/Obi implementation. Genuine per-feature schema/security dependencies remain scoped to the affected slice.
+- Active product programme: `DEG-17-OBI-001A`. Screen 1 Home/discovery has begun. Commit `a23036f4701ba1164bd2966a168c20c0a51a9f50` removes the hardcoded external hero image fallback; exact blob read-back `1fbcb78e13e82406544107e6e372fa48baa50c5b`. Status PARTIALLY IMPLEMENTED / UNVERIFIED; T2/T4/T5 not run.
+- Live DB read-only state at this run: PostgreSQL 17.6, 283 migration records; canonical public screening/content catalogue views exist. No schema mutation was needed for this first source-only slice.
+- Next work: continue eligible viewer discovery and event-detail slices against the existing catalogue contracts; keep Creator/Page storefront blocked only on its specific missing canonical public ownership/publication contract. Map all screens and Obi's 22 steps as implementation proceeds.
