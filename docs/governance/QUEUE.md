@@ -642,3 +642,12 @@ Split each workstream into small eligible slices and single-file commits per Mas
 **Condition:** no screen or Obi step counts as certified until the DB/security gate (`DEG-BASE-002`) closes. Slices remain small, single-file commits with ADR-017 evidence.
 
 **Parallel cursors:** (a) `DEG-BASE-002` — remaining SQL security test fixtures and permission gaps; (b) `DEG-17-OBI-001A` — READY.
+
+## 2026-12-19 — DEG-DB-A2-001 replay hardening cursor update
+
+- `DEG-DB-A2-001` remains **IN PROGRESS / BLOCKED from acceptance**. Production privilege reconciliation has been read back; the local replay still needs lint and SQL security test resolution.
+- Local-only Storage metadata alignment was added to `.github/workflows/migration-replay-reconciled.yml` (commit `b452dc477177684684d9dee9528d27a46d79131b`). It runs after local reset and does not mutate production.
+- Forward-only JSONB scalar extraction correction added as `supabase/migrations/20261219090000_fix_release_domain_jsonb_origin_extraction.sql` (commit `f7a46152c28d254d83a2a23f9cc3bf249fe9cd4a`). Not applied to production.
+- Replay run `50471505431` is pending/in progress; do not treat GitHub workflow state as independent ADR-017 acceptance evidence.
+- Canonical DB read-back confirms current production privilege contract for wallet ledgers, Studio account safe projection and playback authorization. Replay tests that require nonexistent `platform_test_environments` or `runtime_vault_credentials` must be corrected to canonical feature availability; no placeholder schema or fabricated identities.
+- Next: finish current replay run; fix remaining production-vs-baseline privilege mismatches using additive local replay migrations; revise environment-dependent SQL tests to skip only when the real actor/configuration/feature is absent, with explicit NOTICE while retaining schema/grant checks. Then run the required ordered mobile source audit (`DEG-MOBILE-007`) and A2 migration safety evidence refresh. `DEG-17-OBI-001A` is an explicitly founder-approved independent programme bypass, but no screen is certified until the database/security gate closes.
