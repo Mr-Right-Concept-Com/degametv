@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-002L` (PARTIALLY_IMPLEMENTED / UNVERIFIED). Screen 12 slice 012A is committed and dispositioned. The latest TanStack preflight exposed two repository-wide typecheck errors in existing Screen 2/3 files; fix those small, isolated source defects before further product slices so the global static gate can be rerun. Screen 11 telemetry work remains contract-blocked. After 002L and 003F, resume the queued independent dashboard/team/earnings slices.
+**Current cursor:** `DEG-17-OBI-012B` (READY). Screen 2/3 typecheck blockers are corrected; TanStack preflight `50531317889` passed production build, project typecheck, Nitro SSR smoke and TanStack navigation E2E. Screen 12 identity-isolation slice 012A is committed with T1 and CI T2 evidence; its specific sign-out/account-switch tests remain open. The next independent dashboard slices are metric provenance wording and accessible loading announcements, followed by Team and Wallet/Earnings identity isolation.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -966,10 +966,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 
 ### 2026-12-19 — DEG-17-OBI-012A creator dashboard identity-scoped data
 
-- Screen 12 / `/studio`, `src/pages/studio/StudioDashboard.tsx`: dashboard query results are now tagged with the authenticated user ID that loaded them. Until that ID matches the current session, catalogue, screenings, earnings, error summaries and the nested TierUpgradeCard are withheld. Identity loss clears the previous user's dashboard state and the in-flight effect is cancelled. This closes the one-render stale-data window while ProtectedCreatorRoute transitions on sign-out or account switch.
+- Screen 12 / `/studio`, `src/pages/studio/StudioDashboard.tsx`: dashboard query results are tagged with the authenticated user ID that loaded them. Until that ID matches the current session, catalogue, screenings, earnings, error summaries and the nested TierUpgradeCard are withheld. Identity loss clears the previous user's dashboard state and the in-flight effect is cancelled.
 - Source commits `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact-commit T1 read-back PASS.
-- No DB/API/provider/migration contract change. Independent local T2 NOT TESTED; GitHub Actions run `50530850937` was queued at last lookup and has not yet provided verification. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
-- Status PARTIALLY_IMPLEMENTED / UNVERIFIED. No achievement/badge placeholder was added because the shared canonical registry is not yet implemented.
+- CI workflow `50531317889` PASS: production build, TypeScript application, Nitro SSR/PWA smoke and TanStack authenticated-navigation E2E. This is supplementary project-level T2/navigation evidence, not a specific sign-out/account-switch test.
+- T3/PG NOT APPLICABLE; T4 identity switch/sign-out/stale completion tests NOT TESTED; T5 authenticated product browser/device runtime NOT TESTED. No DB/API/provider/migration contract change.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED. No achievement/badge placeholder was added because the shared canonical registry is not implemented.
 
 ### Queue refill — next independently buildable slices
 
@@ -982,14 +983,22 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 
 ### 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
 
-- Screen 2 / `/content/:id`, `src/pages/ContentLanding.tsx`: moved the existing loading, load-error and not-found guards before poster/trailer property access. Existing not-found/error semantics are preserved; nullable content is narrowed before use.
-- Initial source commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb` / blob `f3b5847934c07a2303da5c9366a45bb3df72b670` exposed an incomplete currency fallback; correction `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512` / blob `ef777599700a9fbc40d88ace1dbaaa107f9e4b30` restored the USD expression but the build `50531179541` then exposed a duplicated render tail. Final cleanup commit `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470` / blob `3de18b25673224e7ce58fd09f06523be50f69088` removes the duplicate and exact read-back confirms a single component render, valid closing brace, complete currency expression and guard ordering.
-- T1 exact source read-back PASS for final cleanup. Workflow `50531179541` failed before typecheck on the duplicated tail; follow-up workflow for `22ad0c89` was not yet returned at last lookup. Independent local T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
-- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending post-fix build/typecheck and route/browser verification.
+- Screen 2 / `/content/:id`, `src/pages/ContentLanding.tsx`: moved the existing loading, load-error and not-found guards before poster/trailer property access. Existing not-found/error semantics are preserved.
+- Initial source commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; currency fallback correction `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final render-tail cleanup `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; final blob `3de18b25673224e7ce58fd09f06523be50f69088`. Exact-commit T1 read-back confirms one render body, complete currency fallback and guard ordering.
+- CI workflow `50531317889` PASS: production build, project typecheck, Nitro SSR/PWA smoke and TanStack navigation E2E. It does not replace focused content-route error/not-found tests.
+- T3/PG NOT APPLICABLE; T4/T5 feature-specific tests NOT TESTED. No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED pending route-specific tests.
 
 ### 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
 
 - Screen 3 / `/buy/:slug`, `src/pages/BuyTicket.tsx`: replaced a Supabase `PromiseLike` chain that incorrectly called `.catch()` and `.finally()` with an async IIFE using `await`, `try/catch/finally`. Existing schema validation, active-request cleanup, wallet error state and currency selection are preserved.
 - Source commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact-commit T1 read-back PASS.
-- Workflow `50531033363` failed at build before typecheck; workflow `50531179541` also failed in the ContentLanding file before reaching typecheck. Follow-up workflow for the current corrected main was not yet returned at last lookup. Independent local T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
-- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending project typecheck and checkout regression tests.
+- CI workflow `50531317889` PASS: production build, project typecheck, Nitro SSR/PWA smoke and TanStack navigation E2E. Ticket checkout, wallet failure/retry and payment return E2E remain NOT TESTED.
+- T3/PG NOT APPLICABLE; T4/T5 feature-specific tests NOT TESTED. No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED pending checkout regression verification.
+
+### 2026-12-19 — DEG-CI-008 TanStack preflight trigger and concurrency hardening
+
+- Workflow `.github/workflows/tanstack-dependency-preflight.yml`: removed broad `src/**` and `tests/e2e/**` push triggers, replaced them with explicit dependency, route-tree, router/auth boundary, generator, and TanStack navigation test paths. Removed the workflow's self-trigger path so editing the workflow does not launch another full run.
+- Concurrency group is now scoped to `github.ref` and `cancel-in-progress: true`, preventing stale same-ref preflights from queuing behind newer commits. Manual `workflow_dispatch` remains available for one intentional full preflight after a batch.
+- Commit `acdafb820b6f387ae8802c957c31b5d3394d82a4`; blob `918cf1f2c6968f72efe32554a3edc3f3ef1aaedf`; exact workflow read-back PASS.
+- The successful run `50531317889` used the prior workflow definition; the new path filter/concurrency behavior has not yet been exercised by a new dispatch. No application code, DB, provider or migration change. T2 YAML/action validation NOT TESTED; status PARTIALLY_IMPLEMENTED / UNVERIFIED pending one controlled post-batch dispatch.
+
