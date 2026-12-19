@@ -624,13 +624,13 @@ The Creator Dashboard now binds its rendered catalogue, screenings, earnings and
 
 ## 2026-12-19 — Screen 2 nullable content guard (DEG-17-OBI-002L)
 
-The /content/:id route now handles loading, catalogue error and confirmed not-found states before reading poster/trailer fields from nullable content. The first source commit introduced an incomplete currency fallback string, detected by push build 50531033363 and corrected in commit 6ddcdd07bb74f0f795fd90a0459bff23c5ae8512. Final blob ef777599700a9fbc40d88ace1dbaaa107f9e4b30; exact read-back confirms the full currency expression and guard order.
+The /content/:id route now handles loading, catalogue error and confirmed not-found states before reading poster/trailer fields from nullable content. The first source commit introduced an incomplete currency fallback; the second correction left a duplicated render tail. Both were identified by push builds 50531033363 and 50531179541. Final cleanup commit 22ad0c89d91b7b8600a44ed3f19dd64a8b10e470 (blob 3de18b25673224e7ce58fd09f06523be50f69088) removes the duplicate and exact read-back confirms a single render body, full currency expression and guard ordering.
 
-- T1 exact source read-back PASS. T2 local NOT TESTED; follow-up workflow 50531179541 queued. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 2 remains PARTIAL / UNVERIFIED.
+- T1 exact source read-back PASS. T2 local NOT TESTED; post-cleanup CI result pending. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 2 remains PARTIAL / UNVERIFIED.
 
 ## 2026-12-19 — Screen 3 wallet-balance PromiseLike correction (DEG-17-OBI-003F)
 
 The /buy/:slug wallet-balance RPC now uses await with try/catch/finally instead of calling unsupported .catch()/.finally() methods on Supabase's PromiseLike return. Zod validation, request cleanup and currency selection are preserved.
 
 - Source: src/pages/BuyTicket.tsx, commit 27e0a5621287e54210d4a1c312d34e1d376ce650, blob b3a108d3e424e3da6d321b099641dc3ba750e0ff; T1 exact read-back PASS.
-- The first follow-up workflow failed at ContentLanding build before typecheck; workflow 50531179541 queued to verify both corrected sources. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 3 remains PARTIAL / UNVERIFIED.
+- Previous workflows failed at ContentLanding build before typecheck; post-cleanup build/typecheck result pending. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 3 remains PARTIAL / UNVERIFIED.
