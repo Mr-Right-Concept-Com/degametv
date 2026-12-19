@@ -1435,32 +1435,37 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 
 - **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. Screen 12 is the active independent route cursor; Screen 11 preview/telemetry/moderation work remains blocked on authoritative provider/API contracts.
 - **Route/file:** `/studio` — `src/pages/studio/StudioDashboard.tsx`.
-- **Behavior:** dashboard query state is associated with the authenticated user ID that loaded it. Catalogue, screening, earnings and error state are hidden unless the stored data owner matches the current session. Identity loss clears prior state; the existing effect cleanup prevents stale request completion. The nested TierUpgradeCard is unmounted until current-identity dashboard data is ready, preventing its own account/commission state from crossing an identity transition.
-- **Source evidence:** implementation commit `c066a8885a63dc15ad0253d97a966e04277740e7`; follow-up card guard commit `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact-commit read-back PASS.
-- **Verification:** T1 PASS. Independent local T2 NOT TESTED. Push workflow `50530850937` was queued at last lookup; no build/typecheck/test result was available then. T3/PG NOT APPLICABLE (existing identity-filtered reads only; no DB contract changed). T4 identity switch/sign-out/stale completion tests NOT TESTED. T5 authenticated browser/runtime NOT TESTED.
-- **Database/provider:** no schema, RLS, query contract, RPC, provider or migration changes. No production data write.
-- **Scope guard:** no fake badge, achievement, plaque or analytics metric was introduced; the shared canonical achievement service remains absent/unverified.
-- **Queue refill:** next eligible source slices are 012B dashboard metric wording, 012C loading announcements, 014A Studio Team identity isolation and 015A Wallet & Earnings identity/form isolation. Screen 13/17 Page and achievement work remains blocked on canonical ownership/achievement contracts.
-
-
+- **Behavior:** dashboard query state is associated with the authenticated user ID that loaded it. Catalogue, screening, earnings and error state are hidden unless the stored data owner matches the current session. Identity loss clears prior state; stale async effects are cancelled. The nested TierUpgradeCard is only mounted once current-user dashboard data is ready.
+- **Source evidence:** commits `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact-commit read-back PASS.
+- **CI evidence:** workflow `50531317889` PASS — production build, TypeScript application, Nitro SSR/PWA smoke and TanStack authenticated-navigation E2E. These are project-level build/navigation checks, not specific sign-out/account-switch tests.
+- **T1–T5/PG:** T1 PASS. T2 supplementary CI PASS. T3/PG NOT APPLICABLE. T4 identity switch/sign-out/stale completion tests NOT TESTED. T5 authenticated product browser/device runtime NOT TESTED.
+- **Database/provider:** no schema, RLS, RPC, API, provider or migration change. No production data write.
+- **Scope guard:** no fake badge, achievement, plaque or analytics metric was introduced; shared canonical achievement service remains absent/unverified.
 ## 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
 
 - **Route/file:** `/content/:id` — `src/pages/ContentLanding.tsx`.
 - **Change:** loading, service-error and confirmed not-found guards execute before poster/trailer property access on nullable `content`. Existing not-found semantics remain unchanged.
 - **Source evidence:** initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; currency fallback correction `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final render-tail cleanup `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; final blob `3de18b25673224e7ce58fd09f06523be50f69088`; exact read-back confirms one render body, complete currency fallback and guard order.
-- **Build evidence:** workflow `50531033363` failed on the initial unterminated fallback; follow-up `50531179541` failed because the intermediate correction retained a duplicated render tail. The tail was removed in the final cleanup. A new post-cleanup workflow result is not yet available.
-- **Verification:** T1 PASS; independent local T2 NOT TESTED. Post-cleanup CI build/typecheck pending. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- **Verification:** T1 PASS. Workflow `50531317889` PASS: production build, project typecheck, Nitro SSR/PWA smoke and TanStack navigation E2E. Feature-specific content error/not-found tests NOT TESTED. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
 
 ## 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
 
 - **Route/file:** `/buy/:slug` — `src/pages/BuyTicket.tsx`.
 - **Change:** the personal-wallet balance RPC uses an async IIFE with `await` and `try/catch/finally`, rather than calling Promise methods absent from Supabase's `PromiseLike<void>` contract. Existing Zod response validation, active-effect guard, currency selection and retryable error state are preserved.
 - **Source evidence:** commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact read-back PASS.
-- **Verification:** T1 PASS; independent local T2 NOT TESTED. Both workflows `50531033363` and `50531179541` failed in ContentLanding before reaching typecheck; a post-cleanup run for current main is pending. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- **Verification:** T1 PASS. Workflow `50531317889` PASS: production build, project typecheck, Nitro SSR/PWA smoke and TanStack navigation E2E. Ticket checkout, wallet failure/retry and payment-return E2E NOT TESTED. T3/PG NOT APPLICABLE; T4/T5 feature-specific tests NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+## 2026-12-19 — DEG-CI-008 TanStack preflight trigger and concurrency hardening
+
+- Workflow: `.github/workflows/tanstack-dependency-preflight.yml`.
+- Change: replaced broad `src/**` and `tests/e2e/**` push filters with explicit dependency, route-tree, router/auth-boundary, generator and TanStack navigation-spec paths. Removed self-triggering on workflow-file edits. Concurrency now keys on `github.ref` and cancels superseded same-ref runs. Manual `workflow_dispatch` remains.
+- Source commit `acdafb820b6f387ae8802c957c31b5d3394d82a4`; blob `918cf1f2c6968f72efe32554a3edc3f3ef1aaedf`; exact workflow read-back PASS.
+- Run `50531317889` PASS used the prior workflow definition; the narrowed trigger and cancellation behavior has not yet been exercised by a dispatch. T2 workflow-YAML validation NOT TESTED. No application/database/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED pending one controlled post-batch dispatch.
 
 ## Current execution cursor — 2026-12-19
 
-1. `DEG-17-OBI-002L` final source correction is committed; awaiting a post-cleanup build/typecheck. `DEG-17-OBI-003F` is committed but has not yet been typechecked because prior runs failed earlier in the build.
-2. `DEG-17-OBI-012A` Creator Dashboard identity isolation is committed and PARTIALLY_IMPLEMENTED / UNVERIFIED.
-3. Next queued independent slices after the static gate: `DEG-17-OBI-012B`, `012C`, `014A`, `015A`.
-4. Screen 11 remaining preview/telemetry/moderation work is blocked on authoritative provider/API contracts. Screen 13/17 Page/achievement work remains blocked on canonical Page ownership and achievement registry contracts.
+1. `DEG-17-OBI-012B` — dashboard metric provenance wording; next.
+2. `DEG-17-OBI-012C` — dashboard accessible loading announcements.
+3. `DEG-17-OBI-014A` — Studio Team identity-generation isolation.
+4. `DEG-17-OBI-015A` — Wallet & Earnings identity isolation and payout-form clearing.
+5. Screen 11 remaining preview/telemetry/moderation work is blocked on authoritative provider/API contracts. Screen 13/17 Page/achievement work remains blocked on canonical Page ownership and achievement registry contracts.
