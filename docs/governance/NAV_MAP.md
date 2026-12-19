@@ -548,3 +548,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## 2026-12-19 — Screen 2 event schedule semantics
 
 - `MovieLanding` scheduled date/time now has machine-readable semantic `<time dateTime>` markup while preserving the event IANA timezone formatter. Commit `749706251f83afabdf0f4e97efd50b2bb0002986`, blob `c461c900f6aae3132ddda1bba160743229997f32` exact read-back PASS. T2/T4/T5 NOT TESTED; partial/unverified.
+
+
+## 2026-12-19 — Screen 2 lifecycle copy
+
+- `LifecycleBanner` cancellation message no longer promises a completed refund without transaction evidence; viewers are directed to their order's refund status. Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`, blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` exact read-back PASS. No DB/payment change. T2/T4/T5 NOT TESTED; partial/unverified.
