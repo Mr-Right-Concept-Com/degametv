@@ -31,7 +31,7 @@ const dns=async(db:ReturnType<typeof createClient>,name:string,type:"TXT"|"CNAME
  if(!parsed.success)throw new Error("dns_response_invalid");
  return parsed.data.answers.filter(answer=>!answer.type||answer.type.toUpperCase()===type).map(answer=>answer.data.replace(/^"|"$/g,"").replace(/\\.$/,"").toLowerCase());
 };
-type DomainConfig={rootDomain:string;verificationRecordPrefix:string;routingTarget:string|null;sslCallbackUrl:string|null};
+type DomainConfig={rootDomain:string;verificationRecordPrefix:string;routingTarget:string|null};
 const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfig>=>{
  const {data,error}=await db.from("platform_settings").select("setting_key,setting_value").in("setting_key",["public_site_url","domain_settings"]);
  if(error)throw new Error("domain_configuration_unavailable");
@@ -44,12 +44,9 @@ const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfi
  const rootDomain=origin.hostname.toLowerCase().replace(/^www\./,"");
  const verificationRecordPrefix=typeof cfg.verificationRecordPrefix==="string"?cfg.verificationRecordPrefix:"_domain-verification";
  const routingTarget=typeof cfg.routingTarget==="string"?cfg.routingTarget.trim().toLowerCase().replace(/\.$/,""):null;
- const sslCallbackUrl=typeof cfg.sslCallbackUrl==="string"?cfg.sslCallbackUrl.trim():"";
- let callback:string|null=null;
- if(sslCallbackUrl){const parsed=new URL(sslCallbackUrl);if(parsed.protocol!=="https:"||parsed.username||parsed.password)throw new Error("domain_settings_invalid");callback=parsed.toString();}
  if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(verificationRecordPrefix))throw new Error("domain_settings_invalid");
  if(routingTarget&&!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(routingTarget))throw new Error("domain_routing_target_invalid");
- return {rootDomain,verificationRecordPrefix,routingTarget,sslCallbackUrl:callback};
+ return {rootDomain,verificationRecordPrefix,routingTarget};
 };
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -122,7 +119,8 @@ Deno.serve(async req=>{
  if(!owned&&!adminRoles?.length)return json(403,{error:"You cannot verify another creator's domain."});
  if(domain.domain_kind!=="custom_domain"||!domain.verification_token_hash)return json(409,{error:"This domain does not require custom DNS verification."});
  try{
-  const config=await domainConfig(db);if(!config.sslCallbackUrl)return json(503,{error:"SSL callback configuration is incomplete."});
+  const config=await domainConfig(db);
+  const callbackUrl=new URL("/functions/v1/domain-control",url).toString();
   const [txt,cnames,ips]=await Promise.all([dns(db,config.verificationRecordPrefix+"."+domain.hostname,"TXT"),dns(db,domain.hostname,"CNAME"),dns(db,domain.hostname,"A")]);
   const txtHashes=await Promise.all(txt.map(v=>hash(v)));
   const tokenVerified=txtHashes.includes(domain.verification_token_hash);
@@ -137,7 +135,15 @@ Deno.serve(async req=>{
   const provider=Array.isArray(providers)?providers[0]:null;
   if(providerError||!provider?.credential||!provider?.base_url||!provider.endpoints?.add_domain){await db.from("release_domains").update({verification_error:"DNS is verified, but no complete domain_ssl provider binding is configured.",updated_at:new Date().toISOString()}).eq("id",domain.id);return json(503,{error:"DNS is verified, but no complete domain_ssl provider binding is configured. Domain remains non-active."});}
   await db.from("release_domains").update({verification_status:"PROVISIONING_SSL",ssl_status:"provisioning",last_verification_at:new Date().toISOString(),verified_at:new Date().toISOString(),verification_error:null,updated_at:new Date().toISOString()}).eq("id",domain.id);
-  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:"POST",headers:{"Authorization":"Bearer "+provider.credential,"Content-Type":"application/json","Idempotency-Key":"degametv-domain:"+domain.id},body:JSON.stringify({domain:domain.hostname,projectId:provider.settings?.projectId??null,domainId:domain.id,verification:"dns_verified",callbackUrl:config.sslCallbackUrl}),signal:AbortSignal.timeout(20000)});
+  const sslSettings=(provider.settings&&typeof provider.settings==="object"?provider.settings:{}) as Record<string,unknown>;
+  const credentialHeader=typeof sslSettings.credential_header==="string"?sslSettings.credential_header:"Authorization";
+  const credentialPrefix=typeof sslSettings.credential_prefix==="string"?sslSettings.credential_prefix:"Bearer ";
+  const idempotencyHeader=typeof sslSettings.idempotency_header==="string"?sslSettings.idempotency_header:"Idempotency-Key";
+  const provisionMethod=typeof sslSettings.provision_method==="string"?sslSettings.provision_method.toUpperCase():"POST";
+  if(!/^[A-Za-z0-9-]{1,80}$/.test(credentialHeader)||!/^[A-Za-z0-9-]{1,80}$/.test(idempotencyHeader)||!["POST","PUT"].includes(provisionMethod))return json(503,{error:"SSL provider adapter configuration is invalid."});
+  const provisionHeaders:Record<string,string>={"Content-Type":"application/json","Accept":"application/json",[idempotencyHeader]:"degame-domain:"+domain.id};
+  provisionHeaders[credentialHeader]=credentialPrefix+provider.credential;
+  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:provisionMethod,headers:provisionHeaders,body:JSON.stringify({domain:domain.hostname,domainId:domain.id,verification:"dns_verified",callbackUrl}),redirect:"manual",signal:AbortSignal.timeout(20000)});
   if(!provision.ok){const detail=(await provision.text()).slice(0,300);await db.from("release_domains").update({verification_status:"FAILED",ssl_status:"failed",verification_error:"SSL provider rejected domain provisioning: "+detail,updated_at:new Date().toISOString()}).eq("id",domain.id);return json(502,{error:"SSL provisioning provider rejected the domain.",status:"FAILED"});}
   const providerResult=await provision.json().catch(()=>({}));
   if(providerResult?.status==="active"&&typeof providerResult.certificateExpiresAt==="string"){
