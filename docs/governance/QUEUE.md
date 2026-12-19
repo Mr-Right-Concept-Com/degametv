@@ -768,3 +768,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Added explicit accessible names, required semantics and nickname autocomplete to the event comment nickname and message fields in `src/pages/MovieLanding.tsx`; existing client length limits remain unchanged.
 - Commit `2db53fabefcfa8968ef56aa991eaaba56e38d287`; exact read-back blob `12b32a13fce8f718f883dec91d090ca60559cb9f` PASS.
 - No database/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and browser tests. Existing comments SELECT privilege gap remains separately approval-gated.
+
+
+### 2026-12-19 — DEG-17-OBI-002E semantic event schedule
+
+- Wrapped the configured-timezone event schedule in a semantic `<time dateTime>` element in `src/pages/MovieLanding.tsx`, retaining the existing localized formatter and invalid-date fallback.
+- Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; exact read-back blob `c461c900f6aae3132ddda1bba160743229997f32` PASS.
+- No DB/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility/browser checks.
