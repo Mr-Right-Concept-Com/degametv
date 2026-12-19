@@ -1492,3 +1492,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Screen 11: the Studio sidebar's “Live Control Room” item now targets the existing `/studio/live/manage` route. It previously pointed at `/studio/live`, which is a legacy redirect into the live-create flow, not the actual control room. This reconnects the existing navigation affordance to the canonical control-room component without adding a route or changing authorization.
 - Commit `b5abc4503168a277e3d8cfef028c934bd4089ac1`; exact blob `37ac974a6b325cb78f7365f9ad0ae9f3af5d889f`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change. T2 route/type/build checks NOT TESTED; T3/PG NOT APPLICABLE; T4 authenticated navigation and redirect parity NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending route and role E2E.
+
+
+### 2026-12-19 — DEG-17-OBI-011F encoder provisioning ambiguity
+
+- Screen 11 / Studio Live control room: a rejected provisioning request now emits a stable diagnostic and explains that provisioning could not be confirmed, rather than implying a definite failure. The creator is directed to refresh provider status before retrying; the existing persisted idempotency key is retained so retry does not silently become a new provider operation.
+- Commit `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`; exact blob `036c93d7aefa6c8023caf0f7f75892a2a07c6f61`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4 timeout/ambiguous provider response and idempotent retry NOT TESTED; T5 browser/encoder runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
