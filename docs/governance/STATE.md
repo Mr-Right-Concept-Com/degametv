@@ -1092,3 +1092,16 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Founder-approved independent bypass:** `DEG-17-OBI-001` may proceed in parallel with `DEG-BASE-002`, starting with `DEG-17-OBI-001A` (discovery, event detail, Creator/Page storefronts). Reason: the screens are independent of the database security work. No screen or Obi step counts as certified until the DB/security gate closes.
 - `DEG-BASE-002` remains IN_PROGRESS. Done today: wallet payment mode migration `20261219084241` (commit `177f3efb`, applied and read back on live); local reconcile migration renamed to its live version `20261219083038` (commit `52ec6bc1`). Still open: SQL security test fixtures and remaining permission gaps, local Supabase lint/test evidence, wallet purchase/refund E2E.
 - Build: phone build error repaired in `1a97d921`. See LEDGER for evidence and limitations.
+
+## 2026-12-19 — Current continuation: DEG-DB-A2-001
+
+**Current main after replay hardening:** `f7a46152c28d254d83a2a23f9cc3bf249fe9cd4a` (application source was not changed).
+
+- The local replay workflow now aligns Supabase-managed Storage metadata after the isolated local reset; no production Storage DDL is included.
+- Added forward-only JSONB origin extraction correction for `register_release_domain`. Exact source read-back passed. Canonical production confirms `platform_settings.setting_value` is JSONB; correction remains unapplied to production pending separate approval.
+- Prior local replay `50467212648`: baseline replay PASS; lint FAIL (Storage metadata absent in local extension; JSONB-to-text function mismatch); SQL tests FAIL (multiple fixture/contract assertions).
+- Current local replay `50471505431`: IN_PROGRESS at last read; no T2 outcome yet.
+- Direct production PG read-back: client structural grants reconciled (zero affected public tables); no anonymous financial/ticket table privileges; public creator gift SELECT preserved; payment gateway authenticated read-only; wallet ledger client mutation denied; studio_accounts table-wide authenticated SELECT denied while safe id-column SELECT remains; playback authorization RPC service-role-only. Nonexistent `platform_test_environments` and `runtime_vault_credentials` were confirmed absent; canonical provider secret table is `service_provider_secret_versions`.
+- Remaining replay failures must be corrected against the canonical schema without fake admin identities, fake runtime settings, placeholder provider tables or weakened security assertions.
+
+**Slice disposition:** replay workflow update — T1 exact read-back PASS, T2 pending, T3 not applicable to workflow code, T4/T5 not tested. JSONB migration — T1 exact read-back PASS, T2 replay pending, T3/PG production type read-back PASS, T4/T5 not tested. Neither slice is VERIFIED. No production migration applied in this continuation.
