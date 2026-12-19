@@ -15,13 +15,21 @@ const Body=z.discriminatedUnion("action",[
 const hash=async(v:string)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex=(v:ArrayBuffer)=>[...new Uint8Array(v)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const providerUrl=(base:string,path:string)=>{if(!path.startsWith("/")||path.startsWith("//"))throw new Error("domain_provider_endpoint_invalid");const u=new URL(path,base);if(u.origin!==new URL(base).origin)throw new Error("domain_provider_endpoint_invalid");return u.toString();};
-const DnsResponse=z.object({Answer:z.array(z.object({data:z.string()})).optional()}).passthrough();
-const dns=async(name:string,type:"TXT"|"CNAME"|"A"):Promise<string[]>=>{
- const response=await fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(name)+"&type="+type,{headers:{accept:"application/dns-json"},signal:AbortSignal.timeout(10000)});
+const DnsResponse=z.object({answers:z.array(z.object({type:z.string().optional(),data:z.string()}))});
+const dns=async(db:ReturnType<typeof createClient>,name:string,type:"TXT"|"CNAME"|"A"):Promise<string[]>=>{
+ const {data:bindings,error}=await db.rpc("get_service_provider_runtime_config",{p_capability:"dns_resolution"});
+ if(error)throw new Error("dns_provider_unavailable");
+ const providers=Array.isArray(bindings)?bindings:[];
+ const provider=providers.find((item:{enabled?:boolean;health_status?:string;base_url?:string;endpoints?:Record<string,unknown>})=>item.enabled===true&&item.health_status==="healthy"&&typeof item.base_url==="string"&&typeof item.endpoints?.resolve==="string");
+ if(!provider)throw new Error("dns_provider_unavailable");
+ const credential=typeof provider.credential==="string"?provider.credential:null;
+ const headers:Record<string,string>={"Content-Type":"application/json","Accept":"application/json"};
+ if(credential)headers[typeof provider.settings?.credential_header==="string"?provider.settings.credential_header:"Authorization"]=(typeof provider.settings?.credential_prefix==="string"?provider.settings.credential_prefix:"Bearer ")+credential;
+ const response=await fetch(providerUrl(provider.base_url,provider.endpoints.resolve as string),{method:"POST",headers,body:JSON.stringify({name,type}),signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw new Error("dns_provider_unavailable");
  const parsed=DnsResponse.safeParse(await response.json());
  if(!parsed.success)throw new Error("dns_response_invalid");
- return (parsed.data.Answer??[]).map(answer=>String(answer.data).replace(/^"|"$/g,"").replace(/\.$/,"").toLowerCase());
+ return parsed.data.answers.filter(answer=>!answer.type||answer.type.toUpperCase()===type).map(answer=>answer.data.replace(/^"|"$/g,"").replace(/\\.$/,"").toLowerCase());
 };
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -94,7 +102,7 @@ Deno.serve(async req=>{
  if(!owned&&!adminRoles?.length)return json(403,{error:"You cannot verify another creator's domain."});
  if(domain.domain_kind!=="custom_domain"||!domain.verification_token_hash)return json(409,{error:"This domain does not require custom DNS verification."});
  try{
-  const [txt,cnames,ips]=await Promise.all([dns("_degametv-verification."+domain.hostname,"TXT"),dns(domain.hostname,"CNAME"),dns(domain.hostname,"A")]);
+  const [txt,cnames,ips]=await Promise.all([dns(db,"_degametv-verification."+domain.hostname,"TXT"),dns(db,domain.hostname,"CNAME"),dns(db,domain.hostname,"A")]);
   const txtHashes=await Promise.all(txt.map(v=>hash(v)));
   const tokenVerified=txtHashes.includes(domain.verification_token_hash);
   const target=(domain.dns_target??"").toLowerCase().replace(/\.$/,"");
