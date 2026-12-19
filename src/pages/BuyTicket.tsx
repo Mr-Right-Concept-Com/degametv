@@ -627,13 +627,19 @@ export default function BuyTicket() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-11 rounded-xl"
+                    autoComplete="email"
+                    required
+                    aria-invalid={email.length > 0 && !emailSchema.safeParse(email).success}
                     autoFocus
                   />
                   <p className="text-[10px] text-muted-foreground mt-1.5">We only use it to send your watch link.</p>
+                  {email.length > 0 && !emailSchema.safeParse(email).success && (
+                    <p role="alert" className="mt-1 text-xs text-destructive">Enter a valid email address to continue.</p>
+                  )}
                 </div>
                 <div className="flex gap-2.5">
                   <Button variant="outline" className="flex-1 rounded-full h-10" onClick={() => setStep('location')}>Back</Button>
-                  <Button className="flex-1 rounded-full h-10" onClick={() => setStep('payment')} disabled={!email.includes('@')}>
+                  <Button className="flex-1 rounded-full h-10" onClick={() => setStep('payment')} disabled={!emailSchema.safeParse(email).success}>
                     Continue
                   </Button>
                 </div>
