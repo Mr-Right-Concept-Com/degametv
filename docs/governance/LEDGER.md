@@ -1428,3 +1428,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Commit `446856b3582909b352df25989be6051df7e8ca4c`; exact blob `713516eb6b9ada9465d38d328540e6530483b9e5`; T1 exact read-back PASS.
 - Canonical PostgreSQL 17.6 read-only check confirmed `profiles.kyc_status` exists as `text` and authenticated SELECT table privilege is present. No DB mutation. This did not test row-level behavior or real identity states.
 - T2 NOT TESTED; T3/PG READ-ONLY schema/privilege check PASS; T4 NOT TESTED (query failure vs unverified-state paths not executed); T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-009A Studio event schedule/pricing accessibility
+
+- Screen 9 / Studio event creation: event date, start time, admission price, replay price and replay-access-hours controls now have associated labels and stable IDs. The admission-model choice group is labelled by its visible heading; admission-price validation exposes invalid semantics and an associated alert.
+- Commit `a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d`; exact blob `ed3bda2e7bf30928f11692ac502d0b5dd4351139`; T1 exact read-back PASS.
+- No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending keyboard/axe/browser verification.
