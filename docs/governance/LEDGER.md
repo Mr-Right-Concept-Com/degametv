@@ -1362,3 +1362,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Added request-sequence protection so notification completion from a previous event cannot alter the newly routed event's UI; route changes reset the notification state and close the trailer dialog.
 - Commit `fd15989f314e26891947707d97b0761fae24b58f`; blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558`; exact read-back PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; PG read-only existing table/index/policy evidence, no DB mutation. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## DEG-17-OBI-001E — Home premiere timezone parity (2026-12-19)
+
+- Shared event formatter now includes `formatScreeningTime`; tests cover Africa/Lagos local time, invalid-zone fallback and malformed timestamps; Home selects `event_timezone` and renders premiere time in the event's configured zone.
+- Exact read-back: utility `061f82e964531c2308ed57d52f2d6b1d6db26dae` / `0cd407fe3684c9fd82e9f469fb2249451d501f23`; tests final `92694a77dba4a80dad36b640c120b0924979b7fc` / `11144acab019a6e8c96066984915ec2151247e90`; Home `d4fc2f66ddc51db354644296a1616073e1e6c782` / `56978ac972833b1f29b88238d7446d834bdc4990`. All exact read-backs PASS.
+- PG read-only confirms `public_screenings_catalog.event_timezone` exists as text. T1 PASS; T2/T4/T5 NOT TESTED; no DB mutation. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
