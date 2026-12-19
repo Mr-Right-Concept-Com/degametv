@@ -679,3 +679,17 @@ The Wallet & Earnings workspace now gates balances, withdrawal history, contribu
 
 - Source: `src/pages/studio/StudioEarnings.tsx`, commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`, blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact read-back PASS.
 - No DB/RLS/RPC/provider/migration change. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4 account-switch/payout/refund tests NOT TESTED; T5 browser/runtime NOT TESTED. Screen 15 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 15 accessible Wallet & Earnings loading status (DEG-17-OBI-015B)
+
+The existing wallet loading spinner now exposes a named status region (“Loading wallet and earnings”) and marks the spinner SVG decorative. No financial data or behavior changed.
+
+- Source: `src/pages/studio/StudioEarnings.tsx`, commit `9f57a6641c3221a11d1f16c7d053fcd72ff7b58d`, blob `035673f8439fd124fbe24f3c50de9d9152f334fa`; exact read-back PASS.
+- T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 accessibility/runtime tests NOT TESTED. Screen 15 remains PARTIAL / UNVERIFIED.
+
+## 2026-12-19 — Ten-slice batch route audit roll-up
+
+Ten source/governance slices completed: Screen 11 selector guard; Screen 12 identity, metric provenance and loading accessibility; Screen 14 Team identity isolation; Screen 15 Wallet/Earnings identity and loading accessibility; Screen 2 nullable content guard; Screen 3 wallet PromiseLike correction; and CI preflight trigger/concurrency hardening.
+
+The previous project-level workflow `50531317889` passed build, TypeScript, SSR/PWA smoke and TanStack navigation E2E before the later Screen 12/14/15 changes. One manual preflight against final current main remains required. Feature-specific authenticated E2E, screen-reader and payment/refund flows remain unverified. No DB schema, migration, provider activation or production financial mutation occurred in this batch.
