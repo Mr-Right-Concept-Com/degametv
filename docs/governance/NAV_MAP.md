@@ -591,3 +591,9 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 
 - `ContentLanding` validates `poster_url` and `trailer_url` as absolute HTTPS URLs before rendering an image or external link. Invalid sources are suppressed and the poster uses the existing fallback.
 - Commit `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8`, exact read-back PASS. No DB contract changed. T2/T4/T5 NOT TESTED; runtime acceptance remains open.
+
+
+## Screen 8 — Studio Create submission recovery (source verified; runtime unverified)
+
+- Route `/studio/create` → `StudioCreate` → `src/pages/studio/StudioSubmit.tsx`. Submission now rejects duplicate in-flight invocation and catches asynchronous transport/runtime rejection, resets loading in `finally`, and gives an ambiguous-outcome message directing creators to check My Content before retrying.
+- Commit `43058cf898df50f9df5f1f45110cdb58933329ea`, exact read-back PASS. No DB contract changed. T2/T4/T5 NOT TESTED. The separate create-screening/pricing publish-order risk remains open and is not resolved by this change.
