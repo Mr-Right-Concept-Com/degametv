@@ -11,10 +11,10 @@ import { isSafeProviderBaseUrl, probeProviderHealth } from "../_shared/provider-
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
-  z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
+  z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
   z.object({
     action: z.literal("configure"),
-    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution"]),
+    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl"]),
     providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/),
     enabled: z.boolean(),
     live: z.boolean(),
@@ -29,7 +29,7 @@ const schema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("remove"),
-    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution"]),
+    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl"]),
     providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/),
   }),
 ]);
@@ -85,6 +85,7 @@ Deno.serve(async req => {
         return json({error:"Email delivery requires send_email, a verified sender, and a registered delivery adapter."},400);
     }
     if(p.capability==="dns_resolution"&&!endpoint("resolve"))return json({error:"DNS resolution adapters require a relative resolve endpoint."},400);
+    if(p.capability==="domain_ssl"&&!endpoint("add_domain"))return json({error:"SSL adapters require a relative add_domain endpoint."},400);
     if(p.capability==="fx_rates"&&!endpoint("rates"))return json({error:"FX adapters require a relative rates endpoint."},400);
     if(p.capability==="live_streaming"&&(!endpoint("create_live")||!endpoint("stop_live")))return json({error:"Live streaming adapters require create_live and stop_live endpoints."},400);
     if(p.capability==="identity"&&!endpoint("verify"))return json({error:"Identity adapters require a verify endpoint."},400);
@@ -129,7 +130,8 @@ Deno.serve(async req => {
     const vault=Array.isArray(secrets)?secrets[0]:null;
     const mode=binding?.is_live===true?"live":"test";
     const credential=mode==="live"?vault?.live_credential:vault?.test_credential;
-    if(bindingError||secretError||!binding?.base_url||!credential)return json({error:"Save the selected test/live credential and HTTPS base URL before testing."},409);
+    const credentialRequired=binding?.settings?.credential_required!==false;
+    if(bindingError||secretError||!binding?.base_url||(credentialRequired&&!credential))return json({error:"Save the required test/live credential and HTTPS base URL before testing."},409);
     const healthPath=binding.endpoints?.health_check;
     if(typeof healthPath!=="string"||!healthPath.startsWith("/")||healthPath.startsWith("//"))return json({error:"Configure a relative health_check endpoint in the provider contract."},409);
     try{
@@ -160,10 +162,10 @@ Deno.serve(async req => {
     const existing=Array.isArray(stored)?stored[0]:null;
     const credential=p.live?(p.liveCredential||existing?.live_credential):(p.testCredential||existing?.test_credential);
     const webhook=p.live?(p.liveWebhookSecret||existing?.live_webhook_secret):(p.testWebhookSecret||existing?.test_webhook_secret);
-    if(["live_streaming","payments"].includes(p.capability)&&!webhook)return json({error:"A webhook signing secret for the selected test/live mode is required before enabling this provider."},409);
+    if(["live_streaming","payments","domain_ssl"].includes(p.capability)&&!webhook)return json({error:"A webhook signing secret for the selected test/live mode is required before enabling this provider."},409);
     const healthPath=p.endpoints.health_check;
     if(typeof healthPath!=="string"||!healthPath.startsWith("/")||healthPath.startsWith("//"))return json({error:"Configure a relative health_check endpoint before enabling this provider."},409);
-    if(!credential)return json({error:"A Vault credential for the selected test/live mode is required."},409);
+    if(p.settings.credential_required!==false&&!credential)return json({error:"A Vault credential for the selected test/live mode is required by this provider configuration."},409);
     try{
       const result=await probeProviderHealth({
         baseUrl:p.baseUrl,
