@@ -14,6 +14,7 @@ import { useBranding } from '@/components/branding/BrandingProvider';
 import { z } from 'zod';
 import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
+import { formatScreeningDate } from '@/lib/events/format-screening-date';
 
 const publicContentSchema = z.object({
   id: z.string(), title: z.string(), description: z.string().nullable(), type: z.string(),
@@ -21,7 +22,7 @@ const publicContentSchema = z.object({
   release_date: z.string().nullable(), genres: z.array(z.string()).nullable(),
 });
 const publicScreeningSchema = z.object({
-  id: z.string(), title: z.string(), slug: z.string(), screening_date: z.string().nullable(),
+  id: z.string(), title: z.string(), slug: z.string(), screening_date: z.string().nullable(), event_timezone: z.string().nullable(),
   live_price_ngn: z.number().nullable(), live_price_usd: z.number().nullable(),
   replay_price_ngn: z.number().nullable(), replay_price_usd: z.number().nullable(),
   live_replay_ready_at: z.string().nullable(), live_recording_status: z.string().nullable(),
@@ -125,7 +126,7 @@ export default function ContentLanding() {
         const eventRows = await fetchPublicView(
           'public_screenings_catalog',
           {
-            select: 'id,title,slug,screening_date,live_price_ngn,live_price_usd,replay_price_ngn,replay_price_usd,live_replay_ready_at,live_recording_status',
+            select: 'id,title,slug,screening_date,event_timezone,live_price_ngn,live_price_usd,replay_price_ngn,replay_price_usd,live_replay_ready_at,live_recording_status',
             content_id: 'eq.' + id,
             status: 'eq.published',
             order: 'screening_date.asc',
@@ -218,7 +219,7 @@ export default function ContentLanding() {
         </div>
         {screenings.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">This title is published. No ticketed screenings are available yet.</CardContent></Card> :
           <div className="grid gap-3 sm:grid-cols-2">{screenings.map(event => <Card key={event.id}><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="min-w-0"><p className="font-medium">{event.title}</p><p className="text-xs text-muted-foreground">{event.screening_date ? new Date(event.screening_date).toLocaleString() : 'Date to be announced'}</p></div>
+            <div className="min-w-0"><p className="font-medium">{event.title}</p><p className="text-xs text-muted-foreground">{event.screening_date ? <time dateTime={event.screening_date}>{formatScreeningDate(event.screening_date, event.event_timezone) || 'Date to be announced'}</time> : 'Date to be announced'}</p></div>
             {content.type === 'live' ? <div className="flex flex-wrap items-center justify-end gap-2">
               <Button size="sm" disabled={checkoutBusy === event.id + 'live' || money(currency === 'NGN' ? event.live_price_ngn : event.live_price_usd) === 'Unavailable'} onClick={() => void purchase(event, 'live')}>
                 {checkoutBusy === event.id + 'live' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Ticket className="mr-2 h-4 w-4" />}Live pass · {money(currency === 'NGN' ? event.live_price_ngn : event.live_price_usd)}
