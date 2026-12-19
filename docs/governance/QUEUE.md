@@ -775,3 +775,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Wrapped the configured-timezone event schedule in a semantic `<time dateTime>` element in `src/pages/MovieLanding.tsx`, retaining the existing localized formatter and invalid-date fallback.
 - Commit `749706251f83afabdf0f4e97efd50b2bb0002986`; exact read-back blob `c461c900f6aae3132ddda1bba160743229997f32` PASS.
 - No DB/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility/browser checks.
+
+
+### 2026-12-19 — DEG-17-OBI-002F truthful cancellation/refund copy
+
+- `src/components/cinema/LifecycleBanner.tsx` no longer asserts that every ticket holder has already been refunded solely because the event lifecycle is cancelled. It now directs ticket holders to check their order for the latest refund status.
+- Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; exact read-back blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` PASS.
+- No DB/payment/ledger/API mutation. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending cancelled-event/refund-state browser review.
