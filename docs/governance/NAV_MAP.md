@@ -680,3 +680,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Encoder provisioning ambiguity handling (source verified; runtime unverified)
 
 - `StudioLive` now reports provisioning as unconfirmed after rejected transport requests, logs a stable diagnostic and tells the creator to refresh provider status before retrying while retaining the existing idempotency key. Commit `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`, exact read-back PASS. Provider timeout/retry and runtime tests NOT TESTED.
+
+
+## Screen 11 — Recoverable provider stop after page reload (source/contract verified; runtime unverified)
+
+- Control room can request stop by selected screening when its one-time encoder grant is absent after reload. `media-provider-control` resolves the stream by both authenticated creator ID and existing `live_streams.screening_id`; direct stream-ID stop remains compatible and no key is reissued. Backend commit `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`, frontend commit `0cddae1d4bc7a39a55b75738529a099a30dcdf95`, exact source read-back PASS. Live PG read-only confirms the existing UUID column; no schema change. Owner-isolation, provider and browser tests NOT TESTED; function not deployed.
