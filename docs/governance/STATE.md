@@ -1190,3 +1190,11 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Commit `3f081455097770d0b47a97daba4392630e0b295a`; exact blob read-back `93607a249e5c826e3329bf483484fb8ac8005e5f` PASS.
 - T1 PASS. T2 NOT TESTED (local static/build unavailable in this connector path); T3/PG NOT APPLICABLE (no DB contract changed); T4 NOT TESTED (no route-switch browser test executed); T5 NOT TESTED. Disposition PARTIALLY_IMPLEMENTED / UNVERIFIED.
 - Batch stop reason: the available connected GitHub interface can commit/read source but cannot execute the mandatory local test/build/runtime checks. ADR-017 requires an evidence-backed disposition before starting another implementation slice. No CI was triggered as a substitute.
+
+
+## 2026-12-19 — DEG-17-OBI-002B premiere notification submission
+
+- Implemented `src/pages/MovieLanding.tsx` email validation, 255-character bound, accessible input metadata, duplicate-submit guard/loading state, duplicate unique-key handling and retryable error copy.
+- Source commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`; exact blob read-back `7540d135d0f7927814226c1346a287174e9c6ee4` PASS.
+- T1 PASS. T2 NOT TESTED (no local test/lint/typecheck/build execution). T3/PG read-only PASS: existing `screening_notifications` schema and unique `(screening_id,email)` index confirmed; anon/authenticated INSERT policy present; no database mutation. T4 NOT TESTED; T5 NOT TESTED.
+- Disposition PARTIALLY_IMPLEMENTED / UNVERIFIED. No CI run triggered. Next: focused unit/functional and browser test of valid, invalid, duplicate, concurrent and service-failure paths.
