@@ -562,3 +562,8 @@ The Studio sidebar Live Control Room item now navigates to the existing `/studio
 ## 2026-12-19 — Screen 11 encoder provisioning ambiguity
 
 Studio Live now describes rejected provisioning requests as unconfirmed, retains the existing request key, and asks the creator to refresh provider status before retrying. Commit `0d0349ebcba0b18f6da4ca0e5117d17a42d76263` exact read-back PASS. Provider timeout/idempotency and browser/runtime tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 recoverable stream stop after reload
+
+The control room can now stop an existing stream after page reload even though its one-time encoder grant is no longer in browser state. The server resolves the stream by selected screening and authenticated creator ownership, preserving the original stream-ID contract and never reissuing credentials. Backend commit `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`; frontend commit `0cddae1d4bc7a39a55b75738529a099a30dcdf95`. PG read-only confirms existing `live_streams.screening_id`; no migration or grant change. T2/T4/T5 NOT TESTED; function not deployed; Screen 11 remains PARTIAL / UNVERIFIED.
