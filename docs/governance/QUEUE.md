@@ -810,3 +810,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Added `formatScreeningTime` to the shared event date utility and covered configured IANA timezone, invalid-zone fallback and malformed timestamp behavior in `tests/e2e/event-timezone.spec.ts`. Home (`src/pages/Index.tsx`) now selects `public_screenings_catalog.event_timezone` and formats premiere times in the event's configured timezone rather than the viewer's local timezone.
 - Commits: utility `061f82e964531c2308ed57d52f2d6b1d6db26dae` (blob `0cd407fe3684c9fd82e9f469fb2249451d501f23`); tests `a81aeabf1dc08f0781c21f6754b94ab387c7c27e` then locale-portability refinement `92694a77dba4a80dad36b640c120b0924979b7fc` (final blob `11144acab019a6e8c96066984915ec2151247e90`); Home integration `d4fc2f66ddc51db354644296a1616073e1e6c782` (blob `56978ac972833b1f29b88238d7446d834bdc4990`). Exact final read-back PASS for all three files.
 - Canonical live PG read-only check confirms `public_screenings_catalog.event_timezone` is text; no schema/data mutation. T1 PASS; T2 NOT TESTED (Playwright/static/build not executed); T3/PG read-only field presence PASS; T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-001F Home lifecycle filtering
+
+- Home's upcoming rails now include only records whose authoritative lifecycle is `upcoming` when lifecycle is present, plus the existing future-date requirement. Live, replay, archived, cancelled and other non-upcoming lifecycle records are no longer misrepresented as upcoming.
+- Commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`; exact read-back blob `10177da15edcb0d2de24e084bef402ac19f1bbec` PASS.
+- Canonical live catalogue lifecycle read-only inspection previously showed five published/upcoming rows; no DB mutation. T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only contract evidence PASS. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
