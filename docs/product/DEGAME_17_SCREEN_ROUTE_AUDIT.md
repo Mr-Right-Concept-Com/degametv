@@ -542,3 +542,8 @@ The Studio Live control-room lifecycle poll now skips interval ticks while a pri
 ## 2026-12-19 — Screen 11 broadcast lifecycle accessibility
 
 The provider-confirmed lifecycle badge is now a named polite, atomic status region so assistive technology can announce state changes without focus movement. Commit `f324b66e89b6c7bd3ff895384ea4f4a01e705329` exact read-back PASS. Screen-reader/axe/browser verification NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 control-room action failure recovery
+
+Pricing-save and stream-termination transport failures now have explicit recovery messages and stable diagnostics. The UI does not claim a price change or stream end when the request outcome is ambiguous, and it preserves the encoder grant until provider confirmation. Commit `d14f6cc4a202db3232ed169c46acb9b8f394b067` exact read-back PASS. Static, network-failure and runtime tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
