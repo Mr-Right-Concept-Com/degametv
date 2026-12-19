@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-014A` (READY). Screen 12 slices 012A–012C are committed with exact-source read-back; 012A has project-level CI build/typecheck/SSR/navigation E2E evidence, while feature-specific dashboard identity and accessibility tests remain open. Next, harden the existing Studio Team workspace against stale async results and cross-identity state; preserve all server-side membership authorization.
+**Current cursor:** `DEG-17-OBI-015A` (READY). Screen 14 Team workspace now isolates asynchronous reads and local form state by authenticated identity, with server authorization unchanged. Next, apply the same stale-response and sign-out protection to Wallet & Earnings, including clearing local payout details on identity loss. No financial contract or ledger behavior may change.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -1018,3 +1018,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Source commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`; blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change. T2 local NOT TESTED; manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 keyboard/screen-reader tests NOT TESTED; T5 browser/runtime NOT TESTED.
 - Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and dashboard E2E checks.
+
+
+### 2026-12-19 — DEG-17-OBI-014A Studio Team identity-generation isolation
+
+- Screen 14 / `/studio/team`, `src/pages/studio/StudioTeam.tsx`: team workspace loads now carry an identity generation and data-owner ID. Stale account requests cannot overwrite a newer session; sign-out clears account, members, invitations, events and banner data. The screen renders a named loading state until data belongs to the current user. Invite/banner form drafts reset on identity change, and stale invite/role/revoke/banner action completions cannot toast or start old-user reloads.
+- Source commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact-commit T1 read-back PASS.
+- Existing `creator-onboarding` server-side membership/role checks are unchanged. No DB/API/provider/migration contract change. T2 local NOT TESTED; manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 owner/admin/member/invitation and A→B stale-response tests NOT TESTED; T5 browser/runtime NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending authenticated team permission and identity-switch E2E.
