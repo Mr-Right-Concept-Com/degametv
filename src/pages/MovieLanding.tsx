@@ -53,6 +53,7 @@ export default function MovieLanding() {
   const [reloadKey, setReloadKey] = useState(0);
   usePageTitle(screening?.title || 'Movie');
   const [comments, setComments] = useState<Comment[]>([]);
+  const [commentsLoadError, setCommentsLoadError] = useState(false);
   const [newComment, setNewComment] = useState({ nickname: '', comment: '' });
   const [notifyEmail, setNotifyEmail] = useState('');
   const [notifySubmitted, setNotifySubmitted] = useState(false);
@@ -70,6 +71,7 @@ export default function MovieLanding() {
     setLoadError(false);
     setScreening(null);
     setComments([]);
+    setCommentsLoadError(false);
     setNewComment({ nickname: '', comment: '' });
     setNotifySubmitted(false);
     const load = async () => {
@@ -110,8 +112,13 @@ export default function MovieLanding() {
         const { data: commentsData, error: commentsError } = await supabase.from('screening_comments')
           .select('id,nickname,comment,created_at').eq('screening_id', data.id)
           .order('created_at', { ascending: false }).limit(50);
-        if (commentsError) console.error('screening_comments_load_failed', commentsError);
-        if (active && commentsData) setComments(commentsData);
+        if (commentsError) {
+          console.error('screening_comments_load_failed', commentsError);
+          if (active) setCommentsLoadError(true);
+        } else if (active) {
+          setCommentsLoadError(false);
+          setComments(commentsData ?? []);
+        }
       } catch (error) {
         if (active && !(error instanceof DOMException && error.name === 'AbortError')) {
           console.error('movie_landing_load_failed', error);
@@ -452,9 +459,14 @@ export default function MovieLanding() {
 
           {/* Comments List */}
           <div className="space-y-4 max-w-lg">
-            {comments.length === 0 && (
+            {commentsLoadError ? (
+              <div className="space-y-2" role="alert">
+                <p className="text-sm text-muted-foreground">Comments are temporarily unavailable.</p>
+                <Button type="button" variant="outline" size="sm" onClick={retryLoad}>Try again</Button>
+              </div>
+            ) : comments.length === 0 ? (
               <p className="text-sm text-muted-foreground">No comments yet. Be the first!</p>
-            )}
+            ) : null}
             {comments.map(c => (
               <div key={c.id} className="border-b border-border/50 pb-3">
                 <div className="flex items-center gap-2 mb-1">
