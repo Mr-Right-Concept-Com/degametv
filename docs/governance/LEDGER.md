@@ -1558,3 +1558,20 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **T4:** NOT TESTED — sign-out, account A→B switch, slow old response completion and nested card isolation need authenticated/component tests.
 - **T5:** NOT TESTED — no authenticated browser/device runtime.
 - **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. No achievement/badge placeholders or new analytics data were introduced. Screen 12 remains partial pending independent verification.
+
+
+### 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
+
+- **File/route:** `src/pages/ContentLanding.tsx` — `/content/:id`.
+- **Change:** moved existing loading, load-error and not-found returns before poster/trailer property access on nullable content.
+- **Source:** `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; blob `f3b5847934c07a2303da5c9366a45bb3df72b670`; exact read-back PASS.
+- **T1:** PASS. **T2:** local checks NOT TESTED; push workflow `50531021789` cancelled before result. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
+- No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+### 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
+
+- **File/route:** `src/pages/BuyTicket.tsx` — `/buy/:slug`.
+- **Change:** replaced the Supabase RPC `PromiseLike` `.then().catch().finally()` chain with an async IIFE using `await` and `try/catch/finally`. Existing Zod validation, active flag, currency resolution, wallet state and failure recovery are retained.
+- **Source:** `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact read-back PASS.
+- **T1:** PASS. **T2:** local checks NOT TESTED; push workflow `50531033363` pending at last lookup. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
+- No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
