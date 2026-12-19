@@ -1527,3 +1527,20 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Commits: 011A `5d2e373e08ab345c326627f42d44b9d176e95446`; 011B `f324b66e89b6c7bd3ff895384ea4f4a01e705329`; 011C `d14f6cc4a202db3232ed169c46acb9b8f394b067`; 011D `175eb604e262d8f068cde85fc48ee8c8591712e5`; 011E `b5abc4503168a277e3d8cfef028c934bd4089ac1`; 011F `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`; 011G `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`; 011H `0cddae1d4bc7a39a55b75738529a099a30dcdf95`; 011I `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`; 011J `fdbd4f6b31b7879eb2711dac91bab307c9241b47`.
 - T1 exact-source read-back PASS for every source commit. T2 NOT TESTED. T3/PG read-only contract confirmation PASS for the existing screening ID and lifecycle RPC return shape; no database mutation. T4/T5 NOT TESTED. No function deployment or workflow run.
 - 10 source slices PARTIALLY_IMPLEMENTED / UNVERIFIED; 0 VERIFIED. Keep Screen 11 as the active cursor. Further preview/telemetry/moderation work is blocked on a verified provider/API contract, not a UI-only placeholder.
+
+
+### 2026-12-19 — DEG-17-OBI-011K active-broadcast event selection lock
+
+- **Changed file:** `src/pages/studio/StudioLive.tsx` only.
+- **Route:** `/studio/live/manage`.
+- **Change:** derived one canonical active-broadcast state set from the existing provider lifecycle statuses. The Creator event selector now remains disabled while lifecycle verification is pending/unavailable or when the selected event has an active provider-managed broadcast. A visible status message explains the lock. The recoverable provider-stop branch uses the same derived active-state predicate.
+- **Source commit:** `8224c526f5c3465470c9d06fc7532207ad72832b`; **blob:** `0c4cca6f0582a3712cf5147666ddecd46a4773a6`. Exact-commit read-back PASS; commit diff confirms one source file.
+- **T1:** PASS — source file fetched at exact commit and expected active-state, selector-lock and explanatory-message markers confirmed.
+- **T2:** NOT TESTED — no local npm/lint/typecheck/test/build execution interface in this connected GitHub session. No claim of static correctness.
+- **T3/PG:** NOT APPLICABLE — no database contract, query, migration, grant, RLS or persisted data changed.
+- **T4:** NOT TESTED — component/browser tests for active-after-reload, lifecycle loading/error, inactive lifecycle and provider-stop interaction remain required.
+- **T5:** NOT TESTED — no authenticated browser or real runtime session available.
+- **Live database:** no queries or writes required for this presentation-only guard; no production mutation.
+- **Provider/runtime:** no provider call or Edge Function deployment changed; provider status remains sourced from the existing canonical lifecycle RPC.
+- **CI:** no workflow manually dispatched. Immediate push-run lookup returned no run; existing source path is included in the TanStack dependency-preflight workflow filter. CI, if later observed, remains supplementary only.
+- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. Stop before the next product slice under ADR-017. Required next action: execute focused static and browser verification, then resume the ordered Screen 11 queue only after recording the evidence-backed disposition.
