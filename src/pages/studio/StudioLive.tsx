@@ -183,6 +183,9 @@ export default function StudioLive() {
         ? { ...item, base_price: base, replay_base_price: replay, replay_access_hours: hours }
         : { ...item, live_price_ngn: legacy[0], live_price_usd: legacy[1], replay_price_ngn: legacy[2], replay_price_usd: legacy[3], replay_access_hours: hours }));
       toast.success('Live admission and replay pricing saved.');
+    } catch (error) {
+      console.error('studio_live_pricing_save_failed', error);
+      toast.error('Live pricing could not be confirmed. Refresh event details before retrying.');
     } finally { setBusy(false); }
   };
 
@@ -227,6 +230,9 @@ export default function StudioLive() {
       setGrant(null);
       if (data.replayDraft?.contentId) toast.success(data.replayDraft.recordingStatus === 'ready' ? 'Live ended. A replay draft is ready in your catalogue.' : 'Live ended. A replay draft was added to your catalogue; recording is processing.');
       else toast.success(data.message || 'Live ended. The replay draft could not be reconciled automatically.');
+    } catch (error) {
+      console.error('studio_live_end_request_failed', error);
+      toast.error('Stream termination could not be confirmed. Refresh provider status before retrying.');
     } finally { setBusy(false); }
   };
 
