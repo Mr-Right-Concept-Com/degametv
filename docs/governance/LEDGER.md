@@ -1355,3 +1355,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Added HTTPS-only URL normalization in `src/pages/MovieLanding.tsx` for poster, banner, trailer, cast photo and gallery sources. Invalid or unsafe schemes are not rendered.
 - Commit `1753363317b16563bd9b2008b731599fb0f27e00`; blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b`; exact read-back PASS.
 - No DB/API/provider change. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. PARTIALLY_IMPLEMENTED / UNVERIFIED pending URL unit tests and browser validation.
+
+
+## DEG-17-OBI-002I — Event notification request isolation (2026-12-19)
+
+- Added request-sequence protection so notification completion from a previous event cannot alter the newly routed event's UI; route changes reset the notification state and close the trailer dialog.
+- Commit `fd15989f314e26891947707d97b0761fae24b58f`; blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558`; exact read-back PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED; PG read-only existing table/index/policy evidence, no DB mutation. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
