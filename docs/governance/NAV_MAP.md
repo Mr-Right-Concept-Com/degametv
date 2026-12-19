@@ -670,3 +670,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Control-room event selector semantics (source verified; runtime unverified)
 
 - The Creator event selector in `src/pages/studio/StudioLive.tsx` now has a stable ID associated with its visible label. Commit `175eb604e262d8f068cde85fc48ee8c8591712e5`, exact source read-back PASS. No DB contract changed; keyboard/screen-reader/runtime checks NOT TESTED.
+
+
+## Screen 11 — Studio sidebar Live Control Room route (source verified; runtime unverified)
+
+- `src/components/studio/StudioSidebar.tsx` now points “Live Control Room” directly to the existing `/studio/live/manage` route rather than the legacy `/studio/live` redirect to the create flow. Commit `b5abc4503168a277e3d8cfef028c934bd4089ac1`, exact source read-back PASS. Route/authenticated navigation tests NOT TESTED.
