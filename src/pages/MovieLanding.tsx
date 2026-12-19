@@ -23,7 +23,7 @@ const castMemberSchema = z.object({ name: z.string(), character: z.string().opti
 const screeningRowSchema = z.object({
  id:z.string(), title:z.string(), slug:z.string(), description:z.string().nullable().optional(),
  poster_url:z.string().nullable().optional(), banner_url:z.string().nullable().optional(), trailer_url:z.string().nullable().optional(),
- screening_date:z.string().nullable().optional(), release_date:z.string().nullable().optional(), duration:z.number().nullable().optional(),
+ screening_date:z.string().nullable().optional(), event_timezone:z.string().nullable().optional(), release_date:z.string().nullable().optional(), duration:z.number().nullable().optional(),
  location_pricing:z.unknown().nullable().optional(), status:z.string(), cast_crew:z.unknown().nullable().optional(),
  gallery_images:z.unknown().nullable().optional(), age_rating:z.string().nullable().optional(), star_rating:z.number().nullable().optional(),
  review_count:z.number().nullable().optional(), lifecycle:z.string().nullable().optional(), replay_price_ngn:z.number().nullable().optional(),
@@ -31,7 +31,7 @@ const screeningRowSchema = z.object({
 }).passthrough();
 type Screening = {
  id:string; title:string; slug:string; description:string; poster_url:string; banner_url:string; trailer_url:string;
- screening_date:string; release_date:string; duration:number; location_pricing:{nigeria:number;international:number};
+ screening_date:string; event_timezone?:string|null; release_date:string; duration:number; location_pricing:{nigeria:number;international:number};
  status:string; cast_crew:z.infer<typeof castMemberSchema>[]; gallery_images:string[]; age_rating:string; star_rating:number;
  review_count:number; lifecycle?:string; replay_price_ngn?:number|null; replay_price_usd?:number|null;
  replay_access_hours?:number|null; base_currency?:string|null;
@@ -78,7 +78,7 @@ export default function MovieLanding() {
         if (!resolvedSlug) return;
         const rows = await fetchCatalogRows({
           view: 'public_screenings_catalog',
-          select: 'id,title,slug,description,poster_url,banner_url,trailer_url,release_date,screening_date,duration,location_pricing,status,lifecycle,replay_price_ngn,replay_price_usd,replay_access_hours,base_currency,cast_crew,gallery_images,age_rating,star_rating,review_count',
+          select: 'id,title,slug,description,poster_url,banner_url,trailer_url,release_date,screening_date,event_timezone,duration,location_pricing,status,lifecycle,replay_price_ngn,replay_price_usd,replay_access_hours,base_currency,cast_crew,gallery_images,age_rating,star_rating,review_count',
           filters: { slug: `eq.${resolvedSlug}` }, signal: controller.signal,
         }, screeningRowSchema);
         const data = rows[0];
@@ -92,7 +92,7 @@ export default function MovieLanding() {
         const galleryValue = z.array(z.string().url()).safeParse(parseJson(data.gallery_images));
         const normalized: Screening = {
           id:data.id,title:data.title,slug:data.slug,description:data.description??'',poster_url:data.poster_url??'',
-          banner_url:data.banner_url??'',trailer_url:data.trailer_url??'',screening_date:data.screening_date??'',
+          banner_url:data.banner_url??'',trailer_url:data.trailer_url??'',screening_date:data.screening_date??'',event_timezone:data.event_timezone,
           release_date:data.release_date??'',duration:data.duration??0,
           location_pricing:pricingValue.success?{nigeria:pricingValue.data.nigeria??0,international:pricingValue.data.international??0}:{nigeria:0,international:0},
           status:data.status,cast_crew:castValue.success?castValue.data:[],gallery_images:galleryValue.success?galleryValue.data:[],
@@ -119,6 +119,22 @@ export default function MovieLanding() {
   }, [slug, reloadKey]);
 
   const retryLoad = () => setReloadKey(key => key + 1);
+
+  const formatScreeningDate = (value: string, timeZone?: string | null) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit',
+      ...(timeZone ? { timeZone, timeZoneName: 'short' as const } : { timeZoneName: 'short' as const }),
+    };
+    try {
+      return new Intl.DateTimeFormat(undefined, options).format(date);
+    } catch {
+      return new Intl.DateTimeFormat(undefined, {
+        year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+      }).format(date);
+    }
+  };
 
   const handleSubmitComment = async () => {
     if (!screening || !newComment.nickname.trim() || !newComment.comment.trim()) return;
@@ -237,7 +253,7 @@ export default function MovieLanding() {
               {screening.screening_date && (
                 <span className="flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
-                  {new Date(screening.screening_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                  {formatScreeningDate(screening.screening_date, screening.event_timezone) || 'Date to be announced'}
                 </span>
               )}
               {screening.age_rating && (
