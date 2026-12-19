@@ -622,9 +622,9 @@ export default function StudioSubmit() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>{liveFlow ? 'Event title' : 'Title'} <span className="text-destructive">*</span></Label>
-                    <Input value={form.project_title} onChange={e => setForm(f => ({ ...f, project_title: e.target.value }))} placeholder={liveFlow ? 'e.g. The Lagos Creators Live Experience' : 'e.g. The Last Harvest'} />
-                    {errors.project_title && <p className="text-xs text-destructive">{errors.project_title}</p>}
+                    <Label htmlFor="project-title">{liveFlow ? 'Event title' : 'Title'} <span className="text-destructive">*</span></Label>
+                    <Input id="project-title" aria-invalid={Boolean(errors.project_title)} aria-describedby={errors.project_title ? 'project-title-error' : undefined} value={form.project_title} onChange={e => setForm(f => ({ ...f, project_title: e.target.value }))} placeholder={liveFlow ? 'e.g. The Lagos Creators Live Experience' : 'e.g. The Last Harvest'} />
+                    {errors.project_title && <p id="project-title-error" className="text-xs text-destructive" role="alert">{errors.project_title}</p>}
                   </div>
                   {!liveFlow ? <div className="space-y-2">
                     <Label>Content type</Label>
