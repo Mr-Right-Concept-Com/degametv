@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-015B` (READY). Wallet & Earnings now isolates balances, payout history, contributions and payout form state by authenticated identity; the existing wallet ledger and withdrawal/refund contracts are unchanged. Next, add an accessible name to the existing financial loading state, then run one controlled full preflight and reconcile all batch dispositions.
+**Current cursor:** `DEG-BATCH-VERIFY-2026-12-19` (READY). Ten source/governance slices have been completed in this batch. The final source batch is exact-read-back reconciled; run one manual TanStack preflight against current main, then record the final build/typecheck/SSR/navigation result. Stop at the 10-slice target after that run; do not begin another product slice in this batch.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -1034,3 +1034,16 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Source commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`; blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration contract change. T2 local NOT TESTED; manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 account-switch, payout validation, refund ownership and financial-state tests NOT TESTED; T5 authenticated browser/runtime NOT TESTED.
 - Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending financial E2E and identity-switch tests.
+
+
+### 2026-12-19 — DEG-17-OBI-015B Wallet & Earnings accessible loading status
+
+- Screen 15 / `/studio/earnings`, `src/pages/studio/StudioEarnings.tsx`: the existing financial loading indicator now exposes a named `role="status"` region (“Loading wallet and earnings”); the spinner SVG is decorative. No loading, financial or data behavior changed.
+- Source commit `9f57a6641c3221a11d1f16c7d053fcd72ff7b58d`; blob `035673f8439fd124fbe24f3c50de9d9152f334fa`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 local NOT TESTED; one controlled manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 screen-reader/keyboard tests NOT TESTED; T5 browser/runtime NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and wallet E2E checks.
+
+### 2026-12-19 — Batch target reached (10 slices)
+
+- Source slices: `DEG-17-OBI-011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`; CI/governance slice: `DEG-CI-008`.
+- Stop at the requested 10-slice target after one controlled manual preflight and evidence read-back. Do not start another product slice in this batch.
