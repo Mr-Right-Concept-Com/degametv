@@ -889,3 +889,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Screen 10 / Studio Live setup: encoder provisioning now uses a monotonically increasing request sequence. Results from an earlier event are ignored after the creator starts a new production; stale completion cannot overwrite the new event's encoder grant or clear the newer request's loading state. Starting a new production invalidates any prior provisioning request. A duplicate provisioning attempt is rejected while the current request is active.
 - Commit `ee129150ef5e8648e046367abdb97331879f917d`; exact blob `676490646e79b2744605b49f8fef29bcabf2ace3`; T1 exact read-back PASS.
 - No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending race-condition and runtime tests.
+
+
+### 2026-12-19 — DEG-17-OBI-011A Studio control-room lifecycle polling
+
+- Screen 11 / `/studio/live/manage`: the existing provider-confirmed lifecycle poll now prevents overlapping `get_my_live_stream_lifecycle` RPC requests. A slow response can no longer accumulate concurrent five-second poll requests; the next poll proceeds after the active request settles. The existing effect cleanup still prevents state updates after event change/unmount, and loading state is cleared in the request finalizer.
+- Commit `5d2e373e08ab345c326627f42d44b9d176e95446`; exact blob `8c1977f232400c338648f3f70666802c5d129177`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change; existing lifecycle RPC and provider-authoritative status remain unchanged. T2 lint/typecheck/tests/build NOT TESTED (no local execution interface in this connected GitHub session); T3/PG NOT APPLICABLE; T4 overlapping/slow-RPC behavior NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Next verification: deterministic delayed-RPC test proving one in-flight request, follow-up poll after settlement, and no post-cleanup state update.
