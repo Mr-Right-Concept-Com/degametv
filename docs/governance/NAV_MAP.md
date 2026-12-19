@@ -779,3 +779,10 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Ten source/governance slices completed: `011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`, `DEG-CI-008`.
 - Earlier workflow `50531317889` passed build, TypeScript, SSR/PWA smoke and TanStack navigation E2E for the then-current source; final page-level changes still require one manual current-main preflight.
 - Stop after that controlled preflight and evidence read-back. Feature-specific authenticated E2E and accessibility verification remain open.
+
+
+## 2026-12-19 — Shared creator route identity/path gate
+
+- **File:** `src/components/auth/ProtectedCreatorRoute.tsx`.
+- **Behavior:** the access result is bound to the exact authenticated user ID and pathname verified. On sign-out, identity switch or route/capability transition, children are hidden immediately until the new identity/path is checked. Existing role, approved-studio membership, capability and server action contracts are unchanged.
+- **Source:** `DEG-17-OBI-000A`, commit `8a255f88fdbdbb7c5d323d30a8a2d66bc4459cc8`, blob `9b9acb9aaf8e5e89f30f621c6e3a9f130c2d96e0`; T1 PASS. Explicit auth-boundary path triggers the narrowed preflight; final T2 pending. T3/PG NOT APPLICABLE; T4/T5 pending.
