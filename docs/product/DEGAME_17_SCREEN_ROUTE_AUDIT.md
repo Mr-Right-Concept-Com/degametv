@@ -557,3 +557,8 @@ The Creator event selector now has an associated visible label and stable trigge
 ## 2026-12-19 — Screen 11 Live Control Room navigation
 
 The Studio sidebar Live Control Room item now navigates to the existing `/studio/live/manage` control-room route instead of the legacy `/studio/live` create-flow redirect. Commit `b5abc4503168a277e3d8cfef028c934bd4089ac1` exact read-back PASS. Route/authenticated/browser tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 encoder provisioning ambiguity
+
+Studio Live now describes rejected provisioning requests as unconfirmed, retains the existing request key, and asks the creator to refresh provider status before retrying. Commit `0d0349ebcba0b18f6da4ca0e5117d17a42d76263` exact read-back PASS. Provider timeout/idempotency and browser/runtime tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
