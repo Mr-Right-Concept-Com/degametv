@@ -1198,3 +1198,11 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Source commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`; exact blob read-back `7540d135d0f7927814226c1346a287174e9c6ee4` PASS.
 - T1 PASS. T2 NOT TESTED (no local test/lint/typecheck/build execution). T3/PG read-only PASS: existing `screening_notifications` schema and unique `(screening_id,email)` index confirmed; anon/authenticated INSERT policy present; no database mutation. T4 NOT TESTED; T5 NOT TESTED.
 - Disposition PARTIALLY_IMPLEMENTED / UNVERIFIED. No CI run triggered. Next: focused unit/functional and browser test of valid, invalid, duplicate, concurrent and service-failure paths.
+
+
+## 2026-12-19 — DEG-17-OBI-002C comment loading truth and retry
+
+- `src/pages/MovieLanding.tsx` now separates comment-query failure from a real empty list and provides an explicit retry action.
+- Commit `31ad14a4a0a3165c4d657d2057876745e626c58c`; exact blob read-back `cfe9057b9544c8697abaae227ee72e43e55a7a6a` PASS.
+- T1 PASS. T2 NOT TESTED; T4/T5 NOT TESTED. PG read-only inspection PASS but found anon/authenticated lack SELECT privilege on `screening_comments` while the table's RLS SELECT policy exists; both roles have INSERT. No grant/schema/data change was made. Resolving SELECT requires an explicit production privilege-change approval; do not bypass RLS.
+- Disposition PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: approval-gated least-privilege SELECT grant correction, then test public/authorized visibility and denial for invite-only/unentitled users.
