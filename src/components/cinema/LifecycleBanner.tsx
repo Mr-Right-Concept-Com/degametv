@@ -94,7 +94,7 @@ export function LifecycleBanner(p: Props) {
       <div className="flex items-center gap-3">
         {p.lifecycle === 'cancelled' ? <XCircle className="w-6 h-6 text-destructive" /> : <Archive className="w-6 h-6 text-muted-foreground" />}
         <div>
-          <p className="font-semibold">{p.lifecycle === 'cancelled' ? 'This event was cancelled — all ticket holders have been refunded.' : 'This premiere has ended.'}</p>
+          <p className="font-semibold">{p.lifecycle === 'cancelled' ? 'This event was cancelled. Check your ticket or order for the latest refund status.' : 'This premiere has ended.'}</p>
           <p className="text-sm text-muted-foreground">Join the list to hear about re-runs.</p>
         </div>
       </div>
