@@ -5,7 +5,7 @@ import { z } from "npm:zod@3";
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("create_upload"),fileName:z.string().trim().min(1).max(240),contentType:z.string().min(1).max(120),sizeBytes:z.number().int().positive().max(20*1024*1024*1024),contentId:z.string().uuid().optional()}),
  z.object({action:z.literal("create_live"),screeningId:z.string().uuid(),title:z.string().trim().min(2).max(180),description:z.string().max(2000).optional(),scheduledStart:z.string().datetime({offset:true}).optional(),recordingEnabled:z.boolean().default(true),idempotencyKey:z.string().uuid()}),
- z.object({action:z.literal("stop_live"),streamId:z.string().uuid()}),
+ z.object({action:z.literal("stop_live"),streamId:z.string().uuid().optional(),screeningId:z.string().uuid().optional()}).refine(value=>Boolean(value.streamId)!==Boolean(value.screeningId),{message:"Provide exactly one streamId or screeningId."}),
 ]);
 async function featureEnabled(db: TypedSupabaseClient, key: string, subject: string): Promise<boolean> {
  const {data:flag,error}=await db.from("platform_feature_controls").select("enabled,rollout_percentage,release_state").eq("feature_key",key).maybeSingle();
@@ -57,7 +57,10 @@ Deno.serve(async req=>{
  const operation=p.action==="create_upload"?"upload_create":p.action==="create_live"?"live_create":"live_stop";
  try{
   if(p.action==="stop_live"){
-   const {data:stream,error}=await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,actual_ended_at").eq("id",p.streamId).eq("creator_id",user.id).maybeSingle();
+   const streamResult=p.streamId
+    ? await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,actual_ended_at").eq("id",stream.id).eq("creator_id",user.id).maybeSingle()
+    : await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,actual_ended_at").eq("screening_id",p.screeningId!).eq("creator_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   const {data:stream,error}=streamResult;
    if(error||!stream)return json({error:"Live stream not found."},404);
    if(stream.status==="ended"&&stream.actual_ended_at){
     const screeningId=typeof stream.screening_id==="string"?stream.screening_id:null;
