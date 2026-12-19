@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-012B` (READY). Screen 2/3 typecheck blockers are corrected; TanStack preflight `50531317889` passed production build, project typecheck, Nitro SSR smoke and TanStack navigation E2E. Screen 12 identity-isolation slice 012A is committed with T1 and CI T2 evidence; its specific sign-out/account-switch tests remain open. The next independent dashboard slices are metric provenance wording and accessible loading announcements, followed by Team and Wallet/Earnings identity isolation.
+**Current cursor:** `DEG-17-OBI-012C` (READY). Screen 12 identity scoping and metric provenance wording are now source-committed with exact read-back. The next slice adds accessible names to existing dashboard loading indicators. The project preflight `50531317889` passed build/typecheck/SSR/navigation E2E; the revised workflow trigger is intentionally narrowed and will be manually dispatched once after this batch.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -1002,3 +1002,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Commit `acdafb820b6f387ae8802c957c31b5d3394d82a4`; blob `918cf1f2c6968f72efe32554a3edc3f3ef1aaedf`; exact workflow read-back PASS.
 - The successful run `50531317889` used the prior workflow definition; the new path filter/concurrency behavior has not yet been exercised by a new dispatch. No application code, DB, provider or migration change. T2 YAML/action validation NOT TESTED; status PARTIALLY_IMPLEMENTED / UNVERIFIED pending one controlled post-batch dispatch.
 
+
+
+### 2026-12-19 — DEG-17-OBI-012B Creator Dashboard metric provenance wording
+
+- Screen 12 / `/studio`, `src/pages/studio/StudioDashboard.tsx`: renamed the aggregate metric from “Audience views” to “Content views”. Its value is the sum of existing per-title `view_count` fields, not a verified unique-audience count. No metric calculation or data source changed.
+- Source commit `1622265636dd55c750547dc0fcee7197f73dfcdd`; blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 local NOT TESTED; manual post-batch CI dispatch pending. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending UI/metric regression checks.
