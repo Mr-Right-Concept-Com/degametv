@@ -494,3 +494,8 @@ The Studio Create rights scope, ownership, holder, exclusivity, territory and pr
 ## 2026-12-19 — Screen 8 creation progress accessibility
 
 The Project/Assets indicator in `StudioSubmit` now has a labelled progress group and announces the current step with `aria-current="step"`. Commit `773fa5712af57876fd74ed88abdb128cf73f1d15` exact read-back PASS. Accessibility/runtime checks NOT TESTED; Screen 8 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 8 Creator identity gate failure semantics
+
+The Studio submission gate now distinguishes profile-query failure from a confirmed non-verified identity and fails closed in both cases with accurate messaging. Commit `446856b3582909b352df25989be6051df7e8ca4c` exact read-back PASS. PG read-only confirms `profiles.kyc_status` exists and authenticated SELECT privilege is present; row-level behavior not tested. Screen 8 remains PARTIAL / UNVERIFIED.
