@@ -1304,3 +1304,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Behavior: clear comments, comment draft and notify-me confirmation on event slug transition; avoids stale event-specific UI leaking into the next event loading state.
 - Source commit: `3f081455097770d0b47a97daba4392630e0b295a`; exact blob: `93607a249e5c826e3329bf483484fb8ac8005e5f`.
 - T1 exact SHA/blob read-back PASS. T2 static/build NOT TESTED; T3/PG NOT APPLICABLE; T4 browser transition NOT TESTED; T5 runtime NOT TESTED. No DB/provider/migration changes. Next: execute static/build and route-switch functional/runtime checks.
+
+
+## DEG-17-OBI-002B — Premiere notification submission (2026-12-19)
+
+- Changed `src/pages/MovieLanding.tsx`: Zod email validation, trim + max length 255, accessible email input metadata, submitting state, duplicate-submit prevention, unique-conflict-as-already-subscribed behavior and safe retryable error message.
+- Commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`; blob `7540d135d0f7927814226c1346a287174e9c6ee4`; exact GitHub read-back PASS.
+- PG read-only evidence: `screening_notifications` columns are id/screening_id/email/created_at; unique index on `(screening_id,email)`; INSERT policy applies to anon/authenticated. No DDL/data changes. `event_waitlist` is a separate table and was not merged or altered.
+- T1 PASS; T2/T4/T5 NOT TESTED. T3/PG read-only contract inspection PASS. Overall PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: focused valid/invalid/duplicate/concurrency/failure tests and browser runtime.
