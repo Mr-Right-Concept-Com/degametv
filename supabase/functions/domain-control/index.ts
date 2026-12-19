@@ -59,7 +59,7 @@ const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfi
  const cfg=settings&&typeof settings==="object"&&!Array.isArray(settings)?settings as Record<string,unknown>:{};
  const rootDomain=origin.hostname.toLowerCase().replace(/^www\./,"");
  const verificationRecordPrefix=typeof cfg.verificationRecordPrefix==="string"?cfg.verificationRecordPrefix:"_domain-verification";
- const routingTarget=typeof cfg.routingTarget==="string"?cfg.routingTarget.trim().toLowerCase().replace(/\.$/,""):null;
+ const routingTarget=typeof cfg.routingTarget==="string"?cfg.routingTarget.trim().toLowerCase().replace(/\.$/,""):rootDomain;
  if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(verificationRecordPrefix))throw new Error("domain_settings_invalid");
  if(routingTarget&&!(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(routingTarget)||/^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/.test(routingTarget)))throw new Error("domain_routing_target_invalid");
  return {rootDomain,verificationRecordPrefix,routingTarget};
