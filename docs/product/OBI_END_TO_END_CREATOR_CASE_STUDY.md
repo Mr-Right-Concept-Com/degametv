@@ -234,3 +234,14 @@ The founder confirms all 17 reference screens are in scope and must be tackled e
 These are connected compositions over canonical identity, catalogue, event, media, rights/QC, commerce, ticket/pass, entitlement, playback, community, creator onboarding, Page/team, verification, notifications, providers and financial contracts—not disconnected mockups. Map all 22 Obi steps to relevant screens and backend contracts. Each screen requires reference fidelity at desktop/mobile, real data/actions, server authorization, persistence/read-back, truthful loading/empty/pending/failure/timeout/retry/denied/revoked/expired states, accessibility and applicable ADR-017 T1–T5 + PG evidence. Obi is the integration spine, not a substitute for independent persona, safety, security, abuse, scale, legal/rights and release coverage.
 
 Use Premiere Night tokens: dark-charcoal foundation, Admin-configurable `brand.primary`, red LIVE/critical semantics and restrained gold premium accents. No fabricated metrics, static QR/pass, mock transactions, unconnected controls, duplicate domain systems or vendor hardcoding. This programme remains behind current baseline/mobile/A2 gates; no screen or Obi step is certified by this scope entry.
+
+
+## 2026-12-19 — Founder-approved implementation activation under ADR-021
+
+The earlier execution-strategy language requiring Obi to wait for the complete baseline/mobile/A2 gates is superseded by ADR-021 for independent slices. Begin the 22-step journey now, in dependency order, over existing canonical contracts. Baseline, migration-history and mobile audits continue in parallel; they are not blanket blockers. A real missing contract, authorization flaw or unsafe production migration blocks only the affected step/slice. The 17-screen route audit is the screen-to-route map; every slice must map to one or more Obi steps and preserve one canonical identity, catalogue, ticket, entitlement, wallet, ledger, media, Page and provider system.
+
+Initial active mapping:
+- Screen 1 Home/discovery → Obi step 1 (discover DeGame), with discovery/follow/watch capabilities supporting steps 2–4.
+- First source commit: `a23036f4701ba1164bd2966a168c20c0a51a9f50` removes the hardcoded external hero fallback and uses canonical catalogue artwork or a local gradient. This is PARTIAL/UNVERIFIED, not completion of Obi step 1.
+- Next eligible implementation work proceeds through viewer discovery, event detail, viewer identity/profile and follow/watch surfaces using inspected existing APIs/schema. Do not fabricate public Creator/Page identity or access; Page storefront remains dependent on its canonical Page ownership/publication contract.
+- ADR-017 T1–T5 + PG applies to every slice. Live DB verification is read-only/non-destructive; DB migrations, when required and safe, are applied in the same slice as code under ADR-021. No disposable database workflow.
