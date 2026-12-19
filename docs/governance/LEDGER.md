@@ -1154,3 +1154,15 @@ Founder confirms all 17 supplied reference screens and Obi's 22-step viewer-firs
 Acceptance: desktop/mobile reference fidelity, real canonical data/actions, server authorization/audit, persistence/read-back, truthful negative/recovery states, accessibility and ADR-017 T1–T5 + PG. Obi is the integration spine, not a substitute for independent persona, security, safety, accessibility, scale and release coverage. Colour clarification: dark-charcoal cinema base, Admin-configured `brand.primary`, red LIVE/critical, restrained gold premium; do not hardcode red as replacement primary.
 
 **Disposition:** scope reconciled; implementation not started by this documentation change. No screen or Obi step is marked implemented or verified.
+
+### Governance commit references
+
+- Design system: `5265a97a83f2ece6b55c1883c4e39ec451326c3d`
+- Obi case study: `c216db1976c9bc64a1ab106df2a8dc1de7d4a60e`
+- 17-screen route audit: `f7e48206b894e77b1d62bde2fbb3d27332636a26`
+- Founder requirements register: `c13e69a45301d7155a2c40ada8e9a753e444d69d`
+- ROADMAP: `eb9f2db21ba9e1275252f45345be723a18865bab`
+- QUEUE: `550066b9a4db7aeb106181cebd88e53a6ded304b`
+- STATE (initial synchronized update): `5c6f519ddc5a0793c08ca08ab82695297653186b`
+- NAV_MAP: `d6ed6b2e9699d62536c55587ed58c3f02afa2ac3`
+- CONTROL_INDEX: `b3b08269b2ba7b04e92079fe056dba9c14edd340`
