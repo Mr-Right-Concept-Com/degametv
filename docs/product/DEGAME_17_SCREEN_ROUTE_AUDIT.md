@@ -350,3 +350,13 @@ Per-screen completion requires reference-to-source visual reconciliation at desk
 - `src/pages/MovieLanding.tsx` now selects and validates the existing `public_screenings_catalog.event_timezone` field, carries it through the typed screening model and formats the scheduled date/time in the event's configured IANA timezone. If the stored timezone is invalid or absent, the formatter safely falls back to the viewer's runtime timezone; malformed dates display a neutral date-to-be-announced label.
 - Live PostgreSQL read-only inspection confirmed `event_timezone` exists on `public_screenings_catalog`; the view currently exposes five published upcoming screenings. No database or data changes.
 - Commit `60c6195904452a75e27f5b53a6bbcb5a560960c4`; exact-commit source read-back passed. Local static/build, browser visual, authenticated T4 and runtime T5 checks were not run. Screen 2 remains PARTIAL/uncertified.
+
+
+## 2026-12-19 — DEG-17-OBI-001A home/discovery slice
+
+- **Screen:** 1 — Home and discovery. **Obi mapping:** step 1 (discover DeGame), with the homepage also serving as the entry point for viewer discovery in steps 2–4.
+- **Commit:** `a23036f4701ba1164bd2966a168c20c0a51a9f50` — `src/pages/Index.tsx`.
+- Removed the hardcoded Unsplash hero fallback. The hero now uses a banner/poster only when supplied by the canonical catalogue record; otherwise it renders a local cinematic charcoal gradient. No external image provider/URL is embedded in the product source.
+- Exact commit read-back matched blob `1fbcb78e13e82406544107e6e372fa48baa50c5b`; verified the hardcoded Unsplash URL is absent and the catalogue-driven hero path remains.
+- Live DB read-only check: PostgreSQL 17.6, 283 migration records; `public_screenings_catalog` and `public_content_catalog` exist. No schema change was needed or applied for this source-only slice.
+- **Disposition:** PARTIALLY IMPLEMENTED / UNVERIFIED. No local lint/typecheck/build, browser visual comparison, authenticated E2E or runtime/device check was executed in this connector run. This is a narrow hardcoding-removal slice, not screen completion.
