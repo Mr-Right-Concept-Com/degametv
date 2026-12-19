@@ -434,6 +434,9 @@ export default function MovieLanding() {
           <div className="bg-card border border-border rounded-2xl p-4 mb-6 max-w-lg space-y-3">
             <Input
               placeholder="Your nickname"
+              aria-label="Your display nickname"
+              autoComplete="nickname"
+              required
               value={newComment.nickname}
               onChange={e => setNewComment(prev => ({ ...prev, nickname: e.target.value }))}
               className="rounded-xl h-9 text-sm"
@@ -441,6 +444,8 @@ export default function MovieLanding() {
             />
             <textarea
               placeholder="Write a comment..."
+              aria-label="Your comment"
+              required
               value={newComment.comment}
               onChange={e => setNewComment(prev => ({ ...prev, comment: e.target.value }))}
               className="w-full min-h-[80px] rounded-xl border border-input bg-background px-3 py-2 text-sm resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
