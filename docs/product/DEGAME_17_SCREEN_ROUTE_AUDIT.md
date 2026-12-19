@@ -693,3 +693,11 @@ The existing wallet loading spinner now exposes a named status region (“Loadin
 Ten source/governance slices completed: Screen 11 selector guard; Screen 12 identity, metric provenance and loading accessibility; Screen 14 Team identity isolation; Screen 15 Wallet/Earnings identity and loading accessibility; Screen 2 nullable content guard; Screen 3 wallet PromiseLike correction; and CI preflight trigger/concurrency hardening.
 
 The previous project-level workflow `50531317889` passed build, TypeScript, SSR/PWA smoke and TanStack navigation E2E before the later Screen 12/14/15 changes. One manual preflight against final current main remains required. Feature-specific authenticated E2E, screen-reader and payment/refund flows remain unverified. No DB schema, migration, provider activation or production financial mutation occurred in this batch.
+
+
+## 2026-12-19 — Shared ProtectedCreatorRoute identity/path gate (DEG-17-OBI-000A)
+
+The shared creator route guard now binds each authorization result to the user ID and pathname verified. If the identity or route changes, protected children are hidden immediately until the new membership/capability check completes. Existing role lookup, approved-studio membership, capability mapping and server-side action authorization are unchanged.
+
+- Source: `src/components/auth/ProtectedCreatorRoute.tsx`, commit `8a255f88fdbdbb7c5d323d30a8a2d66bc4459cc8`, blob `9b9acb9aaf8e5e89f30f621c6e3a9f130c2d96e0`; exact read-back PASS.
+- T2 automatic preflight pending; T3/PG NOT APPLICABLE; T4 sign-out/A→B/capability route tests and T5 authenticated browser runtime remain pending.
