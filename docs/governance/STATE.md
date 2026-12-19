@@ -1446,20 +1446,21 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 ## 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
 
 - **Route/file:** `/content/:id` — `src/pages/ContentLanding.tsx`.
-- **Change:** loading, service-error and confirmed not-found guards now execute before reading poster/trailer properties from nullable `content`. Existing not-found semantics remain unchanged.
-- **Source evidence:** initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; follow-up correction commit `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final blob `ef777599700a9fbc40d88ace1dbaaa107f9e4b30`; exact read-back PASS. The initial change's push build `50531033363` failed on an unterminated currency fallback string; the follow-up restores the complete USD fallback.
-- **Verification:** T1 PASS; independent local T2 NOT TESTED. Follow-up workflow `50531179541` queued at last lookup; no post-fix result yet. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- **Change:** loading, service-error and confirmed not-found guards execute before poster/trailer property access on nullable `content`. Existing not-found semantics remain unchanged.
+- **Source evidence:** initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; currency fallback correction `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final render-tail cleanup `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; final blob `3de18b25673224e7ce58fd09f06523be50f69088`; exact read-back confirms one render body, complete currency fallback and guard order.
+- **Build evidence:** workflow `50531033363` failed on the initial unterminated fallback; follow-up `50531179541` failed because the intermediate correction retained a duplicated render tail. The tail was removed in the final cleanup. A new post-cleanup workflow result is not yet available.
+- **Verification:** T1 PASS; independent local T2 NOT TESTED. Post-cleanup CI build/typecheck pending. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
 
 ## 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
 
 - **Route/file:** `/buy/:slug` — `src/pages/BuyTicket.tsx`.
-- **Change:** the personal-wallet balance RPC now uses an async IIFE with `await` and `try/catch/finally`, rather than calling Promise methods absent from Supabase's `PromiseLike<void>` contract. Existing Zod response validation, active-effect guard, currency selection and retryable error state are preserved.
+- **Change:** the personal-wallet balance RPC uses an async IIFE with `await` and `try/catch/finally`, rather than calling Promise methods absent from Supabase's `PromiseLike<void>` contract. Existing Zod response validation, active-effect guard, currency selection and retryable error state are preserved.
 - **Source evidence:** commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact read-back PASS.
-- **Verification:** T1 PASS; independent local T2 NOT TESTED. Workflow `50531033363` failed at build before typecheck; follow-up workflow `50531179541` queued and is expected to verify both source fixes. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- **Verification:** T1 PASS; independent local T2 NOT TESTED. Both workflows `50531033363` and `50531179541` failed in ContentLanding before reaching typecheck; a post-cleanup run for current main is pending. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
 
 ## Current execution cursor — 2026-12-19
 
-1. `DEG-17-OBI-002L` and `DEG-17-OBI-003F` are source-corrected and awaiting follow-up build/typecheck workflow `50531179541`; no T4/T5 evidence exists yet.
+1. `DEG-17-OBI-002L` final source correction is committed; awaiting a post-cleanup build/typecheck. `DEG-17-OBI-003F` is committed but has not yet been typechecked because prior runs failed earlier in the build.
 2. `DEG-17-OBI-012A` Creator Dashboard identity isolation is committed and PARTIALLY_IMPLEMENTED / UNVERIFIED.
 3. Next queued independent slices after the static gate: `DEG-17-OBI-012B`, `012C`, `014A`, `015A`.
 4. Screen 11 remaining preview/telemetry/moderation work is blocked on authoritative provider/API contracts. Screen 13/17 Page/achievement work remains blocked on canonical Page ownership and achievement registry contracts.
