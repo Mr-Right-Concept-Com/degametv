@@ -1544,3 +1544,17 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **T5:** NOT TESTED — no authenticated browser or real runtime session available.
 - **Live database/provider:** no database queries or writes, provider call, Edge Function deployment or activation occurred.
 - **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. Stop before the next product slice under ADR-017. Resolve the repository typecheck blockers, then execute focused selector/browser verification before resuming the Screen 11 queue.
+
+
+### 2026-12-19 — DEG-17-OBI-012A creator dashboard identity-scoped data
+
+- **File:** `src/pages/studio/StudioDashboard.tsx`; **route:** `/studio`.
+- **Finding:** the previous implementation left catalogue, screening and earnings state in component memory when `userId` became absent; a different user could also render one frame before the effect cleared the old data. The nested `TierUpgradeCard` maintained its own account/commission state and was mounted throughout the transition.
+- **Change:** added a data-owner identity key; the dashboard only renders data/errors when the key matches the current authenticated user. Identity loss clears arrays/errors and cancels the effect. The tier card now unmounts until the current identity's dashboard query completes.
+- **Source commits:** `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`. Exact source read-back PASS.
+- **T1:** PASS — final exact-commit source read-back confirmed identity owner key, render guard, sign-out clearing and conditional tier-card mount.
+- **T2:** independent local lint/typecheck/tests/build NOT TESTED. Workflow `50530850937` was queued at last lookup; no result was available at recording time.
+- **T3/PG:** NOT APPLICABLE — existing `creator_id = userId` content query, existing wallet RPC and screening contract unchanged; no DB schema, RLS or data change.
+- **T4:** NOT TESTED — sign-out, account A→B switch, slow old response completion and nested card isolation need authenticated/component tests.
+- **T5:** NOT TESTED — no authenticated browser/device runtime.
+- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. No achievement/badge placeholders or new analytics data were introduced. Screen 12 remains partial pending independent verification.
