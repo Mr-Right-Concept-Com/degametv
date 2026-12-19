@@ -250,7 +250,10 @@ export default function StudioSubmit() {
         return;
       }
       setEncoderGrant({ streamId: data.streamId, ingestUrl: data.ingestUrl, streamKey: data.streamKey, playbackUrl: data.playbackUrl, ingestProtocol: data.ingestProtocol, provider: data.provider });
-      toast.success('Secure encoder provisioned by the streaming provider.');
+      toast.success('Secure encoder provisioned by the configured streaming capability.');
+    } catch (provisioningError) {
+      console.error('live_encoder_provision_failed', provisioningError);
+      toast.error('Encoder provisioning could not be confirmed. Refresh the event status before retrying.');
     } finally { setProvisioningEncoder(false); }
   };
 
