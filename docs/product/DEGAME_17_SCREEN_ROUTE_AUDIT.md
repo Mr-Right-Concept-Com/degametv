@@ -419,3 +419,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 premiere notification refinement
 
 `DEG-17-OBI-002B` updates `src/pages/MovieLanding.tsx` to validate a trimmed email address (max 255), expose accessible email input semantics, serialize submissions, and show an explicit retryable failure state. Duplicate `(screening_id,email)` remains treated as already subscribed. Source commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`; exact blob `7540d135d0f7927814226c1346a287174e9c6ee4` read-back PASS. Live PG read-only inspection confirmed the existing table/index/insert policy; no DB mutation. T2/T4/T5 not tested; Screen 2 remains partial/unverified.
+
+
+## 2026-12-19 — Screen 2 comment loading refinement
+
+`DEG-17-OBI-002C` adds a retryable comments-unavailable state and prevents a query failure from being rendered as an empty comments list. Commit `31ad14a4a0a3165c4d657d2057876745e626c58c`; exact blob `cfe9057b9544c8697abaae227ee72e43e55a7a6a`. Read-only live PG check found anon/authenticated have no SELECT privilege on `screening_comments`, although an RLS SELECT policy exists; no privilege change was made. Explicit approval is required before granting SELECT, and RLS must remain authoritative. T2/T4/T5 not tested; Screen 2 remains partial/unverified.
