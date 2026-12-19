@@ -168,3 +168,11 @@ TanStack Start/Nitro owns the server runtime and TanStack Router owns all incomi
 **Consequences:** No Lovable update service, fixed third-party update host or hardcoded provider URL. No unsigned custom updater or compatibility bypass. OTA and app-store binaries are coordinated but separate release tracks. Test tamper/invalid signature, downgrade, wrong runtime, interrupted/offline download, staged rollout, kill switch and rollback on physical iOS/Android.
 
 **Verification:** Architecture constraint only; no OTA code, keys, service, deployment or device tests implemented.
+
+
+## ADR-021 — Live-database-first development and concurrent migration reconciliation
+
+**Status:** Accepted — explicit founder direction, 2026-12-19.  
+**Full decision:** [ADR-021 — Live-Database-First Development and Concurrent Migration Reconciliation](./ADR-021-LIVE-DATABASE-FIRST-DEVELOPMENT.md).
+
+**Decision summary:** GitHub `main` and the existing canonical live DeGame database are the continuously reconciled development pair. Isolated/disposable/ephemeral/branch databases are not the normal development, migration replay or verification workflow. Each DB-affecting feature slice carries its forward-only migration alongside code, applies it to the canonical live database in that same slice, and immediately verifies the live schema, migration ledger, grants, RLS and behavior. Use read-only/non-destructive live verification; never mutate real customer, identity, wallet, payment, ticket, entitlement, creator or financial records for fixtures. Destructive/irreversible actions remain separately approval-gated. Independent 17-screen and Obi slices proceed without waiting for unrelated baseline/mobile/A2 blockers. ADR-017 T1–T5 + PG remains mandatory; destructive fixture checks are marked NOT TESTED/BLOCKED rather than redirected to a disposable database.
