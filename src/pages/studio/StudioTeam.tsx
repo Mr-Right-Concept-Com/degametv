@@ -44,10 +44,13 @@ export default function StudioTeam() {
   const [dataOwnerId, setDataOwnerId] = useState<string | null>(null);
   const loadGeneration = useRef(0);
   const previousUserId = useRef(userId);
+  const currentUserIdRef = useRef(userId);
+  currentUserIdRef.current = userId;
 
   const load = useCallback(async () => {
     const generation = ++loadGeneration.current;
-    const isCurrent = () => generation === loadGeneration.current;
+    const isCurrent = () => generation === loadGeneration.current && currentUserIdRef.current === userId;
+    if (currentUserIdRef.current !== userId) return;
     if (!userId) {
       setDataOwnerId(null);
       setAcct(null); setMembers([]); setPendingInvitations([]); setMyInvitations([]);
@@ -129,6 +132,7 @@ export default function StudioTeam() {
     if (!p.success) { toast.error(p.error.errors[0].message); return; }
     if (!acct?.id) { toast.error('An approved Studio account is required.'); return; }
     const result = await invokeFn<{invitation:{acceptanceToken:string}}>('creator-onboarding',{action:'invite',studioAccountId:acct.id,email:p.data.email.toLowerCase(),role:p.data.role});
+    if (currentUserIdRef.current !== userId) return;
     if (!result.ok) { toast.error(result.error ?? 'Invitation failed.'); return; }
     toast.success(`Invitation created for ${p.data.email}. Share this one-time token securely: ${result.data?.invitation?.acceptanceToken ?? 'token unavailable'}`);
     setInvite({ email: '', role: 'PRODUCER' }); load();
@@ -136,10 +140,12 @@ export default function StudioTeam() {
 
   const updateRole = async (id: string, role: string) => {
     const result = await invokeFn('creator-onboarding',{action:'update_member_role',membershipId:id,role});
+    if (currentUserIdRef.current !== userId) return;
     if (!result.ok) toast.error(result.error ?? 'Role update failed.'); else { toast.success('Role updated'); load(); }
   };
   const remove = async (id: string) => {
     const result = await invokeFn('creator-onboarding',{action:'revoke_member',membershipId:id});
+    if (currentUserIdRef.current !== userId) return;
     if (!result.ok) toast.error(result.error ?? 'Member revocation failed.'); else { toast.success('Studio access revoked'); load(); }
   };
 
@@ -151,6 +157,7 @@ export default function StudioTeam() {
       owner_id: userId!, screening_id: ev.id, title: ev.title, image_url: p.data.imageUrl,
       link_url: `/movie/${ev.slug}`, placement: p.data.placement, is_active: false,
     } );
+    if (currentUserIdRef.current !== userId) return;
     if (error) toast.error(error.message); else { toast.success('Banner request sent for admin approval'); setReq({ screeningId: '', imageUrl: '', placement: 'home' }); load(); }
   };
 
