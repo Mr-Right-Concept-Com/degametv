@@ -74,6 +74,9 @@ export default function BuyTicket() {
   const [paymentMethodsLoadError, setPaymentMethodsLoadError] = useState(false);
   const [paymentMethodsReloadKey, setPaymentMethodsReloadKey] = useState(0);
   const [walletBalance, setWalletBalance] = useState<{currency:string;balanceMajor:number}|null>(null);
+  const [walletBalanceLoading, setWalletBalanceLoading] = useState(false);
+  const [walletBalanceLoadError, setWalletBalanceLoadError] = useState(false);
+  const [walletBalanceReloadKey, setWalletBalanceReloadKey] = useState(0);
   const [processing, setProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   const [screening, setScreening] = useState<Screening | null>(null);
@@ -185,9 +188,13 @@ export default function BuyTicket() {
   useEffect(() => {
     if (!user) {
       setWalletBalance(null);
+      setWalletBalanceLoading(false);
+      setWalletBalanceLoadError(false);
       return;
     }
     let active = true;
+    setWalletBalanceLoading(true);
+    setWalletBalanceLoadError(false);
     void supabase.rpc('get_my_personal_wallet_balances').then(({ data, error }) => {
       const schema = z.array(z.object({
         currency: z.string(),
@@ -197,14 +204,22 @@ export default function BuyTicket() {
       if (!active) return;
       if (error || !parsed.success) {
         setWalletBalance(null);
+        setWalletBalanceLoadError(true);
         return;
       }
       const expectedCurrency = (localCurrency || screening?.base_currency || (location === 'nigeria' ? 'NGN' : 'USD')).toUpperCase();
-      const match = parsed.data.find(row => row.currency === expectedCurrency);
+      const match = parsed.data.find(row => row.currency.toUpperCase() === expectedCurrency);
       setWalletBalance(match ? { currency: match.currency, balanceMajor: Number(match.balance_major) } : { currency: expectedCurrency, balanceMajor: 0 });
+    }).catch(error => {
+      if (!active) return;
+      console.error('ticket_wallet_balance_load_failed', error);
+      setWalletBalance(null);
+      setWalletBalanceLoadError(true);
+    }).finally(() => {
+      if (active) setWalletBalanceLoading(false);
     });
     return () => { active = false; };
-  }, [user?.id, localCurrency, screening?.base_currency, location]);
+  }, [user?.id, localCurrency, screening?.base_currency, location, walletBalanceReloadKey]);
 
   useEffect(() => {
     const config = runtime.config;
@@ -665,7 +680,11 @@ export default function BuyTicket() {
                         <span className="block text-xs text-muted-foreground">
                           {walletBalanceMatches && walletBalance
                             ? `Balance: ${new Intl.NumberFormat(undefined, { style: 'currency', currency: walletCurrency }).format(walletBalance.balanceMajor)}`
-                            : `Loading ${walletCurrency} wallet balance…`}
+                            : walletBalanceLoading
+                              ? `Checking ${walletCurrency} wallet balance…`
+                              : walletBalanceLoadError
+                                ? 'Wallet balance unavailable'
+                                : `No ${walletCurrency} wallet balance`}
                         </span>
                       </span>
                       <span className="text-xs text-muted-foreground">{walletCanPay ? 'Instant' : 'Insufficient balance'}</span>
@@ -673,6 +692,14 @@ export default function BuyTicket() {
                     </button>
                   )}
                   {!user && <p className="rounded-md border border-border p-3 text-xs text-muted-foreground">Sign in to pay with your Personal Wallet.</p>}
+                  {user && walletBalanceLoadError && (
+                    <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
+                      Your wallet balance could not be checked. Wallet payment is disabled until the balance is confirmed.
+                      <Button type="button" variant="outline" size="sm" className="ml-2 mt-2" onClick={() => setWalletBalanceReloadKey(key => key + 1)}>
+                        Retry balance
+                      </Button>
+                    </div>
+                  )}
                   {paymentMethodsLoading && (
                     <div role="status" aria-live="polite" className="rounded-md border border-border p-3 text-sm text-muted-foreground">
                       <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Loading available payment methods…
