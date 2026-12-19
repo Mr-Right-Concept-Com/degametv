@@ -127,7 +127,10 @@ export default function StudioLive() {
       return;
     }
     let active = true;
+    let requestInFlight = false;
     const refreshLifecycle = async () => {
+      if (!active || requestInFlight) return;
+      requestInFlight = true;
       try {
         const { data, error } = await supabase.rpc('get_my_live_stream_lifecycle', { p_screening_id: screeningId });
         if (!active) return;
@@ -142,6 +145,7 @@ export default function StudioLive() {
           setLifecycleError(error instanceof Error ? error.message : 'Stream lifecycle unavailable.');
         }
       } finally {
+        requestInFlight = false;
         if (active) setLifecycleLoading(false);
       }
     };
