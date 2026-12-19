@@ -612,3 +612,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## Screen 8 — Studio creation progress semantics (source verified; runtime unverified)
 
 - `StudioSubmit` now exposes the Project/Assets step indicator as a labelled group with the active step announced via `aria-current="step"`. Commit `773fa5712af57876fd74ed88abdb128cf73f1d15`, exact read-back PASS. No DB change; accessibility/runtime checks NOT TESTED.
+
+
+## Screen 8 — Creator identity gate (source/contract read-back; behavior unverified)
+
+- `StudioSubmit` distinguishes a failed profile identity-status query from a successful query where `kyc_status` is not verified; both paths fail closed before submission. Live PG confirms the `profiles.kyc_status` text column and authenticated SELECT table privilege. Commit `446856b3582909b352df25989be6051df7e8ca4c`, exact read-back PASS. Row-level behavior, static, functional and runtime tests remain NOT TESTED.
