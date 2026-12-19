@@ -69,6 +69,8 @@ export default function ContentLanding() {
   const [content, setContent] = useState<PublicContent | null>(null);
   const [screenings, setScreenings] = useState<PublicScreening[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [guestEmail, setGuestEmail] = useState('');
   const [currency, setCurrency] = useState<'NGN' | 'USD'>('NGN');
   const [supportCurrency, setSupportCurrency] = useState('NGN');
@@ -105,6 +107,7 @@ export default function ContentLanding() {
         return;
       }
       setLoading(true);
+      setLoadError(false);
       try {
         const contentRows = await fetchPublicView(
           'public_content_catalog',
@@ -133,9 +136,7 @@ export default function ContentLanding() {
         if (active) setScreenings(eventRows);
       } catch {
         if (active && !controller.signal.aborted) {
-          setContent(null);
-          setScreenings([]);
-          toast.error('This title or its screening details could not be loaded. Please refresh.');
+          setLoadError(true);
         }
       } finally {
         if (active) setLoading(false);
@@ -146,7 +147,7 @@ export default function ContentLanding() {
       active = false;
       controller.abort();
     };
-  }, [id]);
+  }, [id, reloadKey]);
 
   const purchase = async (event: PublicScreening, ticketType: 'live' | 'replay') => {
     if (!user && !/^\S+@\S+\.\S+$/.test(guestEmail.trim())) {
@@ -186,6 +187,7 @@ export default function ContentLanding() {
     : currency === 'NGN' ? '₦' + amount.toLocaleString() : '$' + amount.toLocaleString();
 
   if (loading) return <MainLayout><div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div></MainLayout>;
+  if (loadError) return <MainLayout><div role="alert" className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center"><Film className="mb-4 h-12 w-12 text-muted-foreground" /><h1 className="text-xl font-bold">This title could not be loaded</h1><p className="mt-2 text-sm text-muted-foreground">The catalogue service did not return a usable response. Your link has not been treated as unpublished.</p><div className="mt-5 flex flex-wrap justify-center gap-3"><Button onClick={() => setReloadKey(key => key + 1)}>Try again</Button><Button asChild variant="outline"><Link to="/cinema">Browse cinema</Link></Button></div></div></MainLayout>;
   if (!content) return <MainLayout><div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center"><Film className="mb-4 h-12 w-12 text-muted-foreground" /><h1 className="text-xl font-bold">This title is not available</h1><p className="mt-2 text-sm text-muted-foreground">The page may be unpublished or the link may be incorrect.</p><Button asChild className="mt-5"><Link to="/cinema">Browse cinema</Link></Button></div></MainLayout>;
 
   return <MainLayout>
