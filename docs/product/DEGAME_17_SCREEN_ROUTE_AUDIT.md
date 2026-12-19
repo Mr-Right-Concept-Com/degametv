@@ -338,3 +338,8 @@ Start with the P0 screen that can be improved against existing contracts without
 - Failed at the protected test fixture bootstrap step “Load admin-managed test environment using GitHub OIDC”; authenticated E2E was skipped. This remains a CI fixture/control-plane blocker, not an application-code pass.
 - DeGame Quality Gate run 49925919727 is queued for accessibility and database/local migration checks at last check. No accessibility or DB certification is inferred from the Phase 2 run.
 
+## 2026-12-19 — Founder-confirmed 17-screen + Obi E2E target
+
+All 17 screens in this audit are required implementation targets. M01–M10/D01–D07 remain the visual authority; M06/M07 are duplicate reference confirmations for one live-room implementation. Use the 22-step [Obi case study](./OBI_END_TO_END_CREATOR_CASE_STUDY.md) as the cross-screen integration spine while retaining independent persona and negative/security/accessibility coverage.
+
+Per-screen completion requires reference-to-source visual reconciliation at desktop and mobile; real canonical data/services; every control wired to authorized server-side actions; persistence/read-back; truthful operational, error, retry, denial, revocation and expiry states; role/tenant boundaries; auditability; accessibility; and applicable ADR-017 T1–T5 + PG evidence. Screenshots, route presence, mocks and CI status alone do not pass. Use Premiere Night tokens: dark charcoal, Admin-configurable `brand.primary`, red LIVE/critical semantics, restrained gold premium accents. The current baseline and ordered mobile/A2 gates remain binding. This addendum accepts scope only; no screen is marked complete.
