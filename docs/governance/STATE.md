@@ -1494,3 +1494,12 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Source evidence:** commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact-commit read-back PASS.
 - **Authorization:** existing creator-onboarding membership and role checks unchanged; no DB/API/provider/migration change.
 - **Verification:** T1 PASS; T2 local NOT TESTED (manual post-batch preflight planned); T3/PG NOT APPLICABLE; T4 owner/admin/member/invitation and A→B stale-response tests NOT TESTED; T5 browser/runtime NOT TESTED. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-015A Wallet & Earnings identity and payout-form isolation
+
+- **Route/file:** `/studio/earnings` — `src/pages/studio/StudioEarnings.tsx`.
+- **Behavior:** wallet balances, withdrawal history, contributions and errors are gated by the authenticated user ID and a monotonically increasing request generation. Stale loads/actions cannot overwrite the next identity. Sign-out/account change clears balances, payout history, contributions, bank name, account number/IBAN, account holder, amount, currency, validation errors and busy states. Existing withdrawal and refund server contracts remain unchanged.
+- **Source:** commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`; blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact-commit T1 read-back PASS.
+- **Verification:** T1 PASS; T2 local NOT TESTED (manual post-batch preflight planned); T3/PG NOT APPLICABLE; T4 account-switch, payout validation, refund ownership and financial-state tests NOT TESTED; T5 authenticated browser/runtime NOT TESTED.
+- **Financial integrity:** no wallet table, balance RPC, withdrawal RPC, refund function, provider, database, RLS, migration or production ledger changed. PARTIALLY_IMPLEMENTED / UNVERIFIED.
