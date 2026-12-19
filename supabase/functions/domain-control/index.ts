@@ -31,6 +31,24 @@ const dns=async(db:ReturnType<typeof createClient>,name:string,type:"TXT"|"CNAME
  if(!parsed.success)throw new Error("dns_response_invalid");
  return parsed.data.answers.filter(answer=>!answer.type||answer.type.toUpperCase()===type).map(answer=>answer.data.replace(/^"|"$/g,"").replace(/\\.$/,"").toLowerCase());
 };
+type DomainConfig={rootDomain:string;verificationRecordPrefix:string;routingTarget:string;sslCallbackUrl:string};
+const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfig>=>{
+ const {data,error}=await db.from("platform_settings").select("setting_key,setting_value").in("setting_key",["public_site_url","domain_settings"]);
+ if(error)throw new Error("domain_configuration_unavailable");
+ const rows=Array.isArray(data)?data:[];
+ const site=rows.find((row:{setting_key:string})=>row.setting_key==="public_site_url")?.setting_value;
+ const settings=rows.find((row:{setting_key:string})=>row.setting_key==="domain_settings")?.setting_value;
+ if(typeof site!=="string")throw new Error("canonical_public_site_url_missing");
+ const origin=new URL(site);if(origin.protocol!=="https:"||origin.username||origin.password)throw new Error("canonical_public_site_url_invalid");
+ const cfg=settings&&typeof settings==="object"&&!Array.isArray(settings)?settings as Record<string,unknown>:{};
+ const rootDomain=origin.hostname.toLowerCase().replace(/^www\./,"");
+ const verificationRecordPrefix=typeof cfg.verificationRecordPrefix==="string"?cfg.verificationRecordPrefix:"_domain-verification";
+ const routingTarget=typeof cfg.routingTarget==="string"?cfg.routingTarget.trim().toLowerCase().replace(/\.$/,""):"";
+ const sslCallbackUrl=typeof cfg.sslCallbackUrl==="string"?cfg.sslCallbackUrl:"";
+ const callback=sslCallbackUrl?new URL(sslCallbackUrl):null;
+ if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(verificationRecordPrefix)||!routingTarget||!callback||callback.protocol!=="https:"||callback.username||callback.password)throw new Error("domain_settings_incomplete");
+ return {rootDomain,verificationRecordPrefix,routingTarget,sslCallbackUrl:callback.toString()};
+};
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json(405,{error:"Method not allowed."});
@@ -78,22 +96,22 @@ Deno.serve(async req=>{
   const {data:content,error}=await db.from("content").select("id,creator_id,tenant_id,slug,title,status").eq("id",p.contentId).eq("creator_id",user.id).maybeSingle();
   if(error||!content)return json(404,{error:"Production not found or not owned by this creator."});
   if(p.action==="reserve_slug"){
-   const hostname=p.slug+".degametv.com";
+   const config=await domainConfig(db).catch(()=>null);if(!config)return json(503,{error:"Canonical domain settings are incomplete."});
+   const hostname=p.slug+"."+config.rootDomain;
    const {data:collision}=await db.from("release_domains").select("id").eq("hostname",hostname).neq("content_id",p.contentId).maybeSingle();
    if(collision)return json(409,{error:"This production slug is already reserved."});
    const {data:domain,error:saveError}=await db.from("release_domains").upsert({tenant_id:content.tenant_id,content_id:content.id,subdomain:p.slug,hostname,domain_kind:"platform_subdomain",status:"active",verification_status:"ACTIVE",ssl_status:"managed",branding:p.branding??{},seo_metadata:p.seo??{},updated_at:new Date().toISOString()},{onConflict:"content_id,domain_kind"}).select("id,hostname,status,verification_status").single();
    return saveError?json(409,{error:"Slug could not be reserved."}):json(200,{success:true,domain});
   }
   const host=p.hostname.toLowerCase().replace(/\.$/,"");
-  if(host.includes("/")||host.includes(":")||host==="degametv.com"||host.endsWith(".degametv.com")||!host.includes(".")||!(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)))return json(400,{error:"A valid external custom domain is required."});
-  const {data:domainProviders}=await db.rpc("get_service_provider_runtime_config",{p_capability:"domain_ssl"});
-  const domainProvider=Array.isArray(domainProviders)?domainProviders[0]:null;
-  const dnsTarget=Deno.env.get("DEGAMETV_CUSTOM_DOMAIN_TARGET")??(typeof domainProvider?.settings?.cnameTarget==="string"?domainProvider.settings.cnameTarget:null);
-  if(!dnsTarget)return json(503,{error:"Custom domain routing target is not configured in the domain_ssl provider binding."});
+  const config=await domainConfig(db).catch(()=>null);if(!config)return json(503,{error:"Canonical domain settings are incomplete."});
+  if(host.includes("/")||host.includes(":")||host===config.rootDomain||host.endsWith("."+config.rootDomain)||!host.includes(".")||!(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)))return json(400,{error:"A valid external custom domain is required."});
+  const dnsTarget=config.routingTarget;
+
   const token=crypto.randomUUID()+"."+crypto.randomUUID(),tokenHash=await hash(token);
   const {data:domain,error:saveError}=await db.from("release_domains").upsert({tenant_id:content.tenant_id,content_id:content.id,subdomain:content.slug,hostname:host,domain_kind:"custom_domain",status:"pending_dns",verification_status:"PENDING_DNS",verification_token_hash:tokenHash,dns_target:dnsTarget,ssl_status:"not_requested",updated_at:new Date().toISOString()},{onConflict:"content_id,domain_kind"}).select("id,hostname,verification_status,dns_target").single();
   if(saveError)return json(409,{error:"Custom domain could not be registered."});
-  return json(201,{success:true,domain,verificationRecord:{type:"TXT",name:"_degametv-verification."+host,value:token},routingRecord:{type:"CNAME",name:host,value:domain.dns_target}});
+  return json(201,{success:true,domain,verificationRecord:{type:"TXT",name:config.verificationRecordPrefix+"."+host,value:token},routingRecord:{type:"CNAME",name:host,value:domain.dns_target}});
  }
  const {data:domain,error:domainError}=await db.from("release_domains").select("id,content_id,hostname,verification_token_hash,dns_target,domain_kind").eq("id",p.domainId).maybeSingle();
  if(domainError||!domain)return json(404,{error:"Domain registration not found."});
@@ -102,7 +120,7 @@ Deno.serve(async req=>{
  if(!owned&&!adminRoles?.length)return json(403,{error:"You cannot verify another creator's domain."});
  if(domain.domain_kind!=="custom_domain"||!domain.verification_token_hash)return json(409,{error:"This domain does not require custom DNS verification."});
  try{
-  const [txt,cnames,ips]=await Promise.all([dns(db,"_degametv-verification."+domain.hostname,"TXT"),dns(db,domain.hostname,"CNAME"),dns(db,domain.hostname,"A")]);
+  const [txt,cnames,ips]=await Promise.all([dns(db,(await domainConfig(db)).verificationRecordPrefix+"."+domain.hostname,"TXT"),dns(db,domain.hostname,"CNAME"),dns(db,domain.hostname,"A")]);
   const txtHashes=await Promise.all(txt.map(v=>hash(v)));
   const tokenVerified=txtHashes.includes(domain.verification_token_hash);
   const target=(domain.dns_target??"").toLowerCase().replace(/\.$/,"");
@@ -116,7 +134,7 @@ Deno.serve(async req=>{
   const provider=Array.isArray(providers)?providers[0]:null;
   if(providerError||!provider?.credential||!provider?.base_url||!provider.endpoints?.add_domain){await db.from("release_domains").update({verification_error:"DNS is verified, but no complete domain_ssl provider binding is configured.",updated_at:new Date().toISOString()}).eq("id",domain.id);return json(503,{error:"DNS is verified, but no complete domain_ssl provider binding is configured. Domain remains non-active."});}
   await db.from("release_domains").update({verification_status:"PROVISIONING_SSL",ssl_status:"provisioning",last_verification_at:new Date().toISOString(),verified_at:new Date().toISOString(),verification_error:null,updated_at:new Date().toISOString()}).eq("id",domain.id);
-  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:"POST",headers:{"Authorization":"Bearer "+provider.credential,"Content-Type":"application/json","Idempotency-Key":"degametv-domain:"+domain.id},body:JSON.stringify({domain:domain.hostname,projectId:provider.settings?.projectId??null,domainId:domain.id,verification:"dns_verified",callbackUrl:Deno.env.get("DOMAIN_SSL_CALLBACK_URL")??(Deno.env.get("SUPABASE_URL")?Deno.env.get("SUPABASE_URL")+"/functions/v1/domain-control":null)}),signal:AbortSignal.timeout(20000)});
+  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:"POST",headers:{"Authorization":"Bearer "+provider.credential,"Content-Type":"application/json","Idempotency-Key":"degametv-domain:"+domain.id},body:JSON.stringify({domain:domain.hostname,projectId:provider.settings?.projectId??null,domainId:domain.id,verification:"dns_verified",callbackUrl:(await domainConfig(db)).sslCallbackUrl}),signal:AbortSignal.timeout(20000)});
   if(!provision.ok){const detail=(await provision.text()).slice(0,300);await db.from("release_domains").update({verification_status:"FAILED",ssl_status:"failed",verification_error:"SSL provider rejected domain provisioning: "+detail,updated_at:new Date().toISOString()}).eq("id",domain.id);return json(502,{error:"SSL provisioning provider rejected the domain.",status:"FAILED"});}
   const providerResult=await provision.json().catch(()=>({}));
   if(providerResult?.status==="active"&&typeof providerResult.certificateExpiresAt==="string"){
