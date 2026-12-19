@@ -1586,3 +1586,12 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Source:** commit `1622265636dd55c750547dc0fcee7197f73dfcdd`; blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; exact read-back PASS.
 - **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE. **T4/T5:** metric/UI regression and authenticated browser checks NOT TESTED.
 - No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-012C Creator Dashboard accessible loading announcements
+
+- **File/route:** `src/pages/studio/StudioDashboard.tsx` — `/studio`.
+- **Change:** named status regions added to the published-catalogue and scheduled-event loading states; spinner SVGs marked `aria-hidden`. Visible metric loading text and data behavior unchanged.
+- **Source:** commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`; blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; exact read-back PASS.
+- **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE. **T4/T5:** screen-reader, keyboard and authenticated browser checks NOT TESTED.
+- No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
