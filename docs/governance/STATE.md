@@ -1335,3 +1335,12 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Screen 10 / Studio Live setup: encoder provisioning now uses a monotonically increasing request sequence. Results from an earlier event are ignored after the creator starts a new production; stale completion cannot overwrite the new event's encoder grant or clear the newer request's loading state. Starting a new production invalidates any prior provisioning request. A duplicate provisioning attempt is rejected while the current request is active.
 - Commit `ee129150ef5e8648e046367abdb97331879f917d`; exact blob `676490646e79b2744605b49f8fef29bcabf2ace3`; T1 exact read-back PASS.
 - No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending race-condition and runtime tests.
+
+
+## 2026-12-19 — Batch execution stop point (10 source slices)
+
+- Implemented ten single-file source slices directly on main: DEG-17-OBI-002J, 002K, 008A–008E, 009A, 010A, 010B. Exact source commits and blobs are indexed in QUEUE/LEDGER/NAV_MAP and the 17-screen route audit.
+- T1 exact-commit source read-back: PASS for all ten source commits. T2 static/lint/typecheck/tests/build: NOT TESTED. T3/PG: read-only PostgreSQL 17.6 confirmed public_screenings_catalog.event_timezone and profiles.kyc_status/authenticated SELECT privilege; PG NOT APPLICABLE for source-only accessibility and async-state changes. T4 functional/authenticated/negative-path tests: NOT TESTED. T5 browser/device runtime: NOT TESTED.
+- No migration, DDL, production data write, Auth mutation, provider activation, function deployment, workflow dispatch or paid infrastructure change. No GitHub Actions workflow was intentionally triggered.
+- Remaining product blockers: publish-screening RPC can expose a live event before its pricing configuration is confirmed; seat reservation still requires the exact existing authenticated ticket/pending-order binding; creator/Page public storefronts lack a verified canonical Page ownership/publication contract. Existing screening_comments SELECT privilege and wallet refund-function corrections remain explicit approval gates; no production grants/function changes were made.
+- Batch disposition: 10 implemented, 0 fully VERIFIED, 10 PARTIALLY_IMPLEMENTED / UNVERIFIED. Stop at the requested 10-slice target. Next eligible independent work: Screen 11 Studio control-room refinement after fresh contract/source read; preserve stop-the-line per-slice dispositions and all open gates.
