@@ -1613,3 +1613,19 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Source:** commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`; blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact read-back PASS.
 - **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE — no DB, RLS, RPC, migration or ledger change. **T4:** account-switch, payout validation, refund ownership and financial-state tests NOT TESTED. **T5:** authenticated browser/runtime NOT TESTED.
 - **Financial integrity:** no wallet balance, withdrawal, refund or payment provider contract changed. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-015B Wallet & Earnings accessible loading status
+
+- **File/route:** `src/pages/studio/StudioEarnings.tsx` — `/studio/earnings`.
+- **Change:** named status region added to the existing wallet loading state; spinner SVG marked decorative. No financial data or loading behavior changed.
+- **Source:** commit `9f57a6641c3221a11d1f16c7d053fcd72ff7b58d`; blob `035673f8439fd124fbe24f3c50de9d9152f334fa`; exact read-back PASS.
+- **T1:** PASS. **T2:** local checks NOT TESTED; one controlled manual preflight planned. **T3/PG:** NOT APPLICABLE. **T4/T5:** accessibility and authenticated runtime checks NOT TESTED.
+- No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+### 2026-12-19 — Ten-slice batch roll-up
+
+- Source/governance slices: `DEG-17-OBI-011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`, `DEG-CI-008`.
+- Workflow `50531317889` PASS for production build, TypeScript, Nitro SSR/PWA smoke and TanStack authenticated-navigation E2E; it covered the corrected Screen 2/3 and Screen 12 identity sources, not the later 012B/012C/014A/015A/015B changes.
+- One manual current-main preflight remains required after the final source changes. Specific Screen 2 content errors, Screen 3 checkout/payment, Screen 12 identity/accessibility, Screen 14 team permissions and Screen 15 financial flows still require feature-specific T4/T5 verification.
+- Batch stop target reached: do not begin another product slice after the controlled preflight/read-back.
