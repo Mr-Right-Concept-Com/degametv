@@ -209,8 +209,9 @@ export default function StudioLive() {
       setStatus('scheduled');
       if (data.alreadyProvisioned) toast.message('This stream was already provisioned. Its one-time stream key cannot be re-issued; use the existing encoder credentials or end the stream.');
       else toast.success('Encoder credentials issued. Copy and store the stream key securely; it is shown only once.');
-    } catch {
-      toast.error('Stream provisioning failed. Your event has not been marked live.');
+    } catch (error) {
+      console.error('studio_live_encoder_provision_failed', error);
+      toast.error('Encoder provisioning could not be confirmed. Refresh provider status before retrying; the original request key is retained.');
     } finally { setBusy(false); }
   };
 
