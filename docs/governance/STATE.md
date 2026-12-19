@@ -1227,3 +1227,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Removed the unsupported assertion that all ticket holders have already been refunded when lifecycle is cancelled. Updated `LifecycleBanner` to point to the order's latest refund status.
 - Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; exact blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. No financial data, refund, payment, ledger or DB contract changed. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-002G event waitlist route isolation
+
+- `src/components/cinema/LifecycleBanner.tsx` clears waitlist email/joined/loading state on event change and ignores stale async responses from the previous event via a request-sequence guard.
+- Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`; exact blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec` PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED. T3/PG read-only contract evidence: existing event_waitlist unique `(screening_id,email)` index and anon/authenticated INSERT policy; no database change. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
