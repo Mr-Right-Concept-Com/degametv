@@ -31,29 +31,38 @@ export function LifecycleBanner(p: Props) {
   const [joined, setJoined] = useState(false);
   const [joining, setJoining] = useState(false);
   const mounted = useRef(true);
+  const requestSequence = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
 
+  useEffect(() => {
+    requestSequence.current += 1;
+    setEmail('');
+    setJoined(false);
+    setJoining(false);
+  }, [p.screeningId]);
+
   const join = async () => {
     if (joining) return;
     const r = emailSchema.safeParse(email);
     if (!r.success) return toast.error(r.error.issues[0].message);
+    const requestId = ++requestSequence.current;
     setJoining(true);
     try {
       const { error } = await supabase.from('event_waitlist').insert({ screening_id: p.screeningId, email: r.data });
       if (error && error.code !== '23505') throw error;
-      if (mounted.current) {
+      if (mounted.current && requestSequence.current === requestId) {
         setJoined(true);
         toast.success("You're on the list — we'll email you.");
       }
     } catch (error: unknown) {
       console.error('Unable to join event waitlist:', error);
-      if (mounted.current) toast.error('Could not join waitlist. Please try again.');
+      if (mounted.current && requestSequence.current === requestId) toast.error('Could not join waitlist. Please try again.');
     } finally {
-      if (mounted.current) setJoining(false);
+      if (mounted.current && requestSequence.current === requestId) setJoining(false);
     }
   };
 
