@@ -665,3 +665,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Control-room action recovery (source verified; runtime unverified)
 
 - `src/pages/studio/StudioLive.tsx` catches transport failures for live pricing saves and provider stream termination, logs stable diagnostics, and avoids claiming success or clearing the encoder grant without provider confirmation. Commit `d14f6cc4a202db3232ed169c46acb9b8f394b067`, exact source read-back PASS. No DB contract changed; T2/T4/T5 NOT TESTED.
+
+
+## Screen 11 — Control-room event selector semantics (source verified; runtime unverified)
+
+- The Creator event selector in `src/pages/studio/StudioLive.tsx` now has a stable ID associated with its visible label. Commit `175eb604e262d8f068cde85fc48ee8c8591712e5`, exact source read-back PASS. No DB contract changed; keyboard/screen-reader/runtime checks NOT TESTED.
