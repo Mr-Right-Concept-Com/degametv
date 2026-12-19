@@ -753,3 +753,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Canonical live PG read-only inspection confirmed `screening_notifications` has `(screening_id,email)` unique index, `id/screening_id/email/created_at` schema, and anon/authenticated INSERT policy. No DDL/data mutation. This change keeps the existing table; it does not consolidate it with the separately existing `event_waitlist` table.
 - T1 PASS; T2 NOT TESTED (no local static/test/build toolchain run); T3/PG READ-ONLY PASS for affected table contract; T4 NOT TESTED (no real submit/duplicate/failure browser test); T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
 - Next: focused tests for valid/invalid/trimmed/overlength email, duplicate response and concurrent submission; browser verification. Do not merge the separate waitlist and screening_notifications stores without a reviewed data/ownership migration plan.
+
+
+### 2026-12-19 — DEG-17-OBI-002C comment loading truth and retry
+
+- Screen 2 `MovieLanding`: distinguish a failed comments query from a genuinely empty comments list; show a safe retry action rather than falsely telling viewers there are no comments.
+- Source commit `31ad14a4a0a3165c4d657d2057876745e626c58c`; exact current blob read-back `cfe9057b9544c8697abaae227ee72e43e55a7a6a` PASS.
+- Canonical live PG read-only inspection: `screening_comments` has RLS SELECT policy for public/authorized visibility, but `has_table_privilege` reports SELECT=false for both anon and authenticated; INSERT=true for both. This means comments cannot currently be read by those client roles despite the policy. Grant correction is a production privilege change and is NOT performed without explicit approval. The UI now reports a retryable unavailable state instead of a false empty state. No DB mutation.
+- T1 PASS; T2 NOT TESTED; T3/PG read-only PASS with privilege gap found; T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; comment read access remains BLOCKED on approval for least-privilege grant reconciliation.
