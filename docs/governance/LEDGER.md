@@ -1604,3 +1604,12 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Source:** commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact read-back PASS.
 - **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE — no schema, query contract, grant, RLS, RPC or migration changed. **T4:** owner/admin/member/invitation permission and identity-switch tests NOT TESTED. **T5:** authenticated browser/runtime NOT TESTED.
 - Existing creator-onboarding server authorization remains the authority. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-015A Wallet & Earnings identity and payout-form isolation
+
+- **File/route:** `src/pages/studio/StudioEarnings.tsx` — `/studio/earnings`.
+- **Change:** added request-generation and authenticated-owner gating for balances, withdrawal requests, contributions and load errors. Stale responses/actions are ignored. Sign-out and identity change clear financial state and local payout details (bank name, account number/IBAN, account holder, amount, currency), validation errors and busy state. Existing withdrawal and refund RPC/function calls are unchanged.
+- **Source:** commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`; blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact read-back PASS.
+- **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE — no DB, RLS, RPC, migration or ledger change. **T4:** account-switch, payout validation, refund ownership and financial-state tests NOT TESTED. **T5:** authenticated browser/runtime NOT TESTED.
+- **Financial integrity:** no wallet balance, withdrawal, refund or payment provider contract changed. PARTIALLY_IMPLEMENTED / UNVERIFIED.
