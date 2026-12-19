@@ -692,3 +692,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - **T5:** NOT TESTED — no app/browser runtime execution.
 - **Next action:** Run `npx playwright test tests/e2e/event-timezone.spec.ts`, then the applicable lint/typecheck/build and event-detail browser checks in the supported local environment. Keep Screen 2 and Obi journey uncertified until T1–T5/PG are evidenced.
 - **Independent work:** DEG-BASE-002 and DEG-DB-A2-001 remain separate. Page storefront remains gated by canonical Page ownership/publication contracts; do not fabricate a public Page route.
+
+## 2026-12-19 — DEG-17-OBI-001C Home semantic surface tokens
+
+- Screen 1 Home/discovery: replaced the Home live-rail and cinematic hero's literal charcoal/black background utility values with the existing semantic `background` and `card` surface tokens. Catalogue-supplied artwork remains the only hero image source; the gradient remains the fallback.
+- Source commit: `dfeba5547dee4297f2ccab5efe8253507c6d4c84`; exact read-back blob: `38cbc9ce0d9f3ed6b6632364cb026a185e249d3f`.
+- T1 exact main-branch read-back PASS. T2 NOT TESTED (no local lint/typecheck/build execution); T3/PG NOT APPLICABLE (no DB contract changed); T4 NOT TESTED; T5 NOT TESTED.
+- Disposition: PARTIALLY_IMPLEMENTED / UNVERIFIED. No visual parity or runtime acceptance is claimed.
