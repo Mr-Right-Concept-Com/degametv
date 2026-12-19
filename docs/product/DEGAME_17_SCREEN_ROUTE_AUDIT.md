@@ -634,3 +634,16 @@ The /buy/:slug wallet-balance RPC now uses await with try/catch/finally instead 
 
 - Source: src/pages/BuyTicket.tsx, commit 27e0a5621287e54210d4a1c312d34e1d376ce650, blob b3a108d3e424e3da6d321b099641dc3ba750e0ff; T1 exact read-back PASS.
 - Previous workflows failed at ContentLanding build before typecheck; post-cleanup build/typecheck result pending. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 3 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Post-fix project verification roll-up (Screens 2, 3 and 12)
+
+The final source state for the Screen 2 nullable-content guard, Screen 3 wallet PromiseLike handling and Screen 12 dashboard identity isolation was checked by TanStack dependency preflight workflow `50531317889`:
+
+- Production build: PASS.
+- TypeScript application check: PASS.
+- Nitro SSR routes and PWA asset smoke: PASS.
+- TanStack authenticated-navigation Playwright E2E: PASS.
+- The run did not exercise the specific ContentLanding not-found/error states, BuyTicket checkout/payment-return flow, or dashboard sign-out/account-switch isolation. Those feature-specific T4/T5 checks remain open.
+- Final source commits: Screen 2 `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; Screen 3 `27e0a5621287e54210d4a1c312d34e1d376ce650`; Screen 12 `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`.
+- No database, migration, provider, payment or production-data mutation occurred during this verification.
