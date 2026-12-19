@@ -409,3 +409,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 - **Open Screen 3 contract:** seat selection/hold is not yet wired into checkout. Live `reserve_screening_seat` requires authenticated `auth.uid()` and exactly one verified ticket/pending-order binding. Do not create a guessed guest flow or claim a hold. Trace the existing pending-order/auth path before adding checkout seat selection. Preserve the server's atomic uniqueness contract.
 - **No screen/Obi step certified.** Screens 1–4 remain partial until full T1–T5 + PG evidence. Creator/Page storefronts remain gated by canonical Page ownership/publication contract.
 
+
+
+## 2026-12-19 — Screen 2 event-route transition refinement
+
+`DEG-17-OBI-002A` committed `src/pages/MovieLanding.tsx` change `3f081455097770d0b47a97daba4392630e0b295a`: event comments, draft input and notify-me confirmation are reset when the event slug changes. This prevents previous-event state from persisting during navigation. Exact blob read-back PASS. Static/build, browser transition and runtime checks remain NOT TESTED; Screen 2 remains PARTIAL / UNVERIFIED.
