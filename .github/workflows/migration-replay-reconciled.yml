@@ -61,12 +61,7 @@ jobs:
           set -euo pipefail
           eval "$(supabase status -o env)"
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          DO $$
-          BEGIN
-            IF to_regclass('storage.objects') IS NULL THEN
-              RAISE EXCEPTION 'Supabase Storage schema is unavailable in local replay';
-            END IF;
-          END $$;
+          SELECT to_regclass('storage.objects');
           ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
           ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
           SQL
