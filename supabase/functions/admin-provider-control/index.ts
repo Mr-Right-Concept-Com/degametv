@@ -11,10 +11,10 @@ import { isSafeProviderBaseUrl, probeProviderHealth } from "../_shared/provider-
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
-  z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
+  z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
   z.object({
     action: z.literal("configure"),
-    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings"]),
+    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution"]),
     providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/),
     enabled: z.boolean(),
     live: z.boolean(),
@@ -29,7 +29,7 @@ const schema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("remove"),
-    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings"]),
+    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution"]),
     providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/),
   }),
 ]);
@@ -84,6 +84,7 @@ Deno.serve(async req => {
       if(!endpoint("send_email")||!/^\S+@\S+\.\S+$/.test(sender)||!isEmailDeliveryAdapterKey(adapter))
         return json({error:"Email delivery requires send_email, a verified sender, and a registered delivery adapter."},400);
     }
+    if(p.capability==="dns_resolution"&&!endpoint("resolve"))return json({error:"DNS resolution adapters require a relative resolve endpoint."},400);
     if(p.capability==="fx_rates"&&!endpoint("rates"))return json({error:"FX adapters require a relative rates endpoint."},400);
     if(p.capability==="live_streaming"&&(!endpoint("create_live")||!endpoint("stop_live")))return json({error:"Live streaming adapters require create_live and stop_live endpoints."},400);
     if(p.capability==="identity"&&!endpoint("verify"))return json({error:"Identity adapters require a verify endpoint."},400);
