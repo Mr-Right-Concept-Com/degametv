@@ -32,6 +32,16 @@ const checkoutResponseSchema = z.object({
   checkoutUrl: z.string().url().optional(),
   error: z.string().optional(),
 });
+const safeHttpsUrl = (value: string | null | undefined): string => {
+  if (!value?.trim()) return '';
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.toString() : '';
+  } catch {
+    return '';
+  }
+};
+
 type PublicContent = z.infer<typeof publicContentSchema>;
 type PublicScreening = z.infer<typeof publicScreeningSchema>;
 
@@ -183,6 +193,9 @@ export default function ContentLanding() {
     } catch { toast.message('Copy this page address to share it.'); }
   };
 
+  const posterUrl = safeHttpsUrl(content.poster_url);
+  const trailerUrl = safeHttpsUrl(content.trailer_url);
+
   const money = (amount: number | null) => amount == null || amount <= 0
     ? 'Unavailable'
     : currency === 'NGN' ? '₦' + amount.toLocaleString() : '$' + amount.toLocaleString();
@@ -194,7 +207,7 @@ export default function ContentLanding() {
   return <MainLayout>
     <article className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
       <div className="grid gap-6 rounded-[2rem] border border-border/70 bg-gradient-to-br from-card via-card to-primary/5 p-4 shadow-xl sm:gap-8 sm:p-7 md:grid-cols-[minmax(220px,320px)_1fr]">
-        <div>{content.poster_url ? <img src={content.poster_url} alt={content.title + ' poster'} className="w-full rounded-[1.5rem] object-cover shadow-2xl" /> : <div className="flex aspect-[2/3] items-center justify-center rounded-2xl bg-secondary"><Film className="h-16 w-16 text-muted-foreground" /></div>}</div>
+        <div>{posterUrl ? <img src={posterUrl} alt={content.title + ' poster'} className="w-full rounded-[1.5rem] object-cover shadow-2xl" /> : <div className="flex aspect-[2/3] items-center justify-center rounded-2xl bg-secondary"><Film className="h-16 w-16 text-muted-foreground" /></div>}</div>
         <div className="flex flex-col justify-center">
           <Badge className="mb-3 w-fit capitalize">{content.type}</Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{content.title}</h1>
@@ -206,7 +219,7 @@ export default function ContentLanding() {
           {content.description && <p className="mt-6 whitespace-pre-wrap leading-7 text-muted-foreground">{content.description}</p>}
           <div className="mt-7 flex flex-wrap gap-3">
             <Button onClick={share} variant="outline"><Share2 className="mr-2 h-4 w-4" />Share title</Button>
-            {content.trailer_url && <Button asChild variant="outline"><a href={content.trailer_url} target="_blank" rel="noopener noreferrer">Watch trailer</a></Button>}
+            {trailerUrl && <Button asChild variant="outline"><a href={trailerUrl} target="_blank" rel="noopener noreferrer">Watch trailer</a></Button>}
           </div>
         </div>
       </div>
