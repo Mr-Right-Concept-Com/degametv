@@ -567,3 +567,8 @@ Studio Live now describes rejected provisioning requests as unconfirmed, retains
 ## 2026-12-19 — Screen 11 recoverable stream stop after reload
 
 The control room can now stop an existing stream after page reload even though its one-time encoder grant is no longer in browser state. The server resolves the stream by selected screening and authenticated creator ownership, preserving the original stream-ID contract and never reissuing credentials. Backend commit `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`; frontend commit `0cddae1d4bc7a39a55b75738529a099a30dcdf95`. PG read-only confirms existing `live_streams.screening_id`; no migration or grant change. T2/T4/T5 NOT TESTED; function not deployed; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 authoritative stream timing
+
+The control room now displays provider-confirmed start/end timestamps and reconnect-grace expiry when disconnected, using semantic time elements and suppressing invalid/missing values. Commit `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4` exact read-back PASS. Timestamp/null rendering and browser tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
