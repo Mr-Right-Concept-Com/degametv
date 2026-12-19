@@ -1413,3 +1413,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Screen 8 `StudioSubmit`: associated labels and stable control IDs were added for distribution-rights scope, ownership type, rights holder, exclusivity, territories and prior-screening details. The required scope selector now exposes `aria-required`. No rights semantics or submission payload changed.
 - Commit `cbb330284b9ded8b2bb5617570ac934f5e164540`; exact blob `d3b6f5a01f24c35ab1d518eb47f350aa8da98853`; T1 exact read-back PASS.
 - No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending axe and keyboard/screen-reader execution.
+
+
+### 2026-12-19 — DEG-17-OBI-008D Studio creation progress semantics
+
+- Screen 8 `StudioSubmit`: the two-step Project/Assets indicator is now exposed as a labelled creation-progress group, and the active step carries `aria-current="step"`. No workflow state or navigation behavior changed.
+- Commit `773fa5712af57876fd74ed88abdb128cf73f1d15`; exact blob `857e84799ec3c4925031a87c3d27c64c3762fcb3`; T1 exact read-back PASS.
+- No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility/runtime execution.
