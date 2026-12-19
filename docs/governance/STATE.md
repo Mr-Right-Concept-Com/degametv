@@ -1429,3 +1429,15 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Tracking evidence:** queue update commit `90fc5a4a496736c6c9401c99208b2648cdfaf660`.
 - **Database/provider/deployment:** no SQL, migration, live DB write, provider activation, Edge Function deployment, secret change or deployment action.
 - **Stop-the-line:** do not begin 011L until the repository typecheck blockers are reconciled and focused authenticated/browser tests have been executed, then record the evidence-backed T2/T4/T5 disposition. Existing Screen 11 preview/telemetry/moderation gaps remain blocked on authoritative provider/API contracts; do not fabricate metrics or UI.
+
+
+## 2026-12-19 — DEG-17-OBI-012A creator dashboard identity-scoped data
+
+- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. Screen 12 is the active independent route cursor; Screen 11 preview/telemetry/moderation work remains blocked on authoritative provider/API contracts.
+- **Route/file:** `/studio` — `src/pages/studio/StudioDashboard.tsx`.
+- **Behavior:** dashboard query state is associated with the authenticated user ID that loaded it. Catalogue, screening, earnings and error state are hidden unless the stored data owner matches the current session. Identity loss clears prior state; the existing effect cleanup prevents stale request completion. The nested TierUpgradeCard is unmounted until current-identity dashboard data is ready, preventing its own account/commission state from crossing an identity transition.
+- **Source evidence:** implementation commit `c066a8885a63dc15ad0253d97a966e04277740e7`; follow-up card guard commit `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact-commit read-back PASS.
+- **Verification:** T1 PASS. Independent local T2 NOT TESTED. Push workflow `50530850937` was queued at last lookup; no build/typecheck/test result was available then. T3/PG NOT APPLICABLE (existing identity-filtered reads only; no DB contract changed). T4 identity switch/sign-out/stale completion tests NOT TESTED. T5 authenticated browser/runtime NOT TESTED.
+- **Database/provider:** no schema, RLS, query contract, RPC, provider or migration changes. No production data write.
+- **Scope guard:** no fake badge, achievement, plaque or analytics metric was introduced; the shared canonical achievement service remains absent/unverified.
+- **Queue refill:** next eligible source slices are 012B dashboard metric wording, 012C loading announcements, 014A Studio Team identity isolation and 015A Wallet & Earnings identity/form isolation. Screen 13/17 Page and achievement work remains blocked on canonical ownership/achievement contracts.
