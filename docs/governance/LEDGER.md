@@ -1577,3 +1577,12 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Source:** commit `acdafb820b6f387ae8802c957c31b5d3394d82a4`; blob `918cf1f2c6968f72efe32554a3edc3f3ef1aaedf`; exact read-back PASS.
 - **Verification:** successful run `50531317889` used the prior workflow definition; narrowed path filter/concurrency behavior is not yet tested. YAML/action validation NOT TESTED; one controlled post-batch dispatch required.
 - No application, DB, provider or migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-012B Creator Dashboard metric provenance wording
+
+- **File/route:** `src/pages/studio/StudioDashboard.tsx` — `/studio`.
+- **Change:** changed the aggregate metric label from “Audience views” to “Content views” because its existing value is the sum of per-title `view_count` fields, not a verified unique-audience count.
+- **Source:** commit `1622265636dd55c750547dc0fcee7197f73dfcdd`; blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; exact read-back PASS.
+- **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE. **T4/T5:** metric/UI regression and authenticated browser checks NOT TESTED.
+- No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
