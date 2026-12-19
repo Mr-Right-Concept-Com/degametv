@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { z } from 'zod';
 import { StudioLayout } from '@/components/studio/StudioLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,9 +47,24 @@ export default function StudioEarnings() {
   const [form, setForm] = useState({ amount: '', currency: '', bank_country: '', bank_name: '', account_number: '', account_name: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [dataOwnerId, setDataOwnerId] = useState<string | null>(null);
+  const loadGeneration = useRef(0);
+  const previousUserId = useRef(userId);
+  const currentUserIdRef = useRef(userId);
+  currentUserIdRef.current = userId;
 
   const load = useCallback(async () => {
-    if (!userId) { setLoading(false); return; }
+    const generation = ++loadGeneration.current;
+    const isCurrent = () => generation === loadGeneration.current && currentUserIdRef.current === userId;
+    if (currentUserIdRef.current !== userId) return;
+    if (!userId) {
+      setDataOwnerId(null);
+      setBalances([]); setReqs([]); setContributions([]); setLoadErrors([]);
+      setForm({ amount: '', currency: '', bank_country: runtime.config?.geo.countryCode || '', bank_name: '', account_number: '', account_name: '' });
+      setErrors({}); setRefundBusyId(null); setBusy(false); setLoading(false);
+      return;
+    }
+    setDataOwnerId(null);
     setLoading(true);
     setLoadErrors([]);
     const issues: string[] = [];
@@ -59,6 +74,7 @@ export default function StudioEarnings() {
         supabase.from('withdrawal_requests').select('id, amount, currency, bank_country, status, created_at, bank_name').eq('user_id', userId).order('created_at', { ascending: false }),
         supabase.from('event_contributions').select('id,contribution_type,amount_minor,amount_major,currency,contributor_name,message,is_anonymous,status,paid_at,screening_id,content_id,live_stream_id').eq('creator_id', userId).order('created_at', { ascending: false }).limit(100),
       ]);
+      if (!isCurrent()) return;
       if (b.error) { issues.push('Wallet balances'); setBalances([]); }
       else {
         const rows = (b.data as Bal[] | null) || [];
@@ -88,20 +104,35 @@ export default function StudioEarnings() {
         setContributions(contributionRows);
       }
     } catch (error) {
+      if (!isCurrent()) return;
       console.error('studio_earnings_load_failed', error);
       issues.push('Wallet and earnings data');
       setBalances([]); setReqs([]); setContributions([]);
     } finally {
-      setLoadErrors(issues);
-      setLoading(false);
+      if (isCurrent()) { setLoadErrors(issues); setLoading(false); setDataOwnerId(userId); }
     }
   }, [userId, runtime.config?.geo.countryCode]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { loadGeneration.current += 1; };
+  }, [load]);
+  useEffect(() => {
+    if (previousUserId.current !== userId) {
+      previousUserId.current = userId;
+      setForm({ amount: '', currency: '', bank_country: runtime.config?.geo.countryCode || '', bank_name: '', account_number: '', account_name: '' });
+      setErrors({});
+      setRefundBusyId(null);
+      setBusy(false);
+    }
+  }, [userId, runtime.config?.geo.countryCode]);
   useEffect(() => { if (!form.bank_country && runtime.config?.geo.countryCode) setForm(current => ({ ...current, bank_country: runtime.config!.geo.countryCode! })); }, [runtime.config?.geo.countryCode, form.bank_country]);
 
-  const selectedBalance = balances.find(row => row.currency === form.currency);
+  const hasCurrentEarningsData = Boolean(userId && dataOwnerId === userId);
+  const dashboardLoading = loading || !hasCurrentEarningsData;
+  const selectedBalance = hasCurrentEarningsData ? balances.find(row => row.currency === form.currency) : undefined;
   const request = async () => {
-    if (!user) return;
+    if (!user || !hasCurrentEarningsData) return;
+    const actionUserId = userId;
     setErrors({});
     const r = wSchema.safeParse({ ...form, amount: Number(form.amount) });
     if (!r.success) {
@@ -115,28 +146,41 @@ export default function StudioEarnings() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.rpc('request_wallet_withdrawal', { p_amount: r.data.amount, p_currency: r.data.currency, p_bank_country: r.data.bank_country, p_bank_name: r.data.bank_name, p_account_number: r.data.account_number, p_account_name: r.data.account_name });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success('Withdrawal requested in ' + r.data.currency + '.');
-    setForm(current => ({ ...current, amount: '', bank_name: '', account_number: '', account_name: '' }));
-    await load();
+    try {
+      const { error } = await supabase.rpc('request_wallet_withdrawal', { p_amount: r.data.amount, p_currency: r.data.currency, p_bank_country: r.data.bank_country, p_bank_name: r.data.bank_name, p_account_number: r.data.account_number, p_account_name: r.data.account_name });
+      if (currentUserIdRef.current !== actionUserId) return;
+      if (error) { toast.error(error.message); return; }
+      toast.success('Withdrawal requested in ' + r.data.currency + '.');
+      setForm(current => ({ ...current, amount: '', bank_name: '', account_number: '', account_name: '' }));
+      await load();
+    } catch {
+      if (currentUserIdRef.current === actionUserId) toast.error('Withdrawal request could not be confirmed. Refresh your wallet before retrying.');
+    } finally {
+      if (currentUserIdRef.current === actionUserId) setBusy(false);
+    }
   };
 
   const refundContribution = async (item: Contribution) => {
-    if (item.status !== 'paid' || !window.confirm('Refund this contribution through its original payment provider?')) return;
+    if (!user || !hasCurrentEarningsData || item.status !== 'paid' || !window.confirm('Refund this contribution through its original payment provider?')) return;
+    const actionUserId = userId;
     setRefundBusyId(item.id);
-    const { data, error } = await supabase.functions.invoke('creator-request-refund', {
-      body: { contributionId: item.id, reason: 'Creator-authorized refund' },
-    });
-    setRefundBusyId(null);
-    if (error || !data?.success) {
-      toast.error(data?.error || 'Refund could not be completed or is awaiting provider confirmation.');
-      return;
+    try {
+      const { data, error } = await supabase.functions.invoke('creator-request-refund', {
+        body: { contributionId: item.id, reason: 'Creator-authorized refund' },
+      });
+      if (currentUserIdRef.current !== actionUserId) return;
+      if (error || !data?.success) {
+        toast.error(data?.error || 'Refund could not be completed or is awaiting provider confirmation.');
+        return;
+      }
+      toast.success('Contribution refund confirmed.');
+      setContributions(rows => rows.map(row => row.id === item.id ? { ...row, status: 'refunded' } : row));
+      await load();
+    } catch {
+      if (currentUserIdRef.current === actionUserId) toast.error('Refund could not be confirmed. Refresh contribution status before retrying.');
+    } finally {
+      if (currentUserIdRef.current === actionUserId) setRefundBusyId(null);
     }
-    toast.success('Contribution refund confirmed.');
-    setContributions(rows => rows.map(row => row.id === item.id ? { ...row, status: 'refunded' } : row));
-    await load();
   };
 
   const statusCls: Record<string, string> = {
@@ -146,7 +190,7 @@ export default function StudioEarnings() {
 
   return (
     <StudioLayout title="Wallet & Earnings" description="Currency-separated revenue, platform fees, escrow and payouts">
-      {loading ? (
+      {dashboardLoading ? (
         <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <div className="space-y-6">
