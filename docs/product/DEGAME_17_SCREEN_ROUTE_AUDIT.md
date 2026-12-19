@@ -459,3 +459,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 1 Home event-timezone parity
 
 `DEG-17-OBI-001E` adds a shared event-time formatter and tests, then updates Home to select `public_screenings_catalog.event_timezone` and display each premiere in its configured event timezone. Exact read-backs PASS: formatter blob `0cd407fe3684c9fd82e9f469fb2249451d501f23`, test blob `11144acab019a6e8c96066984915ec2151247e90`, Home blob `56978ac972833b1f29b88238d7446d834bdc4990`. Live PG confirms the field exists. Playwright/build/browser runtime not executed; Home remains partial/unverified.
+
+
+## 2026-12-19 — Screen 1 Home lifecycle truthfulness
+
+`DEG-17-OBI-001F` updates Home upcoming/featured rails to exclude non-upcoming lifecycle records even when their scheduled timestamp is in the future. Commit `b56e5b4f029b9cae4f2083d923a6691a171603a9`; exact blob `10177da15edcb0d2de24e084bef402ac19f1bbec` read-back PASS. Live catalogue lifecycle field was confirmed read-only; no DB mutation. T2/T4/T5 not tested.
