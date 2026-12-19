@@ -195,29 +195,32 @@ export default function BuyTicket() {
     let active = true;
     setWalletBalanceLoading(true);
     setWalletBalanceLoadError(false);
-    void supabase.rpc('get_my_personal_wallet_balances').then(({ data, error }) => {
-      const schema = z.array(z.object({
-        currency: z.string(),
-        balance_major: z.union([z.number(), z.string()]),
-      }));
-      const parsed = schema.safeParse(data as unknown);
-      if (!active) return;
-      if (error || !parsed.success) {
+    void (async () => {
+      try {
+        const { data, error } = await supabase.rpc('get_my_personal_wallet_balances');
+        const schema = z.array(z.object({
+          currency: z.string(),
+          balance_major: z.union([z.number(), z.string()]),
+        }));
+        const parsed = schema.safeParse(data as unknown);
+        if (!active) return;
+        if (error || !parsed.success) {
+          setWalletBalance(null);
+          setWalletBalanceLoadError(true);
+          return;
+        }
+        const expectedCurrency = (localCurrency || screening?.base_currency || (location === 'nigeria' ? 'NGN' : 'USD')).toUpperCase();
+        const match = parsed.data.find(row => row.currency.toUpperCase() === expectedCurrency);
+        setWalletBalance(match ? { currency: match.currency, balanceMajor: Number(match.balance_major) } : { currency: expectedCurrency, balanceMajor: 0 });
+      } catch (error) {
+        if (!active) return;
+        console.error('ticket_wallet_balance_load_failed', error);
         setWalletBalance(null);
         setWalletBalanceLoadError(true);
-        return;
+      } finally {
+        if (active) setWalletBalanceLoading(false);
       }
-      const expectedCurrency = (localCurrency || screening?.base_currency || (location === 'nigeria' ? 'NGN' : 'USD')).toUpperCase();
-      const match = parsed.data.find(row => row.currency.toUpperCase() === expectedCurrency);
-      setWalletBalance(match ? { currency: match.currency, balanceMajor: Number(match.balance_major) } : { currency: expectedCurrency, balanceMajor: 0 });
-    }).catch(error => {
-      if (!active) return;
-      console.error('ticket_wallet_balance_load_failed', error);
-      setWalletBalance(null);
-      setWalletBalanceLoadError(true);
-    }).finally(() => {
-      if (active) setWalletBalanceLoading(false);
-    });
+    })();
     return () => { active = false; };
   }, [user?.id, localCurrency, screening?.base_currency, location, walletBalanceReloadKey]);
 
