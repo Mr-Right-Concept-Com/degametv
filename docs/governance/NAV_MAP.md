@@ -736,3 +736,10 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Workflow `.github/workflows/tanstack-dependency-preflight.yml` now triggers only for dependency/configuration and route-tree/auth/router/generator/navigation-test paths, not all `src/**` or all `tests/e2e/**`. Workflow-file edits no longer self-trigger it.
 - Same-ref runs use a ref-scoped concurrency group with `cancel-in-progress: true`; manual `workflow_dispatch` remains available for one controlled full preflight.
 - Commit `acdafb820b6f387ae8802c957c31b5d3394d82a4`, blob `918cf1f2c6968f72efe32554a3edc3f3ef1aaedf`; exact workflow read-back PASS. New trigger behavior not yet exercised; one post-batch dispatch is required.
+
+
+## 2026-12-19 — Screen 12 Creator Dashboard metric label
+
+- **Route/file:** `/studio/` → `src/pages/studio/StudioDashboard.tsx`.
+- **Metric provenance:** “Content views” labels the sum of existing per-title `view_count` fields; no unique-audience claim is made. Query and calculation unchanged.
+- **Source:** `DEG-17-OBI-012B`, commit `1622265636dd55c750547dc0fcee7197f73dfcdd`, blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; T1 PASS. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. PARTIAL / UNVERIFIED.
