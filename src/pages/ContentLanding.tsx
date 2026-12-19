@@ -201,7 +201,7 @@ export default function ContentLanding() {
   const trailerUrl = safeHttpsUrl(content.trailer_url);
   const money = (amount: number | null) => amount == null || amount <= 0
     ? 'Unavailable'
-    : currency === 'NGN' ? '₦' + amount.toLocaleString() : '
+    : currency === 'NGN' ? '₦' + amount.toLocaleString() : "$" + amount.toLocaleString();
 
   return <MainLayout>
     <article className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
