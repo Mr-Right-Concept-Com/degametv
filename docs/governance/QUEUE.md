@@ -657,3 +657,10 @@ Split each workstream into small eligible slices and single-file commits per Mas
 - Founder-approved independent bypass remains active for `DEG-17-OBI-001A`; the baseline DB/security gate is still open and no screen/Obi step is certifiable until it closes.
 - First source slice committed: `a2cebfe4f98eda795c3c41822fc7b5026a6ae46f` (`src/pages/Cinema.tsx`) scopes the Live Now & Events filter to the event rows rather than also showing the general film/series catalogue. Exact source read-back is complete; browser/build/authenticated T2/T4/T5 remain unrun.
 - Next eligible A-workstream work is event-detail reconciliation using the real `public_screenings_catalog` / `public_content_catalog` contracts. Creator/Page storefront implementation remains blocked pending a verified canonical public ownership/publication contract; production `channels` alone is not sufficient. No new tables, fake profiles or guessed public routes.
+
+
+### 2026-12-19 — DEG-17-OBI-001A event-timezone sub-slice
+
+- Implemented `60c6195904452a75e27f5b53a6bbcb5a560960c4` in `src/pages/MovieLanding.tsx`: event detail displays scheduled date/time using the canonical `public_screenings_catalog.event_timezone` field. Live PG confirmed the field; no database mutation.
+- Exact-commit source read-back PASS. Local static/build, timezone tests, browser/authenticated T4 and runtime T5 were not run; screen 2 remains PARTIAL/uncertified under ADR-017.
+- The founder-approved 17-screen independent bypass remains active, but the baseline DB/security gate and current primary cursor `DEG-BASE-002` remain open. Next eligible work remains event-detail refinement that can reuse deployed contracts; Creator/Page public storefronts remain blocked by the missing canonical Page ownership/publication contract.
