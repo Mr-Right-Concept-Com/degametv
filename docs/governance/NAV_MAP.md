@@ -690,3 +690,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Authoritative stream timing display (source/contract verified; runtime unverified)
 
 - Studio control room now displays provider-confirmed actual start/end times and, while encoder-disconnected, the server-provided reconnect grace expiry using semantic `<time>` elements. Invalid/missing values are suppressed. Commit `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`, exact source read-back PASS. Existing RPC contract read-only verified; UI tests NOT TESTED.
+
+
+## Screen 11 — Encoder credential field semantics (source verified; runtime unverified)
+
+- Encoder server URL and one-time stream-key inputs in `StudioLive` now have visible labels associated with stable control IDs; password masking remains intact. Commit `fdbd4f6b31b7879eb2711dac91bab307c9241b47`, exact source read-back PASS. Keyboard/screen-reader/browser checks NOT TESTED.
