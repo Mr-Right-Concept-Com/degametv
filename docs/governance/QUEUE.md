@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-012C` (READY). Screen 12 identity scoping and metric provenance wording are now source-committed with exact read-back. The next slice adds accessible names to existing dashboard loading indicators. The project preflight `50531317889` passed build/typecheck/SSR/navigation E2E; the revised workflow trigger is intentionally narrowed and will be manually dispatched once after this batch.
+**Current cursor:** `DEG-17-OBI-014A` (READY). Screen 12 slices 012A–012C are committed with exact-source read-back; 012A has project-level CI build/typecheck/SSR/navigation E2E evidence, while feature-specific dashboard identity and accessibility tests remain open. Next, harden the existing Studio Team workspace against stale async results and cross-identity state; preserve all server-side membership authorization.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -1010,3 +1010,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Source commit `1622265636dd55c750547dc0fcee7197f73dfcdd`; blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change. T2 local NOT TESTED; manual post-batch CI dispatch pending. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
 - Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending UI/metric regression checks.
+
+
+### 2026-12-19 — DEG-17-OBI-012C Creator Dashboard accessible loading announcements
+
+- Screen 12 / `/studio`, `src/pages/studio/StudioDashboard.tsx`: catalogue and scheduled-event loading indicators now expose named `role="status"` regions (“Loading published catalogue” and “Loading scheduled events”). Spinner SVGs are marked decorative for assistive technology; visible metric “Loading…” text is unchanged.
+- Source commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`; blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 local NOT TESTED; manual post-batch preflight planned. T3/PG NOT APPLICABLE; T4 keyboard/screen-reader tests NOT TESTED; T5 browser/runtime NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility and dashboard E2E checks.
