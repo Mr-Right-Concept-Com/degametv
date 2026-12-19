@@ -70,6 +70,9 @@ export default function BuyTicket() {
   const [email, setEmail] = useState('');
   const [selectedPayment, setSelectedPayment] = useState<string | null>(null);
   const [paymentMethods, setPaymentMethods] = useState<Array<{id:string;name:string;mode:string;available:boolean;supportedCurrencies:string[]}>>([]);
+  const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(true);
+  const [paymentMethodsLoadError, setPaymentMethodsLoadError] = useState(false);
+  const [paymentMethodsReloadKey, setPaymentMethodsReloadKey] = useState(0);
   const [walletBalance, setWalletBalance] = useState<{currency:string;balanceMajor:number}|null>(null);
   const [processing, setProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState('');
@@ -148,18 +151,36 @@ export default function BuyTicket() {
 
   useEffect(() => {
     let active = true;
-    void supabase.functions.invoke('list-payment-methods', { method: 'GET' }).then(({ data, error }) => {
-      const parsed = paymentMethodsSchema.safeParse(data as unknown);
-      if (active) setPaymentMethods(!error && parsed.success ? parsed.data.methods.map(method => ({
-        id: method.id ?? '',
-        name: method.name ?? '',
-        mode: method.mode ?? '',
-        available: method.available === true,
-        supportedCurrencies: method.supportedCurrencies ?? [],
-      })) : []);
-    });
+    setPaymentMethodsLoading(true);
+    setPaymentMethodsLoadError(false);
+    void (async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke('list-payment-methods', { method: 'GET' });
+        const parsed = paymentMethodsSchema.safeParse(data as unknown);
+        if (!active) return;
+        if (error || !parsed.success) {
+          setPaymentMethods([]);
+          setPaymentMethodsLoadError(true);
+          return;
+        }
+        setPaymentMethods(parsed.data.methods.map(method => ({
+          id: method.id,
+          name: method.name,
+          mode: method.mode,
+          available: method.available,
+          supportedCurrencies: method.supportedCurrencies,
+        })));
+      } catch (error) {
+        if (!active) return;
+        console.error('ticket_payment_methods_load_failed', error);
+        setPaymentMethods([]);
+        setPaymentMethodsLoadError(true);
+      } finally {
+        if (active) setPaymentMethodsLoading(false);
+      }
+    })();
     return () => { active = false; };
-  }, []);
+  }, [paymentMethodsReloadKey]);
 
   useEffect(() => {
     if (!user) {
@@ -652,7 +673,24 @@ export default function BuyTicket() {
                     </button>
                   )}
                   {!user && <p className="rounded-md border border-border p-3 text-xs text-muted-foreground">Sign in to pay with your Personal Wallet.</p>}
-                  {eligiblePaymentMethods.length === 0 && <div role="status" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-muted-foreground">No external payment method is enabled for this screening.</div>}
+                  {paymentMethodsLoading && (
+                    <div role="status" aria-live="polite" className="rounded-md border border-border p-3 text-sm text-muted-foreground">
+                      <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Loading available payment methods…
+                    </div>
+                  )}
+                  {paymentMethodsLoadError && (
+                    <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                      <p>Payment methods could not be loaded. No payment has been started.</p>
+                      <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setPaymentMethodsReloadKey(key => key + 1)}>
+                        Try again
+                      </Button>
+                    </div>
+                  )}
+                  {!paymentMethodsLoading && !paymentMethodsLoadError && eligiblePaymentMethods.length === 0 && (
+                    <div role="status" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-muted-foreground">
+                      No external payment method is currently enabled for this screening and currency.
+                    </div>
+                  )}
                   {eligiblePaymentMethods.map((m) => (
                     <button
                       key={m.id}
