@@ -360,3 +360,8 @@ Per-screen completion requires reference-to-source visual reconciliation at desk
 - Exact commit read-back matched blob `1fbcb78e13e82406544107e6e372fa48baa50c5b`; verified the hardcoded Unsplash URL is absent and the catalogue-driven hero path remains.
 - Live DB read-only check: PostgreSQL 17.6, 283 migration records; `public_screenings_catalog` and `public_content_catalog` exist. No schema change was needed or applied for this source-only slice.
 - **Disposition:** PARTIALLY IMPLEMENTED / UNVERIFIED. No local lint/typecheck/build, browser visual comparison, authenticated E2E or runtime/device check was executed in this connector run. This is a narrow hardcoding-removal slice, not screen completion.
+
+
+## 2026-12-19 — Screen 2 formatter implementation increment
+
+The event-timezone formatter is now shared at `src/lib/events/format-screening-date.ts` and consumed by `src/pages/MovieLanding.tsx`. The focused Playwright spec `tests/e2e/event-timezone.spec.ts` covers Africa/Lagos event-time display, invalid IANA timezone fallback and malformed timestamps. Commits: `817e4222ecae96900f40cb6ee38b94b3601b62fc`, `78556eed090699aef62bc7ae7c3be2ecb210733b`, `42f234d0c7bf44a3f123afe8ac0cad1a586a637c`. Exact source read-back passed. The live database contract was checked read-only; no migration was needed. The tests have not been executed and lint/typecheck/build/browser runtime remain unverified. Screen 2 remains PARTIAL / UNVERIFIED, not complete.
