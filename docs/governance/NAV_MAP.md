@@ -488,3 +488,33 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - Source commit: `bc07cc9d3d1bb8d7aae0b252241e756d72b04fe7`; exact read-back blob: `61428ebf1b1ed56152a5c4c74577ae394b038a6f`.
 - T1 exact main-branch read-back PASS. T2 NOT TESTED; T3/PG NOT APPLICABLE (presentation-only); T4/T5 NOT TESTED. No database or provider changes.
 - Disposition: PARTIALLY_IMPLEMENTED / UNVERIFIED; verify locale rendering in browser/runtime as part of Screen 2 acceptance.
+
+## 2026-12-19 — Batch continuation: DEG-17-OBI-003A–003E and DEG-17-OBI-004A–004C
+
+**Execution cursor:** Screen 3 checkout and Screen 4 live viewing room; eight source slices implemented on `main`. All eight remain PARTIALLY_IMPLEMENTED / UNVERIFIED pending ADR-017 local/static, functional and runtime execution.
+
+### Screen 3 — Checkout / ticket purchase
+
+- `DEG-17-OBI-003A` — `src/pages/BuyTicket.tsx`: distinguish payment-method loading, genuine no-provider-available state and service/schema/network failure. Added retry and safe catch/finally handling. Commit `9d0e5ace814055108e94839f8f91e1ecb920e7f2`; blob `07b2498efeb0e3ee22d2610d02b03746021d25b0`.
+- `DEG-17-OBI-003B` — same file: explicit wallet-balance loading/error state, retry and disabled wallet payment until the live balance is confirmed; normalize returned currency comparison. Commit `3ae5ddb794378e86523c8aa2ef4deeb348e94996`; blob `aeb92f83ec2181ef4ab2daa056004e0643d34a44`.
+- `DEG-17-OBI-003C` — same file: accessible payment method group and pressed-state announcements for wallet and external payment choices. Commit `902fddf89e3ce05f3857546794ad2bec00718272`; blob `66d0519e8505f30d70c59e7d9b90490628978c02`.
+- `DEG-17-OBI-003D` — same file: use the existing Zod email schema to gate the email-to-payment transition; add required/autocomplete/invalid semantics and inline error. Commit `6c2db424a0b413f65b52fbcc12727c47c0a90fcd`; blob `fa9ad58c6d1fd18c97cdeee567b476920a1ec5b2`.
+- `DEG-17-OBI-003E` — same file: receipt now displays the server-confirmed charge amount/currency rather than reusing the pre-checkout estimate, and email-delivery copy no longer incorrectly claims a missing configuration when delivery is simply unconfirmed. Commit `45f6c9056456dac0d3361b263f42c80f22d83fb1`; blob `2376fca43060b7b98b93f0172694edebdf64610e`.
+
+### Screen 4 — Live viewing room / community
+
+- `DEG-17-OBI-004A` — `src/pages/LiveWatch.tsx`: clear prior stream summary/community ownership state immediately when the route stream changes; destroy fatal HLS player instance and clear its ref before presenting the retry state. Commit `c8dd656194f85f35fc1b12fd950e27049bf803fd`; blob `54b22b4a1beae3f4f1829972573db17ca6755482`.
+- `DEG-17-OBI-004B` — `src/components/events/LiveCommunityPanel.tsx`: stop exposing raw database/network error text in the viewer UI; log technical details and show a safe retryable community error. Commit `672faad96daa13806a1d65ffb27725d5e632c643`; blob `47d212814156f9a2bf1cced8577c62dfee497355`.
+- `DEG-17-OBI-004C` — same file: seat map controls now announce seat label and reserved/available/active-ticket-required state to assistive technology. Commit `a12915cc3fce5bd98cf2457715c636cb0afdd210`; blob `d1435536531950fbb27f0298ae88280083fcf267`.
+
+### Verification and live contracts
+
+- **T1:** PASS for exact source read-back at each commit/blob listed above.
+- **T2:** NOT TESTED — no local npm/lint/typecheck/build execution available through the connected GitHub interface. No CI run treated as acceptance.
+- **T3/PG:** READ-ONLY PASS for existing live checkout/community contracts. PostgreSQL 17.6; migration ledger 283. Confirmed existing `screening_tickets`, `tickets`, `guest_payment_orders`, `live_payment_orders`, `screening_seats`, `screening_seat_reservations`; existing `reserve_screening_seat` function; active reservation uniqueness on `(screening_id,seat_id)` for held/confirmed; authenticated SELECT policy limited to owner or host; authenticated table privilege is SELECT only. No DDL, data writes or migration required by these source-only increments.
+- **T4:** NOT TESTED — focused checkout/live-community functional and authorization workflows not run.
+- **T5:** NOT TESTED — no browser/device runtime execution.
+- **Database/migration:** none applied or required for these eight presentation/client-state changes.
+- **Open Screen 3 contract:** seat selection/hold is not yet wired into checkout. Live `reserve_screening_seat` requires authenticated `auth.uid()` and exactly one verified ticket/pending-order binding. Do not create a guessed guest flow or claim a hold. Trace the existing pending-order/auth path before adding checkout seat selection. Preserve the server's atomic uniqueness contract.
+- **No screen/Obi step certified.** Screens 1–4 remain partial until full T1–T5 + PG evidence. Creator/Page storefronts remain gated by canonical Page ownership/publication contract.
+
