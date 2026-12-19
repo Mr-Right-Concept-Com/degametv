@@ -744,3 +744,12 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Source commit `3f081455097770d0b47a97daba4392630e0b295a`; exact read-back blob `93607a249e5c826e3329bf483484fb8ac8005e5f` (PASS).
 - T2 static/build and T4 route-transition test NOT TESTED; T3/PG NOT APPLICABLE (presentation state only); T5 runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
 - Next: run local static/build and a browser test that switches between two event slugs and asserts comments/notification state do not leak. Do not certify Screen 2 until ADR-017 T1–T5 + PG evidence is complete.
+
+
+### 2026-12-19 — DEG-17-OBI-002B premiere notification submission
+
+- Screen 2 `MovieLanding`: validate the notification email with the existing Zod dependency (trimmed valid email, max 255), expose a submitting state, prevent duplicate concurrent submits, preserve unique-conflict handling as already subscribed, and provide a retryable failure message. The input now has accessible name, email autocomplete, required and max-length semantics.
+- Source commit `af0ae2665b09fdcbd165b832c3af4a4fa646f77a`; exact read-back blob `7540d135d0f7927814226c1346a287174e9c6ee4` PASS.
+- Canonical live PG read-only inspection confirmed `screening_notifications` has `(screening_id,email)` unique index, `id/screening_id/email/created_at` schema, and anon/authenticated INSERT policy. No DDL/data mutation. This change keeps the existing table; it does not consolidate it with the separately existing `event_waitlist` table.
+- T1 PASS; T2 NOT TESTED (no local static/test/build toolchain run); T3/PG READ-ONLY PASS for affected table contract; T4 NOT TESTED (no real submit/duplicate/failure browser test); T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- Next: focused tests for valid/invalid/trimmed/overlength email, duplicate response and concurrent submission; browser verification. Do not merge the separate waitlist and screening_notifications stores without a reviewed data/ownership migration plan.
