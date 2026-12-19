@@ -1341,3 +1341,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - `src/components/cinema/LifecycleBanner.tsx` no longer claims all ticket holders have been refunded on event cancellation; the UI now directs viewers to the order for current refund status.
 - Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d`; exact read-back PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. No financial state changed. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## DEG-17-OBI-002G — Waitlist event isolation (2026-12-19)
+
+- `LifecycleBanner` resets event-scoped waitlist form state on screening ID change and rejects stale async completion from a prior event using a monotonically increasing request sequence.
+- Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`; blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec`; exact read-back PASS.
+- Existing `event_waitlist` schema/index/RLS insert policy was inspected read-only; no DB change. T1 PASS; T2/T4/T5 NOT TESTED; PG read-only PASS. PARTIALLY_IMPLEMENTED / UNVERIFIED.
