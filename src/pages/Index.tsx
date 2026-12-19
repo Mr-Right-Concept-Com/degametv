@@ -8,11 +8,13 @@ import { Play, Ticket, Clock, Calendar, ArrowRight, Loader2, Film, Radio } from 
 import { Link } from "@/lib/routing/router-compat";
 import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { formatScreeningTime } from '@/lib/events/format-screening-date';
 
 const screeningSchema = z.object({
   id: z.string(), title: z.string(), slug: z.string(),
   description: z.string().nullable().optional(), poster_url: z.string().nullable().optional(),
   banner_url: z.string().nullable().optional(), screening_date: z.string().nullable().optional(),
+  event_timezone: z.string().nullable().optional(),
   duration: z.number().nullable().optional(), location_pricing: z.unknown().nullable().optional(),
   status: z.string(), lifecycle: z.string().nullable().optional(), event_type: z.string().nullable().optional(),
 });
@@ -147,7 +149,7 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
                         <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-white/55">
                           <span className="inline-flex items-center gap-1">
                             <Clock className="h-3 w-3" />
-                            {date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                            {formatScreeningTime(screening.screening_date ?? date.toISOString(), screening.event_timezone) || 'Time to be announced'}
                           </span>
                           <span className="font-semibold text-primary">
                             {getTicketPriceLabel(screening) || 'View details'}
@@ -192,7 +194,7 @@ export default function Index() {
       try {
         const rows = await fetchCatalogRows({
           view: 'public_screenings_catalog',
-          select: 'id,title,slug,description,poster_url,banner_url,screening_date,duration,location_pricing,status,lifecycle,event_type',
+          select: 'id,title,slug,description,poster_url,banner_url,screening_date,event_timezone,duration,location_pricing,status,lifecycle,event_type',
           filters: { status: 'eq.published' }, order: 'screening_date.asc', signal: controller.signal,
         }, screeningSchema);
         const normalized = rows.map(row => {
