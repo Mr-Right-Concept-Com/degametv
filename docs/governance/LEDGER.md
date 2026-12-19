@@ -1629,3 +1629,18 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Workflow `50531317889` PASS for production build, TypeScript, Nitro SSR/PWA smoke and TanStack authenticated-navigation E2E; it covered the corrected Screen 2/3 and Screen 12 identity sources, not the later 012B/012C/014A/015A/015B changes.
 - One manual current-main preflight remains required after the final source changes. Specific Screen 2 content errors, Screen 3 checkout/payment, Screen 12 identity/accessibility, Screen 14 team permissions and Screen 15 financial flows still require feature-specific T4/T5 verification.
 - Batch stop target reached: do not begin another product slice after the controlled preflight/read-back.
+
+
+### 2026-12-19 — DEG-17-OBI-000A shared creator route identity/path gate
+
+- **File:** `src/components/auth/ProtectedCreatorRoute.tsx`.
+- **Change:** authorization result is now bound to the user ID and pathname that were verified. If either changes, the current render is gated immediately and protected children remain hidden until the new identity/path authorization completes. This prevents one render of previous-user protected content during sign-out/account switch and re-verification of a different capability route.
+- **Source:** commit `8a255f88fdbdbb7c5d323d30a8a2d66bc4459cc8`; blob `9b9acb9aaf8e5e89f30f621c6e3a9f130c2d96e0`; exact read-back PASS.
+- **T1:** PASS. **T2:** automatic preflight expected because the changed file is in the narrowed auth-boundary path filter; pending. **T3/PG:** NOT APPLICABLE — no database or authorization contract change. **T4/T5:** sign-out, A→B identity switch and capability-route navigation tests pending.
+- Existing role query, creator-onboarding membership RPC, capability mapping and server-side action authorization unchanged. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+### 2026-12-19 — Eleven-slice batch roll-up
+
+- Slices: `011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`, `DEG-CI-008`, `000A`.
+- Earlier workflow `50531317889` passed build, TypeScript, Nitro SSR/PWA smoke and TanStack navigation E2E for the then-current source; it predates later Screen 12/14/15 and ProtectedCreatorRoute changes.
+- Final current-main preflight is pending on the explicit auth-boundary push. Stop after its evidence read-back; do not begin another product slice in this batch.
