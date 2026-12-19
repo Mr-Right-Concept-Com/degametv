@@ -193,16 +193,58 @@ export default function ContentLanding() {
     } catch { toast.message('Copy this page address to share it.'); }
   };
 
-  const posterUrl = safeHttpsUrl(content.poster_url);
-  const trailerUrl = safeHttpsUrl(content.trailer_url);
-
-  const money = (amount: number | null) => amount == null || amount <= 0
-    ? 'Unavailable'
-    : currency === 'NGN' ? '₦' + amount.toLocaleString() : '$' + amount.toLocaleString();
-
   if (loading) return <MainLayout><div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-7 w-7 animate-spin" /></div></MainLayout>;
   if (loadError) return <MainLayout><div role="alert" className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center"><Film className="mb-4 h-12 w-12 text-muted-foreground" /><h1 className="text-xl font-bold">This title could not be loaded</h1><p className="mt-2 text-sm text-muted-foreground">The catalogue service did not return a usable response. Your link has not been treated as unpublished.</p><div className="mt-5 flex flex-wrap justify-center gap-3"><Button onClick={() => setReloadKey(key => key + 1)}>Try again</Button><Button asChild variant="outline"><Link to="/cinema">Browse cinema</Link></Button></div></div></MainLayout>;
   if (!content) return <MainLayout><div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center"><Film className="mb-4 h-12 w-12 text-muted-foreground" /><h1 className="text-xl font-bold">This title is not available</h1><p className="mt-2 text-sm text-muted-foreground">The page may be unpublished or the link may be incorrect.</p><Button asChild className="mt-5"><Link to="/cinema">Browse cinema</Link></Button></div></MainLayout>;
+
+  const posterUrl = safeHttpsUrl(content.poster_url);
+  const trailerUrl = safeHttpsUrl(content.trailer_url);
+  const money = (amount: number | null) => amount == null || amount <= 0
+    ? 'Unavailable'
+    : currency === 'NGN' ? '₦' + amount.toLocaleString() : '
+
+  return <MainLayout>
+    <article className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      <div className="grid gap-6 rounded-[2rem] border border-border/70 bg-gradient-to-br from-card via-card to-primary/5 p-4 shadow-xl sm:gap-8 sm:p-7 md:grid-cols-[minmax(220px,320px)_1fr]">
+        <div>{posterUrl ? <img src={posterUrl} alt={content.title + ' poster'} className="w-full rounded-[1.5rem] object-cover shadow-2xl" /> : <div className="flex aspect-[2/3] items-center justify-center rounded-2xl bg-secondary"><Film className="h-16 w-16 text-muted-foreground" /></div>}</div>
+        <div className="flex flex-col justify-center">
+          <Badge className="mb-3 w-fit capitalize">{content.type}</Badge>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{content.title}</h1>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
+            {content.release_date && <span className="flex items-center gap-1"><CalendarDays className="h-4 w-4" />{new Date(content.release_date).getFullYear()}</span>}
+            {content.duration && <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{Math.round(content.duration)} min</span>}
+          </div>
+          {content.genres?.length ? <div className="mt-4 flex flex-wrap gap-2">{content.genres.map(genre => <Badge key={genre} variant="outline">{genre}</Badge>)}</div> : null}
+          {content.description && <p className="mt-6 whitespace-pre-wrap leading-7 text-muted-foreground">{content.description}</p>}
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button onClick={share} variant="outline"><Share2 className="mr-2 h-4 w-4" />Share title</Button>
+            {trailerUrl && <Button asChild variant="outline"><a href={trailerUrl} target="_blank" rel="noopener noreferrer">Watch trailer</a></Button>}
+          </div>
+        </div>
+      </div>
+      {content.type === 'live' && !user && <div className="mt-8 max-w-md space-y-2"><label htmlFor="live-ticket-email" className="text-sm font-medium">Email for ticket delivery</label><Input id="live-ticket-email" type="email" autoComplete="email" placeholder="you@example.com" value={guestEmail} onChange={e => setGuestEmail(e.target.value)} /><p className="text-xs text-muted-foreground">Your secure ticket claim link will be sent after payment is confirmed.</p></div>}
+      <section className="mt-8 space-y-4"><h2 className="text-xl font-semibold">Support this creator</h2><EventContribution contentId={content.id} currency={supportCurrency} /><EventContributionFeed contentId={content.id} /></section>
+      <section className="mt-12 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold">Screenings & access</h2>
+          {content.type === 'live' && <div className="flex items-center gap-2"><span className="text-xs text-muted-foreground">Currency</span><Button size="sm" variant={currency === 'NGN' ? 'default' : 'outline'} onClick={() => setCurrency('NGN')}>NGN ₦</Button><Button size="sm" variant={currency === 'USD' ? 'default' : 'outline'} onClick={() => setCurrency('USD')}>USD $</Button></div>}
+        </div>
+        {screenings.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">This title is published. No ticketed screenings are available yet.</CardContent></Card> :
+          <div className="grid gap-3 sm:grid-cols-2">{screenings.map(event => <Card key={event.id}><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="min-w-0"><p className="font-medium">{event.title}</p><p className="text-xs text-muted-foreground">{event.screening_date ? <time dateTime={event.screening_date}>{formatScreeningDate(event.screening_date, event.event_timezone) || 'Date to be announced'}</time> : 'Date to be announced'}</p></div>
+            {content.type === 'live' ? <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button size="sm" disabled={checkoutBusy === event.id + 'live' || money(currency === 'NGN' ? event.live_price_ngn : event.live_price_usd) === 'Unavailable'} onClick={() => void purchase(event, 'live')}>
+                {checkoutBusy === event.id + 'live' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Ticket className="mr-2 h-4 w-4" />}Live pass · {money(currency === 'NGN' ? event.live_price_ngn : event.live_price_usd)}
+              </Button>
+              {event.live_recording_status === 'ready' && event.live_replay_ready_at && <Button size="sm" variant="outline" disabled={checkoutBusy === event.id + 'replay' || money(currency === 'NGN' ? event.replay_price_ngn : event.replay_price_usd) === 'Unavailable'} onClick={() => void purchase(event, 'replay')}>
+                {checkoutBusy === event.id + 'replay' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Replay · {money(currency === 'NGN' ? event.replay_price_ngn : event.replay_price_usd)}
+              </Button>}
+            </div> : <Button asChild size="sm"><Link to={'/buy/' + event.slug}><Ticket className="mr-2 h-4 w-4" />Get ticket</Link></Button>}
+          </CardContent></Card>)}</div>}
+      </section>
+    </article>
+  </MainLayout>;
+} + amount.toLocaleString();
 
   return <MainLayout>
     <article className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
