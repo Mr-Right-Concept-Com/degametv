@@ -577,3 +577,10 @@ The control room now displays provider-confirmed start/end timestamps and reconn
 ## 2026-12-19 — Screen 11 encoder credential accessibility
 
 The encoder server URL and one-time stream-key inputs now have associated visible labels and stable IDs; password masking and one-time credential handling remain unchanged. Commit `fdbd4f6b31b7879eb2711dac91bab307c9241b47` exact read-back PASS. Accessibility/runtime checks NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 ten-slice source batch
+
+- Commits: 011A `5d2e373e08ab345c326627f42d44b9d176e95446`; 011B `f324b66e89b6c7bd3ff895384ea4f4a01e705329`; 011C `d14f6cc4a202db3232ed169c46acb9b8f394b067`; 011D `175eb604e262d8f068cde85fc48ee8c8591712e5`; 011E `b5abc4503168a277e3d8cfef028c934bd4089ac1`; 011F `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`; 011G `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`; 011H `0cddae1d4bc7a39a55b75738529a099a30dcdf95`; 011I `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`; 011J `fdbd4f6b31b7879eb2711dac91bab307c9241b47`.
+- All ten source commits read back exactly. No build, Deno, unit, browser, authenticated, provider or device tests were run. Live PG checks were read-only; no schema changes or function deployment.
+- Screen 11 remains PARTIAL / UNVERIFIED. The source improvements do not provide the missing reference capabilities (live preview, destination health, ingest/audio metrics, moderation/chat/polls); these need authoritative provider/API contracts and separate verification.
