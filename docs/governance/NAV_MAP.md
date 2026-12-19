@@ -568,3 +568,9 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## 2026-12-19 — Screen 2 notification and trailer route state
 
 - Event changes now invalidate prior notification requests, clear submitting/confirmation state and close a trailer dialog left open on the previous event. Commit `fd15989f314e26891947707d97b0761fae24b58f`, blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` exact read-back PASS. No DB change. T2/T4/T5 NOT TESTED; partial/unverified.
+
+
+## 2026-12-19 — Home premiere timezone topology
+
+- Home route `src/pages/Index.tsx` now consumes `event_timezone` from `public_screenings_catalog` and uses shared `formatScreeningTime` from `src/lib/events/format-screening-date.ts`. Added focused cases in `tests/e2e/event-timezone.spec.ts`. Exact source blobs read back: utility `0cd407fe3684c9fd82e9f469fb2249451d501f23`; tests `11144acab019a6e8c96066984915ec2151247e90`; Home `56978ac972833b1f29b88238d7446d834bdc4990`.
+- Live PG read-only field presence confirmed; no schema change. Runtime/test verification remains open.
