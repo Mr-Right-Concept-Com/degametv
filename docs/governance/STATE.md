@@ -1241,3 +1241,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - `src/pages/MovieLanding.tsx` normalizes event poster/banner/trailer/cast/gallery media to absolute HTTPS URLs only; invalid/non-HTTPS inputs are suppressed before use in image/CSS/iframe sources.
 - Commit `1753363317b16563bd9b2008b731599fb0f27e00`; exact blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b` PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE (no DB contract changed). Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: focused allow/deny tests and browser validation of configured media URLs.
+
+
+## 2026-12-19 — DEG-17-OBI-002I event notification request isolation
+
+- `src/pages/MovieLanding.tsx` invalidates stale in-flight notification requests on event changes, resets notification submitting/confirmation state, and closes an open trailer dialog when the route changes.
+- Commit `fd15989f314e26891947707d97b0761fae24b58f`; exact blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` PASS.
+- T1 PASS; T2/T4/T5 NOT TESTED. T3/PG: existing screening_notifications unique index/insert policy previously read-only verified; no DB change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
