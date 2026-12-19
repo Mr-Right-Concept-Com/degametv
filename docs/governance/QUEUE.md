@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-012A` (PARTIALLY_IMPLEMENTED / UNVERIFIED). Screen 11's next preview/telemetry/moderation slices remain blocked until authoritative provider/API contracts exist; do not fabricate controls or metrics. The independent Screen 12 Creator Dashboard cursor is eligible because its existing identity-scoped catalogue, screenings and wallet queries can be hardened without changing Screen 11 provider contracts or financial models. Screen 11 remains PARTIAL / UNVERIFIED; this is a bounded independent route continuation, not screen acceptance.
+**Current cursor:** `DEG-17-OBI-002L` (PARTIALLY_IMPLEMENTED / UNVERIFIED). Screen 12 slice 012A is committed and dispositioned. The latest TanStack preflight exposed two repository-wide typecheck errors in existing Screen 2/3 files; fix those small, isolated source defects before further product slices so the global static gate can be rerun. Screen 11 telemetry work remains contract-blocked. After 002L and 003F, resume the queued independent dashboard/team/earnings slices.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -978,3 +978,18 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - `DEG-17-OBI-014A` — add identity-generation isolation and sign-out clearing to the existing Studio Team workspace; preserve existing membership roles and server authorization.
 - `DEG-17-OBI-015A` — isolate the existing Wallet & Earnings queries by authenticated identity and clear local payout-form state on identity loss; preserve the canonical wallet ledger and withdrawal RPC.
 - Screen 11's `011L` preview/telemetry/moderation work remains BLOCKED on a verified provider/API contract. Screens 13 and 17 public Page/achievement work remains BLOCKED on canonical Page ownership and shared achievement contracts.
+
+
+### 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
+
+- Screen 2 / `/content/:id`, `src/pages/ContentLanding.tsx`: moved the existing loading, load-error and not-found guards before poster/trailer property access. The existing not-found/error semantics are preserved; the TypeScript compiler no longer has to narrow `content` after it has already been dereferenced.
+- Source commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; blob `f3b5847934c07a2303da5c9366a45bb3df72b670`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. Independent local T2 NOT TESTED; its push workflow `50531021789` was cancelled by workflow concurrency before providing a result. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending project typecheck and route/browser verification.
+
+### 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
+
+- Screen 3 / `/buy/:slug`, `src/pages/BuyTicket.tsx`: replaced a Supabase `PromiseLike` chain that incorrectly called `.catch()` and `.finally()` with an async IIFE using `await`, `try/catch/finally`. Existing schema validation, active-request cleanup, wallet error state and currency selection are preserved.
+- Source commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. Independent local T2 NOT TESTED; push workflow `50531033363` was pending at last lookup. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending project typecheck and checkout regression tests.
