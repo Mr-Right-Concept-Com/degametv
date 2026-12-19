@@ -671,3 +671,11 @@ The Team & Promotion workspace now gates rendered account/team data by the authe
 
 - Source: `src/pages/studio/StudioTeam.tsx`, commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact read-back PASS.
 - T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4 authenticated owner/admin/member/invitation and identity-switch tests NOT TESTED; T5 browser/runtime NOT TESTED. Screen 14 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 15 Wallet & Earnings identity isolation (DEG-17-OBI-015A)
+
+The Wallet & Earnings workspace now gates balances, withdrawal history, contributions and error state by the authenticated user ID and request generation. Sign-out/account changes clear financial data and local payout details (bank name, account number/IBAN, account holder, amount and currency); stale responses and action completions are ignored. Existing wallet ledger, withdrawal and refund contracts remain unchanged.
+
+- Source: `src/pages/studio/StudioEarnings.tsx`, commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`, blob `bec7334152f80937c3ada32eea67d32258b10dd1`; exact read-back PASS.
+- No DB/RLS/RPC/provider/migration change. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4 account-switch/payout/refund tests NOT TESTED; T5 browser/runtime NOT TESTED. Screen 15 remains PARTIAL / UNVERIFIED.
