@@ -22,14 +22,30 @@ const dns=async(db:ReturnType<typeof createClient>,name:string,type:"TXT"|"CNAME
  const providers=Array.isArray(bindings)?bindings:[];
  const provider=providers.find((item:{base_url?:string;endpoints?:Record<string,unknown>})=>typeof item.base_url==="string"&&typeof item.endpoints?.resolve==="string");
  if(!provider)throw new Error("dns_provider_unavailable");
+ const settings=(provider.settings&&typeof provider.settings==="object"?provider.settings:{}) as Record<string,unknown>;
  const credential=typeof provider.credential==="string"?provider.credential:null;
- const headers:Record<string,string>={"Content-Type":"application/json","Accept":"application/json"};
- if(credential)headers[typeof provider.settings?.credential_header==="string"?provider.settings.credential_header:"Authorization"]=(typeof provider.settings?.credential_prefix==="string"?provider.settings.credential_prefix:"Bearer ")+credential;
- const response=await fetch(providerUrl(provider.base_url,provider.endpoints.resolve as string),{method:"POST",headers,body:JSON.stringify({name,type}),redirect:"manual",signal:AbortSignal.timeout(10000)});
+ const method=typeof settings.resolve_method==="string"?settings.resolve_method.toUpperCase():"POST";
+ const credentialHeader=typeof settings.credential_header==="string"?settings.credential_header:"Authorization";
+ const credentialPrefix=typeof settings.credential_prefix==="string"?settings.credential_prefix:"Bearer ";
+ if(!["GET","POST"].includes(method)||!/^[A-Za-z0-9-]{1,80}$/.test(credentialHeader))throw new Error("dns_provider_configuration_invalid");
+ const headers:Record<string,string>={"Accept":"application/json"};
+ if(method==="POST")headers["Content-Type"]="application/json";
+ if(credential)headers[credentialHeader]=credentialPrefix+credential;
+ const endpoint=new URL(providerUrl(provider.base_url,provider.endpoints.resolve as string));
+ let requestBody:string|undefined;
+ if(method==="GET"){
+  endpoint.searchParams.set(typeof settings.query_name_parameter==="string"?settings.query_name_parameter:"name",name);
+  endpoint.searchParams.set(typeof settings.query_type_parameter==="string"?settings.query_type_parameter:"type",type);
+ }else requestBody=JSON.stringify({name,type});
+ const response=await fetch(endpoint.toString(),{method,headers,body:requestBody,redirect:"manual",signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw new Error("dns_provider_unavailable");
- const parsed=DnsResponse.safeParse(await response.json());
- if(!parsed.success)throw new Error("dns_response_invalid");
- return parsed.data.answers.filter(answer=>!answer.type||answer.type.toUpperCase()===type).map(answer=>answer.data.replace(/^"|"$/g,"").replace(/\\.$/,"").toLowerCase());
+ const payload=await response.json();
+ const path=typeof settings.response_answers_path==="string"?settings.response_answers_path:"answers";
+ const answers=path.split(".").reduce((value:unknown,key:string)=>value&&typeof value==="object"?(value as Record<string,unknown>)[key]:undefined,payload);
+ if(!Array.isArray(answers))throw new Error("dns_response_invalid");
+ const normalized=answers.map((answer:unknown)=>typeof answer==="string"?{data:answer}:answer).filter((answer:unknown)=>answer&&typeof answer==="object") as Array<{type?:string|number;data?:string}>;
+ if(normalized.some(answer=>typeof answer.data!=="string"))throw new Error("dns_response_invalid");
+ return normalized.filter(answer=>!answer.type||String(answer.type).toUpperCase()===type||({1:"A",5:"CNAME",16:"TXT"} as Record<number,string>)[Number(answer.type)]===type).map(answer=>(answer.data as string).replace(/^"|"$/g,"").replace(/\\.$/,"").toLowerCase());
 };
 type DomainConfig={rootDomain:string;verificationRecordPrefix:string;routingTarget:string|null};
 const domainConfig=async(db:ReturnType<typeof createClient>):Promise<DomainConfig>=>{
@@ -59,10 +75,21 @@ Deno.serve(async req=>{
   const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"domain_ssl"});
   const provider=Array.isArray(providers)?providers.find((v:{provider_key?:string})=>v.provider_key===p.providerKey):null;
   if(providerError||!provider?.webhook_secret)return json(401,{error:"No matching SSL provider webhook binding is configured."});
+  const settings=(provider.settings&&typeof provider.settings==="object"?provider.settings:{}) as Record<string,unknown>;
+  const signatureHeader=typeof settings.webhook_signature_header==="string"?settings.webhook_signature_header:"x-domain-signature";
+  const signaturePrefix=typeof settings.webhook_signature_prefix==="string"?settings.webhook_signature_prefix:"sha256=";
+  const signatureAlgorithm=typeof settings.webhook_signature_algorithm==="string"?settings.webhook_signature_algorithm.toUpperCase():"SHA-256";
+  if(!/^[A-Za-z0-9-]{1,80}$/.test(signatureHeader)||!["SHA-256","SHA-512"].includes(signatureAlgorithm))return json(503,{error:"SSL webhook adapter configuration is invalid."});
+  const signature=(req.headers.get(signatureHeader)??"").replace(new RegExp("^"+signaturePrefix.replace(/[.*+?^${}()|[\]\\]/g,"\\  const provider=Array.isArray(providers)?providers.find((v:{provider_key?:string})=>v.provider_key===p.providerKey):null;
+  if(providerError||!provider?.webhook_secret)return json(401,{error:"No matching SSL provider webhook binding is configured."});
   const signature=(req.headers.get("x-domain-signature")??"").replace(/^sha256=/i,"").toLowerCase();
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(provider.webhook_secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const expected=hex(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(rawBody)));
-  if(!signature||signature.length!==expected.length||![...signature].every((c,i)=>c===expected[i]))return json(401,{error:"Domain provider webhook signature is invalid."});
+  if(!signature||signature.length!==expected.length||![...signature].every((c,i)=>c===expected[i]))return json(401,{error:"Domain provider webhook signature is invalid."});"),"i"),"").toLowerCase();
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(provider.webhook_secret),{name:"HMAC",hash:signatureAlgorithm},false,["sign"]);
+  const expected=hex(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(rawBody)));
+  let difference=signature.length^expected.length;for(let i=0;i<Math.max(signature.length,expected.length);i++)difference|=(signature.charCodeAt(i)||0)^(expected.charCodeAt(i)||0);
+  if(!signature||difference!==0)return json(401,{error:"Domain provider webhook signature is invalid."});
   const {data:current,error:currentError}=await db.from("release_domains").select("id,verification_status").eq("id",p.domainId).maybeSingle();
   if(currentError||!current)return json(404,{error:"Domain registration not found."});
   if(p.state!=="PROVISIONING_SSL"&&current.verification_status!=="PROVISIONING_SSL"&&current.verification_status!=="ACTIVE")return json(409,{error:"SSL callback is not valid for the current domain lifecycle state."});
@@ -142,14 +169,28 @@ Deno.serve(async req=>{
   const provisionMethod=typeof sslSettings.provision_method==="string"?sslSettings.provision_method.toUpperCase():"POST";
   if(!/^[A-Za-z0-9-]{1,80}$/.test(credentialHeader)||!/^[A-Za-z0-9-]{1,80}$/.test(idempotencyHeader)||!["POST","PUT"].includes(provisionMethod))return json(503,{error:"SSL provider adapter configuration is invalid."});
   const provisionHeaders:Record<string,string>={"Content-Type":"application/json","Accept":"application/json",[idempotencyHeader]:"degame-domain:"+domain.id};
-  provisionHeaders[credentialHeader]=credentialPrefix+provider.credential;
-  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:provisionMethod,headers:provisionHeaders,body:JSON.stringify({domain:domain.hostname,domainId:domain.id,verification:"dns_verified",callbackUrl}),redirect:"manual",signal:AbortSignal.timeout(20000)});
+  if(credentialHeader!=="")provisionHeaders[credentialHeader]=credentialPrefix+(typeof provider.credential==="string"?provider.credential:"");
+  if(sslSettings.provision_headers&&typeof sslSettings.provision_headers==="object"&&!Array.isArray(sslSettings.provision_headers)){
+   for(const [key,value] of Object.entries(sslSettings.provision_headers as Record<string,unknown>)){if(!/^[A-Za-z0-9-]{1,80}$/.test(key)||typeof value!=="string")return json(503,{error:"SSL provider adapter headers are invalid."});provisionHeaders[key]=value;}
+  }
+  const defaultPayload={domain:domain.hostname,domainId:domain.id,providerKey:p.providerKey,verification:"dns_verified",callbackUrl};
+  const template=sslSettings.provision_payload&&typeof sslSettings.provision_payload==="object"&&!Array.isArray(sslSettings.provision_payload)?sslSettings.provision_payload:defaultPayload;
+  const replaceTokens=(value:unknown):unknown=>typeof value==="string"?value.replace(/\{\{domain\}\}/g,domain.hostname).replace(/\{\{domainId\}\}/g,domain.id).replace(/\{\{providerKey\}\}/g,p.providerKey).replace(/\{\{callbackUrl\}\}/g,callbackUrl).replace(/\{\{verification\}\}/g,"dns_verified"):Array.isArray(value)?value.map(replaceTokens):value&&typeof value==="object"?Object.fromEntries(Object.entries(value as Record<string,unknown>).map(([key,item])=>[key,replaceTokens(item)])):value;
+  const provision=await fetch(providerUrl(provider.base_url,provider.endpoints.add_domain),{method:provisionMethod,headers:provisionHeaders,body:JSON.stringify(replaceTokens(template)),redirect:"manual",signal:AbortSignal.timeout(20000)});
   if(!provision.ok){const detail=(await provision.text()).slice(0,300);await db.from("release_domains").update({verification_status:"FAILED",ssl_status:"failed",verification_error:"SSL provider rejected domain provisioning: "+detail,updated_at:new Date().toISOString()}).eq("id",domain.id);return json(502,{error:"SSL provisioning provider rejected the domain.",status:"FAILED"});}
   const providerResult=await provision.json().catch(()=>({}));
-  if(providerResult?.status==="active"&&typeof providerResult.certificateExpiresAt==="string"){
-   await db.from("release_domains").update({verification_status:"ACTIVE",status:"active",ssl_status:"active",ssl_certificate_expires_at:providerResult.certificateExpiresAt,updated_at:new Date().toISOString()}).eq("id",domain.id);
-   return json(200,{success:true,verified:true,status:"ACTIVE",providerRequestId:providerResult.id??null});
+  const statusPath=typeof sslSettings.response_status_path==="string"?sslSettings.response_status_path:"status";
+  const expiryPath=typeof sslSettings.response_expiry_path==="string"?sslSettings.response_expiry_path:"certificateExpiresAt";
+  const idPath=typeof sslSettings.response_id_path==="string"?sslSettings.response_id_path:"id";
+  const getPath=(object:unknown,path:string):unknown=>path.split(".").reduce((value:unknown,key:string)=>value&&typeof value==="object"?(value as Record<string,unknown>)[key]:undefined,object);
+  const activeStatus=typeof sslSettings.active_status==="string"?sslSettings.active_status:"active";
+  const responseStatus=getPath(providerResult,statusPath);
+  const certificateExpiresAt=getPath(providerResult,expiryPath);
+  const providerRequestId=getPath(providerResult,idPath);
+  if(responseStatus===activeStatus&&typeof certificateExpiresAt==="string"){
+   await db.from("release_domains").update({verification_status:"ACTIVE",status:"active",ssl_status:"active",ssl_certificate_expires_at:certificateExpiresAt,updated_at:new Date().toISOString()}).eq("id",domain.id);
+   return json(200,{success:true,verified:true,status:"ACTIVE",providerRequestId:typeof providerRequestId==="string"?providerRequestId:null});
   }
-  return json(202,{success:true,verified:true,status:"PROVISIONING_SSL",providerRequestId:typeof providerResult.id==="string"?providerResult.id:null,message:"DNS is verified. Waiting for signed certificate issuance callback."});
+  return json(202,{success:true,verified:true,status:"PROVISIONING_SSL",providerRequestId:typeof providerRequestId==="string"?providerRequestId:null,message:"DNS is verified. Waiting for signed certificate issuance callback."});
  }catch(e){return json(503,{error:"DNS verification service is temporarily unavailable."});}
 });
