@@ -191,7 +191,7 @@ export default function StudioEarnings() {
   return (
     <StudioLayout title="Wallet & Earnings" description="Currency-separated revenue, platform fees, escrow and payouts">
       {dashboardLoading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+        <div role="status" aria-label="Loading wallet and earnings" className="flex justify-center py-16"><Loader2 aria-hidden="true" className="w-6 h-6 animate-spin text-muted-foreground" /></div>
       ) : (
         <div className="space-y-6">
           {loadErrors.length > 0 && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some financial records are unavailable ({loadErrors.join(', ')}). They are not being reported as zero.</p><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Retry</Button></div>}
