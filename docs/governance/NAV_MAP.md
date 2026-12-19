@@ -602,3 +602,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## Screen 8 — Studio title input accessibility (source verified; runtime unverified)
 
 - `StudioSubmit` title input now has an associated label, explicit invalid semantics and a programmatically associated inline error alert. Commit `53beb8a8ed14fdd2bc2d6e7e995b80d326aacd66`, exact read-back PASS. No DB contract changed; accessibility/browser execution NOT TESTED.
+
+
+## Screen 8 — Studio rights declaration control semantics (source verified; runtime unverified)
+
+- `StudioSubmit` rights scope, ownership, holder, exclusivity, territory and prior-screening controls now have associated labels/IDs; the required rights-scope selector exposes required semantics. Commit `cbb330284b9ded8b2bb5617570ac934f5e164540`, exact read-back PASS. No DB contract changed; accessibility/runtime checks NOT TESTED.
