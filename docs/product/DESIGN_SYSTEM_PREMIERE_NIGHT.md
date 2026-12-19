@@ -208,3 +208,7 @@ A design is not accepted solely because it looks polished. Verify:
 
 ## 15. Implementation note
 This is a design target. Existing components and routes must be inventoried first. Reuse and refactor before creating parallel components. Do not infer current implementation from this document.
+
+## 2026-12-19 — Founder confirmation: 17-screen implementation baseline
+
+All 17 supplied M01–M10/D01–D07 references are required. M06/M07 are two confirmations of one canonical live-room screen, not duplicate implementations. Follow this system's semantic tokens: deep-charcoal/dark-cinema surfaces; Admin-configured `brand.primary` for primary actions; red for LIVE/critical state; restrained gold for premium/premiere/member moments. Do not hardcode a replacement primary palette. Preserve Afro-modern cinematic direction, accessibility, responsive compositions and creator-led artwork. This is target clarification, not visual-implementation evidence.
