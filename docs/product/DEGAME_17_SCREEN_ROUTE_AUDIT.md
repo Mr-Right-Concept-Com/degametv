@@ -469,3 +469,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 content screening timezone refinement
 
 `ContentLanding` now reads the existing `event_timezone` field and renders screening dates through the shared timezone-aware formatter in semantic `<time>` markup. Commit `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791` (exact read-back PASS). Live PG read-only confirms the field contract. Static/build, browser and runtime verification remain NOT TESTED; Screen 2 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 2 content media URL boundary
+
+`ContentLanding` now rejects malformed, non-HTTPS and relative poster/trailer URLs before rendering them. Commit `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8` exact read-back PASS. No DB change. URL allow/deny tests and browser/runtime verification remain NOT TESTED; Screen 2 remains PARTIAL / UNVERIFIED.
