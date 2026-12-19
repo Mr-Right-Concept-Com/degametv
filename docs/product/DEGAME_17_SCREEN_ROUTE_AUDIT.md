@@ -372,3 +372,10 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 - Source commit: `dfeba5547dee4297f2ccab5efe8253507c6d4c84`; exact read-back blob: `38cbc9ce0d9f3ed6b6632364cb026a185e249d3f`.
 - T1 exact main-branch read-back PASS. T2 NOT TESTED (no local lint/typecheck/build execution); T3/PG NOT APPLICABLE (no DB contract changed); T4 NOT TESTED; T5 NOT TESTED.
 - Disposition: PARTIALLY_IMPLEMENTED / UNVERIFIED. No visual parity or runtime acceptance is claimed.
+
+## 2026-12-19 — DEG-17-OBI-001D event comment locale correction
+
+- Screen 2 event-detail comment timestamps now use the viewer's runtime locale rather than a hardcoded `en-US` locale.
+- Source commit: `bc07cc9d3d1bb8d7aae0b252241e756d72b04fe7`; exact read-back blob: `61428ebf1b1ed56152a5c4c74577ae394b038a6f`.
+- T1 exact main-branch read-back PASS. T2 NOT TESTED; T3/PG NOT APPLICABLE (presentation-only); T4/T5 NOT TESTED. No database or provider changes.
+- Disposition: PARTIALLY_IMPLEMENTED / UNVERIFIED; verify locale rendering in browser/runtime as part of Screen 2 acceptance.
