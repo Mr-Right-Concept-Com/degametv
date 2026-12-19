@@ -455,3 +455,11 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 - `.github/workflows/migration-replay-reconciled.yml` commit `dd5bb4009cea77ed4ddcca3f677d0cea9ce4eab5` now performs a direct `to_regclass('storage.objects')` check and adds `archived_at` / `is_delete_marker` only to the disposable local replay database after reset. No production path.
 - Live PostgreSQL function `public.refund_personal_wallet_ticket(uuid,text)` writes to `public.personal_wallet_ledger` with `ON CONFLICT(idempotency_key)`, but canonical unique index is `(user_id,idempotency_key)`. This path requires forward-only function correction and explicit production approval; no live mutation performed. Current production privilege read-back still confirms authenticated INSERT/UPDATE/DELETE denied on `personal_wallet_ledger`.
 - Workflow correction is committed/read back; replay has not been rerun. Database/runtime acceptance remains blocked.
+
+
+## 2026-12-19 — Home/discovery source change (DEG-17-OBI-001A)
+
+- Screen 1 route: `/` → `src/pages/Index.tsx` → shared `fetchCatalogRows` adapter → canonical `public_screenings_catalog` / `public_content_catalog` public surfaces.
+- Hero artwork: canonical record `banner_url` / `poster_url` only; if neither is present, a local gradient is used. No hardcoded third-party image URL.
+- Commit: `a23036f4701ba1164bd2966a168c20c0a51a9f50`; exact source read-back blob `1fbcb78e13e82406544107e6e372fa48baa50c5b`.
+- This is a narrow source improvement; route, full data path, visual parity, runtime and authenticated behavior remain unverified under ADR-017.
