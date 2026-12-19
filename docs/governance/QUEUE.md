@@ -782,3 +782,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - `src/components/cinema/LifecycleBanner.tsx` no longer asserts that every ticket holder has already been refunded solely because the event lifecycle is cancelled. It now directs ticket holders to check their order for the latest refund status.
 - Commit `1d27cbf5a5902e69e252f59bbde8c27965f3c09f`; exact read-back blob `9d6f5c4f901b7708412fcde7aeb3b1bc2debe23d` PASS.
 - No DB/payment/ledger/API mutation. T1 PASS; T2/T4/T5 NOT TESTED; PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending cancelled-event/refund-state browser review.
+
+
+### 2026-12-19 — DEG-17-OBI-002G event waitlist route isolation
+
+- `LifecycleBanner` now resets email/joined/submitting state when `screeningId` changes and uses a request-sequence guard so an in-flight join from the previous event cannot mark the newly displayed event as joined.
+- Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`; exact read-back blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec` PASS.
+- Existing `event_waitlist` unique `(screening_id,email)` and anon/authenticated INSERT policy were confirmed read-only earlier; no DB mutation. T1 PASS; T2/T4/T5 NOT TESTED; T3/PG contract inspection PASS. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
