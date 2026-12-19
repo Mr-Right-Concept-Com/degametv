@@ -1520,3 +1520,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Screen 11 / Studio control room: the encoder server URL and one-time stream-key inputs now have stable IDs associated with their visible labels. Password masking and one-time credential handling are unchanged.
 - Commit `fdbd4f6b31b7879eb2711dac91bab307c9241b47`; exact blob `1eca85788e08ea25241670a7ebcb2eeca8f79b5f`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 keyboard, screen-reader and browser checks NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 batch roll-up (ten source slices)
+
+- Commits: 011A `5d2e373e08ab345c326627f42d44b9d176e95446`; 011B `f324b66e89b6c7bd3ff895384ea4f4a01e705329`; 011C `d14f6cc4a202db3232ed169c46acb9b8f394b067`; 011D `175eb604e262d8f068cde85fc48ee8c8591712e5`; 011E `b5abc4503168a277e3d8cfef028c934bd4089ac1`; 011F `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`; 011G `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`; 011H `0cddae1d4bc7a39a55b75738529a099a30dcdf95`; 011I `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`; 011J `fdbd4f6b31b7879eb2711dac91bab307c9241b47`.
+- T1 exact-source read-back PASS for every source commit. T2 NOT TESTED. T3/PG read-only contract confirmation PASS for the existing screening ID and lifecycle RPC return shape; no database mutation. T4/T5 NOT TESTED. No function deployment or workflow run.
+- 10 source slices PARTIALLY_IMPLEMENTED / UNVERIFIED; 0 VERIFIED. Keep Screen 11 as the active cursor. Further preview/telemetry/moderation work is blocked on a verified provider/API contract, not a UI-only placeholder.
