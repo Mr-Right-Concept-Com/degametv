@@ -910,3 +910,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Screen 11 / `/studio/live/manage`: rejected transport/runtime promises from live pricing save and provider stream-termination requests are now caught and logged with stable diagnostics. Pricing failure is explicitly ambiguous and asks the creator to refresh event details before retrying; stream-end failure retains the existing encoder grant/state and asks the creator to refresh provider status before retrying. No optimistic price, ended lifecycle or replay draft is fabricated.
 - Commit `d14f6cc4a202db3232ed169c46acb9b8f394b067`; exact blob `1a7e04f4f2c447ab73fd02198f0be05cb705faf6`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration contract change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4 rejected/ambiguous transport paths NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending mocked network rejection and live non-destructive status refresh tests.
+
+
+### 2026-12-19 — DEG-17-OBI-011D control-room event selector accessibility
+
+- Screen 11 / `/studio/live/manage`: the Creator event selector now has a stable trigger ID associated with its visible label, improving keyboard/screen-reader identification without changing event selection or permission behavior.
+- Commit `175eb604e262d8f068cde85fc48ee8c8591712e5`; exact blob `42e5c21e8d6fdfe2740cd14fab4c455a1cb24435`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 accessibility/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending keyboard and assistive-technology checks.
