@@ -547,3 +547,8 @@ The provider-confirmed lifecycle badge is now a named polite, atomic status regi
 ## 2026-12-19 — Screen 11 control-room action failure recovery
 
 Pricing-save and stream-termination transport failures now have explicit recovery messages and stable diagnostics. The UI does not claim a price change or stream end when the request outcome is ambiguous, and it preserves the encoder grant until provider confirmation. Commit `d14f6cc4a202db3232ed169c46acb9b8f394b067` exact read-back PASS. Static, network-failure and runtime tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 11 event selector accessibility
+
+The Creator event selector now has an associated visible label and stable trigger ID. Commit `175eb604e262d8f068cde85fc48ee8c8591712e5` exact read-back PASS. Keyboard/screen-reader/browser verification NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
