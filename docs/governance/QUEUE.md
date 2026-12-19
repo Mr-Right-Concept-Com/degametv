@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-17-OBI-011K` (PARTIALLY_IMPLEMENTED / UNVERIFIED; stop-the-line pending T2/T4/T5). Screen 11 remains active. The latest slice locks creator-event switching while lifecycle status is pending, unavailable or provider-confirmed active, preventing a creator from losing control of an active stream after reload. Existing provider/API contracts still do not expose authoritative preview, destination health, ingest/audio metrics, moderation/chat/polls; do not add placeholder UI. Earlier Screen 11 slices 011A–011J remain PARTIALLY_IMPLEMENTED / UNVERIFIED. GitHub `main` and the canonical live DeGame database remain the normal development sources of truth; no isolated/disposable DB workflow, destructive production change or deferred migration handoff is permitted.
+**Current cursor:** `DEG-17-OBI-012A` (PARTIALLY_IMPLEMENTED / UNVERIFIED). Screen 11's next preview/telemetry/moderation slices remain blocked until authoritative provider/API contracts exist; do not fabricate controls or metrics. The independent Screen 12 Creator Dashboard cursor is eligible because its existing identity-scoped catalogue, screenings and wallet queries can be hardened without changing Screen 11 provider contracts or financial models. Screen 11 remains PARTIAL / UNVERIFIED; this is a bounded independent route continuation, not screen acceptance.
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
 ## Authoritative scope
@@ -962,3 +962,19 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - T1 exact source read-back PASS for the correction commit. Independent local T2 lint/typecheck/tests/build NOT TESTED; CI telemetry is supplementary, not acceptance. T3/PG NOT APPLICABLE; T4 selector-state/provider-stop interaction NOT TESTED; T5 authenticated browser/runtime NOT TESTED.
 - No database/API/provider/migration contract change. No live DB write, provider activation, Edge Function deployment or manual workflow dispatch.
 - Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Stop-the-line: do not start 011L until the repository typecheck blockers are reconciled and focused authenticated/browser tests have been executed, then record an evidence-backed T2/T4/T5 disposition.
+
+
+### 2026-12-19 — DEG-17-OBI-012A creator dashboard identity-scoped data
+
+- Screen 12 / `/studio`, `src/pages/studio/StudioDashboard.tsx`: dashboard query results are now tagged with the authenticated user ID that loaded them. Until that ID matches the current session, catalogue, screenings, earnings, error summaries and the nested TierUpgradeCard are withheld. Identity loss clears the previous user's dashboard state and the in-flight effect is cancelled. This closes the one-render stale-data window while ProtectedCreatorRoute transitions on sign-out or account switch.
+- Source commits `c066a8885a63dc15ad0253d97a966e04277740e7` and `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`; final blob `e51cf09dc0dbbde475016e5b36c8a1442a6ddde4`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration contract change. Independent local T2 NOT TESTED; GitHub Actions run `50530850937` was queued at last lookup and has not yet provided verification. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED.
+- Status PARTIALLY_IMPLEMENTED / UNVERIFIED. No achievement/badge placeholder was added because the shared canonical registry is not yet implemented.
+
+### Queue refill — next independently buildable slices
+
+- `DEG-17-OBI-012B` — rename the Creator Dashboard's ambiguous `Audience views` metric to `Content views`, matching the existing per-content `view_count` source.
+- `DEG-17-OBI-012C` — expose the existing catalogue/events loading indicators as named status announcements; no new data or state.
+- `DEG-17-OBI-014A` — add identity-generation isolation and sign-out clearing to the existing Studio Team workspace; preserve existing membership roles and server authorization.
+- `DEG-17-OBI-015A` — isolate the existing Wallet & Earnings queries by authenticated identity and clear local payout-form state on identity loss; preserve the canonical wallet ledger and withdrawal RPC.
+- Screen 11's `011L` preview/telemetry/moderation work remains BLOCKED on a verified provider/API contract. Screens 13 and 17 public Page/achievement work remains BLOCKED on canonical Page ownership and shared achievement contracts.
