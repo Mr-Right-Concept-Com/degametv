@@ -647,3 +647,11 @@ The final source state for the Screen 2 nullable-content guard, Screen 3 wallet 
 - The run did not exercise the specific ContentLanding not-found/error states, BuyTicket checkout/payment-return flow, or dashboard sign-out/account-switch isolation. Those feature-specific T4/T5 checks remain open.
 - Final source commits: Screen 2 `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; Screen 3 `27e0a5621287e54210d4a1c312d34e1d376ce650`; Screen 12 `95cc56d5fcfe98644521ccc4e03e7831f1ef68b9`.
 - No database, migration, provider, payment or production-data mutation occurred during this verification.
+
+
+## 2026-12-19 — Screen 12 metric provenance wording (DEG-17-OBI-012B)
+
+The Creator Dashboard metric label now reads “Content views” instead of “Audience views”. The displayed value is a sum of existing per-title view_count fields and does not establish unique audience members. No calculation or data source changed.
+
+- Source: `src/pages/studio/StudioDashboard.tsx`, commit `1622265636dd55c750547dc0fcee7197f73dfcdd`, blob `7b86cb1e0845248b4551b32f2677a70d6fe2f817`; exact read-back PASS.
+- T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 metric/UI verification NOT TESTED. Screen 12 remains PARTIAL / UNVERIFIED.
