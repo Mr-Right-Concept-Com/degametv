@@ -56,6 +56,7 @@ export default function MovieLanding() {
   const [newComment, setNewComment] = useState({ nickname: '', comment: '' });
   const [notifyEmail, setNotifyEmail] = useState('');
   const [notifySubmitted, setNotifySubmitted] = useState(false);
+  const [notifySubmitting, setNotifySubmitting] = useState(false);
   const [submittingComment, setSubmittingComment] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
 
@@ -141,13 +142,38 @@ export default function MovieLanding() {
   };
 
   const handleNotifyMe = async () => {
-    if (!screening || !notifyEmail.includes('@')) return;
+    if (!screening || notifySubmitting) return;
+    const email = z.string().trim().email().max(255).safeParse(notifyEmail);
+    if (!email.success) {
+      toast.error('Enter a valid email address.');
+      return;
+    }
+    setNotifySubmitting(true);
     try {
-      const { error } = await supabase.from('screening_notifications').insert({ screening_id: screening.id, email: notifyEmail.trim() });
-      if (error?.code === '23505') { if (mountedRef.current) { toast.info("You're already subscribed!"); setNotifySubmitted(true); } return; }
+      const { error } = await supabase.from('screening_notifications').insert({
+        screening_id: screening.id,
+        email: email.data,
+      });
+      if (error?.code === '23505') {
+        if (mountedRef.current) {
+          toast.info("You're already subscribed!");
+          setNotifySubmitted(true);
+        }
+        return;
+      }
       if (error) throw error;
-      if (mountedRef.current) { setNotifySubmitted(true); toast.success("We'll notify you when it's available!"); }
-    } catch (error) { if (mountedRef.current) { console.error('screening_notification_submit_failed', error); toast.error('Something went wrong'); } }
+      if (mountedRef.current) {
+        setNotifySubmitted(true);
+        toast.success("We'll notify you when it's available!");
+      }
+    } catch (error) {
+      if (mountedRef.current) {
+        console.error('screening_notification_submit_failed', error);
+        toast.error('Something went wrong. Please try again.');
+      }
+    } finally {
+      if (mountedRef.current) setNotifySubmitting(false);
+    }
   };
 
   if (loading) {
@@ -374,12 +400,17 @@ export default function MovieLanding() {
                 <Input
                   type="email"
                   placeholder="your@email.com"
+                  aria-label="Email address for premiere notifications"
+                  autoComplete="email"
+                  maxLength={255}
+                  required
                   value={notifyEmail}
                   onChange={e => setNotifyEmail(e.target.value)}
                   className="rounded-full h-10"
                 />
-                <Button className="rounded-full" onClick={handleNotifyMe} disabled={!notifyEmail.includes('@')}>
-                  <Bell className="w-4 h-4 mr-1" /> Notify Me
+                <Button className="rounded-full" onClick={handleNotifyMe} disabled={notifySubmitting || !notifyEmail.trim()}>
+                  {notifySubmitting ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Bell className="w-4 h-4 mr-1" />}
+                  {notifySubmitting ? 'Submitting…' : 'Notify Me'}
                 </Button>
               </div>
             )}
