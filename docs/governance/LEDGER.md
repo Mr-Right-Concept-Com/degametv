@@ -1209,3 +1209,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Catalogue/API/schema failures previously cleared the title and rendered the same “not available/unpublished” state as a genuine empty result. The page now retains the distinction, presents a truthful service-failure message, and allows an explicit retry. A successful empty response still uses the unavailable/unpublished state. Existing public catalogue views, guest checkout invocation, and canonical content/screening records are unchanged.
 - **T1:** exact commit diff and source read-back passed. **T2/T4/T5:** not run; no local build/browser/authenticated purchase journey was executed. **T3/PG:** read-only live schema inspection confirmed the source uses the existing `public_content_catalog` and `public_screenings_catalog` views and their published-screening contract; no DB mutation was required.
 - Screen 2 remains PARTIAL/uncertified. No screen or Obi step is certified by this change.
+
+
+## 2026-12-19 — DEG-17-OBI-001A event-timezone rendering
+
+- **Commit:** `60c6195904452a75e27f5b53a6bbcb5a560960c4` — `src/pages/MovieLanding.tsx`.
+- Event detail now reads the canonical `public_screenings_catalog.event_timezone` field and formats screening date/time in the event's configured timezone, with safe viewer-timezone fallback for missing/invalid zone identifiers and a neutral fallback for invalid timestamps.
+- **T1:** exact commit diff and exact-SHA source read-back PASS (blob `e4ec06f08a659e15b13783b3e0e8c34b8aed7990`). **T2:** local lint/typecheck/tests/build NOT RUN (no local execution capability used); GitHub CI is not acceptance authority. **T3/PG:** read-only live PostgreSQL schema inspection confirmed `public_screenings_catalog.event_timezone` exists; five public screening rows currently have `published` status and `upcoming` lifecycle. No DB mutation. **T4:** timezone positive/invalid-zone/invalid-date browser tests NOT RUN. **T5:** runtime/browser execution NOT RUN.
+- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED; screen 2 remains PARTIAL and uncertified. Next: add focused timezone formatting tests and run local static/runtime verification when the supported local environment is available.
