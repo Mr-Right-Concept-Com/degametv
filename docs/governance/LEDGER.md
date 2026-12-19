@@ -1193,3 +1193,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - T1 exact file read-back: passed for the workflow and new migration at current main. T3/PG: the above read-only privilege/type checks passed for inspected contracts. T2: NOT TESTED pending run. T4/T5: NOT TESTED; no authenticated runtime journey executed. No slice is VERIFIED.
 
 **Next:** inspect run `50471505431`; correct remaining local replay/test contract mismatches against canonical production read-back, preserving meaningful assertions and explicitly skipping only unavailable runtime-fixture scenarios. Do not apply the new JSONB correction to production without the separate production-change approval required by the current controls.
+
+## 2026-12-19 — DEG-17-OBI-001A discovery filter correction
+
+- **Commit:** `a2cebfe4f98eda795c3c41822fc7b5026a6ae46f` — `src/pages/Cinema.tsx`.
+- The Live Now & Events filter previously continued rendering the separate films/series catalogue because that section was gated only by schedule mode. It is now hidden for `type=live`, keeping the live/event discovery surface scoped to its selected filter while preserving the unfiltered catalogue on the All view.
+- **T1:** exact-commit diff and source read-back confirm the single-condition change. **T2/T4/T5:** not run; no browser, authenticated user or local build runtime was exercised in this slice. **PG/T3:** read-only inspection of canonical `public_screenings_catalog`, `public_content_catalog` and `channels` contracts was performed; no database change was needed for this UI filter correction.
+- Live schema check confirms `channels` is a generic channel table with `tenant_id`, name/slug and stream fields; it is not sufficient evidence of a canonical Creator/Page storefront contract. Do not wire a Creator storefront to it without confirming ownership, publication and public-read semantics. No DDL or production data changed.
+- Screen 1 remains PARTIAL and uncertified. The founder-approved 17-screen/Obi programme continues under the independent bypass; all certification remains subject to ADR-017 and the DB/security gate.
