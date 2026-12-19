@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { formatScreeningDate } from '../../src/lib/events/format-screening-date';
+import { formatScreeningDate, formatScreeningTime } from '../../src/lib/events/format-screening-date';
 
 test('formats event dates in the configured IANA timezone', () => {
   const formatted = formatScreeningDate('2026-12-20T18:00:00.000Z', 'Africa/Lagos', 'en-US');
@@ -17,4 +17,22 @@ test('falls back to the viewer timezone when the configured timezone is invalid'
 
 test('does not fabricate a date for malformed timestamps', () => {
   expect(formatScreeningDate('not-a-date', 'Africa/Lagos', 'en-US')).toBeNull();
+});
+
+test('formats event times in the configured IANA timezone', () => {
+  const formatted = formatScreeningTime('2026-12-20T18:00:00.000Z', 'Africa/Lagos', 'en-US');
+
+  expect(formatted).toContain('7:00 PM');
+  expect(formatted).toContain('GMT+1');
+});
+
+test('falls back to the viewer timezone when the configured time zone is invalid', () => {
+  const value = '2026-12-20T18:00:00.000Z';
+
+  expect(formatScreeningTime(value, 'Invalid/Timezone', 'en-US'))
+    .toBe(formatScreeningTime(value, undefined, 'en-US'));
+});
+
+test('does not fabricate a time for malformed timestamps', () => {
+  expect(formatScreeningTime('not-a-date', 'Africa/Lagos', 'en-US')).toBeNull();
 });
