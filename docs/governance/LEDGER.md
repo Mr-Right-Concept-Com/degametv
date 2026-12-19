@@ -1564,8 +1564,9 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 
 - **File/route:** `src/pages/ContentLanding.tsx` — `/content/:id`.
 - **Change:** moved existing loading, load-error and not-found returns before poster/trailer property access on nullable content.
-- **Source:** initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; correction commit `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final blob `ef777599700a9fbc40d88ace1dbaaa107f9e4b30`; exact read-back PASS. The initial push build `50531033363` failed on an unterminated USD fallback string; the correction restores the complete expression.
-- **T1:** PASS. **T2:** local checks NOT TESTED; follow-up workflow `50531179541` queued. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
+- **Source:** initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; currency fallback correction `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final render-tail cleanup `22ad0c89d91b7b8600a44ed3f19dd64a8b10e470`; final blob `3de18b25673224e7ce58fd09f06523be50f69088`; exact read-back PASS.
+- **Build telemetry:** `50531033363` failed on the initial truncated currency fallback. `50531179541` failed on a duplicated render tail in the intermediate correction. The final cleanup removes that tail; post-cleanup build not yet observed.
+- **T1:** PASS. **T2:** local checks NOT TESTED; post-cleanup CI pending. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
 - No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
 
 ### 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
@@ -1573,5 +1574,5 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **File/route:** `src/pages/BuyTicket.tsx` — `/buy/:slug`.
 - **Change:** replaced the Supabase RPC `PromiseLike` `.then().catch().finally()` chain with an async IIFE using `await` and `try/catch/finally`. Existing Zod validation, active flag, currency resolution, wallet state and failure recovery are retained.
 - **Source:** commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact read-back PASS.
-- **T1:** PASS. **T2:** local checks NOT TESTED; workflow `50531033363` failed at build before typecheck, follow-up `50531179541` queued. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
+- **T1:** PASS. **T2:** local checks NOT TESTED; both prior workflows failed at ContentLanding build before typecheck. A post-cleanup build/typecheck run is pending. **T3/PG:** NOT APPLICABLE. **T4/T5:** NOT TESTED.
 - No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
