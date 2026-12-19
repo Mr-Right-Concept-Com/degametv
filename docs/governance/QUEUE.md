@@ -875,3 +875,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Screen 9 / Studio event creation: event date, start time, admission price, replay price and replay-access-hours controls now have associated labels and stable IDs. The admission-model choice group is labelled by its visible heading; admission-price validation exposes invalid semantics and an associated alert.
 - Commit `a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d`; exact blob `ed3bda2e7bf30928f11692ac502d0b5dd4351139`; T1 exact read-back PASS.
 - No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending keyboard/axe/browser verification.
+
+
+### 2026-12-19 — DEG-17-OBI-010A live encoder provisioning failure recovery
+
+- Screen 10 / Studio Live setup: rejected network/runtime promises from the existing `media-provider-control` provisioning call are now caught, logged with a stable diagnostic, and surfaced as an ambiguous provisioning state. Creators are told to refresh event status before retrying; the existing persisted idempotency key and provider capability boundary are preserved. Success copy no longer names a specific provider.
+- Commit `27300d6906dd972afc0d4b7303f1ae0263e81691`; exact blob `07fee0c9288cbd8aaed9c2f9601f318488f94ea3`; T1 exact read-back PASS.
+- No DB/API/provider activation/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; real provider, timeout, idempotent retry and device/encoder tests remain open.
