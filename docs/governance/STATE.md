@@ -1128,3 +1128,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Live database read-only verification: canonical project healthy; PostgreSQL 17.6; 283 migration records; canonical public screening/content catalog views exist. No migration was needed for the initial source-only screen slice.
 - First active programme slice: Screen 1 Home/discovery / Obi step 1. Commit `a23036f4701ba1164bd2966a168c20c0a51a9f50` removes the hardcoded external hero-image fallback; exact blob read-back `1fbcb78e13e82406544107e6e372fa48baa50c5b`.
 - Status: PARTIALLY IMPLEMENTED / UNVERIFIED. T1 read-back PASS; T2/T4/T5 not run. DEG-BASE-002 and DEG-DB-A2-001 remain open in parallel but do not block independent 17-screen/Obi work. Continue with next eligible screen 1/2 slice using existing canonical catalog/event contracts; Page storefront remains gated by its canonical ownership/publication contract.
+
+
+## 2026-12-19 — DEG-17-OBI-001B event-timezone formatter extraction
+
+- Extracted the event-date formatting behavior from `src/pages/MovieLanding.tsx` into `src/lib/events/format-screening-date.ts`. The shared formatter uses the configured IANA timezone where valid, falls back to the viewer runtime timezone for missing/invalid zone identifiers, and returns null for malformed timestamps rather than fabricating a date.
+- Added `tests/e2e/event-timezone.spec.ts` with three Playwright assertions: Africa/Lagos formatting, invalid-zone fallback equivalence and malformed-date handling.
+- Commits: `817e4222ecae96900f40cb6ee38b94b3601b62fc`, `78556eed090699aef62bc7ae7c3be2ecb210733b`, `42f234d0c7bf44a3f123afe8ac0cad1a586a637c`.
+- T1 exact main-branch read-back PASS for all three files. T2 NOT TESTED (no local test/build execution); T4 NOT TESTED (tests committed but not run); T5 NOT TESTED (no browser runtime).
+- Read-only canonical DB evidence: PostgreSQL 17.6, 283 migration records, `public_screenings_catalog.event_timezone` present, five published/upcoming screenings. No schema or data mutation; no migration required for this source-only slice.
+- **Disposition:** Screen 2 PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: execute focused Playwright test, lint, typecheck and build in supported local environment, then exercise the event-detail route. No further slice is marked complete from this work.
