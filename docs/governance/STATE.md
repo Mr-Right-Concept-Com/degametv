@@ -1086,3 +1086,9 @@ Founder confirms all 17 reference screens as required targets, to be tackled end
 ### Governance synchronization commit references
 
 The 2026-12-19 scope update was committed as individual main-branch file commits. The complete reference list is recorded in [LEDGER.md](./LEDGER.md); the final ledger synchronization commit is `f5a51b8d30a3986958e484cc391a76d711b1d502`. No application implementation or runtime verification is claimed.
+
+## 2026-12-19 — Parallel bypass recorded; wallet payment mode reconciled
+
+- **Founder-approved independent bypass:** `DEG-17-OBI-001` may proceed in parallel with `DEG-BASE-002`, starting with `DEG-17-OBI-001A` (discovery, event detail, Creator/Page storefronts). Reason: the screens are independent of the database security work. No screen or Obi step counts as certified until the DB/security gate closes.
+- `DEG-BASE-002` remains IN_PROGRESS. Done today: wallet payment mode migration `20261219084241` (commit `177f3efb`, applied and read back on live); local reconcile migration renamed to its live version `20261219083038` (commit `52ec6bc1`). Still open: SQL security test fixtures and remaining permission gaps, local Supabase lint/test evidence, wallet purchase/refund E2E.
+- Build: phone build error repaired in `1a97d921`. See LEDGER for evidence and limitations.
