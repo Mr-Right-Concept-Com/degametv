@@ -695,3 +695,10 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Encoder credential field semantics (source verified; runtime unverified)
 
 - Encoder server URL and one-time stream-key inputs in `StudioLive` now have visible labels associated with stable control IDs; password masking remains intact. Commit `fdbd4f6b31b7879eb2711dac91bab307c9241b47`, exact source read-back PASS. Keyboard/screen-reader/browser checks NOT TESTED.
+
+
+## Screen 11 batch map — Studio control room
+
+- `/studio/live/manage` → `src/pages/studio/StudioLive.tsx`; sidebar `src/components/studio/StudioSidebar.tsx` now targets the canonical manage route. Lifecycle RPC remains `get_my_live_stream_lifecycle(uuid)`; stop operation remains `media-provider-control`, now also accepting screening-scoped stop requests resolved against authenticated creator ownership. Existing `live_streams.screening_id` UUID contract confirmed read-only.
+- Source slices 011A–011J: poll serialization; lifecycle live-region semantics; pricing/stop error recovery; event selector label; sidebar route correction; ambiguous provisioning copy; server-side stop by screening after reload; authoritative lifecycle times; encoder credential labels. Exact SHAs are in QUEUE/LEDGER.
+- T1 PASS; T2/T4/T5 NOT TESTED; T3/PG read-only contract check only. No schema or provider change; Edge Function not deployed. Screen 11 remains PARTIAL / UNVERIFIED. Missing preview/health/telemetry/moderation/polls are not inferred or fabricated.
