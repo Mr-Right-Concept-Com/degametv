@@ -584,3 +584,19 @@ The encoder server URL and one-time stream-key inputs now have associated visibl
 - Commits: 011A `5d2e373e08ab345c326627f42d44b9d176e95446`; 011B `f324b66e89b6c7bd3ff895384ea4f4a01e705329`; 011C `d14f6cc4a202db3232ed169c46acb9b8f394b067`; 011D `175eb604e262d8f068cde85fc48ee8c8591712e5`; 011E `b5abc4503168a277e3d8cfef028c934bd4089ac1`; 011F `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`; 011G `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`; 011H `0cddae1d4bc7a39a55b75738529a099a30dcdf95`; 011I `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`; 011J `fdbd4f6b31b7879eb2711dac91bab307c9241b47`.
 - All ten source commits read back exactly. No build, Deno, unit, browser, authenticated, provider or device tests were run. Live PG checks were read-only; no schema changes or function deployment.
 - Screen 11 remains PARTIAL / UNVERIFIED. The source improvements do not provide the missing reference capabilities (live preview, destination health, ingest/audio metrics, moderation/chat/polls); these need authoritative provider/API contracts and separate verification.
+
+
+### Screen 11 batch slice index
+
+- `DEG-17-OBI-011A` — lifecycle poll overlap guard — `5d2e373e08ab345c326627f42d44b9d176e95446`.
+- `DEG-17-OBI-011B` — accessible lifecycle status region — `f324b66e89b6c7bd3ff895384ea4f4a01e705329`.
+- `DEG-17-OBI-011C` — pricing/stop transport failure recovery — `d14f6cc4a202db3232ed169c46acb9b8f394b067`.
+- `DEG-17-OBI-011D` — event selector label association — `175eb604e262d8f068cde85fc48ee8c8591712e5`.
+- `DEG-17-OBI-011E` — Studio sidebar control-room route — `b5abc4503168a277e3d8cfef028c934bd4089ac1`.
+- `DEG-17-OBI-011F` — ambiguous encoder provisioning recovery — `0d0349ebcba0b18f6da4ca0e5117d17a42d76263`.
+- `DEG-17-OBI-011G` — server-side creator-owned stop by screening — `db83bbe9c6f3c8b5d7b2e9ed23ad1e3e7e522903`.
+- `DEG-17-OBI-011H` — restore end-stream action after page reload — `0cddae1d4bc7a39a55b75738529a099a30dcdf95`.
+- `DEG-17-OBI-011I` — authoritative lifecycle timing — `81f73775b0ccbbbfd9a1d075aba12b5c66f957a4`.
+- `DEG-17-OBI-011J` — encoder credential label association — `fdbd4f6b31b7879eb2711dac91bab307c9241b47`.
+
+All ten are source-verified only; none is certified complete. Screen 11 remains PARTIAL / UNVERIFIED pending T2/T4/T5 and provider-backed control-room reference parity.
