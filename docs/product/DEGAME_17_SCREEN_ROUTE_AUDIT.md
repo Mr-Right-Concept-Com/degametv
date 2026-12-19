@@ -604,8 +604,9 @@ All ten are source-verified only; none is certified complete. Screen 11 remains 
 
 ## 2026-12-19 — Screen 11 active-broadcast event selection lock (DEG-17-OBI-011K)
 
-The Studio Live control room now prevents changing the selected creator event while the existing provider lifecycle check is pending/unavailable or confirms an active provider-managed broadcast. This protects the recoverable stop path after page reload. The guard uses only the existing lifecycle RPC state; it does not invent encoder telemetry or change provider behavior.
+The Studio Live control room prevents changing the selected creator event while the existing provider lifecycle check is pending/unavailable or confirms an active provider-managed broadcast. This protects the recoverable stop path after page reload. The guard uses only the existing lifecycle RPC state; it does not invent encoder telemetry or change provider behavior.
 
 - File: `src/pages/studio/StudioLive.tsx`
-- Commit: `8224c526f5c3465470c9d06fc7532207ad72832b`; blob: `0c4cca6f0582a3712cf5147666ddecd46a4773a6`; exact source read-back PASS.
-- T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 11 remains PARTIAL / UNVERIFIED. Focused component/browser tests and actual authenticated runtime verification are still required.
+- Initial implementation commit: `8224c526f5c3465470c9d06fc7532207ad72832b`; initial blob: `0c4cca6f0582a3712cf5147666ddecd46a4773a6`.
+- Correction commit: `33328cdc6a644d003174ca8cfa40ff6991d1aeaf`; corrected blob: `ad3030b0b042f1c31c9760c96d1aa5306604e88a`; exact source read-back PASS. The first source commit's push build failed due to a missing JSX `</SelectContent>` close tag; the correction restores it. No post-fix build result is available.
+- T2 independent local static/build checks NOT TESTED; T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 11 remains PARTIAL / UNVERIFIED. Focused component/browser tests and actual authenticated runtime verification are still required.
