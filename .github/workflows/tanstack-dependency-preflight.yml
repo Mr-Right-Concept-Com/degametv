@@ -10,20 +10,26 @@ on:
       - vite.config.ts
       - vercel.json
       - tsconfig*.json
-      - src/**
+      - src/routes/**
+      - src/components/routing/**
+      - src/components/auth/ProtectedCreatorRoute.tsx
+      - src/components/auth/FeatureGate.tsx
+      - src/lib/routing/**
+      - src/hooks/useAuth.tsx
+      - src/App.tsx
+      - src/main.tsx
       - scripts/tanstack-start-smoke.mjs
       - scripts/audit-router-imports.mjs
       - scripts/generate-native-tanstack-routes.mjs
-      - tests/e2e/**
+      - tests/e2e/tanstack-authenticated-navigation.spec.ts
       - playwright.config.ts
-      - .github/workflows/tanstack-dependency-preflight.yml
 
 permissions:
   contents: write
 
 concurrency:
-  group: tanstack-dependency-preflight
-  cancel-in-progress: false
+  group: tanstack-dependency-preflight-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lockfile-and-build:
