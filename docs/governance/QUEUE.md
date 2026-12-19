@@ -803,3 +803,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - `MovieLanding` now invalidates in-flight notification submissions on event route change, clears submitting/confirmation state and closes a trailer dialog when the event changes. A stale response from the prior event can no longer confirm subscription for the newly displayed event.
 - Commit `fd15989f314e26891947707d97b0761fae24b58f`; exact read-back blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` PASS.
 - Existing `screening_notifications` unique `(screening_id,email)` contract previously read-only confirmed; no DB change. T1 PASS; T2/T4/T5 NOT TESTED; T3/PG contract inspection PASS. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-001E Home premiere event-timezone parity
+
+- Added `formatScreeningTime` to the shared event date utility and covered configured IANA timezone, invalid-zone fallback and malformed timestamp behavior in `tests/e2e/event-timezone.spec.ts`. Home (`src/pages/Index.tsx`) now selects `public_screenings_catalog.event_timezone` and formats premiere times in the event's configured timezone rather than the viewer's local timezone.
+- Commits: utility `061f82e964531c2308ed57d52f2d6b1d6db26dae` (blob `0cd407fe3684c9fd82e9f469fb2249451d501f23`); tests `a81aeabf1dc08f0781c21f6754b94ab387c7c27e` then locale-portability refinement `92694a77dba4a80dad36b640c120b0924979b7fc` (final blob `11144acab019a6e8c96066984915ec2151247e90`); Home integration `d4fc2f66ddc51db354644296a1616073e1e6c782` (blob `56978ac972833b1f29b88238d7446d834bdc4990`). Exact final read-back PASS for all three files.
+- Canonical live PG read-only check confirms `public_screenings_catalog.event_timezone` is text; no schema/data mutation. T1 PASS; T2 NOT TESTED (Playwright/static/build not executed); T3/PG read-only field presence PASS; T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
