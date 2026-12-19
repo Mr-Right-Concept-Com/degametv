@@ -758,3 +758,11 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **Behavior:** team data is gated by authenticated owner ID and request generation. Sign-out clears prior account/team/invitation/event/banner state; old responses and stale action completions are ignored. Invite/banner form drafts reset on identity change. Existing creator-onboarding server-side role and membership authorization remains unchanged.
 - **Source:** `DEG-17-OBI-014A`, commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; T1 PASS.
 - **Verification:** T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 14 remains PARTIAL / UNVERIFIED pending authenticated role and identity-switch tests.
+
+
+## 2026-12-19 — Screen 15 Wallet & Earnings identity isolation
+
+- **Route/file:** `/studio/earnings` → `src/pages/studio/StudioEarnings.tsx`.
+- **Behavior:** balance, withdrawal, contribution and error state is gated by authenticated owner ID and request generation. Identity loss clears all financial arrays and local payout details; stale requests/actions cannot overwrite the new session. Existing wallet ledger, withdrawal RPC and refund function are unchanged.
+- **Source:** `DEG-17-OBI-015A`, commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`, blob `bec7334152f80937c3ada32eea67d32258b10dd1`; T1 PASS.
+- **Topology:** no database/RLS/RPC/provider/migration change. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 15 remains PARTIAL / UNVERIFIED pending financial E2E and identity-switch tests.
