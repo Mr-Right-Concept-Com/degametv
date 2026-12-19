@@ -655,3 +655,8 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Screen 11 — Studio control-room lifecycle poll (source verified; runtime unverified)
 
 - `src/pages/studio/StudioLive.tsx`: `get_my_live_stream_lifecycle` polling now permits only one in-flight request per selected screening, preventing slow RPC calls from accumulating on the five-second interval. Existing effect cleanup guards stale updates after route/event change. Commit `5d2e373e08ab345c326627f42d44b9d176e95446`, exact source read-back PASS. No DB/API contract changed; T2/T4/T5 NOT TESTED.
+
+
+## Screen 11 — Broadcast lifecycle accessibility (source verified; runtime unverified)
+
+- `src/pages/studio/StudioLive.tsx` exposes provider-confirmed lifecycle changes in a named, polite, atomic status region; focus is not moved. Commit `f324b66e89b6c7bd3ff895384ea4f4a01e705329`, exact source read-back PASS. No DB contract changed; screen-reader/axe/browser checks NOT TESTED.
