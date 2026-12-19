@@ -563,3 +563,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## 2026-12-19 — Screen 2 event media source boundary
 
 - `MovieLanding` restricts poster/banner/trailer/cast/gallery media URLs to absolute HTTPS before rendering. Commit `1753363317b16563bd9b2008b731599fb0f27e00`, blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b` exact read-back PASS. No DB change. T2/T4/T5 NOT TESTED; partial/unverified.
+
+
+## 2026-12-19 — Screen 2 notification and trailer route state
+
+- Event changes now invalidate prior notification requests, clear submitting/confirmation state and close a trailer dialog left open on the previous event. Commit `fd15989f314e26891947707d97b0761fae24b58f`, blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` exact read-back PASS. No DB change. T2/T4/T5 NOT TESTED; partial/unverified.
