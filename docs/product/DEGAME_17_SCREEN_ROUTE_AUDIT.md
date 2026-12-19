@@ -449,3 +449,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 2 event media URL boundary
 
 `DEG-17-OBI-002H` validates event media sources as absolute HTTPS URLs before rendering poster, banner, trailer, cast and gallery assets. Invalid/unsafe schemes are suppressed. Commit `1753363317b16563bd9b2008b731599fb0f27e00`; exact blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b` read-back PASS. No DB/API contract changed; T2/T4/T5 not tested. Add URL allow/deny tests and browser validation before acceptance.
+
+
+## 2026-12-19 — Screen 2 route-scoped async state
+
+`DEG-17-OBI-002I` protects the event notification request from stale completion after route changes, resets notification state and closes any open trailer dialog when the event changes. Commit `fd15989f314e26891947707d97b0761fae24b58f`; exact blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` read-back PASS. No DB mutation; T2/T4/T5 not tested.
