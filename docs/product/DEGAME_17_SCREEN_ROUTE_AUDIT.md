@@ -532,3 +532,8 @@ Studio Live encoder provisioning now ignores stale asynchronous results after th
 | DEG-17-OBI-010B | `/studio/live/manage` — stale encoder request isolation; same file | `ee129150ef5e8648e046367abdb97331879f917d` | PARTIAL / UNVERIFIED |
 
 All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was read-only for the two applicable schema contracts and not applicable to the remaining source-only changes. No migration, database write, provider activation or deployment occurred.
+
+
+## 2026-12-19 — Screen 11 control-room lifecycle polling
+
+The Studio Live control-room lifecycle poll now skips interval ticks while a prior RPC request is still in flight, preventing overlapping status calls during slow responses. Existing provider-authoritative lifecycle RPC and effect cleanup are preserved. Commit `5d2e373e08ab345c326627f42d44b9d176e95446`, exact read-back PASS. Static, delayed-RPC, authenticated and browser/runtime tests NOT TESTED; Screen 11 remains PARTIAL / UNVERIFIED.
