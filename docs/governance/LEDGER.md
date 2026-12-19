@@ -1226,3 +1226,19 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **T1:** exact-commit workflow read-back PASS (SHA `dd5bb4009cea77ed4ddcca3f677d0cea9ce4eab5`). **T2:** not rerun; no new Actions run triggered. **T3/PG:** not applicable to workflow source; canonical DB was inspected read-only. **T4/T5:** not applicable to workflow code; no local runtime executed.
 - Replay `50471505431` also exposed independent baseline lint failure in `refund_personal_wallet_ticket`: its `ON CONFLICT(idempotency_key)` target does not match canonical unique index `(user_id,idempotency_key)`. Live PostgreSQL read-back confirmed both the function body and composite unique index. This is a production function correctness defect requiring a reviewed forward-only migration and explicit production-change approval; no migration or production mutation was made. Other security tests remain failing on baseline/fixture contract mismatches and need individual reconciliation.
 - **Disposition:** workflow fix IMPLEMENTED / UNVERIFIED pending replay. `DEG-DB-A2-001` remains IN_PROGRESS / BLOCKED. Stop before repairing the live refund function or changing production schema; the necessary production migration is an approval gate.
+
+
+## 2026-12-19 — DEG-17-OBI-001A — Home hero provider-neutral fallback
+
+- Slice: Screen 1 Home/discovery; Obi step 1 entry journey.
+- Repository: `Mr-Right-Concept-Com/degametv`, `main`.
+- Commit: `a23036f4701ba1164bd2966a168c20c0a51a9f50`.
+- Changed path: `src/pages/Index.tsx` only.
+- Change: removed the hardcoded external Unsplash fallback URL. Use the canonical catalogue's banner/poster when present; otherwise use a local cinematic gradient.
+- T1: PASS — fetched the exact commit; blob SHA `1fbcb78e13e82406544107e6e372fa48baa50c5b`; exact read-back confirmed no Unsplash URL and dynamic catalogue hero remains.
+- PG/T3: read-only canonical DB query PASS — database `postgres`, PostgreSQL `17.6`, migration ledger count `283`, both `public.public_screenings_catalog` and `public.public_content_catalog` exist. No DB contract changed; no migration required or applied for this source-only change.
+- T2: NOT TESTED — no local lint/typecheck/unit/build run.
+- T4: NOT TESTED — no browser/functional/authenticated journey run.
+- T5: NOT TESTED — no app runtime/device execution.
+- CI telemetry: not used as acceptance evidence.
+- Disposition: PARTIALLY IMPLEMENTED / UNVERIFIED; do not mark Screen 1 or Obi step 1 complete.
