@@ -679,3 +679,16 @@ Split each workstream into small eligible slices and single-file commits per Mas
 ADR-021 is accepted and supersedes conflicting historical workflow notes: no isolated/disposable DB is to be used as the normal development, migration replay or verification target; the canonical live DeGame DB and GitHub `main` are reconciled together. Each DB-affecting slice must carry its forward-only migration, apply it to the canonical live DB in the same slice, and immediately verify the live schema/ledger/security contracts. No real customer/financial/identity records may be mutated for fixtures; destructive operations still require specific approval.
 
 **Execution cursor:** keep DEG-BASE-002 and DEG-DB-A2-001 open as parallel reconciliation work, but do not let them block independent 17-screen/Obi work. Continue `DEG-17-OBI-001A` now from the existing canonical public catalogue/event contracts, then proceed to other independent screen slices and map them to Obi steps. Creator/Page storefronts remain specifically blocked until a safe canonical Page ownership/publication contract is defined. A screen is not certified until ADR-017 T1–T5 + PG evidence is complete.
+
+## 2026-12-19 — DEG-17-OBI-001B execution disposition
+
+- **Scope:** Screen 2 Event/Premiere Details; Obi viewer discovery journey. Extract the event-timezone formatter into a shared pure utility and add focused coverage for configured IANA timezone, invalid-zone fallback and malformed timestamps.
+- **Status:** PARTIALLY_IMPLEMENTED / UNVERIFIED. Source and test files are committed and read back; the Playwright tests have not been executed in this connector environment.
+- **Commits:** `817e4222ecae96900f40cb6ee38b94b3601b62fc` (shared formatter), `78556eed090699aef62bc7ae7c3be2ecb210733b` (MovieLanding integration), `42f234d0c7bf44a3f123afe8ac0cad1a586a637c` (focused tests).
+- **T1:** PASS — exact main-branch file read-backs match the committed blobs.
+- **T2:** NOT TESTED — no local npm/Playwright execution available through the connected GitHub interface; no CI run is treated as acceptance.
+- **T3/PG:** PASS for read-only contract presence — canonical PostgreSQL 17.6 reports 283 migration records, `public_screenings_catalog.event_timezone` exists, and five published/upcoming screenings are visible. No database change was needed.
+- **T4:** NOT TESTED — new test cases are committed but not executed; no browser journey run.
+- **T5:** NOT TESTED — no app/browser runtime execution.
+- **Next action:** Run `npx playwright test tests/e2e/event-timezone.spec.ts`, then the applicable lint/typecheck/build and event-detail browser checks in the supported local environment. Keep Screen 2 and Obi journey uncertified until T1–T5/PG are evidenced.
+- **Independent work:** DEG-BASE-002 and DEG-DB-A2-001 remain separate. Page storefront remains gated by canonical Page ownership/publication contracts; do not fabricate a public Page route.
