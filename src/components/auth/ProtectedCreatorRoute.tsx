@@ -7,6 +7,7 @@ import { hasStudioCapability, type StudioCapability, type StudioTeamRole } from 
 import { Loader2 } from 'lucide-react';
 
 type CreatorAccess = 'checking' | 'allowed' | 'apply' | 'signin' | 'error';
+type AccessIdentity = { userId: string | null; pathname: string };
 
 const ROUTE_CAPABILITIES: Array<{ matches: (path: string) => boolean; capability: StudioCapability }> = [
   { matches: path => path === '/studio/team', capability: 'manage_team' },
@@ -26,21 +27,31 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
   const userId = user?.id;
   const location = useLocation();
   const [access, setAccess] = useState<CreatorAccess>('checking');
+  const [accessIdentity, setAccessIdentity] = useState<AccessIdentity | null>(null);
 
   useEffect(() => {
     let active = true;
+    const identity: AccessIdentity = { userId: userId ?? null, pathname: location.pathname };
 
     if (authLoading) {
       setAccess('checking');
+      setAccessIdentity(null);
       return () => { active = false; };
     }
 
     if (!userId) {
       setAccess('signin');
+      setAccessIdentity(identity);
       return () => { active = false; };
     }
 
     setAccess('checking');
+    setAccessIdentity(null);
+    const resolveAccess = (next: CreatorAccess) => {
+      if (!active) return;
+      setAccess(next);
+      setAccessIdentity(identity);
+    };
 
     const verify = async () => {
       try {
@@ -53,7 +64,7 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
         if (roleError) throw roleError;
         const roleSet = new Set((roles ?? []).map(row => row.role));
         if (roleSet.has('super_admin') || roleSet.has('platform_admin')) {
-          if (active) setAccess('allowed');
+          resolveAccess('allowed');
           return;
         }
 
@@ -64,7 +75,7 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
         if (!membershipAccess.ok) throw new Error(membershipAccess.error ?? 'Studio access could not be verified.');
         const approvedStudio = (membershipAccess.data?.studios ?? []).find(studio => studio.status === 'approved');
         if (!approvedStudio) {
-          if (active) setAccess('apply');
+          resolveAccess('apply');
           return;
         }
 
@@ -77,9 +88,9 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
           { isAccountOwner: approvedStudio.isOwner, role },
           capability,
         );
-        if (active) setAccess(permitted ? 'allowed' : 'apply');
+        resolveAccess(permitted ? 'allowed' : 'apply');
       } catch {
-        if (active) setAccess('error');
+        resolveAccess('error');
       }
     };
 
@@ -87,7 +98,13 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [userId, authLoading, location.pathname]);
 
-  if (authLoading || access === 'checking') {
+  const accessIdentityMatches = Boolean(
+    accessIdentity &&
+    accessIdentity.userId === (userId ?? null) &&
+    accessIdentity.pathname === location.pathname,
+  );
+
+  if (authLoading || !accessIdentityMatches || access === 'checking') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background" role="status" aria-label="Checking creator access">
         <Loader2 className="w-8 h-8 animate-spin text-primary" aria-hidden="true" />
