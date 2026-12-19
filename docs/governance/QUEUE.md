@@ -824,3 +824,10 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Screen 2 `ContentLanding` now selects `public_screenings_catalog.event_timezone` and formats screening dates through the shared timezone-aware formatter, with semantic `<time dateTime>` markup and a safe malformed-date fallback.
 - Source commit `3a0b233ef87c94b2971c8d5bd82d9f3b130d1791`; blob `25437447ed6fc9a67623e1c82efeeac4ae490059`; exact T1 read-back PASS. Live PG read-only confirms the selected fields/types; no DB change.
 - T2/T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Continue Screen 2 refinement only with existing canonical public catalogue contracts; do not claim runtime acceptance.
+
+
+### 2026-12-19 — DEG-17-OBI-002K content media URL boundary
+
+- Screen 2 `ContentLanding` now accepts poster and trailer sources only when they parse as absolute HTTPS URLs. Invalid, malformed and non-HTTPS values are suppressed; an unavailable poster uses the existing neutral artwork fallback and an invalid trailer is not linked.
+- Commit `fd67b6e4767cf7371e7c4125f389e13e5bc21ce8`; exact blob `7d2dae543e7a0a8f1a80f75afb000f5cdc28e8ec`; T1 exact read-back PASS.
+- No database/API/provider/migration change. T2 NOT TESTED (local static/test/build unavailable); T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED; add allow/deny URL tests and browser validation before acceptance.
