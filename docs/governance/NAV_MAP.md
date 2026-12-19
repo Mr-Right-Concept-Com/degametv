@@ -766,3 +766,16 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **Behavior:** balance, withdrawal, contribution and error state is gated by authenticated owner ID and request generation. Identity loss clears all financial arrays and local payout details; stale requests/actions cannot overwrite the new session. Existing wallet ledger, withdrawal RPC and refund function are unchanged.
 - **Source:** `DEG-17-OBI-015A`, commit `35d028a63cb8c38aa8fe1cd34ae0f0c69f30796f`, blob `bec7334152f80937c3ada32eea67d32258b10dd1`; T1 PASS.
 - **Topology:** no database/RLS/RPC/provider/migration change. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. Screen 15 remains PARTIAL / UNVERIFIED pending financial E2E and identity-switch tests.
+
+
+## 2026-12-19 — Screen 15 Wallet & Earnings loading accessibility
+
+- **Route/file:** `/studio/earnings` → `src/pages/studio/StudioEarnings.tsx`.
+- **Behavior:** existing financial loading indicator exposes a named `role=status` region; spinner SVG is decorative. No financial state changes.
+- **Source:** `DEG-17-OBI-015B`, commit `9f57a6641c3221a11d1f16c7d053fcd72ff7b58d`, blob `035673f8439fd124fbe24f3c50de9d9152f334fa`; T1 PASS. T2 local NOT TESTED; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. PARTIAL / UNVERIFIED.
+
+## 2026-12-19 — Ten-slice batch navigation roll-up
+
+- Ten source/governance slices completed: `011K`, `012A`, `012B`, `012C`, `014A`, `015A`, `015B`, `002L`, `003F`, `DEG-CI-008`.
+- Earlier workflow `50531317889` passed build, TypeScript, SSR/PWA smoke and TanStack navigation E2E for the then-current source; final page-level changes still require one manual current-main preflight.
+- Stop after that controlled preflight and evidence read-back. Feature-specific authenticated E2E and accessibility verification remain open.
