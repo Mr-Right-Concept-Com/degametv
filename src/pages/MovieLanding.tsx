@@ -18,6 +18,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { LifecycleBanner } from '@/components/cinema/LifecycleBanner';
 import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
+import { formatScreeningDate } from '@/lib/events/format-screening-date';
 
 const castMemberSchema = z.object({ name: z.string(), character: z.string().optional().default(''), photo_url: z.string().optional() }).passthrough();
 const screeningRowSchema = z.object({
@@ -119,22 +120,6 @@ export default function MovieLanding() {
   }, [slug, reloadKey]);
 
   const retryLoad = () => setReloadKey(key => key + 1);
-
-  const formatScreeningDate = (value: string, timeZone?: string | null) => {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-    const options: Intl.DateTimeFormatOptions = {
-      year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit',
-      ...(timeZone ? { timeZone, timeZoneName: 'short' as const } : { timeZoneName: 'short' as const }),
-    };
-    try {
-      return new Intl.DateTimeFormat(undefined, options).format(date);
-    } catch {
-      return new Intl.DateTimeFormat(undefined, {
-        year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
-      }).format(date);
-    }
-  };
 
   const handleSubmitComment = async () => {
     if (!screening || !newComment.nickname.trim() || !newComment.comment.trim()) return;
