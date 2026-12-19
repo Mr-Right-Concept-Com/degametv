@@ -1138,3 +1138,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - T1 exact main-branch read-back PASS for all three files. T2 NOT TESTED (no local test/build execution); T4 NOT TESTED (tests committed but not run); T5 NOT TESTED (no browser runtime).
 - Read-only canonical DB evidence: PostgreSQL 17.6, 283 migration records, `public_screenings_catalog.event_timezone` present, five published/upcoming screenings. No schema or data mutation; no migration required for this source-only slice.
 - **Disposition:** Screen 2 PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: execute focused Playwright test, lint, typecheck and build in supported local environment, then exercise the event-detail route. No further slice is marked complete from this work.
+
+## 2026-12-19 — DEG-17-OBI-001C Home semantic surface tokens
+
+- Screen 1 Home/discovery: replaced the Home live-rail and cinematic hero's literal charcoal/black background utility values with the existing semantic `background` and `card` surface tokens. Catalogue-supplied artwork remains the only hero image source; the gradient remains the fallback.
+- Source commit: `dfeba5547dee4297f2ccab5efe8253507c6d4c84`; exact read-back blob: `38cbc9ce0d9f3ed6b6632364cb026a185e249d3f`.
+- T1 exact main-branch read-back PASS. T2 NOT TESTED (no local lint/typecheck/build execution); T3/PG NOT APPLICABLE (no DB contract changed); T4 NOT TESTED; T5 NOT TESTED.
+- Disposition: PARTIALLY_IMPLEMENTED / UNVERIFIED. No visual parity or runtime acceptance is claimed.
