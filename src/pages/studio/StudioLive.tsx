@@ -35,6 +35,12 @@ const isBroadcastLifecycle = (value: unknown): value is BroadcastLifecycle => {
     && (row.actual_ended_at === null || typeof row.actual_ended_at === 'string');
 };
 
+const formatLifecycleTimestamp = (value: string | null) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleString();
+};
+
 const lifecycleLabels: Record<string, string> = {
   DRAFT: 'Draft — not provisioned',
   SCHEDULED: 'Scheduled',
@@ -256,6 +262,11 @@ export default function StudioLive() {
               <div className="flex items-center gap-2" role="status" aria-live="polite" aria-atomic="true" aria-label="Broadcast lifecycle status">
                 {lifecycleLoading ? <Badge variant="outline">Checking provider status…</Badge> : lifecycleError ? <Badge variant="destructive">Status unavailable</Badge> : broadcastLifecycle ? <Badge variant={broadcastLifecycle.lifecycle_status === 'LIVE' ? 'destructive' : ['ARCHIVED', 'CANCELLED'].includes(broadcastLifecycle.lifecycle_status) ? 'secondary' : 'outline'}>{lifecycleLabels[broadcastLifecycle.lifecycle_status] ?? broadcastLifecycle.lifecycle_status.replace(/_/g, ' ')}</Badge> : <Badge variant={status === 'ended' ? 'secondary' : status === 'scheduled' ? 'default' : 'outline'}>{status === 'scheduled' ? 'Provisioned — awaiting encoder ingest' : status === 'ended' ? 'Provider confirmed ended' : 'Not provisioned'}</Badge>}
               </div>
+              {broadcastLifecycle && (broadcastLifecycle.actual_started_at || broadcastLifecycle.actual_ended_at || (broadcastLifecycle.lifecycle_status === 'ENCODER_DISCONNECTED' && broadcastLifecycle.reconnect_grace_expires_at)) && <div className="space-y-1 text-xs text-muted-foreground" aria-label="Stream timing details">
+                {broadcastLifecycle.actual_started_at && formatLifecycleTimestamp(broadcastLifecycle.actual_started_at) && <p>Started <time dateTime={broadcastLifecycle.actual_started_at}>{formatLifecycleTimestamp(broadcastLifecycle.actual_started_at)}</time></p>}
+                {broadcastLifecycle.actual_ended_at && formatLifecycleTimestamp(broadcastLifecycle.actual_ended_at) && <p>Ended <time dateTime={broadcastLifecycle.actual_ended_at}>{formatLifecycleTimestamp(broadcastLifecycle.actual_ended_at)}</time></p>}
+                {broadcastLifecycle.lifecycle_status === 'ENCODER_DISCONNECTED' && broadcastLifecycle.reconnect_grace_expires_at && formatLifecycleTimestamp(broadcastLifecycle.reconnect_grace_expires_at) && <p>Reconnect window ends <time dateTime={broadcastLifecycle.reconnect_grace_expires_at}>{formatLifecycleTimestamp(broadcastLifecycle.reconnect_grace_expires_at)}</time></p>}
+              </div>}
               {replayDraftId && <Button asChild variant="outline"><Link to="/studio/movies">Open replay draft in catalogue</Link></Button>}
               {provisioningNotice && <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">{provisioningNotice}</p>}
               {grant ? <div className="space-y-3 rounded-xl border p-4">
