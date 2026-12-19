@@ -558,3 +558,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## 2026-12-19 — Screen 2 waitlist lifecycle
 
 - `LifecycleBanner` now resets waitlist input and confirmation state per screening and ignores stale prior-screening submissions. Commit `c59f021ac2f0e26e7bf0bea3ec0cf10f184918cf`, blob `e6ee71a35b673e816719b831a957ea7eefd0c4ec` exact read-back PASS. Existing event_waitlist schema/index/policy read-back PASS; no DB change. T2/T4/T5 NOT TESTED; partial/unverified.
+
+
+## 2026-12-19 — Screen 2 event media source boundary
+
+- `MovieLanding` restricts poster/banner/trailer/cast/gallery media URLs to absolute HTTPS before rendering. Commit `1753363317b16563bd9b2008b731599fb0f27e00`, blob `9a35974bd7db157a2432e8ff45d10f266c2c1a3b` exact read-back PASS. No DB change. T2/T4/T5 NOT TESTED; partial/unverified.
