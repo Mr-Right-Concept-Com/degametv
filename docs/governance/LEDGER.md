@@ -1242,3 +1242,13 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - T5: NOT TESTED — no app runtime/device execution.
 - CI telemetry: not used as acceptance evidence.
 - Disposition: PARTIALLY IMPLEMENTED / UNVERIFIED; do not mark Screen 1 or Obi step 1 complete.
+
+
+## 2026-12-19 — DEG-17-OBI-001B — shared event-timezone formatter
+
+- Added `src/lib/events/format-screening-date.ts` (commit `817e4222ecae96900f40cb6ee38b94b3601b62fc`; blob `e384532a263a3df89752c8b7ca9b4108574dfbe3`).
+- Integrated it into `src/pages/MovieLanding.tsx` (commit `78556eed090699aef62bc7ae7c3be2ecb210733b`; blob `d170135936cab269f965ff77a1c6531945498cd4`).
+- Added `tests/e2e/event-timezone.spec.ts` (commit `42f234d0c7bf44a3f123afe8ac0cad1a586a637c`; blob `60fc8ac9f8d25d604ab87a4b853ce66ed0c2ae46`).
+- T1: exact main-branch source read-back PASS for each changed file. T2: NOT TESTED; no local execution available. T3/PG: read-only canonical PostgreSQL 17.6 query PASS — migration count 283; event_timezone column present; five published/upcoming screenings. No migration or DB mutation. T4: NOT TESTED; tests added but not executed. T5: NOT TESTED; browser/runtime not run.
+- CI/deployment telemetry was not used as acceptance evidence. No screen or Obi step is certified by this slice.
+- Disposition: PARTIALLY_IMPLEMENTED / UNVERIFIED. Next: run focused Playwright test plus lint/typecheck/build and browser journey in supported runtime.
