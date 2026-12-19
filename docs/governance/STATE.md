@@ -1351,3 +1351,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Screen 11 / `/studio/live/manage`: the existing provider-confirmed lifecycle poll now prevents overlapping `get_my_live_stream_lifecycle` RPC requests. A slow response can no longer accumulate concurrent five-second poll requests; the next poll proceeds after the active request settles. The existing effect cleanup still prevents state updates after event change/unmount, and loading state is cleared in the request finalizer.
 - Commit `5d2e373e08ab345c326627f42d44b9d176e95446`; exact blob `8c1977f232400c338648f3f70666802c5d129177`; exact-commit T1 read-back PASS.
 - No DB/API/provider/migration change; existing lifecycle RPC and provider-authoritative status remain unchanged. T2 lint/typecheck/tests/build NOT TESTED (no local execution interface in this connected GitHub session); T3/PG NOT APPLICABLE; T4 overlapping/slow-RPC behavior NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED. Next verification: deterministic delayed-RPC test proving one in-flight request, follow-up poll after settlement, and no post-cleanup state update.
+
+
+### 2026-12-19 — DEG-17-OBI-011B accessible broadcast lifecycle announcements
+
+- Screen 11 / `/studio/live/manage`: the provider-confirmed broadcast lifecycle badge is now exposed as a polite, atomic status region with an accessible name. State changes such as encoder connected/disconnected, live, ending and replay processing can be announced without forcing focus movement. No lifecycle state is inferred or changed.
+- Commit `f324b66e89b6c7bd3ff895384ea4f4a01e705329`; exact blob `4f46a29f0b5bbb3e3b019b8d26d0f1f9197af2d0`; exact-commit T1 read-back PASS.
+- No DB/API/provider/migration change. T2 NOT TESTED; T3/PG NOT APPLICABLE; T4 screen-reader announcement behavior NOT TESTED; T5 browser/runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending axe and assistive-technology validation.
