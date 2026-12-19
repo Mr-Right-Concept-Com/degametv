@@ -484,3 +484,8 @@ The event-timezone formatter is now shared at `src/lib/events/format-screening-d
 ## 2026-12-19 — Screen 8 Studio title-field accessibility
 
 The Studio Create title input now has an associated label, `aria-invalid`, and an `aria-describedby` link to its inline error alert. Commit `53beb8a8ed14fdd2bc2d6e7e995b80d326aacd66` exact read-back PASS. Accessibility/runtime checks NOT TESTED; Screen 8 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 8 rights declaration accessibility
+
+The Studio Create rights scope, ownership, holder, exclusivity, territory and prior-screening controls now have associated labels/IDs; required scope is exposed to assistive technology. Commit `cbb330284b9ded8b2bb5617570ac934f5e164540` exact read-back PASS. Axe/keyboard/screen-reader/runtime checks NOT TESTED; Screen 8 remains PARTIAL / UNVERIFIED.
