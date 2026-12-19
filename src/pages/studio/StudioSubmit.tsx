@@ -598,13 +598,13 @@ export default function StudioSubmit() {
         </Tabs>
         <div className="max-w-3xl mx-auto">
         {/* Steps */}
-        <div className="flex items-center gap-2 mb-8">
+        <div className="flex items-center gap-2 mb-8" role="group" aria-label="Creation progress">
           {[2, 3].map(s => (
             <div key={s} className="flex items-center gap-2">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${step >= s ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}>
                 {step > s ? '✓' : s}
               </div>
-              <span className={`text-xs font-medium hidden sm:block ${step === s ? 'text-foreground' : 'text-muted-foreground'}`}>
+              <span aria-current={step === s ? 'step' : undefined} className={`text-xs font-medium hidden sm:block ${step === s ? 'text-foreground' : 'text-muted-foreground'}`}>
                 {s === 2 ? 'Project' : 'Assets'}
               </span>
               {s < 3 && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
