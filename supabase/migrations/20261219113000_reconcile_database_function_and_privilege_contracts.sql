@@ -75,12 +75,9 @@ BEGIN
 END
 $migration$;
 
--- Storage metadata is part of the existing archive/ownership security contract.
--- Add only the exact production columns used by current authorization functions.
-ALTER TABLE IF EXISTS storage.objects
-  ADD COLUMN IF NOT EXISTS archived_at timestamptz;
-ALTER TABLE IF EXISTS storage.objects
-  ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
+-- Supabase-managed storage metadata is deliberately not altered by this migration.
+-- The isolated replay harness must provision its managed storage schema from the
+-- same storage extension version as production; archive checks remain unchanged.
 
 -- Recreate the exact uniqueness contracts in clean baseline replay. On production
 -- these indexes already exist; IF NOT EXISTS leaves them untouched.
