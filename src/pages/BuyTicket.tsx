@@ -783,13 +783,13 @@ export default function BuyTicket() {
                 </div>
                 <h2 className="text-xl font-bold mb-1">You're In! 🎉</h2>
                 <p className="text-sm text-muted-foreground mb-5">
-                  {confirmation.emailSent ? `A watch link was sent to ${email}.` : `Email delivery is not configured. Use the secure watch link below for ${email}.`}
+                  {confirmation.emailSent ? `A watch link was sent to ${email}.` : `Email delivery has not been confirmed. Use the secure watch link below for ${email}.`}
                 </p>
 
                 <div className="bg-secondary/50 p-4 rounded-xl mb-5 text-left space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Movie</span><span className="font-medium">{screening.title}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Location</span><span className="capitalize">{location}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span className="font-bold text-primary">{symbol}{total.toLocaleString()}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Total charged</span><span className="font-bold text-primary">{confirmation.currency || currency} {Number(confirmation.price ?? total).toLocaleString()}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Ticket</span><span className="font-mono text-xs">{confirmation.ticketCode}</span></div>
                 </div>
 
