@@ -736,3 +736,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - **Open Screen 3 contract:** seat selection/hold is not yet wired into checkout. Live `reserve_screening_seat` requires authenticated `auth.uid()` and exactly one verified ticket/pending-order binding. Do not create a guessed guest flow or claim a hold. Trace the existing pending-order/auth path before adding checkout seat selection. Preserve the server's atomic uniqueness contract.
 - **No screen/Obi step certified.** Screens 1–4 remain partial until full T1–T5 + PG evidence. Creator/Page storefronts remain gated by canonical Page ownership/publication contract.
 
+
+
+### 2026-12-19 — DEG-17-OBI-002A event-route state isolation
+
+- Screen 2 / Event Details: `src/pages/MovieLanding.tsx` now clears prior event comments, draft comment input and notification-subscription success state whenever the route slug changes. This prevents content from the previous event being shown while the next event loads.
+- Source commit `3f081455097770d0b47a97daba4392630e0b295a`; exact read-back blob `93607a249e5c826e3329bf483484fb8ac8005e5f` (PASS).
+- T2 static/build and T4 route-transition test NOT TESTED; T3/PG NOT APPLICABLE (presentation state only); T5 runtime NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- Next: run local static/build and a browser test that switches between two event slugs and asserts comments/notification state do not leak. Do not certify Screen 2 until ADR-017 T1–T5 + PG evidence is complete.
