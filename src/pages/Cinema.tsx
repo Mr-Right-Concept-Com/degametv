@@ -110,7 +110,7 @@ function CinemaContent() {
         </div>
 
         {loadError && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 p-4 text-sm text-destructive"><p>{loadError}</p><Button type="button" variant="outline" size="sm" onClick={retryCatalogue}>Try again</Button></div>}
-        {!isScheduleView && !loading && (
+        {!isScheduleView && contentFilter !== 'live' && !loading && (
           <section id="catalogue" className="mb-12">
             <div className="mb-5 flex items-end justify-between gap-3">
               <div><h2 className="text-xl font-semibold">Explore the catalogue</h2><p className="text-sm text-muted-foreground">Films, series, episodes, shorts, trailers and on-demand titles from approved creators.</p></div>
