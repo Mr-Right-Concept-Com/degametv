@@ -860,3 +860,11 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Screen 8 `StudioSubmit`: the two-step Project/Assets indicator is now exposed as a labelled creation-progress group, and the active step carries `aria-current="step"`. No workflow state or navigation behavior changed.
 - Commit `773fa5712af57876fd74ed88abdb128cf73f1d15`; exact blob `857e84799ec3c4925031a87c3d27c64c3762fcb3`; T1 exact read-back PASS.
 - No DB/API/provider/migration change. T2/T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Status PARTIALLY_IMPLEMENTED / UNVERIFIED pending accessibility/runtime execution.
+
+
+### 2026-12-19 — DEG-17-OBI-008E creator identity gate failure semantics
+
+- Screen 8 `StudioSubmit`: a rejected/failed profile lookup is now distinguished from a successful lookup showing an unverified identity. Lookup failure logs a technical diagnostic and tells the creator that verification could not be checked; an actual non-verified status retains the existing approval-required message. Both paths fail closed before content creation.
+- Commit `446856b3582909b352df25989be6051df7e8ca4c`; exact blob `713516eb6b9ada9465d38d328540e6530483b9e5`; T1 exact read-back PASS.
+- Canonical PostgreSQL 17.6 read-only check confirmed `profiles.kyc_status` exists as `text` and authenticated SELECT table privilege is present. No DB mutation. This did not test row-level behavior or real identity states.
+- T2 NOT TESTED; T3/PG READ-ONLY schema/privilege check PASS; T4 NOT TESTED (query failure vs unverified-state paths not executed); T5 NOT TESTED. Status PARTIALLY_IMPLEMENTED / UNVERIFIED.
