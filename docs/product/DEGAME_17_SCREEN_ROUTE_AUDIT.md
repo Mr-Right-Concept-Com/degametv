@@ -504,3 +504,8 @@ The Studio submission gate now distinguishes profile-query failure from a confir
 ## 2026-12-19 — Screen 9 event schedule/pricing accessibility
 
 Studio event date/time, admission price, replay price and replay-window controls now have associated labels; admission model is labelled and price errors are announced. Commit `a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d` exact read-back PASS. Keyboard/axe/browser tests NOT TESTED; Screen 9 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 10 encoder provisioning failure recovery
+
+The Studio Live setup now catches rejected provisioning calls and tells the creator to refresh event status before retrying, while preserving the existing idempotency key and provider capability boundary. Success copy is provider-neutral. Commit `27300d6906dd972afc0d4b7303f1ae0263e81691` exact read-back PASS. Real provider, timeout/retry and runtime verification NOT TESTED; Screen 10 remains PARTIAL / UNVERIFIED.
