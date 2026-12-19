@@ -1446,20 +1446,20 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 ## 2026-12-19 — DEG-17-OBI-002L ContentLanding nullable content guard
 
 - **Route/file:** `/content/:id` — `src/pages/ContentLanding.tsx`.
-- **Change:** loading, service-error and confirmed not-found guards now execute before reading poster/trailer properties from nullable `content`. No state, data source or not-found meaning changed.
-- **Source:** commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; blob `f3b5847934c07a2303da5c9366a45bb3df72b670`; exact read-back PASS.
-- **Verification:** T1 PASS; independent local T2 NOT TESTED; workflow `50531021789` cancelled before a result; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- **Change:** loading, service-error and confirmed not-found guards now execute before reading poster/trailer properties from nullable `content`. Existing not-found semantics remain unchanged.
+- **Source evidence:** initial commit `d59d82c04715b202512e8ffdde8d531e4e3af1bb`; follow-up correction commit `6ddcdd07bb74f0f795fd90a0459bff23c5ae8512`; final blob `ef777599700a9fbc40d88ace1dbaaa107f9e4b30`; exact read-back PASS. The initial change's push build `50531033363` failed on an unterminated currency fallback string; the follow-up restores the complete USD fallback.
+- **Verification:** T1 PASS; independent local T2 NOT TESTED. Follow-up workflow `50531179541` queued at last lookup; no post-fix result yet. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
 
 ## 2026-12-19 — DEG-17-OBI-003F BuyTicket wallet-balance PromiseLike handling
 
 - **Route/file:** `/buy/:slug` — `src/pages/BuyTicket.tsx`.
-- **Change:** the existing personal-wallet balance RPC now uses an async IIFE with `await` and `try/catch/finally`, rather than calling Promise methods absent from Supabase's `PromiseLike<void>` contract. Existing Zod response validation, active-effect guard, currency selection and retryable error state are preserved.
-- **Source:** commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact read-back PASS.
-- **Verification:** T1 PASS; independent local T2 NOT TESTED; workflow `50531033363` pending at last lookup; T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+- **Change:** the personal-wallet balance RPC now uses an async IIFE with `await` and `try/catch/finally`, rather than calling Promise methods absent from Supabase's `PromiseLike<void>` contract. Existing Zod response validation, active-effect guard, currency selection and retryable error state are preserved.
+- **Source evidence:** commit `27e0a5621287e54210d4a1c312d34e1d376ce650`; blob `b3a108d3e424e3da6d321b099641dc3ba750e0ff`; exact read-back PASS.
+- **Verification:** T1 PASS; independent local T2 NOT TESTED. Workflow `50531033363` failed at build before typecheck; follow-up workflow `50531179541` queued and is expected to verify both source fixes. T3/PG NOT APPLICABLE; T4/T5 NOT TESTED. No DB/API/provider/migration changes. PARTIALLY_IMPLEMENTED / UNVERIFIED.
 
 ## Current execution cursor — 2026-12-19
 
-1. `DEG-17-OBI-002L` and `DEG-17-OBI-003F` are source-corrected, awaiting a post-fix project typecheck/build and focused Screen 2/3 regression evidence.
+1. `DEG-17-OBI-002L` and `DEG-17-OBI-003F` are source-corrected and awaiting follow-up build/typecheck workflow `50531179541`; no T4/T5 evidence exists yet.
 2. `DEG-17-OBI-012A` Creator Dashboard identity isolation is committed and PARTIALLY_IMPLEMENTED / UNVERIFIED.
 3. Next queued independent slices after the static gate: `DEG-17-OBI-012B`, `012C`, `014A`, `015A`.
 4. Screen 11 remaining preview/telemetry/moderation work is blocked on authoritative provider/API contracts. Screen 13/17 Page/achievement work remains blocked on canonical Page ownership and achievement registry contracts.
