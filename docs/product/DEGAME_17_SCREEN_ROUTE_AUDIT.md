@@ -499,3 +499,8 @@ The Project/Assets indicator in `StudioSubmit` now has a labelled progress group
 ## 2026-12-19 — Screen 8 Creator identity gate failure semantics
 
 The Studio submission gate now distinguishes profile-query failure from a confirmed non-verified identity and fails closed in both cases with accurate messaging. Commit `446856b3582909b352df25989be6051df7e8ca4c` exact read-back PASS. PG read-only confirms `profiles.kyc_status` exists and authenticated SELECT privilege is present; row-level behavior not tested. Screen 8 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 9 event schedule/pricing accessibility
+
+Studio event date/time, admission price, replay price and replay-window controls now have associated labels; admission model is labelled and price errors are announced. Commit `a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d` exact read-back PASS. Keyboard/axe/browser tests NOT TESTED; Screen 9 remains PARTIAL / UNVERIFIED.
