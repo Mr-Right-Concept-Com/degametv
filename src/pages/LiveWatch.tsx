@@ -56,7 +56,8 @@ export default function LiveWatch() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!streamId) { setStreamSummary(null); return; }
+    setStreamSummary(null);
+    if (!streamId) return;
     let active = true;
     void supabase.from('live_streams').select('id,title,description,thumbnail_url,viewer_count,lifecycle_status').eq('id', streamId).maybeSingle().then(({ data, error }) => {
       if (!active) return;
@@ -67,7 +68,9 @@ export default function LiveWatch() {
   }, [streamId]);
 
   useEffect(() => {
-    if (!streamId) { setCommunityScreeningId(null); setCommunityHost(false); return; }
+    setCommunityScreeningId(null);
+    setCommunityHost(false);
+    if (!streamId) return;
     let active = true;
     void (async () => {
       try {
@@ -108,7 +111,11 @@ export default function LiveWatch() {
         hls.loadSource(grant.data.playbackUrl);
         hls.attachMedia(video);
         hls.on(Hls.Events.ERROR, (_event, detail) => {
-          if (detail.fatal && active) setError('The secure stream could not be loaded. Please refresh and try again.');
+          if (detail.fatal && active) {
+            hls.destroy();
+            if (hlsRef.current === hls) hlsRef.current = null;
+            setError('The secure stream could not be loaded. Please refresh and try again.');
+          }
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = grant.data.playbackUrl;
