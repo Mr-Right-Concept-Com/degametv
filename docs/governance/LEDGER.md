@@ -1595,3 +1595,12 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Source:** commit `ddcbaa88281c84ea58101ec5b738231c57da4c6a`; blob `827a8ac2228edf6f495d38f6bf91012ce5c54f0c`; exact read-back PASS.
 - **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE. **T4/T5:** screen-reader, keyboard and authenticated browser checks NOT TESTED.
 - No DB/API/provider/migration change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+### 2026-12-19 — DEG-17-OBI-014A Studio Team identity-generation isolation
+
+- **File/route:** `src/pages/studio/StudioTeam.tsx` — `/studio/team`.
+- **Change:** introduced identity-aware request generations and data-owner gating. Stale loads cannot write state after user/account change; sign-out clears team/account/invitation/event/banner data. Invite and banner drafts reset on identity change; stale invite/role/revoke/banner action completions are ignored. A named loading status hides previous-user data until the current user's workspace is ready.
+- **Source:** commits `4937e2de8c268592d9392adedbb46ee5b286be99` and `042e4591c6ac70f32211052fc2522146a23af642`; final blob `6d0ee55883991fdabb1830edf9179f14149d6a18`; exact read-back PASS.
+- **T1:** PASS. **T2:** local checks NOT TESTED; manual post-batch preflight planned. **T3/PG:** NOT APPLICABLE — no schema, query contract, grant, RLS, RPC or migration changed. **T4:** owner/admin/member/invitation permission and identity-switch tests NOT TESTED. **T5:** authenticated browser/runtime NOT TESTED.
+- Existing creator-onboarding server authorization remains the authority. PARTIALLY_IMPLEMENTED / UNVERIFIED.
