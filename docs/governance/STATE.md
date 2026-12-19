@@ -1248,3 +1248,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - `src/pages/MovieLanding.tsx` invalidates stale in-flight notification requests on event changes, resets notification submitting/confirmation state, and closes an open trailer dialog when the route changes.
 - Commit `fd15989f314e26891947707d97b0761fae24b58f`; exact blob `b3a1f75501cf3c6c6a75ccd28c92aa1b13a54558` PASS.
 - T1 PASS; T2/T4/T5 NOT TESTED. T3/PG: existing screening_notifications unique index/insert policy previously read-only verified; no DB change. PARTIALLY_IMPLEMENTED / UNVERIFIED.
+
+
+## 2026-12-19 — DEG-17-OBI-001E Home premiere event-timezone parity
+
+- Added shared `formatScreeningTime`; extended the existing timezone Playwright suite with configured-zone, invalid-zone fallback and malformed-date cases; Home now requests and renders the event's configured timezone.
+- Exact source read-backs PASS: utility commit `061f82e964531c2308ed57d52f2d6b1d6db26dae`, blob `0cd407fe3684c9fd82e9f469fb2249451d501f23`; tests final commit `92694a77dba4a80dad36b640c120b0924979b7fc`, blob `11144acab019a6e8c96066984915ec2151247e90`; Home commit `d4fc2f66ddc51db354644296a1616073e1e6c782`, blob `56978ac972833b1f29b88238d7446d834bdc4990`.
+- T1 PASS. T2 NOT TESTED; T3/PG read-only PASS: canonical public catalogue exposes `event_timezone` text; no DB mutation. T4/T5 NOT TESTED. PARTIALLY_IMPLEMENTED / UNVERIFIED.
