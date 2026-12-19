@@ -622,3 +622,8 @@ Founder confirms all 17 reference screens. Exact inventory/source gaps remain in
 ## Screen 9 — Studio event schedule/pricing controls (source verified; runtime unverified)
 
 - `StudioSubmit` event date/time, admission price, replay price and replay window controls have associated labels/IDs; the admission-model choice group uses its visible heading as its accessible name. Commit `a46ddd4f9d1fb6c2c223187437abe7bc8ab6ea9d`, exact read-back PASS. No DB change; accessibility/runtime checks NOT TESTED.
+
+
+## Screen 10 — Studio Live encoder provisioning recovery (source verified; provider/runtime unverified)
+
+- `StudioSubmit` catches rejected `media-provider-control` provisioning requests, records a stable diagnostic, presents an ambiguous status and asks the creator to refresh before retrying. Existing persisted idempotency key is retained; no provider is activated. Commit `27300d6906dd972afc0d4b7303f1ae0263e81691`, exact read-back PASS. T2/T4/T5 NOT TESTED.
