@@ -608,5 +608,6 @@ The Studio Live control room prevents changing the selected creator event while 
 
 - File: `src/pages/studio/StudioLive.tsx`
 - Initial implementation commit: `8224c526f5c3465470c9d06fc7532207ad72832b`; initial blob: `0c4cca6f0582a3712cf5147666ddecd46a4773a6`.
-- Correction commit: `33328cdc6a644d003174ca8cfa40ff6991d1aeaf`; corrected blob: `ad3030b0b042f1c31c9760c96d1aa5306604e88a`; exact source read-back PASS. The first source commit's push build failed due to a missing JSX `</SelectContent>` close tag; the correction restores it. No post-fix build result is available.
-- T2 independent local static/build checks NOT TESTED; T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 11 remains PARTIAL / UNVERIFIED. Focused component/browser tests and actual authenticated runtime verification are still required.
+- Correction commit: `33328cdc6a644d003174ca8cfa40ff6991d1aeaf`; corrected blob: `ad3030b0b042f1c31c9760c96d1aa5306604e88a`; exact source read-back PASS. The first push build failed due to the missing JSX close tag; the correction restores it.
+- Follow-up workflow `50530542497`: production build PASS; project typecheck FAILED on unrelated `BuyTicket.tsx:213` (TS2339) and `ContentLanding.tsx:196-197` (TS18047). SSR smoke and Playwright/E2E steps were skipped. CI is supplementary, not acceptance evidence.
+- Independent local T2 NOT TESTED; T4/T5 NOT TESTED; T3/PG NOT APPLICABLE. Screen 11 remains PARTIAL / UNVERIFIED. Resolve project typecheck blockers and execute focused component/browser tests plus authenticated runtime verification before continuing.
