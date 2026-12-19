@@ -489,3 +489,8 @@ The Studio Create title input now has an associated label, `aria-invalid`, and a
 ## 2026-12-19 — Screen 8 rights declaration accessibility
 
 The Studio Create rights scope, ownership, holder, exclusivity, territory and prior-screening controls now have associated labels/IDs; required scope is exposed to assistive technology. Commit `cbb330284b9ded8b2bb5617570ac934f5e164540` exact read-back PASS. Axe/keyboard/screen-reader/runtime checks NOT TESTED; Screen 8 remains PARTIAL / UNVERIFIED.
+
+
+## 2026-12-19 — Screen 8 creation progress accessibility
+
+The Project/Assets indicator in `StudioSubmit` now has a labelled progress group and announces the current step with `aria-current="step"`. Commit `773fa5712af57876fd74ed88abdb128cf73f1d15` exact read-back PASS. Accessibility/runtime checks NOT TESTED; Screen 8 remains PARTIAL / UNVERIFIED.
