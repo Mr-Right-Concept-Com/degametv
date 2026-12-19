@@ -68,6 +68,7 @@ export default function MovieLanding() {
   const [notifyEmail, setNotifyEmail] = useState('');
   const [notifySubmitted, setNotifySubmitted] = useState(false);
   const [notifySubmitting, setNotifySubmitting] = useState(false);
+  const notifyRequestSequence = useRef(0);
   const [submittingComment, setSubmittingComment] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
 
@@ -84,6 +85,9 @@ export default function MovieLanding() {
     setCommentsLoadError(false);
     setNewComment({ nickname: '', comment: '' });
     setNotifySubmitted(false);
+    notifyRequestSequence.current += 1;
+    setNotifySubmitting(false);
+    setTrailerOpen(false);
     const load = async () => {
       try {
         let resolvedSlug = slug;
@@ -167,6 +171,7 @@ export default function MovieLanding() {
       toast.error('Enter a valid email address.');
       return;
     }
+    const requestId = ++notifyRequestSequence.current;
     setNotifySubmitting(true);
     try {
       const { error } = await supabase.from('screening_notifications').insert({
@@ -174,24 +179,24 @@ export default function MovieLanding() {
         email: email.data,
       });
       if (error?.code === '23505') {
-        if (mountedRef.current) {
+        if (mountedRef.current && notifyRequestSequence.current === requestId) {
           toast.info("You're already subscribed!");
           setNotifySubmitted(true);
         }
         return;
       }
       if (error) throw error;
-      if (mountedRef.current) {
+      if (mountedRef.current && notifyRequestSequence.current === requestId) {
         setNotifySubmitted(true);
         toast.success("We'll notify you when it's available!");
       }
     } catch (error) {
-      if (mountedRef.current) {
+      if (mountedRef.current && notifyRequestSequence.current === requestId) {
         console.error('screening_notification_submit_failed', error);
         toast.error('Something went wrong. Please try again.');
       }
     } finally {
-      if (mountedRef.current) setNotifySubmitting(false);
+      if (mountedRef.current && notifyRequestSequence.current === requestId) setNotifySubmitting(false);
     }
   };
 
