@@ -15,6 +15,10 @@ on:
       - "tests/phone-api-rules.test.ts"
       - "tests/whats-on.test.ts"
       - "src/lib/api-schemas/**"
+      - "src/pages/admin/analytics/**"
+      - "src/components/auth/ProtectedCreatorRoute.tsx"
+      - "tests/e2e/premiere-week.spec.ts"
+      - "tests/e2e/tanstack-authenticated-navigation.spec.ts"
       - "src/routes/api/public/**"
       - ".github/workflows/migration-replay-reconciled.yml"
   pull_request:
@@ -29,6 +33,10 @@ on:
       - "tests/phone-api-rules.test.ts"
       - "tests/whats-on.test.ts"
       - "src/lib/api-schemas/**"
+      - "src/pages/admin/analytics/**"
+      - "src/components/auth/ProtectedCreatorRoute.tsx"
+      - "tests/e2e/premiere-week.spec.ts"
+      - "tests/e2e/tanstack-authenticated-navigation.spec.ts"
       - "src/routes/api/public/**"
       - ".github/workflows/migration-replay-reconciled.yml"
   workflow_dispatch:
