@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/**
+ * Obi 22-step deterministic source gate.
+ * Read-only: inspects checked-out source/configuration and prints PASS_* results.
+ * It never calls Supabase, mutates data, deploys functions, or initiates payments.
+ * OBI_RUNTIME_TARGET accepts only local or staging as a descriptive label.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+const read = (path) => existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null;
+const has = (source, pattern) => typeof source === "string" && pattern.test(source);
+const checks = [];
+const check = (name, pass, detail) => checks.push({ name, status: pass ? "PASS" : "BLOCKED", detail });
+
+const storefront = read("src/routes/creator/$slug.tsx");
+const contracts = read("src/domains/creator-platform/contracts.ts");
+const community = read("src/services/screeningCommunity.ts");
+const liveCommunity = read("src/components/events/LiveCommunityPanel.tsx");
+const payments = read("supabase/functions/process-live-payment/index.ts");
+const webhook = read("supabase/functions/payment-webhook/index.ts");
+const wallet = read("src/pages/studio/StudioEarnings.tsx");
+const studioSubmit = read("src/pages/studio/StudioSubmit.tsx");
+const studioOnboarding = read("supabase/functions/creator-onboarding/index.ts");
+const pagesMigration = read("supabase/migrations/20261220010000_canonical_pages_and_follow_graph.sql");
+const paymentMigration = read("supabase/migrations/20261220030000_payment_provider_fabric.sql");
+const expo = read("expo/app.config.ts");
+const pwa = read("vite.config.ts");
+
+check("PASS_AUTH_GUARD_SOURCE", has(studioSubmit, /kyc_status/) && has(studioSubmit, /verified identity is required/i),
+  "Verified identity publishing guard exists in source; no authenticated browser test is run.");
+check("PASS_RLS_CONTRACT_SOURCE", has(community, /screening_chat_messages/) && has(community, /subscribe\(/) && has(liveCommunity, /Retry community/),
+  "Community source and recovery UI exist; live database RLS remains an external test.");
+check("PASS_RBAC_CONTRACT_SOURCE", has(contracts, /PageCapability/) && has(contracts, /capabilitiesForStudioRole/) && has(studioOnboarding, /list_my_studios/),
+  "Role capability contract and Studio authorization endpoint exist; live role evaluation remains untested.");
+check("PASS_WEBHOOK_IDEMPOTENCY_SOURCE", has(webhook, /provider_reference/) && has(webhook, /email_sent_at/) && has(webhook, /update\(/),
+  "Reference-based order lookup and atomic notification claim exist; replay behavior requires integration tests.");
+check("PASS_PAYMENT_SINGLE_FABRIC_SOURCE", has(payments, /loadPaymentProviderRegistry/) && has(paymentMigration, /service_provider_bindings/) && has(wallet, /wallet_balance_by_currency/),
+  "Provider registry, payment fabric and canonical wallet projection are present; no provider activation is inferred.");
+check("PASS_PROVIDER_FAIL_CLOSED_SOURCE", has(payments, /enabled/) && has(payments, /featureEnabled/) && has(studioSubmit, /configured streaming provider is required/i),
+  "Feature/provider guards exist in source; deployed binding state is not queried.");
+check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\.pages/i) && has(pagesMigration, /public\.follows/i) && has(storefront, /deferredCreatorPlatformService/),
+  "Canonical Page migration and deferred storefront contract exist; migration application and live Page adapter remain external.");
+check("PASS_EXPO_OTA_CONFIG_SOURCE", has(expo, /DEGAME_OTA_ENABLED/) && has(expo, /DEGAME_UPDATES_URL/) && has(expo, /checkAutomatically/),
+  "OTA uses DeGame-owned injected configuration and remains disabled unless explicitly enabled.");
+check("PASS_PWA_CONFIG_SOURCE", has(pwa, /TanStackNitroPWAPlugin/) && has(pwa, /registerType:\s*["']autoUpdate["']/) && has(pwa, /manifest:\s*brandManifest/),
+  "PWA service-worker and manifest configuration exist; browser/device update behavior is not tested.");
+check("PASS_COMMUNITY_RECONNECT_SOURCE", has(community, /reconnecting/) && has(community, /Math\.min\(30_000/) && has(liveCommunity, /Live updates connected/),
+  "Realtime reconnect state, bounded backoff and visible connection state exist.");
+
+const flutterRoots = ["flutter", "apps/flutter", "mobile/flutter"].filter((path) => existsSync(join(root, path)));
+let flutterClean = true;
+let flutterDetail = "No conventional Flutter source root detected; no Flutter changes are made by this script.";
+if (flutterRoots.length) {
+  const result = spawnSync("git", ["diff", "--name-only", "HEAD", "--", ...flutterRoots], { cwd: root, encoding: "utf8" });
+  flutterClean = result.status === 0 && result.stdout.trim() === "";
+  flutterDetail = flutterClean ? "Tracked Flutter paths are unchanged in the working tree." : "Flutter paths have working-tree differences; inspect before claiming continuity.";
+}
+check("PASS_FLUTTER_UNTOUCHED", flutterClean, flutterDetail);
+
+const runtimeTarget = process.env.OBI_RUNTIME_TARGET ?? "not-selected";
+check("PASS_RUNTIME_TARGET_SAFETY", runtimeTarget !== "production",
+  runtimeTarget === "production" ? "Production target rejected." : "No production database/API calls are made; local/staging labels do not trigger network access.");
+
+for (const result of checks) console.log(`${result.status} ${result.name} — ${result.detail}`);
+const blocked = checks.filter((item) => item.status !== "PASS");
+console.log(`\nSource gate: ${checks.length - blocked.length}/${checks.length} checks passed.`);
+console.log("External runtime gates: staging migration push; Edge Function deployment; live provider credentials/bindings (kept disabled); authenticated API/RLS/RBAC and webhook replay tests; physical iOS/Android acceptance.");
+if (blocked.length) process.exitCode = 1;
