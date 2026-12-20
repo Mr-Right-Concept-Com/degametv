@@ -56,6 +56,9 @@ verify_jwt = true
 [functions.admin-platform-control]
 verify_jwt = true
 
+[functions.admin-provider-control]
+verify_jwt = true
+
 [functions.admin-godmode]
 verify_jwt = false
 
