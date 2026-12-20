@@ -58,7 +58,7 @@ Deno.serve(async req=>{
  try{
   if(p.action==="stop_live"){
    const streamResult=p.streamId
-    ? await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,actual_ended_at").eq("id",stream.id).eq("creator_id",user.id).maybeSingle()
+    ? await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,lifecycle_status,actual_ended_at").eq("id",p.streamId).eq("creator_id",user.id).maybeSingle()
     : await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,actual_ended_at").eq("screening_id",p.screeningId!).eq("creator_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
    const {data:stream,error}=streamResult;
    if(error||!stream)return json({error:"Live stream not found."},404);
@@ -78,6 +78,16 @@ Deno.serve(async req=>{
     return json({success:true,status:"ended",duplicate:true,replayDraft,
      message:"The provider-confirmed stream end was already reconciled; no second stop or replay draft was created."});
    }
+   if(stream.status!=="live"||!["LIVE","ENCODER_DISCONNECTED"].includes(String(stream.lifecycle_status))){
+    return json({error:"Only a live or reconnecting broadcast can be stopped.",status:stream.lifecycle_status??stream.status},409);
+   }
+   const {data:endingStream,error:endingError}=await db.from("live_streams")
+    .update({lifecycle_status:"ENDING",updated_at:new Date().toISOString()})
+    .eq("id",stream.id).eq("creator_id",user.id).eq("status","live")
+    .in("lifecycle_status",["LIVE","ENCODER_DISCONNECTED"])
+    .select("id").maybeSingle();
+   if(endingError)return json({error:"Broadcast state could not be locked for termination."},503);
+   if(!endingStream)return json({error:"Broadcast state changed before termination. Refresh and try again."},409);
    const [{data:binding},{data:secrets}]=await Promise.all([
     db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",stream.metadata?.provider).maybeSingle(),
     db.rpc("get_service_provider_admin_secret",{p_capability:"live_streaming",p_provider_key:stream.metadata?.provider})
@@ -87,13 +97,15 @@ Deno.serve(async req=>{
    const stopProviderValue=binding?{...binding,credential}:null;
    if(!isMediaProvider(stopProviderValue)||typeof stopProviderValue.endpoints.live_stop!=="string")return json({error:"The provider that created this stream is no longer configured. Restore its Vault binding to stop it safely."},503);
    const stopProvider=stopProviderValue;
-   const response=await fetch(endpoint(stopProvider.base_url,stopProvider.endpoints.live_stop),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+stopProvider.credential},body:JSON.stringify({stream_id:p.streamId,provider_reference:stream.metadata?.provider_reference}),signal:AbortSignal.timeout(15000)});
+   const restoreLiveState=async()=>{await db.from("live_streams").update({lifecycle_status:stream.lifecycle_status,updated_at:new Date().toISOString()}).eq("id",stream.id).eq("creator_id",user.id).eq("status","live").eq("lifecycle_status","ENDING");};
+   const response=await fetch(endpoint(stopProvider.base_url,stopProvider.endpoints.live_stop),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+stopProvider.credential},body:JSON.stringify({stream_id:stream.id,provider_reference:stream.metadata?.provider_reference}),signal:AbortSignal.timeout(15000)}).catch(()=>null);
+   if(!response){await restoreLiveState();return json({error:"Provider termination request timed out or could not connect; the broadcast remains live."},502);}
    const result=await response.json().catch(()=>null);
-   if(!response.ok||result?.stopped!==true)return json({error:"Provider could not confirm stream termination."},502);
+   if(!response.ok||result?.stopped!==true){await restoreLiveState();return json({error:"Provider could not confirm stream termination; the broadcast remains live."},502);}
    const endedAt=new Date().toISOString();
    const {data:endedStream,error:endError}=await db.from("live_streams")
     .update({status:"ended",lifecycle_status:"PROCESSING_REPLAY",actual_ended_at:endedAt,actual_end:endedAt,updated_at:endedAt})
-    .eq("id",p.streamId).eq("creator_id",user.id)
+    .eq("id",stream.id).eq("creator_id",user.id).eq("status","live").eq("lifecycle_status","ENDING")
     .select("id,tenant_id,creator_id,metadata").single();
    if(endError||!endedStream)return json({error:"Provider ended the stream, but DeGameTV could not reconcile its event record. Contact support before creating a replay."},503);
 
