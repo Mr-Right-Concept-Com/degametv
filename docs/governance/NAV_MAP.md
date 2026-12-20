@@ -819,3 +819,12 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - T2 workflow `50571455108` rerun completed SUCCESS on checkout `ce376dacb8e7338eb3a8cd9f60e6db37a6cae20d`, containing code-source HEAD `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`. Production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E (1 passed) PASS. Feature-specific T4/T5 remain NOT TESTED.
 - Current public catalogue read-back: five screenings, all past; zero upcoming. Current entitlement view returns zero rows. No real ticket/payment journey can be proven from existing records.
 
+
+
+## 2026-12-20 Stage 2 demo test harness
+
+- Isolated demo fixtures: `tests/fixtures/demo-catalogue.ts` — five clearly labelled fixture records spanning premiere, concert, sports, community and creator-live event types. The Playwright route interceptor returns these only to the test browser; no DB seed or production exposure exists.
+- Browser journey spec: `tests/e2e/demo-catalogue-journeys.spec.ts` — public homepage multi-type discovery and listing-to-checkout route transition with payment-method endpoint intercepted as unavailable. It asserts no fabricated payment success.
+- Workflow: `.github/workflows/tanstack-dependency-preflight.yml` now includes the fixture/spec paths and invokes both the authenticated-navigation and demo-catalogue specs. Exact-commit run is not yet evidenced; these tests remain unexecuted/unverified.
+- Current viewer source contracts: `GET /api/public/passes` and web My Seats read `user_ticket_entitlements`; native pass screen uses generated API client. Existing VOD watch-code path remains distinct.
+- Live catalogue data read-back: 5 published rows, 0 upcoming, 0 live. Payment provider binding remains disabled/non-live; no production seed or transaction performed.
