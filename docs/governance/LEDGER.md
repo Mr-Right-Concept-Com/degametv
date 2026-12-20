@@ -2610,3 +2610,19 @@ The canonical provider fabric declares 22 capability families. The live registry
 | Runtime matrix corrected to 20 unbound capability families | `9ac5be5a973e3444ec8ab437d59153ef176717d3` |
 
 Final read-back confirmed the provider certification report, provider adapter audit, runtime wiring matrix, STATE, QUEUE, LEDGER and Supabase function config from `main`. The deployed provider Admin remains ACTIVE v435 with JWT verification enabled.
+
+
+## 2026-12-21 — DEG-GOV-ADR-024: Continuous full-stack engineering DNA accepted
+
+**Decision:** Founder explicitly directed that continuous full-stack engineering methodology become DeGame's core engineering DNA through launch. Accepted ADR-024 applies to every human/AI/automation contributor and every applicable feature slice. It requires coordinated vertical full-stack delivery, continuous frontend/API/backend/database/authorization/provider/client reconciliation, root-cause repair with bounded retries, responsive accessible Premiere Night UX, vendor-neutral adapter-first integration, exact migration/release safety and ADR-017 T1–T5 + PG evidence. The connected Lovable project is explicitly out of scope and untouched.
+
+**Governance commits (one file per commit):**
+- ADR-024 standalone decision: `9524bc2595d3e3ed24245f5086b6403c42d3761f`
+- ADR register: `dbb1a1f247099a90e30a1aeba69761e31413ae83`
+- Control Index: `3f4e27d8aad52281feb3e3e94b6b08e416300328`
+- Agent instructions: `0af1194eea9b92619b5d2dec4870509d7f1b1c1e`
+- Master execution prompt: `adb0b8e28bd4e0464aaf1c35fa8366cd2e5e9928`
+
+**Verification:** Governance-only change. Exact-main read-back completed for all five changed files. T1 documentation read-back: PASS. T2 independent local/static checks: NOT RUN in this connector-only session. T3/PG: NOT APPLICABLE (no database contract or schema changed). T4/T5: NOT APPLICABLE to the ADR document change; implementation conformance is not yet tested. No workflow, deployment, migration, production setting, provider, credential or Lovable project was touched. No product feature is certified by this ADR.
+
+**Disposition:** ADR-024 ACCEPTED; product implementation compliance remains UNVERIFIED until demonstrated slice by slice. Existing queue order, blockers and ADR-017/021/022/023 controls remain binding.
