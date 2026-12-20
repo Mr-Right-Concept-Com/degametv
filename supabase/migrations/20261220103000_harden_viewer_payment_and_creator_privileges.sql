@@ -323,13 +323,121 @@ BEGIN
         'get_event_contribution_feed',
         'get_event_contribution_leaderboard',
         'get_event_contribution_totals',
-        'resolve_release_domain'
+        'resolve_release_domain',
+        'has_active_page_role',
+        'is_screening_seat_available'
       )
   LOOP
     EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon', r.signature);
   END LOOP;
 END;
 $public_definer_boundary$;
+
+-- Preserve the legacy provider configuration before retiring the old tables.
+-- Credentials are Vault references; raw gateway secret fields must be empty.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO service_role;
+CREATE TABLE IF NOT EXISTS private.legacy_provider_config_archive (
+  archive_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  source_table text NOT NULL,
+  source_key text NOT NULL,
+  archived_at timestamptz NOT NULL DEFAULT now(),
+  row_data jsonb NOT NULL,
+  UNIQUE (source_table, source_key)
+);
+REVOKE ALL ON TABLE private.legacy_provider_config_archive FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT ON TABLE private.legacy_provider_config_archive TO service_role;
+
+DO $legacy_provider_secret_integrity$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.payment_gateways
+    WHERE test_secret_key IS NOT NULL OR live_secret_key IS NOT NULL OR webhook_secret IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'legacy_payment_gateway_raw_secret_requires_vault_migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.payment_provider_configs p
+    WHERE (p.test_secret_ref IS NOT NULL AND NOT EXISTS (SELECT 1 FROM vault.secrets v WHERE v.id=p.test_secret_ref))
+       OR (p.live_secret_ref IS NOT NULL AND NOT EXISTS (SELECT 1 FROM vault.secrets v WHERE v.id=p.live_secret_ref))
+       OR (p.webhook_secret_ref IS NOT NULL AND NOT EXISTS (SELECT 1 FROM vault.secrets v WHERE v.id=p.webhook_secret_ref))
+  ) THEN
+    RAISE EXCEPTION 'legacy_payment_provider_vault_reference_missing';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.email_provider_configs e
+    WHERE (e.test_secret_ref IS NOT NULL AND NOT EXISTS (SELECT 1 FROM vault.secrets v WHERE v.id=e.test_secret_ref))
+       OR (e.live_secret_ref IS NOT NULL AND NOT EXISTS (SELECT 1 FROM vault.secrets v WHERE v.id=e.live_secret_ref))
+  ) THEN
+    RAISE EXCEPTION 'legacy_email_provider_vault_reference_missing';
+  END IF;
+END;
+$legacy_provider_secret_integrity$;
+
+INSERT INTO private.legacy_provider_config_archive(source_table,source_key,row_data)
+SELECT 'payment_gateways',g.id::text,to_jsonb(g) FROM public.payment_gateways g
+ON CONFLICT(source_table,source_key) DO NOTHING;
+INSERT INTO private.legacy_provider_config_archive(source_table,source_key,row_data)
+SELECT 'payment_provider_configs',p.provider,to_jsonb(p) FROM public.payment_provider_configs p
+ON CONFLICT(source_table,source_key) DO NOTHING;
+INSERT INTO private.legacy_provider_config_archive(source_table,source_key,row_data)
+SELECT 'email_provider_configs',e.provider,to_jsonb(e) FROM public.email_provider_configs e
+ON CONFLICT(source_table,source_key) DO NOTHING;
+
+-- Move Vault references and non-secret configuration into the canonical registry.
+UPDATE public.service_provider_bindings b
+SET test_credential_secret_ref=coalesce(b.test_credential_secret_ref,p.test_secret_ref),
+    live_credential_secret_ref=coalesce(b.live_credential_secret_ref,p.live_secret_ref),
+    test_webhook_secret_ref=coalesce(b.test_webhook_secret_ref,CASE WHEN p.is_live THEN NULL ELSE p.webhook_secret_ref END),
+    live_webhook_secret_ref=coalesce(b.live_webhook_secret_ref,CASE WHEN p.is_live THEN p.webhook_secret_ref ELSE NULL END),
+    settings=coalesce(b.settings,'{}'::jsonb)||jsonb_build_object(
+      'legacy_payment_provider_config',jsonb_build_object(
+        'is_enabled',p.is_enabled,'is_live',p.is_live,
+        'test_public_key',p.test_public_key,'live_public_key',p.live_public_key)),
+    updated_at=now()
+FROM public.payment_provider_configs p
+WHERE b.capability='payments' AND b.provider_key=lower(p.provider);
+
+UPDATE public.service_provider_bindings b
+SET settings=coalesce(b.settings,'{}'::jsonb)||jsonb_build_object(
+      'legacy_payment_gateways',g.gateway_rows),
+    updated_at=now()
+FROM (
+  SELECT lower(gateway_name) provider_key,
+         jsonb_agg(jsonb_build_object(
+           'tenant_id',tenant_id,'is_enabled',is_enabled,'is_live',is_live,
+           'test_public_key',test_public_key,'live_public_key',live_public_key,
+           'settings',settings
+         ) ORDER BY tenant_id) gateway_rows
+  FROM public.payment_gateways
+  GROUP BY lower(gateway_name)
+) g
+WHERE b.capability='payments' AND b.provider_key=g.provider_key;
+
+INSERT INTO public.service_provider_bindings(
+  capability,provider_key,display_name,enabled,is_live,priority,endpoints,settings,
+  test_credential_secret_ref,live_credential_secret_ref,health_status,removed_at
+)
+SELECT 'email',lower(e.provider),e.provider,false,false,500,'{}'::jsonb,
+       jsonb_build_object('from_name',e.from_name,'from_email',e.from_email,'reply_to',e.reply_to),
+       e.test_secret_ref,e.live_secret_ref,'unknown',NULL
+FROM public.email_provider_configs e
+ON CONFLICT(capability,provider_key) DO UPDATE
+SET display_name=coalesce(public.service_provider_bindings.display_name,excluded.display_name),
+    test_credential_secret_ref=coalesce(public.service_provider_bindings.test_credential_secret_ref,excluded.test_credential_secret_ref),
+    live_credential_secret_ref=coalesce(public.service_provider_bindings.live_credential_secret_ref,excluded.live_credential_secret_ref),
+    settings=coalesce(public.service_provider_bindings.settings,'{}'::jsonb)||excluded.settings,
+    enabled=false,is_live=false,updated_at=now();
+
+-- The canonical binding remains disabled. Legacy test-only enabled flags are retained
+-- in the private archive, never promoted into live provider activation.
+UPDATE public.payment_provider_configs
+SET is_enabled=false,is_live=false,test_public_key=NULL,live_public_key=NULL,
+    test_secret_ref=NULL,live_secret_ref=NULL,webhook_secret_ref=NULL;
+UPDATE public.email_provider_configs
+SET is_enabled=false,is_live=false,test_secret_ref=NULL,live_secret_ref=NULL;
+DELETE FROM public.payment_gateways;
 
 DO $legacy_provider_data_guard$
 BEGIN
