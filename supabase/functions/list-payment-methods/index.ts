@@ -1,4 +1,12 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
+
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"GET, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
 type PaymentProvider = {
@@ -8,7 +16,7 @@ type PaymentProvider = {
 const isRecord=(value:unknown):value is Record<string,unknown> =>
  value!==null&&typeof value==="object"&&!Array.isArray(value);
 const isPaymentProvider=(value:unknown):value is PaymentProvider =>
- isRecord(value)&&typeof value.provider_key==="string"&&value.is_live===true&&
+ isRecord(value)&&typeof value.provider_key==="string"&&providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)&&
  typeof value.credential==="string"&&isRecord(value.endpoints)&&isRecord(value.settings);
 
 Deno.serve(async(req)=>{
@@ -33,7 +41,7 @@ Deno.serve(async(req)=>{
  }).map((provider)=>({
   id:provider.provider_key,
   name:typeof provider.settings.display_name==="string"?provider.settings.display_name:provider.provider_key,
-  mode:"live",
+  mode:provider.is_live?"live":"test",
   available:true,
   supportedCurrencies:provider.settings.supported_currencies,
   priority:provider.settings.priority??100,
