@@ -34,6 +34,8 @@ function CinemaContent() {
   const isScheduleView = searchParams.get('view') === 'schedule';
   const contentFilter = searchParams.get('type');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
+  const [selectedStatus, setSelectedStatus] = useState(searchParams.get('status') || 'all');
   const [screenings, setScreenings] = useState<ScreeningRow[]>([]);
   const [titles, setTitles] = useState<ContentRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,14 +72,19 @@ function CinemaContent() {
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const categories = [...new Set(titles.flatMap(title => title.genres ?? []).map(genre => genre.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const filtered = screenings.filter(s => {
     const matchesQuery = !normalizedQuery || s.title.toLowerCase().includes(normalizedQuery) || (s.description ?? '').toLowerCase().includes(normalizedQuery);
-    const matchesLive = contentFilter !== 'live' || s.event_type === 'live' || s.lifecycle?.toLowerCase() === 'live';
-    return matchesQuery && matchesLive;
+    const lifecycle = (s.lifecycle ?? '').toLowerCase();
+    const matchesLive = contentFilter !== 'live' || s.event_type === 'live' || lifecycle === 'live';
+    const matchesStatus = selectedStatus === 'all' || lifecycle === selectedStatus;
+    const matchesCategory = selectedCategory === 'all' || (s.event_type ?? '').toLowerCase() === selectedCategory.toLowerCase();
+    return matchesQuery && matchesLive && matchesStatus && matchesCategory;
   });
   const filteredTitles = titles.filter(title => {
-    if (!normalizedQuery) return true;
-    return title.title.toLowerCase().includes(normalizedQuery) || (title.genres || []).some(genre => genre.toLowerCase().includes(normalizedQuery));
+    const matchesQuery = !normalizedQuery || title.title.toLowerCase().includes(normalizedQuery) || (title.description ?? '').toLowerCase().includes(normalizedQuery) || (title.genres || []).some(genre => genre.toLowerCase().includes(normalizedQuery));
+    const matchesCategory = selectedCategory === 'all' || (title.genres ?? []).some(genre => genre.toLowerCase() === selectedCategory.toLowerCase()) || title.type.toLowerCase() === selectedCategory.toLowerCase();
+    return matchesQuery && matchesCategory;
   });
 
   const getPrice = (pricing: unknown) => {
@@ -105,15 +112,31 @@ function CinemaContent() {
           <Link to="/cinema?type=live" aria-current={contentFilter === "live" ? "page" : undefined} className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${contentFilter === "live" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"}`}>Live now & events</Link>
           <Link to="/cinema?view=schedule" aria-current={isScheduleView ? "page" : undefined} className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${isScheduleView ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"}`}>Schedule</Link>
         </div>
-        <div className="mb-6 sm:mb-10">
+        <div className="mb-6 space-y-3 sm:mb-10">
           <div className="relative sm:max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
-              placeholder="Search screenings..."
+              aria-label="Search films, premieres and live events"
+              placeholder="Search films, premieres and live events..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 rounded-full bg-secondary border-0 focus-visible:ring-primary/30 h-10"
             />
+          </div>
+          <div className="flex flex-wrap items-center gap-2" aria-label="Catalogue filters">
+            <label className="sr-only" htmlFor="catalogue-category">Category</label>
+            <select id="catalogue-category" value={selectedCategory} onChange={event => setSelectedCategory(event.target.value)} className="h-10 rounded-full border border-border bg-card px-4 text-sm text-foreground">
+              <option value="all">All categories</option>
+              {[...new Set([...categories, ...titles.map(title => title.type).filter(Boolean)])].sort((a, b) => a.localeCompare(b)).map(category => <option key={category} value={category}>{category}</option>)}
+            </select>
+            <label className="sr-only" htmlFor="catalogue-status">Event status</label>
+            <select id="catalogue-status" value={selectedStatus} onChange={event => setSelectedStatus(event.target.value)} className="h-10 rounded-full border border-border bg-card px-4 text-sm text-foreground">
+              <option value="all">All statuses</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="live">Live</option>
+              <option value="ended">Ended</option>
+            </select>
+            {(selectedCategory !== 'all' || selectedStatus !== 'all' || searchQuery) && <Button type="button" size="sm" variant="ghost" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedStatus('all'); }}>Clear filters</Button>}
           </div>
         </div>
 
