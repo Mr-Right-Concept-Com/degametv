@@ -40,6 +40,7 @@ export type RefundResult = {
   status: "pending" | "succeeded" | "failed";
 };
 export type RuntimeProviderConfig = {
+  id: string;
   provider_key: string;
   enabled: boolean;
   is_live: boolean;
