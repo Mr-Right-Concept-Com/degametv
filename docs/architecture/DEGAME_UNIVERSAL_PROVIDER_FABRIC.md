@@ -92,3 +92,43 @@ A complete "all vendors" certification still requires an explicit runtime audit 
 5. Obtain separate explicit approval for production configuration/deployment and each live vendor activation.
 
 All unconfigured or newly registered providers remain disabled. Never fabricate a successful provider response or treat a missing provider as success.
+
+
+## Batch 8B source reconciliation — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE
+
+The seven generic adapters are implemented as configurable operation clients in `supabase/functions/_shared/providers/`. They accept the existing `ServiceProviderRuntimeConfig` contract from `service-provider-fabric.ts`; operation paths, methods, auth header/scheme, response field paths and idempotency header are supplied by binding runtime configuration. They do not encode vendor URLs, credentials or response schemas. All require enabled bindings, Vault runtime credentials, HTTPS base URL, same-origin relative operation paths and explicit response mappings. No HTTP response is treated as a successful business outcome without normalized fields.
+
+| Capability | Exact runtime source path | Source disposition |
+| --- | --- | --- |
+| payments | `supabase/functions/_shared/payments/{paystack,stripe,flutterwave,mobile_money}.ts`; `payments/registry.ts`; `process-live-payment/index.ts`; `payment-webhook/index.ts` | SPECIALIZED-EXISTING; webhook now resolves enabled/healthy mode-matched Vault runtime rows through `loadPaymentProviderRegistry`; AWAITING-RUNTIME-EVIDENCE |
+| identity | `supabase/functions/run-identity-provider/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| bank_verification | `supabase/functions/run-business-provider/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| video_delivery | `supabase/functions/playback-authorize/index.ts`; `supabase/functions/media-ingest-worker/index.ts` | SPECIALIZED-EXISTING; dedicated generic adapter mapping still requires contract reconciliation |
+| live_streaming | `supabase/functions/media-provider-control/index.ts`; `supabase/functions/live-stream-webhook/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| email | `supabase/functions/dispatch-email/index.ts`; `supabase/functions/test-email-provider/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| fx_rates | `supabase/functions/_shared/providers/fx.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
+| storage | `supabase/functions/_shared/storage/s3.ts`; `supabase/functions/media-ingest-worker/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| cdn | `supabase/functions/_shared/providers/cdn.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
+| drm | `supabase/functions/_shared/providers/drm.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
+| sms | `supabase/functions/_shared/providers/sms.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
+| push | `supabase/functions/_shared/providers/push.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
+| geolocation | `supabase/functions/_shared/providers/geolocation.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
+| analytics | `supabase/functions/_shared/providers/analytics.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
+| ai_text | `supabase/functions/platform-ai/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| ai_moderation | `supabase/functions/platform-ai/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| ai_embeddings | `supabase/functions/platform-ai/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| dns_resolution | `supabase/functions/domain-control/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| domain_ssl | `supabase/functions/domain-control/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+
+### Payment routing boundary
+
+Payments intentionally retain the specialized `payments/registry.ts` router rather than forcing checkout, provider-specific webhook signature protocols, verification and refund semantics into a generic HTTP adapter. It reads Vault-backed runtime credentials through `get_service_provider_runtime_config`, joins the canonical `service_provider_bindings` metadata, and filters enabled, healthy and mode-compatible providers. `process-live-payment` preserves its pending `order_id` contract. `payment-webhook` now resolves the order's exact provider and mode through this same registry, requires the retained Vault credential and webhook secret, verifies the raw-body signature and independently verifies the transaction before calling the existing idempotent domain completion RPCs. The RPCs, not the provider, remain authoritative for wallet credit, contribution completion and ticket fulfillment.
+
+The seven generic adapters and their shared executor are source-complete only. They are not yet registered as callable production workflows in individual business Edge Functions, and configuration keys/response mappings must be populated for a real provider. The DRM adapter requires an explicit DeGame entitlement authorization assertion from its trusted caller; the adapter never performs or substitutes that decision. SMS requires an idempotency header name in runtime settings. Analytics requires a mapped boolean acceptance field and remains fail-closed rather than silently dropping events.
+
+### Contract tests and evidence
+
+- Adapter suite: `supabase/functions/_shared/providers/adapters.test.ts` — source committed; NOT EXECUTED.
+- Shared router suite: `supabase/functions/_shared/service-provider-fabric.test.ts` — source committed; NOT EXECUTED in this batch.
+- No staging project was supplied. No migration, Edge Function deployment, provider smoke test, secret entry or provider activation occurred.
+- No capability is RUNTIME-READY or CERTIFIED based on source commits alone. Existing specialized integrations remain SPECIALIZED-EXISTING and require their own runtime/credential evidence.
