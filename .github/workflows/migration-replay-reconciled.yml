@@ -86,16 +86,12 @@ jobs:
         run: |
           set -o pipefail
           supabase db reset --local 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-reset.log"
-      - name: Align isolated Storage metadata with the canonical schema contract
+      - name: Inspect isolated Storage metadata without changing service-owned objects
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
-          storage_owner="$(psql "$DB_URL" -Atqc "SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'storage.objects'::regclass")"
-          if [[ ! "$storage_owner" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
-            echo "Could not resolve a safe owner role for isolated storage metadata."
-            exit 1
-          fi
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "SET ROLE \"$storage_owner\"; ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz; ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false; RESET ROLE;"
+          psql "$DB_URL" -Atqc "SELECT column_name FROM information_schema.columns WHERE table_schema = 'storage' AND table_name = 'objects' AND column_name IN ('archived_at','is_delete_marker') ORDER BY column_name"
+
       - name: Load deterministic local-only SQL fixtures
         run: |
           set -euo pipefail
