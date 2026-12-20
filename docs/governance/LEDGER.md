@@ -2367,3 +2367,10 @@ The four payment adapters and `payments/registry.ts` were pre-existing and were 
 **Verification:** test source committed, not executed. No build/typecheck, staging migration, deployment or provider smoke test was run. No production database mutation, secret entry, provider activation, payment/refund/payout, or workflow dispatch occurred.
 
 **Required single staging rollout sequence (not executed):** review migration inventory and dry-run; apply `20261220010000_canonical_pages_and_follows.sql`, then `20261220020000_seat_hold_read_and_release.sql`, then `20261220030000_payment_provider_fabric.sql` only with approval; deploy `process-live-payment`, `payment-webhook`, `list-payment-methods` and other changed Edge Functions; run `deno test supabase/functions/_shared/service-provider-fabric.test.ts` and `deno test supabase/functions/_shared/providers/adapters.test.ts`; execute per-provider sandbox smoke tests and webhook/idempotency checks. Production project `dxijsbbdtwtbwdaajiyn` is not a staging target.
+
+
+### Batch 8B architecture path correction
+- Corrected playback source paths to the verified `get-playback-url`, `authorize-live-playback`, `media-ingest-control` and `media-ingest-worker` Edge Functions.
+- Corrected S3-compatible storage path to the verified `supabase/functions/_shared/s3-compatible-storage-adapter.ts`.
+- Architecture correction commit: `7c82d53459f3637dc0c1867478a2c6710febca3a`.
+- Final main HEAD is this LEDGER closeout commit.
