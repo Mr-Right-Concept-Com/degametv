@@ -1769,3 +1769,68 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Supabase resolver deployment read-back: ACTIVE version 4, verify_jwt=false. Source handler requires a Bearer token and independently validates it with Auth getUser() before privileged reads. Config source commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1; test source commit bd1fef4771130cb922551173015b9ffc94050b0e.
 - Verification disposition: T1 PASS; T2 static/typecheck CI telemetry PASS; T3/PG read-only PASS; T4/T5 isolated CI journey observed PASS but independent acceptance NOT TESTED. The available connected tools did not provide an independent local runtime or authorized live authenticated-user probe. Signed-in but unentitled viewer denial is not yet covered by the integration script.
 - DEG-BASE-002 remains IN_PROGRESS / PARTIALLY_COMPLETED. Do not close the baseline or certify the live-room route. Next: add the authenticated-unentitled denial assertion and obtain independent functional/runtime evidence; production data remains untouched.
+
+
+## 2026-12-20 — Batch 1 pre-flight reconciliation and matrix lock
+
+**Observed repository state**
+- Branch: `main`; current branch HEAD at pre-flight: `45ab349327e80c29d2acfbe630fe3ea36f088ce1` (documentation-only resolver evidence addendum).
+- Latest relevant source commit: `9eb29aa09271921e80efe65d20f2b702bd20c4a1` (`supabase/config.toml`, live resolver gateway/Auth alignment).
+- Latest resolver acceptance test source: `bd1fef4771130cb922551173015b9ffc94050b0e` (`tests/integration/viewer-wallet-playback.mjs`).
+- Resolver deployed read-back: ACTIVE v4, `verify_jwt=false`; handler still requires Bearer auth and validates with Auth `getUser()` before service-role reads. Isolated CI run 363 succeeded, but independent ADR-017 T4/T5 remain NOT TESTED; signed-in unentitled denial is not yet asserted.
+- Connected Supabase project `dxijsbbdtwtbwdaajiyn`: ACTIVE_HEALTHY, PostgreSQL 17.6. Direct read-only query confirms 88 public base tables + 3 views (91 total information_schema relations), 127 public routines, 135 public RLS policies. This resolves the apparent 88/91 count discrepancy: 88 is base tables; 91 includes 3 views.
+- All 88 public base tables are RLS-enabled per current verbose table inventory. The three views are `public_content_catalog`, `public_screenings_catalog`, and `user_ticket_entitlements`; the entitlement view is `security_invoker=true`, not insertable, has SELECT for authenticated/service_role and no anon grant. Its ACL also lists DML privileges for authenticated despite the view being non-insertable; this is recorded for security review, not changed in this pre-flight.
+- `user_ticket_entitlements` currently returns zero rows. Public catalogue currently returns five screenings; no seat reservations or live entitlements were returned by the read-only checks. No production data was seeded or changed.
+- The only current provider binding is `payments/paystack`, disabled, non-live and health unknown. No payment was initiated; no provider was enabled.
+- Migration SQL-body reconciliation is closed by the exact evidence archive; migration-history mutation/replay and production DDL remain prohibited. Preserve the 283-row migration ledger and historical files.
+- 51 deployed Edge Functions were previously read as ACTIVE; deployed/source content parity is still unproven.
+
+**17-screen matrix lock (status means implementation evidence, not visual presence)**
+| # | Screen | Locked disposition | Acceptance gap carried into Batch 1+ |
+|---:|---|---|---|
+| 1 | Home & Discovery | PARTIAL | Current public catalogue source exists; real-data runtime, full search/filter/recommendation behaviour, responsive/a11y and error/retry E2E remain open. |
+| 2 | Event/Premiere Details | PARTIAL | Public event API and routes exist; runtime visibility/rights/seller identity, full details and purchase continuity remain open. |
+| 3 | Checkout & Seats | PARTIAL / BLOCKED for real payment | Existing checkout/seat/payment contracts require full guest hold → provider confirmation → idempotent pass → receipt/claim/recovery/refund/entry proof. Provider binding is disabled. |
+| 4 | Live Viewing Room | PARTIAL / BLOCKED for full acceptance | Authenticated resolver source and isolated journey exist; independent runtime, signed-in unentitled denial, guest entry, player recovery, chat/polls/gifts/moderation/telemetry remain open. |
+| 5 | Creator Storefront | GAP / NOT VERIFIED | No confirmed canonical public Creator route; identity/follow/membership/storefront contract needed. |
+| 6 | Organization Page | PARTIAL FOUNDATION | Existing Studio Page route only; canonical ownership/public handle/claims/followers/storefront not proven. |
+| 7 | Membership & Upgrade | PARTIAL | Existing dashboard/TierUpgradeCard surface; public purchase, renewal, cancellation, ledger and entitlement sync not proven. |
+| 8 | Film/Series Creation | PARTIAL | Existing Studio create flow; draft/media/rights/QC/series/publish lifecycle not proven. |
+| 9 | Event Creation | PARTIAL | Existing create/screenings flow; event types/timezone/tier/access/readiness/sale lifecycle not proven. |
+| 10 | Live Broadcast Setup | PARTIAL | Existing Studio live routes; provider lifecycle, permissions, ingest and telemetry not proven. |
+| 11 | Studio Control Room | PARTIAL | Existing live manage route; preview/destination health/telemetry/chat/moderation/recording not proven. |
+| 12 | Creator Dashboard | PARTIAL | Existing Studio dashboard; full authenticated role, metric provenance and achievement acceptance open. |
+| 13 | Organization Dashboard | PARTIAL FOUNDATION | Shares Studio Page surface; Page-specific ownership, analytics and seller scope not proven. |
+| 14 | Team & Permissions | PARTIAL | Existing team surface and guards; full owner/admin/member capability matrix, invitations, revocation and tenant isolation not proven. |
+| 15 | Earnings & Wallet | PARTIAL | Existing wallet/earnings surfaces; financial ownership, payout/refund/reversal and ledger reconciliation not proven. |
+| 16 | Admin Mission Control | PARTIAL | Existing Admin/God Mode routes; privileged confirmations, audit/recovery, system pulse and RBAC not proven. |
+| 17 | Verification & Moderation | PARTIAL | Existing Admin verification/God Mode surfaces; unified verification/moderation/badge lifecycle not proven. |
+
+**Obi 22-step acceptance lock**
+1 Viewer registration/discovery — PARTIAL; current API/source exists, runtime/session recovery not certified.
+2 Identity/profile/preferences — PARTIAL; authenticated profile API exists, lifecycle/privacy/notification E2E open.
+3 Creator discovery/follows/watch — PARTIAL; catalogue exists, canonical public Creator/follow route and playback E2E open.
+4 Community/multi-guest — PARTIAL; chat/poll tables/services exist, access/moderation/multi-guest runtime open.
+5 Ticket purchase/claim/My Seats — PARTIAL; canonical entitlement read path exists in current source, zero live rows; guest payment/receipt/claim and native continuity open.
+6 Ticketed live/replay playback — PARTIAL; resolver and isolated test exist; independent T4/T5 and replay rights/expiry/device cases open.
+7 Gifts/direct tips — NOT VERIFIED; ledger-backed distinct flows and receipts not certified.
+8 Membership/subscription — NOT VERIFIED; renewal/cancellation/entitlement transitions not certified.
+9 Creator application/onboarding — PARTIAL; existing onboarding path, full Obi acceptance not certified.
+10 Server-authorized creator grants/Studio — PARTIAL; route guard exists, grant and full lifecycle not certified.
+11 Shorts/vlog publishing — PARTIAL; Studio/media foundations exist, end-to-end rights/QC/catalogue publishing not certified.
+12 Vertical/IRL broadcast — PARTIAL; live setup foundations exist, native/encoder/moderation E2E not certified.
+13 Paid VOD/film/episode — PARTIAL; catalogue/checkout foundations exist, paid VOD rights/entitlement journey not certified.
+14 Recurring show/broadcast — NOT VERIFIED; schedule/notification/replay continuity not certified.
+15 Ticketed premiere/exclusive screening — PARTIAL; event/checkout contracts exist, real payment/guest claim/protected playback not certified.
+16 Challenge/competition/show — NOT VERIFIED; end-to-end production/collaborator controls not certified.
+17 Artist/performance/concert — NOT VERIFIED; rights-cleared publishing, ticketing and performance lifecycle not certified.
+18 Page/business/team — PARTIAL; Studio Page/team foundations exist, canonical Page ownership/KYB/roles/revocation not certified.
+19 Analytics/revenue — PARTIAL; dashboard/wallet sources exist, truthful complete revenue attribution/reserves/refunds not certified.
+20 Eligible payout — BLOCKED / NOT VERIFIED; provider/financial/compliance eligibility and real settlement proof unavailable; no payout executed.
+21 Creator organisation continuity — NOT VERIFIED; depends on Page, team, catalogue and ledger integration.
+22 Cross-device continuity — PARTIAL; Expo client and shared APIs exist; native device, deep-link, push, playback, OTA and Flutter disposition remain open.
+
+**Batch 1 execution disposition**
+- The source and DB pre-flight is complete at the read-only level. This tool session can inspect and write GitHub files and run read-only Supabase SQL, but it has no repository checkout/runtime shell or authorized test-user session. Therefore local T1/T2 and independent authenticated T4/T5 cannot be honestly executed here.
+- No product-code slice is marked PASS on the strength of source inspection or CI telemetry. Do not proceed through dependent slices under ADR-017 without their required exact-commit static, functional and runtime evidence.
+- No database DDL, migration-history edit, data mutation, provider activation, payment, refund, payout, deployment or customer communication occurred in this pre-flight.
