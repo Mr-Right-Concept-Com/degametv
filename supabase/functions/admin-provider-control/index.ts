@@ -203,7 +203,10 @@ Deno.serve(async req => {
     }else if(["ai_text","ai_moderation","ai_embeddings"].includes(p.capability)){
       const policies=await admin.from("platform_ai_policies").select("workflow_key",{count:"exact",head:true}).eq("enabled",true).contains("provider_allowlist",[p.providerKey]);
       dependencies.push({label:"enabled AI workflows",count:policies.count,error:policies.error});
-    }else if(["media_storage","media_scanner","media_transcoder"].includes(p.capability)){\n       const jobs=await admin.from("media_processing_jobs").select("id",{count:"exact",head:true}).in("status",["INITIALIZED","UPLOADING","UPLOADED","QUARANTINED","SCANNING","PROMOTING","TRANSCODING","RETRY_WAIT"]);\n       dependencies.push({label:"active media processing jobs",count:jobs.count,error:jobs.error});\n     }else if(["email","sms","push"].includes(p.capability)){
+    }else if(["media_storage","media_scanner","media_transcoder"].includes(p.capability)){
+       const jobs=await admin.from("media_processing_jobs").select("id",{count:"exact",head:true}).in("status",["INITIALIZED","UPLOADING","UPLOADED","QUARANTINED","SCANNING","PROMOTING","TRANSCODING","RETRY_WAIT"]);
+       dependencies.push({label:"active media processing jobs",count:jobs.count,error:jobs.error});
+     }else if(["email","sms","push"].includes(p.capability)){
       const alternatives=await admin.from("service_provider_bindings").select("id",{count:"exact",head:true})
         .eq("capability",p.capability).eq("enabled",true).eq("health_status","healthy").is("removed_at",null).neq("provider_key",p.providerKey);
       dependencies.push({label:"healthy alternate delivery providers",count:alternatives.error?null:(alternatives.count??0)>0?0:1,error:alternatives.error});
@@ -233,7 +236,10 @@ Deno.serve(async req => {
     }else if(p.capability==="bank_verification"){
       const bank=await admin.from("business_verifications").select("id",{count:"exact",head:true}).in("status",["pending","processing"]).filter("provider_result->>bank_provider","eq",p.providerKey);
       dependencies.push({label:"pending bank verifications",count:bank.count,error:bank.error});
-    }else if(["media_storage","media_scanner","media_transcoder"].includes(p.capability)){\n       const jobs=await admin.from("media_processing_jobs").select("id",{count:"exact",head:true}).in("status",["INITIALIZED","UPLOADING","UPLOADED","QUARANTINED","SCANNING","PROMOTING","TRANSCODING","RETRY_WAIT"]);\n       dependencies.push({label:"active media processing jobs",count:jobs.count,error:jobs.error});\n     }else if(p.capability==="live_streaming"){
+    }else if(["media_storage","media_scanner","media_transcoder"].includes(p.capability)){
+       const jobs=await admin.from("media_processing_jobs").select("id",{count:"exact",head:true}).in("status",["INITIALIZED","UPLOADING","UPLOADED","QUARANTINED","SCANNING","PROMOTING","TRANSCODING","RETRY_WAIT"]);
+       dependencies.push({label:"active media processing jobs",count:jobs.count,error:jobs.error});
+     }else if(p.capability==="live_streaming"){
       const streams=await admin.from("stream_configs").select("id",{count:"exact",head:true}).eq("provider",p.providerKey);
       dependencies.push({label:"configured live streams",count:streams.count,error:streams.error});
     }else if(["ai_text","ai_moderation","ai_embeddings"].includes(p.capability)){
