@@ -1,4 +1,7 @@
 import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
+import { executeCdnOperation } from "../_shared/providers/cdn.ts";
+import { requestDrmLicense } from "../_shared/providers/drm.ts";
+import type { ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
 
@@ -36,6 +39,11 @@ const isPlaybackProvider=(value:unknown):value is PlaybackProvider =>
  isRecord(value.endpoints)&&isRecord(value.settings);
 
 const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,"0")).join("");
+const isRuntimeProvider=(value:unknown,capability:"cdn"|"drm"):value is ServiceProviderRuntimeConfig=>
+ isRecord(value)&&value.capability===capability&&typeof value.id==="string"&&typeof value.provider_key==="string"&&
+ value.enabled===true&&typeof value.is_live==="boolean"&&typeof value.priority==="number"&&
+ value.health_status==="healthy"&&typeof value.base_url==="string"&&typeof value.credential==="string"&&
+ isRecord(value.endpoints)&&isRecord(value.settings);
 
 if(import.meta.main)serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
@@ -158,6 +166,70 @@ if(import.meta.main)serve(async(req:Request)=>{
     message.includes("screening_unavailable")?"SCREENING_UNAVAILABLE":"PLAYBACK_SESSION_DENIED";
    return json(code==="SCREENING_UNAVAILABLE"?410:403,{success:false,code,error:code==="TICKET_ALREADY_STREAMING"?"This ticket is already playing in another active session.":code==="TICKET_STREAM_LIMIT_REACHED"?"This ticket has reached its allowed number of playback sessions.":code==="SCREENING_CONCURRENCY_LIMIT_REACHED"?"This screening has reached its concurrent viewer limit. Please retry shortly.":"Ticket playback authorization was denied."});
   }
-  return json(200,{success:true,playbackUrl:playbackUrl.toString(),expiresAt:expiresAt.toISOString(),sessionId,contentId:screening.content_id,screeningId:screening.id,provider:provider.provider_key});
+  let finalPlaybackUrl=playbackUrl.toString();
+  let cdnProviderKey:string|null=null;
+  let drmLicense:{licenseToken:string;expiresAt?:string;providerKey:string}|null=null;
+  const {data:contentRecord,error:contentMetadataError}=await db.from("content").select("metadata").eq("id",screening.content_id).maybeSingle();
+  if(contentMetadataError)return json(503,{success:false,error:"Playback protection settings could not be verified."});
+  const metadata=isRecord(contentRecord?.metadata)?contentRecord.metadata:{};
+  const protection=isRecord(metadata.playback_protection)?metadata.playback_protection:{};
+  const drmRequired=protection.required===true||protection.drm_required===true||metadata.drm_required===true;
+  const drmEnabled=drmRequired||protection.enabled===true||protection.drm_enabled===true;
+  const cdnRequired=protection.cdn_required===true||metadata.cdn_required===true;
+
+  const {data:cdnRows,error:cdnError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"cdn"});
+  const cdnCandidates=Array.isArray(cdnRows)?cdnRows.filter((row:unknown):row is ServiceProviderRuntimeConfig=>isRuntimeProvider(row,"cdn")):[];
+  if(cdnCandidates.length){
+   let signed=false;
+   for(const candidate of cdnCandidates){
+    try{
+     const result=await executeCdnOperation(candidate,"signed_url",{
+      url:finalPlaybackUrl,ticket_id:ticket.id,screening_id:screening.id,session_id:sessionId,
+      expires_at:expiresAt.toISOString()
+     });
+     if(!result.url)throw new Error("cdn_signed_url_missing");
+     const signedUrl=new URL(result.url);
+     const allowedOrigins=Array.isArray(candidate.settings.allowed_delivery_origins)
+      ?candidate.settings.allowed_delivery_origins.filter((v:unknown):v is string=>typeof v==="string")
+      :Array.isArray(candidate.settings.allowed_playback_origins)
+       ?candidate.settings.allowed_playback_origins.filter((v:unknown):v is string=>typeof v==="string"):[];
+     const cdnExpiry=result.expiresAt?new Date(result.expiresAt):expiresAt;
+     if(signedUrl.protocol!=="https:"||signedUrl.username||signedUrl.password||!allowedOrigins.includes(signedUrl.origin)||
+        Number.isNaN(cdnExpiry.getTime())||cdnExpiry.getTime()<=Date.now()||cdnExpiry.getTime()>expiresAt.getTime()||
+        cdnExpiry.getTime()>new Date(ticket.expires_at).getTime())throw new Error("cdn_signed_url_contract_invalid");
+     finalPlaybackUrl=signedUrl.toString();expiresAt=cdnExpiry;cdnProviderKey=result.providerKey;signed=true;break;
+    }catch(error){
+     console.error("playback_cdn_sign_failed",candidate.provider_key,error instanceof Error?error.message:"provider_error");
+     if(candidate.settings.required===true||cdnRequired)return json(503,{success:false,code:"PLAYBACK_CDN_UNAVAILABLE",error:"Secure delivery signing is unavailable. Your ticket remains valid."});
+    }
+   }
+   if(!signed&&cdnRequired)return json(503,{success:false,code:"PLAYBACK_CDN_UNAVAILABLE",error:"A required secure delivery provider could not sign this playback URL."});
+  }else if(cdnRequired||cdnError){
+   if(cdnRequired)return json(503,{success:false,code:"PLAYBACK_CDN_NOT_CONFIGURED",error:"This title requires a configured secure delivery provider."});
+  }
+
+  if(drmEnabled){
+   const {data:drmRows,error:drmError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"drm"});
+   const drmCandidates=Array.isArray(drmRows)?drmRows.filter((row:unknown):row is ServiceProviderRuntimeConfig=>isRuntimeProvider(row,"drm")):[];
+   if(!drmCandidates.length&&drmRequired)return json(503,{success:false,code:"PLAYBACK_DRM_NOT_CONFIGURED",error:"This title requires a configured DRM license provider."});
+   for(const candidate of drmCandidates){
+    try{
+     const license=await requestDrmLicense(candidate,{
+      entitlementAuthorized:true,ticket_id:ticket.id,screening_id:screening.id,content_id:screening.content_id,
+      session_id:sessionId,country,playback_url:finalPlaybackUrl,playback_expires_at:expiresAt.toISOString()
+     });
+     if(license.expiresAt){
+      const licenseExpiry=new Date(license.expiresAt);
+      if(Number.isNaN(licenseExpiry.getTime())||licenseExpiry.getTime()<=Date.now())throw new Error("drm_license_expired");
+     }
+     drmLicense=license;break;
+    }catch(error){
+     console.error("playback_drm_license_failed",candidate.provider_key,error instanceof Error?error.message:"provider_error");
+     if(drmRequired)return json(503,{success:false,code:"PLAYBACK_DRM_UNAVAILABLE",error:"A DRM license could not be issued. Your ticket remains valid."});
+    }
+   }
+   if(!drmLicense&&drmRequired)return json(503,{success:false,code:"PLAYBACK_DRM_UNAVAILABLE",error:"No healthy DRM provider could issue a license."});
+  }
+  return json(200,{success:true,playbackUrl:finalPlaybackUrl,expiresAt:expiresAt.toISOString(),sessionId,contentId:screening.content_id,screeningId:screening.id,provider:provider.provider_key,cdnProvider:cdnProviderKey,drm:drmLicense});
  }catch(error){console.error("get-playback-url",error);return json(500,{success:false,error:"Playback authorization failed. Please retry or contact support."});}
 });
