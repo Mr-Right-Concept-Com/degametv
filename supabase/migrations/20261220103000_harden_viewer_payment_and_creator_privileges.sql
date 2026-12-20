@@ -31,6 +31,10 @@ REVOKE ALL ON FUNCTION public.accept_studio_invitation(uuid,uuid,text)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.accept_studio_invitation(uuid,uuid,text) TO service_role;
 
+REVOKE ALL ON FUNCTION public.transition_withdrawal_request(uuid,text,uuid,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.transition_withdrawal_request(uuid,text,uuid,text) TO service_role;
+
 REVOKE ALL ON FUNCTION public.get_media_worker_secret() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_media_worker_secret() TO service_role;
 REVOKE ALL ON FUNCTION public.get_media_transcoder_callback_secret() FROM PUBLIC, anon, authenticated;

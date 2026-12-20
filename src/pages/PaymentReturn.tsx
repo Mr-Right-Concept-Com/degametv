@@ -7,14 +7,14 @@ import {Button} from '@/components/ui/button';
 import {Badge} from '@/components/ui/badge';
 import {supabase} from '@/integrations/supabase/client';
 import {useAuth} from '@/hooks/useAuth';
-import {CheckCircle,Clock,AlertCircle,Loader2,Ticket} from 'lucide-react';
+import {CheckCircle,Clock,AlertCircle,Loader2,Ticket,RefreshCw} from 'lucide-react';
 import {usePageTitle} from '@/hooks/usePageTitle';
 
 const paymentStatusResponseSchema=z.object({status:z.string(),email:z.string().email().optional(),emailSent:z.boolean().optional(),delivery:z.enum(["email","my_tickets"]).optional()}).passthrough();
 export default function PaymentReturn(){
  usePageTitle('Payment confirmation');
  const [params]=useSearchParams();const reference=params.get('reference')||'';
- const {user}=useAuth();const [status,setStatus]=useState<'checking'|'pending'|'paid'|'failed'|'unknown'>('checking');const [email,setEmail]=useState('');const [emailSent,setEmailSent]=useState<boolean|null>(null);const [delivery,setDelivery]=useState<'email'|'my_tickets'|null>(null);
+ const {user}=useAuth();const [status,setStatus]=useState<'checking'|'pending'|'paid'|'failed'|'unknown'>('checking');const [email,setEmail]=useState('');const [emailSent,setEmailSent]=useState<boolean|null>(null);const [delivery,setDelivery]=useState<'email'|'my_tickets'|null>(null);const [retrying,setRetrying]=useState(false);const [retryError,setRetryError]=useState('');
  const walletTopup=reference.startsWith('DTVW_');
  useEffect(()=>{
   let active=true;
@@ -66,6 +66,21 @@ export default function PaymentReturn(){
  },[reference]);
  const live=reference.startsWith('DTVL_');
  const contribution=reference.startsWith('DTVG_');
+ const retryReceipt=async()=>{
+  if(!reference||retrying)return;
+  setRetrying(true);setRetryError('');
+  try{
+   const {data,error}=await supabase.functions.invoke('payment-status',{body:{reference}});
+   const parsed=paymentStatusResponseSchema.safeParse(data);
+   if(error||!parsed.success){setRetryError(error?.message||'Receipt delivery could not be retried. Keep your payment reference and try again.');return;}
+   setStatus(parsed.data.status==='paid'?'paid':parsed.data.status==='failed'?'failed':'pending');
+   setEmail(parsed.data.email??email);
+   setEmailSent(parsed.data.emailSent??null);
+   setDelivery(parsed.data.delivery??delivery);
+  }catch(error){
+   setRetryError(error instanceof Error?error.message:'Receipt delivery could not be retried.');
+  }finally{setRetrying(false);}
+ };
  return <MainLayout><div className="mx-auto flex min-h-[65vh] max-w-xl items-center px-4 py-12"><Card className="w-full"><CardContent className="space-y-4 p-8 text-center">
  {status==='checking'&&<Loader2 className="mx-auto h-12 w-12 animate-spin text-primary"/>}
  {status==='pending'&&<Clock className="mx-auto h-12 w-12 text-amber-500"/>}
@@ -77,6 +92,7 @@ export default function PaymentReturn(){
  <p className="text-sm text-muted-foreground">{status==='paid'?(walletTopup?'Your verified top-up has been credited to your Personal Wallet.':contribution?'Your creator tip or digital gift has been confirmed. Contributions do not grant ticket or playback access.':live?(delivery==='my_tickets'?'Your live event pass is attached to your account. Open My Tickets.':emailSent===true?'Your secure ticket claim instructions have been sent to your email.':emailSent===false?'Payment is confirmed. Secure ticket email delivery is retrying; keep this reference.':'Your live event pass is being prepared.'):(emailSent===true?'Your screening ticket and receipt have been sent to your email.':emailSent===false?'Payment is confirmed. Ticket email delivery is retrying; keep this reference.':'Your screening ticket is ready.')):status==='failed'?(walletTopup?'The wallet top-up was not completed. No wallet funds were credited.':'No ticket was issued. You can return to the cinema and try again.'):status==='unknown'?'The return link does not contain a valid payment reference.':'Your payment provider is confirming the transaction. Keep this page open; it will refresh automatically.'}</p>
  {email&&<p className="text-sm">Ticket delivery: <span className="font-medium">{email}</span></p>}
  <p className="break-all rounded-lg bg-secondary p-3 font-mono text-xs text-muted-foreground">Reference: {reference||'—'}</p>
+ {status==='paid'&&emailSent===false&&delivery!=='my_tickets'&&!walletTopup&&!contribution&&<div className="space-y-2"><Button variant="outline" onClick={()=>void retryReceipt()} disabled={retrying}>{retrying?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<RefreshCw className="mr-2 h-4 w-4"/>}{live?'Retry secure ticket email':'Retry receipt email'}</Button>{retryError&&<p role="alert" className="text-sm text-destructive">{retryError}</p>}</div>}
  <div className="flex flex-wrap justify-center gap-2">{status==='paid'&&walletTopup&&user&&<Button asChild><Link to="/dashboard?tab=wallet">Open Personal Wallet</Link></Button>}{status==='paid'&&user&&!contribution&&!walletTopup&&<Button asChild><Link to="/dashboard?tab=tickets"><Ticket className="mr-2 h-4 w-4"/>My Tickets</Link></Button>}<Button variant="outline" asChild><Link to="/cinema">Return to cinema</Link></Button></div>
  </CardContent></Card></div></MainLayout>;
 }

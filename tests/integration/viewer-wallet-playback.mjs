@@ -273,6 +273,36 @@ assert.equal(orders[0].status, "paid");
 assert.equal(orders[0].provider_mode, "wallet");
 assert.equal(orders[0].provider_reference, checkout.reference);
 
+const receiptStatus = expectOk(await request("/functions/v1/payment-status", {
+  method: "POST",
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}` },
+  body: { reference: checkout.reference },
+}), "Confirm ticket receipt delivery state");
+assert.equal(receiptStatus.status, "paid");
+assert.equal(typeof receiptStatus.emailSent, "boolean");
+assert.equal(Object.hasOwn(receiptStatus, "ticketCode"), false);
+assert.equal(Object.hasOwn(receiptStatus, "watchCode"), false);
+const receiptRetry = expectOk(await request("/functions/v1/payment-status", {
+  method: "POST",
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}` },
+  body: { reference: checkout.reference },
+}), "Retry pending receipt delivery without re-settling payment");
+assert.equal(receiptRetry.status, "paid");
+assert.equal(typeof receiptRetry.emailSent, "boolean");
+
+const safeWithdrawals = await request(
+  `/rest/v1/withdrawal_requests?select=id,user_id,amount,currency,bank_country,status,created_at,bank_name&user_id=eq.${viewerId}`,
+  { token: anonKey, headers: { Authorization: `Bearer ${accessToken}` } },
+);
+assert.equal(safeWithdrawals.status, 200, "Viewer earnings screen must read its safe withdrawal projection.");
+const privateWithdrawalDetails = await request(
+  `/rest/v1/withdrawal_requests?select=account_number&user_id=eq.${viewerId}`,
+  { token: anonKey, headers: { Authorization: `Bearer ${accessToken}` } },
+);
+assert.ok([401,403].includes(privateWithdrawalDetails.status), "Bank account numbers must never be readable by browser roles.");
+
 const ledgerUrl = new URL("/rest/v1/personal_wallet_ledger", apiUrl);
 ledgerUrl.search = new URLSearchParams({
   select: "entry_type,amount_minor,reference",

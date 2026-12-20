@@ -192,6 +192,6 @@ serve(async(req:Request)=>{
     if(!emailSent)await admin.from("guest_payment_orders").update({email_sent_at:null}).eq("id",order.id);
    }
   }
-  return json(200,{status:"paid",email:order.email,location:ticket.location,price:Number(ticket.price),currency:order.currency,ticketCode:ticket.ticket_code,watchCode:ticket.watch_code,expiresAt:ticket.expires_at,screeningId:ticket.screening_id,emailSent});
+  return json(200,{status:"paid",email:order.email,location:ticket.location,price:Number(ticket.price),currency:order.currency,expiresAt:ticket.expires_at,screeningId:ticket.screening_id,emailSent});
  }catch(error){console.error("payment-status",error);return json(500,{error:"Payment status could not be retrieved. Retry shortly."});}
 });
