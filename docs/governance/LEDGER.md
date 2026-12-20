@@ -2285,3 +2285,58 @@ No staging project reference was supplied and none of these commands were run. A
 - Paystack remains `enabled: false`, `live: false`. Production project `dxijsbbdtwtbwdaajiyn` remains untouched.
 - The existing canonical Page and seat-hold migrations remain ahead of Batch 6 in the required staging sequence. Physical iOS/Android OTA and Flutter parity remain separate open work.
 
+
+
+## BATCH 7 — UNIVERSAL DEGAME VENDOR & PROVIDER FABRIC (2026-12-20)
+
+**Locked source baseline:** `8736b6438b14e511e4e80bd890ffa6315eda45bc`  
+**Source HEAD before governance sync:** `539c62c803a20fb2227eaa5ce30dfeb1dd868c77`  
+**Execution:** direct to `main`, one file per commit. Governance files updated once each at closeout.  
+**Database:** existing Supabase production project remains read-only; no migration or production configuration change.
+
+### Reconciliation
+
+The repository already had a universal provider control plane: `service_provider_bindings`, Vault-backed test/live secret references and version history, `admin-provider-control`, a broad capability enum, and Admin `ProviderRegistryPanel`. Batch 7 extends this canonical system. It does not create another registry or a second secret store.
+
+### Source commit inventory
+
+| Deliverable | File | Commit SHA |
+| --- | --- | --- |
+| Universal capability contract, adapter interface, deterministic router and public-safe projection | `supabase/functions/_shared/service-provider-fabric.ts` | `db5a210f9f7c5630af99ba28f5714d9f6f4da7ee` |
+| Router eligibility/fallback/adapter-binding tests | `supabase/functions/_shared/service-provider-fabric.test.ts` | `d51d066ceee4ed4f441c6b2a07e4428e939ae4f5` |
+| Mode-specific webhook secret enforcement for providers declaring `webhook_required` | `supabase/functions/admin-provider-control/index.ts` | `594d5e144ee3657e670a1a70eb870b5bce74341d` |
+| Universal capability Admin UX, live-mode confirmation and detach confirmation | `src/components/admin/ProviderRegistryPanel.tsx` | `558ae1b8fe61488feb9a4dfec2037a0347305960` |
+| Architecture and capability inventory | `docs/architecture/DEGAME_UNIVERSAL_PROVIDER_FABRIC.md` | `539c62c803a20fb2227eaa5ce30dfeb1dd868c77` |
+
+### Capability coverage
+
+The common control plane enumerates 19 capability families: payments, identity, bank verification, video delivery, live streaming, email, FX rates, object storage, CDN, DRM, SMS, push, geolocation, analytics, AI text, AI moderation, AI embeddings, DNS resolution and domain SSL.
+
+Source inspection confirmed existing specialized runtime integrations for payments, identity, bank verification, email, AI inference, S3-compatible storage, media/live streaming, DNS and SSL. This is not equivalent to complete certification for each capability. FX, CDN, DRM, SMS, push, geolocation and analytics remain outstanding dedicated adapter/runtime work. Video delivery and every capability require an exact contract-to-runtime audit.
+
+### Router behavior
+
+The shared router:
+- filters by exact capability, enabled state, test/live mode, credential/base URL and healthy state by default;
+- optionally enforces currency and region from provider settings;
+- sorts explicit default first, then ascending priority, then provider key;
+- only routes when an exact capability/provider adapter is registered;
+- has no generic success fallback for an unregistered adapter.
+
+The Admin panel continues to use Vault-backed write-only secrets and server-side health checks. Newly created bindings default disabled/test. Live mode requires an explicit confirmation; the backend requires a successful health probe, mode-specific credential and webhook secret when the capability declares it mandatory.
+
+### Governance sync
+
+- `docs/governance/STATE.md`: `b08978f265ac3c310b390a1296f7227c6f56f612`
+- `docs/governance/QUEUE.md`: `165cac19f409f62a786e40209f43bd66c1f48ab5`
+- `docs/governance/LEDGER.md`: this final governance commit; its SHA is the resulting `main` HEAD.
+
+### Verification and safety
+
+- All five changed/added files were committed to `main`; no local typecheck, build or Deno test was executed. The Deno test source is committed, not test-passed.
+- No staging project was supplied, so no staging replay, provider sandbox call or staging deployment occurred.
+- No production DDL/DML, migration apply, Edge Function deployment, provider enablement, secret rotation, external vendor transaction, or GitHub Actions workflow dispatch occurred.
+- No provider credentials were supplied or changed. Existing live provider states were not modified.
+- No vendor/provider should be treated as ready merely because it appears in the Admin registry. Each capability needs its own sandbox operation, webhook/idempotency and failure-path evidence before certification.
+- No previous ADR-017 certification is reopened by this source foundation.
+
