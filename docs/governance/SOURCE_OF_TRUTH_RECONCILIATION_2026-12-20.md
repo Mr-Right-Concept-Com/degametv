@@ -218,3 +218,12 @@ Read-only body comparisons of four named remote ledger rows against the closest 
 - `20261118063107 / creator_self_publish_content_context_validation`: remote statement is 9,756 characters; closest local `20261118231500_creator_self_publish_content_creation.sql` is 6,080 characters. The live `create_creator_submission(jsonb)` function is 7,661 characters. This is a substantive source/ledger/schema reconciliation item, not a harmless timestamp rename.
 
 No migration was imported, renumbered, applied, rolled back or repaired. No live setting/function/data was changed. These examples demonstrate why the remaining migration rows require statement-level review before any Stage 1 closure.
+
+
+## 2026-12-20 follow-up — byte-level migration body comparison
+
+- A read-only comparison was performed across all 283 canonical ledger rows and all 310 SQL blobs in the current Git tree. For each remote row, its single stored SQL statement was reconstructed and hashed using Git's blob SHA-1 format (`blob <UTF-8 byte length>\0<statement>`), then compared with every local SQL blob SHA from the recursive Git tree.
+- **152/283 remote migration statement bodies have an exact byte-for-byte local SQL blob match** (152 unique local blobs; no duplicate exact-copy matches). This includes all 12 blank-name rows and the exact named `limit_checkout_to_verified_paystack_adapter` body match.
+- **131/283 remote statement bodies have no exact local SQL blob match.** All 131 are named ledger rows. This is an exact-content mismatch classification, not by itself proof that all 131 SQL semantics differ: comments/formatting, changed source bodies, missing source files and candidate ambiguity must be separated by semantic review.
+- Existing name/version classification remains: 263 unique name candidates; 146 exact local/remote version prefixes and 117 different prefixes; 4 ambiguous multi-candidate rows; 16 no direct filename candidates.
+- This is the strongest read-only baseline comparison so far, but Stage 1 migration reconciliation remains OPEN until all 131 non-exact bodies are classified and the four ambiguous rows resolved. No migration files or live ledger rows were changed; no DDL, db push, reset or repair.
