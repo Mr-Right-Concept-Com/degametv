@@ -313,6 +313,22 @@ assert.equal(claimedEntitlements.length, 1);
 assert.equal(claimedEntitlements[0].source_type, "live");
 assert.equal(claimedEntitlements[0].is_active, true);
 
+const roomResolution = expectOk(await request("/functions/v1/resolve-live-stream-screening", {
+  method: "POST",
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}` },
+  body: { streamId: liveStreamId },
+}), "Resolve the authenticated viewer's entitled live room");
+assert.equal(roomResolution.screeningId, screening.id);
+assert.equal(roomResolution.isHost, false);
+
+const deniedRoomResolution = await request("/functions/v1/resolve-live-stream-screening", {
+  method: "POST",
+  token: anonKey,
+  body: { streamId: liveStreamId },
+});
+assert.ok([401, 403].includes(deniedRoomResolution.status), "Unauthenticated callers must be denied");
+
 const claimedPassResponse = await fetch(new URL("/api/public/passes", appUrl), {
   headers: { "API-Version": "1", Authorization: `Bearer ${accessToken}` },
 });
