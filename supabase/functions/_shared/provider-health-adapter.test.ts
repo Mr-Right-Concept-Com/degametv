@@ -72,3 +72,28 @@ Deno.test("provider health base URL parser rejects embedded credentials and priv
     if (!rejected) throw new Error("Unsafe base URL was accepted.");
   }
 });
+
+Deno.test("provider health supports explicit vendor response contracts without assuming HTTP 200 is success", async () => {
+  const cases = [
+    { body: { status: "success", data: [] }, config: { successPath: "status", successValue: "success" } },
+    { body: { id: "acct_test_123" }, config: { successPath: "id", successType: "string" as const } },
+    { body: { data: [] }, config: { successPath: "data", successType: "array" as const } },
+  ];
+  for (const item of cases) {
+    const fetcher: typeof fetch = async () => new Response(JSON.stringify(item.body), { status: 200 });
+    const result = await probeProviderHealth({
+      baseUrl: "https://sandbox.provider.example",
+      healthPath: "/health",
+      ...item.config,
+    }, fetcher);
+    if (!result.healthy) throw new Error("Configured vendor health response contract was not accepted.");
+  }
+  const invalidFetcher: typeof fetch = async () => new Response(JSON.stringify({ status: "error" }), { status: 200 });
+  const invalid = await probeProviderHealth({
+    baseUrl: "https://sandbox.provider.example",
+    healthPath: "/health",
+    successPath: "status",
+    successValue: "success",
+  }, invalidFetcher);
+  if (invalid.healthy) throw new Error("A mismatched configured response contract was accepted.");
+});
