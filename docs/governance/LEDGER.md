@@ -2560,9 +2560,9 @@ The four bindings are recorded unhealthy. The generic Mobile Money binding has n
 
 | Function | Version | Result |
 |---|---:|---|
-| `admin-provider-control` | 432 | Deployed |
-| `payment-webhook` | 468 | Deployed |
-| `payment-status` | 460 | Deployed |
+| `admin-provider-control` | 435 | Deployed |
+| `payment-webhook` | 469 | Deployed |
+| `payment-status` | 462 | Deployed |
 | `process-live-payment` | 431 | Deployed |
 
 ### Test and runtime boundary
