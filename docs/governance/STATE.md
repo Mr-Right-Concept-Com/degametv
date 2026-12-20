@@ -1569,7 +1569,7 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 
 ## 2026-12-20 — Stage 2 viewer entitlement slice
 
-- **Current main HEAD:** `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
+- **Last code-source HEAD (later commits are documentation-only):** `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`. 
 - **DEG-VIEWER-001:** screening/live pass listing wired to the canonical `user_ticket_entitlements` view. Expo API response supports active/upcoming/expired/refunded/revoked and intentionally excludes ticket/watch codes. Web My Seats now includes live pass rows while preserving separate VOD watch-code resolution.
 - **Source commits:** feature `7b81a1f4e12273b50c13ae0cfc5c728e03d6432e`; type correction `6d8047702a603ea4926f427d30fee8f60ef8b058`; upcoming-pass route correction `aad7ce42114b707df389948123c90414e78551ca`; API security comment `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
 - **T1:** source read-back complete. **T2:** workflow `50571455108` rerun SUCCESS on checkout `6d8047702a603ea4926f427d30fee8f60ef8b058`: production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E PASS. The last two small changes are after that checkout; exact-current-HEAD T2 remains pending.
