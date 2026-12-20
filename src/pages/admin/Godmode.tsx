@@ -113,6 +113,7 @@ export default function Godmode() {
     if (error) toast.error(error.message); else { toast.success(ok); load(); }
   };
   const deleteBanner = async (id: string) => {
+    if (!window.confirm('Permanently remove this promotional banner?')) return;
     const { error } = await supabase.from('promo_banners').delete().eq('id', id);
     if (error) toast.error(error.message); else { toast.success('Banner removed'); load(); }
   };
@@ -126,18 +127,21 @@ export default function Godmode() {
   };
 
   const saveSetting = (key: string) => {
+    if (!window.confirm(`Apply the privileged platform setting change for “${key}”? The server will re-check administrator authority.`)) return;
     let value: unknown;
     try { value = JSON.parse(drafts[key]); } catch { toast.error('Value must be valid JSON'); return; }
     run(`s-${key}`, { action: 'setting_update', key, value }, 'Setting saved');
   };
 
   const submitAdjust = () => {
+    if (!window.confirm('Record this wallet adjustment? This is a privileged financial ledger action and must have a documented reason.')) return;
     const parsed = adjustSchema.safeParse({ ...adj, amount: Number(adj.amount) });
     if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
     run('adj', { action: 'wallet_adjust', ...parsed.data }, 'Wallet adjusted').then(() => setAdj({ userId: '', amount: '', currency: 'USD', reason: '' }));
   };
 
   const lifecycle = async (id: string, action: string) => {
+    if (!window.confirm(`Confirm the privileged event action “${action}”? The server must revalidate your admin session and permission.`)) return;
     setBusy(`l-${id}`);
     const r = await invokeFn('manage-event', { screeningId: id, action });
     if (!r.ok) toast.error(r.error); else { toast.success('Event updated'); load(); }
@@ -145,6 +149,7 @@ export default function Godmode() {
   };
 
   const impersonate = async (userId: string) => {
+    if (!window.confirm('Create a temporary sign-in link for this user? Use only for authorized support; the action may be audited.')) return;
     const result = await run(`i-${userId}`, { action: 'impersonate', userId, redirectTo: `${window.location.origin}/studio` }, 'Sign-in link created');
     if (result && typeof result === 'object' && 'link' in result && typeof result.link === 'string') {
       await navigator.clipboard?.writeText(result.link).catch(() => undefined);
