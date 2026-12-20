@@ -82,3 +82,7 @@ verify_jwt = false
 
 [functions.admin-analytics-overview]
 verify_jwt = false
+
+# Payment status is a public, unguessable-reference callback for guest checkout; the handler validates references and provider settlement itself.
+[functions.payment-status]
+verify_jwt = false
