@@ -13,7 +13,7 @@ The repository contains an Expo application and an existing Flutter client (the 
 2. **Expo is the forward canonical mobile integration target for new parity work**, subject to the same canonical DeGame API, identity, authorization, entitlement, payment and provider contracts as web. Expo must not create parallel business rules or bypass server-side authorization.
 3. Client support does not imply feature parity. Maintain an explicit parity matrix and mark each client/flow SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE until exact-device T1/T2 and applicable PG checks exist.
 4. **OTA is DeGame-governed, not vendor-owned product policy.** Release authorization, channel promotion, runtime compatibility, signing credentials and rollback policy remain under DeGame control. A hosting/update transport may be replaceable; no provider-specific secret or update URL may be embedded in source.
-5. The inspected `expo/app.json` currently has no `updates` or `runtimeVersion` policy. `expo/eas.json` is absent. No OTA endpoint, project identifier, signing credential, channel or release profile was inferred or fabricated. This is a configuration gap, not proof that an OTA service is unavailable.
+5. Batch 4 adds an `appVersion` runtime policy and keeps OTA disabled by default in `expo/app.json`. `expo/app.config.ts` enables updates only when `DEGAME_OTA_ENABLED=true` and `DEGAME_UPDATES_URL` is injected. `expo/eas.json` remains absent because no project identifier, signing credential, channel or release profile has been approved. See `expo/ota-config.md`.
 6. Before enabling OTA, define injected environment/configuration for update transport, runtime compatibility policy, immutable release provenance, signed artifact verification, staged channels, rollback, and an operator-controlled promotion gate. Keep production update delivery disabled until those controls and device tests are proven.
 7. Do not add a hardcoded third-party URL, token, project ID, or signing secret to `app.json`, `eas.json`, source, or documentation.
 
@@ -21,7 +21,7 @@ The repository contains an Expo application and an existing Flutter client (the 
 
 - Expo app config exists at `expo/app.json`; no `expo/eas.json` exists at the inspected HEAD.
 - Flutter source is preserved; supported-client coexistence is documented, not parity-certified.
-- OTA configuration is **PROPOSAL-DEPENDENT / NOT CONFIGURED**. No config file was changed and no release or update was published.
+- OTA configuration is **SOURCE-CONFIGURED / DELIVERY DISABLED / DEVICE VERIFICATION PENDING**. The transport remains unbound; no release or update was published.
 - Canonical API/identity parity requires a per-journey comparison of auth/session refresh, account lifecycle, ticket entitlement, playback authorization, live access, wallet/payout read paths, deep links, push registration and logout/account deletion across clients.
 
 ## Verification required
