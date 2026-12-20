@@ -1659,3 +1659,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Viewer E2E:** workflow `50583853822` SUCCESS; build/typecheck/Nitro SSR/PWA smoke passed; Playwright 3 passed, 4 skipped. This validates only browser-fixture discovery and checkout-route navigation. It does not validate real payment or ticket lifecycle.
 - **Stage 1:** OPEN. Exact 283-row migration content mapping is now actionable; full 82-route source acceptance, full Expo/device acceptance, shared deployed function dependency/hash and behavioral parity, provider behavior, and domain/runtime proof remain open.
 - **Stage 2:** PARTIAL. Demo discovery/browser navigation passes in CI, but real database-backed discovery runtime, checkout/payment confirmation, pass issuance, receipt, guest claim/recovery and protected entry remain unverified or blocked by no upcoming/live event rows, no entitlements and disabled payment binding.
+
+
+## 2026-12-20 — Migration ledger reconciliation detail
+
+- Read-only PG exposes all 283 remote migration SQL statement arrays. Name/path mapping found 263 unique local file candidates, 4 ambiguous multi-candidate rows and 16 no-direct-candidate rows (12 unnamed + 4 named unmatched).
+- Only 146/263 unique name matches share exact local/remote version prefixes; 117 differ. Matching names or timestamps do not establish identical migration bodies. Full SQL statement/file semantic reconciliation is now possible but not complete.
+- Preserve migration files and live ledger. No DDL, db push, reset, renumbering or history repair.
