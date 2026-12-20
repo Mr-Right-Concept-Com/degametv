@@ -1565,3 +1565,17 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Evidence status:** exact source read-back T1 PASS for all 11; project-level CI T2 PASS. T3/PG NOT APPLICABLE to these source/governance changes; no live DB mutation. Feature-specific T4/T5 remain open: content error/not-found, ticket checkout/payment return, dashboard identity switch/accessibility, team roles/invitations, wallet payout/refund, screen-reader and live encoder journeys.
 - **Safety:** no DDL, migration, production-data write, provider activation, payment/refund execution, Edge Function deployment or secret change.
 - **Current cursor:** `DEG-BATCH-CLOSED-2026-12-19`. Requested 10–15 slice target reached at 11; stop this batch. No further product slice started.
+
+
+## 2026-12-20 — Stage 2 viewer entitlement slice
+
+- **Current main HEAD:** `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
+- **DEG-VIEWER-001:** screening/live pass listing wired to the canonical `user_ticket_entitlements` view. Expo API response supports active/upcoming/expired/refunded/revoked and intentionally excludes ticket/watch codes. Web My Seats now includes live pass rows while preserving separate VOD watch-code resolution.
+- **Source commits:** feature `7b81a1f4e12273b50c13ae0cfc5c728e03d6432e`; type correction `6d8047702a603ea4926f427d30fee8f60ef8b058`; upcoming-pass route correction `aad7ce42114b707df389948123c90414e78551ca`; API security comment `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
+- **T1:** source read-back complete. **T2:** workflow `50571455108` rerun SUCCESS on checkout `6d8047702a603ea4926f427d30fee8f60ef8b058`: production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E PASS. The last two small changes are after that checkout; exact-current-HEAD T2 remains pending.
+- **T3/PG:** read-only view check PASS: `security_invoker=true`; authenticated SELECT true; anon SELECT false. No migration, DDL or data mutation.
+- **T4/T5:** NOT TESTED. Current entitlement view returns zero rows; no test or customer tickets were created.
+- **Data/provider blockers:** public catalogue has 5 rows, all past, 0 upcoming; current payments binding is Paystack disabled/non-live/health unknown. Do not attempt real checkout or fake a success state.
+- **Guest-live gap:** `LiveGuestClaim` requires sign-in and `authorize-live-playback` requires an authenticated user. Guest live entry is not implemented/certified.
+- **Governance deviation:** first cross-surface implementation commit bundled five related files, contrary to the single-file-per-commit instruction. History was not rewritten. All subsequent fixes are one-file commits; future slices must comply.
+- **Next:** exact-current-HEAD preflight; then viewer discovery/event runtime. Payment/receipt/guest-entry/playback T4/T5 cannot close until upcoming event data and approved provider capability are available.
