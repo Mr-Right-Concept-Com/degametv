@@ -816,6 +816,6 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Web `UserDashboard` adds a live-pass section using the same canonical entitlement view. The existing screening ticket query remains to supply the VOD-specific watch code and its source metadata; this is not a substitute for the entitlement view.
 - Live view security read-back: `security_invoker=true`; authenticated SELECT true; anon SELECT false. View has no current rows.
 - Known guest-live gap: `LiveGuestClaim` requires a signed-in user; `authorize-live-playback` requires a valid Supabase Auth user. Guest live entry is not currently supported by this route/function path.
-- T2 workflow `50571455108` passed build, typecheck, Nitro SSR/PWA smoke and generic authenticated-navigation E2E on checkout `6d8047702a603ea4926f427d30fee8f60ef8b058`. The later current-HEAD path/comment edits were not included in that checkout. Feature-specific T4/T5 remain NOT TESTED.
+- T2 workflow `50571455108` rerun completed SUCCESS on checkout `ce376dacb8e7338eb3a8cd9f60e6db37a6cae20d`, containing code-source HEAD `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`. Production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E (1 passed) PASS. Feature-specific T4/T5 remain NOT TESTED.
 - Current public catalogue read-back: five screenings, all past; zero upcoming. Current entitlement view returns zero rows. No real ticket/payment journey can be proven from existing records.
 
