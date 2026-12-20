@@ -49,6 +49,18 @@ test("approved creator can navigate native Studio file routes", async ({ page })
   await page.goto("/studio/create");
   await expect(page).toHaveURL(/\/studio\/create$/);
   await expect(page.locator("main")).toBeVisible();
+  await page.goto("/studio/screenings");
+  await expect(page).toHaveURL(/\/studio\/screenings$/);
+  await expect(page.locator("main")).toBeVisible();
+  await page.goto("/studio/live/manage");
+  await expect(page).toHaveURL(/\/studio\/live\/manage$/);
+  await expect(page.locator("main")).toBeVisible();
+  await page.goto("/studio/team");
+  await expect(page).toHaveURL(/\/studio\/team$/);
+  await expect(page.locator("main")).toBeVisible();
+  await page.goto("/studio/earnings");
+  await expect(page).toHaveURL(/\/studio\/earnings$/);
+  await expect(page.locator("main")).toBeVisible();
 });
 
 test("platform administrator can navigate protected admin file routes", async ({ page }) => {
