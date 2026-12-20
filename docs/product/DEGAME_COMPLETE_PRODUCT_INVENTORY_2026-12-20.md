@@ -315,3 +315,15 @@ Verification:
 **Known Stage 2 blockers:** payments/paystack is disabled, non-live and health unknown. Guest live claim currently requires sign-in; live playback authorization requires an authenticated user. Runtime checkout, email receipt, guest entry and live/replay playback are not certified.
 
 **Governance note:** the initial cross-surface change grouped five related files into one commit, contrary to the repository's single-file-per-commit instruction. Published history was not rewritten. Subsequent corrections are one-file commits; follow the single-file-per-commit rule on all future slices.
+
+
+## 2026-12-20 — Batch 1 current-head reconciliation (authoritative continuation)
+
+- Branch `main` pre-flight HEAD: `45ab349327e80c29d2acfbe630fe3ea36f088ce1`; this was a documentation-only continuation. Relevant latest source remains `9eb29aa09271921e80efe65d20f2b702bd20c4a1`; resolver integration test source `bd1fef4771130cb922551173015b9ffc94050b0e`.
+- The SQL-body migration reconciliation task is CLOSED by the exact 283-row evidence archive; this does not authorize migration replay, history edits, DDL or any destructive DB operation. Do not carry forward older queue statements claiming SQL-body hashing is still unfinished.
+- Live PG read-only reconciliation: 88 public base tables + 3 views = 91 information_schema relations; 127 public routines; 135 policies; PostgreSQL 17.6. All 88 base tables remain RLS-enabled. The three views are public_content_catalog, public_screenings_catalog and user_ticket_entitlements.
+- user_ticket_entitlements is a security_invoker, non-insertable view; SELECT is granted to authenticated/service_role and not anon. The ACL also lists authenticated DML privileges despite the non-insertable view. Record for security review; no privilege changes made.
+- The entitlement view currently returns zero rows. The public catalogue currently returns five screenings. The only provider binding is payments/paystack, disabled/non-live/health unknown. No payment/provider action was taken.
+- The live-room resolver is ACTIVE v4 with gateway verify_jwt=false; the function itself validates the Bearer session with Auth getUser() before privileged reads. Workflow 363 passed its isolated journey telemetry, but independent ADR-017 T4/T5 are NOT TESTED and signed-in unentitled denial remains absent. DEG-BASE-002 remains open.
+- Batch 1 matrix and 22-step Obi status are locked in the STATE.md pre-flight addendum. Screen 1/2/3 and Obi viewer-to-ticket slices remain PARTIAL; screen 4 is PARTIAL and dependent on resolver negative-path acceptance. No source feature slice was completed in this tool session.
+- Tool boundary: GitHub source/control read/write and read-only Supabase SQL are available; no repository checkout/runtime shell or authorized test-user session is available. Local T1/T2 and independent authenticated T4/T5 cannot be run here. Do not label code slices PASS or bypass ADR-017. No product code, DB DDL/data, migration history, provider binding, payment, refund, payout or production deployment was changed.
