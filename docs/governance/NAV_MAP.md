@@ -806,3 +806,16 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Current provider binding: only observed non-removed binding is `payments/paystack`, disabled/non-live/health unknown. Do not report checkout or live broadcast as provider-ready.
 - Expo topology: 169 files and 10 route/layout files; existing Flutter tree: 207 files. Expo still contains inherited Lovable API transport/config naming and no verified DeGame OTA/device acceptance. See inventory for details.
 - Current route/source inventory is complete at path level, but route-by-route T4/T5 is not complete. Unrouted admin candidates remain subject to dependency inspection before removal.
+
+
+## Stage 2 viewer entitlement wiring — 2026-12-20
+
+- `GET /api/public/passes` now reads the caller-scoped `user_ticket_entitlements` security-invoker view and resolves event metadata from `public_screenings_catalog`.
+- The output schema supports `active`, `upcoming`, `expired`, `refunded` and `revoked`. It intentionally excludes `ticket_code` and `watch_code`.
+- Expo `Passes` consumes the expanded status set. The native event-detail route remains the CTA; native live playback is not implemented/certified.
+- Web `UserDashboard` adds a live-pass section using the same canonical entitlement view. The existing screening ticket query remains to supply the VOD-specific watch code and its source metadata; this is not a substitute for the entitlement view.
+- Live view security read-back: `security_invoker=true`; authenticated SELECT true; anon SELECT false. View has no current rows.
+- Known guest-live gap: `LiveGuestClaim` requires a signed-in user; `authorize-live-playback` requires a valid Supabase Auth user. Guest live entry is not currently supported by this route/function path.
+- T2 workflow `50571455108` passed build, typecheck, Nitro SSR/PWA smoke and generic authenticated-navigation E2E on checkout `6d8047702a603ea4926f427d30fee8f60ef8b058`. The later current-HEAD path/comment edits were not included in that checkout. Feature-specific T4/T5 remain NOT TESTED.
+- Current public catalogue read-back: five screenings, all past; zero upcoming. Current entitlement view returns zero rows. No real ticket/payment journey can be proven from existing records.
+
