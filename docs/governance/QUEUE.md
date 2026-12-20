@@ -1286,3 +1286,16 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Slices 3–12: HOLD / NOT STARTED. Do not infer API/UI, event identity, checkout, native parity, playback/community/gifts or membership completion from existing partial surfaces. Implement after targeted source/DB contract inspection and produce per-slice commits.
 - The 12-slice high-velocity target was not met in this tool run. No slice is CERTIFIED/PASS. Paystack binding remains disabled/non-live/unknown.
 - Available execution boundary: GitHub API source read/write and read-only Supabase SQL. No checkout/runtime shell or authorized test JWT; consolidated exact-commit ADR-017 commands must be run in founder-controlled runtime before certification.
+
+
+## 2026-12-20 — Batch 1B Slices 3–12 disposition
+
+- SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE: Slice 3 `44860f24233f91a27b20232d2966b75cadaad234`; Slice 4 `f1ebc470f4fc309dca799cab94ba53f8804f2d03`; Slice 9 `f77e3b80419bde448ea80fea59c96fd3b000cf8e`.
+- HOLD — Slice 5: canonical public screening view/event API does not currently expose confirmed organizer/Page identity and seller link fields; do not fabricate a creator/Page route or infer ownership from display metadata.
+- HOLD — Slice 6: no verified owned-pass query/route continuity and distinct VOD watch-code entry integrated into MovieLanding. Existing passes API intentionally omits ticket/watch codes.
+- HOLD — Slice 7: existing `reserve_screening_seat` RPC and payment flows exist, but full guest hold→payment→confirmation/release/refund idempotency contract is not verified end-to-end. Paystack stays disabled.
+- HOLD — Slice 8: Expo generated API and pass mapper enumerate all five states, but exact current parity tests/recovery behavior are not independently verified; no runtime device session.
+- HOLD — Slice 10: existing community panel, poll RPC, moderation, and gift/contribution surfaces are present; authoritative access/moderation/tips ledger and realtime delivery acceptance not verified.
+- HOLD — Slice 11: no confirmed canonical public Creator storefront/follow graph contract was established in this batch.
+- HOLD — Slice 12: subscription plans/subscriptions foundation exists, but full purchase/renewal/cancellation, provider-independent ledger settlement and entitlement synchronization are not verified; no new billing flow added.
+- No DB writes, schema changes, migration changes, deployment or provider/payment actions. Paystack remains disabled. Shipped source changes await runtime evidence; no PASS/CERTIFIED claims.
