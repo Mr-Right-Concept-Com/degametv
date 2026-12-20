@@ -1,0 +1,121 @@
+# DeGame — Authoritative Source-of-Truth Reconciliation
+
+**Status:** ACTIVE CURRENT-STATE OVERLAY — 2026-12-20  
+**Repository:** `Mr-Right-Concept-Com/degametv`  
+**Branch:** `main`  
+**Observed main HEAD:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516`  
+**Product:** DeGame  
+**Canonical runtime origin setting:** `https://degame.tv` (read back from the canonical database)  
+**Production certification:** NOT GRANTED  
+**Current execution:** Baseline/control reconciliation recorded; Stage 2 viewer journey programme activated on independent, non-destructive slices. Migration history remains blocked/unreconciled.
+
+> This overlay supersedes stale current-status claims in earlier snapshots. It does not rewrite historical records. The complete source/route/client/database inventory is `docs/product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md`. Existing Constitution, accepted ADRs, Master Product Specification and detailed contracts remain the product authority.
+
+## 1. Authority and operating rules
+
+1. Product Constitution.
+2. Accepted ADRs, including ADR-017 verification and ADR-021 live-database-first development.
+3. Master Product Specification and detailed domain contracts.
+4. Design System and reference acceptance.
+5. Verification Protocol.
+6. This dated overlay + QUEUE for current status and execution order.
+7. STATE for blockers, LEDGER for append-only evidence, NAV_MAP for topology.
+8. Master Prompt/AGENTS for execution procedure, subordinate to accepted controls.
+
+No screen, route, commit, migration file, workflow, API, deployed function or provider binding proves a completed feature without the applicable user journey and ADR-017 evidence.
+
+## 2. Exact current source baseline
+
+- Main HEAD observed: `a8319d61e1325bf60b0403a35f55f6ddf1bca516` (final 11-slice batch closure).
+- The 19 December 11-slice batch is closed. Workflow `50532192030` succeeded for TanStack route generation, import inventory, lockfile/clean install, production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E.
+- Feature-specific T4/T5 remains open for checkout/payment return, My Seats, content error/not-found, dashboard identity switching, team permissions, payout/refund ownership, accessibility and live encoder journeys.
+- The current repository has 82 `src/routes/**` route files and six public API route files. The complete path inventory is in the 2026-12-20 product inventory.
+- Existing 17-screen route audit is still source-level and retains PARTIAL/GAP dispositions. None of the 17 screens is certified complete by this overlay.
+
+## 3. Live database — direct read-only evidence
+
+Connected canonical project: `dxijsbbdtwtbwdaajiyn`, status `ACTIVE_HEALTHY`, PostgreSQL 17.6.
+
+| Evidence | Current read-back |
+|---|---:|
+| Public tables | 88 |
+| Public tables with RLS | 88 |
+| Public RLS policies | 135 |
+| Public SQL functions | 127 |
+| Public non-internal triggers | 40 |
+| Live migration ledger | 283 records |
+
+- `platform_settings.public_site_url` reads `https://degame.tv`; this is configuration only. DNS, TLS, public reachability, routing and deployment remain unverified.
+- The canonical `user_ticket_entitlements` view exists and unions screening-ticket and live-ticket rows. It exposes `source_type`, `screening_id`, `stream_id`, `ticket_type`, `ticket_code`, payment/entitlement status, validity and revocation fields. It does not expose `watch_code`.
+- No production DDL, migration repair, history mutation, reset, provider activation, payment, refund, customer communication or financial data mutation was performed.
+
+## 4. Migration state — blocked, not repaired
+
+- Repository contains 286 SQL files: 8 under active `supabase/migrations/` and 278 under `supabase/migrations_legacy_archive/`.
+- Live ledger contains 283 records.
+- Duplicate local timestamp prefixes: `20261118133000`, `20261118140000`, `20261118150000`.
+- Filename/prefix and migration-name comparison shows timestamp/name drift and unmatched candidates. The connected migration-list interface returns only version/name metadata, not remote SQL bodies or content hashes. Exact normalized hash reconciliation therefore remains BLOCKED / NOT RECONCILED.
+- Do not infer which historical SQL has or has not been applied from file names alone. Preserve every historical file and the live ledger. No `db push`, repair, reset, rename, reorder, archive mutation or production DDL.
+- Under ADR-021, this migration-history blocker does not stop independent, safe viewer work. A database-dependent slice may proceed only after its exact live schema, grants, RLS and canonical contract are read back; any needed migration must be reviewed, forward-only, applied with that slice and immediately verified.
+
+## 5. Edge Functions and provider state
+
+- Supabase reports 51 deployed Edge Functions, all ACTIVE.
+- Repository has 51 function source directories (excluding shared helpers); slug counts match. Source/deployed code-hash parity and per-function runtime behavior are not proven.
+- The only current non-removed provider binding observed is `payments/paystack`, disabled, non-live, health unknown, priority 10. No provider is certified operational or authorized for activation by this read-back.
+- Shared adapters exist for payment checkout/refund/verification, email, storage, provider health and AI inference. Legacy consumers and provider-specific SQL debt still require inventory/reconciliation.
+- All provider/hosting/storage/DNS/media/AI/payment vendors remain replaceable behind capability contracts. No hardcoded vendor, endpoint, SDK, wire format, project ID or credential assumptions in domain logic.
+
+## 6. Web and viewer defects confirmed in source
+
+- `GET /api/public/passes` currently reads `screening_tickets` only; it omits live-ticket rows available through the canonical entitlement view.
+- The web Viewer Dashboard / My Seats path historically reads `screening_tickets` only; reconcile it with the same canonical entitlement contract.
+- Do not substitute `ticket_code` for a missing VOD `watch_code`.
+- `GET /api/public/whats-on` and `GET /api/public/events/:id` have current source implementations using `public_screenings_catalog`. A historical `/api/public/whats-on` 500 was observed at an earlier commit; current runtime has not been re-proven. Do not report either the old failure or a fix as current without a fresh runtime test.
+- Checkout and payment-return source exists but the complete guest purchase → provider-confirmed payment → idempotent pass → receipt → claim/recovery → entry journey is not certified.
+- Guest VOD email delivery, guest live no-login entry, unified live-room chat/moderation, Page storefront, badge/milestone/affiliate systems and provider-backed live/record/replay remain open or unverified.
+
+## 7. Expo and Flutter
+
+- Expo app has 169 files and 10 route/layout files. Main screens include What's On, event detail, sign-in, reset-password, account and passes. The existing Supabase Auth client is used.
+- Native event purchase currently hands off to the configured public web checkout; native payment checkout is not complete.
+- `expo-notifications` is installed, but remote push registration and delivery are not proven.
+- Inherited Lovable naming remains in the generated API client, `expo/lib/lovable-api.ts`, API version file, root layout preview components and `EXPO_PUBLIC_LOVABLE_API_URL`. No Lovable SDK dependency was proven, but DeGame ownership/provider neutrality of the transport is incomplete.
+- `expo/eas.json` was not found and `expo-updates` is not in the Expo package dependencies. DeGame-controlled OTA is not implemented/verified.
+- A separate Flutter app remains under `native/` (207 files). Reconcile its supported role against Expo before extending both.
+- Native build, physical-device, deep-link, remote push, playback, checkout, signing and release acceptance remain NOT TESTED or NOT IMPLEMENTED.
+
+## 8. Execution order
+
+### Stage 1 — Baseline reconciliation
+Baseline snapshot and control reconciliation have been recorded in the current inventory and governance documents. The following Stage 1 items remain explicitly open: exact migration-content mapping; full route-component acceptance across all 82 route files; complete Expo source/device audit; runtime/public-domain tests; deployed/source Edge Function content parity; provider adapter behavioral proof. Do not represent these as complete.
+
+### Stage 2 — Viewer journeys (active)
+Start with `DEG-VIEWER-001`: reconcile web My Seats and Expo Passes against `user_ticket_entitlements` so both screening and live ticket entitlements are represented without leaking or inventing watch codes. First verify view security/grants and output contract; no schema change should be assumed. Then complete discovery, event detail, guest checkout, payment confirmation, canonical pass, receipt, claim/recovery, entry, live/replay and failure recovery.
+
+### Stage 3 — Creator Studio
+Creator onboarding, verification, dashboard, content creation, event creation, publishing, Pages, team permissions, live broadcasting, earnings and withdrawals. Reuse canonical identity, Studio, rights/QC, Page and ledger contracts.
+
+### Stage 4 — Canonical live entertainment
+One live-room implementation for discovery, countdown, lobby, ticket/access gate, playback, chat, moderation, polls, gifts, recording, replay and settlement. M06/M07 are one implementation.
+
+### Stage 5 — Native mobile
+Continue Expo; remove inherited Lovable assumptions carefully; complete native checkout/passes/playback/live, remote push, deep links, Creator/Partner, OTA and iOS/Android release/device acceptance. Resolve Flutter coexistence.
+
+### Stage 6 — Platform operations
+Provider Fabric/Vault, Admin/God Mode, verification queue, financial controls, domain management, notifications, observability and operational security.
+
+### Stage 7 — Acceptance and launch
+ADR-017 T1/T2/T3/T4/T5 + PG, accessibility, security, performance, resilience, backup/restore, financial reconciliation and production-domain certification. No production GO while critical journeys/providers remain unverified.
+
+## 9. Verification and safety
+
+- T1 exact source/commit read-back.
+- T2 applicable lint/type/dependency/unit/build/security checks.
+- T3/PG direct PostgreSQL schema, grants, RLS, policies, constraints, triggers, routines and isolation evidence.
+- T4 real functional/API/authenticated positive, denied, failure, retry, idempotency and cross-tenant journeys.
+- T5 actual runtime/device execution.
+- A skipped check is NOT TESTED; an unavailable dependency is BLOCKED; partial evidence is PARTIAL. Never call these PASS.
+- Main-only, focused commits. Inspect workflow triggers and cost impact before code pushes. No duplicate broad CI dispatches.
+- Preserve one canonical identity, ticket/pass, entitlement, wallet and immutable ledger.
+- No destructive/irreversible database operation, financial test mutation, customer communication, payment/refund or provider activation without specific approval and a documented safe plan.
