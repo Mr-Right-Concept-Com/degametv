@@ -856,3 +856,10 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Repository `supabase/functions/*/index.ts` entrypoints: 51; exact slug-set parity with deployed functions.
 - All 51 deployed entrypoint text bodies returned by Supabase `get_edge_function` match their corresponding `main` source file exactly. This establishes entrypoint text parity, not compiled bundle hash reproducibility, shared dependency parity for all bundles, or runtime behavior.
 - No deployment or function mutation performed. Function behavior and provider integration acceptance remain NOT VERIFIED.
+
+
+## 2026-12-20 — Migration ledger SQL visibility
+
+- Canonical database object `supabase_migrations.schema_migrations` exposes `version`, `statements text[]`, `name`, `created_by`, `idempotency_key`, and `rollback`.
+- Read-only evidence: 283/283 rows have non-empty SQL statements (283 total statements; ~851,464 reconstructed SQL characters). This enables a direct migration body reconciliation from the live ledger; it does not mean the reconciliation is complete.
+- Name/path scan: 263 unique local filename matches, 4 multi-candidate matches, 16 no-direct-match rows. Exact statement/file matching remains open; no production migration changes or history edits.
