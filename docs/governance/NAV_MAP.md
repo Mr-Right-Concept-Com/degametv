@@ -880,3 +880,9 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Response is intentionally minimal: screeningId/isHost or screeningId=null/isHost=false/reason. It does not expose stream keys, playback URLs, tenant IDs or creator IDs.
 - Deployed function read-back: ACTIVE version 2, verify_jwt true. Live grants unchanged: authenticated SELECT on security-invoker entitlement view; service_role-only SELECT on live_streams.
 - T1/T2/PG-T3 PASS. Authenticated T4/T5 runtime acceptance remains pending CI run 361 (50653327302).
+
+
+## 2026-12-20 — Resolver integration test mapping
+
+- The isolated viewer wallet/playback journey now exercises the authenticated live room resolver after claiming the guest ticket, checking the canonical screening ID and non-host status, plus denial without a user JWT.
+- Test source: tests/integration/viewer-wallet-playback.mjs, commit bd1fef4771130cb922551173015b9ffc94050b0e. Runtime acceptance pending workflow run 362 (50653606335).

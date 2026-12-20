@@ -1742,3 +1742,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - CI run 361 / 50653327302: Deno function type-check PASS; creator-team permission tests PASS; provider-mode unit test PASS; app TypeScript typecheck PASS; integration script syntax checks PASS. Full local stack/replay and authenticated resolver integration had not completed at snapshot time, so T4/T5 remain PENDING.
 - Read-only live DB verification: user_ticket_entitlements has security_invoker=true, SELECT for authenticated; live_streams SELECT remains service_role only. No production DDL, migration-history, data or grants changed.
 - Exact code commit at verification start: 5ab059f8aac678c0ce07879c3fc6cfae57f3c043. Governance commit follows separately. DEG-BASE-002 remains IN_PROGRESS pending full isolated runtime acceptance.
+
+
+## 2026-12-20 — Resolver runtime test added
+
+- Added the live-room resolver positive/negative checks to the isolated viewer wallet/playback integration journey. Commit bd1fef4771130cb922551173015b9ffc94050b0e.
+- Positive case runs after guest ticket claim and asserts the viewer receives the canonical screening ID with isHost=false. Negative case sends the request without a user JWT and expects denial.
+- Workflow run 362 (50653606335) was queued; prior run 361 (50653327302) had completed Deno function type-check, creator-team permission tests, provider-mode tests, app typecheck and syntax checks, but was still in local Supabase stack startup. T4/T5 remain PENDING until run 362 executes the integrated assertions.

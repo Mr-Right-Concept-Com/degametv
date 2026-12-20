@@ -1850,3 +1850,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Live DB read-only evidence: user_ticket_entitlements.reloptions = {security_invoker=true} and authenticated SELECT grant present; live_streams remains SELECT only for service_role. No database schema, grants, policies, migration history or customer data modified.
 - CI run 361: new function Deno type-check PASS; creator-team permission matrix PASS; provider-mode test PASS; application TypeScript typecheck PASS; journey script syntax checks PASS. Isolated local stack and runtime journey still IN PROGRESS at snapshot; do not report T4/T5 as passing.
 - T1 PASS; T2 PASS; PG/T3 PASS (read-only grants/view checks); T4/T5 PENDING. Production function deployment is the only runtime change; no provider activation, payment movement or production DB mutation.
+
+
+## 2026-12-20 — Live room resolver integration assertion
+
+- tests/integration/viewer-wallet-playback.mjs now calls resolve-live-stream-screening with the authenticated viewer after the live guest ticket has been claimed and the entitlement is read back. It asserts the canonical screening ID and isHost=false. An unauthenticated request must return 401 or 403.
+- Source commit bd1fef4771130cb922551173015b9ffc94050b0e. Workflow run 362 / 50653606335 queued; run 361 / 50653327302 still in progress at local Supabase startup after static/typecheck gates passed. Runtime outcome not yet available.
+- T1/T2/PG-T3 PASS; T4/T5 PENDING. No further production DB changes.

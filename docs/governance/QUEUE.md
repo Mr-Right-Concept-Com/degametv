@@ -1239,3 +1239,9 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Deployment read-back: Supabase function slug resolve-live-stream-screening, ACTIVE version 2, verify_jwt=true. This establishes deployment presence, not yet authenticated runtime acceptance.
 - T1 PASS; T2 PASS for static/typecheck steps; PG/T3 PASS for read-only security-invoker and grants read-back; T4/T5 PENDING isolated runtime/integration workflow 361. No production DB schema/history/data change.
 - DEG-BASE-002 remains IN_PROGRESS until isolated acceptance verifies unauthenticated denial, unentitled viewer denial, active ticket resolution, creator ownership and downstream room behavior. The 17-screen programme remains OPEN.
+
+
+## 2026-12-20 continuation — resolver acceptance test wired
+
+- Added an authenticated live-room resolver check to tests/integration/viewer-wallet-playback.mjs after the guest ticket is claimed. It asserts the returned screening matches the purchased event and the viewer is not treated as host; it also asserts unauthenticated resolution is denied.
+- Test commit: bd1fef4771130cb922551173015b9ffc94050b0e. Workflow run 362 / 50653606335 was queued at this snapshot. Run 361 / 50653327302 had passed all type-check/static steps but remained in isolated Supabase stack startup. Runtime acceptance remains PENDING; do not close DEG-BASE-002 until the new resolver assertions execute successfully.
