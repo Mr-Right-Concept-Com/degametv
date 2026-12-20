@@ -49,6 +49,7 @@ import { Route as CinemaIndexRouteImport } from './routes/cinema/index'
 import { Route as CinemaIdRouteImport } from './routes/cinema/$id'
 import { Route as ContentIdRouteImport } from './routes/content/$id'
 import { Route as CreatorOnboardingRouteImport } from './routes/creator/onboarding'
+import { Route as CreatorSlugRouteImport } from './routes/creator/$slug'
 import { Route as EventInviteIndexRouteImport } from './routes/event-invite/index'
 import { Route as EventInviteAcceptRouteImport } from './routes/event-invite/accept'
 import { Route as InvitedScreeningIdRouteImport } from './routes/invited/$screeningId'
@@ -291,6 +292,11 @@ const ContentIdRoute = ContentIdRouteImport.update({
 const CreatorOnboardingRoute = CreatorOnboardingRouteImport.update({
   id: '/creator/onboarding',
   path: '/creator/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreatorSlugRoute = CreatorSlugRouteImport.update({
+  id: '/creator/$slug',
+  path: '/creator/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventInviteIndexRoute = EventInviteIndexRouteImport.update({
@@ -550,6 +556,7 @@ export interface FileRoutesByFullPath {
   '/cinema/$id': typeof CinemaIdRoute
   '/content/$id': typeof ContentIdRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
+  '/creator/$slug': typeof CreatorSlugRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -1020,6 +1027,7 @@ export interface RootRouteChildren {
   BuySlugRoute: typeof BuySlugRoute
   ContentIdRoute: typeof ContentIdRoute
   CreatorOnboardingRoute: typeof CreatorOnboardingRoute
+  CreatorSlugRoute: typeof CreatorSlugRoute
   InvitedScreeningIdRoute: typeof InvitedScreeningIdRoute
   MovieSlugRoute: typeof MovieSlugRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
@@ -1828,6 +1836,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuySlugRoute: BuySlugRoute,
   ContentIdRoute: ContentIdRoute,
   CreatorOnboardingRoute: CreatorOnboardingRoute,
+  CreatorSlugRoute: CreatorSlugRoute,
   InvitedScreeningIdRoute: InvitedScreeningIdRoute,
   MovieSlugRoute: MovieSlugRoute,
   PaymentReturnRoute: PaymentReturnRoute,
