@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/public/passes")({
         summary: "The signed-in viewer's canonical screening and live passes, newest first.",
         output: PassesOutput,
         handler: async ({ supabase }) => {
-          // This security-invoker view applies the caller's existing RLS and unifies screening/live tickets.
+          // security_invoker preserves auth.uid() and underlying ticket RLS; the response deliberately excludes ticket_code and watch_code.
           const entitlements = await supabase
             .from("user_ticket_entitlements")
             .select("entitlement_id, source_type, screening_id, ticket_type, payment_status, purchased_at, valid_until, entitlement_status, is_active")
