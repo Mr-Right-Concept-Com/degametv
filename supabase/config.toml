@@ -87,7 +87,9 @@ verify_jwt = false
 [functions.payment-status]
 verify_jwt = false
 
-# Authenticated live-room resolver: gateway JWT validation is enabled and the
-# handler independently verifies the user before any privileged lookup.
+# Authenticated live-room resolver: the handler validates the bearer session
+# with Supabase Auth getUser() before any privileged lookup. Gateway JWT
+# verification is disabled because the local gateway rejects the Auth-issued
+# session token format; this does not permit anonymous access to the handler.
 [functions.resolve-live-stream-screening]
-verify_jwt = true
+verify_jwt = false
