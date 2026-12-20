@@ -330,6 +330,18 @@ jobs:
           DEGAME_CI_PLAYBACK_TOKEN="$DEGAME_CI_PLAYBACK_TOKEN" \
             node tests/integration/viewer-wallet-playback.mjs 2>&1 | tee "$DEGAME_EVIDENCE_DIR/viewer-journey.log"
 
+      - name: Capture redacted viewer journey failure diagnostics
+        if: failure()
+        run: |
+          set +e
+          echo "Viewer journey failure summary:"
+          if [ -f "$DEGAME_EVIDENCE_DIR/viewer-journey.log" ]; then
+            tail -n 35 "$DEGAME_EVIDENCE_DIR/viewer-journey.log"
+          fi
+          echo "Redacted Personal Wallet RPC fingerprint (if emitted):"
+          if [ -f "$DEGAME_EVIDENCE_DIR/functions-serve.log" ]; then
+            awk '/personal_wallet_ticket_purchase_failed/ { print; for (i = 0; i < 8; i++) { if (getline) print } }' "$DEGAME_EVIDENCE_DIR/functions-serve.log" | tail -n 30
+          fi
       - name: Stop isolated viewer journey services
         if: always()
         run: |
