@@ -3,7 +3,7 @@
 **Status:** ACTIVE CURRENT-STATE OVERLAY — 2026-12-20  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
 **Branch:** `main`  
-**Observed main HEAD:** `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`  
+**Last code-source HEAD (later commits are documentation-only):** `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`  
 **Product:** DeGame  
 **Canonical runtime origin setting:** `https://degame.tv` (read back from the canonical database)  
 **Production certification:** NOT GRANTED  
