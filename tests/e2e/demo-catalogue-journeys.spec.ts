@@ -6,11 +6,11 @@ test("demo catalogue covers premiere, concert, sports, community and live event 
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Premieres this week" })).toBeVisible();
-  await expect(page.getByText("[DEMO] The Last Premiere")).toBeVisible();
-  await expect(page.getByText("[DEMO] Afrobeats Live")).toBeVisible();
-  await expect(page.getByText("[DEMO] Continental Finals")).toBeVisible();
-  await expect(page.getByText("[DEMO] Community Night")).toBeVisible();
-  await expect(page.getByText("[DEMO] Creator Live Room")).toBeVisible();
+  await expect(page.getByText("[DEMO] The Last Premiere").first()).toBeVisible();
+  await expect(page.getByText("[DEMO] Afrobeats Live").first()).toBeVisible();
+  await expect(page.getByText("[DEMO] Continental Finals").first()).toBeVisible();
+  await expect(page.getByText("[DEMO] Community Night").first()).toBeVisible();
+  await expect(page.getByText("[DEMO] Creator Live Room").first()).toBeVisible();
 });
 
 test("viewer can move from a demo premiere listing into its checkout details without a payment claim", async ({ page }) => {
