@@ -1705,3 +1705,15 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Stage 1/2 overall: PARTIALLY_COMPLETED / BLOCKED on explicit external prerequisites and incomplete audit coverage. No Stage 3+ completion is claimed.
 
 - Follow-up workflow path-filter correction: `.github/workflows/tanstack-dependency-preflight.yml` commit `342eedf7937bd6e1d00bc4f7c339706a4c14d909` adds the workflow file to its own push path filters, so later workflow-only edits can trigger the preflight. GitHub Actions still shows no run for this commit at the time of final read-back; demo test T1/T2 remains NOT RUN.
+
+
+## DEG-GOV-022 — Build real, test isolated, promote and verify real
+- **Status:** ACCEPTED; governance source committed. Operational staging and promotion pipeline NOT YET IMPLEMENTED/VERIFIED.
+- **Founder decision:** 2026-12-20.
+- **ADR:** docs/governance/ADR-022-BUILD-TEST-PROMOTE-VERIFY.md — commit cb40e43c8242783e61d52644d6c0cb8b552224f9.
+- **Control commits:** ADR register `642f586ba2445f687916073db3c41b8fe3aa0e19`; master prompt `06a241e5afeed6b4c854a3a27302eec7305b0c80`; verification protocol `7254e5eeb41831efd5b0d7923545ed5cf718b7be`; control index `da9898c462b19c751fd922f6a31c190f3fb000a9`.
+- **Decision:** canonical source fixes only; realistic isolated tests; reconcile and rerun exact fix on main; controlled prompt promotion; independent live application/database read-back; cleanup of temporary isolation. Permanent architecture-mirroring staging is required and retained.
+- **Supersession:** ADR-022 supersedes ADR-021 only where ADR-021 prohibited isolated testing or treated isolation as the final workflow. ADR-021 protections against destructive production tests and unauthorized live mutations remain binding.
+- **T1:** governance content committed; exact read-back pending.
+- **T2–T5/PG:** not applicable to this documentation-only decision; operational staging, promotion automation and live runtime verification remain open and must not be inferred from these commits.
+- **Next:** read back all control files at exact HEAD; add permanent staging architecture/setup and promotion/cleanup work to the roadmap/queue before claiming the environment exists.
