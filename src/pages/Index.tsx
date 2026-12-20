@@ -40,7 +40,7 @@ function formatStartsIn(target: Date, now: number): string {
   return `Starts in ${minutes}m`;
 }
 
-function LiveNowSection({ screenings, loading }: { screenings: Screening[]; loading: boolean }) {
+function LiveNowSection({ screenings, loading, error, onRetry }: { screenings: Screening[]; loading: boolean; error: string; onRetry: () => void }) {
   return (
     <section className="border-b border-white/5 bg-background py-8 sm:py-10" aria-labelledby="live-now-heading">
       <div className="container mx-auto px-5">
@@ -53,6 +53,11 @@ function LiveNowSection({ screenings, loading }: { screenings: Screening[]; load
         </div>
         {loading ? (
           <div className="flex items-center gap-2 py-5 text-sm text-white/55"><Loader2 className="h-4 w-4 animate-spin" />Checking live events…</div>
+        ) : error ? (
+          <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-5 py-6 text-sm text-white/70">
+            Live events could not be verified. Please retry before assuming nothing is live.
+            <Button onClick={onRetry} size="sm" variant="outline" className="ml-3">Retry</Button>
+          </div>
         ) : screenings.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-6 text-sm text-white/55">No events are live right now. Browse the upcoming premieres below.</div>
         ) : (
@@ -76,7 +81,7 @@ function LiveNowSection({ screenings, loading }: { screenings: Screening[]; load
   );
 }
 
-function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; loading: boolean }) {
+function PremiereWeekStrip({ screenings, loading, error, onRetry }: { screenings: Screening[]; loading: boolean; error: string; onRetry: () => void }) {
   const now = Date.now();
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
@@ -116,6 +121,12 @@ function PremiereWeekStrip({ screenings, loading }: { screenings: Screening[]; l
 
         {loading ? (
           <div role="status" aria-live="polite" className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center text-sm text-white/55">Loading the premiere schedule…</div>
+        ) : error ? (
+          <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-5 py-7 text-center sm:px-8">
+            <p className="font-semibold text-white">The premiere schedule could not be verified.</p>
+            <p className="mt-1 text-sm text-white/55">Retry to check the live catalogue. We will not report an empty schedule when the service is unavailable.</p>
+            <Button onClick={onRetry} size="sm" variant="outline" className="mt-4">Retry schedule</Button>
+          </div>
         ) : premieres.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center sm:px-8">
             <Calendar className="mx-auto mb-3 h-7 w-7 text-primary/70" />
@@ -348,8 +359,8 @@ export default function Index() {
         </div>
       </section>
 
-      <LiveNowSection screenings={liveScreenings} loading={loading} />
-      <PremiereWeekStrip screenings={upcomingScreenings} loading={loading} />
+      <LiveNowSection screenings={liveScreenings} loading={loading} error={loadError} onRetry={retryFeatured} />
+      <PremiereWeekStrip screenings={upcomingScreenings} loading={loading} error={loadError} onRetry={retryFeatured} />
 
       {/* Featured / Coming Up */}
       <section className="py-10 sm:py-16">
@@ -366,6 +377,11 @@ export default function Index() {
 
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+          ) : loadError ? (
+            <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-5 py-7 text-center text-sm text-muted-foreground">
+              Coming-up events could not be verified.
+              <Button onClick={retryFeatured} size="sm" variant="outline" className="ml-3">Retry</Button>
+            </div>
           ) : upcomingScreenings.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Film className="w-12 h-12 mx-auto mb-3 opacity-50" />
