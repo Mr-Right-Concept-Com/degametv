@@ -215,7 +215,7 @@ INSERT INTO public.screenings (
   now() - interval '30 days',
   now() + interval '30 days',
   5,
-  1
+  2
 )
 ON CONFLICT (id) DO UPDATE
 SET tenant_id = EXCLUDED.tenant_id, content_id = EXCLUDED.content_id,
