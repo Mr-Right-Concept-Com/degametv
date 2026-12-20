@@ -50,6 +50,8 @@ jobs:
           fi
           mkdir -p "$DEGAME_EVIDENCE_DIR"
           ls -1 supabase/migrations/*.sql | tee "$DEGAME_EVIDENCE_DIR/migrations.txt"
+      - name: Verify isolated payment-mode guard
+        run: node --test tests/unit/payment-provider-mode.test.mjs
       - name: Start the local database
         run: supabase db start
       - name: Replay baseline and forward migrations
@@ -60,11 +62,17 @@ jobs:
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
-          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          SELECT to_regclass('storage.objects');
-          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
-          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
-          SQL
+          storage_owner="$(psql "$DB_URL" -Atqc "SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'storage.objects'::regclass")"
+          if [[ ! "$storage_owner" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+            echo "Could not resolve a safe owner role for isolated storage metadata."
+            exit 1
+          fi
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "SET ROLE \"$storage_owner\"; ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz; ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false; RESET ROLE;"
+      - name: Load deterministic local-only SQL fixtures
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/ci/test-fixtures.sql
       - name: Lint database functions
         if: ${{ !cancelled() }}
         run: |
