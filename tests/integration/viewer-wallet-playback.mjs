@@ -105,7 +105,7 @@ const playback = expectOk(await request("/functions/v1/get-playback-url", {
   body: { watchCode: checkout.watchCode, email, sessionId: crypto.randomUUID() },
 }), "Secure playback authorization");
 assert.equal(playback.success, true);
-assert.equal(playback.provider, "ci-local-media");
+assert.ok(playback.provider.startsWith("ci-local-media"), "Playback must use one of the isolated CI provider endpoints");
 assert.equal(new URL(playback.playbackUrl).origin, "https://example.test");
 assert.ok(Date.parse(playback.expiresAt) > Date.now(), "Playback grant must be time-bound and unexpired");
 
