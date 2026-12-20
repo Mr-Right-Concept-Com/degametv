@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
 import { createRemoteJWKSet, jwtVerify } from "https://esm.sh/jose@5.10.0";
 import { defaultCorsHeaders as corsHeaders } from "../_shared/cors.ts";
 
