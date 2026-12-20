@@ -172,8 +172,20 @@ jobs:
       - name: SQL security tests
         if: ${{ success() }}
         run: |
-          set -o pipefail
-          supabase test db --local 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-test.log"
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          failed=0
+          : > "$DEGAME_EVIDENCE_DIR/db-test.log"
+          for test_file in supabase/tests/*.sql; do
+            echo "Running $test_file" | tee -a "$DEGAME_EVIDENCE_DIR/db-test.log"
+            if ! psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$test_file" 2>&1 | tee -a "$DEGAME_EVIDENCE_DIR/db-test.log"; then
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::One or more SQL contract files failed. See db-test.log."
+            exit 1
+          fi
 
       - name: Restore local Supabase API and Auth services
         if: ${{ success() }}

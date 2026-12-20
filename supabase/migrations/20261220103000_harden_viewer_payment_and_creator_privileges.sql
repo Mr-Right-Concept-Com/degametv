@@ -1,0 +1,139 @@
+-- DEG-SECURITY-001: close client-role privilege inheritance and align payment origin policy.
+-- Forward-only hardening. This repository change does not apply DDL to any remote database.
+BEGIN;
+
+-- Browser roles may read public branding, but only the service role may mutate it.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+  ON TABLE public.platform_branding_registry FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.platform_branding_registry TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.update_platform_branding(text,jsonb,boolean,integer,uuid,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.update_platform_branding(text,jsonb,boolean,integer,uuid,text)
+  TO service_role;
+
+-- Provider runtime configuration returns decrypted Vault credentials; secret history is backend-only.
+REVOKE ALL ON FUNCTION public.get_service_provider_runtime_config(text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_service_provider_runtime_config(text) TO service_role;
+REVOKE ALL ON TABLE public.service_provider_secret_versions FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.service_provider_secret_versions TO service_role;
+
+-- The browser keeps only the reviewed column-level Studio projection, never a table-wide read grant.
+REVOKE SELECT ON TABLE public.studio_accounts FROM PUBLIC, anon, authenticated;
+
+-- A wallet ledger is immutable to browser clients; all reads and writes flow through owner-scoped RPCs.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+  ON TABLE public.personal_wallet_ledger FROM PUBLIC, anon, authenticated;
+
+-- Legacy playback authorization and payout secret retrieval are service-role adapter operations.
+REVOKE ALL ON FUNCTION public.authorize_legacy_screening_ticket_playback(text,text,text,text,timestamptz)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.authorize_legacy_screening_ticket_playback(text,text,text,text,timestamptz)
+  TO service_role;
+REVOKE ALL ON FUNCTION public.get_withdrawal_bank_details(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_withdrawal_bank_details(uuid) TO service_role;
+
+-- The masked account-number constraint had an over-escaped star quantifier.
+ALTER TABLE public.withdrawal_requests
+  DROP CONSTRAINT IF EXISTS withdrawal_account_number_masked_check;
+ALTER TABLE public.withdrawal_requests
+  ADD CONSTRAINT withdrawal_account_number_masked_check
+  CHECK (account_number ~ '^\\*{4}[A-Za-z0-9]{4}$');
+
+-- Test-mode loopback origins are allowed only for isolated test providers.
+-- Live providers and all non-loopback origins remain HTTPS-only.
+CREATE OR REPLACE FUNCTION public.create_guest_payment_order_v3(
+  p_provider text,
+  p_reference text,
+  p_screening_id uuid,
+  p_tenant_id uuid,
+  p_email text,
+  p_amount_minor bigint,
+  p_amount_major numeric,
+  p_platform_fee_major numeric,
+  p_currency text,
+  p_location text,
+  p_ticket_code text,
+  p_watch_code text,
+  p_app_origin text
+) RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_ticket uuid;
+  v_lifecycle text;
+  v_origin text;
+  v_provider_mode text;
+BEGIN
+  IF coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE='42501';
+  END IF;
+  IF p_provider !~ '^[a-z][a-z0-9_-]{1,63}$'
+    OR p_reference !~ '^DTV_[A-Za-z0-9]+$'
+    OR p_amount_minor <= 0
+    OR p_amount_major <= 0
+    OR p_platform_fee_major < 0
+    OR p_platform_fee_major > p_amount_major
+    OR p_currency !~ '^[A-Z]{3}$'
+    OR p_location NOT IN ('nigeria','international')
+    OR p_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}$'
+    OR p_ticket_code !~ '^[A-F0-9]{8,64}$'
+    OR p_watch_code !~ '^[a-f0-9]{40}$' THEN
+    RAISE EXCEPTION 'invalid_order' USING ERRCODE='22023';
+  END IF;
+
+  v_origin := p_app_origin;
+  SELECT CASE WHEN b.is_live THEN 'live' ELSE 'test' END
+    INTO v_provider_mode
+  FROM public.service_provider_bindings b
+  WHERE b.capability='payments'
+    AND b.provider_key=p_provider
+    AND b.enabled=true
+    AND b.removed_at IS NULL
+    AND b.health_status='healthy'
+    AND coalesce(b.settings->'supported_currencies','[]'::jsonb) ? p_currency
+  FOR SHARE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'payment_provider_unavailable_for_currency' USING ERRCODE='22023';
+  END IF;
+
+  IF v_origin IS NULL OR (
+    v_origin !~ '^https://[^/]+$'
+    AND NOT (v_provider_mode='test' AND v_origin ~ '^http://(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$')
+  ) THEN
+    RAISE EXCEPTION 'invalid_app_origin' USING ERRCODE='22023';
+  END IF;
+
+  SELECT lifecycle INTO v_lifecycle
+  FROM public.screenings
+  WHERE id=p_screening_id AND tenant_id=p_tenant_id AND status='published';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'screening_unavailable' USING ERRCODE='22023';
+  END IF;
+
+  INSERT INTO public.screening_tickets(
+    tenant_id,screening_id,user_id,email,ticket_code,location,price,currency,addons,
+    payment_status,payment_method,payment_reference,watch_code,ticket_kind
+  ) VALUES (
+    p_tenant_id,p_screening_id,NULL,lower(trim(p_email)),p_ticket_code,p_location,
+    p_amount_major,p_currency,'[]'::jsonb,'pending',p_provider,p_reference,p_watch_code,
+    CASE WHEN v_lifecycle='replay' THEN 'replay' ELSE 'live' END
+  ) RETURNING id INTO v_ticket;
+
+  INSERT INTO public.guest_payment_orders(
+    ticket_id,provider,provider_reference,email,amount_minor,currency,provider_mode,app_origin,platform_fee_major
+  ) VALUES (
+    v_ticket,p_provider,p_reference,lower(trim(p_email)),p_amount_minor,p_currency,v_provider_mode,v_origin,p_platform_fee_major
+  );
+  RETURN v_ticket;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,text,bigint,numeric,numeric,text,text,text,text,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,text,bigint,numeric,numeric,text,text,text,text,text)
+  TO service_role;
+
+COMMIT;

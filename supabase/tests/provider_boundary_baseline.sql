@@ -27,6 +27,7 @@ BEGIN
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
+    AND p.prokind = 'f'
     AND lower(pg_get_functiondef(p.oid)) ~ '(paystack|flutterwave|stripe|resend|sendgrid|postmark|lovable|gemini|aws4|x-amz-)';
 
   IF coalesce(array_length(v_routines, 1), 0) <> 0 THEN
