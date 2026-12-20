@@ -1761,3 +1761,17 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Scope limitation: this is entrypoint source parity, not full deployed bundle/dependency parity, reproducible `ezbr_sha256` verification, or runtime behavior. Shared dependencies across all deployed bundles and function behavior remain NOT VERIFIED.
 - No function was deployed, changed, invoked for a transaction, or otherwise mutated. No production data changed.
 - Disposition: meaningful Stage 1 reconciliation progress; Stage 1 remains OPEN.
+
+
+## DEG-BASE-002 — Read-only migration SQL body discovery (2026-12-20)
+
+- Direct PG inspection established `supabase_migrations.schema_migrations` stores migration SQL in a `statements text[]` column, along with version, name, created_by, idempotency_key and rollback.
+- Read-only aggregate: 283/283 ledger rows have non-empty statements; 283 statements; approximately 851,464 reconstructed SQL characters. 271 named rows, 12 blank names.
+- Filename reconciliation by migration name: 263 unique local candidates, 4 rows with multiple candidate files, 16 rows without direct filename matches (12 blank-name rows + 4 named rows). Many name matches have differing version prefixes. One example (remote 20261219094014 vs local 20261219090000) is not byte-identical despite matching name; do not infer equivalence.
+- **Correction:** remote SQL bodies are accessible via direct read-only PostgreSQL, contrary to the earlier access limitation. Full 283-row content/semantic mapping remains to be performed. No migration, DDL, db push, reset, repair or history mutation.
+
+## DEG-VIEWER-002 — Demo discovery browser E2E rerun (2026-12-20)
+
+- Follow-up workflow `50583853822` SUCCESS. Build, TypeScript, Nitro SSR/PWA smoke and Playwright completed; Playwright summary: 3 passed, 4 skipped.
+- The prior strict-mode locator failure was fixed in `tests/e2e/demo-catalogue-journeys.spec.ts` commit `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`; exact file read-back matched the resulting blob.
+- This is supplementary CI evidence. The browser fixture proves discovery and safe navigation to checkout only; real database, payment, entitlement, receipt, guest claim/recovery and protected playback remain NOT TESTED/BLOCKED.
