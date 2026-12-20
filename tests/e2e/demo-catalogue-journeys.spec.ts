@@ -26,6 +26,5 @@ test("viewer can move from a demo premiere listing into its checkout details wit
 
   await expect(page).toHaveURL(/\/buy\/demo-/);
   await expect(page.getByText(/\[DEMO\]/).first()).toBeVisible();
-  await expect(page.getByText(/No payment has been started|payment methods|temporarily unavailable/i).first()).toBeVisible({ timeout: 20_000 }).catch(() => undefined);
   await expect(page.getByText(/Payment confirmed|ticket is ready/i)).toHaveCount(0);
 });
