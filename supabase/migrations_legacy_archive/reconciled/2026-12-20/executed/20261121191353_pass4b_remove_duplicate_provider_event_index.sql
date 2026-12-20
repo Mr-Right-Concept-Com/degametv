@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS public.stream_provider_event_logs_provider_event_uidx;
