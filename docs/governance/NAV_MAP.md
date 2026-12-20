@@ -872,3 +872,11 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Canonical PostgreSQL read-back: `public.live_streams` has no SELECT grant to `anon` or `authenticated`; only `service_role` has SELECT. The canonical `user_ticket_entitlements` security-invoker view includes both `stream_id` and `screening_id`, but no viewer-safe stream metadata resolver is exposed.
 - Existing `get_my_live_stream_lifecycle` accepts `p_screening_id`, not a stream ID, and returns lifecycle timestamps only. It is not a substitute for stream ownership/metadata resolution.
 - Do not expose `live_streams` directly or weaken grants/RLS. A server-side resolver must authenticate the caller and enforce the appropriate viewer entitlement or creator/team ownership before returning only the minimum event metadata. Runtime acceptance remains BLOCKED until that contract is approved and implemented.
+
+## 2026-12-20 — Authenticated live stream resolver route
+
+- src/services/screeningCommunity.ts::resolveLiveStreamScreening now calls Supabase Edge Function resolve-live-stream-screening; the client no longer queries live_streams.
+- Edge Function requires gateway JWT verification and independently calls Auth getUser(). It resolves live_streams.screening_id → tenant-matched screenings → content.creator_id; verifies content.creator_id equals live_streams.creator_id; host is only the canonical creator. Non-host viewers require a caller-scoped active row in user_ticket_entitlements for the same stream_id.
+- Response is intentionally minimal: screeningId/isHost or screeningId=null/isHost=false/reason. It does not expose stream keys, playback URLs, tenant IDs or creator IDs.
+- Deployed function read-back: ACTIVE version 2, verify_jwt true. Live grants unchanged: authenticated SELECT on security-invoker entitlement view; service_role-only SELECT on live_streams.
+- T1/T2/PG-T3 PASS. Authenticated T4/T5 runtime acceptance remains pending CI run 361 (50653327302).

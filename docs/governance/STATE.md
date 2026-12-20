@@ -1732,3 +1732,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - This is a real route/runtime permission defect, not a reason to relax table grants. A safe fix needs a server-side resolver that validates the caller and proves either a valid ticket entitlement for that stream or authorized creator/team ownership before returning minimal metadata. That is a new security-sensitive DB/API contract and must not be guessed or deployed without the specific contract approval required by the governance controls.
 - T1: source and live contract read-back PASS. PG/T3: read-only grants/view/routine evidence PASS. T2/T4/T5: NOT TESTED. No production DDL, migration, grants, function, data, payment, provider or runtime configuration changed.
 - `DEG-BASE-002` remains IN_PROGRESS; this narrow sub-slice is BLOCKED pending contract approval. Continue with independent baseline slices after this gate; Stage 1 and all 17 screens remain OPEN.
+
+## 2026-12-20 — Live stream resolver implementation checkpoint
+
+- Founder authorized implementation of the previously blocked least-privilege resolver contract.
+- Implemented server-side resolve-live-stream-screening and routed src/services/screeningCommunity.ts::resolveLiveStreamScreening through it. The function validates Auth twice (gateway verify_jwt=true plus handler auth.getUser()), resolves canonical stream/screening/content ownership using service-role reads, enforces tenant consistency and stream/content creator match, and requires an active caller-scoped user_ticket_entitlements row for non-host viewers.
+- No browser SELECT on live_streams, no service credentials in the client, and no public table grants added. Resolver returns only screening ID and host flag (or non-sensitive resolution reason).
+- Supabase deployment read-back: function ACTIVE, version 2, verify_jwt true. Repository supabase/config.toml also explicitly records verify_jwt=true.
+- CI run 361 / 50653327302: Deno function type-check PASS; creator-team permission tests PASS; provider-mode unit test PASS; app TypeScript typecheck PASS; integration script syntax checks PASS. Full local stack/replay and authenticated resolver integration had not completed at snapshot time, so T4/T5 remain PENDING.
+- Read-only live DB verification: user_ticket_entitlements has security_invoker=true, SELECT for authenticated; live_streams SELECT remains service_role only. No production DDL, migration-history, data or grants changed.
+- Exact code commit at verification start: 5ab059f8aac678c0ce07879c3fc6cfae57f3c043. Governance commit follows separately. DEG-BASE-002 remains IN_PROGRESS pending full isolated runtime acceptance.
