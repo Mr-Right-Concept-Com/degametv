@@ -43,8 +43,17 @@ describe("toPasses", () => {
     expect([expired.status, active.status]).toEqual(["expired", "active"]);
   });
 
-  it("keeps a paid future pass upcoming", () => {
+  it("keeps a pending pass upcoming even before event metadata is available", () => {
     const [upcoming] = toPasses([ticket({ entitlement_status: "pending" })], [], NOW);
+    expect(upcoming.status).toBe("upcoming");
+  });
+
+  it("shows an active entitlement for a future event as upcoming until its start", () => {
+    const [upcoming] = toPasses(
+      [ticket({ entitlement_status: "active" })],
+      [{ id: EVENT_ID, title: "Future premiere", poster_url: null, screening_date: "2027-01-03T19:00:00Z" }],
+      NOW,
+    );
     expect(upcoming.status).toBe("upcoming");
   });
 
