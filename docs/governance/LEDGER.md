@@ -1782,3 +1782,12 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Canonical ledger has 283 rows; 271 named. Name-to-local-path matching yielded 263 unique candidates, 4 ambiguous multi-candidate rows, and 16 rows without a direct filename candidate (12 blank names + 4 named unmatched).
 - Among the 263 unique name matches, 146 have exact local/remote version prefixes and 117 have different prefixes. This is a classification only; no body equivalence is inferred.
 - Remote migration statements are accessible read-only from `supabase_migrations.schema_migrations.statements`. Full 283-row content/semantic reconciliation remains outstanding. Preserve every file and the remote ledger; no migration DDL, renumbering, db push, reset or history repair.
+
+
+## DEG-BASE-002 — Four unmatched migration-body spot checks (2026-12-20)
+
+- Remote `20261118045702 / limit_checkout_to_verified_paystack_adapter` matches local `20261118002200_limit_checkout_to_deployed_paystack_adapter.sql` exactly (3,761 characters) despite differing version/name.
+- Remote `20261118050057 / configure_canonical_payment_return_origin` has no corresponding local SQL file. It writes a Lovable preview URL into `public_site_url`; the current live setting reads `https://degame.tv`. No setting changed.
+- Remote `20261118061835 / require_verified_email_live_ticket_claim` is not byte-identical to its closest local candidate; semantic equivalence is unverified.
+- Remote `20261118063107 / creator_self_publish_content_context_validation` is 9,756 characters vs 6,080 for its closest local candidate; live function definition is 7,661 characters. This is substantive divergence requiring review.
+- No migration or production change. The full migration reconciliation remains open.
