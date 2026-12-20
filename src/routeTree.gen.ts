@@ -68,6 +68,7 @@ import { Route as StudioProfileRouteImport } from './routes/studio/profile'
 import { Route as StudioScreeningsRouteImport } from './routes/studio/screenings'
 import { Route as StudioSubmitRouteImport } from './routes/studio/submit'
 import { Route as StudioTeamRouteImport } from './routes/studio/team'
+import { Route as StudioMembershipRouteImport } from './routes/studio/membership'
 import { Route as SupportIndexRouteImport } from './routes/support/index'
 import { Route as SupportAgentRouteImport } from './routes/support/agent'
 import { Route as WatchWatchCodeRouteImport } from './routes/watch/$watchCode'
@@ -387,6 +388,11 @@ const StudioTeamRoute = StudioTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => StudioRouteRoute,
 } as any)
+const StudioMembershipRoute = StudioMembershipRouteImport.update({
+  id: '/membership',
+  path: '/membership',
+  getParentRoute: () => StudioRouteRoute,
+} as any)
 const SupportIndexRoute = SupportIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -558,6 +564,7 @@ export interface FileRoutesByFullPath {
   '/studio/screenings': typeof StudioScreeningsRoute
   '/studio/submit': typeof StudioSubmitRoute
   '/studio/team': typeof StudioTeamRoute
+  '/studio/membership': typeof StudioMembershipRoute
   '/support/agent': typeof SupportAgentRoute
   '/watch/$watchCode': typeof WatchWatchCodeRoute
   '/admin/': typeof AdminIndexRoute
@@ -1437,6 +1444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioTeamRouteImport
       parentRoute: typeof StudioRouteRoute
     }
+    '/studio/membership': {
+      id: '/studio/membership'
+      path: '/membership'
+      fullPath: '/studio/membership'
+      preLoaderRoute: typeof StudioMembershipRouteImport
+      parentRoute: typeof StudioRouteRoute
+    }
     '/support/': {
       id: '/support/'
       path: '/'
@@ -1748,6 +1762,7 @@ interface StudioRouteRouteChildren {
   StudioScreeningsRoute: typeof StudioScreeningsRoute
   StudioSubmitRoute: typeof StudioSubmitRoute
   StudioTeamRoute: typeof StudioTeamRoute
+  StudioMembershipRoute: typeof StudioMembershipRoute
   StudioIndexRoute: typeof StudioIndexRoute
 }
 
@@ -1763,6 +1778,7 @@ const StudioRouteRouteChildren: StudioRouteRouteChildren = {
   StudioScreeningsRoute: StudioScreeningsRoute,
   StudioSubmitRoute: StudioSubmitRoute,
   StudioTeamRoute: StudioTeamRoute,
+  StudioMembershipRoute: StudioMembershipRoute,
   StudioIndexRoute: StudioIndexRoute,
 }
 
