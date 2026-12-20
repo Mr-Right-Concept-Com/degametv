@@ -95,7 +95,7 @@ Deno.serve(async req => {
     if(p.capability==="media_storage"&&(!isObjectStorageAdapterKey(adapter)||!endpoint("upload_init")||!endpoint("upload_complete")||!endpoint("signed_url")||!endpoint("delete")))return json({error:"Media storage requires a registered object-storage adapter and upload_init, upload_complete, signed_url and delete endpoints."},400);
     if(p.capability==="media_scanner"&&!endpoint("scan"))return json({error:"Media scanner providers require a scan endpoint."},400);
     if(p.capability==="media_transcoder"&&!endpoint("transcode"))return json({error:"Media transcoder providers require a transcode endpoint."},400);
-    if(p.capability==="cdn"&&(!endpoint("sign_url")||!endpoint("purge")))return json({error:"CDN adapters require sign_url and purge endpoints."},400);
+    if(p.capability==="cdn"&&(!endpoint("signed_url")||!endpoint("purge")))return json({error:"CDN adapters require sign_url and purge endpoints."},400);
     if(p.capability==="drm"&&!endpoint("license"))return json({error:"DRM adapters require a license endpoint."},400);
     if(p.capability==="sms"&&!endpoint("send_sms"))return json({error:"SMS adapters require a send_sms endpoint."},400);
     if(p.capability==="push"&&!endpoint("send_push"))return json({error:"Push adapters require a send_push endpoint."},400);
