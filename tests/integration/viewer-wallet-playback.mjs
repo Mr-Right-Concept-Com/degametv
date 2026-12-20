@@ -33,10 +33,16 @@ function expectOk(result, label) {
   return result.payload;
 }
 
-const login = expectOk(await request("/auth/v1/token?grant_type=password", {
-  method: "POST",
-  body: { email, password },
-}), "Viewer sign-in");
+let loginResponse;
+for (let attempt = 1; attempt <= 5; attempt += 1) {
+  loginResponse = await request("/auth/v1/token?grant_type=password", {
+    method: "POST",
+    body: { email, password },
+  });
+  if (loginResponse.status === 200 || loginResponse.status < 500 || attempt === 5) break;
+  await new Promise((resolve) => setTimeout(resolve, attempt * 1_000));
+}
+const login = expectOk(loginResponse, "Viewer sign-in");
 assert.equal(typeof login.access_token, "string", "Viewer sign-in must return an access token");
 assert.equal(typeof login.user?.id, "string", "Viewer sign-in must return the viewer identity");
 const accessToken = login.access_token;
@@ -257,6 +263,14 @@ const analyticsDenied = await request("/functions/v1/creator-analytics", {
 });
 assert.equal(analyticsDenied.status, 404, "A viewer must not read another creator's screening analytics.");
 assert.equal(analyticsDenied.payload?.error, "Screening not found.");
+
+const adminAnalyticsDenied = await request("/functions/v1/admin-analytics-overview", {
+  method: "POST",
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}` },
+  body: { range: "7d" },
+});
+assert.equal(adminAnalyticsDenied.status, 403, "A viewer must not read platform-wide analytics.");
 
 const orderUrl = new URL("/rest/v1/guest_payment_orders", apiUrl);
 orderUrl.search = new URLSearchParams({

@@ -1,266 +1,126 @@
-import { AdminLayout } from '@/components/admin/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { BarChart3, TrendingUp, Users, Eye, Clock, Brain, Shield, Download, RefreshCw } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
-
-const viewsData = [
-  { date: 'Jan 1', views: 4500, uniqueUsers: 1200 },
-  { date: 'Jan 2', views: 5200, uniqueUsers: 1400 },
-  { date: 'Jan 3', views: 4800, uniqueUsers: 1300 },
-  { date: 'Jan 4', views: 6100, uniqueUsers: 1700 },
-  { date: 'Jan 5', views: 5900, uniqueUsers: 1600 },
-  { date: 'Jan 6', views: 7200, uniqueUsers: 2100 },
-  { date: 'Jan 7', views: 6800, uniqueUsers: 1900 },
+import { useCallback, useEffect, useState } from "react";
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { supabase } from "@/integrations/supabase/client";
+import { AdminAnalyticsOverviewSchema, type AdminAnalyticsOverview, type AnalyticsRange } from "@/lib/api-schemas/admin-analytics";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { Activity, AlertTriangle, Clock3, Download, Loader2, RefreshCw, ShieldCheck, Ticket, Users, Video } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+const rangeOptions: Array<{ value: AnalyticsRange; label: string }> = [
+  { value: "24h", label: "Last 24 hours" }, { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" }, { value: "90d", label: "Last 90 days" },
 ];
-
-const contentPerformance = [
-  { name: 'Action Movie', views: 12500, engagement: 85, revenue: 4500 },
-  { name: 'Documentary', views: 8900, engagement: 92, revenue: 2100 },
-  { name: 'Comedy Series', views: 15200, engagement: 78, revenue: 6200 },
-  { name: 'Drama Film', views: 6700, engagement: 88, revenue: 3400 },
-];
-
-const deviceData = [
-  { name: 'Mobile', value: 45 },
-  { name: 'Desktop', value: 30 },
-  { name: 'Smart TV', value: 18 },
-  { name: 'Tablet', value: 7 },
-];
-
-const COLORS = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--accent))', 'hsl(var(--muted))'];
-
-const stats = [
-  { label: 'Total Views', value: '2.4M', change: '+18%', icon: Eye },
-  { label: 'Unique Users', value: '145K', change: '+12%', icon: Users },
-  { label: 'Avg Watch Time', value: '24 min', change: '+5%', icon: Clock },
-  { label: 'Engagement Rate', value: '68%', change: '+3%', icon: TrendingUp },
-];
-
-const aiInsights = [
-  { type: 'recommendation', title: 'Content Gap Detected', description: 'Users searching for "thriller" content but limited inventory. Consider acquiring more thriller titles.', confidence: 92 },
-  { type: 'trend', title: 'Peak Viewing Hours', description: 'Highest engagement between 8-10 PM. Schedule premieres during this window.', confidence: 88 },
-  { type: 'warning', title: 'Churn Risk', description: '234 users show decreased engagement. Consider targeted retention campaigns.', confidence: 76 },
-  { type: 'opportunity', title: 'Upsell Opportunity', description: '1,200 free users watched 5+ hours this week. Prime candidates for premium conversion.', confidence: 84 },
-];
-
+function formatNumber(value: number): string { return new Intl.NumberFormat().format(value); }
+function formatMinutes(value: number | null): string { return value === null ? "No session data" : `${value.toFixed(1)} min`; }
+function MetricCard({ label, value, description, icon: Icon }: {
+  label: string; value: string; description: string; icon: typeof Activity;
+}) {
+  return <Card><CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+    <CardTitle className="text-sm font-medium">{label}</CardTitle><Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+  </CardHeader><CardContent><div className="text-2xl font-bold">{value}</div><p className="mt-1 text-xs text-muted-foreground">{description}</p></CardContent></Card>;
+}
 export default function AnalyticsDashboard() {
-  return (
-    <AdminLayout
-      title="AI & Analytics"
-      description="Cross-module analytics with predictive AI and recommendations"
-    >
-      <div className="space-y-6">
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat) => (
-            <Card key={stat.label} className="bg-card/50 border-border/50">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.label}</p>
-                    <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-2xl font-bold">{stat.value}</span>
-                      <span className="text-xs text-green-500">{stat.change}</span>
-                    </div>
-                  </div>
-                  <stat.icon className="h-8 w-8 text-muted-foreground/50" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+  usePageTitle("Admin: Platform analytics");
+  const [range, setRange] = useState<AnalyticsRange>("7d");
+  const [data, setData] = useState<AdminAnalyticsOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    setLoading(true); setError(null);
+    const { data: response, error: invokeError } = await supabase.functions.invoke("admin-analytics-overview", { body: { range } });
+    if (invokeError) { setError(invokeError.message || "Analytics could not be loaded."); setLoading(false); return; }
+    const parsed = AdminAnalyticsOverviewSchema.safeParse(response);
+    if (!parsed.success) { setError("The analytics service returned data outside its published contract."); setLoading(false); return; }
+    setData(parsed.data); setLoading(false);
+  }, [range]);
+  useEffect(() => { void load(); }, [load]);
+  const exportData = () => {
+    if (!data) return;
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = `degame-analytics-${range}.json`;
+    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+  const contentChart = (data?.contentPerformance ?? []).slice(0, 10).map((row) => ({ ...row, title: row.title ?? "Untitled screening" }));
+  return <AdminLayout title="Platform analytics" description="Verified platform activity and playback integrity signals from canonical records.">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Select value={range} onValueChange={(value) => setRange(value as AnalyticsRange)}>
+            <SelectTrigger className="w-44" aria-label="Analytics time range"><SelectValue /></SelectTrigger>
+            <SelectContent>{rangeOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+          </Select>
+          <Button type="button" variant="outline" onClick={() => void load()} disabled={loading}>
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}Refresh
+          </Button>
         </div>
-
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-between">
-          <div className="flex gap-2">
-            <Select defaultValue="7d">
-              <SelectTrigger className="w-40">
-                <SelectValue placeholder="Time Range" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="24h">Last 24 hours</SelectItem>
-                <SelectItem value="7d">Last 7 days</SelectItem>
-                <SelectItem value="30d">Last 30 days</SelectItem>
-                <SelectItem value="90d">Last 90 days</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select defaultValue="all">
-              <SelectTrigger className="w-40">
-                <SelectValue placeholder="Module" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Modules</SelectItem>
-                <SelectItem value="ott">OTT / VOD</SelectItem>
-                <SelectItem value="live">Live Streaming</SelectItem>
-                <SelectItem value="cinema">Virtual Cinema</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm">
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
-            </Button>
-            <Button variant="outline" size="sm">
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
-          </div>
-        </div>
-
-        <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="bg-secondary/50">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="content">Content Performance</TabsTrigger>
-            <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
-            <TabsTrigger value="piracy">Piracy Detection</TabsTrigger>
-          </TabsList>
-
-          {/* Overview */}
-          <TabsContent value="overview" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Views Chart */}
-              <Card className="lg:col-span-2 bg-card/50 border-border/50">
-                <CardHeader>
-                  <CardTitle className="text-lg">Views & Unique Users</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-80">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={viewsData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                        <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                        <Tooltip 
-                          contentStyle={{ 
-                            backgroundColor: 'hsl(var(--card))', 
-                            border: '1px solid hsl(var(--border))',
-                            borderRadius: '8px'
-                          }} 
-                        />
-                        <Area type="monotone" dataKey="views" stroke="hsl(var(--primary))" fill="hsl(var(--primary)/0.2)" />
-                        <Area type="monotone" dataKey="uniqueUsers" stroke="hsl(var(--accent))" fill="hsl(var(--accent)/0.2)" />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Device Distribution */}
-              <Card className="bg-card/50 border-border/50">
-                <CardHeader>
-                  <CardTitle className="text-lg">Device Distribution</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-60">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={deviceData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={60}
-                          outerRadius={80}
-                          paddingAngle={5}
-                          dataKey="value"
-                        >
-                          {deviceData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="space-y-2 mt-4">
-                    {deviceData.map((device, index) => (
-                      <div key={device.name} className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index] }} />
-                          <span className="text-sm">{device.name}</span>
-                        </div>
-                        <span className="text-sm font-medium">{device.value}%</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          {/* Content Performance */}
-          <TabsContent value="content" className="space-y-4">
-            <Card className="bg-card/50 border-border/50">
-              <CardHeader>
-                <CardTitle className="text-lg">Top Performing Content</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={contentPerformance} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                      <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                      <YAxis type="category" dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} width={100} />
-                      <Tooltip 
-                        contentStyle={{ 
-                          backgroundColor: 'hsl(var(--card))', 
-                          border: '1px solid hsl(var(--border))',
-                          borderRadius: '8px'
-                        }} 
-                      />
-                      <Bar dataKey="views" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* AI Insights */}
-          <TabsContent value="ai-insights" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {aiInsights.map((insight, index) => (
-                <Card key={index} className="bg-card/50 border-border/50">
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 rounded-lg bg-primary/10">
-                        <Brain className="h-5 w-5 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-medium">{insight.title}</h4>
-                          <Badge variant="outline" className="text-xs">
-                            {insight.confidence}% confidence
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{insight.description}</p>
-                        <Button variant="link" className="p-0 h-auto mt-2 text-sm">
-                          Take Action →
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Piracy Detection */}
-          <TabsContent value="piracy">
-            <Card className="bg-card/50 border-border/50">
-              <CardContent className="p-8 text-center text-muted-foreground">
-                <Shield className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>Piracy detection coming soon</p>
-                <p className="text-sm mt-2">AI-powered content protection and monitoring</p>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        <Button type="button" variant="outline" onClick={exportData} disabled={!data}><Download className="mr-2 h-4 w-4" />Export aggregated data</Button>
       </div>
-    </AdminLayout>
-  );
+      {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+        <span className="text-destructive">{error}</span><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Retry</Button>
+      </div>}
+      {data?.truncated && <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
+        The session detail sample reached its safety cap. Exact ticket and account counts remain complete; session breakdowns may be partial.
+      </div>}
+      {!data && loading && <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-muted-foreground" role="status"><Loader2 className="h-4 w-4 animate-spin" />Loading verified analytics…</div>}
+      {data && <>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard label="Playback starts" value={formatNumber(data.summary.playbackStarts)} description="Observed playback sessions in the selected window" icon={Activity} />
+          <MetricCard label="Unique viewers" value={formatNumber(data.summary.uniqueViewers)} description="Distinct authenticated viewer accounts" icon={Users} />
+          <MetricCard label="Paid screening tickets" value={formatNumber(data.summary.paidScreeningTickets)} description="Completed screening ticket purchases" icon={Ticket} />
+          <MetricCard label="New accounts" value={formatNumber(data.summary.newAccounts)} description="Profiles created in the selected window" icon={Users} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <MetricCard label="Live passes issued" value={formatNumber(data.summary.livePassesIssued)} description="Non-revoked live passes created in the selected window" icon={Video} />
+          <MetricCard label="Active sessions" value={formatNumber(data.summary.activeSessions)} description="Unrevoked sessions within their validity window" icon={Activity} />
+          <MetricCard label="Mean observed session" value={formatMinutes(data.summary.meanSessionMinutes)} description="Started-to-last-heartbeat duration, capped by expiry" icon={Clock3} />
+        </div>
+        <Tabs defaultValue="overview" className="space-y-4">
+          <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="content">Content performance</TabsTrigger><TabsTrigger value="integrity">Playback integrity</TabsTrigger><TabsTrigger value="ai">AI insights</TabsTrigger></TabsList>
+          <TabsContent value="overview"><Card><CardHeader><CardTitle>Platform activity</CardTitle><CardDescription>Aggregated counts from profiles, ticket records and playback sessions. No synthetic series are displayed.</CardDescription></CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-3">
+              <div><p className="text-sm text-muted-foreground">Window start</p><p className="font-medium">{new Date(data.windowStart).toLocaleString()}</p></div>
+              <div><p className="text-sm text-muted-foreground">Last refreshed</p><p className="font-medium">{new Date(data.generatedAt).toLocaleString()}</p></div>
+              <div><p className="text-sm text-muted-foreground">Integrity signals</p><p className="font-medium">{formatNumber(data.playbackIntegrity.flaggedTickets + data.playbackIntegrity.flaggedScreenings)} flagged records for review</p></div>
+            </CardContent></Card></TabsContent>
+          <TabsContent value="content"><Card><CardHeader><CardTitle>Top screening performance</CardTitle><CardDescription>Playback starts and unique authenticated viewers by screening.</CardDescription></CardHeader><CardContent>
+            {contentChart.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">No playback sessions were recorded in this window.</p> : <div className="space-y-6">
+              <div className="h-[320px] w-full"><ResponsiveContainer width="100%" height="100%"><BarChart data={contentChart} layout="vertical" margin={{ left: 12, right: 18 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} /><XAxis type="number" allowDecimals={false} /><YAxis type="category" dataKey="title" width={160} /><Tooltip /><Bar dataKey="plays" name="Playback starts" radius={[0, 4, 4, 0]} />
+              </BarChart></ResponsiveContainer></div>
+              <div className="overflow-x-auto"><table className="w-full text-sm">
+                <thead><tr className="border-b text-left text-muted-foreground"><th className="py-2 pr-4">Screening</th><th className="py-2 pr-4">Type</th><th className="py-2 pr-4">Plays</th><th className="py-2 pr-4">Unique viewers</th><th className="py-2">Active sessions</th></tr></thead>
+                <tbody>{data.contentPerformance.map((row) => <tr key={row.screeningId} className="border-b last:border-0">
+                  <td className="py-3 pr-4 font-medium">{row.title ?? "Untitled screening"}</td><td className="py-3 pr-4">{row.eventType ?? "Unclassified"}</td>
+                  <td className="py-3 pr-4">{formatNumber(row.plays)}</td><td className="py-3 pr-4">{formatNumber(row.uniqueViewers)}</td><td className="py-3">{formatNumber(row.activeSessions)}</td>
+                </tr>)}</tbody></table></div>
+            </div>}
+          </CardContent></Card></TabsContent>
+          <TabsContent value="integrity"><div className="grid gap-4 sm:grid-cols-3">
+            <MetricCard label="Over-limit tickets" value={formatNumber(data.playbackIntegrity.overTicketConcurrency.length)} description="Active sessions exceed a screening's per-ticket limit" icon={AlertTriangle} />
+            <MetricCard label="Over-limit screenings" value={formatNumber(data.playbackIntegrity.overScreeningConcurrency.length)} description="Active sessions exceed the configured screening limit" icon={ShieldCheck} />
+            <MetricCard label="Multi-country tickets" value={formatNumber(data.playbackIntegrity.multiCountry.length)} description="Concurrent active sessions observed in multiple countries" icon={Activity} />
+          </div><Card className="mt-4"><CardHeader><CardTitle>Playback integrity review queue</CardTitle><CardDescription>Operational signals only. A concurrency or country signal is not, by itself, proof of misuse.</CardDescription></CardHeader>
+            <CardContent className="space-y-4">
+              {data.playbackIntegrity.overTicketConcurrency.map((signal) => <div key={signal.ticketId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+                <div><p className="font-medium">{signal.screeningTitle ?? "Unavailable screening"}</p><p className="text-xs text-muted-foreground">Ticket {signal.ticketId.slice(0, 8)} · {signal.activeSessions} active / {signal.allowedSessions} allowed</p></div><Badge variant="destructive">Ticket concurrency</Badge>
+              </div>)}
+              {data.playbackIntegrity.overScreeningConcurrency.map((signal) => <div key={signal.screeningId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+                <div><p className="font-medium">{signal.screeningTitle ?? "Unavailable screening"}</p><p className="text-xs text-muted-foreground">{signal.activeSessions} active / {signal.allowedSessions} allowed</p></div><Badge variant="destructive">Screening concurrency</Badge>
+              </div>)}
+              {data.playbackIntegrity.multiCountry.map((signal) => <div key={signal.ticketId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+                <div><p className="font-medium">{signal.screeningTitle ?? "Unavailable screening"}</p><p className="text-xs text-muted-foreground">Ticket {signal.ticketId.slice(0, 8)} · {signal.countries.join(", ")}</p></div><Badge variant="outline">Multi-country sessions</Badge>
+              </div>)}
+              {data.playbackIntegrity.flaggedTickets === 0 && data.playbackIntegrity.flaggedScreenings === 0 && <div className="py-8 text-center text-sm text-muted-foreground"><ShieldCheck className="mx-auto mb-2 h-6 w-6" />No configured concurrency limits were exceeded in the selected window.</div>}
+            </CardContent></Card></TabsContent>
+          <TabsContent value="ai"><Card><CardHeader><CardTitle>AI insights are not enabled</CardTitle><CardDescription>No synthetic recommendations or fabricated insights are shown.</CardDescription></CardHeader>
+            <CardContent><p className="text-sm text-muted-foreground">Connect and approve an analytics insight provider through the provider registry before enabling AI-generated analysis.</p></CardContent></Card></Card></TabsContent>
+        </Tabs>
+      </>}
+    </div>
+  </AdminLayout>;
 }

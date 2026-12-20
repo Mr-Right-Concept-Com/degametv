@@ -94,10 +94,11 @@ jobs:
             supabase/functions/admin-test-environment/index.ts \
             supabase/functions/test-media-provider/index.ts \
             supabase/functions/creator-analytics/index.ts \
-            supabase/functions/admin-provider-control/index.ts
+            supabase/functions/admin-provider-control/index.ts \
+            supabase/functions/admin-analytics-overview/index.ts
 
       - name: Test creator team permission matrix
-        run: deno test supabase/functions/_shared/creator-team-permissions.test.ts
+        run: deno test supabase/functions/_shared/creator-team-permissions.test.ts supabase/functions/_shared/admin-analytics.test.ts
       - name: Verify isolated payment-mode guard
         run: node --test tests/unit/payment-provider-mode.test.mjs
 
@@ -193,7 +194,29 @@ jobs:
 
       - name: Restore local Supabase API and Auth services
         if: ${{ success() }}
-        run: supabase start --exclude studio,mailpit,logflare,vector,supavisor,imgproxy,realtime
+        run: |
+          set -euo pipefail
+          supabase start --exclude studio,mailpit,logflare,vector,supavisor,imgproxy,realtime
+          eval "$(supabase status -o env)"
+          auth_container="$(docker ps --format '{{.Names}}' | grep '^supabase_auth_' | head -n 1 || true)"
+          if [ -n "$auth_container" ]; then docker restart "$auth_container" >/dev/null; fi
+          auth_settings="$RUNNER_TEMP/degame-auth-settings.json"
+          auth_ready=false
+          for attempt in $(seq 1 40); do
+            status="$(curl -sS -o "$auth_settings" -w '%{http_code}' "$API_URL/auth/v1/settings" -H "apikey: $ANON_KEY" || true)"
+            if [ "$status" = "200" ]; then
+              echo "Supabase Auth schema endpoint is ready."
+              auth_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$auth_ready" != true ]; then
+            if [ -n "$auth_container" ]; then docker logs "$auth_container" --tail=120 || true; fi
+            cat "$auth_settings" || true
+            echo "::error::Supabase Auth did not become schema-ready after the local database replay."
+            exit 1
+          fi
 
       - name: Serve DeGame public viewer APIs
         if: ${{ success() }}

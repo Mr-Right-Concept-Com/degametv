@@ -30,6 +30,7 @@ on:
       - src/pages/ContentLanding.tsx
       - src/pages/MovieLanding.tsx
       - src/pages/studio/**
+      - src/pages/admin/analytics/**
       - src/pages/PaymentReturn.tsx
       - tests/e2e/demo-catalogue-journeys.spec.ts
       - tests/e2e/creator-os.spec.ts

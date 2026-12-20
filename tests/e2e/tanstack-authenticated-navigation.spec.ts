@@ -75,7 +75,7 @@ test("platform administrator can navigate protected admin file routes", async ({
   await expect(page).toHaveURL(/\/admin\/godmode$/);
   await expect(page.locator("main")).toBeVisible();
 
-  for (const path of ["/admin/users", "/admin/screenings", "/admin/tickets", "/admin/filmmaker-applications", "/admin/studio-applications"]) {
+  for (const path of ["/admin/users", "/admin/screenings", "/admin/tickets", "/admin/analytics", "/admin/filmmaker-applications", "/admin/studio-applications"]) {
     await page.goto(path);
     await expect(page).not.toHaveURL(/\/auth(?:\?|$)/);
     await expect(page.locator("main")).toBeVisible();
@@ -85,7 +85,7 @@ test("platform administrator can navigate protected admin file routes", async ({
 
 test("anonymous access to viewer, creator and admin workspaces remains protected", async ({ page }) => {
   test.skip(!process.env.DEGAMETV_E2E_BASE_URL, "Run auth-guard E2E against a configured Supabase-backed test deployment.");
-  for (const path of ["/dashboard", "/studio", "/admin"]) {
+  for (const path of ["/dashboard", "/studio", "/admin", "/admin/analytics"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/auth(?:\?|$)/);
   }

@@ -6,7 +6,7 @@ import { invokeFn } from '@/lib/invokeFn';
 import { hasStudioCapability, type StudioCapability, type StudioTeamRole } from '../../../supabase/functions/_shared/creator-team-permissions';
 import { Loader2 } from 'lucide-react';
 
-type CreatorAccess = 'checking' | 'allowed' | 'apply' | 'signin' | 'error';
+type CreatorAccess = 'checking' | 'allowed' | 'apply' | 'denied' | 'signin' | 'error';
 type AccessIdentity = { userId: string | null; pathname: string };
 
 const ROUTE_CAPABILITIES: Array<{ matches: (path: string) => boolean; capability: StudioCapability }> = [
@@ -88,7 +88,7 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
           { isAccountOwner: approvedStudio.isOwner, role },
           capability,
         );
-        resolveAccess(permitted ? 'allowed' : 'apply');
+        resolveAccess(permitted ? 'allowed' : 'denied');
       } catch {
         resolveAccess('error');
       }
@@ -113,6 +113,8 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
   }
 
   if (access === 'signin') return <Navigate to="/auth" replace state={{ from: location }} />;
+  if (access === 'apply') return <Navigate to="/creator/onboarding" replace state={{ from: location }} />;
+  if (access === 'denied') return <Navigate to="/studio" replace state={{ denied: true }} />;
   if (access === 'error') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-6 text-center" role="alert">
@@ -122,7 +124,6 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (access !== 'allowed') return <Navigate to="/studio" replace state={{ denied: true }} />;
 
   return <>{children}</>;
 }

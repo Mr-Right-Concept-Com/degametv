@@ -21,9 +21,9 @@ test('legacy creator application routes converge on the protected canonical onbo
   }
 });
 
-test('studio routes require an authenticated approved creator session', async ({ page }) => {
+test('studio routes send non-approved viewers to sign-in or creator onboarding', async ({ page }) => {
   await page.goto('/studio');
-  await expect(page).toHaveURL(/\/auth(?:\?|$)/);
+  await expect(page).toHaveURL(/\/(?:auth|creator\/onboarding)(?:\?|$)/);
 });
 
 
