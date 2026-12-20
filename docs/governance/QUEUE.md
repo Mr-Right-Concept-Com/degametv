@@ -1374,3 +1374,30 @@ This section supersedes the earlier four-item follow-up list above for Batch 4 s
 4. **OTA and cross-client verification — DEVICE SIGN-OFF REQUIRED.** Source configuration is committed, but delivery remains disabled by default. Select/bind an approved transport and signing/release controls, then test update-disabled/enabled, signature/runtime rejection, staged promotion and rollback on physical iOS/Android devices; complete Flutter/Expo parity sign-off. Preserve all 207 Flutter files.
 
 No other Batch 1–3 certification items are reopened. No production DDL/DML, migration application, migration-history repair, payment/refund/payout, provider activation, deployment or workflow dispatch occurred.
+
+
+## 2026-12-20 — Batch 5 authoritative seat-hold closeout
+
+This section supersedes the Batch 4 queue entry that described the seat-hold source contracts as missing. All three source gaps have been addressed in committed code. Runtime activation is still pending because the required migration has not been applied and the Edge Function has not been deployed.
+
+### Completed source work
+
+- **Seat inventory and release migration:** `supabase/migrations/20261220020000_seat_hold_read_and_release.sql`, final commit `71ac3361f225381876f11ee4c81ff889af02bba9`. Status: MIGRATION-COMMITTED / AWAITING-APPLY-APPROVAL. Replaces the unrestricted authenticated seat-read predicate with public-event scope, adds a safe security-invoker seat view, owner-checked release RPC, and transactional payment/hold confirmation guard.
+- **Pending order ID:** `supabase/functions/process-live-payment/index.ts`, commit `85d2d3e996aee515c47d708499bd9ec778bd9456`. External pending order creation now returns its database `order_id`; wallet-paid behavior and provider-disabled guards are unchanged. Edge Function deployment remains pending.
+- **Seat selection / expiry / release / retry UX:** `src/pages/BuyTicket.tsx`, commits `e69b46a1eb0ea3454da48ca6cb5dc97257713c3a`, `d618fa56652954b7a4a33918524bbe470022046c`, `255e5ca2f60299f85a354c7d751e5a071115370c`. Status: SOURCE-COMPLETE / AWAITING-MIGRATION-APPLY-AND-RUNTIME-EVIDENCE. Authenticated seat selection uses real order ID and reservation RPC; countdown is derived from server expiry; release/retry is owner-checked. Guest checkout remains seatless and wallet flow does not fabricate a pending order.
+
+### Remaining queue — activation and approval only
+
+1. **Migration apply approval and staging validation.** Both `20261220010000_canonical_pages_and_follow_graph.sql` and `20261220020000_seat_hold_read_and_release.sql` remain committed but unapplied. First validate on a disposable/staging project, ensure the dry run lists only reviewed migrations, run RLS/view/reservation/payment-trigger tests, and obtain explicit approval. Production `dxijsbbdtwtbwdaajiyn` has not been modified.
+   - After staging schema validation, deploy the updated `process-live-payment` Edge Function to staging and verify the order ID/hold/expiry/release/retry/payment-confirmation path. Production deployment requires separate approval.
+2. **Paystack activation — APPROVAL REQUIRED.** Keep `payments/paystack` `enabled: false`, `live: false` until explicit founder approval and independent live-readiness verification.
+3. **OTA / Flutter parity — DEVICE SIGN-OFF REQUIRED.** OTA remains disabled by default. Verify iOS/Android update-disabled and approved test-channel behavior, signing/runtime rejection, staged promotion and rollback; complete Flutter/Expo parity sign-off. Preserve all 207 Flutter files.
+
+### Safety and evidence boundary
+
+- Live PostgreSQL inspection found an existing authenticated seat-read policy with `USING (true)`, but no anon read grant/policy. The committed migration narrows the policy to published public/unlisted non-invite events; it does not expose holder identities.
+- The new payment trigger blocks paid ticket fulfillment if an attached seat hold has expired or been released; valid holds are confirmed transactionally. This is source design, not yet runtime-tested.
+- No migrations were applied, no Edge Function deployed, no provider activated, no payment/refund/payout performed, no GitHub Actions workflow dispatched, and no production DDL/DML executed in Batch 5.
+- No local build/typecheck, staging replay, authenticated runtime test or device test was run. Do not mark the new source as runtime-certified until those checks pass.
+
+No Batch 1–3 ADR-017 certification item is reopened.
