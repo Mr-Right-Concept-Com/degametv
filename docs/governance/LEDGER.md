@@ -1751,3 +1751,13 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **T2:** Local lint/typecheck/build NOT RUN (no terminal/local checkout execution available in this session); no GitHub Actions run dispatched to avoid unnecessary Actions consumption.
 - **T4/T5:** NOT RUN / UNVERIFIED. No runtime/API E2E or authenticated browser execution. The live catalogue currently has no active live rows, so the changed live-row branch has no live production fixture to exercise. This does not close discovery acceptance.
 - **Disposition:** PARTIALLY_COMPLETED; exact source and PG schema evidence only. Stage 1 OPEN; Stage 2 PARTIAL. Next action is authorized runtime regression coverage, then current-head event/discovery acceptance.
+
+
+## DEG-BASE-002 — Deployed Edge Function entrypoint parity (2026-12-20)
+
+- Fresh Supabase inventory: 51 deployed Edge Functions, 51 ACTIVE.
+- Recursive Git tree at source commit `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`: 51 `supabase/functions/<slug>/index.ts` files; deployed and repository slug sets match exactly.
+- Retrieved all 51 deployed function entrypoints with Supabase `get_edge_function` and compared each entrypoint's text directly with the corresponding GitHub `main` source file. Result: **51/51 exact text matches**. Critical checkout, payment, webhook, playback authorization, playback URL and watch-code entrypoints were among the exact matches.
+- Scope limitation: this is entrypoint source parity, not full deployed bundle/dependency parity, reproducible `ezbr_sha256` verification, or runtime behavior. Shared dependencies across all deployed bundles and function behavior remain NOT VERIFIED.
+- No function was deployed, changed, invoked for a transaction, or otherwise mutated. No production data changed.
+- Disposition: meaningful Stage 1 reconciliation progress; Stage 1 remains OPEN.
