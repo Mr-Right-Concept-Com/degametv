@@ -56,6 +56,7 @@ export default function StudioScreenings() {
           .select('id, title, status, screening_date, slug, lifecycle, event_visibility, invite_only, sales_open_at, sales_close_at, early_bird_ends_at, early_bird_capacity, presale_enabled, event_timezone, early_bird_price, early_bird_currency')
           .in('content_id', contentIds)
           .order('screening_date', { ascending: false });
+        // Ownership is enforced by the authenticated Supabase query/RLS; never infer studio access from client-only role state.
         if (error) throw new Error('Your screening schedule could not be loaded.');
         if (active) setScreenings((data as ScreeningRow[]) || []);
       } catch (error) {
