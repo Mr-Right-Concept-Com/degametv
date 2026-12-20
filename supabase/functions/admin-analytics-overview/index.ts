@@ -1,11 +1,7 @@
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { z } from "npm:zod@3.23.8";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { z } from "npm:zod@3";
+import { corsHeaders } from "../_shared/cors.ts";
 import { aggregatePlaybackAnalytics, type PlaybackSessionRow, type ScreeningAnalyticsRow } from "../_shared/admin-analytics.ts";
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 const RangeSchema = z.enum(["24h", "7d", "30d", "90d"]);
 const RequestSchema = z.object({ range: RangeSchema }).strict();
 const SESSION_COLUMNS = "screening_id,ticket_id,user_id,country_code,started_at,last_seen_at,expires_at,revoked_at";
