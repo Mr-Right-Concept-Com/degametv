@@ -1,4 +1,4 @@
-export function allowsTestPaymentProviders(environment: PaymentProviderModeEnvironment): boolean {
+export function allowsTestPaymentProviders(environment) {
   if (environment.runtimeEnvironment !== "test" || environment.allowTestProviders !== "true") return false;
   if (!environment.runtimeUrl || !environment.canonicalRuntimeUrl) return false;
   try {
@@ -12,6 +12,6 @@ export function allowsTestPaymentProviders(environment: PaymentProviderModeEnvir
   } catch { return false; }
 }
 
-export function providerMatchesRuntimeMode(isLive: unknown, allowTestProviders: boolean): boolean {
+export function providerMatchesRuntimeMode(isLive, allowTestProviders) {
   return typeof isLive === "boolean" && isLive === !allowTestProviders;
 }
