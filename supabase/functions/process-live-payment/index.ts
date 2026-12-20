@@ -1,7 +1,7 @@
 import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
-import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
+import { loadPaymentProviderRegistry, paymentProviderAdapters } from "../_shared/payments/registry.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "npm:zod@3.25.76";
 
@@ -24,13 +24,9 @@ const schema=z.object({
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type, cf-ipcountry","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const markProviderHealth=async(db:TypedSupabaseClient,id:string,status:'healthy'|'unhealthy',error:string|null=null)=>{await db.from('service_provider_bindings').update({health_status:status,health_checked_at:new Date().toISOString(),health_error:error}).eq('id',id);};
-type PaymentProvider={id:string;provider_key:string;is_live:boolean;credential:string;settings:Record<string,unknown>;endpoints:Record<string,unknown>;base_url:string};
+type PaymentProvider=import("../_shared/payments/provider-fabric.ts").RuntimeProviderConfig;
 type AuthUser={id:string;email?:string|null};
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
-const parsePaymentProvider=(value:unknown):PaymentProvider|null=>{
- if(!isRecord(value)||typeof value.id!=="string"||typeof value.provider_key!=="string"||typeof value.is_live!=="boolean"||!providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)||typeof value.credential!=="string"||!value.credential||!isRecord(value.settings)||!isRecord(value.endpoints)||typeof value.base_url!=="string")return null;
- return {id:value.id,provider_key:value.provider_key,is_live:value.is_live,credential:value.credential,settings:value.settings,endpoints:value.endpoints,base_url:value.base_url};
-};
 async function featureEnabled(db:TypedSupabaseClient,key:string,subject:string):Promise<boolean>{
  const {data:flag,error}=await db.from("platform_feature_controls").select("enabled,rollout_percentage,release_state").eq("feature_key",key).maybeSingle();
  if(error||!flag)return false;
@@ -125,14 +121,19 @@ serve(async(req:Request)=>{
 
   let usable: PaymentProvider[] = [];
   if(parsed.data.method!=="personal_wallet"){
-   const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"payments"});
-   if(providerError||!Array.isArray(providers)||!providers.length)return json(503,{error:"No payment provider is enabled in Admin Provider Vault."});
-   usable=(Array.isArray(providers)?providers:[]).map((value:unknown)=>parsePaymentProvider(value)).filter((value):value is PaymentProvider=>value!==null).filter(value=>(
-    providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)&&value.credential.length>0&&Array.isArray(value.settings.supported_currencies)&&value.settings.supported_currencies.some((item:unknown)=>item===currency)
-    &&typeof value.endpoints.checkout_initialize==="string"&&value.endpoints.checkout_initialize.startsWith("/")&&!value.endpoints.checkout_initialize.startsWith("//")&&typeof value.endpoints.payment_verify==="string"&&value.endpoints.payment_verify.startsWith("/")&&!value.endpoints.payment_verify.startsWith("//")&&typeof value.endpoints.refund==="string"&&value.endpoints.refund.startsWith("/")&&!value.endpoints.refund.startsWith("//")
-    &&(!parsed.data.method||value.provider_key===parsed.data.method)
-   ));
-   if(!usable.length)return json(503,{error:"No live payment provider is enabled for this currency and payment method."});
+   const providers=await loadPaymentProviderRegistry(db,{
+    runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+    allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+    runtimeUrl:url,
+    canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+   });
+   usable=providers.filter(value=>
+    value.supported_currencies.includes(currency)&&
+    (value.supported_regions.length===0||value.supported_regions.includes(countryCode))&&
+    (!parsed.data.method||value.provider_key===parsed.data.method)&&
+    ["checkout_initialize","payment_verify","refund"].every(key=>typeof value.endpoints[key]==="string"&&(value.endpoints[key] as string).startsWith("/")&&!(value.endpoints[key] as string).startsWith("//"))
+   );
+   if(!usable.length)return json(503,{error:"No enabled, healthy payment provider supports this currency and region."});
   }
   const {data:authUser}=user?await db.auth.admin.getUserById(user.id):{data:null};
   const email=user?.email||authUser?.user?.email||parsed.data.email;
@@ -195,32 +196,18 @@ serve(async(req:Request)=>{
   let checkoutUrl:string|null=null,selected:PaymentProvider|null=null,selectedCheckoutId:string|null=null;
   for(const provider of usable){
    try{
-    const checkoutEndpoint=provider.endpoints.checkout_initialize;if(typeof checkoutEndpoint!=="string")continue;const target=new URL(checkoutEndpoint,provider.base_url);
-    if(target.origin!==new URL(provider.base_url).origin){await markProviderHealth(db,provider.id,"unhealthy","Checkout endpoint host mismatch.");continue;}
+    const adapter=paymentProviderAdapters.get(provider.provider_key);
+    if(!adapter)continue;
     const callbackUrl=new URL("/payment/return?reference="+reference,siteOrigin).toString();
-    const metadata={screening_id:screening.id,stream_id:stream.id,ticket_type:ticketType,country_code:countryCode,reference};
-    const checkoutRequest=buildPaymentCheckoutRequest({
-     providerKey:provider.provider_key,
-     credential:provider.credential,
-     settings:provider.settings,
-    },{
-     email,
-     amountMinor:minor,
-     amountMajor:convertedAmount,
-     currency,
-     reference,
-     callbackUrl,
-     metadata,
-     productName:screening.title,
-     description:screening.title,
-    });
-    const response=await fetch(target,{method:"POST",headers:checkoutRequest.headers,body:checkoutRequest.body,signal:AbortSignal.timeout(15000)});
-    const result=await response.json().catch(()=>null);
-    const {checkoutUrl:checkoutValue,checkoutId}=parsePaymentCheckoutResponse(checkoutRequest.adapter,response.ok,result,reference);
-    if(!response.ok||!checkoutValue){await markProviderHealth(db,provider.id,"unhealthy","Checkout initialization failed.");continue;}
-    const checkout=new URL(checkoutValue),allowed=provider.settings?.allowed_checkout_origins;
-    if(checkout.protocol!=="https:"||!Array.isArray(allowed)||!allowed.includes(checkout.origin)){await markProviderHealth(db,provider.id,"unhealthy","Provider returned an untrusted checkout URL.");continue;}
-    selected=provider;checkoutUrl=checkout.toString();selectedCheckoutId=checkoutId;await markProviderHealth(db,provider.id,'healthy',null);break;
+    const initialized=await adapter.initializeCheckout({
+     id:createdOrder.id,reference,amountMinor:minor,currency,email,callbackUrl,
+     metadata:{screening_id:screening.id,stream_id:stream.id,ticket_type:ticketType,country_code:countryCode,reference,product_name:screening.title},
+    },provider);
+    if(!initialized.redirectUrl)continue;
+    const checkout=new URL(initialized.redirectUrl);
+    selected=provider;checkoutUrl=checkout.toString();
+    selectedCheckoutId=typeof initialized.providerMetadata.provider_checkout_id==="string"?initialized.providerMetadata.provider_checkout_id:initialized.reference;
+    await markProviderHealth(db,provider.id,'healthy',null);break;
    }catch{await markProviderHealth(db,provider.id,'unhealthy','Checkout provider did not respond.');continue;}
   }
   if(!selected||!checkoutUrl){await db.from("live_payment_orders").update({status:"failed"}).eq("provider_reference",reference);if(earlyBirdReserved)await db.rpc("release_event_early_bird_slot",{p_provider_reference:reference});return json(502,{error:"No configured payment provider accepted checkout. No charge was made."});}
