@@ -20,7 +20,8 @@ function loadEventUrl(base: string | undefined, slug: string | null): string | n
   if (!base || !slug) return null;
   try {
     const origin = new URL(base);
-    if (origin.protocol !== "https:" && origin.protocol !== "http:") return null;
+    // Event checkout is a financial hand-off; never open an insecure HTTP origin.
+    if (origin.protocol !== "https:") return null;
     return new URL(`/buy/${encodeURIComponent(slug)}`, origin).toString();
   } catch {
     return null;
@@ -135,7 +136,7 @@ export default function EventScreen() {
                     ? "Check the passes attached to your DeGame account. Your existing ticket and access records remain on the same account."
                     : "Sign in with your DeGame account to check your tickets and event access."}
                 </Text>
-                {load.data.phase !== "cancelled" && load.data.slug ? (
+                {(load.data.phase === "upcoming" || load.data.phase === "live") && load.data.slug ? (
                   <Button
                     className="mt-stack min-h-[48px]"
                     disabled={!checkoutUrl}
