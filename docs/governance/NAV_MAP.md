@@ -3,7 +3,7 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
-**Audited source SHA:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516` (current tree inventory; route behavior remains partially verified)  
+**Audited code-source SHA:** `b585aa2fcb45fe0c382a9e329a98594a3829a0d5` (later commits through 2026-12-20 update governance/CI evidence only; route behavior remains partially verified)  
 **Status:** TanStack route inventory refreshed at 2026-12-20; 82 route files enumerated. The map below is historical topology and is not a claim that every route/component journey was retested. See the current 17-screen + Obi inventory for exact current gaps. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md) and [ADR-018](../architecture/ADR-018-TANSTACK-START-MIGRATION.md).
 
 ## Authoritative target documents
@@ -828,3 +828,14 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Workflow: `.github/workflows/tanstack-dependency-preflight.yml` now includes the fixture/spec paths and invokes both the authenticated-navigation and demo-catalogue specs. Exact-commit run is not yet evidenced; these tests remain unexecuted/unverified.
 - Current viewer source contracts: `GET /api/public/passes` and web My Seats read `user_ticket_entitlements`; native pass screen uses generated API client. Existing VOD watch-code path remains distinct.
 - Live catalogue data read-back: 5 published rows, 0 upcoming, 0 live. Payment provider binding remains disabled/non-live; no production seed or transaction performed.
+
+
+## 2026-12-20 current-head runtime and deployment reconciliation
+
+- **Repository CI/deploy topology:** complete Git tree contains two GitHub workflows: `migration-replay-reconciled.yml` and `tanstack-dependency-preflight.yml`. No repository-owned production deployment workflow was found. Migration replay is an isolated local Supabase/PostgreSQL job and rejects remote DB connection variables; it does not make isolation a production dependency. Root/Expo manifests and `bun.lock` contain no PGlite package/reference.
+- **TanStack preflight:** placeholder Supabase values are scoped to Playwright E2E. Workflow-file self-trigger removed at commit `016f2b1e015785b1d26607e9f6003dfcf5fa4adf`; exact file read-back passed, execution after edit not tested.
+- **Vercel deployment topology:** externally linked project `degametv` on the Mr Right Concept Com Hobby team. Project `live=false`; SSO protection enabled; aliases are generated Vercel domains; no `degame.tv` domain is attached. Latest production-target deployment canceled due ignored-build-step configuration. This is not a certified production runtime.
+- **Canonical Supabase read-only runtime:** PostgreSQL 17.6; 283 migration ledger rows; 5 published catalogue entries, no future/live/cancelled entries; zero entitlement rows; `user_ticket_entitlements` is security-invoker. One `payments/paystack` binding exists and is disabled/non-live/health unknown.
+- **Edge Function topology:** 51/51 deployed functions ACTIVE; 51 source entrypoints and exact slug-set parity. Bundle hash parity and behavioral parity remain unverified.
+- **Viewer path:** `GET /api/public/whats-on`, `GET /api/public/events/:id` and `GET /api/public/passes` are TanStack server routes. Pass API queries `user_ticket_entitlements` and deliberately omits ticket/watch codes. Expo Passes consumes generated API contract. Web dashboard separately reads screening tickets plus live-source entitlements; it is not a single normalized UI list yet. Demo catalogue fixtures intercept `public_screenings_catalog` in Playwright only; no test run is recorded.
+- **Acceptance status:** Stage 1 and Stage 2 remain open/partial. Full 82-route component audit, Expo physical-device acceptance, migration SQL/hash reconciliation, deployed/source function content parity, provider behavior, public-domain routing and real purchase-to-entry journey remain outstanding.
