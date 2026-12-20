@@ -1,0 +1,114 @@
+-- DeGame proposal only: canonical Pages / Organizations and Follow Graph
+-- Status: REVIEW REQUIRED. DO NOT APPLY TO PRODUCTION WITHOUT APPROVAL.
+-- Target project: dxijsbbdtwtbwdaajiyn
+-- This file is deliberately non-executable as a migration: every DDL statement is
+-- commented out until the existing identity/profile/FK contracts are reconciled.
+--
+-- Goals
+-- 1. One canonical Page/Organization identity for creator storefronts, event
+--    organizers, memberships and Screen 6/13 business surfaces.
+-- 2. Scoped roles for Screen 14: owner, admin, editor, member; revocation is
+--    represented by revoked_at and must immediately remove effective access.
+-- 3. One directed follow graph supporting a user following a creator/Page.
+-- 4. Public catalogue extensions use security_invoker=true and expose only
+--    approved public display fields. Never expose private contact, KYC, payout,
+--    membership or credential data.
+--
+-- Pre-application gates (mandatory)
+-- - Reconcile public.profiles primary key and auth.users ownership.
+-- - Reconcile existing creator/studio account and team membership tables.
+-- - Reconcile screenings/content foreign keys and existing public view SQL.
+-- - Choose canonical UUID types and ownership deletion policy from live schema.
+-- - Review all RLS policies, grants, indexes and view dependencies.
+-- - Test on disposable database; obtain explicit production DDL approval.
+--
+-- Proposed logical contract (types/constraints intentionally subject to gates):
+--
+-- CREATE TABLE public.pages (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   slug text NOT NULL UNIQUE,
+--   display_name text NOT NULL,
+--   description text,
+--   avatar_url text,
+--   banner_url text,
+--   page_type text NOT NULL,
+--   visibility text NOT NULL DEFAULT 'public',
+--   owner_user_id uuid NOT NULL REFERENCES auth.users(id),
+--   created_at timestamptz NOT NULL DEFAULT now(),
+--   updated_at timestamptz NOT NULL DEFAULT now(),
+--   archived_at timestamptz
+-- );
+--
+-- CREATE TABLE public.page_memberships (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   page_id uuid NOT NULL REFERENCES public.pages(id) ON DELETE CASCADE,
+--   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+--   role text NOT NULL CHECK (role IN ('owner','admin','editor','member')),
+--   granted_at timestamptz NOT NULL DEFAULT now(),
+--   revoked_at timestamptz,
+--   granted_by uuid REFERENCES auth.users(id),
+--   UNIQUE (page_id,user_id)
+-- );
+--
+-- CREATE TABLE public.follows (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   follower_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+--   creator_user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+--   page_id uuid REFERENCES public.pages(id) ON DELETE CASCADE,
+--   created_at timestamptz NOT NULL DEFAULT now(),
+--   CHECK (num_nonnulls(creator_user_id,page_id)=1),
+--   UNIQUE (follower_user_id,creator_user_id),
+--   UNIQUE (follower_user_id,page_id)
+-- );
+--
+-- RLS proposal:
+-- - Enable RLS on all three tables.
+-- - pages: public SELECT only for visibility='public' AND archived_at IS NULL;
+--   writes only by active page_memberships with owner/admin/editor as appropriate.
+-- - page_memberships: members may read their own membership; page owner/admin
+--   may read page membership roster. Only owner/admin may grant/revoke roles.
+-- - follows: authenticated users may SELECT/INSERT/DELETE only rows where
+--   follower_user_id=auth.uid(); anonymous users receive no graph-level data.
+-- - Prevent owner self-revocation and last-owner removal with a transaction-safe
+--   SECURITY DEFINER RPC after review; never enforce this only in the client.
+-- - Revocation is effective when revoked_at IS NOT NULL. No role inheritance
+--   beyond the explicit permission matrix.
+--
+-- Catalogue view extension proposal (do not run until source columns/FKs exist):
+--
+-- CREATE OR REPLACE VIEW public.public_screenings_catalog
+-- WITH (security_invoker=true) AS
+-- SELECT existing_screening_columns,
+--        p.id AS organizer_page_id,
+--        p.slug AS organizer_page_slug,
+--        p.display_name AS organizer_display_name,
+--        p.avatar_url AS organizer_avatar_url
+-- FROM existing_screenings_source s
+-- LEFT JOIN public.pages p ON p.id = s.organizer_page_id
+-- WHERE existing_existing_publication_predicate;
+--
+-- CREATE OR REPLACE VIEW public.public_content_catalog
+-- WITH (security_invoker=true) AS
+-- SELECT existing_content_columns,
+--        p.id AS creator_id,
+--        p.slug AS creator_slug,
+--        p.display_name AS creator_display_name,
+--        p.avatar_url AS creator_avatar_url
+-- FROM existing_content_source c
+-- LEFT JOIN public.pages p ON p.id = c.creator_page_id
+-- WHERE existing_existing_publication_predicate;
+--
+-- The identifiers above are conceptual placeholders, NOT verified live columns.
+-- The actual view definitions must be copied from the live database and extended
+-- without dropping/reordering existing columns or changing existing predicates.
+-- Preserve security_invoker=true and re-grant only the existing intended roles.
+--
+-- Acceptance contract
+-- A. Owner/admin/editor/member authorization matrix passes; revoked member denied.
+-- B. Duplicate follow attempts are idempotent; user cannot follow as another user.
+-- C. Public anonymous catalogue reads show only public Page display fields.
+-- D. Private/unpublished/archived Page data is not exposed through either view.
+-- E. RLS and view security tests run under anon, authenticated, and service_role.
+-- F. Existing catalogue consumers remain backward compatible.
+-- G. No migration history repair, remote DDL, or production mutation occurs as
+--    part of this proposal commit.
