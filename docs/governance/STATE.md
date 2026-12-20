@@ -2228,3 +2228,18 @@ Committed to `main`, one file per commit:
 Seven configurable adapters and shared executor are committed. Payment webhook now resolves enabled/healthy provider config through the existing Vault-backed `payments/registry.ts`, enforces the order's recorded mode, verifies webhook signature and transaction, then uses existing domain completion RPCs. The payment registry remains specialized to preserve provider-specific protocols. Four modular gateway adapters were already present and were not rebuilt.
 
 Tests are source-only and NOT EXECUTED. No staging environment was supplied. No migration apply, Edge Function deployment, production DDL/DML, provider activation, secret rotation, live vendor call, or GitHub Actions workflow dispatch occurred. Existing providers remain unchanged. All new adapters require runtime configuration and Vault credentials; no capability is certified by source presence alone.
+
+
+## 2026-12-20 — Batch 9B migration, adapter and runtime reconciliation
+
+**Locked source baseline:** `2181fb05a18477da8d1dbc55166659b29433428f`  
+**Batch 9B documentation commits:** migration report `1f424f52ce45b356e517f9eaa0789d85a9c15ef9`; adapter audit `4556b80aa8a0c2626d719e6962be37a0218e323f`; runtime matrix `f93d1e3d9a7d2b62936bcb3e8a492347a7f982b6`.
+
+### Findings
+- Reconciled all 18 migration filenames against the migration ledger and targeted live catalog observations. Seven exact `20261219` versions were found in the ledger. Remaining classifications and evidence limits are recorded in `docs/governance/MIGRATION_RECONCILIATION_20261220.md`.
+- Targeted catalog probes found Pages/follow graph objects and the public seat view/release routines absent; existing seat reservations, provider bindings/payment config, platform branding/release controls and playback authorization objects present.
+- Audited all seven dedicated provider adapters. No direct caller was found for FX, CDN, DRM, SMS, push, geolocation or analytics adapter exports. The legacy `convert-currency` path is not a caller of `getFxQuote`.
+- Added `docs/architecture/RUNTIME_WIRING_MATRIX.md` to map Viewer, Creator/Studio, Admin and Expo/Flutter source paths to backend contracts, database objects, capabilities and evidence status.
+
+### Verification boundary
+This was a documentation/source/catalog reconciliation only. Supabase access remained SELECT-only. No DDL/DML, migration apply, history repair, Edge Function deployment, provider activation, credential/secret change, payment/refund/payout or device operation occurred. No test/build/typecheck or staging runtime test was executed. Source paths and object presence are not deployed-runtime certification.
