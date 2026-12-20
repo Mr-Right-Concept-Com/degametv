@@ -1,8 +1,16 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import { buildPaymentVerificationRequest, parsePaymentVerificationResponse } from "../_shared/payment-verification-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "npm:zod@3.25.76";
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
+
 const schema=z.object({reference:z.string().min(20).max(80).regex(/^DTV(?:L|G)?_[A-Za-z0-9]+$/)}).strict();
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -23,6 +31,8 @@ async function verifyProviderPayment(admin:TypedSupabaseClient,reference:string,
  ]);
  const secrets=Array.isArray(secretRows)?secretRows[0]:null;
  const mode=order.provider_mode??(binding?.is_live===true?"live":"test");
+ if(mode!=="live"&&mode!=="test")return {state:"pending" as const};
+ if(mode==="test"&&!allowTestPaymentProviders)return {state:"pending" as const};
  const credential=mode==="live"?secrets?.live_credential:secrets?.test_credential;
  if(bindingError||secretError||!binding?.base_url||!credential)return {state:"pending" as const};
  const settings=isJsonObject(binding.settings)?binding.settings:{};
