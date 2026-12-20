@@ -1700,3 +1700,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Six archived local copies omit the PL/pgSQL body terminator present in the executed ledger body; the exact executed statements are preserved in the evidence archive. No legacy archive files or production migration history were rewritten.
 - Sensitive-token scan of the 130 archived SQL bodies found no Paystack live/test key prefixes, webhook-secret prefixes, private-key blocks, bearer tokens, or common inline password/secret assignments.
 - No production DDL, data, migration history, provider activation, payment, or runtime setting was changed. SQL-body reconciliation subtask is CLOSED with exact evidence. Stage 1 overall remains OPEN for its other route/runtime/schema acceptance gates.
+
+
+## 2026-12-20 — Viewer wallet checkout diagnostic slice
+
+- Slice: DEG-VIEWER-003A — redacted failure fingerprint in supabase/functions/process-payment/index.ts.
+- Commit: 2877871485110be4291d9de3e413fe3556b6c9a7; exact-SHA file read-back confirms the change.
+- Failure carried forward: isolated replay 50630810058 completed migration replay, local fixtures, SQL security checks, app/Edge typechecks and API startup, but the authenticated personal-wallet ticket purchase returned 409. The generic response hides the internal RPC cause; no balance was charged. Creator assignment is now present in the deterministic content fixture but did not resolve the failure.
+- Diagnostic behavior: server logs only Postgres error code/message and whether the RPC returned success. It does not log auth tokens, email, balance, ticket code, reference or request payload. Customer-facing response remains generic.
+- T1: exact source read-back PASS. T2: NOT TESTED on this commit; no workflow run was associated with the push at read-back. T3/PG: no DB change; related RPC/trigger definitions inspected read-only. T4/T5: NOT TESTED pending exact-source isolated replay and log inspection.
+- Next: execute the exact-commit isolated wallet journey, retrieve the redacted failure cause, then correct the underlying fixture or canonical source invariant without relaxing the settlement guard. Continue other queue slices only where dependencies permit.
