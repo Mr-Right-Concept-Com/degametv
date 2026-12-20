@@ -1799,3 +1799,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Result: **152/283 exact local blob matches**, each unique; **131/283 no exact local blob match**. All 131 non-exact rows are named. Non-exact does not automatically mean semantic divergence; comment/formatting drift, missing source and changed SQL require semantic classification.
 - Name/version evidence remains: 263 unique name candidates, 146 exact version-prefix matches, 117 differing prefixes, 4 ambiguous multi-candidate rows and 16 no direct filename candidates.
 - Disposition: strong read-only baseline evidence, but migration reconciliation remains OPEN until all 131 non-exact rows and four ambiguous candidates are classified. No migration, DDL, reset, db push or history mutation.
+
+
+## DEG-BASE-002 — SQL token triage of non-exact migration bodies (2026-12-20)
+
+- 124 non-exact ledger rows had one direct filename candidate. A conservative token scan found 92 token-equivalent pairs and 32 token-different pairs. This is triage only; not a semantic proof or PostgreSQL parser.
+- Four ambiguous rows reviewed: one revalidation row token-matches both local copies; phase1 foundations matches its migration file (not the similarly named test); both ordered-provider-failover rows remain unresolved due to significant body/identifier differences.
+- Three non-exact ledger rows have no direct local filename candidate. Manually review the 32 token-different pairs, three no-candidate rows and remaining ambiguous cases before Stage 1 closure.
+- Direct PG read-back confirms current `public_site_url=https://degame.tv`. No setting or database state changed.
