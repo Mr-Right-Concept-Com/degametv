@@ -1959,3 +1959,50 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Slice 8:** `expo/app/(tabs)/passes.tsx` already labels all five pass states and has loading, sign-in, empty, failure/retry and pull-to-refresh states. No redundant edit. Exact web/native parity and device evidence remain open.
 - **Slice 12:** No Membership/Subscription UI consumer of `subscription_plans` and `subscriptions` was located in the current source-tree inspection. No route or billing lifecycle was invented.
 - **Safety:** No DB DDL/DML, migration/history mutation, deployment, provider activation, payment, refund or payout. Paystack remains disabled. No local T1/T2 or authenticated ADR-017 runtime evidence generated.
+
+
+
+## BATCH2 — Direct source execution ledger
+
+### Slice 7 — Checkout guard (partial)
+- `src/pages/BuyTicket.tsx`: `ceee7c837a1d7056b62143ae02eca2df58780341`, followed by lock-placement correction `5e623c38da3aaa561d66ba8f991f6c62b2d260c1`.
+- In-flight duplicate-submit lock is established only after input validation and reset in `finally`; disabled external-provider state explicitly says no payment or pass was issued.
+- **Not complete:** seat-hold expiry/retry and complete guest-order/refund recovery were not implemented in this page. Keep Slice 7 IN PROGRESS.
+
+### Slice 12 — Membership / Upgrade read-only consumer
+- `src/pages/studio/StudioMembership.tsx`: `f653abd3781d5f84c090ae0a0a4c37c73d93ce79`.
+- `src/routes/studio/membership.tsx`: `e6d982a5aceea8e84a4cdbddf9a8a560c136381b`.
+- `src/components/studio/StudioSidebar.tsx`: `7577dd245c4e2a9e3c68402100ccdb6e396ac39b`.
+- `src/routeTree.gen.ts`: `ee322ac2ad417f8bba2ba9362f6e4046131d1669`, completed route-union registration `3437e4791e7d4005f2b9a3fbaf44c824a023b0fd`.
+- Read-only data uses verified existing `subscription_plans` and `subscriptions` columns/RLS. No user-scoped cancellation/renewal/purchase function exists in the inspected public function catalogue. UI explicitly states no request was submitted and checkout is unavailable. **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE** for safe read-only consumer only.
+
+### Screen 8 — Film / Series creation
+- `src/pages/studio/StudioSubmit.tsx`: `b57d9d0a7bc78b9b46721e863f64b20038cf7570`.
+- Poster upload accepts explicit image MIME types, caps size at 10 MB, uses UUID-based non-overwrite paths, sets content type and surfaces retryable errors. Existing rights declaration attestation, multipart quarantine and processing readiness checks retained. **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE**.
+
+### Screen 9 — Event creation / scheduling
+- `src/components/studio/EventCommerceSettings.tsx`: `e18b3464e060af53fad2369cc4f2ca653b124b65`.
+- Validates IANA timezone, future event time, sales open before close and event, and early-bird end before close/event. **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE**.
+
+### Screen 10 — Live broadcast setup
+- `src/pages/studio/StudioLive.tsx`: `d94587db4bf495306bf1df5c1bf556564892f49d`.
+- Revalidates authenticated creator identity, prevents provisioning against unverified/active lifecycle, validates the provider response and preserves the idempotency key. No hardcoded provider or credential. **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE**.
+
+### Screen 11 — Studio control room
+- `src/pages/studio/StudioLive.tsx`: follow-up commit `8c73fd93526f0cc29fef7b24515ce4a92c214c5e`.
+- Explicit disconnected recovery state; provider lifecycle polling and no-false-live semantics preserved. **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE**.
+
+### Screens 6 & 13 — Shared canonical Page/Organization binding
+- `src/domains/creator-platform/contracts.ts`: `7df3e2a0f9b911a9d64d9012203f53c148ef0df6`, follow-up safe pending binding `117a7e2ad0d13294f7ed171f13b2ef91fccaf8ad`.
+- `src/pages/studio/StudioOrganizationPage.tsx`: `5ef5b3e583f48aafb77e87a6f8743fef611ac88b`.
+- `src/pages/studio/StudioDashboard.tsx`: `bc563604aa7c6795ceb916853578528492fddd2f`.
+- One `CanonicalPageOrganization` projection and typed binding are shared; existing Studio account remains a legacy reference only. No Page schema or production DDL created. **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE** for the typed adapter contract; actual Page backend remains pending.
+
+### Screen 14 — Team & Permissions
+- `src/pages/studio/StudioTeam.tsx`: `725b477361dd55b6359760291a2ceca26db7cf19`.
+- Confirms role changes, member access revocation and invitation revocation; recognized canonical role labels are explicit while existing backend roles are preserved. **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE**.
+
+### Batch 2 safety and verification boundary
+- All changed source files were fetched again from `main` for blob/read-back confirmation.
+- Supabase inspection was read-only: subscription columns, enum states, user/plan RLS and absence of subscription-named lifecycle RPCs were inspected. No DDL/DML or migration action.
+- No local build/typecheck, device test, authenticated T1/T2 or ADR-017 runtime suite. No deployment, payment, refund, payout or provider activation. Paystack remains disabled.
