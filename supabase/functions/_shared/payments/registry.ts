@@ -26,7 +26,7 @@ export async function loadPaymentProviderRegistry(
  const allowTest=allowsTestPaymentProviders(options);
  const [{data:secrets,error:secretError},{data:metadata,error:metadataError}]=await Promise.all([
   db.rpc("get_service_provider_runtime_config",{p_capability:"payments"}),
-  db.from("service_provider_bindings").select("provider_key,enabled,is_live,priority,supported_currencies,supported_regions,health_status,base_url,endpoints,settings,display_name,config_public").eq("capability","payments").is("removed_at",null),
+  db.from("service_provider_bindings").select("id,provider_key,enabled,is_live,priority,supported_currencies,supported_regions,health_status,base_url,endpoints,settings,display_name,config_public").eq("capability","payments").is("removed_at",null),
  ]);
  if(secretError||metadataError||!Array.isArray(secrets)||!Array.isArray(metadata))throw new Error("PAYMENT_PROVIDER_REGISTRY_UNAVAILABLE");
  const byKey=new Map<string,Record<string,unknown>>();
@@ -38,7 +38,7 @@ export async function loadPaymentProviderRegistry(
   const settings=isRecord(row.settings)?row.settings:{};
   const endpoints=isRecord(secret.endpoints)?secret.endpoints:{};
   return [{
-   provider_key:secret.provider_key,enabled:true,is_live:secret.is_live===true,
+   id:String(row.id),provider_key:secret.provider_key,enabled:true,is_live:secret.is_live===true,
    priority:Number.isInteger(row.priority)?Number(row.priority):10000,
    supported_currencies:Array.isArray(row.supported_currencies)?row.supported_currencies.filter((v):v is string=>typeof v==="string"):[],
    supported_regions:Array.isArray(row.supported_regions)?row.supported_regions.filter((v):v is string=>typeof v==="string"):[],
