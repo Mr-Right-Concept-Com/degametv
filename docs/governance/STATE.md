@@ -2372,3 +2372,27 @@ The storefront uses the existing `CanonicalPageOrganization` / `deferredCreatorP
 - Realtime animation is explicitly best-effort after persistence; durable database/feed state remains authoritative. Added explicit button type and accessible reaction labels.
 - T1 exact-main read-back PASS. T2 build/typecheck/tests NOT RUN. T3/PG policy behavior NOT RE-QUERIED in this slice. T4/T5 community moderation, rate limiting, multi-guest, realtime delivery and device behavior NOT TESTED.
 - This is a narrow hardening slice, not completion of Obi step 4 or the 22-step journey. No schema, production data, provider, payment, deployment or workflow was changed.
+
+
+## 2026-12-21 — Obi continuation source sweep
+
+**Repository:** `Mr-Right-Concept-Com/degametv` · **Branch:** `main`.
+
+### Source commits in this sweep
+- `src/services/screeningCommunity.ts` — `3c6058fd5a350e9ea1aa2a64676a60cf2f9dfd57`: realtime connection state, automatic reconnect and bounded exponential backoff.
+- `src/components/events/LiveCommunityPanel.tsx` — `ca55834efba4a8eda1c4a71fcf19b1c49e05affa`: visible connection state and retry/recovery action.
+- `src/pages/studio/StudioEarnings.tsx` — `3d81856688699e90aed2d7459faaff7e94da0472`: explicit ledger provenance and server-authoritative wallet/payout eligibility explanation. Numeric totals still originate from `wallet_balance_by_currency`.
+- `scripts/verify-obi-22-e2e.mjs` — `a268ef3cdbcf65a9d29afaaca831b5315b7d1c98`: deterministic, read-only source gate with PASS_* checks and explicit runtime limitations.
+- `package.json` — `97b6966d6154ac9bc8dbd4bf91d31df9c9c466e5`: exposes `npm run verify:obi`.
+
+### Exact-main read-back
+All five changed files were fetched from `main` after their individual commits. T1 read-back: PASS. The verification script was not executed in this connector-only sweep; T2 therefore remains NOT RUN. No build, typecheck, Playwright run, API call, SQL query, database mutation, Edge Function deployment, provider activation, payment, workflow dispatch or physical-device test occurred.
+
+### Honest status
+The community reconnect source slice is wired but does not certify RLS, moderation, guest authorization or delivery. Earnings provenance labels do not add a fee/refund breakdown absent from the server contract. The storefront remains pending/unavailable until the canonical Page migration and certified read/follow adapter are deployed; no follow table is assumed or fabricated. Payment checkout, Studio RBAC, rights/media lifecycle, Page/team operations and native continuity remain partially implemented or blocked. No Obi step is promoted to VERIFIED-SOURCE solely from these commits.
+
+### External runtime gates
+1. Approved staging migration application and schema/RLS verification.
+2. Matching Edge Function deployment and API integration tests.
+3. Valid live/sandbox provider credentials and explicit provider activation approval; Paystack remains disabled and not live.
+4. Physical iOS/Android acceptance, including deep links, auth return, playback, push and OTA.
