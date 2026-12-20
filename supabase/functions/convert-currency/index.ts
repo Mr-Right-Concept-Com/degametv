@@ -1,5 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { getFxQuote } from "../_shared/providers/fx.ts";
+import { ProviderAdapterError } from "../_shared/providers/runtime.ts";
+import type { ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -17,38 +21,16 @@ const schema = z.object({
 }).strict();
 const respond = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: cors });
 
-function readPath(value: unknown, path: string): unknown {
-  return path.split(".").reduce<unknown>((current, key) => {
-    if (Array.isArray(current)) {
-      const index = Number(key);
-      return Number.isInteger(index) && index >= 0 ? current[index] : undefined;
-    }
-    if (!current || typeof current !== "object") return undefined;
-    return (current as Record<string, unknown>)[key];
-  }, value);
-}
 function currencyDigits(currency: string): number {
   try { return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2; }
   catch { return 2; }
-}
-function endpointFor(baseUrl: string, path: string): URL {
-  const base = new URL(baseUrl);
-  if (base.protocol !== "https:" || base.username || base.password
-    || base.hostname === "localhost" || base.hostname.endsWith(".localhost")
-    || base.hostname.endsWith(".local") || base.hostname.endsWith(".internal")) {
-    throw new Error("FX provider base URL must be a public HTTPS origin.");
-  }
-  if (!path.startsWith("/") || path.startsWith("//")) throw new Error("FX endpoint must be a relative path.");
-  const target = new URL(path, base);
-  if (target.origin !== base.origin) throw new Error("FX endpoint host mismatch.");
-  return target;
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "GET" && req.method !== "POST") return respond({ error: "Method not allowed." }, 405);
   const url = Deno.env.get("SUPABASE_URL"), serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !serviceKey) return respond({ error: "FX service is not configured." }, 503);
+  if (!url || !serviceKey) return respond({ error: "FX service is not configured.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
 
   try {
     const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -83,89 +65,94 @@ Deno.serve(async (req) => {
     const from = (parsed.data.fromCurrency ?? configuredBase).toUpperCase();
     const to = (parsed.data.toCurrency ?? parsed.data.currency ?? countryRule.data?.currency_code ?? "").toUpperCase();
     if (!/^[A-Z]{3}$/.test(to)) return respond({ error: "Provide a target currency or a supported country so its currency can be resolved." }, 400);
-    const {data:currencyRows,error:currencyError}=await db.from("country_currency_rules").select("currency_code").eq("enabled",true);
-    if(currencyError)return respond({error:"Enabled currency policy is unavailable."},503);
-    const supportedCurrencies=new Set((currencyRows??[]).map(row=>row.currency_code));
-    if(!supportedCurrencies.has(from)||!supportedCurrencies.has(to))return respond({error:"Source and target currencies must both be enabled ISO 4217 currencies."},422);
+    const { data: currencyRows, error: currencyError } = await db.from("country_currency_rules")
+      .select("currency_code").eq("enabled", true);
+    if (currencyError) return respond({ error: "Enabled currency policy is unavailable." }, 503);
+    const supportedCurrencies = new Set((currencyRows ?? []).map(row => row.currency_code));
+    if (!supportedCurrencies.has(from) || !supportedCurrencies.has(to)) {
+      return respond({ error: "Source and target currencies must both be enabled ISO 4217 currencies." }, 422);
+    }
     if (from === to) {
       return respond({ country: countryCode ?? null, fromCurrency: from, toCurrency: to, original: parsed.data.amount,
         converted: parsed.data.amount, rate: 1, rateBase: from, provider: null, retrievedAt: new Date().toISOString(), cache: "identity" });
     }
 
+    // Check binding state before serving cache: a disabled capability is never
+    // made operational by a previously cached quote.
+    const { data: bindingState, error: bindingStateError } = await db.from("service_provider_bindings")
+      .select("provider_key,enabled").eq("capability", "fx_rates").is("removed_at", null);
+    if (bindingStateError) return respond({ error: "FX provider routing is unavailable.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
+    if (!bindingState?.length) return respond({ error: "No FX provider is configured.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
+    if (!bindingState.some(binding => binding.enabled)) {
+      return respond({ error: "FX provider capability is disabled.", code: "PROVIDER_DISABLED" }, 503);
+    }
+
     const now = new Date();
-    const { data: cached } = await db.from("platform_fx_rate_cache")
+    const { data: cached, error: cacheReadError } = await db.from("platform_fx_rate_cache")
       .select("rate,provider_key,retrieved_at,expires_at")
       .eq("base_currency", from).eq("quote_currency", to).gt("expires_at", now.toISOString())
       .order("retrieved_at", { ascending: false }).limit(1).maybeSingle();
+    if (cacheReadError) return respond({ error: "FX rate cache is unavailable.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
+
     let rate = cached ? Number(cached.rate) : 0;
     let provider = cached?.provider_key ?? null;
     let retrievedAt = cached?.retrieved_at ?? null;
     const cache: "hit" | "miss" = cached ? "hit" : "miss";
 
     if (!cached) {
-      const { data: bindings, error: bindingError } = await db.from("service_provider_bindings")
-        .select("provider_key,base_url,endpoints,settings,is_live,priority")
-        .eq("capability", "fx_rates").eq("enabled", true).eq("health_status", "healthy").is("removed_at", null)
-        .order("priority", { ascending: true }).order("provider_key", { ascending: true });
-      if (bindingError) return respond({ error: "FX provider routing is unavailable." }, 503);
-      if (!bindings?.length) return respond({ error: "No active FX provider is configured.", code: "FX_PROVIDER_UNAVAILABLE" }, 503);
+      const { data: runtimeRows, error: runtimeError } = await db.rpc("get_service_provider_runtime_config", {
+        p_capability: "fx_rates",
+      });
+      if (runtimeError) return respond({ error: "Vault-backed FX provider configuration is unavailable.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
+      if (!runtimeRows?.length) {
+        return respond({ error: "No healthy, configured FX provider is available.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
+      }
 
       const failures: string[] = [];
-      for (const binding of bindings) {
+      for (const row of runtimeRows) {
         try {
-          if (!binding.base_url) throw new Error("Provider base URL is missing.");
-          const { data: secretRows, error: secretError } = await db.rpc("get_service_provider_admin_secret", {
-            p_capability: "fx_rates", p_provider_key: binding.provider_key,
-          });
-          const secret = Array.isArray(secretRows) ? secretRows[0] : null;
-          const credential = binding.is_live ? secret?.live_credential : secret?.test_credential;
-          if (secretError || !credential) throw new Error("Credential unavailable for configured mode.");
-          const ratesPath = binding.endpoints?.rates;
-          if (typeof ratesPath !== "string") throw new Error("Relative rates endpoint is not configured.");
-          const target = endpointFor(binding.base_url, ratesPath);
-          target.searchParams.set("base", from);
-          const authHeader = typeof binding.settings?.auth_header === "string" ? binding.settings.auth_header : "Authorization";
-          const authPrefix = typeof binding.settings?.auth_prefix === "string" ? binding.settings.auth_prefix : "Bearer ";
-          const upstream = await fetch(target, {
-            headers: { [authHeader]: authPrefix + credential, Accept: "application/json" },
-            signal: AbortSignal.timeout(8000),
-          });
-          if (!upstream.ok) throw new Error("Provider returned HTTP " + upstream.status);
-          const payload: unknown = await upstream.json();
-          const configuredPath = typeof binding.settings?.rates_response_path === "string" ? binding.settings.rates_response_path : "";
-          const rawRates = (configuredPath ? readPath(payload, configuredPath) : undefined)
-            ?? readPath(payload, "rates") ?? readPath(payload, "data.rates")
-            ?? readPath(payload, "conversion_rates") ?? readPath(payload, "data.conversion_rates");
-          if (!rawRates || typeof rawRates !== "object" || Array.isArray(rawRates)) throw new Error("Response has no rates object.");
-          const rawRate = (rawRates as Record<string, unknown>)[to];
-          const candidateRate = typeof rawRate === "number" ? rawRate : Number(rawRate);
-          if (!Number.isFinite(candidateRate) || candidateRate <= 0) throw new Error("Requested currency rate is missing or invalid.");
-          rate = candidateRate;
-          provider = binding.provider_key;
-          retrievedAt = new Date().toISOString();
-          const ttlSetting = Number(binding.settings?.cache_ttl_seconds ?? 900);
+          const config: ServiceProviderRuntimeConfig = {
+            id: row.id,
+            capability: "fx_rates",
+            provider_key: row.provider_key,
+            enabled: true,
+            is_live: row.is_live,
+            priority: 0,
+            health_status: "healthy",
+            base_url: row.base_url,
+            endpoints: row.endpoints ?? {},
+            settings: row.settings ?? {},
+            credential: row.credential ?? "",
+            webhook_secret: row.webhook_secret,
+          };
+          const quote = await getFxQuote(config, from, to);
+          if (quote.base.toUpperCase() !== from || quote.quote.toUpperCase() !== to) {
+            throw new ProviderAdapterError(502, "PROVIDER_RESPONSE_INVALID");
+          }
+          rate = quote.rate;
+          provider = quote.providerKey;
+          retrievedAt = quote.fetchedAt;
+          const ttlSetting = Number(config.settings.cache_ttl_seconds ?? 900);
           const ttlSeconds = Number.isFinite(ttlSetting) ? Math.min(86400, Math.max(60, Math.floor(ttlSetting))) : 900;
           const expiresAt = new Date(Date.now() + ttlSeconds * 1000).toISOString();
-          const payloadHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(payload)))
+          const payloadHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(quote)))
             .then(bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join(""));
-          const { error: cacheError } = await db.from("platform_fx_rate_cache").upsert({
+          const { error: cacheWriteError } = await db.from("platform_fx_rate_cache").upsert({
             base_currency: from, quote_currency: to, rate, provider_key: provider,
             retrieved_at: retrievedAt, expires_at: expiresAt, provider_payload_hash: payloadHash,
           }, { onConflict: "base_currency,quote_currency,provider_key" });
-          if (cacheError) console.error("fx-cache-write", cacheError.message);
+          if (cacheWriteError) console.error("fx-cache-write", cacheWriteError.message);
           break;
         } catch (error) {
-          failures.push(binding.provider_key + ": " + (error instanceof Error ? error.message : "provider failure"));
-          await db.from("service_provider_bindings").update({
-            health_status: "unhealthy", health_checked_at: new Date().toISOString(),
-            health_error: (error instanceof Error ? error.message : "Provider failure").slice(0, 500),
-          }).eq("capability", "fx_rates").eq("provider_key", binding.provider_key);
+          const code = error instanceof ProviderAdapterError ? error.code : "PROVIDER_UNAVAILABLE";
+          failures.push(row.provider_key + ": " + code);
         }
       }
-      if (!rate || !provider) return respond({ error: "All configured FX providers failed. No estimated exchange rate was used.", code: "FX_PROVIDER_UNAVAILABLE", failures }, 503);
-      await db.from("service_provider_bindings").update({
-        health_status: "healthy", health_checked_at: new Date().toISOString(), health_error: null,
-      }).eq("capability", "fx_rates").eq("provider_key", provider);
+      if (!rate || !provider) {
+        const disabled = failures.length === 0;
+        const code = disabled ? "PROVIDER_DISABLED" : "PROVIDER_NOT_CONFIGURED";
+        return respond({ error: "No valid FX quote was returned. No fallback rate was used.", code }, 503);
+      }
     }
 
     const converted = Number((parsed.data.amount * rate).toFixed(currencyDigits(to)));
@@ -176,7 +163,10 @@ Deno.serve(async (req) => {
       countryCurrency: countryRule.data ?? null,
     });
   } catch (error) {
+    const code = error instanceof ProviderAdapterError
+      ? error.code
+      : "PROVIDER_NOT_CONFIGURED";
     console.error("convert-currency", error instanceof Error ? error.message : "Unknown FX error");
-    return respond({ error: "Currency conversion is temporarily unavailable. No estimated exchange rate was used.", code: "FX_PROVIDER_UNAVAILABLE" }, 503);
+    return respond({ error: "Currency conversion is temporarily unavailable. No fallback rate was used.", code }, 503);
   }
 });
