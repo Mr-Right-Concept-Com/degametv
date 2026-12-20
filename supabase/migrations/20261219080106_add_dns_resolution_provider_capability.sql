@@ -1,5 +1,5 @@
 -- Extend the existing provider registry with DNS resolution.
--- This migration is intentionally forward-only; it does not alter the baseline or archived history.
+-- Forward-only: preserve the canonical baseline and archived migration history.
 ALTER TABLE public.service_provider_bindings
   DROP CONSTRAINT IF EXISTS service_provider_bindings_capability_check;
 
