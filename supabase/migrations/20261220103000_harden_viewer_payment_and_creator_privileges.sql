@@ -14,6 +14,12 @@ REVOKE ALL ON FUNCTION public.get_media_worker_secret() FROM PUBLIC, anon, authe
 GRANT EXECUTE ON FUNCTION public.get_media_worker_secret() TO service_role;
 REVOKE ALL ON FUNCTION public.get_media_transcoder_callback_secret() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_media_transcoder_callback_secret() TO service_role;
+REVOKE ALL ON FUNCTION public.resolve_platform_security_alert(uuid,uuid,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.resolve_platform_security_alert(uuid,uuid,text) TO service_role;
+REVOKE ALL ON FUNCTION public.claim_media_processing_jobs(text,integer)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_media_processing_jobs(text,integer) TO service_role;
 REVOKE ALL ON FUNCTION public.store_creator_vault_material(uuid,text,text)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.store_creator_vault_material(uuid,text,text) TO service_role;

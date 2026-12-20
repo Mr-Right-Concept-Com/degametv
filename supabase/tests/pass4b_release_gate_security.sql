@@ -82,13 +82,16 @@ begin
   ) then raise exception 'public SECURITY DEFINER function has an unpinned or unsafe search_path'; end if;
 
   -- Only published-content feed/resolution endpoints are public SECURITY DEFINER RPCs.
-  if exists (
-    select 1 from pg_proc p
-    where p.prosecdef and p.pronamespace='public'::regnamespace
-      and has_function_privilege('anon',p.oid,'execute')
-      and p.proname not in ('get_content_support_feed','get_event_contribution_feed',
-        'get_event_contribution_leaderboard','get_event_contribution_totals','resolve_release_domain')
-  ) then raise exception 'unexpected anonymous SECURITY DEFINER execute grant'; end if;
+  SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.proname)
+    INTO v_anon_definer
+  FROM pg_proc p
+  WHERE p.prosecdef AND p.pronamespace='public'::regnamespace
+    AND has_function_privilege('anon',p.oid,'execute')
+    AND p.proname NOT IN ('get_content_support_feed','get_event_contribution_feed',
+      'get_event_contribution_leaderboard','get_event_contribution_totals','resolve_release_domain');
+  IF v_anon_definer IS NOT NULL THEN
+    RAISE EXCEPTION 'unexpected anonymous SECURITY DEFINER execute grant: %', v_anon_definer;
+  END IF;
 
   -- Credential and queue worker routines must remain service-role-only.
   if has_function_privilege('anon','public.get_media_worker_secret()','execute')
