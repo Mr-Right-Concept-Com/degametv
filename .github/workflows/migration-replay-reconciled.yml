@@ -95,12 +95,18 @@ jobs:
           set -euo pipefail
           eval "$(supabase status -o env)"
           storage_owner="$(psql "$DB_URL" -Atqc "SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'storage.objects'::regclass")"
-          if [[ ! "$storage_owner" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
-            echo "Could not resolve a safe owner role for isolated storage metadata."
+          if [[ "$storage_owner" != "supabase_storage_admin" ]]; then
+            echo "Unexpected isolated Storage owner: $storage_owner"
             exit 1
           fi
-          echo "Applying compatibility metadata as isolated Storage owner: $storage_owner"
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "SET ROLE \"$storage_owner\"; ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz; ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false; RESET ROLE;"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          GRANT supabase_storage_admin TO postgres;
+          SET ROLE supabase_storage_admin;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
+          RESET ROLE;
+          REVOKE supabase_storage_admin FROM postgres;
+          SQL
 
       - name: Load deterministic local-only SQL fixtures
         run: |
