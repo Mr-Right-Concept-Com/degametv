@@ -144,10 +144,11 @@ ON CONFLICT (id) DO UPDATE
 SET name = EXCLUDED.name, slug = EXCLUDED.slug, type = EXCLUDED.type, updated_at = now();
 
 INSERT INTO public.content (
-  id, tenant_id, title, slug, type, status, monetization, lifecycle_state
+  id, tenant_id, creator_id, title, slug, type, status, monetization, lifecycle_state
 ) VALUES (
   '00000000-0000-4000-8000-000000000102',
   '00000000-0000-4000-8000-000000000101',
+  '00000000-0000-4000-8000-000000000001',
   'CI Viewer Journey',
   'ci-viewer-journey-content',
   'movie',
@@ -156,8 +157,9 @@ INSERT INTO public.content (
   'DRAFT'
 )
 ON CONFLICT (id) DO UPDATE
-SET tenant_id = EXCLUDED.tenant_id, title = EXCLUDED.title, slug = EXCLUDED.slug,
-    type = EXCLUDED.type, monetization = EXCLUDED.monetization, updated_at = now();
+SET tenant_id = EXCLUDED.tenant_id, creator_id = EXCLUDED.creator_id,
+    title = EXCLUDED.title, slug = EXCLUDED.slug, type = EXCLUDED.type,
+    monetization = EXCLUDED.monetization, updated_at = now();
 
 -- Exercise the same valid lifecycle transitions as production; never insert published content directly.
 UPDATE public.content SET lifecycle_state = 'REVIEW'
