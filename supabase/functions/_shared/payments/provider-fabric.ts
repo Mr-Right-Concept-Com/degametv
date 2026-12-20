@@ -46,6 +46,7 @@ export type RuntimeProviderConfig = {
   enabled: boolean;
   is_live: boolean;
   priority: number;
+  is_default: boolean;
   supported_currencies: string[];
   supported_regions: string[];
   health_status: string;
@@ -83,6 +84,6 @@ export function routePaymentProvider(
     .filter((provider) => provider.supported_regions.length === 0 || provider.supported_regions.includes(region))
     .map((provider) => ({ provider, adapter: adapters.get(provider.provider_key) }))
     .filter((candidate): candidate is { provider: RuntimeProviderConfig; adapter: PaymentProviderAdapter } => Boolean(candidate.adapter))
-    .sort((a, b) => a.provider.priority - b.provider.priority || a.provider.provider_key.localeCompare(b.provider.provider_key));
+    .sort((a, b) => Number(b.provider.is_default) - Number(a.provider.is_default) || a.provider.priority - b.provider.priority || a.provider.provider_key.localeCompare(b.provider.provider_key));
   return candidates[0] ?? null;
 }
