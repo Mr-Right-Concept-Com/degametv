@@ -7,8 +7,9 @@ const anonKey = process.env.SUPABASE_ANON_KEY;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const email = process.env.CI_VIEWER_EMAIL;
 const password = process.env.CI_VIEWER_PASSWORD;
+const providerToken = process.env.DEGAME_CI_PLAYBACK_TOKEN;
 
-for (const [name, value] of Object.entries({ apiUrl, appUrl, anonKey, serviceRoleKey, email, password })) {
+for (const [name, value] of Object.entries({ apiUrl, appUrl, anonKey, serviceRoleKey, email, password, providerToken })) {
   if (!value) throw new Error(`Missing required isolated viewer journey setting: ${name}`);
 }
 
@@ -169,18 +170,21 @@ assert.ok(playback.provider.startsWith("ci-local-media"), "Playback must use one
 assert.equal(new URL(playback.playbackUrl).origin, "https://example.test");
 assert.ok(Date.parse(playback.expiresAt) > Date.now(), "Playback grant must be time-bound and unexpired");
 
-// No external payment provider is approved in the isolated test environment.
-// The viewer wallet remains available, but guest checkout must not advertise a provider.
+// The isolated CI provider is registered only in test mode. Production provider selection remains registry-driven.
 const paymentMethods = expectOk(await request("/functions/v1/list-payment-methods", {
   token: anonKey,
   headers: { Authorization: `Bearer ${accessToken}` },
 }), "Read enabled payment methods");
-assert.deepEqual(paymentMethods.methods, [], "Unconfigured external payment providers must remain unavailable.");
+assert.equal(paymentMethods.methods.length, 1, "CI must expose exactly one isolated test payment provider.");
+const paymentMethod = paymentMethods.methods[0];
+assert.equal(paymentMethod.mode, "test");
+assert.equal(paymentMethod.available, true);
+assert.ok(paymentMethod.supportedCurrencies.includes("NGN"));
 
 const screeningDetails = expectOk(await request(
   `/rest/v1/screenings?select=tenant_id,content_id,base_currency&id=eq.${screening.id}`,
   { token: serviceRoleKey },
-), "Read screening ownership for claim fixture");
+), "Read screening ownership for live checkout");
 assert.equal(screeningDetails.length, 1);
 assert.ok(screeningDetails[0].tenant_id);
 assert.ok(screeningDetails[0].base_currency);
@@ -191,46 +195,114 @@ const screeningOwner = expectOk(await request(
 assert.equal(screeningOwner.length, 1);
 assert.notEqual(screeningOwner[0].creator_id, viewerId, "The viewer fixture must not own the screening.");
 
-const rawClaimToken = randomBytes(32).toString("hex");
-const claimTokenHash = createHash("sha256").update(rawClaimToken).digest("hex");
-const claimTicketId = crypto.randomUUID();
-const claimTicket = expectOk(await request("/rest/v1/tickets", {
+const liveProviders = expectOk(await request(
+  "/rest/v1/service_provider_bindings?select=provider_key&capability=eq.live_streaming&enabled=eq.true&is_live=eq.false&removed_at=is.null&order=priority.asc&limit=1",
+  { token: serviceRoleKey },
+), "Read isolated live playback provider binding");
+assert.equal(liveProviders.length, 1, "The isolated live playback contract provider must be registered.");
+const liveProviderKey = liveProviders[0].provider_key;
+const liveStreamId = crypto.randomUUID();
+const liveStream = expectOk(await request("/rest/v1/live_streams", {
   method: "POST",
   token: serviceRoleKey,
   headers: { Prefer: "return=representation" },
   body: {
-    id: claimTicketId,
+    id: liveStreamId,
     tenant_id: screeningDetails[0].tenant_id,
-    content_id: screeningDetails[0].content_id,
-    ticket_type: "live",
-    ticket_code: randomBytes(16).toString("hex").toUpperCase(),
-    price: 0,
-    currency: screeningDetails[0].base_currency,
-    valid_from: new Date(Date.now() - 60_000).toISOString(),
-    valid_until: new Date(Date.now() + 60 * 60_000).toISOString(),
-    metadata: { screening_id: screening.id, payment_reference: `CI-CLAIM-${crypto.randomUUID()}` },
-    guest_email: email,
-    claim_token_hash: claimTokenHash,
+    creator_id: screeningOwner[0].creator_id ?? "00000000-0000-4000-8000-000000000001",
+    title: `${screening.title} CI live entry`,
+    stream_key: randomBytes(24).toString("hex"),
+    status: "live",
+    screening_id: screening.id,
+    playback_url: "https://example.test/ci/fixture.m3u8",
+    metadata: {
+      screening_id: screening.id,
+      provider: liveProviderKey,
+      provider_mode: "test",
+      provider_reference: `CI-LIVE-${crypto.randomUUID()}`,
+    },
   },
-}), "Seed an issued guest live pass for claim acceptance");
-assert.equal(claimTicket[0].id, claimTicketId);
+}), "Provision isolated live stream");
+assert.equal(liveStream[0].id, liveStreamId);
+
+const liveCheckout = expectOk(await request("/functions/v1/process-live-payment", {
+  method: "POST",
+  token: anonKey,
+  headers: { "cf-ipcountry": "NG" },
+  body: {
+    screeningId: screening.id,
+    ticketType: "live",
+    email,
+    countryCode: "NG",
+    currency: "NGN",
+    method: paymentMethod.id,
+  },
+}), "Guest live ticket checkout");
+assert.equal(liveCheckout.success, true);
+assert.equal(liveCheckout.provider, paymentMethod.id);
+assert.equal(new URL(liveCheckout.checkoutUrl).origin, "https://example.test");
+assert.match(liveCheckout.reference, /^DTVL_[A-Za-z0-9]+$/);
+
+const livePayment = expectOk(await request("/functions/v1/payment-status", {
+  method: "POST",
+  token: anonKey,
+  body: { reference: liveCheckout.reference },
+}), "Verify guest live payment and issue pass");
+assert.equal(livePayment.status, "paid");
+assert.equal(livePayment.emailSent, true, "The receipt and claim email must be accepted by the isolated email provider.");
+
+const capturedResponse = await fetch(
+  `http://127.0.0.1:3000/captured-email?to=${encodeURIComponent(email)}`,
+  { headers: { Authorization: `Bearer ${providerToken}` } },
+);
+const capturedPayload = await capturedResponse.json().catch(() => null);
+assert.equal(capturedResponse.status, 200, "The isolated email provider must expose its CI-only captured message.");
+const capturedMessage = capturedPayload?.message;
+assert.ok(capturedMessage, "A receipt message must be captured for the guest checkout email.");
+const claimUrlMatch = String(capturedMessage.text ?? "").match(/https:\/\/[^\\s"'<>]+\/live\/claim\?token=[A-Za-z0-9_-]+/)
+  ?? String(capturedMessage.html ?? "").match(/https:\/\/[^\\s"'<>]+\/live\/claim\?token=[A-Za-z0-9_-]+/);
+assert.ok(claimUrlMatch?.[0], "The receipt must contain the one-time live claim link.");
+const claimToken = new URL(claimUrlMatch[0]).searchParams.get("token");
+assert.ok(claimToken, "The live claim link must contain its one-time token.");
+const claimTokenHash = createHash("sha256").update(claimToken).digest("hex");
+
+const liveOrders = expectOk(await request(
+  `/rest/v1/live_payment_orders?select=id,status,provider_mode,stream_id&reference=eq.${encodeURIComponent(liveCheckout.reference)}`,
+  { token: serviceRoleKey },
+), "Verify settled live payment order");
+assert.equal(liveOrders.length, 1);
+assert.equal(liveOrders[0].status, "paid");
+assert.equal(liveOrders[0].provider_mode, "test");
+assert.equal(liveOrders[0].stream_id, liveStreamId);
+
+const issuedTickets = expectOk(await request(
+  `/rest/v1/tickets?select=id,user_id,guest_email,claim_token_hash,claimed_at,stream_id,ticket_type&stream_id=eq.${liveStreamId}&guest_email=eq.${encodeURIComponent(email)}&order=created_at.desc&limit=1`,
+  { token: serviceRoleKey },
+), "Verify pass issuance after provider confirmation");
+assert.equal(issuedTickets.length, 1);
+const claimTicketId = issuedTickets[0].id;
+assert.equal(issuedTickets[0].guest_email, email);
+assert.equal(issuedTickets[0].claim_token_hash, claimTokenHash);
+assert.equal(issuedTickets[0].stream_id, liveStreamId);
+assert.equal(issuedTickets[0].ticket_type, "live");
 
 const claimResult = expectOk(await request("/rest/v1/rpc/claim_live_guest_ticket", {
   method: "POST",
   token: anonKey,
   headers: { Authorization: `Bearer ${accessToken}` },
   body: { p_token_hash: claimTokenHash },
-}), "Claim guest ticket using the verified purchase email");
+}), "Claim provider-paid guest ticket using receipt token");
 assert.equal(claimResult.claimed, true);
 assert.equal(claimResult.ticket_id, claimTicketId);
 
 const claimedTicket = expectOk(await request(
-  `/rest/v1/tickets?select=id,user_id,guest_email,claim_token_hash,claimed_at&id=eq.${claimTicketId}`,
+  `/rest/v1/tickets?select=id,user_id,guest_email,claim_token_hash,claimed_at,stream_id&id=eq.${claimTicketId}`,
   { token: serviceRoleKey },
 ), "Verify guest ticket claim state");
 assert.equal(claimedTicket[0].user_id, viewerId);
 assert.equal(claimedTicket[0].guest_email, null);
 assert.equal(claimedTicket[0].claim_token_hash, null);
+assert.equal(claimedTicket[0].stream_id, liveStreamId);
 assert.ok(claimedTicket[0].claimed_at);
 
 const claimedEntitlements = expectOk(await request(
@@ -254,6 +326,18 @@ assert.equal(claimedPass.status, "active");
 assert.equal(claimedPass.eventTitle, screening.title);
 assert.equal(Object.hasOwn(claimedPass, "watchCode"), false);
 assert.equal(Object.hasOwn(claimedPass, "ticketCode"), false);
+
+const liveEntry = expectOk(await request("/functions/v1/authorize-live-playback", {
+  method: "POST",
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}`, "cf-ipcountry": "NG" },
+  body: { streamId: liveStreamId, mode: "live" },
+}), "Enter claimed guest live pass");
+assert.equal(liveEntry.success, true);
+assert.equal(new URL(liveEntry.playbackUrl).origin, "https://example.test");
+assert.ok(Date.parse(liveEntry.expiresAt) > Date.now());
+assert.equal(typeof liveEntry.sessionToken, "string");
+
 
 const analyticsDenied = await request("/functions/v1/creator-analytics", {
   method: "POST",

@@ -103,7 +103,10 @@ jobs:
             supabase/functions/test-media-provider/index.ts \
             supabase/functions/creator-analytics/index.ts \
             supabase/functions/admin-provider-control/index.ts \
-            supabase/functions/admin-analytics-overview/index.ts
+            supabase/functions/admin-analytics-overview/index.ts \
+            supabase/functions/process-live-payment/index.ts \
+            supabase/functions/authorize-live-playback/index.ts \
+            supabase/functions/dispatch-email/index.ts
 
       - name: Test creator team permission matrix
         run: deno test supabase/functions/_shared/creator-team-permissions.test.ts supabase/functions/_shared/admin-analytics.test.ts
@@ -313,6 +316,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" \
           CI_VIEWER_EMAIL="ci-viewer@example.invalid" \
           CI_VIEWER_PASSWORD="ci-viewer-only-2026-12-20" \
+          DEGAME_CI_PLAYBACK_TOKEN="$DEGAME_CI_PLAYBACK_TOKEN" \
             node tests/integration/viewer-wallet-playback.mjs 2>&1 | tee "$DEGAME_EVIDENCE_DIR/viewer-journey.log"
 
       - name: Stop isolated viewer journey services

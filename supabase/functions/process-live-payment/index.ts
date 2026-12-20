@@ -55,7 +55,10 @@ serve(async(req:Request)=>{
  const parsed=schema.safeParse(await req.json().catch(()=>null));
  if(!parsed.success)return json(400,{error:"Invalid event checkout request."});
  let user:AuthUser|null=null;
- if(authorization){
+ const bearerToken=authorization.match(/^Bearer\\s+(.+)$/i)?.[1]?.trim()??"";
+ // Supabase clients attach the public anon key as Authorization for guests.
+ // It is not an authenticated identity and must not block guest checkout.
+ if(bearerToken&&bearerToken!==anon){
   const userClient=createUserClient(url,anon,authorization);
   const {data,error:userError}=await userClient.auth.getUser();
   if(userError||!data.user)return json(401,{error:"Your sign-in session is invalid. Sign in again or use guest checkout."});
