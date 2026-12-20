@@ -2333,3 +2333,14 @@ No production DDL/DML, migration apply/history repair, Edge Function deployment,
 - Added provider health and payment contract suites to the manual release gate. The gate was not run in this session; source is deployed but the new tests and full Deno type-check remain uncertified.
 
 **Current provider disposition:** provider fabric is runtime-configurable and frontend-rebuild independent for existing adapters. Four currently registered test credentials are rejected; Mobile Money is unconfigured; 20 other capability families have no provider binding. No vendor is certified ready for checkout or delivery until valid sandbox credentials, webhook secrets and operation-level tests pass.
+
+
+## 2026-12-21 governance update — ADR-024 accepted
+
+- **Accepted:** [ADR-024 — DeGame Continuous Full-Stack Engineering DNA Until Launch](./ADR-024-CONTINUOUS-FULL-STACK-ENGINEERING-DNA.md).
+- **Binding scope:** all DeGame engineering contributors, agents and automations until founder-declared launch or later ADR supersession.
+- **Required method:** coordinated vertical full-stack slices; continuous UI/API/backend/database/RLS/provider/mobile/notification reconciliation; root-cause repair with bounded retries; responsive accessible Premiere Night experience; provider-neutral adapters with credentials/activation separately gated; exact ADR-017 T1–T5 + PG evidence and single-file commits.
+- **Lovable boundary:** connected Lovable project explicitly untouched, not queried, not edited, not built/deployed/configured and not a DeGame dependency.
+- **Governance source updates:** ADR-024 standalone, ADR_REGISTER, CONTROL_INDEX, AGENTS.md, docs/MASTER_PROMPT.md and append-only LEDGER updated in individual commits. Ledger records commit SHAs and verification disposition.
+- **Verification:** exact-main source read-back completed for all five ADR/control instruction files. T1 documentation read-back PASS. Independent T2 checks not run in this connector-only session. T3/PG not applicable to governance-only changes. T4/T5 not applicable to this ADR document change. No DB, provider, CI workflow, deployment, runtime, production setting or customer data was changed.
+- **Current product status:** ADR acceptance does not certify implementation conformance or change the existing QUEUE cursor, migration-history blockers, provider readiness or production NO-GO status. Apply ADR-024 to the next eligible implementation slice; retain all existing ADR-017/021/022/023 safeguards.
