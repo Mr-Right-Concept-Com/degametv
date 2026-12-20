@@ -220,7 +220,7 @@ if(import.meta.main)serve(async(req:Request)=>{
      });
      if(license.expiresAt){
       const licenseExpiry=new Date(license.expiresAt);
-      if(Number.isNaN(licenseExpiry.getTime())||licenseExpiry.getTime()<=Date.now())throw new Error("drm_license_expired");
+      if(Number.isNaN(licenseExpiry.getTime())||licenseExpiry.getTime()<=Date.now()||licenseExpiry.getTime()>expiresAt.getTime())throw new Error("drm_license_expiry_outside_playback_window");
      }
      drmLicense=license;break;
     }catch(error){
