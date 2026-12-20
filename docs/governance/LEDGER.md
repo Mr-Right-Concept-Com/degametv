@@ -2459,3 +2459,65 @@ No production database mutation, migration apply, deployment, provider/secret ch
 | `docs/governance/LEDGER.md` | `67f5cd004f89803736f19ab91124e5d971795007` (initial Batch 10 ledger sync) |
 
 The five deliverables were fetched from `main` after their commits. The ledger closeout entry is amended by this follow-up ledger-only commit to record the complete exact SHA inventory; its commit becomes the final Batch 10 `main` HEAD. No production mutation occurred.
+
+
+## BATCH 11 — APPROVED LIVE MIGRATION RECONCILIATION / BACKEND WIRING (2026-12-20)
+
+### Baseline and authorization
+
+- Repository: `Mr-Right-Concept-Com/degametv`, branch `main`.
+- Live Supabase project: `dxijsbbdtwtbwdaajiyn`.
+- Explicit user approval covered production schema reconciliation, outstanding incremental migrations, backend wiring and deployment.
+- Production provider activation, secret rotation, live payment/refund/payout and external delivery were not authorized or performed.
+
+### Migration result
+
+- Repository contains 26 migration files: one baseline snapshot plus 25 incremental migrations.
+- All 25 incremental migrations are present in the live migration ledger at their exact repository versions.
+- Baseline snapshot `20261217135129_production_schema_baseline.sql` was intentionally not replayed.
+- Pages/follow graph, seat-hold, provider fabric, platform branding capabilities, test-environment control plane, payment sandbox/refund, privilege, wallet, playback, service-role normalization, public RLS helper, media capability, and push migrations were applied.
+- Pages schema and policy/trigger inventory verified.
+- The two platform control-plane migrations' nine function bodies matched source after whitespace normalization.
+- A duplicate generated Pages migration ledger row was removed; unrelated legacy duplicate/blank-name rows outside the reconciliation range were preserved.
+
+### Important source commits
+
+| Change | Commit |
+|---|---|
+| FX adapter wired into currency conversion | `fdf8a2e96107292765a061148a10ebc1a2e321da` |
+| Pages rollback and owner-membership correction | `b49ea1079e0e00b277c8dc7bdca7c4bf0f41a3f8` |
+| Media pipeline capability registry | `42e961e671127536b86ad25ddd907f6869fbfbef` |
+| Media provider control validation | `7d0d6bfe129613ff8f44183910d3679dbe078e82` |
+| CDN/DRM playback caller | `9ce52f2dd94b7cea8a3129eabe9ac05e6643fc2c` |
+| Push device registry and outbox | `0c4325311d7a537fff10298ba05eed047f7a3a3a` |
+| Native push registration Edge Function | `58b53dd3f3b96fffbb2ce67bc18b88ef9f315bb1` |
+| Native push registration mount | `e2c436c4a9981e6bb6b47614ab21ae58f5a6c7f6` |
+| Idempotent push delivery worker | `92c98858d691cbbe2ea341dc5c3fdbbef2d7312b` |
+| Push worker cron schedule | `aa0b0868a08b1602005cf2a26159791d64ffe81d` |
+| Explicit push payload producers | `afb715acc2c3fbaf291c7b391e1a4ab343bffbec` |
+| Migration replay made manual-only | `5d00677091fc63fa3fe013b1d48875a3d9951122` |
+
+### Live Edge Function deployment evidence
+
+| Function | Version | Result |
+|---|---:|---|
+| `convert-currency` | 467 | Deployed |
+| `get-playback-url` | 478 | Deployed |
+| `admin-provider-control` | 427 | Deployed |
+| `register-push-device` | 4 | Deployed |
+| `dispatch-push-notifications` | 1 | Deployed |
+
+57 Edge Functions are active. The push dispatcher cron is active at one-minute cadence; inspected recent executions succeeded with an empty queue.
+
+### Provider and CI boundary
+
+- FX, email, payments, media storage/scanner/transcoder, CDN/DRM, push, SMS, geolocation and external analytics have no enabled live operational binding.
+- Provider configuration remains fail-closed. Existing Vault references were preserved/archived as appropriate; no new credential was invented or enabled.
+- Push registration and delivery infrastructure exists, but no device token or push provider is registered.
+- SMS, geolocation and external analytics remain blocked pending verified identity/consent and privacy contracts.
+- A previous full Deno type-check identified playback-expiry and optional environment typing issues. Source fixes were committed; a full rerun was not performed.
+- The migration replay workflow now runs only by explicit `workflow_dispatch`, preventing every direct-main commit from starting a costly full replay.
+- No staging project, physical native-device test, provider sandbox checkout, email/SMS/push delivery, or full E2E runtime certification was performed.
+
+**Recorded parent HEAD before this ledger update:** `cda7d959960762c4ae6a8eceeea76cafd3cd31ae`.
+**Current release disposition:** incremental database migrations reconciled; provider and native runtime certification remains open.
