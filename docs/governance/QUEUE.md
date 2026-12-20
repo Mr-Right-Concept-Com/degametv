@@ -1245,3 +1245,13 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 
 - Added an authenticated live-room resolver check to tests/integration/viewer-wallet-playback.mjs after the guest ticket is claimed. It asserts the returned screening matches the purchased event and the viewer is not treated as host; it also asserts unauthenticated resolution is denied.
 - Test commit: bd1fef4771130cb922551173015b9ffc94050b0e. Workflow run 362 / 50653606335 was queued at this snapshot. Run 361 / 50653327302 had passed all type-check/static steps but remained in isolated Supabase stack startup. Runtime acceptance remains PENDING; do not close DEG-BASE-002 until the new resolver assertions execute successfully.
+
+
+## 2026-12-20 continuation — DEG-BASE-002 resolver gateway/Auth alignment
+
+- Status: IN_PROGRESS / PARTIALLY_COMPLETED. Workflow 362 (50653606335) completed migration replay, local SQL security tests, Edge/API typechecks and service startup, but the authenticated resolver call failed at the gateway with HTTP 401 Invalid JWT before handler Auth validation.
+- Fix: supabase/config.toml now sets verify_jwt=false for this resolver only. This follows the existing DeGame pattern for handlers that independently validate bearer sessions using Supabase Auth getUser(). The handler still requires a Bearer token and rejects missing/invalid sessions before privileged lookup. No table grant, RLS policy or database contract changed.
+- Source commit: 9eb29aa09271921e80efe65d20f2b702bd20c4a1; exact-SHA config read-back PASS (blob b7872ef9fcbc1edd1d667414b3b4b975bef90ff8).
+- Runtime deployment: resolver ACTIVE version 4 with verify_jwt=false; deployment read-back confirms the setting. This is deployment evidence, not authenticated journey acceptance.
+- Verification: T1 PASS; T2 full exact-commit verification pending; PG/T3 NOT APPLICABLE (no DB change); T4/T5 NOT TESTED pending exact-source isolated journey. Workflow 363 / 50654201582 is in progress; static/typecheck gates passed and isolated Supabase startup is pending.
+- Next: complete workflow 363 and inspect authenticated positive resolution plus anonymous denial. Keep DEG-BASE-002 open until those checks pass; do not proceed to a dependent live-room slice.
