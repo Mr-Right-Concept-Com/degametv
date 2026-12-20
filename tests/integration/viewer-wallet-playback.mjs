@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash, randomBytes } from "node:crypto";
 
 const apiUrl = process.env.SUPABASE_API_URL;
 const appUrl = process.env.DEGAME_APP_URL;
@@ -161,6 +162,101 @@ assert.equal(playback.success, true);
 assert.ok(playback.provider.startsWith("ci-local-media"), "Playback must use one of the isolated CI provider endpoints");
 assert.equal(new URL(playback.playbackUrl).origin, "https://example.test");
 assert.ok(Date.parse(playback.expiresAt) > Date.now(), "Playback grant must be time-bound and unexpired");
+
+// No external payment provider is approved in the isolated test environment.
+// The viewer wallet remains available, but guest checkout must not advertise a provider.
+const paymentMethods = expectOk(await request("/functions/v1/list-payment-methods", {
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}` },
+}), "Read enabled payment methods");
+assert.deepEqual(paymentMethods.methods, [], "Unconfigured external payment providers must remain unavailable.");
+
+const screeningDetails = expectOk(await request(
+  `/rest/v1/screenings?select=tenant_id,content_id,base_currency&id=eq.${screening.id}`,
+  { token: serviceRoleKey },
+), "Read screening ownership for claim fixture");
+assert.equal(screeningDetails.length, 1);
+assert.ok(screeningDetails[0].tenant_id);
+assert.ok(screeningDetails[0].base_currency);
+const screeningOwner = expectOk(await request(
+  `/rest/v1/content?select=creator_id&id=eq.${screeningDetails[0].content_id}`,
+  { token: serviceRoleKey },
+), "Read screening creator ownership");
+assert.equal(screeningOwner.length, 1);
+assert.notEqual(screeningOwner[0].creator_id, viewerId, "The viewer fixture must not own the screening.");
+
+const rawClaimToken = randomBytes(32).toString("hex");
+const claimTokenHash = createHash("sha256").update(rawClaimToken).digest("hex");
+const claimTicketId = crypto.randomUUID();
+const claimTicket = expectOk(await request("/rest/v1/tickets", {
+  method: "POST",
+  token: serviceRoleKey,
+  headers: { Prefer: "return=representation" },
+  body: {
+    id: claimTicketId,
+    tenant_id: screeningDetails[0].tenant_id,
+    content_id: screeningDetails[0].content_id,
+    ticket_type: "live",
+    ticket_code: randomBytes(16).toString("hex").toUpperCase(),
+    price: 0,
+    currency: screeningDetails[0].base_currency,
+    valid_from: new Date(Date.now() - 60_000).toISOString(),
+    valid_until: new Date(Date.now() + 60 * 60_000).toISOString(),
+    metadata: { screening_id: screening.id, payment_reference: `CI-CLAIM-${crypto.randomUUID()}` },
+    guest_email: email,
+    claim_token_hash: claimTokenHash,
+  },
+}), "Seed an issued guest live pass for claim acceptance");
+assert.equal(claimTicket[0].id, claimTicketId);
+
+const claimResult = expectOk(await request("/rest/v1/rpc/claim_live_guest_ticket", {
+  method: "POST",
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}` },
+  body: { p_token_hash: claimTokenHash },
+}), "Claim guest ticket using the verified purchase email");
+assert.equal(claimResult.claimed, true);
+assert.equal(claimResult.ticket_id, claimTicketId);
+
+const claimedTicket = expectOk(await request(
+  `/rest/v1/tickets?select=id,user_id,guest_email,claim_token_hash,claimed_at&id=eq.${claimTicketId}`,
+  { token: serviceRoleKey },
+), "Verify guest ticket claim state");
+assert.equal(claimedTicket[0].user_id, viewerId);
+assert.equal(claimedTicket[0].guest_email, null);
+assert.equal(claimedTicket[0].claim_token_hash, null);
+assert.ok(claimedTicket[0].claimed_at);
+
+const claimedEntitlements = expectOk(await request(
+  `/rest/v1/user_ticket_entitlements?select=entitlement_id,source_type,entitlement_status,is_active&entitlement_id=eq.${claimTicketId}`,
+  { token: anonKey, headers: { Authorization: `Bearer ${accessToken}` } },
+), "Verify claimed live pass appears in My Seats");
+assert.equal(claimedEntitlements.length, 1);
+assert.equal(claimedEntitlements[0].source_type, "live");
+assert.equal(claimedEntitlements[0].is_active, true);
+
+const claimedPassResponse = await fetch(new URL("/api/public/passes", appUrl), {
+  headers: { "API-Version": "1", Authorization: `Bearer ${accessToken}` },
+});
+const claimedPasses = expectOk({
+  status: claimedPassResponse.status,
+  payload: await claimedPassResponse.json(),
+}, "My Seats after guest claim");
+const claimedPass = claimedPasses.passes?.find((pass) => pass.id === claimTicketId);
+assert.ok(claimedPass, "The claimed guest ticket must appear in the unified My Seats API.");
+assert.equal(claimedPass.status, "active");
+assert.equal(claimedPass.eventTitle, screening.title);
+assert.equal(Object.hasOwn(claimedPass, "watchCode"), false);
+assert.equal(Object.hasOwn(claimedPass, "ticketCode"), false);
+
+const analyticsDenied = await request("/functions/v1/creator-analytics", {
+  method: "POST",
+  token: anonKey,
+  headers: { Authorization: `Bearer ${accessToken}` },
+  body: { screeningId: screening.id },
+});
+assert.equal(analyticsDenied.status, 404, "A viewer must not read another creator's screening analytics.");
+assert.equal(analyticsDenied.payload?.error, "Screening not found.");
 
 const orderUrl = new URL("/rest/v1/guest_payment_orders", apiUrl);
 orderUrl.search = new URLSearchParams({

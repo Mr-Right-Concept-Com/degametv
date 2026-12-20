@@ -66,6 +66,7 @@ describe("toPasses", () => {
     const parsed = PassesOutput.parse({ passes });
     expect(parsed.passes[0].eventTitle).toBe("Premiere");
     expect(parsed.passes[0].startsAt).toBe("2027-01-03T19:00:00.000Z");
+    expect(parsed.passes[0].status).toBe("upcoming");
     expect(parsed.passes[0]).not.toHaveProperty("ticket_code");
     expect(parsed.passes[0]).not.toHaveProperty("watch_code");
   });

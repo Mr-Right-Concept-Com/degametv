@@ -33,7 +33,8 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: { user }, error: authError } = await caller.auth.getUser();
+  const accessToken = authorization.slice("Bearer ".length);
+  const { data: { user }, error: authError } = await caller.auth.getUser(accessToken);
   if (authError || !user) return json(401, { error: "Your session is invalid." });
 
   const input = Input.safeParse(await req.json().catch(() => null));

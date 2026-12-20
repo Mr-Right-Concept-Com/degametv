@@ -21,6 +21,12 @@ REVOKE SELECT (account_name,account_number,account_secret_ref,payout_provider_ke
 GRANT SELECT (id,user_id,amount,currency,bank_country,bank_name,status,created_at,updated_at)
   ON TABLE public.withdrawal_requests TO authenticated;
 
+-- Screening comments are public-safe without exposing the submitter's email.
+REVOKE SELECT ON TABLE public.screening_comments FROM PUBLIC, anon, authenticated;
+REVOKE SELECT (email) ON TABLE public.screening_comments FROM PUBLIC, anon, authenticated;
+GRANT SELECT (id,screening_id,nickname,comment,created_at)
+  ON TABLE public.screening_comments TO anon, authenticated;
+
 REVOKE ALL ON FUNCTION public.accept_studio_invitation(uuid,uuid,text)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.accept_studio_invitation(uuid,uuid,text) TO service_role;
@@ -268,6 +274,50 @@ REVOKE ALL ON FUNCTION public.get_payment_provider_runtime_config(text)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.get_email_provider_runtime_config()
   FROM PUBLIC, anon, authenticated, service_role;
+
+-- Retire obsolete direct RPC paths. The current application uses the v3
+-- guest-order contract, the priority-aware provider registry and the
+-- service-role invitation acceptance endpoint.
+REVOKE ALL ON FUNCTION public.create_guest_payment_order_v2(text,text,uuid,uuid,text,bigint,numeric,text,text,text,text,text)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.accept_studio_invites()
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_configure_service_provider(text,text,boolean,boolean,text,jsonb,jsonb,text,text,boolean)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_configure_service_provider_modes(text,text,boolean,boolean,text,jsonb,jsonb,text,text,text,text,boolean)
+  FROM PUBLIC, anon, authenticated, service_role;
+
+-- Authenticated viewers use these self-service ticket and poll operations.
+GRANT EXECUTE ON FUNCTION public.claim_live_guest_ticket(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.cast_screening_poll_vote(uuid,uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.reserve_screening_seat(uuid,uuid,uuid,uuid,uuid,uuid,integer) TO authenticated;
+
+-- Future public-schema functions are private by default. Remove inherited
+-- PUBLIC/anon execution from every existing SECURITY DEFINER routine except
+-- the explicitly reviewed public feed/resolution contract.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+DO $public_definer_boundary$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN
+    SELECT p.oid::regprocedure AS signature
+    FROM pg_proc p
+    WHERE p.prokind='f'
+      AND p.prosecdef
+      AND p.pronamespace='public'::regnamespace
+      AND p.proname NOT IN (
+        'get_content_support_feed',
+        'get_event_contribution_feed',
+        'get_event_contribution_leaderboard',
+        'get_event_contribution_totals',
+        'resolve_release_domain'
+      )
+  LOOP
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon', r.signature);
+  END LOOP;
+END;
+$public_definer_boundary$;
 
 DO $legacy_provider_data_guard$
 BEGIN
