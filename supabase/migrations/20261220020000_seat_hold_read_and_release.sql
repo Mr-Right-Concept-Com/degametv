@@ -101,12 +101,15 @@ SELECT
   ss.price_tier,
   ss.is_enabled,
   CASE
-    WHEN public.is_screening_seat_available(ss.id, ss.screening_id) THEN 'available'
+    WHEN availability.is_available THEN 'available'
     ELSE 'reserved'
   END AS availability_status,
-  public.is_screening_seat_available(ss.id, ss.screening_id) AS is_available
+  availability.is_available
 FROM public.screening_seats ss
 JOIN public.screenings s ON s.id = ss.screening_id
+CROSS JOIN LATERAL (
+  SELECT public.is_screening_seat_available(ss.id, ss.screening_id) AS is_available
+) availability
 WHERE ss.is_enabled = true
   AND s.status = 'published'
   AND COALESCE(s.event_visibility, 'public') IN ('public','unlisted')
@@ -127,6 +130,10 @@ AS $function$
 DECLARE
   v_reservation public.screening_seat_reservations%ROWTYPE;
 BEGIN
+  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+
   IF OLD.status = 'pending' AND NEW.status = 'paid' THEN
     SELECT * INTO v_reservation
     FROM public.screening_seat_reservations
