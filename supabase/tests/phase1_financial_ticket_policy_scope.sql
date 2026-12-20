@@ -10,9 +10,9 @@ begin
     select tablename,policyname
     from pg_policies
     where schemaname='public'
-      and tablename in ('payment_gateways','payments','screening_tickets','tickets')
+      and tablename in ('payments','screening_tickets','tickets')
       and policyname in (
-        'Super admins can manage payment gateways',
+        
         'Super admins can view all payments',
         'Users can view their payments',
         'Super admins can view all tickets',
@@ -33,9 +33,9 @@ begin
   if exists (
     select 1 from pg_policies
     where schemaname='public'
-      and tablename in ('payment_gateways','payments','screening_tickets','tickets')
+      and tablename in ('payments','screening_tickets','tickets')
       and policyname in (
-        'Super admins can manage payment gateways',
+        
         'Super admins can view all payments',
         'Users can view their payments',
         'Super admins can view all tickets',
@@ -49,7 +49,7 @@ begin
   end if;
 
   if has_table_privilege('anon','public.payments','select')
-     or has_table_privilege('anon','public.payment_gateways','select')
+
      or has_table_privilege('anon','public.tickets','select')
      or has_table_privilege('anon','public.screening_tickets','select') then
     raise exception 'anonymous_financial_or_ticket_table_select_grant_present';

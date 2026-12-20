@@ -5,6 +5,13 @@ BEGIN;
 -- Provider registry, secret versions and SLA escalation data are backend-only.
 REVOKE ALL ON TABLE public.service_provider_bindings FROM PUBLIC, anon, authenticated;
 REVOKE SELECT ON TABLE public.support_sla_escalation_events FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.escalate_breached_support_tickets(integer)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.escalate_breached_support_tickets(integer) TO service_role;
+REVOKE ALL ON TABLE public.payment_refunds FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.store_creator_vault_material(uuid,text,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.store_creator_vault_material(uuid,text,text) TO service_role;
 
 -- Browser roles may read public branding, but only the service role may mutate it.
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
