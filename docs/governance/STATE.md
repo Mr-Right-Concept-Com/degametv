@@ -2344,3 +2344,22 @@ No production DDL/DML, migration apply/history repair, Edge Function deployment,
 - **Governance source updates:** ADR-024 standalone, ADR_REGISTER, CONTROL_INDEX, AGENTS.md, docs/MASTER_PROMPT.md and append-only LEDGER updated in individual commits. Ledger records commit SHAs and verification disposition.
 - **Verification:** exact-main source read-back completed for all five ADR/control instruction files. T1 documentation read-back PASS. Independent T2 checks not run in this connector-only session. T3/PG not applicable to governance-only changes. T4/T5 not applicable to this ADR document change. No DB, provider, CI workflow, deployment, runtime, production setting or customer data was changed.
 - **Current product status:** ADR acceptance does not certify implementation conformance or change the existing QUEUE cursor, migration-history blockers, provider readiness or production NO-GO status. Apply ADR-024 to the next eligible implementation slice; retain all existing ADR-017/021/022/023 safeguards.
+
+
+## FINAL SOURCE CLOSEOUT — Creator Storefront and Auth/Onboarding (2026-12-21)
+
+**Repository:** `Mr-Right-Concept-Com/degametv`, branch `main`.
+
+### Source commits
+- `supabase/functions/media-provider-control/index.ts`: stop-live lookup/lifecycle guard `d80ea73320d170b30aea8cb8f2bdf71babab0bff`; provider-failure recovery `05da87e8c38ab9850df8236d4ee09174e771b30b`.
+- `src/pages/Auth.tsx`: callback recovery, resend and internal-only return routing `c477fcb32d1dcffa9c0f9853239e48865ebcfb4f`.
+- `src/pages/Start.tsx`: resumable first-session preferences `2cc474d298f119bb1f60ab9d871ad93e7626e4bc`.
+- `src/pages/studio/CreatorOnboarding.tsx`: application/access separation and server access check `8821a44c4aa2bdd2ead45ecd1a1dff71d3ddd0de`.
+- `src/routes/creator/$slug.tsx`: canonical-contract pending-binding public storefront `5add7da0868f33fd069f54c80c437055d8c49150`.
+- `src/routeTree.gen.ts`: registered `/creator/$slug` route `7fe63e68df7a26e863dbfd024a8302729e5868d3`.
+
+### Existing payment fabric (not duplicated)
+The following already exist on `main`: `supabase/migrations/20261220030000_payment_provider_fabric.sql`, `supabase/functions/_shared/payments/`, `supabase/functions/payment-webhook/index.ts`, and `src/pages/admin/PaymentGatewaySettings.tsx`. Their source presence is not provider operational certification.
+
+### Verification and safety
+The storefront uses the existing `CanonicalPageOrganization` / `deferredCreatorPlatformService` contract and renders an explicit pending/unavailable state without fabricated Page or creator records. Migration `20261220010000_canonical_pages_and_follow_graph.sql` remains the explicit binding dependency for this route. Source commits were made individually on `main`. No production DB mutation, payment, provider activation, Edge Function deployment, workflow dispatch, build, typecheck, or device test was performed in this closeout. Source status is committed; runtime certification remains open.
