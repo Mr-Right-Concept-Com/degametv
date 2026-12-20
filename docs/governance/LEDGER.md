@@ -2540,6 +2540,8 @@ The five deliverables were fetched from `main` after their commits. The ledger c
 | Provider health matcher tests | `be709e2620870cf46a1aacad577a5f2720a905e6` |
 | Type-safe provider health settings | `4a3e9cd53ab36f574a1728615f29e22dfb240b97` |
 | Payment adapter factory shares health matcher | `cee148c26d028d9fb4414a94f9120ea075fd364b` |
+| Provider admin JWT verification config | `0532b576d48841c086ee70e4813ae4e865b76ce8` |
+| Flutterwave verify-by-reference query test | `7d41633542c999278e99c0a1cecd63c5e351470b` |
 | Provider sandbox certification report | `eff747300ee4a0c6323ce58334e0ca1608a2f5e1` |
 | Batch 12 STATE update | `33f66633917f25461d62e332c49c68d7c45df947` |
 | Batch 12 QUEUE update | `e32a7d8dd91feef885c059faaca9e48362ea5791` |
