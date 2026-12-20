@@ -894,3 +894,11 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Gateway verify_jwt=false is intentional for this function because the local gateway rejected Auth-issued session tokens before handler execution. The handler itself requires a Bearer token and verifies it through Supabase Auth getUser() before service-role reads; caller identity is never accepted from the request body.
 - Supabase deployment read-back: ACTIVE version 4, verify_jwt=false. Source config commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1.
 - Authenticated live-room integration acceptance remains pending workflow 363 / 50654201582; do not mark the resolver or Live Viewing Room route verified until positive entitlement and denied/anonymous paths pass.
+
+
+## 2026-12-20 — Resolver acceptance evidence (partial)
+
+- `src/services/screeningCommunity.ts` invokes `resolve-live-stream-screening`; browser callers do not SELECT `live_streams`.
+- Deployed Edge Function read-back: ACTIVE v4, gateway `verify_jwt=false`; function handler validates the Bearer session with Auth `getUser()` before service-role reads. Caller-supplied user IDs are not trusted.
+- Live PG read-back: `live_streams` SELECT remains service_role-only; `user_ticket_entitlements` remains security_invoker=true with authenticated SELECT and no anon SELECT grant.
+- Isolated workflow 363 / 50654201582 passed the positive authenticated-entitled resolver assertion and anonymous-denial assertion, plus downstream live-playback journey. CI telemetry only; no independent runtime certification. Signed-in unentitled denial remains untested. Do not mark Live Viewing Room verified.
