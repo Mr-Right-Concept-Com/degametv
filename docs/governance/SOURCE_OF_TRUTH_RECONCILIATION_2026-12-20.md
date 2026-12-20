@@ -206,3 +206,15 @@ The following addendum supersedes older statements in this overlay that still de
 - Against the 283 canonical ledger rows and current SQL tree, 271 remote rows have names. Matching by name yields 263 unique local file candidates, 4 ambiguous multi-candidate rows, and 16 rows without a direct filename candidate (12 blank names and 4 named unmatched rows).
 - Of the 263 unique name matches, only **146 share the exact local filename version prefix**; **117 have a different local filename version prefix**. These differences are concentrated in archived migration history and require body-level reconciliation, not timestamp guessing.
 - Do not renumber files, choose an arbitrary duplicate, import a remote statement as a new migration, apply DDL, or repair the live ledger. Use the accessible remote `statements` arrays to compare each candidate's actual SQL semantics and classify exact/equivalent/divergent/missing; preserve all evidence and prepare a forward-only correction plan only after review.
+
+
+## 2026-12-20 follow-up — inspect four named unmatched migration records
+
+Read-only body comparisons of four named remote ledger rows against the closest local SQL candidates:
+
+- `20261118045702 / limit_checkout_to_verified_paystack_adapter`: remote 3,761 characters; local `20261118002200_limit_checkout_to_deployed_paystack_adapter.sql` is 3,761 characters and byte-identical after reconstructing the one stored statement. This is an exact body match with a different remote/local version and name.
+- `20261118050057 / configure_canonical_payment_return_origin`: remote 329-character statement inserts `public_site_url` with a Lovable preview origin. No matching local SQL file exists by name or relevant path; the closest `20261118003300_guest_checkout_origin_for_email_fulfillment.sql` is a different 81-character column-add migration. Current live `public_site_url` is separately read as `https://degame.tv`; no setting was changed.
+- `20261118061835 / require_verified_email_live_ticket_claim`: closest local `20261118204500_require_verified_email_for_live_ticket_claim.sql` differs by one character/formatting; not yet certified byte-identical or semantically equivalent.
+- `20261118063107 / creator_self_publish_content_context_validation`: remote statement is 9,756 characters; closest local `20261118231500_creator_self_publish_content_creation.sql` is 6,080 characters. The live `create_creator_submission(jsonb)` function is 7,661 characters. This is a substantive source/ledger/schema reconciliation item, not a harmless timestamp rename.
+
+No migration was imported, renumbered, applied, rolled back or repaired. No live setting/function/data was changed. These examples demonstrate why the remaining migration rows require statement-level review before any Stage 1 closure.
