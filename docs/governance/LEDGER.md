@@ -1791,3 +1791,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Remote `20261118061835 / require_verified_email_live_ticket_claim` is not byte-identical to its closest local candidate; semantic equivalence is unverified.
 - Remote `20261118063107 / creator_self_publish_content_context_validation` is 9,756 characters vs 6,080 for its closest local candidate; live function definition is 7,661 characters. This is substantive divergence requiring review.
 - No migration or production change. The full migration reconciliation remains open.
+
+
+## DEG-BASE-002 — Byte-level migration body comparison (2026-12-20)
+
+- Reconstructed the single stored SQL statement for each of 283 canonical migration ledger rows and computed Git blob SHA-1 over the exact UTF-8 statement bytes; compared against all 310 local SQL blobs in the current Git tree.
+- Result: **152/283 exact local blob matches**, each unique; **131/283 no exact local blob match**. All 131 non-exact rows are named. Non-exact does not automatically mean semantic divergence; comment/formatting drift, missing source and changed SQL require semantic classification.
+- Name/version evidence remains: 263 unique name candidates, 146 exact version-prefix matches, 117 differing prefixes, 4 ambiguous multi-candidate rows and 16 no direct filename candidates.
+- Disposition: strong read-only baseline evidence, but migration reconciliation remains OPEN until all 131 non-exact rows and four ambiguous candidates are classified. No migration, DDL, reset, db push or history mutation.
