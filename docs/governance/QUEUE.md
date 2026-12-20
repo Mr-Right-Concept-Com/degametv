@@ -1299,3 +1299,10 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - HOLD — Slice 11: no confirmed canonical public Creator storefront/follow graph contract was established in this batch.
 - HOLD — Slice 12: subscription plans/subscriptions foundation exists, but full purchase/renewal/cancellation, provider-independent ledger settlement and entitlement synchronization are not verified; no new billing flow added.
 - No DB writes, schema changes, migration changes, deployment or provider/payment actions. Paystack remains disabled. Shipped source changes await runtime evidence; no PASS/CERTIFIED claims.
+
+
+## 2026-12-20 — Batch 1D execution disposition
+
+- Committed review-only proposal `docs/proposals/canonical_pages_and_follows.sql` at `22a7709721d597843463f8b208ef325ff4faf1da`. It specifies a canonical Page/Organization, scoped membership/revocation, follows graph and security-invoker catalogue view extensions. SQL is commented proposal text only; no production DDL executed.
+- Batch 1D slices 6, 7, 8, 10 and 12 remain NOT SOURCE-COMPLETE; source changes were not made. Slices 5 and 11 remain blocked on approval/reconciliation of the canonical Page/follow contract.
+- Next eligible source work must be based on exact existing contracts, one file per main commit, with exact-head readback. Runtime evidence remains required under ADR-017. Paystack remains disabled; no payment simulation or financial mutation.
