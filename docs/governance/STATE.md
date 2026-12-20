@@ -1749,3 +1749,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Added the live-room resolver positive/negative checks to the isolated viewer wallet/playback integration journey. Commit bd1fef4771130cb922551173015b9ffc94050b0e.
 - Positive case runs after guest ticket claim and asserts the viewer receives the canonical screening ID with isHost=false. Negative case sends the request without a user JWT and expects denial.
 - Workflow run 362 (50653606335) was queued; prior run 361 (50653327302) had completed Deno function type-check, creator-team permission tests, provider-mode tests, app typecheck and syntax checks, but was still in local Supabase stack startup. T4/T5 remain PENDING until run 362 executes the integrated assertions.
+
+
+## 2026-12-20 — DEG-BASE-002 resolver gateway/Auth alignment
+
+- Workflow 362 / 50653606335 failed at the authenticated resolver assertion with HTTP 401 Invalid JWT. All earlier migration replay, SQL security, Edge/API typechecks and local service startup steps passed. The failure occurred at gateway JWT verification, before handler-level Auth validation.
+- Corrected supabase/config.toml for resolve-live-stream-screening to verify_jwt=false, following existing DeGame handlers that call Supabase Auth getUser() themselves. The resolver handler still rejects missing/invalid bearer sessions before service-role reads and still applies creator/tenant/active-entitlement checks.
+- Source commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1; exact config read-back PASS, blob b7872ef9fcbc1edd1d667414b3b4b975bef90ff8.
+- Supabase deployment read-back: function ACTIVE version 4, verify_jwt=false. No DB schema, grants, RLS, migration history, customer data, payment or provider state changed.
+- Workflow 363 / 50654201582: static/typecheck stages PASS; local Supabase startup IN_PROGRESS at this record. T1 PASS; T2/T4/T5 pending exact-current-commit run; T3/PG NOT APPLICABLE.
+- DEG-BASE-002 remains IN_PROGRESS / PARTIALLY_COMPLETED. Do not start dependent live-room work until workflow 363 completes and authenticated resolver and denial assertions have an evidence-backed disposition.
