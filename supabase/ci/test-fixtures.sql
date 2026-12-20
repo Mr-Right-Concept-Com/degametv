@@ -116,7 +116,7 @@ INSERT INTO public.content (
   'ci-viewer-journey-content',
   'movie',
   'published',
-  'ticket',
+  'rental',
   'PUBLISHED'
 )
 ON CONFLICT (id) DO UPDATE
