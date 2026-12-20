@@ -3,8 +3,21 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-BATCH-CLOSED-2026-12-19` (PASS). Eleven source/governance slices are committed and exact-read-back reconciled. Final TanStack preflight run `50532192030` passed build, typecheck, SSR/PWA smoke and authenticated-navigation E2E. The narrowed path filter was exercised: page-level commit `9f57a664` did not trigger the workflow; shared auth-boundary commit `8a255f88` did. Stop here; no further product slice was started.
+**Current cursor:** `DEG-VIEWER-001` — Stage 2 viewer journey active on a safe, independent slice; `DEG-BASE-002` remains open for exact migration reconciliation, full route-component audit and runtime evidence. The 2026-12-19 11-slice batch is closed (run `50532192030` PASS); do not reopen it.
+
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
+
+
+## 2026-12-20 — Current execution override (takes precedence over stale historical queue rows)
+
+1. **DEG-BASE-002 — Current-head source/control reconciliation:** IN PROGRESS. Snapshot is recorded in [the 2026-12-20 inventory](../product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md) and [current source-of-truth overlay](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md). Remaining: exact remote migration-content/hash mapping; complete source-level acceptance across all 82 web route files; full Expo tree/device audit; current runtime/domain tests; deployed/source function hash/behavior parity; provider behavioral proof. Do not mark baseline closed until these are dispositioned.
+2. **DEG-DB-A2-001 — Migration-history reconciliation:** BLOCKED on exact remote SQL/hash evidence. Current read-only facts: 286 local SQL files (8 active, 278 archive), 283 remote ledger rows, three duplicate local prefixes. Preserve files and ledger; no db push/repair/reset/history mutation/production DDL.
+3. **DEG-VIEWER-001 — Unified viewer entitlement and My Seats:** ACTIVE, independent of the migration-history blocker under ADR-021. Read-only schema evidence confirms `user_ticket_entitlements` includes screening and live rows. First confirm view security/grants and exact source contract, then update web My Seats and `GET /api/public/passes`/Expo Passes to use the canonical view. Preserve separate VOD `watch_code` resolution; never equate it with `ticket_code`. No test payments or mutation of real tickets.
+4. **DEG-VIEWER-002 — Discovery/event runtime:** after entitlement read-path slice, re-prove `/api/public/whats-on` and event detail at current runtime, then complete discovery/event details against real catalogue data.
+5. **DEG-VIEWER-003 — Guest checkout/payment/receipt/claim:** verify quote/hold → provider-confirmed payment → idempotent pass → receipt → claim/recovery → entry using existing contracts; provider-disabled state is a hard external blocker, not a mock success.
+6. Continue Stage 3 Creator Studio, Stage 4 canonical live room, Stage 5 Expo parity, Stage 6 operations and Stage 7 launch acceptance in the dependency order in the current overlay.
+
+The previous queue rows and batch records remain historical. ADR-021 permits independent safe product slices while the baseline/migration/mobile audit remains open; it does not authorize destructive production tests or external financial/provider actions.
 
 ## Authoritative scope
 
