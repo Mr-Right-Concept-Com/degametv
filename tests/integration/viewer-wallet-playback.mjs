@@ -267,7 +267,7 @@ assert.ok(claimToken, "The live claim link must contain its one-time token.");
 const claimTokenHash = createHash("sha256").update(claimToken).digest("hex");
 
 const liveOrders = expectOk(await request(
-  `/rest/v1/live_payment_orders?select=id,status,provider_mode,stream_id&reference=eq.${encodeURIComponent(liveCheckout.reference)}`,
+  `/rest/v1/live_payment_orders?select=id,status,provider_mode,stream_id&provider_reference=eq.${encodeURIComponent(liveCheckout.reference)}`,
   { token: serviceRoleKey },
 ), "Verify settled live payment order");
 assert.equal(liveOrders.length, 1);
