@@ -15,8 +15,8 @@
 -- Rollback (review dependencies first):
 --   DROP VIEW IF EXISTS public.public_screening_seats;
 --   DROP TRIGGER IF EXISTS live_payment_order_seat_hold_guard ON public.live_payment_orders;
-   DROP FUNCTION IF EXISTS public.confirm_live_payment_seat_hold();
-   DROP FUNCTION IF EXISTS public.release_screening_seat_hold(uuid);
+--   DROP FUNCTION IF EXISTS public.confirm_live_payment_seat_hold();
+--   DROP FUNCTION IF EXISTS public.release_screening_seat_hold(uuid);
 --   DROP FUNCTION IF EXISTS public.is_screening_seat_available(uuid,uuid);
 --   DROP POLICY IF EXISTS screening_seats_read_public_inventory ON public.screening_seats;
 --   CREATE POLICY screening_seats_read_authenticated
