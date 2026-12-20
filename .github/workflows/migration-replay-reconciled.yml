@@ -101,20 +101,33 @@ jobs:
       - name: Add local-only Storage compatibility metadata for baseline SQL contracts
         run: |
           set -euo pipefail
+          exec > >(tee "$DEGAME_EVIDENCE_DIR/storage-compat.log") 2>&1
           eval "$(supabase status -o env)"
-          storage_container="$(docker ps -a --filter "name=supabase_storage" --format '{{.Names}}' | head -n 1)"
+          echo "Discovering the isolated Storage service container."
+          docker ps -a --format 'table {{.Names}}\t{{.Image}}'
+          storage_container=""
+          for attempt in $(seq 1 20); do
+            storage_container="$(docker ps -a --format '{{.Names}} {{.Image}}' | awk 'tolower($0) ~ /storage-api|supabase_storage/ {print $1; exit}')"
+            if [ -n "$storage_container" ]; then break; fi
+            sleep 1
+          done
           if [ -z "$storage_container" ]; then
             echo "::error::The isolated Supabase Storage container was not found."
             exit 1
           fi
-          storage_db_uri="$(docker inspect "$storage_container" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^PGRST_DB_URI=//p' | head -n 1)"
+          echo "Found isolated Storage service container: $storage_container"
+          storage_env="$(docker inspect "$storage_container" --format '{{range .Config.Env}}{{println .}}{{end}}')"
+          storage_db_uri="$(printf '%s\n' "$storage_env" | sed -n 's/^PGRST_DB_URI=//p' | head -n 1)"
           if [ -z "$storage_db_uri" ]; then
+            echo "Storage environment variable names (values withheld):"
+            printf '%s\n' "$storage_env" | sed 's/=.*//' | sort
             echo "::error::The isolated Storage container did not expose PGRST_DB_URI."
             exit 1
           fi
           storage_admin_db_url="$(STORAGE_DB_URI="$storage_db_uri" DB_URL="$DB_URL" node -e 'const storage = new URL(process.env.STORAGE_DB_URI); const db = new URL(process.env.DB_URL); storage.hostname = db.hostname; storage.port = db.port; storage.pathname = db.pathname; process.stdout.write(storage.toString());')"
           echo "::add-mask::$storage_db_uri"
           echo "::add-mask::$storage_admin_db_url"
+          echo "Applying local-only Storage compatibility metadata using the Storage service database identity."
           psql "$storage_admin_db_url" -v ON_ERROR_STOP=1 <<'SQL'
           ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
           ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
