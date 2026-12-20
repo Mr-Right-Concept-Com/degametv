@@ -34,6 +34,12 @@ jobs:
       DEGAME_EVIDENCE_DIR: artifacts/migration-replay
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install workspace dependencies for Edge Function type-check
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
@@ -96,12 +102,12 @@ jobs:
           eval "$(supabase status -o env)"
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/ci/test-fixtures.sql
       - name: Lint database functions
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         run: |
           set -o pipefail
           supabase db lint --local --schema public --level error --fail-on error 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-lint.log"
       - name: SQL security tests
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         run: |
           set -o pipefail
           supabase test db --local 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-test.log"
