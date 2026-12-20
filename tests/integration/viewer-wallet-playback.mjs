@@ -102,6 +102,15 @@ assert.equal(entitlements[0].source_type, "screening");
 assert.equal(entitlements[0].entitlement_status, "active");
 assert.equal(entitlements[0].is_active, true);
 
+const anonymousEntitlementResponse = await fetch(entitlementUrl, {
+  headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+});
+const anonymousEntitlements = await anonymousEntitlementResponse.json().catch(() => []);
+assert.ok(
+  anonymousEntitlementResponse.status >= 400 || anonymousEntitlements.length === 0,
+  "Anonymous callers must never read a viewer's ticket entitlement",
+);
+
 const ticketValidation = expectOk(await request("/functions/v1/validate-watch-code", {
   method: "POST",
   token: anonKey,
