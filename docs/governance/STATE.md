@@ -2170,3 +2170,37 @@ This Batch 5 entry supersedes the Batch 4 statement that seat-hold recovery was 
 3. Obtain separate explicit approval before any production migration/deployment or provider live activation. All providers remain disabled until real keys, webhook secrets and health checks are supplied by the admin.
 4. Complete exact-head static/typecheck and authenticated runtime evidence without dispatching costly GitHub Actions workflows; preserve the existing cost guardrails.
 
+
+
+## 2026-12-20 — Universal DeGame Vendor & Provider Fabric (Batch 7 source foundation)
+
+**Baseline:** `8736b6438b14e511e4e80bd890ffa6315eda45bc`  
+**Source HEAD before governance sync:** `539c62c803a20fb2227eaa5ce30dfeb1dd868c77`  
+**Execution:** `main`, one file per commit.  
+**Production boundary:** no production DDL/DML, migration apply, deployment, provider activation, credential entry, or external vendor action.
+
+### Scope and implementation
+
+- Reconciled the existing universal `service_provider_bindings` + Vault-backed secret/version control plane and existing Admin `ProviderRegistryPanel`. No second provider registry or plaintext secret store was introduced.
+- Formalized all 19 existing capability families in `supabase/functions/_shared/service-provider-fabric.ts`: payments, identity, bank verification, video delivery, live streaming, email, FX, storage, CDN, DRM, SMS, push, geolocation, analytics, AI text, AI moderation, AI embeddings, DNS resolution and domain SSL.
+- Added deterministic shared candidate routing: capability, enabled state, test/live mode, health, credential/base URL, optional currency/region, default provider and priority. Execution fails closed unless an exact capability/provider adapter is registered.
+- Added unit tests for eligibility filtering, fallback ordering, region/currency compatibility and exact adapter binding.
+- Extended `admin-provider-control` so capabilities that declare `settings.webhook_required=true` must have a webhook signing secret for the selected test/live mode.
+- Expanded Admin Provider Registry live-mode confirmation and copy across all capability families; new provider form defaults remain disabled/test. Detach now has an explicit confirmation and continues to rely on backend dependency checks.
+- Added `docs/architecture/DEGAME_UNIVERSAL_PROVIDER_FABRIC.md` documenting the control plane, lifecycle, capability owners, invariants and outstanding adapter certification.
+
+### Source commit inventory
+
+| File | Commit SHA |
+| --- | --- |
+| `supabase/functions/_shared/service-provider-fabric.ts` | `db5a210f9f7c5630af99ba28f5714d9f6f4da7ee` |
+| `supabase/functions/_shared/service-provider-fabric.test.ts` | `d51d066ceee4ed4f441c6b2a07e4428e939ae4f5` |
+| `supabase/functions/admin-provider-control/index.ts` | `594d5e144ee3657e670a1a70eb870b5bce74341d` |
+| `src/components/admin/ProviderRegistryPanel.tsx` | `558ae1b8fe61488feb9a4dfec2037a0347305960` |
+| `docs/architecture/DEGAME_UNIVERSAL_PROVIDER_FABRIC.md` | `539c62c803a20fb2227eaa5ce30dfeb1dd868c77` |
+
+### Runtime coverage truth
+
+Existing specialized integrations were confirmed for payments, identity, bank verification, email, AI inference, S3-compatible storage, media/live streaming, DNS and SSL. The common contract is a source foundation, not proof that every capability is fully wired. FX, CDN, DRM, SMS, push, geolocation and analytics still require dedicated runtime adapter audits/implementation and sandbox tests. All 19 capabilities require exact-head static/typecheck and capability-specific runtime evidence before certification.
+
+No new provider was activated. Existing live provider states were not changed. No secrets were entered. No Edge Function was deployed. No migrations were applied. No tests were executed in this session; test source was committed only. Batch 6 and earlier source/runtime boundaries remain as previously recorded.
