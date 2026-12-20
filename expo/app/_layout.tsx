@@ -16,6 +16,7 @@ import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
+import { PushRegistration } from "../components/os/PushRegistration";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
@@ -85,6 +86,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
+                <PushRegistration />
                 <StatusBar style="light" />
                 <ExpandHost>
                   <LovableApiGate>
