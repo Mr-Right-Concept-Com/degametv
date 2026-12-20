@@ -18,7 +18,7 @@ import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 
 const emailSchema = z.string().trim().email('Please enter a valid email');
 const freeClaimSchema = z.object({ claimed: z.boolean(), stream_id: z.string().uuid(), already_claimed: z.boolean().optional() });
-const paymentMethodsSchema = z.object({ methods: z.array(z.object({ id: z.string(), name: z.string(), mode: z.string(), available: z.boolean(), supportedCurrencies: z.array(z.string()) })) });
+const paymentMethodsSchema = z.object({ methods: z.array(z.object({ id: z.string(), name: z.string(), mode: z.string(), available: z.boolean(), supportedCurrencies: z.array(z.string()), supportedRegions: z.array(z.string()).default([]) })) });
 const seatInventorySchema = z.array(z.object({ id:z.string().uuid(), screening_id:z.string().uuid(), section:z.string(), row_label:z.string().nullable().optional(), seat_label:z.string(), price_tier:z.string().nullable().optional(), is_enabled:z.boolean(), availability_status:z.enum(['available','reserved']), is_available:z.boolean() }));
 const seatReservationSchema = z.object({ success:z.literal(true), reservation_id:z.string().uuid(), status:z.literal('held'), hold_expires_at:z.string().datetime() });
 const releaseSeatSchema = z.object({ success:z.literal(true), reservation_id:z.string().uuid(), status:z.literal('released') });
@@ -73,7 +73,7 @@ export default function BuyTicket() {
   const [localConverted, setLocalConverted] = useState<number | null>(null);
   const [email, setEmail] = useState('');
   const [selectedPayment, setSelectedPayment] = useState<string | null>(null);
-  const [paymentMethods, setPaymentMethods] = useState<Array<{id:string;name:string;mode:string;available:boolean;supportedCurrencies:string[]}>>([]);
+  const [paymentMethods, setPaymentMethods] = useState<Array<{id:string;name:string;mode:string;available:boolean;supportedCurrencies:string[];supportedRegions:string[]}>>([]);
   const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(true);
   const [paymentMethodsLoadError, setPaymentMethodsLoadError] = useState(false);
   const [paymentMethodsReloadKey, setPaymentMethodsReloadKey] = useState(0);
@@ -186,6 +186,7 @@ export default function BuyTicket() {
           mode: method.mode,
           available: method.available,
           supportedCurrencies: method.supportedCurrencies,
+          supportedRegions: method.supportedRegions,
         })));
       } catch (error) {
         if (!active) return;
@@ -411,7 +412,7 @@ export default function BuyTicket() {
   const walletCurrency = (localCurrency ?? currency).toUpperCase();
   const walletBalanceMatches = walletBalance?.currency === walletCurrency;
   const walletCanPay = Boolean(user?.email && walletBalanceMatches && walletBalance && walletBalance.balanceMajor >= (localConverted ?? total));
-  const eligiblePaymentMethods = paymentMethods.filter(method => method.available && method.supportedCurrencies.includes(localCurrency ?? currency));
+  const eligiblePaymentMethods = paymentMethods.filter(method => method.available && method.supportedCurrencies.includes((localCurrency ?? currency).toUpperCase()) && (method.supportedRegions.length === 0 || (countryCode !== null && method.supportedRegions.includes(countryCode.toUpperCase()))));
   const seatHoldRemainingSeconds = seatHold ? Math.max(0, Math.ceil((Date.parse(seatHold.expiresAt) - seatHoldNow) / 1000)) : null;
   const seatHoldExpired = seatHoldRemainingSeconds !== null && seatHoldRemainingSeconds <= 0;
   const localPriceLabel = localConverted !== null && localCurrency ? new Intl.NumberFormat(undefined,{style:'currency',currency:localCurrency,maximumFractionDigits:2}).format(localConverted) : null;
