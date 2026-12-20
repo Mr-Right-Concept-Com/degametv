@@ -1901,3 +1901,28 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Verification:** source read-back only. No local Deno check, T1/T2, signed-in entitled/unentitled T4/T5 or deployed-function verification was executed in this run. Status must not be promoted to PASS/CERTIFIED.
 - **DB/provider:** no DDL, DML, RLS/grant/migration-history change; no function deployment; payment provider remains disabled.
 - **Batch scope:** only resolver denial hardening shipped. Slices 3–12 remain HOLD / NOT STARTED; the 10–15-slice velocity target was not achieved.
+
+
+## 2026-12-20 — BATCH1B source commits
+
+### BATCH1B-S03 — Cinema discovery facets
+- Status: SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
+- Commit: `44860f24233f91a27b20232d2966b75cadaad234`.
+- File: `src/pages/Cinema.tsx`; blob `cf0c6c48446e3f816d9539069af245b29d2daff6`.
+- Read-back contract: retains canonical public content/screening catalogue reads; adds category/status facets and search across title, description and genre fields. No vendor/URL/credential hardcoding, no duplicate catalogue.
+
+### BATCH1B-S04 — Cinema accessibility and recovery states
+- Status: SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
+- Commit: `f1ebc470f4fc309dca799cab94ba53f8804f2d03`.
+- File: `src/pages/Cinema.tsx`; blob `1a2a8ab43b94d98fca44a22b8bf3547396463898`.
+- Read-back contract: loading status/aria-busy, assertive load error with retry, empty-result live announcement and clear-filter recovery. Responsive existing layouts retained.
+
+### BATCH1B-S09 — Live playback pass-denial UX
+- Status: SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
+- Commit: `f77e3b80419bde448ea80fea59c96fd3b000cf8e`.
+- File: `src/pages/LiveWatch.tsx`; blob `1e4f65fa88bfe7a78ab9ea3d67a523a25d4a5988`.
+- Read-back contract: reads structured error response code from the resolver invocation context and maps the four canonical PASS denial codes to actionable messages; successful playback still requires the existing server authorization grant. No client-side entitlement grant.
+
+### Unshipped scope
+- Slices 5, 6, 7, 8, 10, 11, 12 remain HOLD pending confirmed canonical contracts and complete source wiring. Existing partial UI/services are not counted as full slice completion.
+- Runtime T1/T2/T4/T5 not run in this tool execution. No deploy, DB mutation, provider activation, payment, refund or payout. Paystack remains disabled.
