@@ -71,3 +71,7 @@ verify_jwt = false
 # Public catalogue endpoint: exposes only enabled method metadata, never provider credentials.
 [functions.list-payment-methods]
 verify_jwt = false
+
+# The handler validates the caller token with Auth getUser() itself before reading ticket entitlements.
+[functions.authorize-live-playback]
+verify_jwt = false
