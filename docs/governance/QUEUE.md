@@ -1157,3 +1157,10 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Follow-up workflow `50583853822` SUCCESS: production build, TypeScript, Nitro SSR/PWA smoke and Playwright completed; 3 passed, 4 skipped. It is supplementary CI evidence, not independent ADR-017 acceptance.
 - The passing browser fixtures verify demo discovery and safe checkout-route navigation only. They do not prove database-backed event data, payment, ticket issuance, receipt, guest claim/recovery or playback.
 - Exact test source commit: `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`; the locator ambiguity fix is read back. Stage 2 remains partial.
+
+
+## 2026-12-20 — DEG-BASE-002 migration version-prefix classification
+
+- Of 283 remote ledger rows, 271 have names. Name matching found 263 unique local SQL candidates, 4 ambiguous multi-candidate rows, and 16 no-direct-candidate rows (12 unnamed + 4 named).
+- Of the 263 unique name matches, 146 share the exact version prefix and 117 have different local/remote version prefixes. These must be body-reconciled; timestamps alone do not prove migration identity.
+- The remote SQL statements are available read-only from the live ledger. Continue exact/semantic statement-to-file comparison and classify each row. Preserve duplicates/history; no renumbering, DDL, db push, reset or ledger repair.
