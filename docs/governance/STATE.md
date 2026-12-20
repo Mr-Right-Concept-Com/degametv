@@ -2243,3 +2243,17 @@ Tests are source-only and NOT EXECUTED. No staging environment was supplied. No 
 
 ### Verification boundary
 This was a documentation/source/catalog reconciliation only. Supabase access remained SELECT-only. No DDL/DML, migration apply, history repair, Edge Function deployment, provider activation, credential/secret change, payment/refund/payout or device operation occurred. No test/build/typecheck or staging runtime test was executed. Source paths and object presence are not deployed-runtime certification.
+
+
+## BATCH 10 — PARTIAL-DRIFT DIFF AND FX ADAPTER SOURCE WIRING (2026-12-20)
+
+**Locked baseline:** `161e60ef285f52074094c0f337c4f70c3b396c7d`.  
+**Production Supabase:** `dxijsbbdtwtbwdaajiyn`, read-only only.
+
+- `docs/governance/PARTIAL_DRIFT_DIFF_20261220.md`: committed exact confirmed catalog differences for the six Batch 9B `PARTIAL-DRIFT` migrations. The `20261220103000` detailed grant/body comparison and `refund_personal_wallet_ticket(uuid,text)` body comparison remain explicitly open; no unsupported differences were asserted.
+- `supabase/functions/convert-currency/index.ts`: now calls `getFxQuote` from the canonical `providers/fx.ts` adapter. It resolves eligible Vault-backed rows using `get_service_provider_runtime_config(text)`, checks that an FX binding exists and is enabled before serving a cached quote, preserves currency allow-list validation and the rate cache, and returns fail-closed 503 provider errors. No fabricated/hardcoded fallback FX rate and no provider activation were introduced.
+- FX implementation status: **SOURCE-COMPLETE / AWAITING-DEPLOYMENT-AND-RUNTIME-EVIDENCE**. No Edge Function deploy or provider sandbox call was performed.
+- The six-migration comparison is a targeted catalog diff, not full migration equivalence. Staging rehearsal remains gated on the outstanding exact grant/function-body and wallet-refund checks, followed by approved disposable/staging replay.
+- Paystack remains disabled; any Paystack activation requires separate explicit approval and sandbox verification.
+
+No production DDL/DML, migration apply/history repair, Edge Function deployment, provider activation, secret change, payment/refund/payout, or workflow dispatch occurred.
