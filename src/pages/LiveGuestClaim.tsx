@@ -22,7 +22,10 @@ function isClaimedResponse(value: unknown): boolean {
 export default function LiveGuestClaim() {
   usePageTitle('Claim Event Ticket');
   const [params] = useSearchParams();
-  const [claimToken] = useState(() => params.get('token') || '');
+  const queryToken = params.get('token') || '';
+  const [claimToken] = useState(() =>
+    queryToken || (typeof window !== 'undefined' ? window.sessionStorage.getItem('degame_live_guest_claim_token') : '') || ''
+  );
   const { user, loading: authLoading } = useAuth();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -31,16 +34,18 @@ export default function LiveGuestClaim() {
   // The one-time claim secret must not remain in browser history or referrer URLs.
   useEffect(() => {
     if (!claimToken) return;
+    if (queryToken) window.sessionStorage.setItem('degame_live_guest_claim_token', claimToken);
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('token');
     window.history.replaceState(window.history.state, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-  }, [claimToken]);
+  }, [claimToken, queryToken]);
 
   useEffect(() => {
     let active = true;
     const claim = async () => {
       if (authLoading) return;
       if (!claimToken || !/^[a-f0-9]{64}$/i.test(claimToken)) {
+        window.sessionStorage.removeItem('degame_live_guest_claim_token');
         setMessage('This ticket claim link is invalid.');
         return;
       }
@@ -59,6 +64,7 @@ export default function LiveGuestClaim() {
           setMessage('This ticket could not be claimed. Sign in with the purchase email and try again, or contact support.');
           return;
         }
+        window.sessionStorage.removeItem('degame_live_guest_claim_token');
         setDone(true);
         setMessage('Your ticket is now attached to your account.');
       } catch (cause: unknown) {
