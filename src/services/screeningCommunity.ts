@@ -40,15 +40,19 @@ export async function loadScreeningCommunity(screeningId: string) {
 export async function sendScreeningMessage(screeningId: string, userId: string, body: string) {
   const clean = body.trim();
   if (!clean || clean.length > 2000) throw new Error('Message must be between 1 and 2,000 characters.');
-  const { error } = await supabase.from('screening_chat_messages').insert({ screening_id: screeningId, user_id: userId, body: clean });
-  if (error) throw new Error(error.message);
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw new Error('Your sign-in could not be verified. Refresh your session and try again.');
+  if (!user) throw new Error('Sign in to post in the live chat.');
+  if (user.id !== userId) throw new Error('The signed-in account does not match the chat session. Refresh and try again.');
+  const { error } = await supabase.from('screening_chat_messages').insert({ screening_id: screeningId, user_id: user.id, body: clean });
+  if (error) throw new Error('Your message was not posted. Check your access and try again.');
 }
 
 export async function moderateScreeningMessage(messageId: string, changes: { is_pinned?: boolean; is_hidden?: boolean }) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Sign in is required.');
   const { error } = await supabase.from('screening_chat_messages').update({ ...changes, moderated_by: user.id, moderated_at: new Date().toISOString() }).eq('id', messageId);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error('Moderation was denied or could not be saved. Only an authorized room moderator can change messages.');
 }
 
 export async function createScreeningPoll(screeningId: string, userId: string, question: string, labels: string[]) {
@@ -62,8 +66,11 @@ export async function createScreeningPoll(screeningId: string, userId: string, q
 }
 
 export async function voteScreeningPoll(pollId: string, optionId: string) {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw new Error('Your sign-in could not be verified. Refresh your session and try again.');
+  if (!user) throw new Error('Sign in to vote in this poll.');
   const { error } = await supabase.rpc('cast_screening_poll_vote', { p_poll_id: pollId, p_option_id: optionId });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error('Your vote was not recorded. The poll may be closed or your access may have changed.');
 }
 
 export async function reserveScreeningSeat(input: {
