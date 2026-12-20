@@ -1682,3 +1682,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Byte-level comparison of all 283 remote ledger statement bodies against all 310 local SQL Git blobs: 152 exact local blob matches; 131 remote bodies have no exact local blob match. All 131 are named rows. Exact non-match does not alone establish semantic divergence; each needs semantic classification.
 - 4 candidate-name ambiguities remain. Name/version mapping: 263 unique name candidates, 146 exact prefixes and 117 differing prefixes. No live migration history or files changed.
 - Stage 1 migration reconciliation remains OPEN; do not close until all 131 non-exact bodies and ambiguous candidates are reviewed.
+
+
+## 2026-12-20 — Migration SQL token triage
+
+- Of 124 non-exact migration rows with one direct local filename candidate, 92 are token-equivalent and 32 token-different under a conservative formatting/comment-insensitive scan. This is triage only, not semantic certification.
+- Four ambiguous candidates were inspected; revalidation and phase1 have token-equivalent migration candidates, while both ordered-provider-failover records remain unresolved. Three non-exact ledger rows have no direct local filename candidate.
+- Manual SQL review of 32 token-different pairs and remaining unmatched/ambiguous rows is still required. Current `public_site_url` was read back as `https://degame.tv`; no setting changed.
