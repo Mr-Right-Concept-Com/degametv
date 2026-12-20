@@ -2210,3 +2210,78 @@ The external provider path now inserts the pending order with `.select("id").sin
 - `docs/governance/LEDGER.md`: this entry's commit; final Batch 5 `main` HEAD is the resulting LEDGER commit SHA.
 
 Remaining queue is limited to migration apply approval plus staging Edge Function deployment/runtime validation, Paystack activation approval, and physical OTA/Flutter parity sign-off. This source closeout does not authorize production migration application or deployment.
+
+
+## BATCH 6 — UNIFIED PAYMENT PROVIDER FABRIC SOURCE CLOSEOUT (2026-12-20)
+
+**Locked baseline:** `55cc2ee6f887dbc5be30c29b36dca41ff3c591a8`  
+**Source HEAD before governance sync:** `42d9890264e2fb4aa4ee86ec3674650f3f52e00e`  
+**Execution branch:** `main`; one source file per commit; governance files updated once each at closeout.  
+**Database:** Supabase project `dxijsbbdtwtbwdaajiyn`, PostgreSQL 17.6. Read-only inspection only.
+
+### Architecture and implementation
+
+- Reused the existing `service_provider_bindings` registry, Vault-backed test/live credentials and webhook-secret references, secret versioning, `admin-provider-control`, and shared checkout/verification/refund protocol helpers. No second `payment_providers` table or plaintext secret store was created.
+- New migration `supabase/migrations/20261220030000_payment_provider_fabric.sql` extends the canonical binding table with display/routing metadata, creates a narrow public catalog (no credentials, Vault refs, internal URLs or provider secrets), a `security_invoker=true` public view, synchronization trigger, audited admin routing RPC, and disabled-by-default Paystack, Stripe, Flutterwave and generic Mobile Money bindings.
+- New adapter contract covers checkout initialization, webhook verification/normalization, transaction verification, idempotent refund initiation and health checks. The runtime registry resolves Vault-backed config and deterministically sorts default provider before priority fallback while enforcing enabled/healthy/mode/currency/region eligibility.
+- Four modular adapter bindings use the existing provider protocol helpers. Mobile Money uses the generic adapter and only admin-supplied HTTPS base URL/relative endpoints; no MTN/Airtel/M-Pesa endpoint is hardcoded.
+- `process-live-payment` now uses the runtime registry/adapter map and preserves the Batch 5 pending `order_id` contract. Existing domain checkout surfaces (ticket, wallet top-up, contribution) continue to use the same Vault runtime configuration and shared protocol helpers; no provider-specific browser SDK was introduced.
+- `list-payment-methods` reads the narrow public catalog and intersects it with healthy Vault-backed runtime rows. `BuyTicket.tsx` filters the methods by currency and region; the no-provider state is explicit.
+- Existing `payment-webhook` and `process-refund` remain the canonical webhook/refund domain handlers; no parallel endpoint was created. `supabase/config.toml` disables gateway JWT verification for `payment-webhook` so the handler can authenticate external webhook requests with provider signatures.
+- Existing Admin → Payment Providers page and `ProviderRegistryPanel` provide write-only password inputs, secret rotation through the Vault control plane, provider health tests and live-mode confirmation. Routing currencies/regions/default can be configured through provider settings and the admin routing RPC.
+
+### Source commit inventory
+
+| File / change | Final commit SHA |
+| --- | --- |
+| `supabase/migrations/20261220030000_payment_provider_fabric.sql` | `945a957cab102f721f214194b590471a92070f34` |
+| `supabase/functions/_shared/payments/provider-fabric.ts` | `d5d1a7343dcc829886fbb7f2a424ea523f2c7464` |
+| `supabase/functions/_shared/payments/registry.ts` | `43d591c3f6c96a72037c15e2ccef0072450eeca3` |
+| `supabase/functions/_shared/payments/adapter-factory.ts` | `42d9890264e2fb4aa4ee86ec3674650f3f52e00e` |
+| `supabase/functions/_shared/payments/paystack.ts` | `5afffb5cb1841ae8bde400214cad883dddd33911` |
+| `supabase/functions/_shared/payments/stripe.ts` | `6e4bd0ec97b8b6780978bf461fcbd6d109d5e244` |
+| `supabase/functions/_shared/payments/flutterwave.ts` | `12cdbd932855f0eac098f6bb999de6ff794927b1` |
+| `supabase/functions/_shared/payments/mobile_money.ts` | `a9667d069c208d29a89af2f53d66e595bfc1c47a` |
+| `supabase/functions/process-live-payment/index.ts` | `69e703db5277dfff021c36150dd62f9eccb26ba8` |
+| `supabase/functions/list-payment-methods/index.ts` | `2e95a7b769f8c04c58138e76d8b4b52c6d6d2984` |
+| `src/pages/BuyTicket.tsx` | `494e32640b5b44aa254388e31258c3f25b1d2683` |
+| `src/components/admin/ProviderRegistryPanel.tsx` | `d9399c64e43046f3945bb5038544836fdf2e6a02` |
+| `supabase/config.toml` | `77037094df649f2cf5b900daf98bccbac2b2b890` |
+
+### Governance sync
+
+- `docs/governance/STATE.md`: `c349c31247755f8f29cddf32aa37d8c32b959fbd`
+- `docs/governance/QUEUE.md`: `639e35f7ebb83fcb1ecca4a20c0a465cc72540cd`
+- `docs/governance/LEDGER.md`: this closeout commit; because it is the final governance commit, its commit SHA is the resulting `main` HEAD.
+
+### Staging rollout sequence (not executed)
+
+Approved staging project only; do not substitute production `dxijsbbdtwtbwdaajiyn`.
+
+```bash
+export STAGING_PROJECT_REF="<approved-staging-project-ref>"
+supabase link --project-ref "$STAGING_PROJECT_REF"
+supabase migration list --linked
+supabase db push --dry-run
+# Review must show only the three approved migrations, in order:
+# 20261220010000_canonical_pages_and_follows.sql
+# 20261220020000_seat_hold_read_and_release.sql
+# 20261220030000_payment_provider_fabric.sql
+# Stop if any unrelated migration appears. Apply only after explicit founder approval:
+supabase db push
+supabase functions deploy process-live-payment --project-ref "$STAGING_PROJECT_REF"
+supabase functions deploy list-payment-methods --project-ref "$STAGING_PROJECT_REF"
+supabase functions deploy payment-webhook --project-ref "$STAGING_PROJECT_REF"
+```
+
+No staging project reference was supplied and none of these commands were run. All three migrations remain committed/unapplied; Edge Functions remain undeployed.
+
+### Verification / safety disposition
+
+- Read-only inspection confirmed the existing Vault-backed provider binding and secret-management control plane. No live secrets were entered, read back to the browser, or placed in source.
+- The new migration has not been applied or replayed. No local build/typecheck, Deno test, authenticated admin UI test, provider health check, checkout, webhook, refund, staging or device test was run. Source read-back is not runtime certification.
+- Paystack, Stripe, Flutterwave and Mobile Money are disabled by default in the new migration. Existing legacy Paystack/Stripe/Flutterwave configuration rows were observed disabled. No provider was enabled and no fake successful payment path was added.
+- No production DDL/DML, migration-history edit, migration application, Edge Function deployment, payment, refund, payout, secret rotation, provider activation, GitHub Actions workflow dispatch or Flutter file change occurred.
+- Paystack remains `enabled: false`, `live: false`. Production project `dxijsbbdtwtbwdaajiyn` remains untouched.
+- The existing canonical Page and seat-hold migrations remain ahead of Batch 6 in the required staging sequence. Physical iOS/Android OTA and Flutter parity remain separate open work.
+
