@@ -1401,3 +1401,36 @@ This section supersedes the Batch 4 queue entry that described the seat-hold sou
 - No local build/typecheck, staging replay, authenticated runtime test or device test was run. Do not mark the new source as runtime-certified until those checks pass.
 
 No Batch 1–3 ADR-017 certification item is reopened.
+
+
+## 2026-12-20 — Batch 6 payment provider fabric: authoritative active queue
+
+Batch 6 source implementation is committed on `main`; it is **not staging- or production-certified**. Source HEAD before governance sync: `42d9890264e2fb4aa4ee86ec3674650f3f52e00e`. See STATE.md and LEDGER.md for the exact file/commit inventory.
+
+### Source-complete (migration and runtime evidence pending)
+
+- Reuses the existing `service_provider_bindings` + Vault secret/version registry and `admin-provider-control`; no parallel provider registry or plaintext secret storage.
+- Review-only migration: `supabase/migrations/20261220030000_payment_provider_fabric.sql` — `945a957cab102f721f214194b590471a92070f34`. Adds safe public catalog, security-invoker view, admin routing RPC, and four disabled-by-default provider registrations.
+- Canonical adapter interface, runtime registry/router, shared adapter factory and Paystack/Stripe/Flutterwave/Mobile Money bindings are committed under `supabase/functions/_shared/payments/`.
+- `process-live-payment` routes by runtime provider health, mode, currency, region, default and priority with fallback; Batch 5 `order_id` response is preserved.
+- `list-payment-methods` intersects public routing metadata with healthy Vault-backed runtime configuration. `BuyTicket.tsx` filters by currency/region and retains seat-hold UX.
+- Existing webhook/refund handlers remain canonical; webhook ingress config now delegates trust to handler-level signature verification. Existing admin Provider Registry panel is retained and live enablement requires explicit confirmation.
+
+### Required next actions
+
+1. **Staging project reference required.** No staging project reference was supplied and no migration dry-run/apply has been run. Do not run these against production `dxijsbbdtwtbwdaajiyn`.
+2. On the founder-approved staging project, verify the migration list and dry-run shows only the reviewed sequence:
+   - `20261220010000_canonical_pages_and_follows.sql`
+   - `20261220020000_seat_hold_read_and_release.sql`
+   - `20261220030000_payment_provider_fabric.sql`
+   Apply only after the founder confirms the exact dry-run result.
+3. Deploy updated staging Edge Functions only after schema apply: `process-live-payment`, `list-payment-methods`, `payment-webhook`. Do not dispatch GitHub Actions workflows.
+4. Test test-mode Paystack, Stripe, Flutterwave and configurable Mobile Money using real sandbox credentials; verify health probes, order/reference binding, webhook signature and replay idempotency, seat-hold confirmation, provider fallback, currency/region routing, refunds and wallet/contribution flows.
+5. Live mode remains disabled until the administrator supplies real live API credentials and webhook secrets, verifies callbacks/refunds/settlement, passes a live health check and explicitly confirms activation in Admin.
+6. Exact-head build/typecheck, authenticated admin UI and runtime evidence remain pending. No local test or Deno test was run in this source-only batch.
+
+### Safety
+
+- No production DDL/DML, migration application, Edge Function deployment, provider activation, payment/refund/payout, credential entry or workflow dispatch occurred.
+- Paystack, Stripe, Flutterwave and Mobile Money are registered disabled in the new migration. No keys or webhook secrets were supplied.
+- No Batch 1–3 ADR-017 certification item is reopened. Batch 4/5 migration and seat-hold source status remain as recorded; their activation queue is now extended by Batch 6.
