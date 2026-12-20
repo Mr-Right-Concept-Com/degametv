@@ -201,7 +201,13 @@ export async function verifyPaymentWebhookSignature(
     return constantTimeEqual(parts.v1.toLowerCase(), expected.toLowerCase());
   }
 
-  const algorithm = signatureAlgorithm === "paystack_hmac_sha512" ? "SHA-512" : "SHA-256";
+  // Paystack's documented SHA-512 alias must remain SHA-512. The previous
+  // fallback treated the accepted "SHA-512" setting as SHA-256, rejecting every
+  // otherwise-valid Paystack webhook signature.
+  const normalizedAlgorithm = signatureAlgorithm.trim().toLowerCase().replace(/-/g, "_");
+  const algorithm = normalizedAlgorithm === "paystack_hmac_sha512" || normalizedAlgorithm === "sha_512"
+    ? "SHA-512"
+    : "SHA-256";
   const expected = await hmac(secret, rawBody, algorithm);
   const normalized = signature.toLowerCase().replace(/^sha256=/, "").replace(/^sha512=/, "");
   return constantTimeEqual(normalized, expected.toLowerCase());
