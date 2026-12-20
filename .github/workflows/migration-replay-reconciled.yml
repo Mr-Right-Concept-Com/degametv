@@ -117,15 +117,15 @@ jobs:
           fi
           echo "Found isolated Storage service container: $storage_container"
           storage_env="$(docker inspect "$storage_container" --format '{{range .Config.Env}}{{println .}}{{end}}')"
-          storage_db_uri="$(printf '%s\n' "$storage_env" | sed -n 's/^PGRST_DB_URI=//p' | head -n 1)"
-          if [ -z "$storage_db_uri" ]; then
+          storage_database_url="$(printf '%s\\n' "$storage_env" | sed -n -e 's/^DATABASE_URL=//p' -e 's/^PGRST_DB_URI=//p' | head -n 1)"
+          if [ -z "$storage_database_url" ]; then
             echo "Storage environment variable names (values withheld):"
-            printf '%s\n' "$storage_env" | sed 's/=.*//' | sort
-            echo "::error::The isolated Storage container did not expose PGRST_DB_URI."
+            printf '%s\\n' "$storage_env" | sed 's/=.*//' | sort
+            echo "::error::The isolated Storage container exposed neither DATABASE_URL nor PGRST_DB_URI."
             exit 1
           fi
-          storage_admin_db_url="$(STORAGE_DB_URI="$storage_db_uri" DB_URL="$DB_URL" node -e 'const storage = new URL(process.env.STORAGE_DB_URI); const db = new URL(process.env.DB_URL); storage.hostname = db.hostname; storage.port = db.port; storage.pathname = db.pathname; process.stdout.write(storage.toString());')"
-          echo "::add-mask::$storage_db_uri"
+          storage_admin_db_url="$(STORAGE_DATABASE_URL="$storage_database_url" DB_URL="$DB_URL" node -e 'const storage = new URL(process.env.STORAGE_DATABASE_URL); const db = new URL(process.env.DB_URL); storage.hostname = db.hostname; storage.port = db.port; storage.pathname = db.pathname; storage.search = db.search; process.stdout.write(storage.toString());')"
+          echo "::add-mask::$storage_database_url"
           echo "::add-mask::$storage_admin_db_url"
           echo "Applying local-only Storage compatibility metadata using the Storage service database identity."
           psql "$storage_admin_db_url" -v ON_ERROR_STOP=1 <<'SQL'
