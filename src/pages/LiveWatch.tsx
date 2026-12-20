@@ -24,6 +24,33 @@ const livePlaybackGrantSchema = z.object({
   expiresAt: z.string().datetime({ offset: true }).optional(),
 });
 
+async function playbackDenialMessage(error: unknown): Promise<string> {
+  let code: string | undefined;
+  if (error && typeof error === 'object' && 'context' in error) {
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      try {
+        const payload: unknown = await context.clone().json();
+        if (payload && typeof payload === 'object' && 'code' in payload && typeof payload.code === 'string') {
+          code = payload.code;
+        }
+      } catch {
+        // Preserve the generic denial when the gateway response is not JSON.
+      }
+    }
+  }
+  switch (code) {
+    case 'PASS_REQUIRED': return 'A valid event pass is required. Open My Tickets or purchase admission.';
+    case 'PASS_REVOKED': return 'This pass has been revoked. Playback is unavailable.';
+    case 'PASS_EXPIRED': return 'This pass has expired. Playback is unavailable.';
+    case 'PASS_INACTIVE': return 'This pass is no longer active. Playback is unavailable.';
+    default:
+      return error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+        ? error.message
+        : 'Your ticket could not authorize playback.';
+  }
+}
+
 export default function LiveWatch() {
   usePageTitle('Watch Live Event');
   const { streamId } = useParams<{ streamId: string }>();
@@ -98,7 +125,7 @@ export default function LiveWatch() {
         if (!active) return;
         const grant = livePlaybackGrantSchema.safeParse(data as unknown);
         if (invokeError || !grant.success) {
-          setError(invokeError?.message || 'Your ticket could not authorize playback.');
+          setError(invokeError ? await playbackDenialMessage(invokeError) : 'The playback service returned an invalid authorization response.');
           setLoading(false);
           return;
         }
