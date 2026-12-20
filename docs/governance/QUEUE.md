@@ -1572,3 +1572,49 @@ This section supersedes older queue statements that described the seven new adap
 - No live payment, refund, payout, provider activation, secret rotation or external delivery occurred.
 - No active provider binding should be marked healthy or enabled without a real health test and explicit provider-specific approval.
 - Do not claim external operations or native-device paths are live until the corresponding sandbox/device evidence is recorded.
+
+
+## Batch 12 — provider sandbox certification queue (2026-12-20)
+
+### Completed in source/configuration
+
+- [x] Force provider Admin `test` action to use only test Vault credentials and refuse live-mode bindings.
+- [x] Add provider-specific health response matching; keep HTTPS, GET-only, same-origin, redirect-blocked probes.
+- [x] Prepare runtime test endpoints for Paystack, Stripe, Flutterwave and Resend.
+- [x] Fix Paystack SHA-512 webhook signature alias handling.
+- [x] Configure Flutterwave verification by `tx_ref` using the documented `verify_by_reference` endpoint.
+- [x] Add Deno provider-health and payment adapter contract suites to the manual release gate.
+- [x] Deploy updated provider control, payment webhook, payment status and live-payment functions.
+- [x] Run four read-only sandbox health GETs using test Vault references; no credentials or response secrets were emitted.
+- [x] Record the four rejected test keys and leave providers disabled.
+
+### P0 — valid sandbox credentials
+
+- [ ] Replace Paystack test credential (current test key rejected with HTTP 401); retain/test the webhook secret separately.
+- [ ] Replace Stripe test credential (HTTP 401) and add the Stripe test webhook signing secret.
+- [ ] Replace Flutterwave test credential (HTTP 401) and add the Flutterwave test webhook verification secret.
+- [ ] Replace Resend test credential (HTTP 400); verify the sender domain before any test email.
+- [ ] Select the actual Mobile Money vendor; configure its sandbox URL, operation endpoints, test credential and webhook contract.
+- [ ] Run Admin provider sandbox tests again; require actual health success before marking any provider healthy.
+
+### P1 — capability family coverage
+
+- [ ] Configure and sandbox-test provider bindings for identity, bank verification, video delivery, live streaming, FX, object storage, CDN, DRM, SMS, push, geolocation, analytics, AI text, AI moderation, AI embeddings, DNS resolution, domain SSL, media storage, media scanner and media transcoder.
+- [ ] Add an operation-specific non-customer test contract for each vendor where a health GET alone cannot prove the business operation. Require explicit sandbox payload/fixture and expected normalized response; never send test SMS/push/email to real users.
+- [ ] Keep IP/geolocation and analytics tests consent-safe; use synthetic IP and synthetic events only.
+- [ ] Verify provider switching/fallback/circuit-breaker/idempotency and credential rotation without frontend rebuild.
+
+### P2 — end-to-end certification
+
+- [ ] Execute the manual migration replay/type-check/release gate, including the newly added provider Deno suites.
+- [ ] Run synthetic checkout → signed webhook → provider verification → order completion → duplicate webhook idempotency → sandbox refund for each payment provider.
+- [ ] Run email sink delivery, media upload/quarantine/scan/transcode, CDN signed URL, DRM license, push device delivery, SMS test recipient and AI/identity test fixtures.
+- [ ] Run native iOS/Android push token, deep-link and account lifecycle tests.
+- [ ] Record request IDs, sanitized response status, normalized outcomes, retry/idempotency behavior and final ledger state in the certification report.
+
+### Release boundary
+
+- All currently registered provider bindings remain disabled and test mode.
+- The four currently registered test credentials are rejected. Do not enable them or fall back to live credentials.
+- No live payment, refund, payout, email, SMS or push was sent.
+- New providers can be selected by registry/Vault configuration when a conforming adapter already exists; adding a genuinely new protocol requires server-side adapter code and deployment, not a frontend rebuild.
