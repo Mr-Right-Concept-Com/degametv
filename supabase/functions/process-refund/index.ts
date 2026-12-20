@@ -1,6 +1,14 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { buildPaymentRefundRequest, parsePaymentRefundResponse } from "../_shared/payment-refund-adapter.ts";
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
+
 const Body=z.object({ticketId:z.string().uuid().optional(),contributionId:z.string().uuid().optional(),reason:z.string().trim().min(3).max(500),requestedBy:z.string().uuid().optional()}).strict().refine(v=>Boolean(v.ticketId)!==Boolean(v.contributionId));
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
@@ -60,6 +68,8 @@ Deno.serve(async(req)=>{
   }
   if(!order)return json({error:"The original payment order could not be found."},404);
   if(order.status!=="paid")return json({error:"Only settled payments can be refunded."},409);
+  if(order.provider_mode==="test"&&!allowTestPaymentProviders)return json({error:"Test-mode refunds are restricted to isolated test environments."},403);
+  if(order.provider_mode!=="live"&&order.provider_mode!=="test")return json({error:"The original payment provider mode is invalid."},409);
   if(contributionOrder&&contribution?.provider_mode==="wallet"){
    const {data:walletRefund,error:walletRefundError}=await admin.rpc("refund_personal_wallet_contribution",{p_contribution_id:contribution.id});
    if(walletRefundError)return json({error:"Personal Wallet refund could not be completed. No provider refund was initiated."},409);
