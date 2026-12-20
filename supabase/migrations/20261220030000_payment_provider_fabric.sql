@@ -144,7 +144,7 @@ begin
       settings=coalesce(settings,'{}'::jsonb)||jsonb_build_object(
         'supported_currencies',coalesce(p_supported_currencies,'{}'::text[]),
         'supported_regions',coalesce(p_supported_regions,'{}'::text[]),
-        'display_name',trim(p_display_name)),
+        'display_name',trim(p_display_name),'is_default',p_is_default),
       config_public=coalesce(p_config_public,'{}'::jsonb),
       priority=p_priority,
       is_default=p_is_default,
