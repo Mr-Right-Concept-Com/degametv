@@ -25,13 +25,13 @@ insert into public.service_provider_bindings
    health_status, removed_at)
 values
   ('payments','paystack','Paystack',false,false,100,
-   array['NGN','GHS','ZAR','KES'],array['NG','GH','ZA','KE'],'{}'::jsonb,'{}'::jsonb,'{}'::jsonb,'unconfigured',null),
+   array['NGN','GHS','ZAR','KES'],array['NG','GH','ZA','KE'],'{}'::jsonb,'{}'::jsonb,'{}'::jsonb,'unknown',null),
   ('payments','stripe','Stripe',false,false,200,
-   array['USD','EUR','GBP','CAD','AUD'],array[]::text[],'{}'::jsonb,'{}'::jsonb,'{}'::jsonb,'unconfigured',null),
+   array['USD','EUR','GBP','CAD','AUD'],array[]::text[],'{}'::jsonb,'{}'::jsonb,'{}'::jsonb,'unknown',null),
   ('payments','flutterwave','Flutterwave',false,false,300,
-   array['NGN','GHS','ZAR','KES','UGX','TZS','RWF'],array['NG','GH','ZA','KE','UG','TZ','RW'],'{}'::jsonb,'{}'::jsonb,'{}'::jsonb,'unconfigured',null),
+   array['NGN','GHS','ZAR','KES','UGX','TZS','RWF'],array['NG','GH','ZA','KE','UG','TZ','RW'],'{}'::jsonb,'{}'::jsonb,'{}'::jsonb,'unknown',null),
   ('payments','mobile_money','Mobile Money',false,false,400,
-   array[]::text[],array[]::text[],'{}'::jsonb,'{}'::jsonb,'{"checkout_adapter":"generic","verification_adapter":"generic","webhook_adapter":"generic"}'::jsonb,'unconfigured',null)
+   array[]::text[],array[]::text[],'{}'::jsonb,'{}'::jsonb,'{"checkout_adapter":"generic","verification_adapter":"generic","webhook_adapter":"generic"}'::jsonb,'unknown',null)
 on conflict (capability,provider_key) do update
 set display_name=coalesce(public.service_provider_bindings.display_name,excluded.display_name),
     supported_currencies=case when cardinality(public.service_provider_bindings.supported_currencies)=0 then excluded.supported_currencies else public.service_provider_bindings.supported_currencies end,
