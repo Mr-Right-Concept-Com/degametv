@@ -2204,3 +2204,27 @@ This Batch 5 entry supersedes the Batch 4 statement that seat-hold recovery was 
 Existing specialized integrations were confirmed for payments, identity, bank verification, email, AI inference, S3-compatible storage, media/live streaming, DNS and SSL. The common contract is a source foundation, not proof that every capability is fully wired. FX, CDN, DRM, SMS, push, geolocation and analytics still require dedicated runtime adapter audits/implementation and sandbox tests. All 19 capabilities require exact-head static/typecheck and capability-specific runtime evidence before certification.
 
 No new provider was activated. Existing live provider states were not changed. No secrets were entered. No Edge Function was deployed. No migrations were applied. No tests were executed in this session; test source was committed only. Batch 6 and earlier source/runtime boundaries remain as previously recorded.
+
+
+
+## BATCH 8B — PROVIDER ADAPTER SOURCE CLOSEOUT (2026-12-20)
+
+**Status:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. **Production remains untouched.**
+**Locked baseline:** `f5b96a27a8f4b8cdc0c88e6490bcbf65b0a005b2`.
+
+Committed to `main`, one file per commit:
+- `supabase/functions/_shared/providers/runtime.ts`: `0c7d05be73dd3046e5d0c2a491e745357d7ab104`
+- `fx.ts`: `c0489eab39d86079345b422fe5e47f526a02e019`, corrected import `0e77a20537de412cc3a14f90837de7552561cb4a`
+- `cdn.ts`: `e37a12ca38eb32eee41e818e901b4681328a07b1`
+- `drm.ts`: `a34624b478e566c4951335b8683445d6b2f2427d`
+- `sms.ts`: `ad2608cc2b66427cc7919b51233d1a7b97ce8102`
+- `push.ts`: `af9bf8b8f23fe207fa0dfe09dafbe318530a03da`
+- `geolocation.ts`: `654ae5dde68eebfbb355e89169b3f96faa1e3912`
+- `analytics.ts`: `d13b1f4ecc05343db147cb20dab593b091c2df62`
+- `payment-webhook/index.ts`: `a8f1c458e2d75952087dfb637256ab391fabbfbb`
+- `providers/adapters.test.ts`: `a4b3677716a352d849144957722c78560584f3d0`
+- Architecture reconciliation: `288b3ce2dbe4a403d203249d2dfd43dbbb3fe9ae`
+
+Seven configurable adapters and shared executor are committed. Payment webhook now resolves enabled/healthy provider config through the existing Vault-backed `payments/registry.ts`, enforces the order's recorded mode, verifies webhook signature and transaction, then uses existing domain completion RPCs. The payment registry remains specialized to preserve provider-specific protocols. Four modular gateway adapters were already present and were not rebuilt.
+
+Tests are source-only and NOT EXECUTED. No staging environment was supplied. No migration apply, Edge Function deployment, production DDL/DML, provider activation, secret rotation, live vendor call, or GitHub Actions workflow dispatch occurred. Existing providers remain unchanged. All new adapters require runtime configuration and Vault credentials; no capability is certified by source presence alone.
