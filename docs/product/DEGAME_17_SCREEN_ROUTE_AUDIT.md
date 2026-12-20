@@ -1,11 +1,19 @@
 # DeGame 17-Screen Route and Component Audit
 
-**Audit date:** 2026-12-16  
+**Original audit date:** 2026-12-16 · **Current path inventory refreshed:** 2026-12-20  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
 **Branch:** `main`  
-**Audit baseline:** `15047e0cdb444c7d93e05b1d215019e86c33c667`  
+**Original audit baseline:** `15047e0cdb444c7d93e05b1d215019e86c33c667` · **Current main HEAD:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516`  
 **Reference authority:** `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md`  
-**Disposition:** Source-level route/component audit only. No build, browser session, visual comparison, authenticated E2E or new database inspection was executed in this audit. No screen is certified complete.
+**Disposition:** The original screen-by-screen source audit remains historical source-level evidence. The current 2026-12-20 route-path inventory confirms 82 web route files; see `DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md`. This refresh does not re-certify visual behavior, authenticated E2E, database journeys or runtime. No screen is certified complete.
+
+
+## 2026-12-20 current-state reconciliation
+
+- Current source HEAD and full route path inventory are recorded in [the complete product inventory](./DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md).
+- All 17 screens remain PARTIAL or GAP / NOT VERIFIED until screen-specific T1–T5 + PG evidence is attached.
+- The 19 December 11-slice batch improved identity isolation, content error handling, wallet/checkout PromiseLike handling and CI path filtering, but it did not complete the mapped screens.
+- The first Stage 2 viewer slice is `DEG-VIEWER-001`: unify web My Seats and Expo Passes with the existing `user_ticket_entitlements` view, after verifying view grants/RLS. Do not treat `ticket_code` as a VOD `watch_code`.
 
 ## Acceptance rule
 
