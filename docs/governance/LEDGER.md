@@ -2626,3 +2626,24 @@ Final read-back confirmed the provider certification report, provider adapter au
 **Verification:** Governance-only change. Exact-main read-back completed for all five changed files. T1 documentation read-back: PASS. T2 independent local/static checks: NOT RUN in this connector-only session. T3/PG: NOT APPLICABLE (no database contract or schema changed). T4/T5: NOT APPLICABLE to the ADR document change; implementation conformance is not yet tested. No workflow, deployment, migration, production setting, provider, credential or Lovable project was touched. No product feature is certified by this ADR.
 
 **Disposition:** ADR-024 ACCEPTED; product implementation compliance remains UNVERIFIED until demonstrated slice by slice. Existing queue order, blockers and ADR-017/021/022/023 controls remain binding.
+
+
+## 2026-12-21 — FINAL SOURCE CLOSEOUT: Creator Storefront + Governance Sync
+
+**Closeout parent main HEAD:** `9c8ae1391bca22a2359341fd5920d3b95a5d3f5f`. This append-only ledger entry is committed as the final closeout commit; the resulting commit is the final `main` HEAD.
+
+### One-file commits
+| File | Commit |
+|---|---|
+| `src/routes/creator/$slug.tsx` | `5add7da0868f33fd069f54c80c437055d8c49150` |
+| `src/routeTree.gen.ts` | `7fe63e68df7a26e863dbfd024a8302729e5868d3` |
+| `docs/governance/STATE.md` | `f60255b1d82c00500c5082a3a77c3a74ad5a7346` |
+| `docs/governance/QUEUE.md` | `9c8ae1391bca22a2359341fd5920d3b95a5d3f5f` |
+
+Earlier source commits recorded in STATE: `media-provider-control` `d80ea73320d170b30aea8cb8f2bdf71babab0bff` and `05da87e8c38ab9850df8236d4ee09174e771b30b`; `Auth.tsx` `c477fcb32d1dcffa9c0f9853239e48865ebcfb4f`; `Start.tsx` `2cc474d298f119bb1f60ab9d871ad93e7626e4bc`; `CreatorOnboarding.tsx` `8821a44c4aa2bdd2ead45ecd1a1dff71d3ddd0de`.
+
+### Payment fabric source already present
+No duplicate implementation was created. The existing main-branch files are `supabase/migrations/20261220030000_payment_provider_fabric.sql`, `supabase/functions/_shared/payments/`, `supabase/functions/payment-webhook/index.ts`, and `src/pages/admin/PaymentGatewaySettings.tsx`.
+
+### Disposition
+Creator storefront source and route-tree registration are committed. The route uses the existing `CanonicalPageOrganization` contract and an honest pending/unavailable state; it does not fabricate creator/Page records. The final QUEUE contains only migration rollout, Edge Function deployment parity, real provider activation/readiness and Expo OTA/Flutter device parity gates. No production DB mutation, payment, provider activation, Edge Function deployment, workflow dispatch, build, typecheck or device test was performed in this closeout. Runtime certification remains open.
