@@ -138,3 +138,18 @@ This section supersedes any earlier section of this protocol that directs ordina
 - If a verification case requires destructive fixture semantics, redesign it as a non-destructive contract/read-back proof where possible; otherwise record that exact test as NOT TESTED/BLOCKED. Do not move it to a disposable database.
 - Destructive or irreversible live changes remain separately approval-gated with a specific recovery plan. An unsafe migration blocks only the affected DB-dependent slice; independent UI/API work continues.
 - ADR-017 T1–T5 + PG, exact-commit read-back and honest evidence states remain mandatory. This override changes the target database/workflow, not the proof standard.
+
+
+## 9. Build real, test isolated, promote and verify real — ADR-022
+
+This section supersedes ADR-021's conflicting ban on isolated testing. ADR-021's prohibition on destructive production tests and unauthorized live data mutation remains binding.
+
+1. Build the fix in canonical DeGame source; tests must not conceal or replace the production implementation.
+2. Test in a realistic isolated environment with separate test identities, database, storage, queues, demo content and payment sandbox. Verify schema, RLS/RBAC, provider contracts and end-to-end web/mobile journeys. Label mocks and untested external boundaries.
+3. Reconcile the exact tested fix into current main. If prototyped elsewhere, port it into canonical source and rerun the relevant T1–T5 + PG checks against that exact source commit.
+4. Promote that exact tested artifact through controlled release gates as soon as it is eligible. Do not bypass security, migration, backup/recovery, legal/rights, provider, financial or approval gates.
+5. Verify after promotion by independent deployed-build/source read-back, live configuration and database read-back, and safe real user-journey probes. Staging/CI evidence is not live production proof.
+6. Destroy temporary isolation and clean demo data, test accounts, credentials and resources after evidence capture. Retain audit evidence. Permanent DeGame staging is retained, separately isolated and governed.
+7. Track each slice as ISOLATED-TESTED, CANONICAL-SOURCE-RECONCILED, PROMOTED, LIVE-VERIFIED, CLEANED-UP or BLOCKED. Production completion requires LIVE-VERIFIED. A fix left only in fixtures, mocks, temporary environments or staging is not complete.
+
+Permanent production-architecture-mirroring staging is a required capability: separate database, test auth/accounts, storage, payment sandbox, queues/workers, provider configuration, demo catalogue, mobile endpoints, observability, access controls, cleanup and promotion path. Its existence must not be claimed until verified. This rule does not authorize real-money transactions, customer-data fixtures, destructive production tests, irreversible DDL or production deletion.
