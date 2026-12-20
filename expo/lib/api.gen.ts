@@ -76,14 +76,14 @@ export interface ListMyPassesOutput {
     posterUrl: string | null;
     startsAt: string | null;
     kind: string;
-    status: "active" | "expired" | "refunded" | "__unknown__";
+    status: "active" | "upcoming" | "expired" | "refunded" | "revoked" | "__unknown__";
     purchasedAt: string;
     expiresAt: string | null;
   }[];
 }
 /** The signed-in viewer's paid passes, newest first. */
 export function listMyPasses(): Promise<ListMyPassesOutput> {
-  return api.get<ListMyPassesOutput>(`/api/public/passes`).then((data) => _knownEnums(data, {"props":{"passes":{"items":{"props":{"status":{"enum":["active","expired","refunded"]}}}}}}) as ListMyPassesOutput);
+  return api.get<ListMyPassesOutput>(`/api/public/passes`).then((data) => _knownEnums(data, {"props":{"passes":{"items":{"props":{"status":{"enum":["active","upcoming","expired","refunded","revoked"]}}}}}}) as ListMyPassesOutput);
 }
 
 export interface ListMyWalletBalancesOutput {

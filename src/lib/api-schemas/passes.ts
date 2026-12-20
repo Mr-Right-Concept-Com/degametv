@@ -7,9 +7,8 @@ export const Pass = z.object({
   eventTitle: z.string().nullable(),
   posterUrl: z.string().nullable(),
   startsAt: z.iso.datetime({ offset: true }).nullable(),
-  // "live", "replay", "combo" or "screening" today; the phone labels any other value "Pass".
   kind: z.string(),
-  status: z.enum(["active", "expired", "refunded"]),
+  status: z.enum(["active", "upcoming", "expired", "refunded", "revoked"]),
   purchasedAt: z.iso.datetime({ offset: true }),
   expiresAt: z.iso.datetime({ offset: true }).nullable(),
 });
@@ -17,13 +16,15 @@ export const Pass = z.object({
 export const PassesOutput = z.object({ passes: z.array(Pass) });
 
 export interface PassRow {
-  id: string;
+  entitlement_id: string | null;
+  source_type: string | null;
   screening_id: string | null;
-  ticket_kind: string | null;
+  ticket_type: string | null;
   payment_status: string | null;
-  created_at: string;
-  expires_at: string | null;
-  refunded_at: string | null;
+  purchased_at: string | null;
+  valid_until: string | null;
+  entitlement_status: string | null;
+  is_active: boolean | null;
 }
 
 export interface PassEventRow {
@@ -40,33 +41,36 @@ function toIso(value: string | null): string | null {
 }
 
 /**
- * Maps ticket rows to passes. Only a ticket whose payment completed is a pass: a pending or failed
- * order is never listed. A refunded pass stays listed as refunded; one past its expiry as expired.
+ * Maps the canonical entitlement view to passes. The view contains both screening and live
+ * ticket sources. Unpaid screening rows and non-paid live rows never become passes; future
+ * paid live passes remain visible as upcoming. Watch codes are deliberately not returned.
  */
-export function toPasses(rows: PassRow[], events: PassEventRow[], now: number): z.input<typeof Pass>[] {
+export function toPasses(rows: PassRow[], events: PassEventRow[], _now: number): z.input<typeof Pass>[] {
   const byId = new Map(events.flatMap((event) => (event.id ? [[event.id, event] as const] : [])));
   return rows.flatMap((row) => {
-    const purchasedAt = toIso(row.created_at);
-    if (row.payment_status !== "completed" || !purchasedAt) return [];
+    const purchasedAt = toIso(row.purchased_at);
+    if (!row.entitlement_id || !purchasedAt) return [];
+    if (row.source_type === "screening" && row.payment_status !== "completed" && row.entitlement_status !== "refunded") return [];
+    if (row.source_type === "live" && row.payment_status !== "paid" && row.entitlement_status !== "refunded" && row.entitlement_status !== "revoked") return [];
+    if (row.source_type !== "screening" && row.source_type !== "live") return [];
+
+    const status =
+      row.entitlement_status === "pending" ? "upcoming" :
+      row.entitlement_status === "expired" ? "expired" :
+      row.entitlement_status === "refunded" ? "refunded" :
+      row.entitlement_status === "revoked" ? "revoked" : "active";
     const event = row.screening_id ? byId.get(row.screening_id) : undefined;
-    const expiresAt = toIso(row.expires_at);
-    const status = row.refunded_at
-      ? ("refunded" as const)
-      : expiresAt && new Date(expiresAt).getTime() <= now
-        ? ("expired" as const)
-        : ("active" as const);
-    return [
-      {
-        id: row.id,
-        eventId: row.screening_id,
-        eventTitle: event?.title ?? null,
-        posterUrl: event?.poster_url ?? null,
-        startsAt: toIso(event?.screening_date ?? null),
-        kind: row.ticket_kind ?? "screening",
-        status,
-        purchasedAt,
-        expiresAt,
-      },
-    ];
+
+    return [{
+      id: row.entitlement_id,
+      eventId: row.screening_id,
+      eventTitle: event?.title ?? null,
+      posterUrl: event?.poster_url ?? null,
+      startsAt: toIso(event?.screening_date ?? null),
+      kind: row.ticket_type ?? row.source_type,
+      status,
+      purchasedAt,
+      expiresAt: toIso(row.valid_until),
+    }];
   });
 }

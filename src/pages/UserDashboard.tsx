@@ -36,6 +36,15 @@ const invitationListSchema = z.array(z.object({
 type DashboardTicket = Tables<'screening_tickets'> & {
   screening: Pick<Tables<'screenings'>, 'title' | 'poster_url' | 'slug'> | null;
 };
+type DashboardLiveTicket = Tables<'user_ticket_entitlements'> & {
+  screening: {
+    id: string;
+    title: string | null;
+    poster_url: string | null;
+    slug: string | null;
+    screening_date: string | null;
+  } | null;
+};
 type DashboardWatchHistory = Tables<'watch_history'> & {
   content: Pick<Tables<'content'>, 'title' | 'poster_url'> | null;
 };
@@ -45,12 +54,50 @@ const walletTopupResponseSchema = z.union([z.object({ success: z.literal(true), 
 type WalletActivity = Database['public']['Functions']['get_my_wallet_activity']['Returns'][number];
 type DashboardInvitation = z.infer<typeof invitationListSchema>[number];
 
+function LivePassRow({ ticket, status }: { ticket: DashboardLiveTicket; status: 'active' | 'upcoming' | 'expired' | 'refunded' | 'revoked' }) {
+  const currency = typeof ticket.currency === 'string' && /^[A-Z]{3}$/.test(ticket.currency) ? ticket.currency : null;
+  const price = ticket.price == null ? null : currency
+    ? new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(ticket.price))
+    : Number(ticket.price).toLocaleString();
+  const title = ticket.screening?.title || 'Live event';
+  const eventPath = ticket.stream_id
+    ? `/live/watch/${ticket.stream_id}`
+    : ticket.screening?.slug
+      ? `/movie/${ticket.screening.slug}`
+      : '/cinema';
+  const statusLabel = status === 'upcoming' ? 'Upcoming' : status === 'refunded' ? 'Refunded' : status === 'revoked' ? 'Revoked' : status === 'expired' ? 'Expired' : 'Active';
+
+  return (
+    <Card className={status === 'active' ? 'border-success/30' : status === 'expired' || status === 'refunded' || status === 'revoked' ? 'opacity-70' : 'border-warning/30'}>
+      <CardContent className="p-4 flex items-center gap-3">
+        <div className="w-10 h-14 rounded-lg bg-secondary overflow-hidden shrink-0">
+          {ticket.screening?.poster_url && <img src={ticket.screening.poster_url} alt={title} className="w-full h-full object-cover" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-sm truncate">{title}</p>
+          <p className="text-xs text-muted-foreground capitalize">{ticket.ticket_type || 'Live pass'} · {ticket.purchased_at ? new Date(ticket.purchased_at).toLocaleDateString() : 'Purchase date unavailable'}</p>
+          {price && <p className="text-sm font-bold text-primary">{price}</p>}
+        </div>
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <Badge variant={status === 'active' ? 'default' : status === 'refunded' || status === 'revoked' ? 'destructive' : 'secondary'}>{statusLabel}</Badge>
+          {(status === 'active' || status === 'upcoming') && (
+            <Button size="sm" className="rounded-full h-8 text-xs px-3" asChild>
+              <Link to={eventPath}>{status === 'active' && ticket.stream_id ? 'Enter live' : 'View event'}</Link>
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function UserDashboard() {
   const { user, signOut } = useAuth();
   const { config: runtimeConfig, refresh: refreshRuntimeConfig } = useRuntimeConfig();
   const navigate = useNavigate();
   usePageTitle('My Dashboard');
   const [tickets, setTickets] = useState<DashboardTicket[]>([]);
+  const [liveTickets, setLiveTickets] = useState<DashboardLiveTicket[]>([]);
   const [watchHistory, setWatchHistory] = useState<DashboardWatchHistory[]>([]);
   const [loyalty, setLoyalty] = useState<Tables<'loyalty_points'>[]>([]);
   const [walletBalances, setWalletBalances] = useState<WalletBalance[]>([]);
@@ -110,14 +157,17 @@ export default function UserDashboard() {
   }, [user?.id]);
 
   const fetchAll = useCallback(async (isCurrent: () => boolean = () => true) => {
-    if (!user?.id) { setLoading(false); return; }
+    if (!user?.id) { setTickets([]); setLiveTickets([]); setLoading(false); return; }
     setLoading(true);
     try {
-      const [ticketsRes, historyRes, profileRes, loyaltyRes, walletRes, personalWalletRes, walletActivityRes, currencyRulesRes, inviteRes] = await Promise.all([
+      const [ticketsRes, liveEntitlementsRes, historyRes, profileRes, loyaltyRes, walletRes, personalWalletRes, walletActivityRes, currencyRulesRes, inviteRes] = await Promise.all([
         supabase.from('screening_tickets')
           .select('*, screening:screenings(title,poster_url,slug)')
           .or('user_id.eq.' + user.id + ',email.eq.' + (user.email ?? ''))
           .order('created_at', { ascending: false }).limit(20),
+        supabase.from('user_ticket_entitlements')
+          .select('*').eq('source_type', 'live')
+          .order('purchased_at', { ascending: false }).limit(100),
         supabase.from('watch_history').select('*, content(title,poster_url)')
           .eq('user_id', user.id).order('last_watched_at', { ascending: false }).limit(10),
         supabase.from('profiles').select('*').eq('user_id', user.id).maybeSingle(),
@@ -132,6 +182,24 @@ export default function UserDashboard() {
       if (!isCurrent()) return;
       if (ticketsRes.error) toast.error('Your tickets could not be loaded.');
       setTickets(ticketsRes.data ?? []);
+      if (liveEntitlementsRes.error) {
+        toast.error('Your live passes could not be loaded.');
+        setLiveTickets([]);
+      } else {
+        const liveRows = liveEntitlementsRes.data ?? [];
+        const screeningIds = [...new Set(liveRows.flatMap(row => row.screening_id ? [row.screening_id] : []))];
+        const liveEventsRes = screeningIds.length
+          ? await supabase.from('public_screenings_catalog')
+              .select('id,title,poster_url,slug,screening_date').in('id', screeningIds)
+          : null;
+        if (!isCurrent()) return;
+        if (liveEventsRes?.error) toast.error('Live event details for your passes could not be loaded.');
+        const eventById = new Map((liveEventsRes?.data ?? []).map(event => [event.id, event]));
+        setLiveTickets(liveRows.map(row => ({
+          ...row,
+          screening: row.screening_id ? eventById.get(row.screening_id) ?? null : null,
+        })));
+      }
       if (historyRes.error) toast.error('Your watch history could not be loaded.');
       setWatchHistory(historyRes.data ?? []);
       if (loyaltyRes.error) toast.error('Your rewards history could not be loaded.');
@@ -295,6 +363,10 @@ export default function UserDashboard() {
   const activeTickets = tickets.filter(t => t.payment_status === 'completed' && new Date(t.expires_at) > now);
   const pendingTickets = tickets.filter(t => t.payment_status === 'pending');
   const expiredTickets = tickets.filter(t => t.payment_status === 'completed' && new Date(t.expires_at) <= now);
+  const activeLiveTickets = liveTickets.filter(t => t.entitlement_status === 'active' && t.is_active === true);
+  const upcomingLiveTickets = liveTickets.filter(t => t.payment_status === 'paid' && t.entitlement_status === 'pending');
+  const expiredLiveTickets = liveTickets.filter(t => t.entitlement_status === 'expired');
+  const revokedLiveTickets = liveTickets.filter(t => t.entitlement_status === 'refunded' || t.entitlement_status === 'revoked');
 
   const copyWatchLink = async (watchCode: string, email: string) => {
     try {
@@ -334,7 +406,7 @@ export default function UserDashboard() {
               <Badge variant="outline" className="text-[10px] px-2 py-0.5 border-primary/30 text-primary">
                 <Shield className="w-2.5 h-2.5 mr-1" />Viewer
               </Badge>
-              <span className="text-xs text-muted-foreground">{activeTickets.length} active ticket{activeTickets.length !== 1 ? 's' : ''}</span>
+              <span className="text-xs text-muted-foreground">{activeTickets.length + activeLiveTickets.length} active ticket{activeTickets.length + activeLiveTickets.length !== 1 ? 's' : ''}</span>
             </div>
           </div>
           <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive shrink-0" onClick={() => { signOut(); navigate('/'); }}>
@@ -460,7 +532,7 @@ export default function UserDashboard() {
 
           {/* ─── TICKETS ─── */}
           <TabsContent value="tickets" className="space-y-3">
-            {tickets.length === 0 ? (
+            {tickets.length === 0 && liveTickets.length === 0 ? (
               <Card>
                 <CardContent className="p-12 text-center">
                   <Film className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
@@ -495,6 +567,30 @@ export default function UserDashboard() {
                     {expiredTickets.map(t => (
                       <TicketRow key={t.id} ticket={t} type="expired" onCopy={copyWatchLink} />
                     ))}
+                  </div>
+                )}
+                {activeLiveTickets.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Live event passes</p>
+                    {activeLiveTickets.map(t => <LivePassRow key={t.entitlement_id ?? t.stream_id ?? t.screening_id ?? 'live-pass'} ticket={t} status="active" />)}
+                  </div>
+                )}
+                {upcomingLiveTickets.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Upcoming live passes</p>
+                    {upcomingLiveTickets.map(t => <LivePassRow key={t.entitlement_id ?? t.stream_id ?? t.screening_id ?? 'live-pass'} ticket={t} status="upcoming" />)}
+                  </div>
+                )}
+                {expiredLiveTickets.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Expired live passes</p>
+                    {expiredLiveTickets.map(t => <LivePassRow key={t.entitlement_id ?? t.stream_id ?? t.screening_id ?? 'live-pass'} ticket={t} status="expired" />)}
+                  </div>
+                )}
+                {revokedLiveTickets.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Refunded or revoked live passes</p>
+                    {revokedLiveTickets.map(t => <LivePassRow key={t.entitlement_id ?? t.stream_id ?? t.screening_id ?? 'live-pass'} ticket={t} status={t.entitlement_status === 'refunded' ? 'refunded' : 'revoked'} />)}
                   </div>
                 )}
               </>

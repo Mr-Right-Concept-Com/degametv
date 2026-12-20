@@ -25,8 +25,10 @@ const kindLabel: Record<string, string> = {
 
 const statusLabel: Record<Pass["status"] | "__unknown__", string> = {
   active: "Active",
+  upcoming: "Upcoming",
   expired: "Expired",
   refunded: "Refunded",
+  revoked: "Revoked",
   __unknown__: "Other",
 };
 
