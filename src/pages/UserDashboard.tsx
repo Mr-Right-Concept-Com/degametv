@@ -34,7 +34,9 @@ const invitationListSchema = z.array(z.object({
   screening_id: z.string().nullable().optional(),
 }));
 type DashboardTicket = Tables<'screening_tickets'> & {
-  screening: Pick<Tables<'screenings'>, 'title' | 'poster_url' | 'slug'> | null;
+  screening: Pick<Tables<'screenings'>, 'title' | 'poster_url' | 'slug' | 'screening_date'> | null;
+  entitlement_status: string;
+  entitlement_active: boolean;
 };
 type DashboardLiveTicket = Tables<'user_ticket_entitlements'> & {
   screening: {
@@ -160,13 +162,13 @@ export default function UserDashboard() {
     if (!user?.id) { setTickets([]); setLiveTickets([]); setLoading(false); return; }
     setLoading(true);
     try {
-      const [ticketsRes, liveEntitlementsRes, historyRes, profileRes, loyaltyRes, walletRes, personalWalletRes, walletActivityRes, currencyRulesRes, inviteRes] = await Promise.all([
+      const [ticketsRes, entitlementsRes, historyRes, profileRes, loyaltyRes, walletRes, personalWalletRes, walletActivityRes, currencyRulesRes, inviteRes] = await Promise.all([
         supabase.from('screening_tickets')
-          .select('*, screening:screenings(title,poster_url,slug)')
+          .select('*, screening:screenings(title,poster_url,slug,screening_date)')
           .or('user_id.eq.' + user.id + ',email.eq.' + (user.email ?? ''))
           .order('created_at', { ascending: false }).limit(20),
         supabase.from('user_ticket_entitlements')
-          .select('*').eq('source_type', 'live')
+          .select('*')
           .order('purchased_at', { ascending: false }).limit(100),
         supabase.from('watch_history').select('*, content(title,poster_url)')
           .eq('user_id', user.id).order('last_watched_at', { ascending: false }).limit(10),
@@ -180,13 +182,32 @@ export default function UserDashboard() {
         supabase.functions.invoke('manage-event-invites', { body: { action: 'my_invitations' } }),
       ]);
       if (!isCurrent()) return;
-      if (ticketsRes.error) toast.error('Your tickets could not be loaded.');
-      setTickets(ticketsRes.data ?? []);
-      if (liveEntitlementsRes.error) {
-        toast.error('Your live passes could not be loaded.');
+      if (entitlementsRes.error) {
+        toast.error('Your ticket entitlements could not be verified.');
+        setTickets([]);
         setLiveTickets([]);
       } else {
-        const liveRows = liveEntitlementsRes.data ?? [];
+        const entitlementRows = entitlementsRes.data ?? [];
+        const screeningEntitlements = new Map(
+          entitlementRows
+            .filter(row => row.source_type === 'screening' && row.entitlement_id)
+            .map(row => [row.entitlement_id as string, row]),
+        );
+        if (ticketsRes.error) {
+          toast.error('Your screening ticket details could not be loaded.');
+          setTickets([]);
+        } else {
+          setTickets((ticketsRes.data ?? []).flatMap(ticket => {
+            const entitlement = screeningEntitlements.get(ticket.id);
+            return entitlement ? [{
+              ...ticket,
+              entitlement_status: entitlement.entitlement_status ?? 'pending',
+              entitlement_active: entitlement.is_active === true,
+            }] : [];
+          }));
+        }
+
+        const liveRows = entitlementRows.filter(row => row.source_type === 'live') as DashboardLiveTicket[];
         const screeningIds = [...new Set(liveRows.flatMap(row => row.screening_id ? [row.screening_id] : []))];
         const liveEventsRes = screeningIds.length
           ? await supabase.from('public_screenings_catalog')
@@ -360,9 +381,15 @@ export default function UserDashboard() {
   };
 
   const now = new Date();
-  const activeTickets = tickets.filter(t => t.payment_status === 'completed' && new Date(t.expires_at) > now);
-  const pendingTickets = tickets.filter(t => t.payment_status === 'pending');
-  const expiredTickets = tickets.filter(t => t.payment_status === 'completed' && new Date(t.expires_at) <= now);
+  const isFutureScreening = (ticket: DashboardTicket) =>
+    Boolean(ticket.screening?.screening_date) && Date.parse(ticket.screening!.screening_date!) > now.getTime();
+  const activeTickets = tickets.filter(t => t.entitlement_status === 'active' && t.entitlement_active && !isFutureScreening(t));
+  const pendingTickets = tickets.filter(t => t.entitlement_status === 'pending' && t.payment_status !== 'completed');
+  const upcomingTickets = tickets.filter(t =>
+    t.payment_status === 'completed' && (t.entitlement_status === 'pending' || isFutureScreening(t)),
+  );
+  const expiredTickets = tickets.filter(t => t.entitlement_status === 'expired');
+  const revokedTickets = tickets.filter(t => t.entitlement_status === 'refunded' || t.entitlement_status === 'revoked');
   const activeLiveTickets = liveTickets.filter(t => t.entitlement_status === 'active' && t.is_active === true);
   const upcomingLiveTickets = liveTickets.filter(t => t.payment_status === 'paid' && t.entitlement_status === 'pending');
   const expiredLiveTickets = liveTickets.filter(t => t.entitlement_status === 'expired');
@@ -432,8 +459,8 @@ export default function UserDashboard() {
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-3 mb-8">
           {[
-            { label: 'Active Tickets', value: activeTickets.length, icon: CheckCircle, color: 'text-success' },
-            { label: 'Pending', value: pendingTickets.length, icon: Clock, color: 'text-warning' },
+            { label: 'Active Tickets', value: activeTickets.length + activeLiveTickets.length, icon: CheckCircle, color: 'text-success' },
+            { label: 'Pending', value: pendingTickets.length + upcomingTickets.length + upcomingLiveTickets.length, icon: Clock, color: 'text-warning' },
             { label: 'Watched', value: watchHistory.length, icon: Play, color: 'text-primary' },
           ].map(s => (
             <div key={s.label} className="rounded-xl bg-secondary/50 p-4 text-center">
@@ -561,11 +588,27 @@ export default function UserDashboard() {
                     ))}
                   </div>
                 )}
+                {upcomingTickets.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Upcoming</p>
+                    {upcomingTickets.map(t => (
+                      <TicketRow key={t.id} ticket={t} type="upcoming" onCopy={copyWatchLink} />
+                    ))}
+                  </div>
+                )}
                 {expiredTickets.length > 0 && (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Expired</p>
                     {expiredTickets.map(t => (
                       <TicketRow key={t.id} ticket={t} type="expired" onCopy={copyWatchLink} />
+                    ))}
+                  </div>
+                )}
+                {revokedTickets.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Refunded or revoked</p>
+                    {revokedTickets.map(t => (
+                      <TicketRow key={t.id} ticket={t} type={t.entitlement_status === 'refunded' ? 'refunded' : 'revoked'} onCopy={copyWatchLink} />
                     ))}
                   </div>
                 )}
@@ -752,7 +795,7 @@ export default function UserDashboard() {
   );
 }
 
-function TicketRow({ ticket, type, onCopy }: { ticket: DashboardTicket; type: 'active' | 'pending' | 'expired'; onCopy: (wc: string, email: string) => void }) {
+function TicketRow({ ticket, type, onCopy }: { ticket: DashboardTicket; type: 'active' | 'pending' | 'upcoming' | 'expired' | 'refunded' | 'revoked'; onCopy: (wc: string, email: string) => void }) {
   const currency = typeof ticket.currency === 'string' && /^[A-Z]{3}$/.test(ticket.currency) ? ticket.currency : null;
   const formattedPrice = currency
     ? new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(ticket.price || 0))
@@ -760,7 +803,7 @@ function TicketRow({ ticket, type, onCopy }: { ticket: DashboardTicket; type: 'a
   const title = ticket.screening?.title || 'Screening';
 
   return (
-    <Card className={`transition-all ${type === 'expired' ? 'opacity-60' : ''} ${type === 'active' ? 'border-success/30' : type === 'pending' ? 'border-warning/30' : ''}`}>
+    <Card className={`transition-all ${['expired','refunded','revoked'].includes(type) ? 'opacity-60' : ''} ${type === 'active' ? 'border-success/30' : ['pending','upcoming'].includes(type) ? 'border-warning/30' : ''}`}>
       <CardContent className="p-4 flex items-center gap-3">
         <div className="w-10 h-14 rounded-lg bg-secondary overflow-hidden shrink-0">
           {ticket.screening?.poster_url && (
@@ -774,26 +817,36 @@ function TicketRow({ ticket, type, onCopy }: { ticket: DashboardTicket; type: 'a
         </div>
         <div className="flex flex-col gap-1.5 shrink-0">
           {type === 'active' && (
-            <>
-              <Button size="sm" className="rounded-full h-8 text-xs px-3" asChild>
-                <Link to={`/watch/${ticket.watch_code}?email=${encodeURIComponent(ticket.email)}`}>
-                  <Play className="w-3 h-3 mr-1" /> Watch
-                </Link>
-              </Button>
-              <Button size="sm" variant="outline" className="rounded-full h-8 text-xs px-3" onClick={() => onCopy(ticket.watch_code, ticket.email)}>
-                <Copy className="w-3 h-3 mr-1" /> Copy Link
-              </Button>
-            </>
+            ticket.watch_code && ticket.email ? (
+              <>
+                <Button size="sm" className="rounded-full h-8 text-xs px-3" asChild>
+                  <Link to={`/watch/${ticket.watch_code}?email=${encodeURIComponent(ticket.email)}`}>
+                    <Play className="w-3 h-3 mr-1" /> Watch
+                  </Link>
+                </Button>
+                <Button size="sm" variant="outline" className="rounded-full h-8 text-xs px-3" onClick={() => onCopy(ticket.watch_code, ticket.email)}>
+                  <Copy className="w-3 h-3 mr-1" /> Copy Link
+                </Button>
+              </>
+            ) : <Badge variant="secondary">Playback access pending</Badge>
           )}
           {type === 'pending' && (
             <Badge variant="secondary" className="text-[10px]">
               <Clock className="w-2.5 h-2.5 mr-1" />Pending
             </Badge>
           )}
+          {type === 'upcoming' && (
+            <Button size="sm" variant="outline" className="rounded-full h-8 text-xs px-3" asChild>
+              <Link to={ticket.screening?.slug ? `/movie/${ticket.screening.slug}` : '/cinema'}>View event</Link>
+            </Button>
+          )}
           {type === 'expired' && (
             <Button size="sm" variant="outline" className="rounded-full h-8 text-xs px-3" asChild>
-              <Link to={`/buy/${ticket.screening?.slug || ''}`}>Renew</Link>
+              <Link to={ticket.screening?.slug ? `/buy/${ticket.screening.slug}` : '/cinema'}>Renew</Link>
             </Button>
+          )}
+          {(type === 'refunded' || type === 'revoked') && (
+            <Badge variant="destructive" className="text-[10px]">{type === 'refunded' ? 'Refunded' : 'Revoked'}</Badge>
           )}
         </div>
       </CardContent>
