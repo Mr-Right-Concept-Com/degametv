@@ -151,6 +151,10 @@ DECLARE
   v_role text;
   v_revoked_at timestamptz;
 BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.role = 'owner' AND OLD.role <> 'owner'
+     AND NOT public.has_active_page_role(OLD.page_id, ARRAY['owner']) THEN
+    RAISE EXCEPTION 'only_an_active_page_owner_can_promote_an_owner' USING ERRCODE = '42501';
+  END IF;
   IF TG_OP = 'DELETE' THEN
     v_page_id := OLD.page_id;
     v_user_id := OLD.user_id;
@@ -215,7 +219,7 @@ CREATE POLICY page_members_self_or_admin_read ON public.page_members
 FOR SELECT TO authenticated
 USING (
   user_id = (SELECT auth.uid())
-  OR public.has_active_page_role(page_id, ARRAY['owner','admin'])
+  OR (role <> 'owner' AND public.has_active_page_role(page_id, ARRAY['owner','admin']))
 );
 
 DROP POLICY IF EXISTS page_members_initial_owner_insert ON public.page_members;
