@@ -69,3 +69,22 @@ The provider registry, shared capability type, and admin provider control now re
 - No real provider sandbox call, push delivery, SMS delivery, external analytics ingestion, or native-device test was performed.
 
 **Current disposition:** FX, CDN, DRM and push now have real source-level callers and deployed control paths. Only FX has a deployed caller that can run without optional playback metadata; all four remain externally non-operational until their provider bindings and credentials are configured and tested. SMS, geolocation and external analytics remain intentionally unwired pending their identity/consent contracts.
+
+
+## Batch 12 — provider sandbox certification findings
+
+- Provider Admin sandbox test now refuses live-mode bindings and resolves only the test Vault credential. The deployed `admin-provider-control` is v435 with JWT verification enabled and an in-handler super-admin check.
+- Provider health probes accept explicit per-vendor response matchers while remaining HTTPS, GET-only, same-origin, redirect-blocked and timeout-bounded.
+- Four read-only sandbox probes were executed using the existing test Vault references:
+  - Paystack `GET /balance`: HTTP 401 invalid key.
+  - Stripe `GET /v1/account`: HTTP 401.
+  - Flutterwave `GET /v3/balances`: HTTP 401 invalid authorization key.
+  - Resend `GET /domains`: HTTP 400 invalid API key.
+- All four bindings are recorded unhealthy. All remain disabled and `is_live=false`. No credential was changed.
+- The generic Mobile Money binding has no test credential, base URL or vendor-specific endpoint contract.
+- Paystack SHA-512 signature alias handling was fixed and the payment adapter factory now shares the configured vendor health matcher.
+- Flutterwave verification is configured against the documented `verify_by_reference?tx_ref=...` contract.
+- Updated live functions: `admin-provider-control` v435, `payment-webhook` v469, `payment-status` v462, `process-live-payment` v431.
+- New provider Deno suites are in the manual release gate but have not yet been executed. No checkout/refund/email/SMS/push/media/AI business operation was sandbox-tested because the current test credentials are invalid or absent.
+
+**Disposition:** provider selection and endpoint mapping are runtime-configurable without frontend rebuild. No currently registered vendor is certified operational until its valid test credentials and operation-level sandbox tests pass.
