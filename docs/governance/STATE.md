@@ -1759,3 +1759,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Supabase deployment read-back: function ACTIVE version 4, verify_jwt=false. No DB schema, grants, RLS, migration history, customer data, payment or provider state changed.
 - Workflow 363 / 50654201582: static/typecheck stages PASS; local Supabase startup IN_PROGRESS at this record. T1 PASS; T2/T4/T5 pending exact-current-commit run; T3/PG NOT APPLICABLE.
 - DEG-BASE-002 remains IN_PROGRESS / PARTIALLY_COMPLETED. Do not start dependent live-room work until workflow 363 completes and authenticated resolver and denial assertions have an evidence-backed disposition.
+
+
+## 2026-12-20 — DEG-BASE-002 resolver runtime evidence update
+
+- Workflow 363 / 50654201582 completed SUCCESS on source commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1. All migration replay, deterministic fixture, DB function lint, SQL security, Auth/API startup, Edge Function serving and viewer wallet-to-playback journey steps completed. Failure-diagnostic capture was skipped because the journey succeeded; cleanup and evidence upload passed.
+- The isolated journey test source asserts authenticated live-room resolution returns the expected screening ID and isHost=false, and that a request without a user JWT is denied with 401/403. It subsequently exercises My Seats and authorize-live-playback. This is positive CI-run isolated evidence, not independent ADR-017 certification.
+- Direct live PostgreSQL read-only recheck: PostgreSQL 17.6; live_streams has SELECT only for service_role (no anon/authenticated SELECT); user_ticket_entitlements has security_invoker=true and SELECT for authenticated, with no anon grant. No production DB mutation.
+- Supabase resolver deployment read-back: ACTIVE version 4, verify_jwt=false. Source handler requires a Bearer token and independently validates it with Auth getUser() before privileged reads. Config source commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1; test source commit bd1fef4771130cb922551173015b9ffc94050b0e.
+- Verification disposition: T1 PASS; T2 static/typecheck CI telemetry PASS; T3/PG read-only PASS; T4/T5 isolated CI journey observed PASS but independent acceptance NOT TESTED. The available connected tools did not provide an independent local runtime or authorized live authenticated-user probe. Signed-in but unentitled viewer denial is not yet covered by the integration script.
+- DEG-BASE-002 remains IN_PROGRESS / PARTIALLY_COMPLETED. Do not close the baseline or certify the live-room route. Next: add the authenticated-unentitled denial assertion and obtain independent functional/runtime evidence; production data remains untouched.
