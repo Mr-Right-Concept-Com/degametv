@@ -148,3 +148,22 @@ All 25 incremental migration files are recorded at their exact repository versio
 - Playback, checkout, webhook, email, media, push, OTA and native device paths still require provider configuration and real sandbox/device tests. The full Deno type-check was not rerun after the final type fixes.
 
 **Release disposition:** database migrations are reconciled; provider/native/runtime certification remains incomplete. Do not describe disabled provider paths as operational.
+
+
+## Batch 12 — provider runtime readiness (2026-12-20)
+
+| Registered binding | Sandbox probe | Runtime config | Enablement |
+|---|---|---|---|
+| Paystack | HTTP 401 invalid test key | Health, checkout, verify, refund and webhook mappings present | Disabled / unhealthy |
+| Stripe | HTTP 401 | Health, Checkout Session, verification, refund and Stripe signature mappings present | Disabled / unhealthy |
+| Flutterwave | HTTP 401 invalid test key | Balance health, hosted checkout, verify-by-reference `tx_ref`, refund and `verif-hash` mappings present | Disabled / unhealthy |
+| Resend | HTTP 400 invalid test key | Domain health and email send endpoint mappings present | Disabled / unhealthy |
+| Mobile Money | Not testable | No test secret, base URL or actual vendor-specific endpoint contract | Disabled / unconfigured |
+
+The four probes were GET-only and used test Vault references. No test secret was exposed or changed. No charge, refund, payout, email or other delivery operation was created.
+
+The provider admin test path now refuses live-mode bindings and selects only test Vault credentials. Vendor health response contracts are configured per binding rather than hard-coded into the product runtime. The provider registry remains the runtime source of truth.
+
+All five registered bindings remain disabled; zero are live. Seventeen other provider capability families have no binding yet. The manual release gate now includes provider health and payment protocol contract tests, but the gate has not yet run.
+
+**Important:** current credentials are rejected, so the provider fabric is configuration-ready but not operationally certified. Existing adapter switches are runtime configuration changes without frontend rebuild; adding a new vendor protocol still requires an adapter implementation and backend deployment.
