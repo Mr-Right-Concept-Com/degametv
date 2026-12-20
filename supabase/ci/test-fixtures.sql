@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 
 INSERT INTO auth.users (
-  id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, confirmation_token,
+  id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, confirmation_token, recovery_token, email_change_token_new, email_change,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at
 ) VALUES (
   '00000000-0000-4000-8000-000000000001',
@@ -16,6 +16,9 @@ INSERT INTO auth.users (
   'ci-super-admin@example.invalid',
   crypt(gen_random_uuid()::text, gen_salt('bf')),
   now(),
+  '',
+  '',
+  '',
   '',
   '{"provider":"email","providers":["email"]}'::jsonb,
   '{"full_name":"CI Super Admin"}'::jsonb,
@@ -89,7 +92,7 @@ $$;
 
 -- Synthetic viewer journey fixture. This file is loaded only into the disposable local CI database.
 INSERT INTO auth.users (
-  id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, confirmation_token,
+  id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, confirmation_token, recovery_token, email_change_token_new, email_change,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at
 ) VALUES (
   '00000000-0000-4000-8000-000000000002',
@@ -100,6 +103,9 @@ INSERT INTO auth.users (
   crypt('ci-viewer-only-2026-12-20', gen_salt('bf')),
   now(),
   '',
+  '',
+  '',
+  '',
   '{"provider":"email","providers":["email"]}'::jsonb,
   '{"full_name":"CI Viewer"}'::jsonb,
   now(),
@@ -109,6 +115,9 @@ ON CONFLICT (id) DO UPDATE
 SET encrypted_password = EXCLUDED.encrypted_password,
     email_confirmed_at = EXCLUDED.email_confirmed_at,
     confirmation_token = EXCLUDED.confirmation_token,
+    recovery_token = EXCLUDED.recovery_token,
+    email_change_token_new = EXCLUDED.email_change_token_new,
+    email_change = EXCLUDED.email_change,
     raw_user_meta_data = EXCLUDED.raw_user_meta_data,
     updated_at = now();
 
