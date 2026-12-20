@@ -1,8 +1,16 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "npm:zod@3.25.76";
+
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
 
 const schema=z.object({
  screeningId:z.string().uuid(),
@@ -20,8 +28,8 @@ type PaymentProvider={id:string;provider_key:string;is_live:boolean;credential:s
 type AuthUser={id:string;email?:string|null};
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 const parsePaymentProvider=(value:unknown):PaymentProvider|null=>{
- if(!isRecord(value)||typeof value.id!=="string"||typeof value.provider_key!=="string"||value.is_live!==true||typeof value.credential!=="string"||!value.credential||!isRecord(value.settings)||!isRecord(value.endpoints)||typeof value.base_url!=="string")return null;
- return {id:value.id,provider_key:value.provider_key,is_live:true,credential:value.credential,settings:value.settings,endpoints:value.endpoints,base_url:value.base_url};
+ if(!isRecord(value)||typeof value.id!=="string"||typeof value.provider_key!=="string"||!providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)||typeof value.credential!=="string"||!value.credential||!isRecord(value.settings)||!isRecord(value.endpoints)||typeof value.base_url!=="string")return null;
+ return {id:value.id,provider_key:value.provider_key,is_live:value.is_live,credential:value.credential,settings:value.settings,endpoints:value.endpoints,base_url:value.base_url};
 };
 async function featureEnabled(db:TypedSupabaseClient,key:string,subject:string):Promise<boolean>{
  const {data:flag,error}=await db.from("platform_feature_controls").select("enabled,rollout_percentage,release_state").eq("feature_key",key).maybeSingle();
@@ -88,6 +96,14 @@ serve(async(req:Request)=>{
   }
   const {data:stream}=await db.from("live_streams").select("id,tenant_id,status,screening_id").eq("tenant_id",screening.tenant_id).eq("screening_id",screening.id).maybeSingle();
   if(!stream)return json(409,{error:"Live event has not been provisioned."});
+   const {data:delivery,error:deliveryError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"video_delivery"});
+   const hasSecurePlayback=!deliveryError&&Array.isArray(delivery)&&delivery.some((candidate:unknown)=>
+    isRecord(candidate)&&providerMatchesRuntimeMode(candidate.is_live,allowTestPaymentProviders)&&
+    typeof candidate.credential==="string"&&candidate.credential.length>0&&typeof candidate.base_url==="string"&&
+    isRecord(candidate.endpoints)&&typeof candidate.endpoints.playback_authorize==="string"&&
+    candidate.endpoints.playback_authorize.startsWith("/")&&!candidate.endpoints.playback_authorize.startsWith("//")&&
+    isRecord(candidate.settings)&&Array.isArray(candidate.settings.allowed_playback_origins)&&candidate.settings.allowed_playback_origins.length>0);
+   if(!hasSecurePlayback)return json(503,{error:"Secure playback is not configured for this runtime. No charge was made."});
   if(["live","combo"].includes(ticketType)&&screening.presale_enabled===false&&stream.status==="scheduled"&&(!screening.screening_date||now<Date.parse(screening.screening_date)))return json(409,{error:"Advance ticket sales are disabled for this event."});
   if(["live","combo"].includes(ticketType)&&!["scheduled","live","starting"].includes(stream.status))return json(409,{error:"Live admission is not currently available."});
   if(ticketType==="live"&&screening.access_model==="FREE")return json(409,{error:"This event is free. Claim a free pass instead of checking out."});
@@ -109,7 +125,7 @@ serve(async(req:Request)=>{
    const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"payments"});
    if(providerError||!Array.isArray(providers)||!providers.length)return json(503,{error:"No payment provider is enabled in Admin Provider Vault."});
    usable=(Array.isArray(providers)?providers:[]).map((value:unknown)=>parsePaymentProvider(value)).filter((value):value is PaymentProvider=>value!==null).filter(value=>(
-    value.is_live===true&&value.credential.length>0&&Array.isArray(value.settings.supported_currencies)&&value.settings.supported_currencies.some((item:unknown)=>item===currency)
+    providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)&&value.credential.length>0&&Array.isArray(value.settings.supported_currencies)&&value.settings.supported_currencies.some((item:unknown)=>item===currency)
     &&typeof value.endpoints.checkout_initialize==="string"&&value.endpoints.checkout_initialize.startsWith("/")&&!value.endpoints.checkout_initialize.startsWith("//")&&typeof value.endpoints.payment_verify==="string"&&value.endpoints.payment_verify.startsWith("/")&&!value.endpoints.payment_verify.startsWith("//")&&typeof value.endpoints.refund==="string"&&value.endpoints.refund.startsWith("/")&&!value.endpoints.refund.startsWith("//")
     &&(!parsed.data.method||value.provider_key===parsed.data.method)
    ));
@@ -169,8 +185,8 @@ serve(async(req:Request)=>{
   const candidate=usable[0];
   const {error:insertError}=await db.from("live_payment_orders").insert({
    tenant_id:screening.tenant_id,user_id:user?.id??null,guest_checkout:!user,screening_id:screening.id,stream_id:stream.id,
-   ticket_type:ticketType,provider:candidate.provider_key,provider_reference:reference,provider_mode:"live",email,amount_minor:minor,amount_major:convertedAmount,platform_fee_major:platformFeeMajor,currency,
-   metadata:{created_from:"viewer_checkout",guest_checkout:!user,provider_mode:"live",country_code:countryCode,source_currency:pricingCurrency,base_amount:baseAmount,early_bird_reserved:earlyBirdReserved},
+   ticket_type:ticketType,provider:candidate.provider_key,provider_reference:reference,provider_mode:candidate.is_live?"live":"test",email,amount_minor:minor,amount_major:convertedAmount,platform_fee_major:platformFeeMajor,currency,
+   metadata:{created_from:"viewer_checkout",guest_checkout:!user,provider_mode:candidate.is_live?"live":"test",country_code:countryCode,source_currency:pricingCurrency,base_amount:baseAmount,early_bird_reserved:earlyBirdReserved},
   });
   if(insertError){if(earlyBirdReserved)await db.rpc("release_event_early_bird_slot",{p_provider_reference:reference});return json(503,{error:"Could not create a secure ticket order. No charge was made."});}
   let checkoutUrl:string|null=null,selected:PaymentProvider|null=null,selectedCheckoutId:string|null=null;
@@ -205,7 +221,7 @@ serve(async(req:Request)=>{
    }catch{await markProviderHealth(db,provider.id,'unhealthy','Checkout provider did not respond.');continue;}
   }
   if(!selected||!checkoutUrl){await db.from("live_payment_orders").update({status:"failed"}).eq("provider_reference",reference);if(earlyBirdReserved)await db.rpc("release_event_early_bird_slot",{p_provider_reference:reference});return json(502,{error:"No configured payment provider accepted checkout. No charge was made."});}
-  const {error:updateError}=await db.from("live_payment_orders").update({provider:selected.provider_key,provider_checkout_id:selectedCheckoutId,provider_mode:"live",metadata:{created_from:"viewer_checkout",guest_checkout:!user,provider_mode:"live",country_code:countryCode,source_currency:pricingCurrency,base_amount:baseAmount,early_bird_reserved:earlyBirdReserved,checkout_created_at:new Date().toISOString()}}).eq("provider_reference",reference);
+  const {error:updateError}=await db.from("live_payment_orders").update({provider:selected.provider_key,provider_checkout_id:selectedCheckoutId,provider_mode:selected.is_live?"live":"test",metadata:{created_from:"viewer_checkout",guest_checkout:!user,provider_mode:selected.is_live?"live":"test",country_code:countryCode,source_currency:pricingCurrency,base_amount:baseAmount,early_bird_reserved:earlyBirdReserved,checkout_created_at:new Date().toISOString()}}).eq("provider_reference",reference);
   if(updateError)return json(503,{error:"Checkout was created but its order record could not be finalized. Contact support before retrying."});
   return json(200,{success:true,checkoutUrl,reference,screeningTitle:screening.title,amount:convertedAmount,currency,provider:selected.provider_key});
  }catch(error:unknown){
