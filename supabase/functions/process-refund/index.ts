@@ -3,10 +3,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { buildPaymentRefundRequest, parsePaymentRefundResponse } from "../_shared/payment-refund-adapter.ts";
 const allowTestPaymentProviders = allowsTestPaymentProviders({
-  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
-  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
-  runtimeUrl: Deno.env.get("SUPABASE_URL"),
-  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
+  runtimeUrl: Deno.env.get("SUPABASE_URL") ?? null,
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
 });
 
 const Body=z.object({ticketId:z.string().uuid().optional(),contributionId:z.string().uuid().optional(),reason:z.string().trim().min(3).max(500),requestedBy:z.string().uuid().optional()}).strict().refine(v=>Boolean(v.ticketId)!==Boolean(v.contributionId));
@@ -19,7 +19,7 @@ type PaymentOrder={provider:string;provider_mode:string;provider_reference:strin
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json({error:"Method not allowed."},405);
- const url=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),authorization=req.headers.get("Authorization");
+ const url=Deno.env.get("SUPABASE_URL") ?? null,anon=Deno.env.get("SUPABASE_ANON_KEY"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),authorization=req.headers.get("Authorization");
  if(!url||!anon||!service||!authorization?.startsWith("Bearer "))return json({error:"Authentication required."},401);
  const parsed=Body.safeParse(await req.json().catch(()=>null));
  if(!parsed.success)return json({error:"A ticket id and refund reason are required."},400);
