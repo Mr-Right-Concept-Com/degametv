@@ -44,6 +44,7 @@ export default function MyTickets() {
         setLoading(false);
         return;
       }
+      setTickets([]);
       setLoading(true);
       try {
         const { error: claimError } = await supabase.rpc('claim_guest_tickets');
