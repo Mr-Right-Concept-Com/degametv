@@ -115,14 +115,21 @@ INSERT INTO public.content (
   'CI Viewer Journey',
   'ci-viewer-journey-content',
   'movie',
-  'published',
+  'draft',
   'tvod',
-  'PUBLISHED'
+  'DRAFT'
 )
 ON CONFLICT (id) DO UPDATE
 SET tenant_id = EXCLUDED.tenant_id, title = EXCLUDED.title, slug = EXCLUDED.slug,
-    type = EXCLUDED.type, status = EXCLUDED.status, monetization = EXCLUDED.monetization,
-    lifecycle_state = EXCLUDED.lifecycle_state, updated_at = now();
+    type = EXCLUDED.type, monetization = EXCLUDED.monetization, updated_at = now();
+
+-- Exercise the same valid lifecycle transitions as production; never insert published content directly.
+UPDATE public.content SET lifecycle_state = 'REVIEW'
+WHERE id = '00000000-0000-4000-8000-000000000102' AND lifecycle_state = 'DRAFT';
+UPDATE public.content SET lifecycle_state = 'APPROVED'
+WHERE id = '00000000-0000-4000-8000-000000000102' AND lifecycle_state = 'REVIEW';
+UPDATE public.content SET lifecycle_state = 'PUBLISHED', status = 'published'
+WHERE id = '00000000-0000-4000-8000-000000000102' AND lifecycle_state = 'APPROVED';
 
 INSERT INTO public.screenings (
   id, tenant_id, content_id, title, slug, screening_date, status, lifecycle,
