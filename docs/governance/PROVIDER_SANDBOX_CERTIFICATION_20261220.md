@@ -96,10 +96,14 @@ All configuration below is stored in the existing provider binding records and r
 | Paystack SHA-512 webhook signature fix | `67cc74fb7ea80d4464a27830bb447f54ef5bc0e0`; `payment-webhook` v469, `payment-status` v462, `process-live-payment` v431 |
 | Health contract shared by payment adapter factory | `cee148c26d028d9fb4414a94f9120ea075fd364b`; `payment-webhook` v468 and `process-live-payment` v431 |
 | Provider health adapter unit tests | `5d5b42b51e39f31827f3fbe940f6ed9ff3760a0f`; `be709e2620870cf46a1aacad577a5f2720a905e6` |
+| Provider admin JWT verification config | `0532b576d48841c086ee70e4813ae4e865b76ce8` |
+| Flutterwave verification-by-reference test corrected to `tx_ref` query mapping | `7d41633542c999278e99c0a1cecd63c5e351470b` |
 | Payment checkout, webhook signature, verification and refund contract tests | `1691a073dcc97f3af68a0a11ff948006fbc5c7b8` |
 | Manual release gate includes provider health and payment adapter tests | `ba47dcefa292a6e15af0a563d2ef9d3cc5b170af`; `541a83c759546ab5a6421d0321db1df4fa8edd88` |
 
 The new Deno contract suites are included in the manual `migration-replay-reconciled` release gate. The workflow was not dispatched in this session, so these tests are committed but not yet executed. Do not claim compile/test certification until the manual gate succeeds.
+
+The deployed `admin-provider-control` is now confirmed at v435 with platform JWT verification enabled; its handler additionally validates the user and `super_admin` role. `payment-webhook` remains JWT-disabled by design because it validates the provider's signed webhook. `payment-status` and `process-live-payment` remain JWT-disabled for guest checkout/status paths and perform their own request/order checks.
 
 ## Remaining certification blockers
 
