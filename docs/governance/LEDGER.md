@@ -1703,3 +1703,5 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - T1: NOT RUN in this session (no terminal/runtime execution capability used). T2: NOT RUN for these commits; no matching workflow run was visible. Earlier workflow `50571455108` is not evidence for these later commits.
 - No migrations, production content, entitlements, payment bindings, secrets, customer data, email delivery or provider settings changed.
 - Stage 1/2 overall: PARTIALLY_COMPLETED / BLOCKED on explicit external prerequisites and incomplete audit coverage. No Stage 3+ completion is claimed.
+
+- Follow-up workflow path-filter correction: `.github/workflows/tanstack-dependency-preflight.yml` commit `342eedf7937bd6e1d00bc4f7c339706a4c14d909` adds the workflow file to its own push path filters, so later workflow-only edits can trigger the preflight. GitHub Actions still shows no run for this commit at the time of final read-back; demo test T1/T2 remains NOT RUN.
