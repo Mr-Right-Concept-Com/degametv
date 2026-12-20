@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@/lib/routing/router-compat";
-import { Film, LayoutDashboard, DollarSign, ExternalLink, BarChart3, Megaphone, Users, PlusCircle, CalendarDays, UserRound, Radio, Building2 } from 'lucide-react';
+import { Film, LayoutDashboard, DollarSign, ExternalLink, BarChart3, Megaphone, Users, PlusCircle, CalendarDays, UserRound, Radio, Building2, CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useBranding } from '@/components/branding/BrandingProvider';
 
@@ -15,6 +15,7 @@ const navItems = [
   { label: 'Fan Blast', href: '/studio/fan-blast', icon: Megaphone },
   { label: 'Analytics', href: '/studio/analytics', icon: BarChart3 },
   { label: 'Wallet & Earnings', href: '/studio/earnings', icon: DollarSign },
+  { label: 'Membership & Plans', href: '/studio/membership', icon: CreditCard },
 ];
 
 interface StudioSidebarProps { onNavigate?: () => void; }
