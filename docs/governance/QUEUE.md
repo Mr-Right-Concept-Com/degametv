@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-VIEWER-001` — Stage 2 viewer journey active on a safe, independent slice; `DEG-BASE-002` remains open for exact migration reconciliation, full route-component audit and runtime evidence. The 2026-12-19 11-slice batch is closed (run `50532192030` PASS); do not reopen it.
+**Current cursor:** `DEG-VIEWER-001` — source implementation PARTIAL; T2 preflight passed on checkout `6d8047702a603ea4926f427d30fee8f60ef8b058`, while exact-current-HEAD recheck remains pending. T4/T5 are NOT TESTED. `DEG-BASE-002` remains open. The 2026-12-19 11-slice batch is closed (run `50532192030` PASS); do not reopen it.
 
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
@@ -12,12 +12,22 @@
 
 1. **DEG-BASE-002 — Current-head source/control reconciliation:** IN PROGRESS. Snapshot is recorded in [the 2026-12-20 inventory](../product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md) and [current source-of-truth overlay](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md). Remaining: exact remote migration-content/hash mapping; complete source-level acceptance across all 82 web route files; full Expo tree/device audit; current runtime/domain tests; deployed/source function hash/behavior parity; provider behavioral proof. Do not mark baseline closed until these are dispositioned.
 2. **DEG-DB-A2-001 — Migration-history reconciliation:** BLOCKED on exact remote SQL/hash evidence. Current read-only facts: 286 local SQL files (8 active, 278 archive), 283 remote ledger rows, three duplicate local prefixes. Preserve files and ledger; no db push/repair/reset/history mutation/production DDL.
-3. **DEG-VIEWER-001 — Unified viewer entitlement and My Seats:** ACTIVE, independent of the migration-history blocker under ADR-021. Read-only schema evidence confirms `user_ticket_entitlements` includes screening and live rows. First confirm view security/grants and exact source contract, then update web My Seats and `GET /api/public/passes`/Expo Passes to use the canonical view. Preserve separate VOD `watch_code` resolution; never equate it with `ticket_code`. No test payments or mutation of real tickets.
+3. **DEG-VIEWER-001 — Unified viewer entitlement and My Seats:** PARTIALLY IMPLEMENTED. Web My Seats and `GET /api/public/passes`/Expo Passes now read canonical live entitlements from `user_ticket_entitlements`; Expo response supports upcoming/revoked states and omits ticket/watch codes. Existing VOD watch-code lookup remains separate. PG read-only preflight confirmed security-invoker view, authenticated SELECT and anon denial. Workflow `50571455108` passed build/typecheck/SSR/PWA/authenticated-navigation on checkout `6d804...`; subsequent small edits are on current HEAD and need exact-head T2. T4/T5 NOT TESTED; view currently has zero rows. No test payments or ticket mutations.
 4. **DEG-VIEWER-002 — Discovery/event runtime:** after entitlement read-path slice, re-prove `/api/public/whats-on` and event detail at current runtime, then complete discovery/event details against real catalogue data.
 5. **DEG-VIEWER-003 — Guest checkout/payment/receipt/claim:** verify quote/hold → provider-confirmed payment → idempotent pass → receipt → claim/recovery → entry using existing contracts; provider-disabled state is a hard external blocker, not a mock success.
 6. Continue Stage 3 Creator Studio, Stage 4 canonical live room, Stage 5 Expo parity, Stage 6 operations and Stage 7 launch acceptance in the dependency order in the current overlay.
 
 The previous queue rows and batch records remain historical. ADR-021 permits independent safe product slices while the baseline/migration/mobile audit remains open; it does not authorize destructive production tests or external financial/provider actions.
+
+### Current Stage 2 evidence and next eligible work
+
+- Current main HEAD: `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
+- `DEG-VIEWER-001` source commits: `7b81a1f4e12273b50c13ae0cfc5c728e03d6432e`, `6d8047702a603ea4926f427d30fee8f60ef8b058`, `aad7ce42114b707df389948123c90414e78551ca`, `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
+- The 2026-12-20 public catalogue read-back returned five screenings, all past, zero upcoming. The entitlement view returned zero rows. Payment binding is disabled/non-live/health unknown. No live purchase or entry E2E can be executed without safe event/provider readiness.
+- `LiveGuestClaim` still requires sign-in and `authorize-live-playback` requires authenticated Supabase Auth. Track guest live entry as an explicit gap; do not bypass the current entitlement/claim contract.
+- Next: exact-current-HEAD T2 preflight; then re-prove discovery/event API runtime. Guest checkout/payment/receipt/claim/entry remains blocked on a configured approved provider and upcoming event data. Do not proceed to Stage 3 as though Stage 2 were complete.
+- The first five-file cross-surface commit deviated from the single-file-per-commit repository instruction; no history rewrite. All subsequent corrections must be one-file commits.
+
 
 ## Authoritative scope
 
