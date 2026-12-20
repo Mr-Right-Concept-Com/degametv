@@ -97,8 +97,8 @@ Deno.serve(async req => {
     if(p.capability==="media_transcoder"&&!endpoint("transcode"))return json({error:"Media transcoder providers require a transcode endpoint."},400);
     if(p.capability==="cdn"&&(!endpoint("signed_url")||!endpoint("purge")))return json({error:"CDN adapters require sign_url and purge endpoints."},400);
     if(p.capability==="drm"&&!endpoint("license"))return json({error:"DRM adapters require a license endpoint."},400);
-    if(p.capability==="sms"&&!endpoint("send_sms"))return json({error:"SMS adapters require a send_sms endpoint."},400);
-    if(p.capability==="push"&&!endpoint("send_push"))return json({error:"Push adapters require a send_push endpoint."},400);
+    if(p.capability==="sms"&&!endpoint("send"))return json({error:"SMS adapters require a send_sms endpoint."},400);
+    if(p.capability==="push"&&!endpoint("send"))return json({error:"Push adapters require a send_push endpoint."},400);
     if(p.capability==="geolocation"&&!endpoint("lookup"))return json({error:"Geolocation adapters require a lookup endpoint."},400);
     if(p.capability==="analytics"&&!endpoint("ingest"))return json({error:"Analytics adapters require an ingest endpoint."},400);
     if(p.capability==="ai_text"&&!endpoint("completion"))return json({error:"AI text adapters require a completion endpoint."},400);
