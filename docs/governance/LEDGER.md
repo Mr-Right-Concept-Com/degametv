@@ -2576,3 +2576,25 @@ The four bindings are recorded unhealthy. The generic Mobile Money binding has n
 - Existing vendor changes are runtime-configurable without a frontend rebuild; genuinely new protocols still require a server adapter and one backend deployment.
 
 **Recorded provider disposition:** SOURCE/CONFIGURATION HARDENED; current test credentials rejected; Mobile Money unconfigured; provider operational certification remains blocked.
+
+
+### Batch 12 follow-up source/configuration and governance commits
+
+| Change | Commit |
+|---|---|
+| Health matcher wired into provider control | `284ff7e97d96213b55ccdea9c54e5640372ef0d6` |
+| Provider health matcher test | `be709e2620870cf46a1aacad577a5f2720a905e6` |
+| Provider settings type narrowing | `4a3e9cd53ab36f574a1728615f29e22dfb240b97` |
+| Payment adapter factory uses configured health matcher | `cee148c26d028d9fb4414a94f9120ea075fd364b` |
+| Supabase provider-admin JWT verification config | `0532b576d48841c086ee70e4813ae4e865b76ce8` |
+| Flutterwave verification-by-reference contract test | `7d41633542c999278e99c0a1cecd63c5e351470b` |
+| Provider certification report final evidence update | `3d40574fcf1e1bb17948e78b671af7b177a14d73` |
+| STATE provider/JWT follow-up | `87e2c4ca6fc98910523dd14c5860ee2f7df0be07` |
+| Provider audit evidence update | `f02ecf172dc2aca8332bf10b9d6bff8b4719dcec` |
+| Runtime wiring matrix provider readiness | `d95c75ec7841f9783d94ca41480f0af421aeadf0` |
+| QUEUE provider certification follow-up | `e32a7d8dd91feef885c059faaca9e48362ea5791` |
+| Earlier Batch 12 LEDGER follow-up | `35236c0aee015bae2e030066ab8be26bad9b9b93` |
+
+The deployed provider admin function was re-read from Supabase after deployment: v435, ACTIVE, `verify_jwt=true`, with the sandbox-only credential guard and configurable health matcher present in deployed source. Payment webhook v469, payment status v462 and process-live-payment v431 were also re-read; deployed source includes the Paystack SHA-512 correction and the shared payment health matcher where applicable.
+
+The provider health and payment adapter Deno suites remain committed but unexecuted because the manual release workflow was not dispatched. Current test credentials remain rejected, and all bindings remain disabled.
