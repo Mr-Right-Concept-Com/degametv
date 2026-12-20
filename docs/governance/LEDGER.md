@@ -2006,3 +2006,44 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - All changed source files were fetched again from `main` for blob/read-back confirmation.
 - Supabase inspection was read-only: subscription columns, enum states, user/plan RLS and absence of subscription-named lifecycle RPCs were inspected. No DDL/DML or migration action.
 - No local build/typecheck, device test, authenticated T1/T2 or ADR-017 runtime suite. No deployment, payment, refund, payout or provider activation. Paystack remains disabled.
+
+## BATCH3 — Screen, payout, moderation and mobile reconciliation (2026-12-20)
+
+### Screen 12 — Creator dashboard / analytics review
+- **Files inspected:** `src/pages/studio/StudioDashboard.tsx` and `src/pages/admin/analytics/AnalyticsDashboard.tsx`.
+- Existing creator dashboard reads creator-scoped content and the server `wallet_balance_by_currency` RPC; it has loading, empty, partial-error and retry states and preserves `pendingOrganizationPageBinding`. No hardcoded/mock KPI values were found. Admin analytics uses a validated response schema and loading/error/retry/empty states.
+- **Disposition:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE based on existing source; no redundant edit.
+
+### Screen 15 — Earnings and wallet
+- **File:** `src/pages/studio/StudioEarnings.tsx`; commit `00f8e0a72d4d1ff6f12840d9026eeb18b1760477`.
+- Clarifies that server-side request handling must re-evaluate payout eligibility, fees, reserves, country and provider readiness. Requested/approved is not paid; only verified provider settlement can confirm payment. Existing readouts use the wallet balance RPC and immutable-ledger-oriented backend surface, not a client sum of transactions.
+- **Disposition:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE for UI safeguards. Do not infer provider activation or payout execution.
+
+### Screen 16 — Admin Mission Control / God Mode
+- **File:** `src/pages/admin/Godmode.tsx`; commit `af0905e3818294eac18ff249150f26b2cf977ec0`.
+- Adds explicit confirmations before privileged wallet adjustment, platform setting mutation, event lifecycle action, impersonation-link creation and banner deletion. Existing protected admin route retained.
+- **Disposition:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE for confirmation UX only. Edge Function session/role revalidation, audit records and fail-closed behavior require T2/PG/runtime proof.
+
+### Screen 17 — Verification and moderation
+- **File:** `src/components/admin/CreatorVerificationPanel.tsx`; commit `8e384b6e26c5817905cb0b173115a5264c249ec6`.
+- Adds confirmation before rejection, suspension and appeal resolution. Existing required decision reason and server Edge Function request remain.
+- **Disposition:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE for confirmation UX only. Identity/business verification and Trust/Paid/Merit badge state transitions are not certified.
+
+### Admin payout controls
+- **File:** `src/pages/admin/Payouts.tsx`; commit `faceb9ff08bbe7e35ff5af94df3dea120156ad35`.
+- Adds explicit confirmation before approve/reject withdrawal and Studio application status changes. UI continues to state approval is not payment confirmation.
+- **Disposition:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
+
+### Mobile client and OTA record
+- **File:** `docs/governance/ADR-023-MOBILE-CLIENT-AND-OTA-RECONCILIATION.md`; commit `ca6cdec2cf48941f00af57fd7cfa017d066aa585`.
+- Inspected `expo/app.json`: no OTA updates or runtimeVersion policy. `expo/eas.json` does not exist. No endpoint, secret, project ID, channel or vendor configuration was fabricated.
+- Flutter remains preserved; ADR records it as a supported-client codebase during coexistence while API/identity parity remains unverified. No Flutter source file was modified or deleted.
+- **Disposition:** OTA PROPOSAL-DEPENDENT / NOT CONFIGURED; Flutter coexistence documented, parity NOT VERIFIED.
+
+### Slice 7 seat-selection follow-through
+- Recursive source-tree inspection found no dedicated seat-selection / `reserve_screening_seat` UI component path. Existing checkout remains `src/pages/BuyTicket.tsx`; archived SQL artifact `supabase/migrations_legacy_archive/20261216020000_canonical_live_chat_polls_and_seat_reservations.sql` is not proof of current UI wiring.
+- **Disposition:** IN PROGRESS. Hold-expiry/retry recovery remains a source gap.
+
+### Verification and safety boundary
+- Each changed source file was committed independently to `main`. No local build/typecheck, device run, T1/T2, PG behavioral suite, authenticated runtime or T3–T5 evidence was produced. All source edits remain SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
+- No production DB mutation, migration application/history edit, deployment, payment, refund, payout, provider activation or Flutter deletion. Paystack remains disabled/non-live.
