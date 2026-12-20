@@ -37,7 +37,7 @@ export function createPaymentProviderAdapter(providerKey:string, protocolKey:"pa
    const event=normalizePaymentWebhookEvent(protocolSettings(config),providerKey,payload);
    const data=isRecord(payload)&&isRecord(payload.data)?payload.data:{};
    const object=isRecord(data.object)?data.object:data;
-   const amount=Number(object.amount??object.amount_total??0);
+   const amount=Number(object.amount_minor??object.amount??object.amount_total??0);
    const currency=String(object.currency??"").toUpperCase();
    const eventType=event.eventName;
    return {eventType,orderId:null,reference:event.reference??"",amountMinor:protocolKey==="flutterwave"?minorAmount(amount,currency):amount,currency,status:normalizedStatus(eventType===expectedPaymentSuccessEvent(protocolSettings(config),providerKey)?"paid":String(object.status??"pending")),rawId:event.transactionId};
