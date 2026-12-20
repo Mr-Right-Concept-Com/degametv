@@ -9,6 +9,11 @@ REVOKE ALL ON FUNCTION public.escalate_breached_support_tickets(integer)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.escalate_breached_support_tickets(integer) TO service_role;
 REVOKE ALL ON TABLE public.payment_refunds FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.platform_security_alerts FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.get_media_worker_secret() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_media_worker_secret() TO service_role;
+REVOKE ALL ON FUNCTION public.get_media_transcoder_callback_secret() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_media_transcoder_callback_secret() TO service_role;
 REVOKE ALL ON FUNCTION public.store_creator_vault_material(uuid,text,text)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.store_creator_vault_material(uuid,text,text) TO service_role;
@@ -148,6 +153,11 @@ REVOKE ALL ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,text,bigint,numeric,numeric,text,text,text,text,text)
   TO service_role;
+
+-- Every public SECURITY DEFINER routine pins pg_temp last in its search path.
+ALTER FUNCTION public.cast_screening_poll_vote(uuid,uuid) SET search_path TO public, pg_temp;
+ALTER FUNCTION public.release_expired_seat_holds() SET search_path TO public, pg_temp;
+ALTER FUNCTION public.reserve_screening_seat(uuid,uuid,uuid,uuid,uuid,uuid,integer) SET search_path TO public, pg_temp;
 
 -- Retire the provider-specific compatibility RPCs and tables. Refuse to discard
 -- any configured provider or tenant gateway; a populated legacy installation
