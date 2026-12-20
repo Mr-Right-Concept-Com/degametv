@@ -1670,3 +1670,25 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Stage 1 disposition:** current baseline inventory/control reconciliation recorded; exact migration-content mapping, full route component acceptance, full Expo/device audit, runtime/domain checks, provider behavioral proof and deployed/source function content parity remain open. Do not mark the entire Stage 1 technical audit closed.
 - **Stage 2 activation:** `DEG-VIEWER-001` active as an independent, safe slice under ADR-021. First confirm view security/grants and then unify web My Seats and Expo Passes with the canonical entitlement view. Do not synthesize ticket/payment data or expose a ticket code as a watch code.
 - **Verification labels:** T1 read-back of repository artifacts and PG read-only schema/ledger observations recorded. T2/T4/T5 for the newly active viewer slice are NOT TESTED. No provider activation, payment/refund, customer communication, Edge Function deployment or production mutation.
+
+
+## 2026-12-20 — DEG-VIEWER-001 canonical screening/live pass read path
+
+- **Scope:** Stage 2 viewer pass inventory, My Seats and Expo Passes. No schema migration or database write.
+- **Source changes:**
+  - `src/routes/api/public/passes.ts` reads the caller-scoped `user_ticket_entitlements` view, then resolves event metadata from `public_screenings_catalog`.
+  - `src/lib/api-schemas/passes.ts` maps screening and live entitlement rows to pass summaries, including upcoming, expired, refunded and revoked states.
+  - `expo/lib/api.gen.ts` and `expo/app/(tabs)/passes.tsx` understand the expanded pass status contract.
+  - `src/pages/UserDashboard.tsx` adds live-pass rows from the canonical entitlement view while preserving the existing screening-ticket/watch-code lookup for VOD.
+  - Native API output does not expose `ticket_code` or `watch_code`. Upcoming passes route to event detail; active passes with stream IDs route to the existing live player.
+- **Commits:** feature `7b81a1f4e12273b50c13ae0cfc5c728e03d6432e`; nullable event-ID type fix `6d8047702a603ea4926f427d30fee8f60ef8b058`; upcoming route correction `aad7ce42114b707df389948123c90414e78551ca`; security comment `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
+- **T1:** exact GitHub source read-back completed for the changed files and corrections.
+- **T2:** first attempt `50571455108` failed TypeScript because the public screening catalog view's `id` is nullable. Corrected the type. The failed job was rerun and succeeded: production build PASS, TypeScript PASS, Nitro SSR/PWA smoke PASS, Playwright authenticated-navigation E2E PASS (1 passed). Rerun checkout SHA was `6d8047702a603ea4926f427d30fee8f60ef8b058`. Two later small commits (`aad7...`, `b585...`) were not in that checkout; current HEAD exact preflight remains pending.
+- **T3/PG:** read-only evidence: `user_ticket_entitlements` has `security_invoker=true`; authenticated SELECT privilege true; anon SELECT privilege false. View definition includes both screening and live ticket branches. No migration, DDL or data mutation.
+- **T4:** NOT TESTED — no entitlement rows exist in the view; no real/synthetic ticket was created. Feature-specific authenticated API and pass lifecycle tests remain open.
+- **T5:** NOT TESTED — no authenticated browser/native device live pass journey executed.
+- **Runtime/data blockers:** public catalogue has 5 screenings, all past and zero upcoming. Current payments provider binding is disabled, non-live and health unknown. Do not execute test charges or claim checkout success.
+- **Known guest gap:** `LiveGuestClaim` requires sign-in; `authorize-live-playback` requires a signed-in Supabase user. Guest live entry remains unimplemented/unverified.
+- **Governance deviation:** the initial cross-surface implementation used one five-file commit, contrary to the repo's single-file-per-commit instruction. Published history was not rewritten. Follow single-file commits going forward.
+- **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. This is not completion of the viewer journey or Stage 2.
+
