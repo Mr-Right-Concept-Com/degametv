@@ -98,6 +98,7 @@ jobs:
             supabase/functions/process-refund/index.ts \
             supabase/functions/get-playback-url/index.ts \
             supabase/functions/authorize-live-playback/index.ts \
+            supabase/functions/resolve-live-stream-screening/index.ts \
             supabase/functions/ci-test-environment/index.ts \
             supabase/functions/admin-test-environment/index.ts \
             supabase/functions/test-media-provider/index.ts \
