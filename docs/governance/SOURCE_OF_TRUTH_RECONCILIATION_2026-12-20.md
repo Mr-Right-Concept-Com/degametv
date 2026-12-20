@@ -26,7 +26,7 @@ No screen, route, commit, migration file, workflow, API, deployed function or pr
 
 ## 2. Exact current source baseline
 
-- Main HEAD observed: `a8319d61e1325bf60b0403a35f55f6ddf1bca516` (final 11-slice batch closure).
+- Last code-source HEAD: `b585aa2fcb45fe0c382a9e329a98594a3829a0d5` (later commits update governance documents only).
 - The 19 December 11-slice batch is closed. Workflow `50532192030` succeeded for TanStack route generation, import inventory, lockfile/clean install, production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E.
 - Feature-specific T4/T5 remains open for checkout/payment return, My Seats, content error/not-found, dashboard identity switching, team permissions, payout/refund ownership, accessibility and live encoder journeys.
 - The current repository has 82 `src/routes/**` route files and six public API route files. The complete path inventory is in the 2026-12-20 product inventory.
@@ -91,7 +91,16 @@ Connected canonical project: `dxijsbbdtwtbwdaajiyn`, status `ACTIVE_HEALTHY`, Po
 Baseline snapshot and control reconciliation have been recorded in the current inventory and governance documents. The following Stage 1 items remain explicitly open: exact migration-content mapping; full route-component acceptance across all 82 route files; complete Expo source/device audit; runtime/public-domain tests; deployed/source Edge Function content parity; provider adapter behavioral proof. Do not represent these as complete.
 
 ### Stage 2 — Viewer journeys (active)
-Start with `DEG-VIEWER-001`: reconcile web My Seats and Expo Passes against `user_ticket_entitlements` so both screening and live ticket entitlements are represented without leaking or inventing watch codes. First verify view security/grants and output contract; no schema change should be assumed. Then complete discovery, event detail, guest checkout, payment confirmation, canonical pass, receipt, claim/recovery, entry, live/replay and failure recovery.
+**DEG-VIEWER-001 source implementation:** web My Seats and Expo Passes now read canonical live entitlements from `user_ticket_entitlements`; the Expo response supports active/upcoming/expired/refunded/revoked states and omits ticket/watch codes. Existing VOD watch-code resolution remains separate.
+
+- **T1:** source read-back PASS.
+- **T2:** workflow `50571455108` rerun SUCCESS on checkout `ce376dacb8e7338eb3a8cd9f60e6db37a6cae20d`, which contains code-source HEAD `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`. Production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E (1 passed) all PASS.
+- **T3/PG:** read-only view check PASS: `security_invoker=true`; authenticated SELECT true; anon SELECT false. No schema/data writes.
+- **T4/T5:** NOT TESTED. Entitlement view has zero rows; no real/synthetic ticket was created.
+- **Runtime constraints:** public catalogue has five screenings, all past and zero upcoming. Current payments binding is disabled/non-live/health unknown. No test charge or fake success.
+- **Guest live claim:** current `LiveGuestClaim` requires sign-in and `authorize-live-playback` requires an authenticated user. Whether accountless live entry is required remains an open product acceptance decision; do not bypass the canonical claim/entitlement contract.
+
+Next: re-prove discovery/event runtime; then guest checkout/payment/receipt/claim/entry and live/replay. These T4/T5 journeys cannot close until upcoming event data and an approved, operational provider capability are available.
 
 ### Stage 3 — Creator Studio
 Creator onboarding, verification, dashboard, content creation, event creation, publishing, Pages, team permissions, live broadcasting, earnings and withdrawals. Reuse canonical identity, Studio, rights/QC, Page and ledger contracts.
