@@ -8,12 +8,16 @@ on:
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "supabase/config.toml"
+      - "supabase/functions/**"
+      - "tests/unit/**"
       - ".github/workflows/migration-replay-reconciled.yml"
   pull_request:
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "supabase/config.toml"
+      - "supabase/functions/**"
+      - "tests/unit/**"
       - ".github/workflows/migration-replay-reconciled.yml"
   workflow_dispatch:
 permissions:
@@ -30,6 +34,9 @@ jobs:
       DEGAME_EVIDENCE_DIR: artifacts/migration-replay
     steps:
       - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - uses: supabase/setup-cli@v1
         with:
           version: 2.75.0
@@ -50,6 +57,21 @@ jobs:
           fi
           mkdir -p "$DEGAME_EVIDENCE_DIR"
           ls -1 supabase/migrations/*.sql | tee "$DEGAME_EVIDENCE_DIR/migrations.txt"
+      - name: Type-check payment, playback and test-environment functions
+        run: |
+          deno check \
+            supabase/functions/process-payment/index.ts \
+            supabase/functions/process-live-payment/index.ts \
+            supabase/functions/list-payment-methods/index.ts \
+            supabase/functions/personal-wallet-topup/index.ts \
+            supabase/functions/payment-status/index.ts \
+            supabase/functions/payment-webhook/index.ts \
+            supabase/functions/process-refund/index.ts \
+            supabase/functions/get-playback-url/index.ts \
+            supabase/functions/authorize-live-playback/index.ts \
+            supabase/functions/ci-test-environment/index.ts \
+            supabase/functions/admin-test-environment/index.ts
+
       - name: Verify isolated payment-mode guard
         run: node --test tests/unit/payment-provider-mode.test.mjs
       - name: Start the local database
