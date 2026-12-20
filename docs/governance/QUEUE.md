@@ -1306,3 +1306,14 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Committed review-only proposal `docs/proposals/canonical_pages_and_follows.sql` at `22a7709721d597843463f8b208ef325ff4faf1da`. It specifies a canonical Page/Organization, scoped membership/revocation, follows graph and security-invoker catalogue view extensions. SQL is commented proposal text only; no production DDL executed.
 - Batch 1D slices 6, 7, 8, 10 and 12 remain NOT SOURCE-COMPLETE; source changes were not made. Slices 5 and 11 remain blocked on approval/reconciliation of the canonical Page/follow contract.
 - Next eligible source work must be based on exact existing contracts, one file per main commit, with exact-head readback. Runtime evidence remains required under ADR-017. Paystack remains disabled; no payment simulation or financial mutation.
+
+
+
+## 2026-12-20 — Batch 1E direct-source disposition
+
+- Slice 10: SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Commit `484d7e6b8a267dcd6486e010a84c3b9bc014f508` hardens chat author identity, poll authentication and moderation denial messaging in `src/services/screeningCommunity.ts`.
+- Slice 6: public pass API already explicitly selects only safe entitlement fields and maps to a response schema without ticket/watch codes; preserve separate secure VOD watch-code entry. No redundant edit; still requires exact-head API/UI and security tests.
+- Slice 8: Expo Passes already maps Active/Upcoming/Expired/Refunded/Revoked and provides loading, sign-in, empty, failed/retry and pull-to-refresh states. No redundant edit; still requires exact-head web/native parity and device tests.
+- Slice 7: checkout has a safe no-enabled-payment-method state and confirmation polling, but seat-hold expiry/retry and verified guest-order/refund idempotency recovery are not implemented/proven in the inspected UI. Keep IN PROGRESS.
+- Slice 12: no current Membership/Subscription UI consumer of `subscription_plans` and `subscriptions` was located. Keep BLOCKED pending locating/establishing the canonical route and lifecycle contract; do not fabricate purchase success.
+- No database writes, deployments, payment/refund/payout, provider activation or migration changes. Paystack remains disabled.
