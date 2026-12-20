@@ -90,6 +90,20 @@ END
 $$;
 
 
+-- Disposable CI only: permit the isolated in-network HTTP contract provider.
+-- Production migrations retain the HTTPS-only provider URL constraint unchanged.
+ALTER TABLE public.service_provider_bindings
+  DROP CONSTRAINT IF EXISTS service_provider_bindings_base_url_check;
+ALTER TABLE public.service_provider_bindings
+  ADD CONSTRAINT service_provider_bindings_base_url_check
+  CHECK (
+    base_url IS NULL
+    OR (
+      (base_url ~ '^https://' AND base_url !~* '^https://[^/]*@')
+      OR base_url IN ('http://de-game-ci-playback:3000', 'http://127.0.0.1:3000')
+    )
+  );
+
 -- Synthetic viewer journey fixture. This file is loaded only into the disposable local CI database.
 INSERT INTO auth.users (
   id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, confirmation_token, recovery_token, email_change_token_new, email_change,
