@@ -1666,3 +1666,12 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Read-only PG exposes all 283 remote migration SQL statement arrays. Name/path mapping found 263 unique local file candidates, 4 ambiguous multi-candidate rows and 16 no-direct-candidate rows (12 unnamed + 4 named unmatched).
 - Only 146/263 unique name matches share exact local/remote version prefixes; 117 differ. Matching names or timestamps do not establish identical migration bodies. Full SQL statement/file semantic reconciliation is now possible but not complete.
 - Preserve migration files and live ledger. No DDL, db push, reset, renumbering or history repair.
+
+
+## 2026-12-20 — Migration body spot-check results
+
+- One remote named migration (`limit_checkout_to_verified_paystack_adapter`) is an exact body match to a local archive candidate despite a version/name mismatch.
+- One remote payment-return-origin migration has no corresponding local SQL file; it wrote a preview origin historically, while the current live `public_site_url` reads `https://degame.tv`. No setting changed.
+- The live-ticket-claim migration candidate differs by one character/formatting; semantic equivalence is not certified.
+- The creator self-publish context-validation migration body (9,756 chars) is substantially larger than its closest local candidate (6,080 chars); the current live function is 7,661 chars. Requires detailed review.
+- This confirms migration source reconciliation cannot be closed from name/version matches alone. No migration/DDL/data changes.
