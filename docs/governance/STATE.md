@@ -1591,3 +1591,17 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Stage 1 remains open: full component-level source audit of 82 route files, Expo/device acceptance, deployed/source Edge Function behavioral parity, exact remote migration-content/hash mapping and runtime/provider proof are incomplete.
 - Stage 2 remains partial: discovery and event API source exist; demo test coverage is added but unexecuted; real checkout, confirmed payment, pass issuance, receipt, guest claim/recovery and protected entry remain unverified or externally blocked.
 - No Stage 3/4/5/6/7 readiness declaration. No migrations, production data, provider configuration, customer messages, payments or deployments changed.
+
+
+## 2026-12-20 — Founder-approved delivery rule ADR-022
+
+**Binding rule:** BUILD REAL. TEST ISOLATED. PROMOTE THE EXACT FIX. VERIFY REAL.
+
+- Every defect fix belongs in canonical DeGame source, never only in a fixture/mock/temporary environment.
+- Use realistic isolated environments for destructive, experimental, seeded-demo, payment-sandbox, lifecycle and cross-device journeys. Reconcile and rerun the exact fix on current main before promotion.
+- Promote promptly after applicable ADR-017 and release gates pass; then independently read back the deployed build, live configuration, database state and real user journey.
+- Destroy temporary test isolation and clean demo data/accounts/credentials after evidence capture. Retain the permanent production-architecture-mirroring staging environment once implemented.
+- Permanent staging is a required capability, but its existence and the promotion pipeline are NOT YET VERIFIED. No production deployment, DB mutation, provider activation or staging provisioning was performed by this governance update.
+- ADR-022 supersedes ADR-021 only on the use of isolated testing; all protections against destructive production tests and unauthorized production data mutation remain active.
+- Governance commits: ADR-022 `cb40e43c8242783e61d52644d6c0cb8b552224f9`; ADR register `642f586ba2445f687916073db3c41b8fe3aa0e19`; master prompt `06a241e5afeed6b4c854a3a27302eec7305b0c80`; verification protocol `7254e5eeb41831efd5b0d7923545ed5cf718b7be`; control index `da9898c462b19c751fd922f6a31c190f3fb000a9`; ledger `2363d39637003f1632e3e4f953a6eeb5fb4f63e7`.
+- Governance exact-commit read-back is pending; do not claim the operational staging/promotion workflow is implemented until its own queue slices pass T1–T5 + PG.
