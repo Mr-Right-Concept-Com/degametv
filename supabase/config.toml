@@ -86,3 +86,8 @@ verify_jwt = false
 # Payment status is a public, unguessable-reference callback for guest checkout; the handler validates references and provider settlement itself.
 [functions.payment-status]
 verify_jwt = false
+
+# Authenticated live-room resolver: gateway JWT validation is enabled and the
+# handler independently verifies the user before any privileged lookup.
+[functions.resolve-live-stream-screening]
+verify_jwt = true
