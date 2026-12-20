@@ -259,8 +259,8 @@ const capturedPayload = await capturedResponse.json().catch(() => null);
 assert.equal(capturedResponse.status, 200, "The isolated email provider must expose its CI-only captured message.");
 const capturedMessage = capturedPayload?.message;
 assert.ok(capturedMessage, "A receipt message must be captured for the guest checkout email.");
-const claimUrlMatch = String(capturedMessage.text ?? "").match(/https:\/\/[^\\s"'<>]+\/live\/claim\?token=[A-Za-z0-9_-]+/)
-  ?? String(capturedMessage.html ?? "").match(/https:\/\/[^\\s"'<>]+\/live\/claim\?token=[A-Za-z0-9_-]+/);
+const claimUrlMatch = String(capturedMessage.text ?? "").match(/https:\/\/[^\s"'<>]+\/live\/claim\?token=[A-Za-z0-9_-]+/)
+  ?? String(capturedMessage.html ?? "").match(/https:\/\/[^\s"'<>]+\/live\/claim\?token=[A-Za-z0-9_-]+/);
 assert.ok(claimUrlMatch?.[0], "The receipt must contain the one-time live claim link.");
 const claimToken = new URL(claimUrlMatch[0]).searchParams.get("token");
 assert.ok(claimToken, "The live claim link must contain its one-time token.");
