@@ -2066,3 +2066,55 @@ No other prior Batch 1–3 verification queue items remain open under this found
 4. Physical iOS/Android OTA verification and Flutter/Expo parity sign-off remain open.
 
 No production database mutation, migration-history edit, deployment, payment, refund, payout, provider activation, workflow dispatch or Flutter deletion occurred in Batch 4.
+
+
+## 2026-12-20 — Batch 5 seat-hold recovery closeout
+
+**Baseline:** `2c0c77245189c3dc68aeb1f5e38e2bd25af600aa`  
+**Execution:** `main`, one file per commit.  
+**Database boundary:** read-only inspection of production PostgreSQL 17.6; no migration applied and no DDL/DML executed.
+
+### Deliverable 1 — Seat inventory and release migration
+
+- **File:** `supabase/migrations/20261220020000_seat_hold_read_and_release.sql`
+- **Final source commit:** `71ac3361f225381876f11ee4c81ff889af02bba9`
+- **Status:** MIGRATION-COMMITTED / AWAITING-APPLY-APPROVAL.
+- Reconciled live columns and constraints for `screening_seats` and `screening_seat_reservations`, plus the exact `reserve_screening_seat` function signature and body.
+- Correction to the earlier gap description: live inspection found an existing authenticated `screening_seats_read_authenticated` policy with an unrestricted `USING (true)` predicate, but no anon SELECT grant/policy. The migration replaces the broad authenticated read predicate with a published, public/unlisted, non-invite-only screening scope and grants scoped read access to anon/authenticated.
+- Adds `public_screening_seats` with `security_invoker=true` and `security_barrier=true`, projecting only seat layout metadata and a boolean/status availability result. It does not expose reservation holder, user, payment-order or ticket identities. The narrow availability helper returns only a boolean and rejects private/unlisted-ineligible event lookups.
+- Adds `release_screening_seat_hold(uuid)`, requiring `auth.uid()` to own a reservation in `held` or `expired` state. It cannot release another user's, confirmed, cancelled or already-released reservation.
+- Adds a service-role-only payment completion trigger. When a pending live order transitions to paid and has a seat reservation, the trigger locks and confirms only a still-held, unexpired reservation in the same transaction. Expired/released holds block ticket fulfillment instead of silently issuing an unseated/overbooked ticket. Orders without seat reservations retain the existing flow.
+- Migration is idempotent and transaction-wrapped, with rollback guidance. It has not been applied to staging or production.
+
+### Deliverable 2 — Pending order ID
+
+- **File:** `supabase/functions/process-live-payment/index.ts`
+- **Commit:** `85d2d3e996aee515c47d708499bd9ec778bd9456`
+- **Status:** SOURCE-COMPLETE / AWAITING-DEPLOYMENT-AND-RUNTIME-EVIDENCE.
+- External checkout now selects the inserted `live_payment_orders.id` and returns it as `order_id` with the existing checkout URL/reference and safe fields. Failed order creation still fails closed. The Personal Wallet paid response is unchanged; Paystack/provider enablement is unchanged.
+
+### Deliverable 3 — BuyTicket seat UX
+
+- **File:** `src/pages/BuyTicket.tsx`
+- **Commits:** `e69b46a1eb0ea3454da48ca6cb5dc97257713c3a`, `d618fa56652954b7a4a33918524bbe470022046c`, `255e5ca2f60299f85a354c7d751e5a071115370c`
+- **Status:** SOURCE-COMPLETE / AWAITING-MIGRATION-APPLY-AND-RUNTIME-EVIDENCE.
+- Adds public seat inventory loading/validation, authenticated-only seat selection, server RPC hold creation using the real pending `order_id`, server-derived `hold_expires_at` countdown, explicit expiry status, and one-click `Release & Retry Seat Hold` using the new owner-checked release RPC followed by a new hold against the same pending order.
+- Provider checkout is not opened until the selected seat hold is confirmed. The payment action is locked while a hold exists. Guest checkout remains available without seat selection; wallet checkout clears seat selection because it does not create a pending external order. Duplicate-submission lock and disabled-provider/no-fake-payment guards remain.
+- UI comments and unavailable-state copy explicitly identify migration `20261220020000_seat_hold_read_and_release.sql` as a runtime prerequisite.
+
+### Batch 5 verification and activation boundary
+
+- Read-only inspection confirmed the existing `reserve_screening_seat` accepts one of `p_screening_ticket_id`, `p_ticket_id`, `p_guest_payment_order_id`, or `p_live_payment_order_id`; the live-order path checks pending status, screening and authenticated owner and returns reservation ID/status/expiry.
+- The live `screening_seat_reservations` status constraint includes `held`, `confirmed`, `released`, `expired`, and `cancelled`; the active unique index covers `held` and `confirmed`.
+- No local build/typecheck, migration replay, staging test, device test or live payment test was run. The source commits are not runtime certification.
+- The new migration and the prior canonical Page migration `20261220010000_canonical_pages_and_follows.sql` remain unapplied. The updated `process-live-payment` Edge Function has not been deployed.
+- No production DDL/DML, migration-history repair, Edge Function deployment, payment, refund, payout, Paystack activation or GitHub Actions workflow dispatch occurred. Paystack remains `enabled: false`, `live: false`.
+
+### Remaining Batch 5 activation queue
+
+1. Staging-first validation and explicit approval to apply both committed migrations; production apply remains separately approval-gated.
+2. Deploy the updated `process-live-payment` Edge Function only after staging schema validation, then verify pending order ID, hold, expiry, release/retry and payment completion guard end to end.
+3. Paystack live activation remains separately disabled pending explicit founder approval.
+4. Physical iOS/Android OTA and Flutter/Expo parity sign-off remain open. Preserve all 207 Flutter files.
+
+This Batch 5 entry supersedes the Batch 4 statement that seat-hold recovery was blocked on missing source contracts: those source contracts and UI are now committed, while migration application, Edge Function deployment and runtime evidence remain pending.
