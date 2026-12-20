@@ -2340,3 +2340,30 @@ The Admin panel continues to use Vault-backed write-only secrets and server-side
 - No vendor/provider should be treated as ready merely because it appears in the Admin registry. Each capability needs its own sandbox operation, webhook/idempotency and failure-path evidence before certification.
 - No previous ADR-017 certification is reopened by this source foundation.
 
+
+
+
+## BATCH 8B — PROVIDER ADAPTER SOURCE LEDGER (2026-12-20)
+
+**Starting baseline:** `f5b96a27a8f4b8cdc0c88e6490bcbf65b0a005b2`.
+**All commits direct to main; one file per commit.**
+
+| Deliverable | Commit |
+| --- | --- |
+| `providers/runtime.ts` | `0c7d05be73dd3046e5d0c2a491e745357d7ab104` |
+| `providers/fx.ts` (final) | `0e77a20537de412cc3a14f90837de7552561cb4a` |
+| `providers/cdn.ts` | `e37a12ca38eb32eee41e818e901b4681328a07b1` |
+| `providers/drm.ts` | `a34624b478e566c4951335b8683445d6b2f2427d` |
+| `providers/sms.ts` | `ad2608cc2b66427cc7919b51233d1a7b97ce8102` |
+| `providers/push.ts` | `af9bf8b8f23fe207fa0dfe09dafbe318530a03da` |
+| `providers/geolocation.ts` | `654ae5dde68eebfbb355e89169b3f96faa1e3912` |
+| `providers/analytics.ts` | `d13b1f4ecc05343db147cb20dab593b091c2df62` |
+| `payment-webhook/index.ts` | `a8f1c458e2d75952087dfb637256ab391fabbfbb` |
+| `providers/adapters.test.ts` | `a4b3677716a352d849144957722c78560584f3d0` |
+| Architecture doc | `288b3ce2dbe4a403d203249d2dfd43dbbb3fe9ae` |
+
+The four payment adapters and `payments/registry.ts` were pre-existing and were reused, not rebuilt. `process-live-payment` was not changed and retains its Batch 5 `order_id` response contract. Payment webhook now consumes the same Vault-backed registry and preserves signature/transaction verification plus domain-owned completion RPCs.
+
+**Verification:** test source committed, not executed. No build/typecheck, staging migration, deployment or provider smoke test was run. No production database mutation, secret entry, provider activation, payment/refund/payout, or workflow dispatch occurred.
+
+**Required single staging rollout sequence (not executed):** review migration inventory and dry-run; apply `20261220010000_canonical_pages_and_follows.sql`, then `20261220020000_seat_hold_read_and_release.sql`, then `20261220030000_payment_provider_fabric.sql` only with approval; deploy `process-live-payment`, `payment-webhook`, `list-payment-methods` and other changed Edge Functions; run `deno test supabase/functions/_shared/service-provider-fabric.test.ts` and `deno test supabase/functions/_shared/providers/adapters.test.ts`; execute per-provider sandbox smoke tests and webhook/idempotency checks. Production project `dxijsbbdtwtbwdaajiyn` is not a staging target.
