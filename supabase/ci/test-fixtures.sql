@@ -73,4 +73,172 @@ BEGIN
 END
 $$;
 
+
+-- Synthetic viewer journey fixture. This file is loaded only into the disposable local CI database.
+INSERT INTO auth.users (
+  id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) VALUES (
+  '00000000-0000-4000-8000-000000000002',
+  '00000000-0000-0000-0000-000000000000',
+  'authenticated',
+  'authenticated',
+  'ci-viewer@example.invalid',
+  crypt('ci-viewer-only-2026-12-20', gen_salt('bf')),
+  now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"full_name":"CI Viewer"}'::jsonb,
+  now(),
+  now()
+)
+ON CONFLICT (id) DO UPDATE
+SET encrypted_password = EXCLUDED.encrypted_password,
+    email_confirmed_at = EXCLUDED.email_confirmed_at,
+    raw_user_meta_data = EXCLUDED.raw_user_meta_data,
+    updated_at = now();
+
+INSERT INTO public.tenants (id, name, slug, type)
+VALUES (
+  '00000000-0000-4000-8000-000000000101',
+  'DeGame Isolated CI',
+  'degame-isolated-ci',
+  'platform'
+)
+ON CONFLICT (id) DO UPDATE
+SET name = EXCLUDED.name, slug = EXCLUDED.slug, type = EXCLUDED.type, updated_at = now();
+
+INSERT INTO public.content (
+  id, tenant_id, title, slug, type, status, monetization, lifecycle_state
+) VALUES (
+  '00000000-0000-4000-8000-000000000102',
+  '00000000-0000-4000-8000-000000000101',
+  'CI Viewer Journey',
+  'ci-viewer-journey-content',
+  'movie',
+  'published',
+  'ticket',
+  'PUBLISHED'
+)
+ON CONFLICT (id) DO UPDATE
+SET tenant_id = EXCLUDED.tenant_id, title = EXCLUDED.title, slug = EXCLUDED.slug,
+    type = EXCLUDED.type, status = EXCLUDED.status, monetization = EXCLUDED.monetization,
+    lifecycle_state = EXCLUDED.lifecycle_state, updated_at = now();
+
+INSERT INTO public.screenings (
+  id, tenant_id, content_id, title, slug, screening_date, status, lifecycle,
+  replay_price_ngn, replay_base_price, base_price, base_currency, replay_access_hours,
+  location_pricing, allowed_countries, blocked_countries, territory_allowlist,
+  territory_blocklist, event_visibility, invite_only, release_access_at, event_timezone,
+  sales_open_at, sales_close_at, max_streams_per_ticket, max_concurrent_streams
+) VALUES (
+  '00000000-0000-4000-8000-000000000103',
+  '00000000-0000-4000-8000-000000000101',
+  '00000000-0000-4000-8000-000000000102',
+  'CI Viewer Journey',
+  'ci-viewer-journey',
+  now() - interval '1 day',
+  'published',
+  'replay',
+  5000,
+  5000,
+  5000,
+  'NGN',
+  72,
+  '{"nigeria":5000,"international":15}'::jsonb,
+  ARRAY['NG']::text[],
+  ARRAY[]::text[],
+  ARRAY['NG']::text[],
+  ARRAY[]::text[],
+  'public',
+  false,
+  now() - interval '1 day',
+  'Africa/Lagos',
+  now() - interval '30 days',
+  now() + interval '30 days',
+  5,
+  1
+)
+ON CONFLICT (id) DO UPDATE
+SET tenant_id = EXCLUDED.tenant_id, content_id = EXCLUDED.content_id,
+    title = EXCLUDED.title, slug = EXCLUDED.slug, screening_date = EXCLUDED.screening_date,
+    status = EXCLUDED.status, lifecycle = EXCLUDED.lifecycle,
+    replay_price_ngn = EXCLUDED.replay_price_ngn, replay_base_price = EXCLUDED.replay_base_price,
+    base_price = EXCLUDED.base_price, base_currency = EXCLUDED.base_currency,
+    replay_access_hours = EXCLUDED.replay_access_hours, location_pricing = EXCLUDED.location_pricing,
+    allowed_countries = EXCLUDED.allowed_countries, blocked_countries = EXCLUDED.blocked_countries,
+    territory_allowlist = EXCLUDED.territory_allowlist, territory_blocklist = EXCLUDED.territory_blocklist,
+    event_visibility = EXCLUDED.event_visibility, invite_only = EXCLUDED.invite_only,
+    release_access_at = EXCLUDED.release_access_at, event_timezone = EXCLUDED.event_timezone,
+    sales_open_at = EXCLUDED.sales_open_at, sales_close_at = EXCLUDED.sales_close_at,
+    max_streams_per_ticket = EXCLUDED.max_streams_per_ticket,
+    max_concurrent_streams = EXCLUDED.max_concurrent_streams, updated_at = now();
+
+INSERT INTO public.platform_feature_controls (
+  feature_key, enabled, rollout_percentage, release_state, config, change_reason, updated_by
+) VALUES (
+  'cinema.ticketing', true, 100, 'released', '{}'::jsonb,
+  'Disposable local CI viewer journey fixture',
+  '00000000-0000-4000-8000-000000000001'
+)
+ON CONFLICT (feature_key) DO UPDATE
+SET enabled = EXCLUDED.enabled, rollout_percentage = EXCLUDED.rollout_percentage,
+    release_state = EXCLUDED.release_state, config = EXCLUDED.config,
+    change_reason = EXCLUDED.change_reason, updated_by = EXCLUDED.updated_by, updated_at = now();
+
+INSERT INTO public.country_currency_rules (
+  country_code, currency_code, currency_symbol, locale_code, timezone_name, enabled, source, metadata
+) VALUES (
+  'NG', 'NGN', '₦', 'en-NG', 'Africa/Lagos', true, 'ci_fixture', '{"isolated":true}'::jsonb
+)
+ON CONFLICT (country_code) DO UPDATE
+SET currency_code = EXCLUDED.currency_code, currency_symbol = EXCLUDED.currency_symbol,
+    locale_code = EXCLUDED.locale_code, timezone_name = EXCLUDED.timezone_name,
+    enabled = EXCLUDED.enabled, source = EXCLUDED.source, metadata = EXCLUDED.metadata, updated_at = now();
+
+INSERT INTO public.personal_wallet_accounts (user_id, currency, balance_minor)
+VALUES ('00000000-0000-4000-8000-000000000002', 'NGN', 1000000)
+ON CONFLICT (user_id, currency) DO UPDATE
+SET balance_minor = EXCLUDED.balance_minor, updated_at = now();
+
+INSERT INTO public.personal_wallet_ledger (
+  user_id, currency, entry_type, amount_minor, balance_after_minor, idempotency_key, reference, metadata
+) VALUES (
+  '00000000-0000-4000-8000-000000000002',
+  'NGN',
+  'topup_credit',
+  1000000,
+  1000000,
+  'ci-fixture-wallet-credit-ngn',
+  'CI-FIXTURE-WALLET-CREDIT',
+  '{"isolated":true,"fixture":"viewer-wallet-playback"}'::jsonb
+)
+ON CONFLICT (user_id, idempotency_key) DO NOTHING;
+
+SELECT vault.create_secret(:'playback_token', 'degame-ci-playback-credential', 'Disposable local CI playback provider credential', null) AS ci_playback_secret_id \gset
+
+INSERT INTO public.service_provider_bindings (
+  id, capability, provider_key, enabled, is_live, base_url, endpoints, settings,
+  test_credential_secret_ref, health_status, health_checked_at, priority, updated_by
+) VALUES (
+  '00000000-0000-4000-8000-000000000104',
+  'video_delivery',
+  'ci-local-media',
+  true,
+  false,
+  'http://degame-ci-playback:3000',
+  '{"playback_authorize":"/authorize"}'::jsonb,
+  '{"credential_header":"Authorization","credential_prefix":"Bearer ","allowed_playback_origins":["https://example.test"]}'::jsonb,
+  :'ci_playback_secret_id'::uuid,
+  'healthy',
+  now(),
+  1,
+  '00000000-0000-4000-8000-000000000001'
+)
+ON CONFLICT (capability, provider_key) DO UPDATE
+SET enabled = EXCLUDED.enabled, is_live = EXCLUDED.is_live, base_url = EXCLUDED.base_url,
+    endpoints = EXCLUDED.endpoints, settings = EXCLUDED.settings,
+    test_credential_secret_ref = EXCLUDED.test_credential_secret_ref,
+    health_status = EXCLUDED.health_status, health_checked_at = EXCLUDED.health_checked_at,
+    priority = EXCLUDED.priority, updated_by = EXCLUDED.updated_by, updated_at = now();
+
 COMMIT;
