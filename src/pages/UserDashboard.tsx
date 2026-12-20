@@ -38,7 +38,7 @@ type DashboardTicket = Tables<'screening_tickets'> & {
 };
 type DashboardLiveTicket = Tables<'user_ticket_entitlements'> & {
   screening: {
-    id: string;
+    id: string | null;
     title: string | null;
     poster_url: string | null;
     slug: string | null;
