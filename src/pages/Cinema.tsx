@@ -140,7 +140,7 @@ function CinemaContent() {
           </div>
         </div>
 
-        {loadError && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 p-4 text-sm text-destructive"><p>{loadError}</p><Button type="button" variant="outline" size="sm" onClick={retryCatalogue}>Try again</Button></div>}
+        {loadError && <div role="alert" aria-live="assertive" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 p-4 text-sm text-destructive"><p>{loadError}</p><Button type="button" variant="outline" size="sm" onClick={retryCatalogue}>Try again</Button></div>}
         {!isScheduleView && contentFilter !== 'live' && !loading && (
           <section id="catalogue" className="mb-12">
             <div className="mb-5 flex items-end justify-between gap-3">
@@ -158,8 +158,9 @@ function CinemaContent() {
         <section>
           <div className="mb-5"><h2 className="text-xl font-semibold">{isScheduleView ? 'Upcoming schedule' : contentFilter === 'live' ? 'Live events' : 'Premieres & scheduled screenings'}</h2><p className="text-sm text-muted-foreground">{isScheduleView ? 'Browse published events in chronological order.' : contentFilter === 'live' ? 'Discover live events and enter the experience.' : 'Book a seat or live pass for upcoming cinema events.'}</p></div>
         {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <div role="status" aria-live="polite" aria-busy="true" className="flex min-h-40 flex-col items-center justify-center gap-3 py-16 text-sm text-muted-foreground">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+            <span>Loading the published catalogue and event schedule…</span>
           </div>
         ) : (
           <div className="flex flex-col gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
@@ -233,10 +234,11 @@ function CinemaContent() {
         )}
 
         {!loading && !loadError && filtered.length === 0 && (
-          <div className="text-center py-16 sm:py-20">
+          <div role="status" aria-live="polite" className="text-center py-16 sm:py-20">
             <Film className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 text-muted-foreground/40" />
             <h3 className="text-base sm:text-lg font-semibold mb-1">No matching events found</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">Try another search or explore the full schedule for upcoming events</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Try another search or adjust the category and status filters to explore more events.</p>
+            <Button type="button" variant="outline" className="mt-4" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedStatus('all'); }}>Clear search and filters</Button>
           </div>
         )}
         </section>
