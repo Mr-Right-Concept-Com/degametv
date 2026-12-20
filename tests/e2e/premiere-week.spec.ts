@@ -25,3 +25,20 @@ test('studio routes require an authenticated approved creator session', async ({
   await page.goto('/studio');
   await expect(page).toHaveURL(/\/auth(?:\?|$)/);
 });
+
+
+test('home discovery reports catalogue failure instead of a false empty state', async ({ page }) => {
+  await page.route('**/rest/v1/public_screenings_catalog**', route => route.fulfill({
+    status: 503,
+    contentType: 'application/json',
+    body: JSON.stringify({ message: 'Temporary catalogue outage' }),
+  }));
+
+  await page.goto('/');
+  await expect(page.getByRole('alert').filter({ hasText: 'Featured experiences are unavailable.' })).toBeVisible();
+  await expect(page.getByText('Live events could not be verified.')).toBeVisible();
+  await expect(page.getByText('The premiere schedule could not be verified.')).toBeVisible();
+  await expect(page.getByText('No events are live right now.')).toHaveCount(0);
+  await expect(page.getByText('No premieres scheduled for the next seven days.')).toHaveCount(0);
+  await expect(page.getByText('No upcoming screenings available yet')).toHaveCount(0);
+});
