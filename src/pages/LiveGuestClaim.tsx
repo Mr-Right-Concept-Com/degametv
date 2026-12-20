@@ -22,17 +22,25 @@ function isClaimedResponse(value: unknown): boolean {
 export default function LiveGuestClaim() {
   usePageTitle('Claim Event Ticket');
   const [params] = useSearchParams();
-  const token = params.get('token') || '';
+  const [claimToken] = useState(() => params.get('token') || '');
   const { user, loading: authLoading } = useAuth();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [done, setDone] = useState(false);
 
+  // The one-time claim secret must not remain in browser history or referrer URLs.
+  useEffect(() => {
+    if (!claimToken) return;
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('token');
+    window.history.replaceState(window.history.state, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+  }, [claimToken]);
+
   useEffect(() => {
     let active = true;
     const claim = async () => {
       if (authLoading) return;
-      if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
+      if (!claimToken || !/^[a-f0-9]{64}$/i.test(claimToken)) {
         setMessage('This ticket claim link is invalid.');
         return;
       }
@@ -43,7 +51,7 @@ export default function LiveGuestClaim() {
 
       setBusy(true);
       try {
-        const tokenHash = await sha256(token);
+        const tokenHash = await sha256(claimToken);
         if (!active) return;
         const { data, error } = await supabase.rpc('claim_live_guest_ticket', { p_token_hash: tokenHash });
         if (!active) return;
@@ -65,7 +73,7 @@ export default function LiveGuestClaim() {
     };
     void claim();
     return () => { active = false; };
-  }, [token, user?.id, authLoading]);
+  }, [claimToken, user?.id, authLoading]);
 
   return <MainLayout><div className="mx-auto flex min-h-[60vh] max-w-lg items-center px-4 py-10"><Card className="w-full"><CardContent className="space-y-4 p-8 text-center">{busy ? <Loader2 className="mx-auto h-9 w-9 animate-spin" /> : done ? <TicketCheck className="mx-auto h-10 w-10 text-green-600" /> : <AlertCircle className="mx-auto h-10 w-10 text-primary" />}<h1 className="text-xl font-bold">{done ? 'Ticket claimed' : 'Claim your event ticket'}</h1><p role="status" className="text-sm text-muted-foreground">{message}</p>{!user && !authLoading && <Button asChild className="w-full"><Link to={'/auth?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)}>Sign in / Create account</Link></Button>}{done && <Button asChild className="w-full"><Link to="/dashboard?tab=tickets">Open My Tickets</Link></Button>}<Button variant="outline" asChild className="w-full"><Link to="/">Return home</Link></Button></CardContent></Card></div></MainLayout>;
 }
