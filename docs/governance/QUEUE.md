@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-VIEWER-001` — source implementation PARTIAL; T2 preflight passed on checkout `6d8047702a603ea4926f427d30fee8f60ef8b058`; exact-current-main rerun has build/typecheck/SSR smoke PASS, while Playwright installation and navigation E2E remain in progress/pending. T4/T5 are NOT TESTED. `DEG-BASE-002` remains open. The 2026-12-19 11-slice batch is closed (run `50532192030` PASS); do not reopen it.
+**Current cursor:** `DEG-VIEWER-001` — source implementation PARTIAL; T2 PASS on exact current code source: workflow `50571455108` rerun SUCCESS, checkout `ce376dacb8e7338eb3a8cd9f60e6db37a6cae20d` (code-source HEAD `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`), build/typecheck/SSR/PWA and authenticated-navigation E2E (1 passed). Feature-specific T4/T5 remain NOT TESTED. T4/T5 are NOT TESTED. `DEG-BASE-002` remains open. The 2026-12-19 11-slice batch is closed (run `50532192030` PASS); do not reopen it.
 
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
