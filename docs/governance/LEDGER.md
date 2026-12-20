@@ -1830,3 +1830,13 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Workflow run 358: migration replay, local fixture load, DB function lint, SQL security tests, Auth/API startup, and the real viewer wallet-to-playback integration step all passed. The journey verified wallet debit and ticket/entitlement issuance, authenticated My Seats, secure VOD playback, guest live checkout/provider verification, receipt delivery, claim, My Seats visibility and live playback entry, plus viewer analytics denial.
 - T1/T2/T3/T4/T5: PASS for the isolated slice. No production DDL/data, migration history, provider activation, live money movement or customer account mutation.
 - This closes DEG-VIEWER-003 only. The wider Stage 1 baseline, all 17 screens, organization contract, native client reconciliation and remaining provider/runtime gates stay open.
+
+
+## 2026-12-20 — DEG-BASE-002 live-stream resolver permission evidence
+
+- Repository/branch: `Mr-Right-Concept-Com/degametv`, `main`; baseline SHA before this governance record: `fd58af977e625457bd5b6647086313c136fe9f6b`.
+- Exact source read-back: `src/services/screeningCommunity.ts` directly selects `creator_id,screening_id` from `live_streams` using the browser Supabase client, then follows screening/content ownership. This source path is incompatible with the live grants below for ordinary authenticated users.
+- Direct read-only PostgreSQL query: `information_schema.role_table_grants` for `public.live_streams` shows SELECT only for `service_role`; no SELECT for `anon` or `authenticated`. The same query confirms the canonical `user_ticket_entitlements` view has `stream_id` and `screening_id` columns.
+- Direct read-only routine inventory: `get_my_live_stream_lifecycle(p_screening_id uuid)` is the only existing live-stream lifecycle resolver; it is keyed by screening ID and returns lifecycle timestamps, not stream metadata or ownership. No existing public stream-ID resolver was found in the matching routine inventory.
+- T1: PASS for exact source/contract read-back. PG/T3: PASS for read-only grants, view columns/definition and routine signature evidence. T2/T4/T5: NOT TESTED for the affected client runtime. No DDL, migration, grants, function, customer data or production configuration changed.
+- Disposition: BLOCKED at the contract/approval gate. Required next action is a least-privilege server-side resolver that verifies Supabase Auth and either the viewer's current ticket entitlement for the stream or the creator/team's authorized ownership before returning minimal event metadata. Do not grant browser SELECT on `live_streams` or repurpose the lifecycle RPC.
