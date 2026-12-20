@@ -2647,3 +2647,21 @@ No duplicate implementation was created. The existing main-branch files are `sup
 
 ### Disposition
 Creator storefront source and route-tree registration are committed. The route uses the existing `CanonicalPageOrganization` contract and an honest pending/unavailable state; it does not fabricate creator/Page records. The final QUEUE contains only migration rollout, Edge Function deployment parity, real provider activation/readiness and Expo OTA/Flutter device parity gates. No production DB mutation, payment, provider activation, Edge Function deployment, workflow dispatch, build, typecheck or device test was performed in this closeout. Runtime certification remains open.
+
+
+## 2026-12-21 — Obi 22-step execution activated; first community slice
+
+### One-file commits on main
+| File | Commit | Disposition |
+|---|---|---|
+| `src/components/video/LiveReactions.tsx` | `1316b5ffd42b03b48a25238505c9e8981bef6927` | RLS-backed persistence now precedes realtime broadcast; accessible reaction controls |
+| `docs/governance/STATE.md` | `a8bfe2e7d55b416800f58b7c997574d2c83a4e2b` | Records implementation and verification limits |
+| `docs/governance/QUEUE.md` | `1355ffbb9680306efd6c11ef95d35ef0aaf8615b` | Replaced stale source-closeout-only queue with active 22-step Obi implementation map |
+
+### Evidence and limits
+- Exact-main source read-back completed for all three files.
+- T1: PASS for source read-back.
+- T2: NOT RUN. T3/PG: NOT RE-QUERIED for the reaction table policy in this slice. T4/T5: NOT TESTED.
+- The community change is a narrow authorization-ordering hardening, not completion of chat, moderation, rate limiting, multi-guest or Obi step 4.
+- Obi steps 1–22 remain a mixed set of existing foundations, partial source, blocked dependencies and unverified journeys. No step is promoted to VERIFIED by this entry.
+- No production schema/data mutation, payment, provider activation, function deployment, workflow dispatch, customer communication or physical-device operation occurred.
