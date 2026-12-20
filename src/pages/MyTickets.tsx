@@ -13,14 +13,22 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import type { Tables } from '@/integrations/supabase/types';
 
 type LiveTicketRow = Tables<'tickets'>;
+type EntitlementStatus = 'active' | 'pending' | 'expired' | 'refunded' | 'revoked';
 type TicketView = {
   id: string; created_at: string; expires_at: string; payment_status: string;
+  entitlement_status: EntitlementStatus; is_active: boolean;
   price: number; currency: string | null; email: string; watch_code: string;
   location: string; _kind: 'screening' | 'live';
   screening: { title: string; poster_url: string | null; slug: string } | null;
   stream_id?: string | null; ticket_type?: LiveTicketRow['ticket_type'];
   stream_lifecycle_status?: string | null;
 };
+
+function resolveEntitlementStatus(status: string | null, isActive: boolean | null): EntitlementStatus {
+  if (status === 'active') return isActive === true ? 'active' : 'expired';
+  if (status === 'pending' || status === 'expired' || status === 'refunded' || status === 'revoked') return status;
+  return 'revoked';
+}
 
 export default function MyTickets() {
   usePageTitle('My Tickets');
@@ -40,9 +48,28 @@ export default function MyTickets() {
       try {
         const { error: claimError } = await supabase.rpc('claim_guest_tickets');
         if (claimError) toast.message('Your tickets could not be claimed automatically. Contact support if a purchase is missing.');
+        const entitlementResult = await supabase
+          .from('user_ticket_entitlements')
+          .select('entitlement_id,source_type,screening_id,stream_id,ticket_type,payment_status,purchased_at,valid_until,entitlement_status,is_active')
+          .order('purchased_at', { ascending: false });
+        if (entitlementResult.error) throw entitlementResult.error;
+        const entitlements = entitlementResult.data ?? [];
+        const entitlementById = new Map(
+          entitlements.flatMap(row => row.entitlement_id ? [[row.entitlement_id, row] as const] : []),
+        );
+        const screeningIds = [...new Set(entitlements
+          .filter(row => row.source_type === 'screening' && row.entitlement_id)
+          .map(row => row.entitlement_id as string))];
+        const liveIds = [...new Set(entitlements
+          .filter(row => row.source_type === 'live' && row.entitlement_id)
+          .map(row => row.entitlement_id as string))];
         const [legacyResult, liveResult] = await Promise.all([
-          supabase.from('screening_tickets').select('*, screening:screenings(title,slug,poster_url)').eq('user_id', user.id).order('created_at', { ascending: false }),
-          supabase.from('tickets').select('*').eq('user_id', user.id).is('revoked_at', null).order('created_at', { ascending: false }),
+          screeningIds.length
+            ? supabase.from('screening_tickets').select('*, screening:screenings(title,slug,poster_url)').in('id', screeningIds).order('created_at', { ascending: false })
+            : Promise.resolve({ data: [], error: null }),
+          liveIds.length
+            ? supabase.from('tickets').select('*').in('id', liveIds).order('created_at', { ascending: false })
+            : Promise.resolve({ data: [], error: null }),
         ]);
         if (!active) return;
         if (legacyResult.error) toast.error('Some screening tickets could not be loaded.');
@@ -67,23 +94,35 @@ export default function MyTickets() {
         if (!active) return;
         const contentMap = new Map(contentRows.map(row => [row.id, row]));
         const streamMap = new Map(streamRows.map(row => [row.id, row]));
-        const legacyRows: TicketView[] = (legacyResult.data ?? []).map(ticket => ({
-          id: ticket.id, created_at: ticket.created_at, expires_at: ticket.expires_at,
-          payment_status: ticket.payment_status, price: ticket.price, currency: ticket.currency,
-          email: ticket.email, watch_code: ticket.watch_code, location: ticket.location,
-          _kind: 'screening', screening: ticket.screening,
-        }));
-        const normalizedLiveRows: TicketView[] = liveRows.map(ticket => {
+        const legacyRows: TicketView[] = (legacyResult.data ?? []).flatMap(ticket => {
+          const entitlement = entitlementById.get(ticket.id);
+          if (!entitlement) return [];
+          return [{
+            id: ticket.id, created_at: ticket.created_at, expires_at: ticket.expires_at,
+            payment_status: entitlement.payment_status ?? ticket.payment_status,
+            entitlement_status: resolveEntitlementStatus(entitlement.entitlement_status, entitlement.is_active),
+            is_active: entitlement.is_active === true,
+            price: ticket.price, currency: ticket.currency,
+            email: ticket.email, watch_code: ticket.watch_code, location: ticket.location,
+            _kind: 'screening' as const, screening: ticket.screening,
+          }];
+        });
+        const normalizedLiveRows: TicketView[] = liveRows.flatMap(ticket => {
+          const entitlement = entitlementById.get(ticket.id);
+          if (!entitlement) return [];
           const content = ticket.content_id ? contentMap.get(ticket.content_id) : undefined;
           const stream = ticket.stream_id ? streamMap.get(ticket.stream_id) : undefined;
-          return {
+          return [{
             id: ticket.id, created_at: ticket.created_at, expires_at: ticket.valid_until,
-            payment_status: 'completed', price: ticket.price, currency: ticket.currency,
+            payment_status: entitlement.payment_status ?? 'paid',
+            entitlement_status: resolveEntitlementStatus(entitlement.entitlement_status, entitlement.is_active),
+            is_active: entitlement.is_active === true,
+            price: ticket.price, currency: ticket.currency,
             email: ticket.guest_email ?? user.email ?? '', watch_code: '', location: 'Live event',
-            _kind: 'live', stream_id: ticket.stream_id, ticket_type: ticket.ticket_type,
+            _kind: 'live' as const, stream_id: ticket.stream_id, ticket_type: ticket.ticket_type,
             stream_lifecycle_status: stream?.lifecycle_status ?? null,
             screening: { title: content?.title ?? stream?.title ?? 'Live event', poster_url: content?.poster_url ?? stream?.thumbnail_url ?? null, slug: content?.slug ?? '' },
-          };
+          }];
         });
         setTickets([...legacyRows, ...normalizedLiveRows].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)));
       } catch {
@@ -97,9 +136,9 @@ export default function MyTickets() {
   }, [user]);
 
   const now = new Date();
-  const activeTickets = tickets.filter(t => (t._kind === 'live' || t.payment_status === 'completed') && new Date(t.expires_at) > now);
-  const expiredTickets = tickets.filter(t => (t._kind === 'live' || t.payment_status === 'completed') && new Date(t.expires_at) <= now);
-  const pendingTickets = tickets.filter(t => t.payment_status === 'pending');
+  const activeTickets = tickets.filter(t => t.entitlement_status === 'active' && t.is_active);
+  const expiredTickets = tickets.filter(t => ['expired', 'refunded', 'revoked'].includes(t.entitlement_status));
+  const pendingTickets = tickets.filter(t => t.entitlement_status === 'pending');
 
   const copyLink = async (watchCode: string, email: string) => {
     try {
@@ -209,35 +248,42 @@ function TicketCard({ ticket, onCopy, type }: { ticket: TicketView; onCopy: (wc:
             <p className="text-sm font-bold text-primary mt-1">{symbol}{Number(ticket.price).toLocaleString()}</p>
           </div>
           <Badge variant={type === 'active' ? 'default' : type === 'pending' ? 'secondary' : 'outline'} className="text-[10px] shrink-0">
-            {type === 'active' ? 'Active' : type === 'pending' ? 'Pending' : 'Expired'}
+            {type === 'active' ? 'Active' : type === 'pending' ? (ticket.payment_status === 'paid' ? 'Upcoming' : 'Pending') :
+              ticket.entitlement_status === 'refunded' ? 'Refunded' : ticket.entitlement_status === 'revoked' ? 'Revoked' : 'Expired'}
           </Badge>
         </div>
 
         {type === 'active' && ticket._kind === 'live' && (
-          <Button size="sm" className="w-full rounded-full h-9 text-xs" asChild><Link to={`/live/watch/${ticket.stream_id}?mode=${ticket.ticket_type === 'replay' || (ticket.ticket_type === 'live' && ticket.stream_lifecycle_status === 'REPLAY_AVAILABLE') ? 'replay' : 'live'}`}><Play className="w-3.5 h-3.5 mr-1" /> {ticket.ticket_type === 'replay' || (ticket.ticket_type === 'live' && ticket.stream_lifecycle_status === 'REPLAY_AVAILABLE') ? 'Watch Replay' : 'Open Event'}</Link></Button>
+          ticket.stream_id
+            ? <Button size="sm" className="w-full rounded-full h-9 text-xs" asChild><Link to={`/live/watch/${ticket.stream_id}?mode=${ticket.ticket_type === 'replay' || (ticket.ticket_type === 'live' && ticket.stream_lifecycle_status === 'REPLAY_AVAILABLE') ? 'replay' : 'live'}`}><Play className="w-3.5 h-3.5 mr-1" /> {ticket.ticket_type === 'replay' || (ticket.ticket_type === 'live' && ticket.stream_lifecycle_status === 'REPLAY_AVAILABLE') ? 'Watch Replay' : 'Open Event'}</Link></Button>
+            : <Button size="sm" className="w-full rounded-full h-9 text-xs" disabled>Event stream is not ready</Button>
         )}
         {type === 'active' && ticket._kind !== 'live' && (
-          <div className="flex gap-2">
-            <Button size="sm" className="flex-1 rounded-full h-9 text-xs" asChild>
-              <Link to={`/watch/${ticket.watch_code}?email=${encodeURIComponent(ticket.email)}`}>
-                <Play className="w-3.5 h-3.5 mr-1" /> Watch Now
-              </Link>
-            </Button>
-            <Button variant="outline" size="sm" className="rounded-full h-9" onClick={() => onCopy(ticket.watch_code, ticket.email)}>
-              <Copy className="w-3.5 h-3.5" />
-            </Button>
-          </div>
+          ticket.watch_code
+            ? <div className="flex gap-2">
+                <Button size="sm" className="flex-1 rounded-full h-9 text-xs" asChild>
+                  <Link to={`/watch/${ticket.watch_code}?email=${encodeURIComponent(ticket.email)}`}>
+                    <Play className="w-3.5 h-3.5 mr-1" /> Watch Now
+                  </Link>
+                </Button>
+                <Button variant="outline" size="sm" className="rounded-full h-9" onClick={() => onCopy(ticket.watch_code, ticket.email)}>
+                  <Copy className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            : <p className="text-xs text-muted-foreground">Your pass is active. Open the secure ticket link sent to your email to start playback.</p>
         )}
 
-        {type === 'expired' && ticket._kind !== 'live' && (
+        {type === 'expired' && ticket._kind !== 'live' && ticket.entitlement_status === 'expired' && ticket.screening?.slug && (
           <Button variant="outline" size="sm" className="w-full rounded-full h-9 text-xs" asChild>
-            <Link to={`/buy/${ticket.screening?.slug || ''}`}>Buy Again</Link>
+            <Link to={`/buy/${ticket.screening.slug}`}>Buy Again</Link>
           </Button>
         )}
 
         <p className="text-[10px] text-muted-foreground mt-2">
-          {type === 'active' ? `Expires ${new Date(ticket.expires_at).toLocaleDateString()}` : 
-           type === 'pending' ? 'Awaiting payment confirmation' :
+          {type === 'active' ? `Expires ${new Date(ticket.expires_at).toLocaleDateString()}` :
+           type === 'pending' ? (ticket.payment_status === 'paid' ? 'Paid — access starts when the event opens' : 'Awaiting payment confirmation') :
+           ticket.entitlement_status === 'refunded' ? 'This purchase was refunded' :
+           ticket.entitlement_status === 'revoked' ? 'This pass was revoked' :
            `Expired ${new Date(ticket.expires_at).toLocaleDateString()}`}
         </p>
       </CardContent>
