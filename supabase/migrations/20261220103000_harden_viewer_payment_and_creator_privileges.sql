@@ -325,13 +325,17 @@ BEGIN
         'get_event_contribution_totals',
         'resolve_release_domain',
         'has_active_page_role',
-        'is_screening_seat_available'
+        'is_screening_seat_available',
+        'is_super_admin'
       )
   LOOP
     EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon', r.signature);
   END LOOP;
 END;
 $public_definer_boundary$;
+
+-- Safe for anon: the helper returns false unless auth.uid() is non-null and matches its argument.
+GRANT EXECUTE ON FUNCTION public.is_super_admin(uuid) TO anon, authenticated;
 
 -- Preserve the legacy provider configuration before retiring the old tables.
 -- Credentials are Vault references; raw gateway secret fields must be empty.
