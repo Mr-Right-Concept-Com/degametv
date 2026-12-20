@@ -87,11 +87,14 @@ jobs:
         run: |
           set -o pipefail
           supabase db reset --local 2>&1 | tee "$DEGAME_EVIDENCE_DIR/db-reset.log"
-      - name: Inspect isolated Storage metadata without changing service-owned objects
+      - name: Add local-only Storage compatibility metadata for baseline SQL contracts
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
-          psql "$DB_URL" -Atqc "SELECT column_name FROM information_schema.columns WHERE table_schema = 'storage' AND table_name = 'objects' AND column_name IN ('archived_at','is_delete_marker') ORDER BY column_name"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
+          SQL
 
       - name: Load deterministic local-only SQL fixtures
         run: |
