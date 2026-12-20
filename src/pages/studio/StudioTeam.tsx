@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { Trash2, UserPlus, Megaphone } from 'lucide-react';
 
 const ROLES = { ADMIN: 'Administrator', PRODUCER: 'Producer', BROADCASTER: 'Broadcaster', FINANCE_VIEWER: 'Finance Viewer', MODERATOR: 'Moderator' } as const;
+const canonicalRoleLabel = (role: string) => ({ OWNER: 'Owner', ADMIN: 'Admin', EDITOR: 'Editor', MEMBER: 'Member' } as Record<string, string>)[role] ?? ROLES[role as keyof typeof ROLES] ?? 'Member';
 const inviteSchema = z.object({ email: z.string().trim().email('Enter a valid email').max(255), role: z.enum(['ADMIN', 'PRODUCER', 'BROADCASTER', 'FINANCE_VIEWER', 'MODERATOR']) });
 type StudioAccount = { id: string; user_id: string; tier: string; company_name: string | null; rights_declared: boolean; seats: number; status: string; base_currency: string | null; role: string | null; isOwner: boolean };
 type TeamMember = { id: string; user_id: string; role: string; revoked_at: string | null };
@@ -140,11 +141,13 @@ export default function StudioTeam() {
   };
 
   const updateRole = async (id: string, role: string) => {
+    if (!window.confirm(`Change this member's role to ${canonicalRoleLabel(role)}? Their permissions may change immediately.`)) return;
     const result = await invokeFn('creator-onboarding',{action:'update_member_role',membershipId:id,role});
     if (currentUserIdRef.current !== userId) return;
     if (!result.ok) toast.error(result.error ?? 'Role update failed.'); else { toast.success('Role updated'); load(); }
   };
   const remove = async (id: string) => {
+    if (!window.confirm('Revoke this member’s Studio access? They will lose access to this workspace.')) return;
     const result = await invokeFn('creator-onboarding',{action:'revoke_member',membershipId:id});
     if (currentUserIdRef.current !== userId) return;
     if (!result.ok) toast.error(result.error ?? 'Member revocation failed.'); else { toast.success('Studio access revoked'); load(); }
@@ -183,15 +186,15 @@ export default function StudioTeam() {
                 <Button className="rounded-full" disabled={usedSeats >= (acct.seats || 0)} onClick={sendInvite}><UserPlus className="w-4 h-4 mr-1" />Invite</Button>
               </div>
             )}
-            {pendingInvitations.map((inv) => <div key={inv.id} className="flex items-center justify-between gap-2 rounded-xl border p-2"><div className="min-w-0 flex-1"><p className="truncate text-sm">{inv.email}</p><Badge variant="secondary">{inv.role} · pending</Badge></div><Button size="sm" variant="outline" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'revoke_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Invitation revocation failed.');else{toast.success('Invitation revoked');load();}}}>Revoke invite</Button></div>)}
+            {pendingInvitations.map((inv) => <div key={inv.id} className="flex items-center justify-between gap-2 rounded-xl border p-2"><div className="min-w-0 flex-1"><p className="truncate text-sm">{inv.email}</p><Badge variant="secondary">{inv.role} · pending</Badge></div><Button size="sm" variant="outline" onClick={async()=>{if(!window.confirm('Revoke this pending invitation? The invitee will no longer be able to accept it.'))return;const r=await invokeFn('creator-onboarding',{action:'revoke_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Invitation revocation failed.');else{toast.success('Invitation revoked');load();}}}>Revoke invite</Button></div>)}
             {active.map(m => (
               <div key={m.id} className="flex items-center gap-2 border border-border rounded-xl p-2">
                 <div className="flex-1 min-w-0"><p className="text-sm truncate">{m.user_id}</p>
-                  <Badge variant={m.revoked_at ? 'destructive' : 'default'} className="text-[10px]" >{m.role}</Badge></div>
+                  <Badge variant={m.revoked_at ? 'destructive' : 'default'} className="text-[10px]" >{canonicalRoleLabel(m.role)}</Badge></div>
                 {m.role === 'OWNER' ? <Badge>Owner</Badge> : canManageTeam ? <Select value={m.role} onValueChange={v => updateRole(m.id, v)}>
                   <SelectTrigger className="w-36 h-8" aria-label={`Role for ${m.user_id}`}><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(ROLES).filter(([k]) => canGrantAdmin || (k !== 'ADMIN' && m.role !== 'ADMIN')).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
-                </Select> : <Badge variant="secondary">{ROLES[m.role as keyof typeof ROLES] ?? m.role}</Badge>}
+                </Select> : <Badge variant="secondary">{canonicalRoleLabel(m.role)}</Badge>}
                 {m.role !== 'OWNER' && canManageTeam && <Button size="icon" variant="ghost" aria-label={`Remove ${m.user_id}`} onClick={() => remove(m.id)}><Trash2 className="w-4 h-4" /></Button>}
               </div>
             ))}
