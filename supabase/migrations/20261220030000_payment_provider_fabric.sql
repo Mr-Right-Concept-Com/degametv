@@ -53,8 +53,13 @@ begin
     insert into public.payment_provider_public_catalog
       (provider_key,display_name,supported_currencies,supported_regions,priority,enabled,updated_at)
     values
-      (NEW.provider_key,coalesce(NEW.display_name,NEW.provider_key),
-       coalesce(NEW.supported_currencies,'{}'::text[]),coalesce(NEW.supported_regions,'{}'::text[]),
+      (NEW.provider_key,coalesce(NEW.settings->>'display_name',NEW.display_name,NEW.provider_key),
+       case when jsonb_typeof(NEW.settings->'supported_currencies')='array'
+         then array(select jsonb_array_elements_text(NEW.settings->'supported_currencies'))
+         else coalesce(NEW.supported_currencies,'{}'::text[]) end,
+       case when jsonb_typeof(NEW.settings->'supported_regions')='array'
+         then array(select jsonb_array_elements_text(NEW.settings->'supported_regions'))
+         else coalesce(NEW.supported_regions,'{}'::text[]) end,
        coalesce(NEW.priority,100),NEW.enabled and NEW.removed_at is null,now())
     on conflict(provider_key) do update set
       display_name=excluded.display_name,
@@ -136,6 +141,10 @@ begin
   set display_name=trim(p_display_name),
       supported_currencies=coalesce(p_supported_currencies,'{}'::text[]),
       supported_regions=coalesce(p_supported_regions,'{}'::text[]),
+      settings=coalesce(settings,'{}'::jsonb)||jsonb_build_object(
+        'supported_currencies',coalesce(p_supported_currencies,'{}'::text[]),
+        'supported_regions',coalesce(p_supported_regions,'{}'::text[]),
+        'display_name',trim(p_display_name)),
       config_public=coalesce(p_config_public,'{}'::jsonb),
       priority=p_priority,
       is_default=p_is_default,
