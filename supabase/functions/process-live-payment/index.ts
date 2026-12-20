@@ -55,7 +55,7 @@ serve(async(req:Request)=>{
  const parsed=schema.safeParse(await req.json().catch(()=>null));
  if(!parsed.success)return json(400,{error:"Invalid event checkout request."});
  let user:AuthUser|null=null;
- const bearerToken=authorization.match(/^Bearer\\s+(.+)$/i)?.[1]?.trim()??"";
+ const bearerToken=authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()??"";
  // Supabase clients attach the public anon key as Authorization for guests.
  // It is not an authenticated identity and must not block guest checkout.
  if(bearerToken&&bearerToken!==anon){
