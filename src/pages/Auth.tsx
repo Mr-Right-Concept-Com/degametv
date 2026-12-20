@@ -15,6 +15,15 @@ const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
 const fullNameSchema = z.string().trim().min(2, 'Enter your full name').max(100, 'Name must be 100 characters or fewer');
 
+function safeInternalReturnTo(value: string | null | undefined, fallback = "/"): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\\\") || /[\\u0000-\\u001f\\u007f]/.test(value)) return fallback;
+  try {
+    const parsed = new URL(value, window.location.origin);
+    if (parsed.origin !== window.location.origin || parsed.pathname === "/auth" || parsed.pathname === "/reset-password") return fallback;
+    return parsed.pathname + parsed.search + parsed.hash;
+  } catch { return fallback; }
+}
+
 export default function Auth() {
   usePageTitle('Sign In');
   const { platformName } = useBranding();
@@ -25,6 +34,8 @@ export default function Auth() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
+  const [callbackMessage, setCallbackMessage] = useState("");
+  const [callbackNeedsResend, setCallbackNeedsResend] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
@@ -37,10 +48,32 @@ export default function Auth() {
   const fromState = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
   const requestedNext = new URLSearchParams(location.search).get('next');
   const candidateReturnTo = requestedNext ?? (fromState?.pathname ? fromState.pathname + (fromState.search ?? '') + (fromState.hash ?? '') : (isLogin ? '/' : '/start'));
-  const returnTo = candidateReturnTo.startsWith('/') && !candidateReturnTo.startsWith('//') ? candidateReturnTo : '/';
+  const returnTo = safeInternalReturnTo(candidateReturnTo, isLogin ? "/" : "/start");
 
   useEffect(() => {
     isMounted.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const callbackError = params.get("error_description") ?? params.get("error");
+    if (callbackError) {
+      setCallbackMessage(/expired|invalid|already used|otp_expired/i.test(callbackError)
+        ? "This verification link has expired or has already been used. Request a fresh email below."
+        : "Email verification could not be completed. Request a fresh verification email.");
+      setCallbackNeedsResend(true);
+    } else if (params.has("code") || window.location.hash.includes("access_token")) {
+      void supabase.auth.getSession().then(({ data, error }) => {
+        if (!isMounted.current) return;
+        if (error || !data.session) {
+          setCallbackMessage("The verification link could not establish a session. It may have expired or already been used.");
+          setCallbackNeedsResend(true);
+        } else {
+          void supabase.auth.refreshSession().then(({ error: refreshError }) => {
+            if (isMounted.current) setCallbackMessage(refreshError
+              ? "The link was accepted, but session refresh failed. Sign in again to continue."
+              : "Your email link was accepted and your session is ready.");
+          });
+        }
+      });
+    }
     return () => { isMounted.current = false; };
   }, []);
 
@@ -131,6 +164,26 @@ export default function Auth() {
             </span>
           </div>
 
+          {callbackMessage && <section role="status" className="mb-5 rounded-xl border border-primary/30 bg-primary/5 p-4">
+            <p className="text-sm">{callbackMessage}</p>
+            {callbackNeedsResend && <Button type="button" variant="outline" className="mt-3 w-full" disabled={resetLoading} onClick={async () => {
+              const normalized = email.trim().toLowerCase();
+              if (!emailSchema.safeParse(normalized).success) { setCallbackMessage("Enter your account email above, then request a fresh verification link."); return; }
+              setResetLoading(true);
+              try {
+                const { error } = await supabase.auth.resend({ type: "signup", email: normalized, options: { emailRedirectTo: window.location.origin + "/auth?next=" + encodeURIComponent(returnTo) } });
+                if (error) throw error;
+                setCallbackMessage("A fresh verification email has been sent. Previously issued links may no longer work.");
+                setCallbackNeedsResend(false);
+              } catch (error) { setCallbackMessage(error instanceof Error ? error.message : "Could not resend verification email. Try again."); }
+              finally { if (isMounted.current) setResetLoading(false); }
+            }}>{resetLoading ? "Sending…" : "Resend verification email"}</Button>}
+            <Button type="button" variant="ghost" size="sm" className="mt-1 w-full" onClick={async () => {
+              const { error } = await supabase.auth.refreshSession();
+              if (error) { await supabase.auth.signOut(); setCallbackMessage("Session recovery failed. You have been signed out safely; sign in again."); }
+              else setCallbackMessage("Session refreshed.");
+            }}>Retry session recovery</Button>
+          </section>}
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-display font-bold mb-2">
