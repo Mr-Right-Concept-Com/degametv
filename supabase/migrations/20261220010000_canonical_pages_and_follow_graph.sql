@@ -105,7 +105,7 @@ AS $function$
   );
 $function$;
 REVOKE ALL ON FUNCTION public.has_active_page_role(uuid,text[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.has_active_page_role(uuid,text[]) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.has_active_page_role(uuid,text[]) TO anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.protect_page_owner_membership()
 RETURNS trigger
@@ -326,7 +326,7 @@ SELECT
   p.display_name AS organizer_display_name,
   p.logo_url AS organizer_logo_url
 FROM public.screenings s
-JOIN public.content c ON c.id = s.content_id
+LEFT JOIN public.content c ON c.id = s.content_id
 LEFT JOIN LATERAL (
   SELECT pg.id, pg.handle, pg.display_name, pg.logo_url
   FROM public.pages pg
