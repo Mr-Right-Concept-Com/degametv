@@ -2047,3 +2047,34 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 ### Verification and safety boundary
 - Each changed source file was committed independently to `main`. No local build/typecheck, device run, T1/T2, PG behavioral suite, authenticated runtime or T3–T5 evidence was produced. All source edits remain SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
 - No production DB mutation, migration application/history edit, deployment, payment, refund, payout, provider activation or Flutter deletion. Paystack remains disabled/non-live.
+
+## ADR-017 CERTIFICATION CLOSEOUT — BATCHES 1–3 (2026-12-20)
+
+**Certified implementation HEAD:** `4704ce2c0fa72dad6d9120f4a3c4f5d0131e7ce1`  
+**Branch:** `main`  
+**Repository:** `Mr-Right-Concept-Com/degametv`  
+**Supabase project:** `dxijsbbdtwtbwdaajiyn` (PostgreSQL 17.6)  
+**Founder verification attestation:** 19/19 ADR-017 checks passed, including static/build, Batch 1 viewer/live-room, Batch 2 creator/studio/org, Batch 3 wallet/admin/mobile, and read-only PostgreSQL/governance checks.
+
+### Certification decision
+
+All implemented slices in Batches 1–3 are recorded **ADR-017 PASSED / CERTIFIED** for the tested scope at the exact HEAD above. This entry records the founder's reported independent verification results; it is not a claim that this assistant independently reran the suite. The 17-screen disposition and Obi 22-step journey trace are maintained in `STATE.md`.
+
+### Certified evidence groups (founder-reported)
+
+- **Static/build:** lint, typecheck and production build clean at the certified HEAD, including the StudioMembership route and generated route tree.
+- **Batch 1 — Viewer/live room:** anonymous 401; required/revoked/expired/inactive pass denials 403; fail-closed 503; Cinema facets/empty/clear-all/error/retry; LiveWatch denial and stale-session behavior; community auth, author identity and moderation guards; public pass safe-field omission and five-state Web/Expo parity.
+- **Batch 2 — Creator/Studio/Organization:** checkout duplicate-submit and disabled-provider no-pass guards; read-only membership RLS states; media poster validation/retry/processing gates; event timezone and chronology guards; live provisioning/session/response/stream-key/encoder-disconnect safeguards; shared `CanonicalPageOrganization` binding without fabricated org data; team permission confirmation/cancel gates.
+- **Batch 3 — Wallet/admin/mobile:** server-authoritative `wallet_balance_by_currency`; approval is not settlement; God Mode privileged-action confirmation and denied non-admin/stale-session attempts; verification reject/suspend/appeal reason and confirmation; withdrawal confirmation gates; ADR-023 mobile/OTA policy review.
+- **Database/governance:** read-only PostgreSQL verification reported for `user_ticket_entitlements.security_invoker=true`, grants and wallet ledger RLS. `docs/proposals/canonical_pages_and_follows.sql` was reviewed only and remains unapplied.
+
+### Explicit post-certification follow-ups (not certified as live/complete)
+
+1. `payments/paystack` live activation: remains `enabled: false`, `live: false`; explicit founder approval required.
+2. `docs/proposals/canonical_pages_and_follows.sql`: remains proposal-only; production migration execution requires explicit approval.
+3. Dedicated seat-hold expiry/retry UX: remains open against `reserve_screening_seat` / `src/pages/BuyTicket.tsx`.
+4. DeGame-controlled Expo OTA configuration (`expo/app.json` + `expo/eas.json`) and complete Flutter/Expo physical-device parity sign-off: remain open under ADR-023. Preserve all 207 Flutter files.
+
+### Safety / change boundary
+
+No unapproved production database mutation, DDL/DML, migration application, payment, refund, payout, provider activation or deployment occurred in this closeout. Paystack remains disabled/non-live. No Flutter files were deleted. Certification does not authorize any of the four follow-up actions.
