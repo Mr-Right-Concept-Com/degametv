@@ -1173,3 +1173,11 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Remote `20261118061835 / require_verified_email_live_ticket_claim` is not byte-identical to its closest local file (one-character/formatting difference); semantic equivalence not yet certified.
 - Remote `20261118063107 / creator_self_publish_content_context_validation` is 9,756 characters vs 6,080 for the closest local creator self-publish file; live function definition is 7,661 characters. This is a substantive reconciliation item.
 - Continue read-only SQL/body review. No migration import, renumbering, DDL, db push, reset or history repair.
+
+
+## 2026-12-20 — DEG-BASE-002 exact migration body hash results
+
+- Compared all 283 canonical migration statement bodies against all 310 local SQL Git blobs using Git's blob SHA-1 format.
+- **152/283** remote statement bodies have exact local SQL blob matches (unique matches); **131/283** have no exact local blob match. All 131 non-exact rows are named. This does not by itself prove semantic divergence; formatting/comment drift, missing source, and changed SQL bodies still need classification.
+- Prior name/version mapping remains: 263 unique name candidates; 146 exact version prefixes / 117 differing prefixes; 4 ambiguous multi-candidate rows; 16 no direct filename candidates.
+- This is not closed: resolve all 131 non-exact bodies and 4 ambiguous candidate rows through semantic review. Do not change migration files or live history until an approved, evidence-backed plan exists. No DDL/db push/reset/repair.
