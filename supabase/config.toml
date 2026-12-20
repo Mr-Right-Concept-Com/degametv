@@ -75,3 +75,10 @@ verify_jwt = false
 # The handler validates the caller token with Auth getUser() itself before reading ticket entitlements.
 [functions.authorize-live-playback]
 verify_jwt = false
+
+# These handlers validate the supplied viewer JWT with Auth getUser() before privileged reads.
+[functions.creator-analytics]
+verify_jwt = false
+
+[functions.admin-analytics-overview]
+verify_jwt = false
