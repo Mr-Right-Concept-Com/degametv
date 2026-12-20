@@ -2020,3 +2020,49 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 4. **Mobile release and parity:** implement DeGame-controlled Expo OTA policy in `expo/app.json` and `expo/eas.json` per ADR-023, then obtain full Flutter/Expo physical-device parity sign-off. Preserve Flutter; do not delete its 207 files.
 
 No other prior Batch 1–3 verification queue items remain open under this founder-reported 19/19 certification closeout. Historical execution notes above are retained as audit history; this closeout supersedes their earlier awaiting-runtime dispositions for the verified scope.
+
+
+## 2026-12-20 — Batch 4 post-certification closeout
+
+**Starting baseline:** `fdce2dd7e37d7149225fc12a97ec7729d7447237`  
+**Execution:** `main`, one file per commit.  
+**Production database boundary:** read-only inspection only; no DDL/DML or migration application.
+
+### Deliverable 1 — Canonical Page / Organization and Follow Graph
+
+- **Migration:** `supabase/migrations/20261220010000_canonical_pages_and_follow_graph.sql`
+- **Final migration commit:** `2725f95b29ea164a14e1113ae6596607518bcbc6`
+- **Disposition:** MIGRATION-COMMITTED / AWAITING-APPLY-APPROVAL.
+- Read-only PostgreSQL 17.6 reconciliation inspected `profiles`, `studio_accounts`, `studio_members`, `studio_memberships`, `studio_invitations`, `content`, `screenings`, `screening_seat_reservations`, the two public catalogue view definitions, relevant RLS policies, view options and grants.
+- Existing Studio membership/invitation tables and their role vocabulary remain untouched. No legacy roles or data are copied into the new canonical `page_members` model. A Page can optionally bind one existing `studio_account_id`; a trigger checks that its owner matches the Studio account owner.
+- New schema defines canonical `pages`, `page_members` roles (`owner`, `admin`, `editor`, `member`), immediate revoked-membership exclusion, last-active-owner protection, and a user-to-creator/Page `follows` graph with target-specific unique indexes and RLS.
+- Existing catalogue output columns and publication predicates are preserved; public creator/organizer user and Page display identifiers are appended. Both views retain `security_invoker=true` and `security_barrier=true`, with existing public SELECT access preserved.
+- Migration is source-only and has not been applied to staging or production. Disposable-database execution, migration-history reconciliation, and independent RLS/view tests remain prerequisites to approval.
+
+### Deliverable 2 — Seat-hold expiry / recovery
+
+- **Target:** `src/pages/BuyTicket.tsx`
+- **Disposition:** BLOCKED / NOT IMPLEMENTED; no false SOURCE-COMPLETE claim.
+- Live `reserve_screening_seat` contract was read-only inspected: it requires an authenticated caller, a seat ID, exactly one verified ticket/order reference (including a pending `live_payment_order_id`), and returns `reservation_id`, `status`, and `hold_expires_at`.
+- Current checkout has no seat-selection UI; `process-live-payment` does not return its pending order ID; no verified release-hold RPC was found; and the inspected `screening_seats` table has no public/authenticated read policy. Therefore a real release-and-retry action cannot be wired safely in `BuyTicket.tsx` alone. No client-created expiry, fake hold, or invented RPC was added. The existing duplicate-submit lock and disabled-provider guard remain unchanged.
+- Required prerequisite: approve a server-side seat inventory/hold/release contract (including authenticated and guest policy), expose the real pending order/reservation identifiers, and then implement the UI against those responses.
+
+### Deliverable 3 — DeGame-controlled Expo OTA source configuration
+
+- `expo/app.json` commit: `94de04832d268b8e2173f545f9d915753105cea2`
+- `expo/app.config.ts` commit: `4c928179670422b2ed46f7c87711ee0763321269`
+- `expo/ota-config.md` commit: `e6c99f0edb68d346fc746bffb894f9cba63ef0bc`
+- ADR-023 reconciliation commit: `bb31002a203c7403e7886cecd892ca0c57069fb0`
+- **Disposition:** SOURCE-CONFIGURED / DELIVERY DISABLED BY DEFAULT / DEVICE VERIFICATION PENDING.
+- Runtime compatibility uses `appVersion`. OTA enables only when the protected build environment explicitly sets `DEGAME_OTA_ENABLED=true` and injects `DEGAME_UPDATES_URL`; otherwise updates remain disabled and automatic checks are `NEVER`.
+- No project ID, provider URL, channel, credential or signing secret is hardcoded. `expo/eas.json` remains intentionally absent while the transport/project binding and signing/release controls are unapproved.
+- No OTA release was published. All 207 Flutter files remain untouched; physical-device Flutter/Expo parity remains unverified.
+
+### Batch 4 active follow-ups
+
+1. Paystack activation remains disabled (`enabled: false`, `live: false)) pending explicit founder approval.
+2. Canonical Page migration remains committed but unapplied pending explicit staging/prod apply approval and disposable-database validation.
+3. Seat-hold expiry/release/retry remains blocked on the missing safe server/UI contract described above.
+4. Physical iOS/Android OTA verification and Flutter/Expo parity sign-off remain open.
+
+No production database mutation, migration-history edit, deployment, payment, refund, payout, provider activation, workflow dispatch or Flutter deletion occurred in Batch 4.
