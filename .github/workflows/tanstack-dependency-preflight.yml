@@ -15,6 +15,9 @@ on:
       - src/components/auth/ProtectedCreatorRoute.tsx
       - src/components/auth/FeatureGate.tsx
       - src/lib/routing/**
+      - src/lib/api-schemas/**
+      - tests/phone-api-rules.test.ts
+      - tests/whats-on.test.ts
       - src/hooks/useAuth.tsx
       - src/App.tsx
       - src/pages/Index.tsx
@@ -88,6 +91,8 @@ jobs:
         run: npm run build
       - name: Verify TypeScript application
         run: npm run typecheck
+      - name: Run public viewer contract unit tests
+        run: node --import tsx --test tests/phone-api-rules.test.ts tests/whats-on.test.ts
       - name: Smoke test Nitro SSR routes and PWA assets
         run: npm run test:start:smoke
       - name: Install Playwright Chromium
