@@ -34,6 +34,14 @@
     ],
     "android": {
       "package": "app.degametv.j2xs7k"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": false,
+      "checkAutomatically": "NEVER",
+      "fallbackToCacheTimeout": 0
     }
   }
 }
