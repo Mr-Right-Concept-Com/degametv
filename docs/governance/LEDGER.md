@@ -1717,3 +1717,11 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **T1:** governance content committed; exact read-back pending.
 - **T2–T5/PG:** not applicable to this documentation-only decision; operational staging, promotion automation and live runtime verification remain open and must not be inferred from these commits.
 - **Next:** read back all control files at exact HEAD; add permanent staging architecture/setup and promotion/cleanup work to the roadmap/queue before claiming the environment exists.
+
+
+## DEG-GOV-023 — Live source of truth; no isolation dependency in production deployment
+- **Status:** ACCEPTED governance clarification; production deployment workflow audit and runtime verification OPEN.
+- **Founder decision:** 2026-12-20.
+- **Rule:** Canonical live DeGame is the only operational source of truth. Isolation/staging/PGlite are test-only; production build/deploy/startup/runtime must never require or connect to them. Staging is optional pre-production verification, never a runtime or deployment prerequisite.
+- **Safety:** PGlite is not a production database. No demo fixtures or isolated DB state are promoted as production data. Approved forward-only production migrations are applied to canonical live DB and read back. No destructive production testing or unauthorized mutation.
+- **Evidence:** Governance files updated; deployment workflow audit and live runtime proof remain OPEN. No production settings, database, deployments or provider configuration changed by this governance update.
