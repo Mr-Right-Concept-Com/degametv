@@ -799,7 +799,7 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 ## Current topology and read-back — 2026-12-20
 
 - Full current inventory: [DeGame Complete Product Inventory & E2E Execution Programme](../product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md).
-- Current source HEAD: `a8319d61e1325bf60b0403a35f55f6ddf1bca516`; 82 web route files and six public API route files are present.
+- Last code-source HEAD: `b585aa2fcb45fe0c382a9e329a98594a3829a0d5` (later commits are documentation-only).; 82 web route files and six public API route files are present.
 - Public API routes: `/api/public/whats-on`, `/api/public/events/:id`, `/api/public/account`, `/api/public/passes`, `/api/public/wallet`, `/api/public/version`.
 - Viewer API finding: `/api/public/passes` reads `screening_tickets` only. The canonical live database view `user_ticket_entitlements` unions screening and live ticket rows. Reconcile this API and web My Seats before claiming cross-client pass parity; VOD `watch_code` is not in the view and must remain separately resolved.
 - Live database (read-only): 88 public tables, 88 RLS-enabled, 135 policies, 127 public SQL functions and 40 public triggers. Supabase reports 51 deployed Edge Functions ACTIVE; source directory count 51. Code-hash/behavior parity not yet proven.
