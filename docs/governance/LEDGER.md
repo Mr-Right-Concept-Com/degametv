@@ -1941,3 +1941,21 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - `docs/governance/STATE.md`: `33af97e891c1e3732bcfcf4e36a5a3a037e90e12`.
 - `docs/governance/QUEUE.md`: `31750181e4d5015c18e3a9aa5129f502984c96b5`.
 - This ledger update is committed separately after the STATE and QUEUE updates; exact final main HEAD is to be read back after this commit.
+
+
+
+## BATCH1E-SLICE10 — Live community authenticated action hardening
+
+- **Status:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
+- **File:** `src/services/screeningCommunity.ts`.
+- **Commit:** `484d7e6b8a267dcd6486e010a84c3b9bc014f508`.
+- **Changes:** Chat posting verifies the current authenticated Supabase user and ensures the supplied user ID matches; anonymous posting and auth verification failures receive explicit messages. Poll voting checks authentication before invoking the canonical `cast_screening_poll_vote` RPC and returns a safe closed/access-changed failure. Moderation requires a verified user and reports denied/failed moderation without exposing raw backend details.
+- **Limit:** No live authenticated/anonymous/denied runtime tests, poll RPC execution, moderation role test, gift/contribution feed or totals behavior verification. No claim of full Slice 10 runtime acceptance.
+
+## BATCH1E-OTHER-SLICES — Inspection-only disposition
+
+- **Slice 6:** `src/routes/api/public/passes.ts` selects only non-secret entitlement fields and maps through `src/lib/api-schemas/passes.ts`; public response omits raw ticket/watch codes. `src/pages/MyTickets.tsx` preserves a distinct secure VOD watch-code CTA. No redundant source edit. Await exact-head API/UI security tests.
+- **Slice 7:** `src/pages/BuyTicket.tsx` already reports when no external payment method is enabled, supports retryable catalogue/payment-method loads, and waits for provider-confirmed status before presenting purchased passes. Seat-hold expiry/retry and verified guest-order/refund idempotency UI recovery remain incomplete.
+- **Slice 8:** `expo/app/(tabs)/passes.tsx` already labels all five pass states and has loading, sign-in, empty, failure/retry and pull-to-refresh states. No redundant edit. Exact web/native parity and device evidence remain open.
+- **Slice 12:** No Membership/Subscription UI consumer of `subscription_plans` and `subscriptions` was located in the current source-tree inspection. No route or billing lifecycle was invented.
+- **Safety:** No DB DDL/DML, migration/history mutation, deployment, provider activation, payment, refund or payout. Paystack remains disabled. No local T1/T2 or authenticated ADR-017 runtime evidence generated.
