@@ -885,7 +885,7 @@ export default function BuyTicket() {
                   <Button
                     className="flex-1 rounded-full h-10"
                     onClick={handlePayment}
-                    disabled={!selectedPayment || processing || (selectedPayment === 'personal_wallet' ? !walletCanPay : !paymentMethods.some(method => method.id === selectedPayment && method.available))}
+                    disabled={!selectedPayment || processing || Boolean(seatHold) || (selectedPayment === 'personal_wallet' ? !walletCanPay : !paymentMethods.some(method => method.id === selectedPayment && method.available))}
                   >
                     {processing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                     {selectedPayment === 'personal_wallet' ? 'Pay with Wallet' : `Pay ${symbol}${total.toLocaleString()}`}
