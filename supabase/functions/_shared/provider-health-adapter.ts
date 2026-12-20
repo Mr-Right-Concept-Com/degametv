@@ -5,6 +5,9 @@ export type ProviderHealthConfig = {
   authHeader?: string;
   authPrefix?: string;
   timeoutMs?: number;
+  successPath?: string;
+  successValue?: string | number | boolean;
+  successType?: "boolean" | "string" | "number" | "array" | "object";
 };
 
 export type ProviderHealthResult = {
@@ -14,6 +17,26 @@ export type ProviderHealthResult = {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
+
+function readPath(value: unknown, path: string): unknown {
+  if (!/^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$/.test(path)) return undefined;
+  return path.split(".").reduce<unknown>((current, key) =>
+    current !== null && typeof current === "object" ? (current as Record<string, unknown>)[key] : undefined, value);
+}
+
+function matchesHealthContract(body: unknown, config: ProviderHealthConfig): boolean {
+  if (config.successPath) {
+    const value = readPath(body, config.successPath);
+    if (config.successValue !== undefined) return value === config.successValue;
+    if (!config.successType) return false;
+    if (config.successType === "array") return Array.isArray(value);
+    if (config.successType === "object") return isRecord(value);
+    if (config.successType === "boolean") return typeof value === "boolean";
+    if (config.successType === "number") return typeof value === "number" && Number.isFinite(value);
+    return typeof value === "string" && value.length > 0;
+  }
+  return isRecord(body) && (body.ok === true || body.status === true);
+}
 
 export function safeProviderBaseUrl(value: string): URL {
   const url = new URL(value);
@@ -58,6 +81,6 @@ export async function probeProviderHealth(
     signal: AbortSignal.timeout(config.timeoutMs ?? 10000),
   });
   const body: unknown = await response.json().catch(() => null);
-  const healthy = response.ok && isRecord(body) && (body.ok === true || body.status === true);
+  const healthy = response.ok && matchesHealthContract(body, config);
   return { healthy, status: response.status };
 }
