@@ -26,6 +26,11 @@ test("local loopback runtime is permitted only with explicit isolated test confi
   assert.equal(allowsTestPaymentProviders({runtimeEnvironment:"test",allowTestProviders:"true",runtimeUrl:"http://192.0.2.10:54321",canonicalRuntimeUrl}),false);
 });
 
+test("the isolated local Supabase gateway is permitted only in explicit test mode", () => {
+  assert.equal(allowsTestPaymentProviders({runtimeEnvironment:"test",allowTestProviders:"true",runtimeUrl:"http://kong:8000",canonicalRuntimeUrl}),true);
+  assert.equal(allowsTestPaymentProviders({runtimeEnvironment:"production",allowTestProviders:"true",runtimeUrl:"http://kong:8000",canonicalRuntimeUrl}),false);
+});
+
 test("missing, invalid, or insecure canonical runtime configuration fails closed", () => {
   for(const runtimeUrl of [undefined,"not-a-url","http://remote.example.invalid"])
     assert.equal(allowsTestPaymentProviders({runtimeEnvironment:"test",allowTestProviders:"true",runtimeUrl,canonicalRuntimeUrl}),false);
