@@ -60,7 +60,7 @@ function LivePassRow({ ticket, status }: { ticket: DashboardLiveTicket; status: 
     ? new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(ticket.price))
     : Number(ticket.price).toLocaleString();
   const title = ticket.screening?.title || 'Live event';
-  const eventPath = ticket.stream_id
+  const eventPath = status === 'active' && ticket.stream_id
     ? `/live/watch/${ticket.stream_id}`
     : ticket.screening?.slug
       ? `/movie/${ticket.screening.slug}`
