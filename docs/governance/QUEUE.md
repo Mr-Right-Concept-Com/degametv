@@ -1142,3 +1142,18 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - **Evidence:** current recursive Git tree SHA at comparison: `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`. No function was deployed or modified.
 - **Remaining Stage 1:** exact remote migration SQL/hash mapping; complete source acceptance for all 82 route components; full Expo project/device acceptance; shared deployed bundle dependency/hash and behavioral parity; provider behavioral proof; production domain/runtime verification.
 - **Disposition:** this reduces the Edge Function source-parity gap but does not close `DEG-BASE-002` or Stage 1.
+
+
+## 2026-12-20 — DEG-BASE-002 migration SQL access correction
+
+- **Status:** IN PROGRESS; migration reconciliation is now technically actionable, not blocked by unavailable SQL bodies.
+- Read-only query of `supabase_migrations.schema_migrations` confirmed all 283 ledger rows contain SQL statement arrays (283 statements; ~851,464 reconstructed characters). The schema also exposes name, created_by, idempotency_key and rollback.
+- Name-to-path inventory: 263 unique filename matches; 4 remote rows have multiple local candidates; 16 rows have no direct filename match (12 blank names and 4 named rows). Several name matches have different local/remote version prefixes. An inspected matched-name pair is not byte-identical, so filename matching alone is not acceptance evidence.
+- Next migration step: perform read-only statement-to-file content/semantic reconciliation for all 283 rows, classify unmatched/duplicate candidates, and prepare a forward-only plan only after exact mapping. Do not modify migrations or the live ledger.
+- **No production DDL, db push, migration repair, reset or history mutation.** The prior overlay's claim that SQL bodies were unavailable is superseded by the direct PG query.
+
+## 2026-12-20 — DEG-VIEWER-002 E2E rerun disposition
+
+- Follow-up workflow `50583853822` SUCCESS: production build, TypeScript, Nitro SSR/PWA smoke and Playwright completed; 3 passed, 4 skipped. It is supplementary CI evidence, not independent ADR-017 acceptance.
+- The passing browser fixtures verify demo discovery and safe checkout-route navigation only. They do not prove database-backed event data, payment, ticket issuance, receipt, guest claim/recovery or playback.
+- Exact test source commit: `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`; the locator ambiguity fix is read back. Stage 2 remains partial.
