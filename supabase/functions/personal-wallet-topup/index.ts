@@ -1,12 +1,20 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { z } from "npm:zod@3";
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
+
 const Body=z.object({amount:z.number().finite().positive().max(10000000),currency:z.string().regex(/^[A-Za-z]{3}$/),idempotencyKey:z.string().uuid()}).strict();
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type, cf-ipcountry","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 type PaymentProvider={id:string;provider_key:string;is_live:boolean;credential:string;settings:Record<string,unknown>;endpoints:Record<string,unknown>;base_url:string};
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
-const isProvider=(value:unknown):value is PaymentProvider=>isRecord(value)&&typeof value.id==="string"&&typeof value.provider_key==="string"&&value.is_live===true&&typeof value.credential==="string"&&isRecord(value.settings)&&isRecord(value.endpoints)&&typeof value.base_url==="string";
+const isProvider=(value:unknown):value is PaymentProvider=>isRecord(value)&&typeof value.id==="string"&&typeof value.provider_key==="string"&&providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)&&typeof value.credential==="string"&&isRecord(value.settings)&&isRecord(value.endpoints)&&typeof value.base_url==="string";
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json(405,{success:false,error:"Method not allowed."});
@@ -43,7 +51,7 @@ Deno.serve(async(req)=>{
   try{const site=new URL(String(siteSetting?.setting_value||""));if(siteError||siteSetting?.is_public!==true||site.protocol!=="https:"||site.username||site.password)throw new Error("invalid_origin");siteOrigin=site.origin;}
   catch{return json(503,{success:false,error:"The secure wallet return URL is not configured."});}
   const reference="DTVW_"+crypto.randomUUID().replaceAll("-","");
-  const {error:insertError}=await db.from("wallet_topup_orders").insert({user_id:user.id,provider_key:provider.provider_key,provider_reference:reference,amount_minor:amountMinor,amount_major:amountMajor,currency,provider_mode:"live",status:"pending",idempotency_key:p.idempotencyKey});
+  const {error:insertError}=await db.from("wallet_topup_orders").insert({user_id:user.id,provider_key:provider.provider_key,provider_reference:reference,amount_minor:amountMinor,amount_major:amountMajor,currency,provider_mode:provider.is_live?"live":"test",status:"pending",idempotency_key:p.idempotencyKey});
   if(insertError){
    const {data:duplicate}=await db.from("wallet_topup_orders").select("provider_reference,status,checkout_url,amount_major,currency").eq("user_id",user.id).eq("idempotency_key",p.idempotencyKey).maybeSingle();
    if(duplicate?.status==="pending"&&duplicate.checkout_url)return json(200,{success:true,checkoutUrl:duplicate.checkout_url,reference:duplicate.provider_reference,amount:duplicate.amount_major,currency:duplicate.currency,reused:true});
