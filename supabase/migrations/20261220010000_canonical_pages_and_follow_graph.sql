@@ -2,7 +2,10 @@
 -- Status: MIGRATION-COMMITTED / AWAITING-APPLY-APPROVAL
 -- Reconciled read-only against PostgreSQL 17.6 schema:
 --   profiles.user_id -> auth.users.id
---   studio_accounts.user_id -> auth.users.id (sensitive legal/payout columns remain untouched)
+--   studio_accounts.user_id is the legacy Studio owner; studio_memberships and
+--     studio_invitations are legacy team/invite records and are not rewritten.
+--     Canonical pages optionally bind one existing studio_account_id; no legacy
+--     membership role is copied because those role semantics are not equivalent.
 --   content.creator_id -> auth.users.id
 --   screenings.content_id -> content.id
 --   public_content_catalog and public_screenings_catalog are security_invoker +
@@ -18,6 +21,8 @@
 --   DROP VIEW IF EXISTS public.public_content_catalog;
 --   Recreate their prior definitions from the pre-migration schema snapshot.
 --   DROP TRIGGER IF EXISTS page_members_protect_last_owner ON public.page_members;
+   DROP TRIGGER IF EXISTS pages_validate_studio_account_owner ON public.pages;
+   DROP FUNCTION IF EXISTS public.validate_page_studio_account_owner();
 --   DROP FUNCTION IF EXISTS public.protect_page_owner_membership();
 --   DROP FUNCTION IF EXISTS public.has_active_page_role(uuid,text[]);
 --   DROP TABLE IF EXISTS public.follows;
@@ -43,12 +48,39 @@ CREATE TABLE IF NOT EXISTS public.pages (
   visibility text NOT NULL DEFAULT 'public'
     CHECK (visibility IN ('public','unlisted','private')),
   owner_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  studio_account_id uuid UNIQUE REFERENCES public.studio_accounts(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   archived_at timestamptz,
   CONSTRAINT pages_handle_nonempty CHECK (length(btrim(handle)) BETWEEN 1 AND 80),
   CONSTRAINT pages_display_name_nonempty CHECK (length(btrim(display_name)) BETWEEN 1 AND 160)
 );
+
+CREATE OR REPLACE FUNCTION public.validate_page_studio_account_owner()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $function$
+DECLARE
+  v_studio_owner uuid;
+BEGIN
+  IF NEW.studio_account_id IS NOT NULL THEN
+    SELECT sa.user_id INTO v_studio_owner
+    FROM public.studio_accounts sa
+    WHERE sa.id = NEW.studio_account_id;
+    IF v_studio_owner IS NULL OR v_studio_owner <> NEW.owner_user_id THEN
+      RAISE EXCEPTION 'page_studio_account_owner_mismatch' USING ERRCODE = '23514';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.validate_page_studio_account_owner() FROM PUBLIC;
+DROP TRIGGER IF EXISTS pages_validate_studio_account_owner ON public.pages;
+CREATE TRIGGER pages_validate_studio_account_owner
+BEFORE INSERT OR UPDATE OF studio_account_id, owner_user_id ON public.pages
+FOR EACH ROW EXECUTE FUNCTION public.validate_page_studio_account_owner();
 
 CREATE UNIQUE INDEX IF NOT EXISTS pages_handle_lower_uidx
   ON public.pages (lower(handle));
