@@ -75,7 +75,7 @@ jobs:
             supabase/functions/dispatch-email/index.ts
 
       - name: Test creator team permission matrix
-        run: deno test supabase/functions/_shared/creator-team-permissions.test.ts supabase/functions/_shared/admin-analytics.test.ts supabase/functions/_shared/provider-health-adapter.test.ts supabase/functions/_shared/providers/adapters.test.ts
+        run: deno test supabase/functions/_shared/creator-team-permissions.test.ts supabase/functions/_shared/admin-analytics.test.ts supabase/functions/_shared/provider-health-adapter.test.ts supabase/functions/_shared/providers/adapters.test.ts supabase/functions/_shared/payment-provider-adapters.test.ts
       - name: Verify isolated payment-mode guard
         run: node --test tests/unit/payment-provider-mode.test.mjs
 
