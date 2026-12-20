@@ -164,6 +164,6 @@ The four probes were GET-only and used test Vault references. No test secret was
 
 The provider admin test path now refuses live-mode bindings and selects only test Vault credentials. Vendor health response contracts are configured per binding rather than hard-coded into the product runtime. The provider registry remains the runtime source of truth.
 
-All five registered bindings remain disabled; zero are live. Seventeen other provider capability families have no binding yet. The manual release gate now includes provider health and payment protocol contract tests, but the gate has not yet run.
+All five registered bindings remain disabled; zero are live. Twenty other provider capability families have no binding yet. The manual release gate now includes provider health and payment protocol contract tests, but the gate has not yet run.
 
 **Important:** current credentials are rejected, so the provider fabric is configuration-ready but not operationally certified. Existing adapter switches are runtime configuration changes without frontend rebuild; adding a new vendor protocol still requires an adapter implementation and backend deployment.
