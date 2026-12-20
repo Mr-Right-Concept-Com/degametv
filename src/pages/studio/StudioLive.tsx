@@ -19,6 +19,18 @@ const provisionSchema = z.object({
   title: z.string().trim().min(2).max(180),
   description: z.string().trim().max(2000).optional(),
 });
+const encoderProvisionResponseSchema = z.object({
+  success: z.literal(true),
+  alreadyProvisioned: z.boolean().optional(),
+  streamId: z.string().min(1),
+  ingestUrl: z.string().url(),
+  streamKey: z.string().min(1).optional(),
+  playbackUrl: z.string().url().nullable().optional(),
+  ingestProtocol: z.string().min(1).optional(),
+  provider: z.string().min(1).optional(),
+  message: z.string().optional(),
+  error: z.string().optional(),
+});
 type EncoderGrant = { streamId: string; ingestUrl: string; streamKey: string; playbackUrl?: string | null; ingestProtocol: string; provider: string };
 type BroadcastLifecycle = {
   lifecycle_status: string;
@@ -208,24 +220,33 @@ export default function StudioLive() {
   };
 
   const provision = async () => {
+    if (!userId || !screeningId || busy || lifecycleLoading || lifecycleError || hasActiveBroadcast) {
+      toast.error('Verify your signed-in creator access and the selected event lifecycle before provisioning.');
+      return;
+    }
     const parsed = provisionSchema.safeParse({ title, description });
     if (!parsed.success) { toast.error(parsed.error.issues[0]?.message || 'Check the event details.'); return; }
     setBusy(true);
     try {
+      const { data: { user: authenticatedUser }, error: authError } = await supabase.auth.getUser();
+      if (authError || !authenticatedUser || authenticatedUser.id !== userId) {
+        throw new Error('Your creator session could not be verified. Sign in again before provisioning.');
+      }
       const storageKey = 'degametv-live-provision:' + screeningId;
       let idempotencyKey = window.localStorage.getItem(storageKey);
       if (!idempotencyKey) { idempotencyKey = crypto.randomUUID(); window.localStorage.setItem(storageKey,idempotencyKey); }
       const { data, error } = await supabase.functions.invoke('media-provider-control', {
         body: { action: 'create_live', screeningId, title: parsed.data.title, description: parsed.data.description, recordingEnabled: true, idempotencyKey },
       });
-      if (error || !data?.success || (!data.alreadyProvisioned && typeof data.streamKey !== 'string') || typeof data.ingestUrl !== 'string') {
-        toast.error(data?.error || 'A configured streaming provider is required before an encoder can be provisioned.');
+      const response = encoderProvisionResponseSchema.safeParse(data as unknown);
+      if (error || !response.success || (!response.data.alreadyProvisioned && !response.data.streamKey)) {
+        toast.error(response.success ? response.data.error || 'A configured streaming provider is required before an encoder can be provisioned.' : 'The encoder provider returned an incomplete or invalid provisioning response.');
         return;
       }
-      setGrant({ streamId: data.streamId, ingestUrl: data.ingestUrl, streamKey: typeof data.streamKey==='string'?data.streamKey:'', playbackUrl: data.playbackUrl, ingestProtocol: data.ingestProtocol || 'rtmp', provider: data.provider || 'configured provider' });
-      setProvisioningNotice(data.alreadyProvisioned ? (data.message || 'Stream already provisioned. The one-time stream key cannot be re-issued.') : null);
+      setGrant({ streamId: response.data.streamId, ingestUrl: response.data.ingestUrl, streamKey: response.data.streamKey ?? '', playbackUrl: response.data.playbackUrl, ingestProtocol: response.data.ingestProtocol || 'configured protocol', provider: response.data.provider || 'configured provider' });
+      setProvisioningNotice(response.data.alreadyProvisioned ? (response.data.message || 'Stream already provisioned. The one-time stream key cannot be re-issued.') : null);
       setStatus('scheduled');
-      if (data.alreadyProvisioned) toast.message('This stream was already provisioned. Its one-time stream key cannot be re-issued; use the existing encoder credentials or end the stream.');
+      if (response.data.alreadyProvisioned) toast.message('This stream was already provisioned. Its one-time stream key cannot be re-issued; use the existing encoder credentials or end the stream.');
       else toast.success('Encoder credentials issued. Copy and store the stream key securely; it is shown only once.');
     } catch (error) {
       console.error('studio_live_encoder_provision_failed', error);
@@ -282,6 +303,7 @@ export default function StudioLive() {
               {replayDraftId && <Button asChild variant="outline"><Link to="/studio/movies">Open replay draft in catalogue</Link></Button>}
               {provisioningNotice && <p role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">{provisioningNotice}</p>}
               {grant ? <div className="space-y-3 rounded-xl border p-4">
+                <p role="note" className="text-xs text-amber-600">Treat the stream key as a secret. It is issued once, masked on screen and must never be shared publicly or placed in client-side logs.</p>
                 <div className="flex items-center justify-between"><Label htmlFor="encoder-server-url">Encoder server URL</Label><Button size="sm" variant="outline" onClick={() => copy(grant.ingestUrl, 'Server URL')}><Copy className="mr-1 h-4 w-4" />Copy</Button></div>
                 <Input id="encoder-server-url" readOnly value={grant.ingestUrl} />
                 {grant.streamKey ? <><div className="flex items-center justify-between"><Label htmlFor="encoder-stream-key">One-time stream key</Label><Button size="sm" variant="outline" onClick={() => copy(grant.streamKey, 'Stream key')}><Copy className="mr-1 h-4 w-4" />Copy</Button></div><Input id="encoder-stream-key" readOnly type="password" value={grant.streamKey} /></> : <p className="text-sm text-amber-600">The stream was already provisioned for this request. Its one-time key was issued previously and is not recoverable here. Stop this stream before requesting a new one.</p>}
