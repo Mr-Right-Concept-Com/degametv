@@ -186,12 +186,12 @@ serve(async(req:Request)=>{
     balanceMinor:walletPurchase.balance_minor});
   }
   const candidate=usable[0];
-  const {error:insertError}=await db.from("live_payment_orders").insert({
+  const {data:createdOrder,error:insertError}=await db.from("live_payment_orders").insert({
    tenant_id:screening.tenant_id,user_id:user?.id??null,guest_checkout:!user,screening_id:screening.id,stream_id:stream.id,
    ticket_type:ticketType,provider:candidate.provider_key,provider_reference:reference,provider_mode:candidate.is_live?"live":"test",email,amount_minor:minor,amount_major:convertedAmount,platform_fee_major:platformFeeMajor,currency,
    metadata:{created_from:"viewer_checkout",guest_checkout:!user,provider_mode:candidate.is_live?"live":"test",country_code:countryCode,source_currency:pricingCurrency,base_amount:baseAmount,early_bird_reserved:earlyBirdReserved},
-  });
-  if(insertError){if(earlyBirdReserved)await db.rpc("release_event_early_bird_slot",{p_provider_reference:reference});return json(503,{error:"Could not create a secure ticket order. No charge was made."});}
+  }).select("id").single();
+  if(insertError||!createdOrder?.id){if(earlyBirdReserved)await db.rpc("release_event_early_bird_slot",{p_provider_reference:reference});return json(503,{error:"Could not create a secure ticket order. No charge was made."});}
   let checkoutUrl:string|null=null,selected:PaymentProvider|null=null,selectedCheckoutId:string|null=null;
   for(const provider of usable){
    try{
@@ -226,7 +226,7 @@ serve(async(req:Request)=>{
   if(!selected||!checkoutUrl){await db.from("live_payment_orders").update({status:"failed"}).eq("provider_reference",reference);if(earlyBirdReserved)await db.rpc("release_event_early_bird_slot",{p_provider_reference:reference});return json(502,{error:"No configured payment provider accepted checkout. No charge was made."});}
   const {error:updateError}=await db.from("live_payment_orders").update({provider:selected.provider_key,provider_checkout_id:selectedCheckoutId,provider_mode:selected.is_live?"live":"test",metadata:{created_from:"viewer_checkout",guest_checkout:!user,provider_mode:selected.is_live?"live":"test",country_code:countryCode,source_currency:pricingCurrency,base_amount:baseAmount,early_bird_reserved:earlyBirdReserved,checkout_created_at:new Date().toISOString()}}).eq("provider_reference",reference);
   if(updateError)return json(503,{error:"Checkout was created but its order record could not be finalized. Contact support before retrying."});
-  return json(200,{success:true,checkoutUrl,reference,screeningTitle:screening.title,amount:convertedAmount,currency,provider:selected.provider_key});
+  return json(200,{success:true,order_id:createdOrder.id,checkoutUrl,reference,screeningTitle:screening.title,amount:convertedAmount,currency,provider:selected.provider_key});
  }catch(error:unknown){
   console.error("process-live-payment",error);
   return json(503,{error:error instanceof Error?error.message:"Checkout is temporarily unavailable."});
