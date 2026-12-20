@@ -105,3 +105,46 @@ These observations do not prove complete column, constraint, trigger, policy, gr
 **NO-GO for production release certification.** The Pages/follow schema and seat-hold contract remain migration blockers in the inspected live catalog. The seven dedicated adapters remain uncalled. Deployed Edge Function parity, provider sandbox operations, authenticated/anonymous RLS tests, checkout/webhook idempotency, native device checkout, push delivery and OTA rollback still require staging/runtime evidence.
 
 Production remains read-only until an explicit migration/deployment approval is granted.
+
+
+## Batch 11 — live schema and runtime wiring status (2026-12-20)
+
+This section supersedes the earlier Batch 9B read-only observations.
+
+### Live database contracts
+
+| Domain | Live status | Evidence |
+|---|---|---|
+| Pages / Page members / follows | LIVE-APPLIED | Three tables exist; RLS enabled; nine policies; owner membership, last-owner and studio-owner triggers verified. |
+| Seat inventory / holds | LIVE-APPLIED | Public seat inventory view, availability/release routines and live payment-order guard verified; broad authenticated read policy replaced. |
+| Payment provider fabric | LIVE-APPLIED | Canonical bindings, public catalog, routing RPC and synchronization trigger present. |
+| Platform branding / capabilities | LIVE-APPLIED | Capability and role-capability tables populated; four branding function bodies match migration source. |
+| CI/test environment control plane | LIVE-APPLIED | Test environment table with FORCE RLS; five function bodies match migration source. |
+| Payment sandbox / wallet / playback privileges | LIVE-APPLIED | Approved migrations applied; authenticated playback EXECUTE verified; targeted service-role guards reconciled. |
+| Media pipeline capabilities | LIVE-APPLIED | Registry supports `media_storage`, `media_scanner`, and `media_transcoder`; provider control validates operation endpoints. |
+| Push registry / outbox | LIVE-APPLIED | Private device table, durable outbox, per-device attempt ledger, enqueue trigger and cron schedule exist. |
+
+All 25 incremental migration files are recorded at their exact repository versions. The baseline schema snapshot remains baseline-only and was not replayed.
+
+### Provider adapter callers
+
+| Capability | Runtime owner | Status |
+|---|---|---|
+| FX | `convert-currency` → `getFxQuote` | Source wired and deployed (v467); no enabled FX binding, so fail-closed 503 until configured. |
+| CDN | `get-playback-url` → `executeCdnOperation` | Optional signed-URL integration deployed (v478); no CDN binding. |
+| DRM | `get-playback-url` → `requestDrmLicense` | Entitlement-checked optional/required license integration deployed (v478); no DRM binding. |
+| Push | Native registration → push outbox → `dispatch-push-notifications` | Deployed; one-minute cron active. No push provider or registered device, so no delivery yet. |
+| SMS | Provider control only | No caller; verified phone and explicit consent contract still required. |
+| Geolocation | Trusted request country header | No external provider caller; privacy/retention decision required before sending IP to a provider. |
+| External analytics | First-party analytics read paths | No external ingestion caller; consent and event-outbox contract required. |
+
+### Deployment and runtime boundary
+
+- 57 Edge Functions are active in the live project.
+- Updated functions: `convert-currency` v467, `get-playback-url` v478, `admin-provider-control` v427, `register-push-device` v4, and `dispatch-push-notifications` v1.
+- The push cron job is active and recent executions succeeded with an empty queue.
+- No payment, email, FX, media, CDN/DRM, push, SMS, geolocation or external analytics provider is enabled for live operations.
+- The migration replay workflow is manual-dispatch only to prevent every direct-main commit from launching a costly full replay.
+- Playback, checkout, webhook, email, media, push, OTA and native device paths still require provider configuration and real sandbox/device tests. The full Deno type-check was not rerun after the final type fixes.
+
+**Release disposition:** database migrations are reconciled; provider/native/runtime certification remains incomplete. Do not describe disabled provider paths as operational.
