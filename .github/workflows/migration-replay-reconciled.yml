@@ -94,7 +94,45 @@ jobs:
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
-          identity="$(psql "$DB_URL" -v ON_ERROR_STOP=1 -F 
+          identity="$(psql "$DB_URL" -v ON_ERROR_STOP=1 -Atqc "SELECT current_user || '|' || pg_get_userbyid(c.relowner) FROM pg_class c WHERE c.oid = to_regclass('storage.objects')")"
+          if [ -z "$identity" ]; then
+            echo "::error::The isolated database does not expose storage.objects; refusing to guess a schema owner."
+            exit 1
+          fi
+          IFS='|' read -r db_user storage_owner <<< "$identity"
+          for role in "$db_user" "$storage_owner"; do
+            if [[ ! "$role" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+              echo "::error::Could not safely resolve isolated database role identity."
+              exit 1
+            fi
+          done
+          echo "Applying local-only Storage compatibility metadata (database role: $db_user; table owner: $storage_owner)."
+          if [ "$db_user" = "$storage_owner" ]; then
+            psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
+          SQL
+          else
+            psql "$DB_URL" -v ON_ERROR_STOP=1 <<SQL
+          GRANT "$storage_owner" TO "$db_user";
+          SET ROLE "$storage_owner";
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
+          RESET ROLE;
+          REVOKE "$storage_owner" FROM "$db_user";
+          SQL
+          fi
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          ALTER TABLE public.service_provider_bindings
+            DROP CONSTRAINT IF EXISTS service_provider_bindings_base_url_check;
+          ALTER TABLE public.service_provider_bindings
+            ADD CONSTRAINT service_provider_bindings_base_url_check
+            CHECK (
+              base_url IS NULL OR
+              (base_url ~ '^https://' AND base_url !~* '^https://[^/]*@') OR
+              base_url IN ('http://degame-ci-playback:3000', 'http://127.0.0.1:3000')
+            );
+          SQL
 
       - name: Load deterministic local-only SQL fixtures
         run: |
