@@ -12,7 +12,7 @@ Deno.test("account owners retain every studio capability", () => {
   const owner = { isAccountOwner: true, role: null };
   const capabilities = [
     "manage_content", "publish_content", "operate_live", "moderate_live",
-    "manage_team", "view_analytics", "view_finance", "manage_payouts",
+    "manage_team", "view_analytics", "view_finance", "manage_payouts", "manage_promotions",
   ] as const;
   for (const capability of capabilities) {
     expect(hasStudioCapability(owner, capability), true, `owner capability ${capability}`);
@@ -25,8 +25,9 @@ Deno.test("admins can manage operational members but cannot manage peer admins",
   const admin = { isAccountOwner: false, role: "ADMIN" as const };
   expect(canManageStudioMember(admin, "PRODUCER"), true, "admin manages producer");
   expect(canManageStudioMember(admin, "BROADCASTER"), true, "admin manages broadcaster");
-  expect(canManageStudioMember(admin, "ADMIN", "ADMIN"), false, "admin cannot manage peer admin");
-  expect(canManageStudioMember(admin, "ADMIN", "PRODUCER"), true, "admin can promote producer");
+  expect(canManageStudioMember(admin, "ADMIN", "PRODUCER"), false, "admin cannot manage peer admin");
+  expect(canManageStudioMember(admin, "PRODUCER", "ADMIN"), false, "admin cannot promote a member to admin");
+  expect(canManageStudioMember(admin, "OWNER"), false, "admin cannot manage account owner");
   expect(canManageStudioInvitation(admin, "PRODUCER"), true, "admin invites producer");
   expect(canManageStudioInvitation(admin, "ADMIN"), false, "admin cannot invite admin");
 });
