@@ -11,6 +11,11 @@ on:
       - "supabase/config.toml"
       - "supabase/functions/**"
       - "tests/unit/**"
+      - "tests/integration/**"
+      - "tests/phone-api-rules.test.ts"
+      - "tests/whats-on.test.ts"
+      - "src/lib/api-schemas/**"
+      - "src/routes/api/public/**"
       - ".github/workflows/migration-replay-reconciled.yml"
   pull_request:
     paths:
@@ -20,6 +25,11 @@ on:
       - "supabase/config.toml"
       - "supabase/functions/**"
       - "tests/unit/**"
+      - "tests/integration/**"
+      - "tests/phone-api-rules.test.ts"
+      - "tests/whats-on.test.ts"
+      - "src/lib/api-schemas/**"
+      - "src/routes/api/public/**"
       - ".github/workflows/migration-replay-reconciled.yml"
   workflow_dispatch:
 permissions:
