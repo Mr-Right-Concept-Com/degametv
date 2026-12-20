@@ -21,8 +21,8 @@
 --   DROP VIEW IF EXISTS public.public_content_catalog;
 --   Recreate their prior definitions from the pre-migration schema snapshot.
 --   DROP TRIGGER IF EXISTS page_members_protect_last_owner ON public.page_members;
-   DROP TRIGGER IF EXISTS pages_validate_studio_account_owner ON public.pages;
-   DROP FUNCTION IF EXISTS public.validate_page_studio_account_owner();
+--   DROP TRIGGER IF EXISTS pages_validate_studio_account_owner ON public.pages;
+--   DROP FUNCTION IF EXISTS public.validate_page_studio_account_owner();
 --   DROP FUNCTION IF EXISTS public.protect_page_owner_membership();
 --   DROP FUNCTION IF EXISTS public.has_active_page_role(uuid,text[]);
 --   DROP TABLE IF EXISTS public.follows;
