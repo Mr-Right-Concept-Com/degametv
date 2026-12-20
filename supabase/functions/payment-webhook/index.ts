@@ -1,4 +1,5 @@
-import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadPaymentProviderRegistry } from "../_shared/payments/registry.ts";
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import type { Json } from "../_shared/database.types.ts";
@@ -68,20 +69,21 @@ serve(async(req:Request)=>{
    orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id};
   }
   if(!orderLookup?.provider)return json(404,{error:"Payment order not found."});
-  const [{data:binding,error:bindingError},{data:secrets,error:secretError}]=await Promise.all([
-   admin.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings,is_live").eq("capability","payments").eq("provider_key",orderLookup.provider).maybeSingle(),
-   admin.rpc("get_service_provider_admin_secret",{p_capability:"payments",p_provider_key:orderLookup.provider})
-  ]);
-  const vault=Array.isArray(secrets)?secrets[0]:null;
-  const mode=orderLookup.provider_mode==="live"||(orderLookup.provider_mode==null&&binding?.is_live===true)?"live":"test";
-  if(mode!=="live"&&mode!=="test")return json(409,{error:"Payment provider mode is invalid."});
+  const mode=orderLookup.provider_mode==="live"?"live":"test";
   if(mode==="test"&&!allowTestPaymentProviders)return json(403,{error:"Test-mode payment webhooks are restricted to isolated test environments."});
-  const credential=mode==="live"?vault?.live_credential:vault?.test_credential;
-  const webhookSecret=mode==="live"?vault?.live_webhook_secret:vault?.test_webhook_secret;
-  if(bindingError||secretError||!binding?.base_url||!credential||!webhookSecret)return json(503,{error:"The provider used by this payment has no retained webhook credentials."});
-  const baseUrl=binding.base_url;
-  const settings=isJsonObject(binding.settings)?binding.settings:{};
-  const endpoints=isJsonObject(binding.endpoints)?binding.endpoints:{};
+  const runtimeProviders=await loadPaymentProviderRegistry(admin,{
+   runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+   allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+   runtimeUrl:url,
+   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+  }).catch(()=>[]);
+  const provider=runtimeProviders.find(candidate=>candidate.provider_key===orderLookup?.provider&&candidate.is_live===(mode==="live"));
+  const credential=provider?.credential;
+  const webhookSecret=provider?.webhook_secret;
+  if(!provider?.enabled||provider.health_status!=="healthy"||!provider.base_url||!credential||!webhookSecret)return json(503,{error:"The payment provider is disabled or has no healthy Vault-backed runtime configuration."});
+  const baseUrl=provider.base_url;
+  const settings=provider.settings;
+  const endpoints=provider.endpoints;
   let signatureValid=false;
   try {
    signatureValid=await verifyPaymentWebhookSignature(settings,String(orderLookup.provider??""),webhookSecret,req.headers,raw);
