@@ -76,7 +76,8 @@ jobs:
             supabase/functions/get-playback-url/index.ts \
             supabase/functions/authorize-live-playback/index.ts \
             supabase/functions/ci-test-environment/index.ts \
-            supabase/functions/admin-test-environment/index.ts
+            supabase/functions/admin-test-environment/index.ts \
+            supabase/functions/test-media-provider/index.ts
 
       - name: Verify isolated payment-mode guard
         run: node --test tests/unit/payment-provider-mode.test.mjs
