@@ -2327,7 +2327,7 @@ No production DDL/DML, migration apply/history repair, Edge Function deployment,
 - Corrected Paystack SHA-512 webhook verification: the legacy `SHA-512` setting previously fell through to SHA-256. Added Paystack, Stripe and Flutterwave signature contract tests.
 - Corrected Flutterwave verification endpoint configuration to the documented `/v3/transactions/verify_by_reference?tx_ref=...` contract.
 - Updated provider health handling in the payment adapter factory to use the same configured health matcher.
-- Deployed `admin-provider-control` v432, `payment-webhook` v468, `payment-status` v460 and `process-live-payment` v431.
+- Deployed `admin-provider-control` v435, `payment-webhook` v469, `payment-status` v462 and `process-live-payment` v431.
 - Added provider health and payment contract suites to the manual release gate. The gate was not run in this session; source is deployed but the new tests and full Deno type-check remain uncertified.
 
 **Current provider disposition:** provider fabric is runtime-configurable and frontend-rebuild independent for existing adapters. Four currently registered test credentials are rejected; Mobile Money is unconfigured; 17 other capability families have no provider binding. No vendor is certified ready for checkout or delivery until valid sandbox credentials, webhook secrets and operation-level tests pass.
