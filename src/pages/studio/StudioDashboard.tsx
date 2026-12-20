@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Film, Upload, CalendarDays, Eye, DollarSign, Loader2 } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { TierUpgradeCard } from '@/components/studio/TierUpgradeCard';
+import { pendingOrganizationPageBinding } from '@/domains/creator-platform/contracts';
 import type { Tables } from '@/integrations/supabase/types';
 
 type ContentRow=Pick<Tables<'content'>,'id'|'title'|'type'|'status'|'created_at'|'view_count'>;
@@ -16,6 +17,7 @@ type EventRow=Pick<Tables<'screenings'>,'id'|'title'|'screening_date'|'event_typ
 export default function StudioDashboard(){
  usePageTitle('Studio: Dashboard');const {user}=useAuth();
  const userId=user?.id;
+ const organizationPageBinding=pendingOrganizationPageBinding(null);
  const [items,setItems]=useState<ContentRow[]>([]);const [events,setEvents]=useState<EventRow[]>([]);
  const [earnings,setEarnings]=useState<Record<string,number>>({});const [loading,setLoading]=useState(true);const [loadErrors,setLoadErrors]=useState<string[]>([]);const [reloadKey,setReloadKey]=useState(0);const [dataOwnerId,setDataOwnerId]=useState<string|null>(null);
  useEffect(()=>{let active=true;
@@ -60,6 +62,7 @@ export default function StudioDashboard(){
  return <StudioLayout title="Creator Studio" description="One workspace for your catalogue, releases, live events and earnings.">
   {visibleLoadErrors.length>0&&<div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some dashboard data is unavailable ({visibleLoadErrors.join(', ')}). Totals are not being reported as zero.</p><Button type="button" size="sm" variant="outline" onClick={retryDashboard}>Retry</Button></div>}
   {hasCurrentDashboardData&&<div className="mb-6"><TierUpgradeCard/></div>}
+  <div role="status" className="mb-4 rounded-xl border border-border bg-muted/30 p-3 text-xs text-muted-foreground">{organizationPageBinding.page.status === "pending" ? organizationPageBinding.page.reason : "Canonical Organization Page connected."} Organization identity and dashboard continue to use one shared Page contract.</div>
   <div className="mb-6 flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/studio/page"><span className="mr-2">▣</span>Organization Page</Link></Button><Button asChild><Link to="/studio/create"><Upload className="mr-2 h-4 w-4"/>Create & publish</Link></Button><Button asChild variant="outline"><Link to="/studio/movies"><Film className="mr-2 h-4 w-4"/>My catalogue</Link></Button></div>
   <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
    {[{label:'Published titles',value:dashboardLoading?'Loading…':contentUnavailable?'Unavailable':visibleItems.length,icon:Film},{label:'Screenings',value:dashboardLoading?'Loading…':eventsUnavailable?'Unavailable':visibleEvents.length,icon:CalendarDays},{label:'Content views',value:dashboardLoading?'Loading…':contentUnavailable?'Unavailable':views.toLocaleString(),icon:Eye},{label:'Available balance',value:dashboardLoading?'Loading…':earningsUnavailable?'Unavailable':earningsLabel,icon:DollarSign}].map(s=><Card key={s.label}><CardContent className="pt-5"><s.icon className="mb-2 h-5 w-5 text-primary"/><p className="text-xl font-bold">{s.value}</p><p className="text-xs text-muted-foreground">{s.label}</p></CardContent></Card>)}
