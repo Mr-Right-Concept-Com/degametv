@@ -195,6 +195,11 @@ export default function StudioEarnings() {
       ) : (
         <div className="space-y-6">
           {loadErrors.length > 0 && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some financial records are unavailable ({loadErrors.join(', ')}). They are not being reported as zero.</p><Button type="button" size="sm" variant="outline" onClick={() => void load()}>Retry</Button></div>}
+          <div className="rounded-xl border border-border bg-muted/20 p-4 text-xs leading-5 text-muted-foreground">
+            <p className="font-semibold text-foreground">Financial data provenance</p>
+            <p>Currency totals below are returned by the server-authoritative wallet_balance_by_currency ledger projection. Gross, platform fees, escrow/reserves and withdrawable amounts are not calculated from browser-side contribution rows. Refunds and reversals affect balances only when recorded by the payment and ledger services.</p>
+            <p className="mt-1">Payout requests are eligibility-checked by the server when submitted. A request or admin approval is not evidence of settlement; only a confirmed provider/ledger transition can establish payment.</p>
+          </div>
           {loadErrors.includes('Wallet balances') || loadErrors.includes('Wallet and earnings data') ? (
             <Card><CardContent className="p-8 text-center text-sm text-destructive">Wallet balances are unavailable. Retry to load your existing ledger-backed balances.</CardContent></Card>
           ) : balances.length === 0 ? (
@@ -205,9 +210,9 @@ export default function StudioEarnings() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   { label: 'Gross earnings · tickets, tips & gifts', value: money(balance.gross, balance.currency), icon: DollarSign },
-                  { label: 'Platform fees', value: money(balance.fees, balance.currency), icon: Percent },
-                  { label: 'In escrow', value: money(balance.escrow, balance.currency), icon: Lock },
-                  { label: 'Withdrawable', value: money(balance.withdrawable, balance.currency), icon: Wallet },
+                  { label: 'Platform fees · ledger assessed', value: money(balance.fees, balance.currency), icon: Percent },
+                  { label: 'In escrow · reserved', value: money(balance.escrow, balance.currency), icon: Lock },
+                  { label: 'Withdrawable · server eligible', value: money(balance.withdrawable, balance.currency), icon: Wallet },
                 ].map(item => (
                   <Card key={item.label}><CardContent className="pt-6 pb-5">
                     <item.icon className="w-5 h-5 mb-3 text-primary" />
