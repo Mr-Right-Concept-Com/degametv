@@ -1,0 +1,1 @@
+grant select, insert, update on table public.studio_accounts to authenticated;
