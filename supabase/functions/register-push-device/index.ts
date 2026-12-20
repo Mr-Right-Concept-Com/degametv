@@ -48,7 +48,7 @@ Deno.serve(async(req:Request)=>{
   if(!p.platform||!p.token)return json(400,{error:"A native platform and device push token are required."});
   const tokenHash=await sha256(p.token);
   const {data:existing,error:lookupError}=await admin.from("user_push_devices")
-    .select("id,user_id,device_id").eq("token_hash",tokenHash).maybeSingle();
+    .select("id,user_id,device_id").eq("token_hash",tokenHash).eq("enabled",true).is("revoked_at",null).maybeSingle();
   if(lookupError)return json(503,{error:"Push device ownership could not be verified."});
   if(existing&&(existing.user_id!==user.id||existing.device_id!==p.deviceId))
     return json(409,{error:"This push token is already registered to another account or device."});
