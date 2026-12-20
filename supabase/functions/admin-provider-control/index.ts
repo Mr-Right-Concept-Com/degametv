@@ -157,7 +157,7 @@ Deno.serve(async req => {
         credential,
         authHeader:typeof binding.settings?.credential_header==="string"?binding.settings.credential_header:typeof binding.settings?.auth_header==="string"?binding.settings.auth_header:"Authorization",
         authPrefix:typeof binding.settings?.credential_prefix==="string"?binding.settings.credential_prefix:typeof binding.settings?.auth_prefix==="string"?binding.settings.auth_prefix:"Bearer ",
-        ...healthContract(binding.settings??{}),
+        ...healthContract((binding.settings??{}) as Record<string,unknown>),
       });
       if(!result.healthy){
         const message="Provider health check failed.";
