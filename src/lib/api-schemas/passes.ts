@@ -42,8 +42,8 @@ function toIso(value: string | null): string | null {
 
 /**
  * Maps the canonical entitlement view to passes. The view contains both screening and live
- * ticket sources. Unpaid screening rows and non-paid live rows never become passes; future
- * paid live passes remain visible as upcoming. Watch codes are deliberately not returned.
+ * ticket sources. Unpaid rows never become passes; future paid passes remain visible as upcoming
+ * even when the underlying entitlement is already active. Watch codes are deliberately not returned.
  */
 export function toPasses(rows: PassRow[], events: PassEventRow[], now: number): z.input<typeof Pass>[] {
   const byId = new Map(events.flatMap((event) => (event.id ? [[event.id, event] as const] : [])));
@@ -55,19 +55,21 @@ export function toPasses(rows: PassRow[], events: PassEventRow[], now: number): 
     if (row.source_type !== "screening" && row.source_type !== "live") return [];
 
     const expiry = row.valid_until ? new Date(row.valid_until).getTime() : Number.NaN;
+    const event = row.screening_id ? byId.get(row.screening_id) : undefined;
+    const startsAt = toIso(event?.screening_date ?? null);
+    const startsInFuture = startsAt !== null && Date.parse(startsAt) > now;
     const status =
       row.entitlement_status === "refunded" ? "refunded" :
       row.entitlement_status === "revoked" ? "revoked" :
       row.entitlement_status === "expired" || (Number.isFinite(expiry) && expiry <= now) ? "expired" :
-      row.entitlement_status === "pending" ? "upcoming" : "active";
-    const event = row.screening_id ? byId.get(row.screening_id) : undefined;
+      row.entitlement_status === "pending" || startsInFuture ? "upcoming" : "active";
 
     return [{
       id: row.entitlement_id,
       eventId: row.screening_id,
       eventTitle: event?.title ?? null,
       posterUrl: event?.poster_url ?? null,
-      startsAt: toIso(event?.screening_date ?? null),
+      startsAt,
       kind: row.ticket_type ?? row.source_type,
       status,
       purchasedAt,
