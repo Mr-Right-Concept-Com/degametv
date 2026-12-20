@@ -308,7 +308,7 @@ Commits:
 
 Verification:
 - Workflow `50571455108` rerun SUCCESS. It checked out `6d8047702a603ea4926f427d30fee8f60ef8b058` and passed production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E.
-- The current-main rerun after the navigation-only correction and security comment is underway. Build, TypeScript and Nitro SSR/PWA smoke PASS; Playwright Chromium installation is IN_PROGRESS and navigation E2E is pending.
+- The exact-current-main rerun of workflow `50571455108` completed SUCCESS. Checkout was documentation HEAD `ce376dacb8e7338eb3a8cd9f60e6db37a6cae20d` with code-source HEAD `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`; build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation Playwright E2E (1 passed) all PASS.
 - PG read-only check: `user_ticket_entitlements` is security-invoker; authenticated SELECT allowed; anon SELECT denied. No schema/data changes.
 - T4/T5 remain NOT TESTED. The entitlement view returned zero rows. The public catalogue has 5 screenings, all past, and zero upcoming. No test data, payment, refund or customer message was created.
 
