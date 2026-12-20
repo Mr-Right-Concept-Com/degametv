@@ -199,3 +199,10 @@ The following addendum supersedes older statements in this overlay that still de
 - Workflow `50583853822` completed SUCCESS after the strict-mode locator correction in `tests/e2e/demo-catalogue-journeys.spec.ts`.
 - Build, TypeScript, Nitro SSR/PWA smoke and Playwright command completed successfully; Playwright reported 3 passed and 4 skipped. The skipped tests are not PASS. The demo catalogue journey covers browser-intercepted catalogue discovery and a safe route transition to checkout; it does not exercise a real payment, database-backed event, receipt, claim or protected playback journey.
 - This workflow is supplementary CI evidence only under ADR-017; it does not replace independent local T1, real API/runtime T4/T5 or PostgreSQL behavioral proof.
+
+
+## 2026-12-20 follow-up — migration version/name mapping detail
+
+- Against the 283 canonical ledger rows and current SQL tree, 271 remote rows have names. Matching by name yields 263 unique local file candidates, 4 ambiguous multi-candidate rows, and 16 rows without a direct filename candidate (12 blank names and 4 named unmatched rows).
+- Of the 263 unique name matches, only **146 share the exact local filename version prefix**; **117 have a different local filename version prefix**. These differences are concentrated in archived migration history and require body-level reconciliation, not timestamp guessing.
+- Do not renumber files, choose an arbitrary duplicate, import a remote statement as a new migration, apply DDL, or repair the live ledger. Use the accessible remote `statements` arrays to compare each candidate's actual SQL semantics and classify exact/equivalent/divergent/missing; preserve all evidence and prepare a forward-only correction plan only after review.
