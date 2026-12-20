@@ -1,6 +1,6 @@
-import { useEffect } from "react";
 import {
   Link as TanStackLink,
+  Navigate as TanStackNavigate,
   useLocation as useTanStackLocation,
   useNavigate as useTanStackNavigate,
   useRouter,
@@ -89,11 +89,7 @@ export function NavLink({ to, className, activeClassName = "", pendingClassName 
 }
 
 export function Navigate({ to, replace = false, state }: { to: string; replace?: boolean; state?: unknown }) {
-  const navigate = useTanStackNavigate() as unknown as (options: Record<string, unknown>) => Promise<void>;
-  useEffect(() => {
-    void navigate({ to, replace, state });
-  }, [navigate, replace, state, to]);
-  return null;
+  return <TanStackNavigate to={to as never} replace={replace} state={state as never} />;
 }
 
 export type { ReactNode };
