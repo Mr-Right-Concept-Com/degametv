@@ -2374,3 +2374,64 @@ The four payment adapters and `payments/registry.ts` were pre-existing and were 
 - Corrected S3-compatible storage path to the verified `supabase/functions/_shared/s3-compatible-storage-adapter.ts`.
 - Architecture correction commit: `7c82d53459f3637dc0c1867478a2c6710febca3a`.
 - Final main HEAD is this LEDGER closeout commit.
+
+
+## BATCH 9B — MIGRATION, ADAPTER CALLER AND RUNTIME WIRING RECONCILIATION (2026-12-20)
+
+**Locked baseline:** `2181fb05a18477da8d1dbc55166659b29433428f`  
+**Execution branch:** `main`; direct commits; one file per commit.  
+**Supabase:** `dxijsbbdtwtbwdaajiyn`; read-only SQL inspection only.
+
+### Deliverable commits
+
+| Deliverable | File | Commit SHA |
+|---|---|---|
+| Migration reconciliation | `docs/governance/MIGRATION_RECONCILIATION_20261220.md` | `1f424f52ce45b356e517f9eaa0789d85a9c15ef9` |
+| Seven-adapter caller audit | `docs/architecture/PROVIDER_ADAPTER_WIRING_AUDIT_20261220.md` | `4556b80aa8a0c2626d719e6962be37a0218e323f` |
+| Viewer/Creator/Admin/Expo/Flutter runtime matrix | `docs/architecture/RUNTIME_WIRING_MATRIX.md` | `f93d1e3d9a7d2b62936bcb3e8a492347a7f982b6` |
+| State sync | `docs/governance/STATE.md` | `f57ec2c22b668dbd12c91249c5ed4907ea5d3bd5` |
+| Queue sync | `docs/governance/QUEUE.md` | `df172ff0a5be489e003c51ba67ab0b5e876fae85` |
+| Ledger closeout | `docs/governance/LEDGER.md` | This final Batch 9B governance commit; verify main ref for final HEAD. |
+
+### Migration ledger classification summary
+
+| Classification | Count |
+|---|---:|
+| `APPLIED-IN-LEDGER` | 7 |
+| `ALREADY-IN-LIVE-SCHEMA` | 4 |
+| `PARTIAL-DRIFT` | 6 |
+| `GENUINELY-NEW` | 1 |
+| **Total** | **18** |
+
+Per-file classification and evidence qualifications are in the migration reconciliation report. Several classifications are based on object presence only; exact function-body, column, constraint, trigger, policy and ACL equivalence was not fully established.
+
+### Seven adapter audit result
+
+| Adapter | Source file | Direct caller found | Outcome |
+|---|---|---|---|
+| FX | `providers/fx.ts` | No; legacy `convert-currency` is separate | `UNWIRED-NO-CALLER` |
+| CDN | `providers/cdn.ts` | No | `UNWIRED-NO-CALLER` |
+| DRM | `providers/drm.ts` | No | `UNWIRED-NO-CALLER` |
+| SMS | `providers/sms.ts` | No | `UNWIRED-NO-CALLER` |
+| Push | `providers/push.ts` | No | `UNWIRED-NO-CALLER` |
+| Geolocation | `providers/geolocation.ts` | No | `UNWIRED-NO-CALLER` |
+| Analytics | `providers/analytics.ts` | No | `UNWIRED-NO-CALLER` |
+
+Adapter source commit inventory (as recorded in Batch 8B):
+- Shared runtime: `0c7d05be73dd3046e5d0c2a491e745357d7ab104`
+- FX final: `0e77a20537de412cc3a14f90837de7552561cb4a`
+- CDN: `e37a12ca38eb32eee41e818e901b4681328a07b1`
+- DRM: `a34624b478e566c4951335b8683445d6b2f2427d`
+- SMS: `ad2608cc2b66427cc7919b51233d1a7b97ce8102`
+- Push: `af9bf8b8f23fe207fa0dfe09dafbe318530a03da`
+- Geolocation: `654ae5dde68eebfbb355e89169b3f96faa1e3912`
+- Analytics: `d13b1f4ecc05343db147cb20dab593b091c2df62`
+- Payment webhook: `a8f1c458e2d75952087dfb637256ab391fabbfbb`
+- Adapter tests source: `a4b3677716a352d849144957722c78560584f3d0`
+
+### Safety and verification
+
+- No production DDL/DML, migration application, migration-history repair/reset, Edge Function deployment, provider activation, credential/secret modification, payment/refund/payout, or device operation occurred.
+- No staging project reference was supplied; no staging replay, provider sandbox test, Deno test, build/typecheck, or native device verification was executed.
+- This batch is a source/catalog documentation closeout, not runtime certification.
+- **Staging / production release disposition: NO-GO** pending approved staging migration diff/replay, security and payment tests, real adapter caller implementation, provider sandbox evidence, and native OTA/deep-link/device verification.
