@@ -1739,3 +1739,15 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **T1/T2:** exact GitHub source read-back for both changed files PASS. Local YAML lint/build and post-change workflow execution NOT TESTED (intentionally not dispatched to avoid unnecessary Actions spend). Vercel runtime/live deployment T2 BLOCKED by canceled deployment and domain/SSO state.
 - **Remaining Stage 1:** all 82 route components require source-level acceptance; Expo tree/device acceptance incomplete; exact remote migration SQL/hash mapping blocked by remote API not exposing SQL bodies/hashes; deployed/source Edge Function bundle hash/behavior parity open; provider behavior and public domain/runtime proof open.
 - **Remaining Stage 2:** demo catalogue browser tests are authored but not run; public event API runtime not freshly re-proven; live dataset has no upcoming/live events, entitlements are empty and payment provider disabled. Real checkout/confirmation/issuance/receipt/claim/entry/replay T4/T5 remain blocked/unverified. No product completion claim.
+
+
+## DEG-VIEWER-002 — Preserve long-running live events in discovery (2026-12-20)
+
+- **Canonical source commit:** `1172e30449c0fefdb13c03eac9281c7221e5759b`.
+- **Changed path:** `src/routes/api/public/whats-on.ts` (one-file commit).
+- **Change:** Added an independent currently-live catalogue query using the canonical `live_started_at` / `live_ended_at` lifecycle fields. Live broadcasts are no longer hidden from the discovery list merely because their scheduled start is older than the 12-hour recent-premiere window. Live rows are de-duplicated from upcoming and past results.
+- **Exact source read-back:** PASS; blob SHA `1420c3e7efe8472bb0ce911e7beead41435adaab` at the feature commit.
+- **PG/T3:** Read-only query against canonical project `dxijsbbdtwtbwdaajiyn` confirmed the public catalogue exposes all queried columns, including the three lifecycle filters. No production DDL/data mutation.
+- **T2:** Local lint/typecheck/build NOT RUN (no terminal/local checkout execution available in this session); no GitHub Actions run dispatched to avoid unnecessary Actions consumption.
+- **T4/T5:** NOT RUN / UNVERIFIED. No runtime/API E2E or authenticated browser execution. The live catalogue currently has no active live rows, so the changed live-row branch has no live production fixture to exercise. This does not close discovery acceptance.
+- **Disposition:** PARTIALLY_COMPLETED; exact source and PG schema evidence only. Stage 1 OPEN; Stage 2 PARTIAL. Next action is authorized runtime regression coverage, then current-head event/discovery acceptance.
