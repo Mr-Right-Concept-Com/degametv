@@ -2,11 +2,14 @@ import type { CanonicalPaymentOrder, CanonicalRefund, CheckoutInitialization, No
 import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../payment-checkout-adapter.ts";
 import { buildPaymentVerificationRequest, expectedPaymentSuccessEvent, normalizePaymentWebhookEvent, parsePaymentVerificationResponse, verifyPaymentWebhookSignature } from "../payment-verification-adapter.ts";
 import { buildPaymentRefundRequest, parsePaymentRefundResponse } from "../payment-refund-adapter.ts";
+import { probeProviderHealth } from "../provider-health-adapter.ts";
 
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 const endpoint=(config:RuntimeProviderConfig,key:string)=>{const value=config.endpoints[key];if(typeof value!=="string"||!value.startsWith("/")||value.startsWith("//"))throw new Error("PROVIDER_ENDPOINT_NOT_CONFIGURED");return value;};
 const normalizedStatus=(value:string):NormalizedWebhook["status"]=>value==="paid"||value==="success"||value==="succeeded"?"paid":value==="failed"||value==="cancelled"?"failed":value==="refunded"?"refunded":value==="pending"?"pending":"unknown";
-const majorAmount=(minor:number,currency:string)=>minor/Math.pow(10,new Intl.NumberFormat("en",{style:"currency",currency}).resolvedOptions().maximumFractionDigits??2);
+const fractionDigits=(currency:string)=>new Intl.NumberFormat("en",{style:"currency",currency}).resolvedOptions().maximumFractionDigits??2;
+const majorAmount=(minor:number,currency:string)=>minor/Math.pow(10,fractionDigits(currency));
+const minorAmount=(major:number,currency:string)=>Math.round(major*Math.pow(10,fractionDigits(currency)));
 
 export function createPaymentProviderAdapter(providerKey:string, protocolKey:"paystack"|"stripe"|"flutterwave"|"generic"):PaymentProviderAdapter{
  const protocolSettings=(config:RuntimeProviderConfig)=>({...config.settings,checkout_adapter:protocolKey,verification_adapter:protocolKey,webhook_adapter:protocolKey,refund_adapter:protocolKey});
@@ -37,7 +40,7 @@ export function createPaymentProviderAdapter(providerKey:string, protocolKey:"pa
    const amount=Number(object.amount??object.amount_total??0);
    const currency=String(object.currency??"").toUpperCase();
    const eventType=event.eventName;
-   return {eventType,orderId:null,reference:event.reference??"",amountMinor:protocolKey==="flutterwave"?Math.round(amount*100):amount,currency,status:normalizedStatus(eventType===expectedPaymentSuccessEvent(protocolSettings(config),providerKey)?"paid":String(object.status??"pending")),rawId:event.transactionId};
+   return {eventType,orderId:null,reference:event.reference??"",amountMinor:protocolKey==="flutterwave"?minorAmount(amount,currency):amount,currency,status:normalizedStatus(eventType===expectedPaymentSuccessEvent(protocolSettings(config),providerKey)?"paid":String(object.status??"pending")),rawId:event.transactionId};
   },
   async verifyTransaction(reference:string,config:RuntimeProviderConfig):Promise<NormalizedWebhook>{
    if(!config.enabled||!config.credential)throw new Error("PROVIDER_NOT_CONFIGURED");
@@ -53,11 +56,17 @@ export function createPaymentProviderAdapter(providerKey:string, protocolKey:"pa
    const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,signal:AbortSignal.timeout(20000)});
    const payload=await response.json().catch(()=>null);
    const result=parsePaymentRefundResponse(request.adapter,response.ok,payload);
-   return {accepted:response.ok,providerRefundId:result.providerRefundId,status:result.succeeded?"succeeded":result.pending?"pending":"failed"};
+   return {accepted:response.ok&&(result.succeeded||result.pending),providerRefundId:result.providerRefundId,status:result.succeeded?"succeeded":result.pending?"pending":"failed"};
   },
   async healthCheck(config:RuntimeProviderConfig|null):Promise<PaymentHealth>{
    if(!config||!config.enabled||!config.credential)return {ok:false,mode:"unconfigured",message:"Provider is disabled or credentials are not configured."};
-   return {ok:true,mode:config.is_live?"live":"test",message:"Credentials are present. A real provider health probe is still required."};
+   try{
+    const healthPath=endpoint(config,"health_check");
+    const result=await probeProviderHealth({baseUrl:config.base_url,healthPath,credential:config.credential,
+     authHeader:typeof config.settings.credential_header==="string"?config.settings.credential_header:"Authorization",
+     authPrefix:typeof config.settings.credential_prefix==="string"?config.settings.credential_prefix:"Bearer "});
+    return {ok:result.healthy,mode:config.is_live?"live":"test",message:result.healthy?"Provider health check passed.":"Provider health check failed."};
+   }catch{return {ok:false,mode:config.is_live?"live":"test",message:"Provider health endpoint is missing or unreachable."};}
   }
  };
  return adapter;
