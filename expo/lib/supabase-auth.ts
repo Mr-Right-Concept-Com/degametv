@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 
 import { supabase } from "../integrations/supabase/client";
+import { unregisterPushDevice } from "./os/push-registration";
 
 export async function getAccessToken(): Promise<string | null> {
   const { data, error } = await supabase.auth.getSession();
@@ -76,6 +77,9 @@ export async function signUp(email: string, password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
+  await unregisterPushDevice().catch((error: unknown) => {
+    console.warn("push_device_revocation_failed", error);
+  });
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
