@@ -886,3 +886,11 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 
 - The isolated viewer wallet/playback journey now exercises the authenticated live room resolver after claiming the guest ticket, checking the canonical screening ID and non-host status, plus denial without a user JWT.
 - Test source: tests/integration/viewer-wallet-playback.mjs, commit bd1fef4771130cb922551173015b9ffc94050b0e. Runtime acceptance pending workflow run 362 (50653606335).
+
+
+## 2026-12-20 — Live room resolver gateway/Auth boundary
+
+- resolve-live-stream-screening remains the only browser-facing stream-ID metadata resolver; browser code does not query live_streams.
+- Gateway verify_jwt=false is intentional for this function because the local gateway rejected Auth-issued session tokens before handler execution. The handler itself requires a Bearer token and verifies it through Supabase Auth getUser() before service-role reads; caller identity is never accepted from the request body.
+- Supabase deployment read-back: ACTIVE version 4, verify_jwt=false. Source config commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1.
+- Authenticated live-room integration acceptance remains pending workflow 363 / 50654201582; do not mark the resolver or Live Viewing Room route verified until positive entitlement and denied/anonymous paths pass.
