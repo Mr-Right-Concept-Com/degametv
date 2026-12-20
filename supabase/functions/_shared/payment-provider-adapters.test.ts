@@ -116,11 +116,18 @@ Deno.test("payment verification and refund adapters preserve idempotency and nor
   const paystackVerify = buildPaymentVerificationRequest({ providerKey: "paystack", settings: { verification_adapter: "paystack" }, baseUrl: "https://api.paystack.co", endpoint: "/transaction/verify", credential: "test", reference: "ref-1" });
   if (paystackVerify.method !== "GET" || !paystackVerify.url.pathname.endsWith("/ref-1")) throw new Error("Paystack verification request mismatch.");
 
-  const stripeVerify = buildPaymentVerificationRequest({ providerKey: "stripe", settings: { verification_adapter: "stripe" }, baseUrl: "https://api.stripe.com", endpoint: "/v1/checkout/sessions/{reference}", credential: "test", reference: "ref-2" });
-  if (stripeVerify.method !== "GET" || !stripeVerify.url.pathname.endsWith("/ref-2")) throw new Error("Stripe verification request mismatch.");
+  const stripeVerify = buildPaymentVerificationRequest({ providerKey: "stripe", settings: { verification_adapter: "stripe" }, baseUrl: "https://api.stripe.com", endpoint: "/v1/checkout/sessions/{reference}", credential: "test", reference: "degame-ref-2", checkoutId: "cs_test_123" });
+  if (stripeVerify.method !== "GET" || !stripeVerify.url.pathname.endsWith("/cs_test_123")) throw new Error("Stripe verification must use the persisted Checkout Session ID.");
 
-  const flutterwaveVerify = buildPaymentVerificationRequest({ providerKey: "flutterwave", settings: { verification_adapter: "flutterwave" }, baseUrl: "https://api.flutterwave.com", endpoint: "/v3/transactions/{reference}/verify", credential: "test", reference: "ref-3" });
-  if (flutterwaveVerify.method !== "GET" || !flutterwaveVerify.url.pathname.includes("/ref-3/verify")) throw new Error("Flutterwave verification request mismatch.");
+  const flutterwaveVerify = buildPaymentVerificationRequest({
+    providerKey: "flutterwave",
+    settings: { verification_adapter: "flutterwave", verify_method: "GET", verify_reference_mode: "query", verify_reference_param: "tx_ref" },
+    baseUrl: "https://api.flutterwave.com",
+    endpoint: "/v3/transactions/verify_by_reference",
+    credential: "test",
+    reference: "degame-ref-3",
+  });
+  if (flutterwaveVerify.method !== "GET" || flutterwaveVerify.url.pathname !== "/v3/transactions/verify_by_reference" || flutterwaveVerify.url.searchParams.get("tx_ref") !== "degame-ref-3") throw new Error("Flutterwave verification-by-reference request mismatch.");
 
   const refund = buildPaymentRefundRequest({
     providerKey: "paystack", settings: { refund_adapter: "paystack" }, baseUrl: "https://api.paystack.co", endpoint: "/refund",
