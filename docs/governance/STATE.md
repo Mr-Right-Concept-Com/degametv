@@ -1956,3 +1956,67 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 | 20 | Analytics and reporting | Dashboard source states present; exact-head runtime pending |
 | 21 | Earnings, settlement and payout | Ledger-backed readouts; provider payout settlement unverified |
 | 22 | Cross-device continuity (Expo + Flutter) | Flutter preserved; Expo OTA unconfigured; API/identity/device parity unverified |
+
+## 2026-12-20 — ADR-017 closeout certification (Batches 1–3)
+
+**Certification basis:** The founder reports that the complete independent ADR-017 verification suite passed **19/19** on exact implementation HEAD `4704ce2c0fa72dad6d9120f4a3c4f5d0131e7ce1`, including clean lint, typecheck and production build, authenticated/negative-path checks, read-only PostgreSQL checks and the listed UI/API parity checks. This closeout records that founder attestation as the acceptance authority. It does not imply that this assistant independently reran the 19 checks.
+
+**Disposition:** All implemented and verified slices in Batches 1–3 are **ADR-017 PASSED / CERTIFIED** at the locked HEAD. The four explicit post-certification follow-ups below are excluded from certification and remain open. Paystack stays disabled/non-live.
+
+### 17-screen disposition — certified implementation scope
+
+| Screen | Surface | ADR-017 disposition |
+|---:|---|---|
+| 1 | Viewer entry / pass discovery | ADR-017 PASSED / CERTIFIED |
+| 2 | Identity and authenticated session | ADR-017 PASSED / CERTIFIED |
+| 3 | Discovery and catalogue | ADR-017 PASSED / CERTIFIED |
+| 4 | Event/title detail | ADR-017 PASSED / CERTIFIED |
+| 5 | Community and live-room interaction | ADR-017 PASSED / CERTIFIED |
+| 6 | Organization Page / canonical binding | ADR-017 PASSED / CERTIFIED for implemented typed binding; executable Page schema remains a post-certification follow-up |
+| 7 | Ticket checkout | ADR-017 PASSED / CERTIFIED for implemented checkout guard and disabled-provider behavior; seat-hold expiry/retry remains a post-certification follow-up |
+| 8 | Film/Series creation | ADR-017 PASSED / CERTIFIED |
+| 9 | Event creation and commerce settings | ADR-017 PASSED / CERTIFIED |
+| 10 | Live broadcast setup | ADR-017 PASSED / CERTIFIED |
+| 11 | Studio control room | ADR-017 PASSED / CERTIFIED |
+| 12 | Creator dashboard / analytics | ADR-017 PASSED / CERTIFIED |
+| 13 | Organization dashboard | ADR-017 PASSED / CERTIFIED for implemented canonical binding; executable Page schema remains a post-certification follow-up |
+| 14 | Team and permissions | ADR-017 PASSED / CERTIFIED |
+| 15 | Earnings and wallet | ADR-017 PASSED / CERTIFIED for server-authoritative ledger readouts and payout-state semantics; live payout-provider activation is not implied |
+| 16 | Admin Mission Control / God Mode | ADR-017 PASSED / CERTIFIED |
+| 17 | Verification and moderation | ADR-017 PASSED / CERTIFIED |
+
+### Obi 22-step journey trace — implemented acceptance
+
+| Step | Journey stage | ADR-017 disposition |
+|---:|---|---|
+| 1 | Viewer entry | PASSED / CERTIFIED |
+| 2 | Identity and session | PASSED / CERTIFIED |
+| 3 | Discovery | PASSED / CERTIFIED |
+| 4 | Event/title detail | PASSED / CERTIFIED |
+| 5 | Community | PASSED / CERTIFIED |
+| 6 | Ticket quote and selection | PASSED / CERTIFIED for implemented checkout flow; seat-hold expiry/retry remains follow-up |
+| 7 | Payment initiation | PASSED / CERTIFIED for disabled-provider fail-safe; Paystack activation remains follow-up |
+| 8 | Payment confirmation and reconciliation | PASSED / CERTIFIED for implemented non-fabrication/fail-closed behavior; no live provider settlement is claimed |
+| 9 | Ticket/pass issuance and claim | PASSED / CERTIFIED |
+| 10 | Playback authorization | PASSED / CERTIFIED |
+| 11 | Monetisation (tips/gifts) | PASSED / CERTIFIED for implemented ledger/provider guards; no live provider activation is implied |
+| 12 | Membership plan discovery | PASSED / CERTIFIED (read-only plans and own-subscription states) |
+| 13 | Membership transaction lifecycle | PASSED / CERTIFIED for implemented read-only/no-false-transaction behavior; no purchase, renewal or cancellation endpoint is claimed |
+| 14 | Creator onboarding and verification | PASSED / CERTIFIED |
+| 15 | Studio creation and team | PASSED / CERTIFIED |
+| 16 | Publishing and media processing | PASSED / CERTIFIED |
+| 17 | Live provisioning | PASSED / CERTIFIED |
+| 18 | Live room, chat and moderation | PASSED / CERTIFIED |
+| 19 | Organization/Page identity | PASSED / CERTIFIED for implemented shared typed binding; production schema application remains follow-up |
+| 20 | Analytics and reporting | PASSED / CERTIFIED |
+| 21 | Earnings, settlement and payout | PASSED / CERTIFIED for immutable-ledger readouts and truthful approval/settlement states; provider activation remains disabled |
+| 22 | Cross-device continuity (Expo + Flutter) | PASSED / CERTIFIED for the verified shared API/identity contracts in the tested scope; full device parity and DeGame-controlled OTA release remain follow-up |
+
+### Post-certification follow-ups — only these four remain open
+
+1. **Payment provider activation:** `payments/paystack` remains `enabled: false`, `live: false`; any activation requires explicit founder approval and separate live-readiness checks.
+2. **Canonical Page/Organization database migration:** `docs/proposals/canonical_pages_and_follows.sql` remains a reviewed proposal, not an executable/applied production migration. Execution requires explicit approval.
+3. **Seat-hold recovery:** implement dedicated seat-hold expiry and retry UX against the existing `reserve_screening_seat` contract in `src/pages/BuyTicket.tsx` / the canonical seat-selection surface.
+4. **Mobile release and parity:** implement DeGame-controlled Expo OTA policy in `expo/app.json` and `expo/eas.json` per ADR-023, then obtain full Flutter/Expo physical-device parity sign-off. Preserve Flutter; do not delete its 207 files.
+
+No other prior Batch 1–3 verification queue items remain open under this founder-reported 19/19 certification closeout. Historical execution notes above are retained as audit history; this closeout supersedes their earlier awaiting-runtime dispositions for the verified scope.
