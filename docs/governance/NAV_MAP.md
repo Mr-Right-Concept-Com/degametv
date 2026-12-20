@@ -863,3 +863,12 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Canonical database object `supabase_migrations.schema_migrations` exposes `version`, `statements text[]`, `name`, `created_by`, `idempotency_key`, and `rollback`.
 - Read-only evidence: 283/283 rows have non-empty SQL statements (283 total statements; ~851,464 reconstructed SQL characters). This enables a direct migration body reconciliation from the live ledger; it does not mean the reconciliation is complete.
 - Name/path scan: 263 unique local filename matches, 4 multi-candidate matches, 16 no-direct-match rows. Exact statement/file matching remains open; no production migration changes or history edits.
+
+
+## 2026-12-20 — Live stream resolution permission boundary
+
+- Client consumer: `src/services/screeningCommunity.ts::resolveLiveStreamScreening(streamId,userId?)`.
+- It directly selects `creator_id,screening_id` from `public.live_streams`, then reads `screenings` and `content` to derive room/host context.
+- Canonical PostgreSQL read-back: `public.live_streams` has no SELECT grant to `anon` or `authenticated`; only `service_role` has SELECT. The canonical `user_ticket_entitlements` security-invoker view includes both `stream_id` and `screening_id`, but no viewer-safe stream metadata resolver is exposed.
+- Existing `get_my_live_stream_lifecycle` accepts `p_screening_id`, not a stream ID, and returns lifecycle timestamps only. It is not a substitute for stream ownership/metadata resolution.
+- Do not expose `live_streams` directly or weaken grants/RLS. A server-side resolver must authenticate the caller and enforce the appropriate viewer entitlement or creator/team ownership before returning only the minimum event metadata. Runtime acceptance remains BLOCKED until that contract is approved and implemented.
