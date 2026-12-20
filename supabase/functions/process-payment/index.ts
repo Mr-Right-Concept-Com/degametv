@@ -189,6 +189,14 @@ if (import.meta.main) serve(async (req: Request) => {
         p_watch_code: watchCode, p_reference: reference,
       });
       if (walletError || !isRecord(walletPurchase) || walletPurchase.success !== true) {
+        // Keep the customer response generic, but retain a redacted database failure
+        // fingerprint for isolated/runtime diagnosis. Never log tokens, email, wallet
+        // balances, ticket codes, references or request payloads.
+        console.error("personal_wallet_ticket_purchase_failed", {
+          code: walletError?.code ?? null,
+          message: walletError?.message ?? null,
+          rpcReturnedSuccess: isRecord(walletPurchase) ? walletPurchase.success === true : null,
+        });
         const message = walletError?.message.includes("insufficient_personal_wallet_funds")
           ? "Your Personal Wallet balance is insufficient in " + currency + "."
           : "Personal Wallet checkout could not be completed. Your balance was not charged.";
