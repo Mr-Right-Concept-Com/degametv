@@ -1775,3 +1775,10 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Follow-up workflow `50583853822` SUCCESS. Build, TypeScript, Nitro SSR/PWA smoke and Playwright completed; Playwright summary: 3 passed, 4 skipped.
 - The prior strict-mode locator failure was fixed in `tests/e2e/demo-catalogue-journeys.spec.ts` commit `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`; exact file read-back matched the resulting blob.
 - This is supplementary CI evidence. The browser fixture proves discovery and safe navigation to checkout only; real database, payment, entitlement, receipt, guest claim/recovery and protected playback remain NOT TESTED/BLOCKED.
+
+
+## DEG-BASE-002 — Migration version/name classification (2026-12-20)
+
+- Canonical ledger has 283 rows; 271 named. Name-to-local-path matching yielded 263 unique candidates, 4 ambiguous multi-candidate rows, and 16 rows without a direct filename candidate (12 blank names + 4 named unmatched).
+- Among the 263 unique name matches, 146 have exact local/remote version prefixes and 117 have different prefixes. This is a classification only; no body equivalence is inferred.
+- Remote migration statements are accessible read-only from `supabase_migrations.schema_migrations.statements`. Full 283-row content/semantic reconciliation remains outstanding. Preserve every file and the remote ledger; no migration DDL, renumbering, db push, reset or history repair.
