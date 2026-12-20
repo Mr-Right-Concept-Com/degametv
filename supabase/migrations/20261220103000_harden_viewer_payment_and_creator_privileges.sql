@@ -2,6 +2,10 @@
 -- Forward-only hardening. This repository change does not apply DDL to any remote database.
 BEGIN;
 
+-- Provider registry, secret versions and SLA escalation data are backend-only.
+REVOKE ALL ON TABLE public.service_provider_bindings FROM PUBLIC, anon, authenticated;
+REVOKE SELECT ON TABLE public.support_sla_escalation_events FROM PUBLIC, anon, authenticated;
+
 -- Browser roles may read public branding, but only the service role may mutate it.
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
   ON TABLE public.platform_branding_registry FROM PUBLIC, anon, authenticated;
@@ -20,6 +24,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.service_provider_secret_ver
 
 -- The browser keeps only the reviewed column-level Studio projection, never a table-wide read grant.
 REVOKE SELECT ON TABLE public.studio_accounts FROM PUBLIC, anon, authenticated;
+GRANT SELECT (id,user_id,tier,company_name,rights_declared,seats,status,created_at,updated_at,base_currency,entity_type,verification_status)
+  ON TABLE public.studio_accounts TO authenticated;
 
 -- A wallet ledger is immutable to browser clients; all reads and writes flow through owner-scoped RPCs.
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
@@ -135,5 +141,119 @@ REVOKE ALL ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,text,bigint,numeric,numeric,text,text,text,text,text)
   TO service_role;
+
+-- Retire the provider-specific compatibility RPCs and tables. Refuse to discard
+-- any configured provider or tenant gateway; a populated legacy installation
+-- must first be migrated into service_provider_bindings through a reviewed process.
+CREATE OR REPLACE FUNCTION public.admin_configure_email_provider(
+  p_test_secret text DEFAULT NULL,
+  p_live_secret text DEFAULT NULL,
+  p_from_name text DEFAULT NULL,
+  p_from_email text DEFAULT NULL,
+  p_reply_to text DEFAULT NULL,
+  p_enabled boolean DEFAULT false,
+  p_live boolean DEFAULT false
+) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'legacy_email_provider_configuration_disabled' USING ERRCODE='0A000';
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_configure_payment_provider(
+  p_provider text,
+  p_test_public_key text DEFAULT NULL,
+  p_test_secret text DEFAULT NULL,
+  p_live_public_key text DEFAULT NULL,
+  p_live_secret text DEFAULT NULL,
+  p_webhook_secret text DEFAULT NULL,
+  p_enabled boolean DEFAULT false,
+  p_live boolean DEFAULT false
+) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'legacy_payment_provider_configuration_disabled' USING ERRCODE='0A000';
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.create_guest_payment_order(
+  p_provider text,
+  p_reference text,
+  p_screening_id uuid,
+  p_tenant_id uuid,
+  p_email text,
+  p_amount_minor bigint,
+  p_currency text,
+  p_location text,
+  p_ticket_code text,
+  p_watch_code text
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'legacy_guest_payment_order_path_disabled' USING ERRCODE='0A000';
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_payment_provider_runtime_config(p_provider text)
+RETURNS TABLE(provider text,is_enabled boolean,is_live boolean,public_key text,secret_key text,webhook_secret text)
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'legacy_payment_runtime_configuration_disabled' USING ERRCODE='0A000';
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_email_provider_runtime_config()
+RETURNS TABLE(is_enabled boolean,is_live boolean,api_key text,from_name text,from_email text,reply_to text)
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'legacy_email_runtime_configuration_disabled' USING ERRCODE='0A000';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.admin_configure_email_provider(text,text,text,text,text,boolean,boolean)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_configure_payment_provider(text,text,text,text,text,text,boolean,boolean)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.create_guest_payment_order(text,text,uuid,uuid,text,bigint,text,text,text,text)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.get_payment_provider_runtime_config(text)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.get_email_provider_runtime_config()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+DO $legacy_provider_data_guard$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.payment_gateways) THEN
+    RAISE EXCEPTION 'legacy_payment_gateway_data_requires_reviewed_provider_migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.payment_provider_configs
+    WHERE is_enabled OR test_public_key IS NOT NULL OR live_public_key IS NOT NULL
+      OR test_secret_ref IS NOT NULL OR live_secret_ref IS NOT NULL OR webhook_secret_ref IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'legacy_payment_provider_data_requires_reviewed_provider_migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.email_provider_configs
+    WHERE is_enabled OR test_secret_ref IS NOT NULL OR live_secret_ref IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'legacy_email_provider_data_requires_reviewed_provider_migration';
+  END IF;
+END;
+$legacy_provider_data_guard$;
+
+DROP TABLE public.payment_gateways;
+DROP TABLE public.payment_provider_configs;
+DROP TABLE public.email_provider_configs;
 
 COMMIT;
