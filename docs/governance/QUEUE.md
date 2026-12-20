@@ -1255,3 +1255,13 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Runtime deployment: resolver ACTIVE version 4 with verify_jwt=false; deployment read-back confirms the setting. This is deployment evidence, not authenticated journey acceptance.
 - Verification: T1 PASS; T2 full exact-commit verification pending; PG/T3 NOT APPLICABLE (no DB change); T4/T5 NOT TESTED pending exact-source isolated journey. Workflow 363 / 50654201582 is in progress; static/typecheck gates passed and isolated Supabase startup is pending.
 - Next: complete workflow 363 and inspect authenticated positive resolution plus anonymous denial. Keep DEG-BASE-002 open until those checks pass; do not proceed to a dependent live-room slice.
+
+
+## 2026-12-20 — DEG-BASE-002 resolver runtime evidence update
+
+- Workflow 363 / run 50654201582 completed SUCCESS against source commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1. Its isolated replay completed migration replay, deterministic local fixtures, DB function lint, SQL security tests, Auth/API startup, Edge Function serving and the viewer wallet-to-playback integration journey.
+- The journey script's resolver assertions passed in that run: authenticated ticketed viewer resolved the expected screening with isHost=false; a request without a user JWT returned 401/403. The same script continued through My Seats and authenticated live-playback authorization. This is CI-run isolated functional/runtime telemetry, not independent ADR-017 acceptance authority.
+- Live Supabase read-only PG recheck: PostgreSQL 17.6; live_streams SELECT remains service_role-only; user_ticket_entitlements remains security_invoker=true with authenticated SELECT and no anon grant. No production schema/data/grant/RLS/migration change.
+- Deployed resolver read-back: ACTIVE version 4, verify_jwt=false. Handler source still validates bearer sessions with Auth getUser() before service-role reads.
+- ADR-017 disposition: T1 exact source/config read-back PASS; T2 workflow static/typecheck PASS (CI telemetry); T3/PG read-only security read-back PASS; T4/T5 isolated journey observed PASS in CI but NOT independently certified. No independent local execution or direct authorized production-user probe was available through connected tools. Do not mark VERIFIED or close DEG-BASE-002. No signed-in unentitled-viewer assertion exists yet; current negative assertion covers anonymous callers only.
+- Cursor remains DEG-BASE-002. Next acceptance work must add/test the signed-in unentitled denial path and obtain independent functional/runtime evidence. Keep live production untouched.
