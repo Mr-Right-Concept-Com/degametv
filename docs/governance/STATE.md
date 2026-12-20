@@ -2257,3 +2257,56 @@ This was a documentation/source/catalog reconciliation only. Supabase access rem
 - Paystack remains disabled; any Paystack activation requires separate explicit approval and sandbox verification.
 
 No production DDL/DML, migration apply/history repair, Edge Function deployment, provider activation, secret change, payment/refund/payout, or workflow dispatch occurred.
+
+
+## BATCH 11 — APPROVED LIVE RECONCILIATION AND BACKEND WIRING (2026-12-20)
+
+**User authorization:** explicit approval received to reconcile the repository with live Supabase, apply/reconcile outstanding migrations, wire backend owners, and deploy approved Edge Function changes.
+
+### Database and migration state
+
+- Repository: `Mr-Right-Concept-Com/degametv:main`.
+- Live Supabase project: `dxijsbbdtwtbwdaajiyn`, PostgreSQL 17.6.
+- 26 migration files are present in the repository: 25 incremental migrations plus the baseline schema snapshot.
+- All 25 incremental migration versions now exist at their exact repository versions in `supabase_migrations.schema_migrations`. The baseline snapshot was not replayed as an incremental migration.
+- Applied the previously missing Pages/follow graph, platform branding capability registry, platform test-environment control plane, and the identified partial-drift migrations.
+- Pages, page_members and follows now exist with RLS, nine policies and the Page owner/last-owner/studio-owner triggers.
+- Seat-hold availability/release contracts, public seat inventory, payment provider public catalog and routing contracts are present.
+- Platform branding/capability and CI/test-environment control-plane function bodies were compared with migration source bodies; all nine compared bodies matched.
+- The hardening migration archived legacy payment/email provider configuration in the private service-role-only archive, transferred Vault references into canonical bindings, and left providers disabled.
+- The generated duplicate Pages migration ledger row was removed after confirming the canonical exact-version row. Older pre-existing ledger duplicates outside this reconciliation range were left untouched.
+
+### Backend wiring and deployments
+
+- FX adapter is wired into `convert-currency` and deployed (v467); no enabled FX provider exists, so the endpoint fails closed.
+- CDN signing and DRM license issuance are wired into `get-playback-url` after entitlement/session authorization and deployed (v478); no CDN/DRM provider is configured.
+- Media pipeline capability names `media_storage`, `media_scanner`, and `media_transcoder` are supported by the DB registry, shared type and provider-control path; no media providers are configured.
+- Native push registration, private device-token storage, push outbox, per-device attempt ledger, event-notification enqueue trigger and `dispatch-push-notifications` worker are implemented.
+- Push worker is deployed (v1), scheduled every minute, and recent cron executions succeeded with an empty queue. `register-push-device` is deployed (v4). Native source registers only after OS permission is already granted and revokes registration before sign-out.
+- `admin-provider-control` is deployed (v427) with corrected CDN/SMS/push operation endpoint contracts and idempotency requirements.
+- 57 Edge Functions are active in the live Supabase project.
+
+### Security and runtime fixes
+
+- Targeted service-role function guards now read the JWT role claim consistently.
+- Trigger-only Page/payment functions have direct client EXECUTE revoked.
+- Restored the safe anon RLS helper grant for `is_super_admin(uuid)`; the function returns false when `auth.uid()` is null.
+- Recent logs after the RLS-helper correction showed no new 500 responses in the inspected window; the push cron worker completed successfully.
+- Provider configuration remains fail-closed. No payment/email/FX/media/CDN/DRM/push/SMS/geolocation/external-analytics provider is enabled for live operations.
+
+### CI cost guard
+
+- The migration replay workflow was changed to manual `workflow_dispatch` only. Direct main commits no longer trigger a full replay/type-check run.
+- A prior automatic run failed during Deno type-check on playback-expiry narrowing and optional runtime-environment values. Those source errors were corrected; a full type-check was not rerun.
+- No further automatic migration replay should be triggered for ordinary main commits. Run the full gate deliberately after the outstanding runtime/provider prerequisites are ready.
+
+### Remaining release gates
+
+1. Configure and health-test approved provider bindings and Vault credentials for payments, email, FX, media storage/scanning/transcoding, CDN/DRM and push. Do not enable live mode without explicit provider-specific approval.
+2. Establish explicit SMS consent and verified-phone ownership before wiring SMS delivery.
+3. Establish IP privacy/retention approval before external geolocation lookup.
+4. Establish analytics consent, event governance and idempotent ingestion before external analytics dispatch.
+5. Build native apps with APNs/FCM credentials; verify push registration, receipt, deep links and token revocation on physical iOS/Android devices.
+6. Run the full Deno type-check/build/tests and approved disposable/staging E2E suite. No staging project was supplied and no full native/device/provider sandbox run was performed.
+
+**Current state:** all incremental repository migrations are reconciled to the live DB. Several backend callers and durable push infrastructure are now deployed. External provider operations and native/device certification are not yet operational and must not be represented as complete.
