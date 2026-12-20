@@ -2598,3 +2598,15 @@ The four bindings are recorded unhealthy. The generic Mobile Money binding has n
 The deployed provider admin function was re-read from Supabase after deployment: v435, ACTIVE, `verify_jwt=true`, with the sandbox-only credential guard and configurable health matcher present in deployed source. Payment webhook v469, payment status v462 and process-live-payment v431 were also re-read; deployed source includes the Paystack SHA-512 correction and the shared payment health matcher where applicable.
 
 The provider health and payment adapter Deno suites remain committed but unexecuted because the manual release workflow was not dispatched. Current test credentials remain rejected, and all bindings remain disabled.
+
+
+### Batch 12 final capability-count correction
+
+The canonical provider fabric declares 22 capability families. The live registry currently has bindings only for Payments and Email (five provider rows total); therefore **20 capability families have no binding**. This corrects the earlier interim count.
+
+| Final governance correction | Commit |
+|---|---|
+| STATE corrected to 20 unbound capability families | `4b507e4198d5f613fd34cf4c07d7dc77076bf443` |
+| Runtime matrix corrected to 20 unbound capability families | `9ac5be5a973e3444ec8ab437d59153ef176717d3` |
+
+Final read-back confirmed the provider certification report, provider adapter audit, runtime wiring matrix, STATE, QUEUE, LEDGER and Supabase function config from `main`. The deployed provider Admin remains ACTIVE v435 with JWT verification enabled.
