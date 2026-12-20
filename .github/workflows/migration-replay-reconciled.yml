@@ -2,43 +2,8 @@ name: Migration Replay Reconciled
 # Replays the single production schema baseline (plus any forward-only migrations after it) on a disposable
 # local Supabase database inside the runner. It holds no production credentials and never contacts the live project.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "supabase/migrations/**"
-      - "supabase/tests/**"
-      - "supabase/ci/**"
-      - "supabase/config.toml"
-      - "supabase/functions/**"
-      - "tests/unit/**"
-      - "tests/integration/**"
-      - "tests/phone-api-rules.test.ts"
-      - "tests/whats-on.test.ts"
-      - "src/lib/api-schemas/**"
-      - "src/pages/admin/analytics/**"
-      - "src/components/auth/ProtectedCreatorRoute.tsx"
-      - "tests/e2e/premiere-week.spec.ts"
-      - "tests/e2e/tanstack-authenticated-navigation.spec.ts"
-      - "src/routes/api/public/**"
-      - ".github/workflows/migration-replay-reconciled.yml"
-  pull_request:
-    paths:
-      - "supabase/migrations/**"
-      - "supabase/tests/**"
-      - "supabase/ci/**"
-      - "supabase/config.toml"
-      - "supabase/functions/**"
-      - "tests/unit/**"
-      - "tests/integration/**"
-      - "tests/phone-api-rules.test.ts"
-      - "tests/whats-on.test.ts"
-      - "src/lib/api-schemas/**"
-      - "src/pages/admin/analytics/**"
-      - "src/components/auth/ProtectedCreatorRoute.tsx"
-      - "tests/e2e/premiere-week.spec.ts"
-      - "tests/e2e/tanstack-authenticated-navigation.spec.ts"
-      - "src/routes/api/public/**"
-      - ".github/workflows/migration-replay-reconciled.yml"
+  # Explicit release-gate dispatch only. Direct main commits must not each
+  # launch a 30-minute Supabase replay/type-check job.
   workflow_dispatch:
 permissions:
   contents: read
