@@ -208,6 +208,8 @@ export default function UserDashboard() {
         }
 
         const liveRows = entitlementRows.filter(row => row.source_type === 'live') as DashboardLiveTicket[];
+        // The entitlement view is the authoritative My Seats source; keep legacy screening-ticket rows only as display metadata.
+        // Expired/refunded/revoked entitlements remain visible so the viewer can reconcile their purchase history.
         const screeningIds = [...new Set(liveRows.flatMap(row => row.screening_id ? [row.screening_id] : []))];
         const liveEventsRes = screeningIds.length
           ? await supabase.from('public_screenings_catalog')
