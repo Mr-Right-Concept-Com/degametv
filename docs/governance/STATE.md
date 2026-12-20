@@ -2118,3 +2118,55 @@ No production database mutation, migration-history edit, deployment, payment, re
 4. Physical iOS/Android OTA and Flutter/Expo parity sign-off remain open. Preserve all 207 Flutter files.
 
 This Batch 5 entry supersedes the Batch 4 statement that seat-hold recovery was blocked on missing source contracts: those source contracts and UI are now committed, while migration application, Edge Function deployment and runtime evidence remain pending.
+
+
+## 2026-12-20 — Batch 6 unified payment provider fabric (source closeout)
+
+**Source baseline:** `55cc2ee6f887dbc5be30c29b36dca41ff3c591a8`  
+**Source HEAD before governance sync:** `42d9890264e2fb4aa4ee86ec3674650f3f52e00e`  
+**Execution:** `main`, one file per commit.  
+**Production DB boundary:** read-only inspection only. No DDL/DML, migration apply, provider activation, payment, refund, payout, or deployment.
+
+### Architecture reconciliation
+
+- Reused the existing `service_provider_bindings` registry, Vault-backed test/live credential and webhook-secret references, secret-version rotation, `admin-provider-control`, and existing shared checkout/verification/refund protocol helpers. No parallel `payment_providers` registry or duplicate secret store was introduced.
+- Added `supabase/migrations/20261220030000_payment_provider_fabric.sql` as review-only source. It extends provider routing metadata, seeds Paystack/Stripe/Flutterwave/Mobile Money as disabled, adds a narrow public catalog and `public_active_payment_providers` security-invoker view, a sync trigger, and an admin-only audited routing RPC.
+- Added the canonical adapter contract, runtime registry/router and four adapter bindings under `supabase/functions/_shared/payments/`. Mobile Money uses the generic configurable protocol with admin-supplied HTTPS base URL, relative endpoints and credentials; no vendor URL is hardcoded.
+- `process-live-payment` now resolves Vault-backed providers at runtime and applies enabled/health/mode/currency/region/default/priority rules, with fallback across healthy providers. It preserves the Batch 5 pending `order_id` response contract.
+- `list-payment-methods` now intersects the public catalog with healthy runtime-configured providers and returns only safe display/routing metadata. `BuyTicket.tsx` filters by currency and region and retains Batch 5 seat-hold behavior.
+- Existing `payment-webhook` and `process-refund` remain the canonical webhook/refund domain handlers and reuse the existing shared protocol adapters; no duplicate refund endpoint was created. `payment-webhook` gateway JWT verification is disabled so external providers reach the handler's HMAC verification.
+- Existing Admin → Payment Providers / `ProviderRegistryPanel` remains the secret-management UI: write-only secret fields, Vault-backed rotation, health tests, routing settings and an explicit confirmation before live enablement.
+
+### Source commit inventory
+
+| Deliverable | Final source commit |
+| --- | --- |
+| `20261220030000_payment_provider_fabric.sql` | `945a957cab102f721f214194b590471a92070f34` |
+| Canonical adapter contract | `d5d1a7343dcc829886fbb7f2a424ea523f2c7464` |
+| Runtime registry/router | `43d591c3f6c96a72037c15e2ccef0072450eeca3` |
+| Shared adapter factory | `42d9890264e2fb4aa4ee86ec3674650f3f52e00e` |
+| Paystack adapter | `5afffb5cb1841ae8bde400214cad883dddd33911` |
+| Stripe adapter | `6e4bd0ec97b8b6780978bf461fcbd6d109d5e244` |
+| Flutterwave adapter | `12cdbd932855f0eac098f6bb999de6ff794927b1` |
+| Mobile Money adapter | `a9667d069c208d29a89af2f53d66e595bfc1c47a` |
+| `process-live-payment` runtime routing | `69e703db5277dfff021c36150dd62f9eccb26ba8` |
+| `list-payment-methods` public catalog intersection | `2e95a7b769f8c04c58138e76d8b4b52c6d6d2984` |
+| `BuyTicket.tsx` currency/region filtering | `494e32640b5b44aa254388e31258c3f25b1d2683` |
+| Admin live-mode confirmation | `d9399c64e43046f3945bb5038544836fdf2e6a02` |
+| `supabase/config.toml` webhook ingress | `77037094df649f2cf5b900daf98bccbac2b2b890` |
+
+### Runtime and activation boundary
+
+- The Batch 4 and Batch 5 migrations remain unapplied: `20261220010000_canonical_pages_and_follow_graph.sql` → `20261220020000_seat_hold_read_and_release.sql`. Batch 6 migration `20261220030000_payment_provider_fabric.sql` is also committed but unapplied.
+- No staging project reference was supplied. No migration dry-run/apply or Edge Function deployment occurred. Production project `dxijsbbdtwtbwdaajiyn` was not mutated.
+- No local build/typecheck, Deno test, migration replay, staging runtime, authenticated admin UI, provider health probe, webhook simulation, checkout, refund or device test was run. Source is not runtime-certified.
+- Paystack, Stripe, Flutterwave and Mobile Money are seeded disabled in the new registry. Existing Paystack/Stripe/Flutterwave legacy config rows were read as disabled. No API keys or webhook secrets were entered. Paystack remains disabled/non-live.
+- Existing non-ticket payment surfaces still use the existing Vault-backed runtime RPC and shared provider protocol helpers; full cross-surface runtime certification remains open.
+
+### Next activation queue
+
+1. Validate and apply only the reviewed migration sequence on an approved staging project: `20261220010000` → `20261220020000` → `20261220030000`.
+2. Deploy updated `process-live-payment`, `list-payment-methods`, and `payment-webhook` to staging after schema validation; test each provider in isolated test mode, webhook idempotency, seat-hold confirmation, fallback routing, refund idempotency, and all existing contribution/wallet/ticket flows.
+3. Obtain separate explicit approval before any production migration/deployment or provider live activation. All providers remain disabled until real keys, webhook secrets and health checks are supplied by the admin.
+4. Complete exact-head static/typecheck and authenticated runtime evidence without dispatching costly GitHub Actions workflows; preserve the existing cost guardrails.
+
