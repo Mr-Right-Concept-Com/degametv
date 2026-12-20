@@ -3,8 +3,8 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv`  
 **Repository:** `Mr-Right-Concept-Com/degametv`  
-**Audited source SHA:** `3ebdd5c23ca94f7388d7730d2c8e2a7720ccde8d`  
-**Status:** Route inventory reconciled to TanStack file routes. Existing page components still use a temporary React Router memory adapter; this is not a production certification. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md) and [ADR-018](../architecture/ADR-018-TANSTACK-START-MIGRATION.md).
+**Audited source SHA:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516` (current tree inventory; route behavior remains partially verified)  
+**Status:** TanStack route inventory refreshed at 2026-12-20; 82 route files enumerated. The map below is historical topology and is not a claim that every route/component journey was retested. See the current 17-screen + Obi inventory for exact current gaps. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md) and [ADR-018](../architecture/ADR-018-TANSTACK-START-MIGRATION.md).
 
 ## Authoritative target documents
 
@@ -794,3 +794,15 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - CI trigger scope verified: a page-only source commit did not trigger preflight; a shared creator auth-boundary commit did. Same-ref cancellation is configured but not load-tested.
 - All 11 source/governance slices have exact source/workflow read-back. Feature-specific E2E, screen-reader, payment, team permission, wallet/refund and live encoder checks remain open. No database/migration/provider mutation.
 - Batch closed at 11 slices.
+
+
+## Current topology and read-back — 2026-12-20
+
+- Full current inventory: [DeGame Complete Product Inventory & E2E Execution Programme](../product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md).
+- Current source HEAD: `a8319d61e1325bf60b0403a35f55f6ddf1bca516`; 82 web route files and six public API route files are present.
+- Public API routes: `/api/public/whats-on`, `/api/public/events/:id`, `/api/public/account`, `/api/public/passes`, `/api/public/wallet`, `/api/public/version`.
+- Viewer API finding: `/api/public/passes` reads `screening_tickets` only. The canonical live database view `user_ticket_entitlements` unions screening and live ticket rows. Reconcile this API and web My Seats before claiming cross-client pass parity; VOD `watch_code` is not in the view and must remain separately resolved.
+- Live database (read-only): 88 public tables, 88 RLS-enabled, 135 policies, 127 public SQL functions and 40 public triggers. Supabase reports 51 deployed Edge Functions ACTIVE; source directory count 51. Code-hash/behavior parity not yet proven.
+- Current provider binding: only observed non-removed binding is `payments/paystack`, disabled/non-live/health unknown. Do not report checkout or live broadcast as provider-ready.
+- Expo topology: 169 files and 10 route/layout files; existing Flutter tree: 207 files. Expo still contains inherited Lovable API transport/config naming and no verified DeGame OTA/device acceptance. See inventory for details.
+- Current route/source inventory is complete at path level, but route-by-route T4/T5 is not complete. Unrouted admin candidates remain subject to dependency inspection before removal.
