@@ -1895,3 +1895,64 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Screens 6 & 13 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE for shared typed contract:** `src/domains/creator-platform/contracts.ts` final commit `117a7e2ad0d13294f7ed171f13b2ef91fccaf8ad`; `src/pages/studio/StudioOrganizationPage.tsx` `5ef5b3e583f48aafb77e87a6f8743fef611ac88b`; `src/pages/studio/StudioDashboard.tsx` `bc563604aa7c6795ceb916853578528492fddd2f`. Both workspaces reference one canonical Page/Organization contract and explicitly report pending backend binding. No duplicate Page model or fake Page data was created; the prior review-only SQL proposal remains unapplied.
 - **Screen 14 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE:** `src/pages/studio/StudioTeam.tsx` `725b477361dd55b6359760291a2ceca26db7cf19`. Adds explicit confirmation before membership role changes, team access revocation and invitation revocation; labels recognized canonical roles while preserving existing backend role values.
 - Exact-commit source read-backs were performed for changed files. No local build/typecheck, device run, authenticated T1/T2 or ADR-017 runtime evidence was available in this execution. No PASS/CERTIFIED claim.
+
+## 2026-12-20 — Batch 3 execution checkpoint
+
+- Starting HEAD verified: `0e5ddebab93e399ca06fdf887ba3fa19fc00aad8`. All writes were direct to `main`, one file per commit. No production DB mutation, migration application, deployment, payment, refund, payout, provider activation or Flutter deletion occurred. Paystack remains disabled/non-live.
+- **Screen 12 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE (existing source reviewed):** `src/pages/studio/StudioDashboard.tsx` already uses authenticated creator-scoped content and server wallet-balance RPC data, loading/empty/error/retry states, and the shared pending `CanonicalPageOrganization` binding. No mock KPI values were found. Admin analytics `src/pages/admin/analytics/AnalyticsDashboard.tsx` also has schema-validated loading/error/retry/empty handling. No redundant edit.
+- **Screen 15 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE (UI safeguards only):** `src/pages/studio/StudioEarnings.tsx` commit `00f8e0a72d4d1ff6f12840d9026eeb18b1760477` clarifies that payout eligibility, reserves, fees, destination and provider readiness must be server-authoritative; requested/approved is not paid. Existing wallet totals are read from `wallet_balance_by_currency`, not client-calculated from transaction rows. Provider settlement remains unproven; no payout issued.
+- **Screen 16 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE (confirmation layer only):** `src/pages/admin/Godmode.tsx` commit `af0905e3818294eac18ff249150f26b2cf977ec0` adds explicit confirmation for wallet adjustments, privileged setting changes, event lifecycle actions, user sign-in-link impersonation and banner deletion. Protected admin route exists. Server-side session/role revalidation and audit behavior still require exact Edge Function/runtime verification.
+- **Screen 17 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE (confirmation layer only):** `src/components/admin/CreatorVerificationPanel.tsx` commit `8e384b6e26c5817905cb0b173115a5264c249ec6` adds explicit confirmation before reject, suspend and appeal-resolution decisions; required decision reason and existing Edge Function invocation remain. Identity/business verification and Trust/Paid/Merit badge lifecycle are not certified by this UI edit.
+- **Admin payout/tier controls:** `src/pages/admin/Payouts.tsx` commit `faceb9ff08bbe7e35ff5af94df3dea120156ad35` adds explicit confirmation before withdrawal approval/rejection and Studio application status transitions. Approval remains explicitly distinct from payment confirmation.
+- **Mobile reconciliation:** `docs/governance/ADR-023-MOBILE-CLIENT-AND-OTA-RECONCILIATION.md` commit `ca6cdec2cf48941f00af57fd7cfa017d066aa585`. `expo/app.json` has no updates/runtimeVersion policy; `expo/eas.json` is absent. OTA is proposal-dependent and not configured. Flutter remains preserved; no Flutter file was deleted or changed.
+- **Slice 7 follow-through:** no dedicated seat-selection / `reserve_screening_seat` UI component path was found in the recursive source-tree inventory. Checkout remains in `src/pages/BuyTicket.tsx`; hold-expiry/retry UX is not source-complete. The seat reservation SQL artifact is archived at `supabase/migrations_legacy_archive/20261216020000_canonical_live_chat_polls_and_seat_reservations.sql`; this is not evidence of a dedicated UI component or live DB behavior.
+- No local build/typecheck, device run, T1/T2, PG behavioral suite, authenticated runtime or T3–T5 evidence was performed. All Batch 3 source edits are **SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE**, never PASS/CERTIFIED.
+
+### 17-screen disposition (current evidence)
+
+| Screen | Surface | Disposition |
+|---:|---|---|
+| 1 | Not separately identified in available batch control records | NOT MAPPED — baseline reconciliation required |
+| 2 | Not separately identified in available batch control records | NOT MAPPED — baseline reconciliation required |
+| 3 | Not separately identified in available batch control records | NOT MAPPED — baseline reconciliation required |
+| 4 | Not separately identified in available batch control records | NOT MAPPED — baseline reconciliation required |
+| 5 | Not separately identified in available batch control records | NOT MAPPED — baseline reconciliation required |
+| 6 | Organization Page | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE for typed contract; backend proposal-dependent |
+| 7 | Ticket checkout | PARTIAL; seat-hold expiry/retry and guest order/refund recovery remain open |
+| 8 | Film/Series creation | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE |
+| 9 | Event creation | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE |
+| 10 | Live broadcast setup | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE |
+| 11 | Studio control room | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE |
+| 12 | Creator dashboard / analytics | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE |
+| 13 | Organization dashboard | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE for typed contract; backend proposal-dependent |
+| 14 | Team & permissions | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE |
+| 15 | Earnings & wallet | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE; provider settlement not verified |
+| 16 | Admin Mission Control / God Mode | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE; server authorization/audit not runtime-proven |
+| 17 | Verification & moderation | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE; badge lifecycle not certified |
+
+### Obi 22-step journey trace
+
+| Step | Journey stage | Current disposition |
+|---:|---|---|
+| 1 | Viewer entry | Existing route/source baseline; exact journey T2 required |
+| 2 | Identity and session | Shared auth contract; cross-client parity unverified |
+| 3 | Discovery | Source/runtime reconciliation remains open |
+| 4 | Event/title detail | Real catalogue and event readiness required |
+| 5 | Community | Authenticated chat/poll safeguards committed; runtime pending |
+| 6 | Ticket quote and selection | Checkout source exists; dedicated seat UI/hold recovery gap |
+| 7 | Payment initiation | Paystack disabled; no provider-backed checkout proof |
+| 8 | Payment confirmation and reconciliation | Provider callback/idempotency proof pending |
+| 9 | Ticket/pass issuance and claim | Entitlement paths exist; current live data/runtime proof pending |
+| 10 | Playback authorization | Fail-closed entitlement guard committed; runtime pending |
+| 11 | Monetisation (tips/gifts) | Read surfaces exist; provider settlement/refund proof pending |
+| 12 | Membership plan discovery | Read-only Membership UI source-complete |
+| 13 | Membership purchase/renew/cancel | BLOCKED: user-scoped lifecycle command not established |
+| 14 | Creator onboarding/verification | Review UI exists; provider evidence and lifecycle parity pending |
+| 15 | Studio creation and team | Studio source safeguards committed; runtime pending |
+| 16 | Publishing and media processing | Rights/upload/processing guards source-complete; provider callback proof pending |
+| 17 | Live provisioning | Source guards committed; provider runtime proof pending |
+| 18 | Live room, chat and moderation | Source safeguards exist; end-to-end runtime pending |
+| 19 | Organization/Page identity | Shared typed contract; backend binding proposal-dependent |
+| 20 | Analytics and reporting | Dashboard source states present; exact-head runtime pending |
+| 21 | Earnings, settlement and payout | Ledger-backed readouts; provider payout settlement unverified |
+| 22 | Cross-device continuity (Expo + Flutter) | Flutter preserved; Expo OTA unconfigured; API/identity/device parity unverified |
