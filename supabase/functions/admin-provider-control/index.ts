@@ -11,10 +11,10 @@ import { isSafeProviderBaseUrl, probeProviderHealth } from "../_shared/provider-
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
-  z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
+  z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
   z.object({
     action: z.literal("configure"),
-    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl"]),
+    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder"]),
     providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/),
     enabled: z.boolean(),
     live: z.boolean(),
@@ -29,7 +29,7 @@ const schema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("remove"),
-    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl"]),
+    capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder"]),
     providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/),
   }),
 ]);
@@ -92,6 +92,9 @@ Deno.serve(async req => {
     if(p.capability==="bank_verification"&&!endpoint("verify"))return json({error:"Bank verification adapters require a verify endpoint."},400);
     if(p.capability==="video_delivery"&&!endpoint("playback_authorize"))return json({error:"Video delivery adapters require a playback_authorize endpoint."},400);
     if(p.capability==="storage"&&(!isObjectStorageAdapterKey(adapter)||!endpoint("upload_init")||!endpoint("upload_complete")||!endpoint("signed_url")||!endpoint("delete")))return json({error:"The configured object storage adapter is not registered or its required endpoints are missing."},400);
+    if(p.capability==="media_storage"&&(!isObjectStorageAdapterKey(adapter)||!endpoint("upload_init")||!endpoint("upload_complete")||!endpoint("signed_url")||!endpoint("delete")))return json({error:"Media storage requires a registered object-storage adapter and upload_init, upload_complete, signed_url and delete endpoints."},400);
+    if(p.capability==="media_scanner"&&!endpoint("scan"))return json({error:"Media scanner providers require a scan endpoint."},400);
+    if(p.capability==="media_transcoder"&&!endpoint("transcode"))return json({error:"Media transcoder providers require a transcode endpoint."},400);
     if(p.capability==="cdn"&&(!endpoint("sign_url")||!endpoint("purge")))return json({error:"CDN adapters require sign_url and purge endpoints."},400);
     if(p.capability==="drm"&&!endpoint("license"))return json({error:"DRM adapters require a license endpoint."},400);
     if(p.capability==="sms"&&!endpoint("send_sms"))return json({error:"SMS adapters require a send_sms endpoint."},400);
@@ -162,7 +165,7 @@ Deno.serve(async req => {
     const existing=Array.isArray(stored)?stored[0]:null;
     const credential=p.live?(p.liveCredential||existing?.live_credential):(p.testCredential||existing?.test_credential);
     const webhook=p.live?(p.liveWebhookSecret||existing?.live_webhook_secret):(p.testWebhookSecret||existing?.test_webhook_secret);
-    if((["live_streaming","payments","domain_ssl"].includes(p.capability)||p.settings.webhook_required===true)&&!webhook)return json({error:"A webhook signing secret for the selected test/live mode is required before enabling this provider."},409);
+    if((["live_streaming","payments","domain_ssl","media_storage","media_scanner","media_transcoder"].includes(p.capability)||p.settings.webhook_required===true)&&!webhook)return json({error:"A webhook signing secret for the selected test/live mode is required before enabling this provider."},409);
     const healthPath=p.endpoints.health_check;
     if(typeof healthPath!=="string"||!healthPath.startsWith("/")||healthPath.startsWith("//"))return json({error:"Configure a relative health_check endpoint before enabling this provider."},409);
     if(p.settings.credential_required!==false&&!credential)return json({error:"A Vault credential for the selected test/live mode is required by this provider configuration."},409);
@@ -200,7 +203,7 @@ Deno.serve(async req => {
     }else if(["ai_text","ai_moderation","ai_embeddings"].includes(p.capability)){
       const policies=await admin.from("platform_ai_policies").select("workflow_key",{count:"exact",head:true}).eq("enabled",true).contains("provider_allowlist",[p.providerKey]);
       dependencies.push({label:"enabled AI workflows",count:policies.count,error:policies.error});
-    }else if(["email","sms","push"].includes(p.capability)){
+    }else if(["media_storage","media_scanner","media_transcoder"].includes(p.capability)){\n       const jobs=await admin.from("media_processing_jobs").select("id",{count:"exact",head:true}).in("status",["INITIALIZED","UPLOADING","UPLOADED","QUARANTINED","SCANNING","PROMOTING","TRANSCODING","RETRY_WAIT"]);\n       dependencies.push({label:"active media processing jobs",count:jobs.count,error:jobs.error});\n     }else if(["email","sms","push"].includes(p.capability)){
       const alternatives=await admin.from("service_provider_bindings").select("id",{count:"exact",head:true})
         .eq("capability",p.capability).eq("enabled",true).eq("health_status","healthy").is("removed_at",null).neq("provider_key",p.providerKey);
       dependencies.push({label:"healthy alternate delivery providers",count:alternatives.error?null:(alternatives.count??0)>0?0:1,error:alternatives.error});
@@ -230,7 +233,7 @@ Deno.serve(async req => {
     }else if(p.capability==="bank_verification"){
       const bank=await admin.from("business_verifications").select("id",{count:"exact",head:true}).in("status",["pending","processing"]).filter("provider_result->>bank_provider","eq",p.providerKey);
       dependencies.push({label:"pending bank verifications",count:bank.count,error:bank.error});
-    }else if(p.capability==="live_streaming"){
+    }else if(["media_storage","media_scanner","media_transcoder"].includes(p.capability)){\n       const jobs=await admin.from("media_processing_jobs").select("id",{count:"exact",head:true}).in("status",["INITIALIZED","UPLOADING","UPLOADED","QUARANTINED","SCANNING","PROMOTING","TRANSCODING","RETRY_WAIT"]);\n       dependencies.push({label:"active media processing jobs",count:jobs.count,error:jobs.error});\n     }else if(p.capability==="live_streaming"){
       const streams=await admin.from("stream_configs").select("id",{count:"exact",head:true}).eq("provider",p.providerKey);
       dependencies.push({label:"configured live streams",count:streams.count,error:streams.error});
     }else if(["ai_text","ai_moderation","ai_embeddings"].includes(p.capability)){
