@@ -1200,3 +1200,12 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Six archived local copies omit the PL/pgSQL body terminator present in the executed ledger body; the exact executed statements are preserved in the evidence archive. No legacy archive files or production migration history were rewritten.
 - Sensitive-token scan of the 130 archived SQL bodies found no Paystack live/test key prefixes, webhook-secret prefixes, private-key blocks, bearer tokens, or common inline password/secret assignments.
 - No production DDL, data, migration history, provider activation, payment, or runtime setting was changed. SQL-body reconciliation subtask is CLOSED with exact evidence. Stage 1 overall remains OPEN for its other route/runtime/schema acceptance gates.
+
+
+## 2026-12-20 continuation — viewer wallet failure diagnosis
+
+- Current cursor: DEG-VIEWER-003A — isolate the Personal Wallet checkout RPC failure before attempting further viewer checkout work.
+- Isolated replay 50630810058 passed migration replay, fixture load, DB function lint, SQL security tests, app/Edge typechecks and public API startup. The authenticated wallet purchase still returned HTTP 409 with the intentionally generic customer response. No charge occurred.
+- DEG-VIEWER-003A adds a redacted server log fingerprint (database error code/message and RPC success boolean only) at supabase/functions/process-payment/index.ts. Commit 2877871485110be4291d9de3e413fe3556b6c9a7. Exact-SHA source read-back PASS. No CI run was associated with this commit at read-back; T2/T4/T5 remain NOT TESTED. T3/PG not applicable to the logging-only source change; the RPC/trigger contracts were inspected read-only.
+- Do not relax settlement, wallet, ticket, entitlement or RLS invariants. Next: run the isolated viewer journey against this exact source and inspect the redacted RPC error; fix the actual failing invariant in isolated fixtures/source, not by weakening production rules.
+- No payment, ticket, wallet, provider or production database mutation occurred.
