@@ -1869,3 +1869,14 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Batch 1D source slices 6, 7, 8, 10 and 12 were not changed in this pass. Their existing source surfaces/contracts were inspected but not reconciled sufficiently to claim source completion. Slices 5 and 11 remain dependent on the proposed canonical Page/follow contract.
 - No production DDL/DML, migration history changes, deployment, provider activation, payment, refund or payout. Paystack remains disabled.
 - Exact current main HEAD before this state update: `22a7709721d597843463f8b208ef325ff4faf1da`. GitHub API read-back only; no local T1/T2 or authenticated T4/T5 runtime execution.
+
+
+
+## 2026-12-20 — Batch 1E direct-source execution checkpoint
+
+- Slice 10 source hardening committed: `src/services/screeningCommunity.ts`, commit `484d7e6b8a267dcd6486e010a84c3b9bc014f508`. Chat posting now verifies the authenticated Supabase user and rejects a caller-supplied user ID mismatch; poll voting verifies authentication before invoking `cast_screening_poll_vote`; moderation failures return explicit authorization-safe messaging. Source read-back is required below.
+- Slices 6 and 8 were inspected and already contain important requested safeguards: public passes select/map only non-secret entitlement fields (no ticket/watch codes), and Expo Passes explicitly labels all five canonical states with loading, sign-in, empty, failed/retry and pull-to-refresh states. No redundant edit was made to those files.
+- Slice 7 checkout already has payment-method discovery, a no-enabled-method state, retryable catalogue/payment-method loading, and provider-confirmation polling that does not issue a ticket before confirmation. Seat-reservation hold recovery and a verified idempotent guest-order/refund UI lifecycle were not found in the inspected checkout page; slice remains incomplete.
+- Slice 12: no Membership/Subscription UI source reading `subscription_plans` and `subscriptions` was located in the current source tree search. No new billing screen was invented without an established route/contract; slice remains incomplete.
+- Only Slice 10 is newly SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Slices 6 and 8 have existing safeguards but remain awaiting exact-head parity evidence; Slices 7 and 12 remain NOT SOURCE-COMPLETE.
+- No production DB mutation, migration change, payment/refund/payout, provider activation or deployment. Paystack remains disabled. No local T1/T2 or authenticated ADR-017 runtime execution was available.
