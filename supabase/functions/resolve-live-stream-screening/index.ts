@@ -75,16 +75,36 @@ if (import.meta.main) serve(async (req: Request) => {
     // refunded, revoked and expired entitlements. Never query live_streams from the client.
     const { data: entitlement, error: entitlementError } = await userClient
       .from("user_ticket_entitlements")
-      .select("entitlement_id")
+      .select("entitlement_id,entitlement_status,is_active,valid_until")
       .eq("stream_id", stream.id)
-      .eq("is_active", true)
+      .order("valid_until", { ascending: false, nullsFirst: false })
       .limit(1)
       .maybeSingle();
     if (entitlementError) {
       console.error("resolve-live-stream-screening: entitlement lookup failed", entitlementError);
       return json(503, { error: "Live room access could not be checked" });
     }
-    if (!entitlement) return json(403, { error: "A valid ticket is required to enter this live room" });
+
+    // RLS scopes this lookup to auth.uid(). An absent row is an unentitled viewer;
+    // an inactive row is retained only to return a precise denial, never to grant access.
+    if (!entitlement) {
+      return json(403, { error: "A valid ticket is required to enter this live room", code: "PASS_REQUIRED" });
+    }
+    if (entitlement.entitlement_status === "revoked") {
+      return json(403, { error: "This pass has been revoked", code: "PASS_REVOKED" });
+    }
+    if (
+      entitlement.entitlement_status === "expired" ||
+      (entitlement.valid_until && Date.parse(entitlement.valid_until) <= Date.now())
+    ) {
+      return json(403, { error: "This pass has expired", code: "PASS_EXPIRED" });
+    }
+    if (
+      entitlement.entitlement_status === "refunded" ||
+      entitlement.is_active !== true
+    ) {
+      return json(403, { error: "This pass is not valid for live-room access", code: "PASS_INACTIVE" });
+    }
   }
 
   return json(200, { screeningId: screening.id, isHost });
