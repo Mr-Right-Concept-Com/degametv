@@ -2446,3 +2446,16 @@ Adapter source commit inventory (as recorded in Batch 8B):
 The partial-drift report intentionally leaves the complete `20261220103000` grants/function-body diff and wallet-refund body comparison open. FX source now routes through `getFxQuote` and the Vault-backed runtime-config RPC, preserves the cache and currency policy, and contains no hardcoded/fabricated fallback rate. Status is SOURCE-COMPLETE / AWAITING-DEPLOYMENT-AND-RUNTIME-EVIDENCE.
 
 No production database mutation, migration apply, deployment, provider/secret change, payment/refund/payout or workflow dispatch occurred. Paystack remains activation-gated.
+
+
+### Batch 10 exact commit inventory and read-back
+
+| File | Commit SHA |
+|---|---|
+| `docs/governance/PARTIAL_DRIFT_DIFF_20261220.md` | `5c62b95e703d49faf5f62133ef215942732ea5eb` |
+| `supabase/functions/convert-currency/index.ts` | `fdf8a2e96107292765a061148a10ebc1a2e321da` |
+| `docs/governance/STATE.md` | `b2f3092af0f33f391b64d3443a5283254bf93067` |
+| `docs/governance/QUEUE.md` | `d840905e8d8a0a4e53801bd27c82fdead69d87c3` |
+| `docs/governance/LEDGER.md` | `67f5cd004f89803736f19ab91124e5d971795007` (initial Batch 10 ledger sync) |
+
+The five deliverables were fetched from `main` after their commits. The ledger closeout entry is amended by this follow-up ledger-only commit to record the complete exact SHA inventory; its commit becomes the final Batch 10 `main` HEAD. No production mutation occurred.
