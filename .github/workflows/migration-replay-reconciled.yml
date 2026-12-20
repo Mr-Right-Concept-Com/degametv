@@ -93,7 +93,8 @@ jobs:
             supabase/functions/ci-test-environment/index.ts \
             supabase/functions/admin-test-environment/index.ts \
             supabase/functions/test-media-provider/index.ts \
-            supabase/functions/creator-analytics/index.ts
+            supabase/functions/creator-analytics/index.ts \
+            supabase/functions/admin-provider-control/index.ts
 
       - name: Test creator team permission matrix
         run: deno test supabase/functions/_shared/creator-team-permissions.test.ts

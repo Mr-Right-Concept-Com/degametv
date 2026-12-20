@@ -241,12 +241,23 @@ Deno.serve(async req => {
     const active=dependencies.filter(item=>(item.count??0)>0);
     if(active.length)return json({error:"Provider removal is blocked by active or historical dependencies: "+active.map(item=>item.label+" ("+item.count+")").join(", ")+". Disable new routing first and preserve the provider for existing callbacks, refunds, verification and active sessions."},409);
   }
-  const args=p.action==="remove"
-    ? {p_capability:p.capability,p_provider_key:p.providerKey,p_enabled:false,p_is_live:false,p_remove:true}
-    : {p_capability:p.capability,p_provider_key:p.providerKey,p_enabled:p.enabled,p_is_live:p.live,p_base_url:p.baseUrl,p_endpoints:p.endpoints,p_settings:p.settings,p_test_credential:p.testCredential??null,p_live_credential:p.liveCredential??null,p_test_webhook_secret:p.testWebhookSecret??null,p_live_webhook_secret:p.liveWebhookSecret??null,p_priority:p.priority};
-  const {data,error}=p.action==="remove"
-    ? await caller.rpc("admin_configure_service_provider_modes",args)
-    : await caller.rpc("admin_configure_service_provider_modes_with_priority",args);
+  if(p.action==="remove"){
+    const removedAt=new Date().toISOString();
+    const {error:removeError}=await admin.from("service_provider_bindings").update({
+      enabled:false,is_live:false,removed_at:removedAt,health_status:"unknown",
+      health_checked_at:null,health_error:null,updated_at:removedAt,
+    }).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
+    if(removeError)return json({error:"Provider removal was rejected."},400);
+    return json({success:true,result:{removed:true,removedAt}});
+  }
+  const args={
+    p_capability:p.capability,p_provider_key:p.providerKey,p_enabled:p.enabled,p_is_live:p.live,
+    p_base_url:p.baseUrl,p_endpoints:p.endpoints,p_settings:p.settings,
+    p_test_credential:p.testCredential??null,p_live_credential:p.liveCredential??null,
+    p_test_webhook_secret:p.testWebhookSecret??null,p_live_webhook_secret:p.liveWebhookSecret??null,
+    p_priority:p.priority,
+  };
+  const {data,error}=await caller.rpc("admin_configure_service_provider_modes_with_priority",args);
   if(error)return json({error:"Provider change was rejected.",code:error.message},400);
   if(p.action==="configure"){
     await admin.from("service_provider_bindings").update({

@@ -290,6 +290,14 @@ REVOKE ALL ON FUNCTION public.admin_configure_service_provider(text,text,boolean
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.admin_configure_service_provider_modes(text,text,boolean,boolean,text,jsonb,jsonb,text,text,text,text,boolean)
   FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_configure_email_provider(text,text,text,text,text,boolean,boolean)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_configure_payment_provider(text,text,text,text,text,text,boolean,boolean)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_upsert_country_currency_rule(text,text,text,text,text,boolean,text)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_upsert_feature_control(text,boolean,integer,text,jsonb,text)
+  FROM PUBLIC, anon, authenticated, service_role;
 
 -- Authenticated viewers use these self-service ticket and poll operations.
 GRANT EXECUTE ON FUNCTION public.claim_live_guest_ticket(text) TO authenticated;
