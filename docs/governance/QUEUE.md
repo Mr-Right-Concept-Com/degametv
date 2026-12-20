@@ -1189,3 +1189,14 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Four ambiguous rows: `revalidate_content_settlement_target_updates` token-matches both duplicate candidates; `phase1_platform_foundations` matches the migration candidate, not the test file; both `enable_ordered_multi_provider_failover` ledger rows remain unresolved (one body length mismatch is large; the other differs at a credential-mode identifier).
 - Three rows have no direct local filename candidate. Manually review all 32 token-different pairs and resolve the three no-candidate and remaining ambiguous rows before Stage 1 closure.
 - Direct PG confirms current `public_site_url=https://degame.tv`; no setting changed. Historical preview-origin migration remains absent from local source.
+
+
+## 2026-12-20 — DEG-BASE-002 closure of SQL-body reconciliation
+
+- Re-read the canonical production migration ledger (283 rows; one SQL statement per row) and compared exact Git-blob SHA-1 values against repository SQL files.
+- Restored the active migration `supabase/migrations/20261219083038_reconcile_database_function_and_privilege_contracts.sql` to the exact applied ledger body. Verified blob SHA: `fa6babc87e89de5e75bb691ae3546bee7cb63e2e`.
+- Added `docs/governance/evidence/live-migration-ledger-reconciliation-2026-12-20.json`: all 283 ledger records mapped; 153 have exact local SQL-file matches and the remaining 130 exact executed bodies are preserved in the evidence archive. The archive is documentation evidence only, not a migration path and must never be replayed.
+- Completed 32 historical token-difference reviews with dispositions recorded in the archive. Material drift includes playback-readiness gating, gift-catalog uniqueness/grants, playback request-claim fail-closed handling, currency resolution/GraphQL classification, wallet function/privilege contracts, ticket purchase scope, and dynamic search_path formatting. These historical differences were preserved, not silently rewritten or replayed.
+- Six archived local copies omit the PL/pgSQL body terminator present in the executed ledger body; the exact executed statements are preserved in the evidence archive. No legacy archive files or production migration history were rewritten.
+- Sensitive-token scan of the 130 archived SQL bodies found no Paystack live/test key prefixes, webhook-secret prefixes, private-key blocks, bearer tokens, or common inline password/secret assignments.
+- No production DDL, data, migration history, provider activation, payment, or runtime setting was changed. SQL-body reconciliation subtask is CLOSED with exact evidence. Stage 1 overall remains OPEN for its other route/runtime/schema acceptance gates.
