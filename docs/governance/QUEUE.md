@@ -1357,3 +1357,20 @@ Only four post-certification follow-ups remain:
 4. **Expo OTA and Flutter/Expo device parity — OPEN.** Define DeGame-controlled OTA runtimeVersion/updates policy in `expo/app.json` and `expo/eas.json` per ADR-023, then complete physical-device parity sign-off. Preserve all 207 Flutter files.
 
 No other Batch 1–3 items remain in the active queue. No production DB mutation, migration application, payment, refund, payout, provider activation or deployment is authorized by this closeout.
+
+
+## 2026-12-20 — Batch 4 authoritative post-certification queue
+
+This section supersedes the earlier four-item follow-up list above for Batch 4 status. Batch 4 source commits are recorded in STATE.md and LEDGER.md.
+
+### Completed source work
+- **Canonical Page / Organization and Follow Graph:** `supabase/migrations/20261220010000_canonical_pages_and_follow_graph.sql` committed as `2725f95b29ea164a14e1113ae6596607518bcbc6`. Status: MIGRATION-COMMITTED / AWAITING-APPLY-APPROVAL. The live PostgreSQL schema, Studio membership tables, catalogue view definitions, RLS and grants were inspected read-only. No database change was applied.
+- **Expo OTA source policy:** `expo/app.json`, `expo/app.config.ts`, and `expo/ota-config.md` committed. ADR-023 updated. OTA is disabled by default and only build-environment-enabled with both the explicit opt-in and injected updates URL. No project binding, provider secret, release, or signing setup is claimed. Flutter files remain untouched.
+
+### Remaining queue — exact blockers
+1. **Paystack live activation — APPROVAL REQUIRED.** Keep `payments/paystack` `enabled: false`, `live: false` until explicit founder approval and separate live-readiness verification.
+2. **Canonical Page migration apply — APPROVAL REQUIRED.** Validate on a disposable/staging database first, reconcile migration history, run RLS/view security tests, and obtain explicit approval before any staging or production apply. Production `dxijsbbdtwtbwdaajiyn` has not been changed.
+3. **Seat-hold expiry/release/retry — BLOCKED ON SERVER CONTRACT.** `BuyTicket.tsx` has no seat-selection surface; `process-live-payment` does not expose the pending order ID needed by `reserve_screening_seat`; no verified release-hold RPC exists; and `screening_seats` has no public/authenticated read policy. Do not add a fake countdown or speculative RPC. Build the server-side inventory/order/hold/release contract first, then wire the UI.
+4. **OTA and cross-client verification — DEVICE SIGN-OFF REQUIRED.** Source configuration is committed, but delivery remains disabled by default. Select/bind an approved transport and signing/release controls, then test update-disabled/enabled, signature/runtime rejection, staged promotion and rollback on physical iOS/Android devices; complete Flutter/Expo parity sign-off. Preserve all 207 Flutter files.
+
+No other Batch 1–3 certification items are reopened. No production DDL/DML, migration application, migration-history repair, payment/refund/payout, provider activation, deployment or workflow dispatch occurred.
