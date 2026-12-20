@@ -404,7 +404,6 @@ export default function BuyTicket() {
 
   const handlePayment = async () => {
     if (!selectedPayment || paymentAttemptRef.current) return;
-    paymentAttemptRef.current = true;
     setPaymentError('');
     const walletCheckout = selectedPayment === 'personal_wallet';
     const emailCheck = emailSchema.safeParse(walletCheckout ? (user?.email ?? email) : email);
@@ -413,6 +412,7 @@ export default function BuyTicket() {
       setStep('email');
       return;
     }
+    paymentAttemptRef.current = true;
     setProcessing(true);
     try {
       if (screening.event_type === 'live') {
