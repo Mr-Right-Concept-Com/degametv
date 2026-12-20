@@ -44,6 +44,16 @@ const sanitizeSettings=(value:unknown):unknown=>{
     .filter(([key])=>!/(secret|token|password|credential|api.?key|private.?key|authorization)/i.test(key))
     .map(([key,item])=>[key,sanitizeSettings(item)]));
 };
+const healthContract=(settings:Record<string,unknown>)=>{
+  const value=settings.health_success_value;
+  const type=settings.health_success_type;
+  return {
+    ...(typeof settings.health_success_path==="string"?{successPath:settings.health_success_path}:{}),
+    ...(typeof value==="string"||typeof value==="number"||typeof value==="boolean"?{successValue:value}:{}),
+    ...(typeof type==="string"&&["boolean","string","number","array","object"].includes(type)
+      ?{successType:type as "boolean"|"string"|"number"|"array"|"object"}:{}),
+  };
+};
 
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -147,6 +157,7 @@ Deno.serve(async req => {
         credential,
         authHeader:typeof binding.settings?.credential_header==="string"?binding.settings.credential_header:typeof binding.settings?.auth_header==="string"?binding.settings.auth_header:"Authorization",
         authPrefix:typeof binding.settings?.credential_prefix==="string"?binding.settings.credential_prefix:typeof binding.settings?.auth_prefix==="string"?binding.settings.auth_prefix:"Bearer ",
+        ...healthContract(binding.settings??{}),
       });
       if(!result.healthy){
         const message="Provider health check failed.";
@@ -179,6 +190,7 @@ Deno.serve(async req => {
         credential,
         authHeader:typeof p.settings.credential_header==="string"?p.settings.credential_header:typeof p.settings.auth_header==="string"?p.settings.auth_header:"Authorization",
         authPrefix:typeof p.settings.credential_prefix==="string"?p.settings.credential_prefix:typeof p.settings.auth_prefix==="string"?p.settings.auth_prefix:"Bearer ",
+        ...healthContract(p.settings),
       });
       if(!result.healthy){
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Provider health check failed."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
