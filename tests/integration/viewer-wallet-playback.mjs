@@ -102,6 +102,29 @@ assert.equal(entitlements[0].source_type, "screening");
 assert.equal(entitlements[0].entitlement_status, "active");
 assert.equal(entitlements[0].is_active, true);
 
+// Exercise the same versioned My Seats contract used by authenticated clients.
+const myPassesResponse = await fetch(new URL("/api/public/passes", appUrl), {
+  headers: { "API-Version": "1", Authorization: `Bearer ${accessToken}` },
+});
+const myPasses = expectOk({
+  status: myPassesResponse.status,
+  payload: await myPassesResponse.json(),
+}, "Authenticated My Seats API");
+const issuedPass = (myPasses.passes ?? []).find(pass => pass.id === checkout.ticketId);
+assert.ok(issuedPass, "A settled ticket must appear in the viewer's canonical My Seats response");
+assert.equal(issuedPass.status, "active");
+assert.equal(issuedPass.eventId, screening.id);
+assert.equal(Object.hasOwn(issuedPass, "watchCode"), false, "My Seats must not expose playback credentials");
+assert.equal(Object.hasOwn(issuedPass, "ticketCode"), false, "My Seats must not expose raw ticket credentials");
+
+const anonymousMyPassesResponse = await fetch(new URL("/api/public/passes", appUrl), {
+  headers: { "API-Version": "1" },
+});
+assert.ok(
+  anonymousMyPassesResponse.status === 401 || anonymousMyPassesResponse.status === 403,
+  "Anonymous callers must not read authenticated My Seats",
+);
+
 const anonymousEntitlementResponse = await fetch(entitlementUrl, {
   headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
 });
