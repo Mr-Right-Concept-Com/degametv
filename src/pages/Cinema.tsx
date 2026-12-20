@@ -69,8 +69,16 @@ function CinemaContent() {
     setReloadKey(key => key + 1);
   };
 
-  const filtered = screenings.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()) && (contentFilter !== 'live' || s.event_type === 'live' || s.lifecycle?.toLowerCase() === 'live'));
-  const filteredTitles = titles.filter(title => title.title.toLowerCase().includes(searchQuery.toLowerCase()) || (title.genres || []).some(genre => genre.toLowerCase().includes(searchQuery.toLowerCase())));
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filtered = screenings.filter(s => {
+    const matchesQuery = !normalizedQuery || s.title.toLowerCase().includes(normalizedQuery) || (s.description ?? '').toLowerCase().includes(normalizedQuery);
+    const matchesLive = contentFilter !== 'live' || s.event_type === 'live' || s.lifecycle?.toLowerCase() === 'live';
+    return matchesQuery && matchesLive;
+  });
+  const filteredTitles = titles.filter(title => {
+    if (!normalizedQuery) return true;
+    return title.title.toLowerCase().includes(normalizedQuery) || (title.genres || []).some(genre => genre.toLowerCase().includes(normalizedQuery));
+  });
 
   const getPrice = (pricing: unknown) => {
     let value: unknown = pricing;
