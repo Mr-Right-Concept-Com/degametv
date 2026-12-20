@@ -12,7 +12,7 @@
 | 1 | Discover DeGame | Homepage/catalogue foundations; complete discovery/API/browser/runtime proof |
 | 2 | Profile, verification, preferences | Auth/Start/dashboard foundations; verify contact, privacy and notification persistence |
 | 3 | Creator/Pages follow and watch | Public catalogue and follow gaps; canonical Page/follow adapter and playback proof |
-| 4 | Community and multi-guest | Live community/reactions exist; RLS-first reaction broadcast committed; chat, moderation, reports, rate limits and guest roles remain |
+| 4 | Community and multi-guest | RLS-first reaction persistence and reconnect/backoff + visible recovery committed (`1316b5f`, `3c6058f`, `ca55834`); RLS, moderation, reports, rate limits, guest roles and multi-guest runtime proof remain |
 | 5 | Purchase/claim pass | Canonical entitlement view and pass API; provider confirmation, receipt, guest claim and native pass proof remain |
 | 6 | Ticketed live/replay | Separate live/VOD authorization; guest continuity, rights/expiry and replay runtime proof remain |
 | 7 | Gifts and tips | Contribution/gift foundations; distinct product receipts and immutable-ledger reconciliation remain |
@@ -26,11 +26,11 @@
 | 15 | Ticketed premiere | Sale windows, tiers, seat/pass, claim and protected playback proof remain |
 | 16 | Challenge/competition production | Collaborator, event-control, moderation and settlement proof remain |
 | 17 | Artist/performance event | Rights-cleared music use by exact surface/territory/term; no publishing scope |
-| 18 | Page/team/org | Storefront shell only; canonical Page adapter, ownership, invites, role scopes and revocation remain |
-| 19 | Analytics | Source provenance and product-specific revenue reporting remain |
-| 20 | Financial closeout/payout | One immutable ledger, reserves, compliance, eligibility, provider reconciliation remain |
+| 18 | Page/team/org | Storefront shell uses deferred canonical contract; migration `20261220010000` and certified live read/follow adapter, ownership, invites, role scopes and revocation remain |
+| 19 | Analytics | Earnings view now labels server wallet projection provenance (`3d81856`); product-specific analytics and fee/reserve/refund source breakdown remain |
+| 20 | Financial closeout/payout | `wallet_balance_by_currency` remains the sole displayed balance source; payout eligibility explanation added (`3d81856`); server-side eligibility evidence, fee/refund reconciliation and provider settlement tests remain |
 | 21 | Creator organisation operations | Recurring catalogue/events/team/audience continuity remains |
-| 22 | Web/PWA/native continuity | Expo/Flutter role, checkout, deep links, push, OTA, playback and physical-device proof remain |
+| 22 | Web/PWA/native continuity | Read-only source harness added (`a268ef3`, `97b6966`); Expo/PWA parity, native checkout/deep links/push/OTA/playback and physical-device proof remain |
 
 ## Execution rules
 - Implement connected vertical slices; inspect and reuse existing contracts before adding code.
@@ -45,6 +45,15 @@
 - Real payment/email/media/push provider credentials and operation tests remain external dependencies. Existing invalid test credentials are not usable.
 - Guest live authorization, live chat/moderation, Page backend, canonical finance/payout and native OTA/device acceptance require real contracts and/or approved environment readiness.
 - No production deployment, customer communications, payment/refund/payout, provider activation or device release is authorized by this queue.
+
+## Current source-sweep checkpoint (2026-12-21)
+
+- Community realtime reconnect/recovery source is committed and read back; it is not a live RLS or multi-guest certification.
+- Earnings provenance/payout wording is committed; the numeric wallet projection remains server-derived and no browser-side balance or parallel ledger was introduced.
+- `scripts/verify-obi-22-e2e.mjs` is a read-only source gate, exposed as `npm run verify:obi`. It has been committed and read back but NOT EXECUTED. Its PASS_* checks are source-presence assertions, not API/SQL/runtime tests.
+- Storefront follow/unfollow and Page metadata remain pending the canonical migration and a certified adapter. No speculative table access was introduced.
+- Payment product convergence, Studio capability enforcement, complete rights/media lifecycle, Page/team revocation and native runtime parity are not closed by this sweep.
+- Paystack remains disabled and not live. No provider, production database, customer funds, Edge Function deployment or physical device was changed.
 
 ## Verification ledger
 For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/PG schema/RLS evidence, T4 positive/denied/failure/retry/idempotency/recovery tests and T5 runtime/device evidence. Missing evidence is NOT TESTED or BLOCKED, never PASS.
