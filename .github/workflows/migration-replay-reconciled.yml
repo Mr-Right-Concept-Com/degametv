@@ -149,11 +149,10 @@ jobs:
           SUPABASE_URL=http://kong:8000
           SUPABASE_ANON_KEY=$ANON_KEY
           SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
-          DEG​​AME_RUNTIME_ENVIRONMENT=test
-          DEG​​AME_ALLOW_TEST_PAYMENT_PROVIDERS=true
-          DEG​​AME_CANONICAL_RUNTIME_URL=https://example.test
+          DEGAME_RUNTIME_ENVIRONMENT=test
+          DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS=true
+          DEGAME_CANONICAL_RUNTIME_URL=https://example.test
           EOF
-          sed -i 's/​//g' "$RUNNER_TEMP/degame-functions.env"
           supabase functions serve --env-file "$RUNNER_TEMP/degame-functions.env" > "$DEGAME_EVIDENCE_DIR/functions-serve.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/degame-functions.pid"
           for attempt in $(seq 1 40); do
@@ -180,7 +179,7 @@ jobs:
           test -n "$network"
           docker run --detach --rm --name de-game-ci-playback --network "$network" \
             --publish 127.0.0.1:3000:3000 \
-            --env DEG​​AME_CI_PLAYBACK_TOKEN="$DEGAME_CI_PLAYBACK_TOKEN" \
+            --env DEGAME_CI_PLAYBACK_TOKEN="$DEGAME_CI_PLAYBACK_TOKEN" \
             --volume "$PWD/scripts/ci/degame-playback-provider.mjs:/app/provider.mjs:ro" \
             node:22-alpine node /app/provider.mjs
           for attempt in $(seq 1 20); do
