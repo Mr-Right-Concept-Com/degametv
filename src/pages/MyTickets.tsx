@@ -59,8 +59,8 @@ export default function MyTickets() {
           entitlements.flatMap(row => row.entitlement_id ? [[row.entitlement_id, row] as const] : []),
         );
         const screeningIds = [...new Set(entitlements
-          .filter(row => row.source_type === 'screening' && row.entitlement_id)
-          .map(row => row.entitlement_id as string))];
+          .filter(row => row.source_type === 'screening' && row.screening_id)
+          .map(row => row.screening_id as string))];
         const liveIds = [...new Set(entitlements
           .filter(row => row.source_type === 'live' && row.entitlement_id)
           .map(row => row.entitlement_id as string))];
@@ -96,7 +96,7 @@ export default function MyTickets() {
         const contentMap = new Map(contentRows.map(row => [row.id, row]));
         const streamMap = new Map(streamRows.map(row => [row.id, row]));
         const legacyRows: TicketView[] = (legacyResult.data ?? []).flatMap(ticket => {
-          const entitlement = entitlementById.get(ticket.id);
+          const entitlement = entitlements.find(row => row.source_type === 'screening' && row.screening_id === ticket.screening_id && row.entitlement_id);
           if (!entitlement) return [];
           return [{
             id: ticket.id, created_at: ticket.created_at, expires_at: ticket.expires_at,
