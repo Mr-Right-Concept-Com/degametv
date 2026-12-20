@@ -174,3 +174,23 @@ Read `docs/governance/ADR-021-LIVE-DATABASE-FIRST-DEVELOPMENT.md`. This accepted
 - Start the 17-screen + Obi programme now, in dependency order. Keep M06/M07 one live-room implementation. No fake behavior, guessed contracts, hardcoded providers, or false verification claims.
 - ADR-017 T1–T5 + PG remains binding. PG evidence is read-only/non-destructive against the canonical live database. Destructive fixture checks are NOT TESTED/BLOCKED, not silently moved to a disposable DB.
 - Preserve single-file commits, exact-SHA read-back and per-slice STATE/QUEUE/LEDGER/NAV_MAP evidence.
+
+
+## 14. Founder-mandated build, isolation, promotion and live verification — ADR-022 (latest workflow authority)
+
+Read and obey [ADR-022 — Build Real, Test Isolated, Promote and Verify Real](./governance/ADR-022-BUILD-TEST-PROMOTE-VERIFY.md). ADR-022 supersedes conflicting ADR-021 wording that prohibits isolated testing or makes isolation the final destination. ADR-021's safety protections remain binding.
+
+**BUILD REAL. TEST ISOLATED. PROMOTE THE EXACT FIX. VERIFY REAL.**
+
+- Implement fixes in canonical DeGame source. Never leave a fix only in a test fixture, mock, temporary environment or staging deployment.
+- Use realistic isolated staging/temporary environments for seeded demos, destructive/experimental tests, lifecycle testing, payment sandbox, wallets, tickets, creator earnings, live events, subscriptions and mobile journeys. Keep their data, identities, storage, queues, credentials and financial activity separate from production.
+- Mirror production architecture, schema, RLS/RBAC, provider capability contracts, runtime configuration and client journeys. Clearly label fixtures and any mocked external boundary.
+- Reconcile and unify every tested fix into current main. If first prototyped in isolation, port it into canonical source and rerun the relevant checks against that exact canonical commit before promotion.
+- Once ADR-017 T1–T5 + PG and release/safety gates pass, promote that exact tested artifact through the next eligible controlled release. Do not strand verified fixes in staging. Do not bypass required approvals, migration safety, legal/rights, provider-readiness, backup/recovery or financial controls.
+- After promotion, independently read back the deployed build/source, live configuration, database schema/migration state, permissions and relevant real user journey. Staging and CI passes are not production proof.
+- Destroy short-lived test isolation after evidence capture and promotion disposition; remove demo data and temporary accounts, revoke temporary credentials and verify cleanup. Retain audit evidence. Never destroy the permanent staging environment.
+- Establish permanent production-architecture-mirroring DeGame staging as a required roadmap capability. Do not claim it exists until all required isolated services and promotion/cleanup controls are implemented and verified.
+- Production completion requires LIVE-VERIFIED evidence. If promotion or live verification is blocked, keep the slice open and record the blocker; never claim production-fixed.
+- This policy does not authorize destructive production tests, real-money transactions, customer-data fixtures, irreversible DDL, provider activation or production deletion without their separate approval.
+
+For every slice, record the lifecycle states ISOLATED-TESTED → CANONICAL-SOURCE-RECONCILED → PROMOTED → LIVE-VERIFIED → CLEANED-UP (temporary isolation only), or BLOCKED with the exact reason. Permanent staging is retained and separately governed.
