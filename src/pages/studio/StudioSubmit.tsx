@@ -540,17 +540,30 @@ export default function StudioSubmit() {
   };
 
   const handlePosterUpload = async (file: File) => {
-    setUploadingPoster(true);
-    const ext = file.name.split('.').pop();
-    const path = `submissions/${Date.now()}-poster.${ext}`;
-    const { data, error } = await supabase.storage.from('content-uploads').upload(path, file);
-    if (error) toast.error('Upload failed');
-    else {
-      const { data: urlData } = supabase.storage.from('content-uploads').getPublicUrl(data.path);
-      setForm(f => ({ ...f, poster_url: urlData.publicUrl }));
-      toast.success('Artwork uploaded!');
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+    if (!allowedTypes.has(file.type)) {
+      toast.error('Use a JPEG, PNG, WebP or AVIF image for the poster.');
+      return;
     }
-    setUploadingPoster(false);
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+      toast.error('Poster artwork must be smaller than 10 MB.');
+      return;
+    }
+    setUploadingPoster(true);
+    try {
+      const extensionByType: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' };
+      const path = `submissions/${crypto.randomUUID()}-poster.${extensionByType[file.type]}`;
+      const { data, error } = await supabase.storage.from('content-uploads').upload(path, file, { upsert: false, contentType: file.type });
+      if (error) throw new Error('Poster upload failed. Retry with a supported image.');
+      const { data: urlData } = supabase.storage.from('content-uploads').getPublicUrl(data.path);
+      if (!urlData.publicUrl) throw new Error('Poster upload completed but its preview URL is unavailable.');
+      setForm(current => ({ ...current, poster_url: urlData.publicUrl }));
+      toast.success('Artwork uploaded.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Poster upload failed. Please retry.');
+    } finally {
+      setUploadingPoster(false);
+    }
   };
 
   const handleVideoUpload = async (file: File) => {
