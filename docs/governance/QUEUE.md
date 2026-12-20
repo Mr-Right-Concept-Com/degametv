@@ -1525,3 +1525,50 @@ This section supersedes older queue statements that described the seven new adap
 - [ ] Verify FX disabled, missing-binding, unhealthy-provider, malformed-response and cache-hit paths. No fake fallback rates.
 - [ ] Paystack activation remains **approval-gated**: keep disabled/non-live until explicit approval, credential readiness, sandbox checkout/webhook/refund evidence and idempotency verification.
 - [ ] Do not apply migrations or deploy Edge Functions to production without separate explicit approval.
+
+
+## Batch 11 — remaining work after approved live reconciliation (2026-12-20)
+
+### Completed
+
+- [x] Restore GitHub write path and commit the corrected Pages migration.
+- [x] Apply Pages/follow graph and verify RLS, policies, triggers and catalogue views.
+- [x] Apply the seat-hold, payment-provider-fabric, platform branding, test-environment, payment sandbox/refund, privilege, wallet, playback and remaining approved migrations.
+- [x] Reconcile all 25 incremental migration files to their exact live ledger versions; keep the baseline snapshot out of incremental replay.
+- [x] Archive legacy provider configuration safely and transfer Vault references into canonical bindings without activating providers.
+- [x] Normalize targeted service-role JWT claim checks and restore the safe anon RLS helper permission.
+- [x] Add media pipeline capability support to the DB registry and admin provider control.
+- [x] Wire/deploy FX, optional CDN signing, optional DRM licensing, native push registration and durable push dispatch.
+- [x] Schedule the push dispatcher and verify successful empty-queue cron runs.
+- [x] Change migration replay workflow to manual dispatch only to prevent expensive automatic runs on every direct-main commit.
+
+### P0 — provider readiness and operational wiring
+
+- [ ] Configure an approved healthy FX binding with Vault credential, response mapping, currency coverage and cache-path tests.
+- [ ] Configure approved email and payment bindings. Validate checkout, webhook signature, verification, refund, idempotency and provider-mode policy in sandbox before any live activation.
+- [ ] Configure media storage, scanner and transcoder bindings; test upload, quarantine, scan, transcode, retry and failure paths.
+- [ ] Configure CDN and DRM bindings with explicit allowed delivery origins, signing expiry, license expiry and revocation behavior.
+- [ ] Configure a push provider with an idempotency header and response mapping; build native iOS/Android binaries with APNs/FCM credentials; register real devices and test delivery, token refresh, sign-out revocation and deep links.
+- [ ] Keep all providers disabled/non-live until their credentials, health checks and sandbox evidence are reviewed. No provider was activated in Batch 11.
+
+### P1 — remaining adapter contracts
+
+- [ ] SMS: add verified-phone ownership and explicit consent/preferences before creating an SMS caller/outbox.
+- [ ] Geolocation: document IP source, consent, minimization and retention before external IP lookup.
+- [ ] External analytics: define event schema, consent filtering, deduplication and an idempotent ingestion outbox before invoking the analytics adapter.
+- [ ] Reassess any direct table consumers that still depend on restricted live-stream or admin helper permissions; preserve RLS boundaries rather than broadly granting table access.
+
+### P2 — runtime certification
+
+- [ ] Run full Deno type-check, lint, tests and production build after the final code changes. The last full Deno type-check failed before the optional-env and playback-expiry fixes; it has not been rerun.
+- [ ] Supply/identify an approved disposable staging project and replay the exact migration set there. Do not replay the baseline snapshot against the live database.
+- [ ] Run authenticated/anonymous RLS tests, payment checkout/webhook/refund idempotency tests, media pipeline tests, playback entitlement/DRM tests, and push delivery tests.
+- [ ] Build and test Expo iOS/Android on physical devices, including deep links, push token lifecycle, OTA update/rollback and account lifecycle.
+- [ ] Run the migration replay release gate manually only when the staging/provider prerequisites are ready. It is no longer triggered on every main push.
+
+### Safety boundary
+
+- All incremental migrations are already reconciled to the live DB. Do not reapply them.
+- No live payment, refund, payout, provider activation, secret rotation or external delivery occurred.
+- No active provider binding should be marked healthy or enabled without a real health test and explicit provider-specific approval.
+- Do not claim external operations or native-device paths are live until the corresponding sandbox/device evidence is recorded.
