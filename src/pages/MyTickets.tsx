@@ -135,7 +135,6 @@ export default function MyTickets() {
     return () => { active = false; };
   }, [user]);
 
-  const now = new Date();
   const activeTickets = tickets.filter(t => t.entitlement_status === 'active' && t.is_active);
   const expiredTickets = tickets.filter(t => ['expired', 'refunded', 'revoked'].includes(t.entitlement_status));
   const pendingTickets = tickets.filter(t => t.entitlement_status === 'pending');
