@@ -42,6 +42,7 @@ BEGIN
 END;
 $function$
 
+;
 REVOKE ALL ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,text,bigint,numeric,numeric,text,text,text,text,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.create_guest_payment_order_v3(text,text,uuid,uuid,text,bigint,numeric,numeric,text,text,text,text,text) TO service_role;
 
@@ -122,6 +123,7 @@ BEGIN
 END;
 $function$
 
+;
 REVOKE ALL ON FUNCTION public.refund_personal_wallet_ticket(uuid,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.refund_personal_wallet_ticket(uuid,text) TO service_role;
 
