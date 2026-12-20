@@ -14,7 +14,9 @@
 --
 -- Rollback (review dependencies first):
 --   DROP VIEW IF EXISTS public.public_screening_seats;
---   DROP FUNCTION IF EXISTS public.release_screening_seat_hold(uuid);
+--   DROP TRIGGER IF EXISTS live_payment_order_seat_hold_guard ON public.live_payment_orders;
+   DROP FUNCTION IF EXISTS public.confirm_live_payment_seat_hold();
+   DROP FUNCTION IF EXISTS public.release_screening_seat_hold(uuid);
 --   DROP FUNCTION IF EXISTS public.is_screening_seat_available(uuid,uuid);
 --   DROP POLICY IF EXISTS screening_seats_read_public_inventory ON public.screening_seats;
 --   CREATE POLICY screening_seats_read_authenticated
@@ -66,9 +68,14 @@ AS $function$
   SELECT EXISTS (
     SELECT 1
     FROM public.screening_seats ss
+    FROM public.screening_seats ss
+    JOIN public.screenings s ON s.id = ss.screening_id
     WHERE ss.id = p_seat_id
       AND ss.screening_id = p_screening_id
       AND ss.is_enabled = true
+      AND s.status = 'published'
+      AND COALESCE(s.event_visibility, 'public') IN ('public','unlisted')
+      AND COALESCE(s.invite_only, false) = false
   )
   AND NOT EXISTS (
     SELECT 1
@@ -107,6 +114,51 @@ WHERE ss.is_enabled = true
   AND COALESCE(s.invite_only, false) = false;
 
 GRANT SELECT ON public.public_screening_seats TO anon, authenticated;
+
+-- A provider-confirmed payment must not silently fulfill a ticket after
+-- its selected seat hold has expired or been released. Lock and confirm the
+-- reservation in the same transaction that marks the order paid. Orders with
+-- no seat reservation retain the existing checkout behavior.
+CREATE OR REPLACE FUNCTION public.confirm_live_payment_seat_hold()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $function$
+DECLARE
+  v_reservation public.screening_seat_reservations%ROWTYPE;
+BEGIN
+  IF OLD.status = 'pending' AND NEW.status = 'paid' THEN
+    SELECT * INTO v_reservation
+    FROM public.screening_seat_reservations
+    WHERE live_payment_order_id = NEW.id
+    FOR UPDATE;
+
+    IF FOUND THEN
+      IF v_reservation.status <> 'held'
+         OR v_reservation.hold_expires_at IS NULL
+         OR v_reservation.hold_expires_at <= now() THEN
+        RAISE EXCEPTION 'seat_hold_expired_payment_fulfillment_blocked'
+          USING ERRCODE = '23514';
+      END IF;
+
+      UPDATE public.screening_seat_reservations
+      SET status = 'confirmed',
+          hold_expires_at = NULL,
+          updated_at = now()
+      WHERE id = v_reservation.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.confirm_live_payment_seat_hold() FROM PUBLIC;
+
+DROP TRIGGER IF EXISTS live_payment_order_seat_hold_guard ON public.live_payment_orders;
+CREATE TRIGGER live_payment_order_seat_hold_guard
+BEFORE UPDATE OF status ON public.live_payment_orders
+FOR EACH ROW
+EXECUTE FUNCTION public.confirm_live_payment_seat_hold();
 
 -- Release only a reservation belonging to the current authenticated user.
 -- Both an unexpired hold and a scheduler-marked expired hold are releasable.
