@@ -118,7 +118,7 @@ export default function AnalyticsDashboard() {
               {data.playbackIntegrity.flaggedTickets === 0 && data.playbackIntegrity.flaggedScreenings === 0 && <div className="py-8 text-center text-sm text-muted-foreground"><ShieldCheck className="mx-auto mb-2 h-6 w-6" />No configured concurrency limits were exceeded in the selected window.</div>}
             </CardContent></Card></TabsContent>
           <TabsContent value="ai"><Card><CardHeader><CardTitle>AI insights are not enabled</CardTitle><CardDescription>No synthetic recommendations or fabricated insights are shown.</CardDescription></CardHeader>
-            <CardContent><p className="text-sm text-muted-foreground">Connect and approve an analytics insight provider through the provider registry before enabling AI-generated analysis.</p></CardContent></Card></Card></TabsContent>
+            <CardContent><p className="text-sm text-muted-foreground">Connect and approve an analytics insight provider through the provider registry before enabling AI-generated analysis.</p></CardContent></Card></TabsContent>
         </Tabs>
       </>}
     </div>
