@@ -89,11 +89,11 @@ All configuration below is stored in the existing provider binding records and r
 
 | Change | Commit / deployment |
 |---|---|
-| Sandbox test action refuses live credentials and always selects the test Vault credential | `6e1f8677236a344545fa0b9a05a7c322017f5b6b`; `admin-provider-control` v432 |
+| Sandbox test action refuses live credentials and always selects the test Vault credential | `6e1f8677236a344545fa0b9a05a7c322017f5b6b`; `admin-provider-control` v435 |
 | Configurable vendor health response matcher | `bc5e6dd3cd5fc7f745d26b7a3eb2dca12fbdb1b9` |
 | Provider control passes configured health matcher | `284ff7e97d96213b55ccdea9c54e5640372ef0d6`; included in `admin-provider-control` v432 |
 | Type-safe persisted settings narrowing | `4a3e9cd53ab36f574a1728615f29e22dfb240b97` |
-| Paystack SHA-512 webhook signature fix | `67cc74fb7ea80d4464a27830bb447f54ef5bc0e0`; `payment-webhook` v468, `payment-status` v460, `process-live-payment` v431 |
+| Paystack SHA-512 webhook signature fix | `67cc74fb7ea80d4464a27830bb447f54ef5bc0e0`; `payment-webhook` v469, `payment-status` v462, `process-live-payment` v431 |
 | Health contract shared by payment adapter factory | `cee148c26d028d9fb4414a94f9120ea075fd364b`; `payment-webhook` v468 and `process-live-payment` v431 |
 | Provider health adapter unit tests | `5d5b42b51e39f31827f3fbe940f6ed9ff3760a0f`; `be709e2620870cf46a1aacad577a5f2720a905e6` |
 | Payment checkout, webhook signature, verification and refund contract tests | `1691a073dcc97f3af68a0a11ff948006fbc5c7b8` |
