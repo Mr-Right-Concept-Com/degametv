@@ -90,8 +90,38 @@ export function EventCommerceSettings({ screeningId }: { screeningId: string }) 
       toast.error("Enter valid event and sales dates.");
       return;
     }
-    if (open && close && new Date(open).getTime() >= new Date(close).getTime()) {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: value.event_timezone }).format(new Date());
+    } catch {
+      toast.error("Enter a valid IANA event timezone, such as Africa/Lagos.");
+      return;
+    }
+    const eventAt = date ? new Date(date).getTime() : null;
+    const salesOpenAt = open ? new Date(open).getTime() : null;
+    const salesCloseAt = close ? new Date(close).getTime() : null;
+    const earlyBirdEndsAt = earlyEnd ? new Date(earlyEnd).getTime() : null;
+    if (eventAt !== null && eventAt <= Date.now()) {
+      toast.error("The event must be scheduled in the future.");
+      return;
+    }
+    if (salesOpenAt !== null && salesCloseAt !== null && salesOpenAt >= salesCloseAt) {
       toast.error("Ticket sales must close after they open.");
+      return;
+    }
+    if (eventAt !== null && salesOpenAt !== null && salesOpenAt >= eventAt) {
+      toast.error("Ticket sales must open before the event begins.");
+      return;
+    }
+    if (eventAt !== null && salesCloseAt !== null && salesCloseAt > eventAt) {
+      toast.error("Ticket sales must close no later than the event start.");
+      return;
+    }
+    if (earlyBirdEndsAt !== null && salesCloseAt !== null && earlyBirdEndsAt > salesCloseAt) {
+      toast.error("Early-bird pricing must end before ticket sales close.");
+      return;
+    }
+    if (earlyBirdEndsAt !== null && eventAt !== null && earlyBirdEndsAt > eventAt) {
+      toast.error("Early-bird pricing must end before the event starts.");
       return;
     }
     if (value.early_bird_price !== null && (!value.early_bird_currency || !/^[A-Z]{3}$/.test(value.early_bird_currency) || !value.early_bird_capacity || !earlyEnd)) {
