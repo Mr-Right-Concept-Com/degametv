@@ -1209,3 +1209,13 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - DEG-VIEWER-003A adds a redacted server log fingerprint (database error code/message and RPC success boolean only) at supabase/functions/process-payment/index.ts. Commit 2877871485110be4291d9de3e413fe3556b6c9a7. Exact-SHA source read-back PASS. No CI run was associated with this commit at read-back; T2/T4/T5 remain NOT TESTED. T3/PG not applicable to the logging-only source change; the RPC/trigger contracts were inspected read-only.
 - Do not relax settlement, wallet, ticket, entitlement or RLS invariants. Next: run the isolated viewer journey against this exact source and inspect the redacted RPC error; fix the actual failing invariant in isolated fixtures/source, not by weakening production rules.
 - No payment, ticket, wallet, provider or production database mutation occurred.
+
+## 2026-12-20 continuation — DEG-VIEWER-003 wallet-to-playback slice CLOSED
+
+- The diagnostic-only state is superseded. Exact code tip: `5c2a545ace965c4d3cc1e4aea8c889c1ee8aa110`; acceptance workflow `50638056562` / run 358 SUCCESS.
+- Corrected the canonical service-role JWT claim reads for wallet purchase and legacy playback RPCs; restored authenticated-only EXECUTE for the owner-scoped live playback RPC removed by the broad SECURITY DEFINER privilege pass.
+- Completed the public/reference-based payment status path for `DTVW_` wallet references; configured gateway JWT handling consistently with each endpoint's own Auth validation contract.
+- Corrected the isolated CI provider hostname and local-only provider fixture policy; kept production provider URL and concurrency constraints unchanged. Corrected the live guest claim assertion to match the canonical minimal RPC response.
+- Full isolated viewer wallet-to-playback journey PASS, including checkout, ticket/entitlement, My Seats, secure playback, guest live payment/receipt/claim, live entry and negative analytics access checks. Migration replay, DB lint and SQL security tests passed in the same run.
+- T1/T2/T3/T4/T5: PASS for this isolated slice. No production DDL/data/history changes or real-money movement.
+- Next queue item: resume the next dependency-eligible viewer/runtime item under the authoritative queue. Organization Page contract, native client reconciliation and migration reconciliation remain separate gates; do not start Obi until all 17 screens pass authenticated acceptance.
