@@ -6,6 +6,7 @@ import { buildPaymentRefundRequest, parsePaymentRefundResponse } from "../paymen
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 const endpoint=(config:RuntimeProviderConfig,key:string)=>{const value=config.endpoints[key];if(typeof value!=="string"||!value.startsWith("/")||value.startsWith("//"))throw new Error("PROVIDER_ENDPOINT_NOT_CONFIGURED");return value;};
 const normalizedStatus=(value:string):NormalizedWebhook["status"]=>value==="paid"||value==="success"||value==="succeeded"?"paid":value==="failed"||value==="cancelled"?"failed":value==="refunded"?"refunded":value==="pending"?"pending":"unknown";
+const majorAmount=(minor:number,currency:string)=>minor/Math.pow(10,new Intl.NumberFormat("en",{style:"currency",currency}).resolvedOptions().maximumFractionDigits??2);
 
 export function createPaymentProviderAdapter(providerKey:string, protocolKey:"paystack"|"stripe"|"flutterwave"|"generic"):PaymentProviderAdapter{
  const protocolSettings=(config:RuntimeProviderConfig)=>({...config.settings,checkout_adapter:protocolKey,verification_adapter:protocolKey,webhook_adapter:protocolKey,refund_adapter:protocolKey});
@@ -14,7 +15,7 @@ export function createPaymentProviderAdapter(providerKey:string, protocolKey:"pa
   async initializeCheckout(order:CanonicalPaymentOrder,config:RuntimeProviderConfig):Promise<CheckoutInitialization>{
    if(!config.enabled)throw new Error("PROVIDER_DISABLED");
    if(!config.credential)throw new Error("PROVIDER_NOT_CONFIGURED");
-   const request=buildPaymentCheckoutRequest({providerKey,credential:config.credential,settings:protocolSettings(config)},{email:order.email,amountMinor:order.amountMinor,amountMajor:order.amountMinor/100,currency:order.currency,reference:order.reference,callbackUrl:order.callbackUrl,metadata:order.metadata,productName:String(order.metadata.product_name??"DeGame purchase")});
+   const request=buildPaymentCheckoutRequest({providerKey,credential:config.credential,settings:protocolSettings(config)},{email:order.email,amountMinor:order.amountMinor,amountMajor:majorAmount(order.amountMinor,order.currency),currency:order.currency,reference:order.reference,callbackUrl:order.callbackUrl,metadata:order.metadata,productName:String(order.metadata.product_name??"DeGame purchase")});
    const url=new URL(endpoint(config,"checkout_initialize"),config.base_url);
    if(url.origin!==new URL(config.base_url).origin)throw new Error("PROVIDER_ENDPOINT_HOST_MISMATCH");
    const response=await fetch(url,{method:"POST",headers:request.headers,body:request.body,signal:AbortSignal.timeout(15000)});
@@ -48,7 +49,7 @@ export function createPaymentProviderAdapter(providerKey:string, protocolKey:"pa
   },
   async initiateRefund(refund:CanonicalRefund,config:RuntimeProviderConfig):Promise<RefundResult>{
    if(!config.enabled||!config.credential)throw new Error("PROVIDER_NOT_CONFIGURED");
-   const request=buildPaymentRefundRequest({providerKey,settings:protocolSettings(config),baseUrl:config.base_url,endpoint:endpoint(config,"refund"),credential:config.credential,reference:refund.reference,transactionId:refund.reference,amountMinor:refund.amountMinor,amountMajor:refund.amountMinor/100,currency:refund.currency,reason:refund.reason,refundId:refund.idempotencyKey});
+   const request=buildPaymentRefundRequest({providerKey,settings:protocolSettings(config),baseUrl:config.base_url,endpoint:endpoint(config,"refund"),credential:config.credential,reference:refund.reference,transactionId:refund.providerTransactionId||refund.reference,amountMinor:refund.amountMinor,amountMajor:majorAmount(refund.amountMinor,refund.currency),currency:refund.currency,reason:refund.reason,refundId:refund.idempotencyKey});
    const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,signal:AbortSignal.timeout(20000)});
    const payload=await response.json().catch(()=>null);
    const result=parsePaymentRefundResponse(request.adapter,response.ok,payload);
