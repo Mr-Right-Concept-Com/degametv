@@ -1579,3 +1579,15 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Guest-live gap:** `LiveGuestClaim` requires sign-in and `authorize-live-playback` requires an authenticated user. Guest live entry is not implemented/certified.
 - **Governance deviation:** first cross-surface implementation commit bundled five related files, contrary to the single-file-per-commit instruction. History was not rewritten. All subsequent fixes are one-file commits; future slices must comply.
 - **Next:** exact-current-HEAD preflight; then viewer discovery/event runtime. Payment/receipt/guest-entry/playback T4/T5 cannot close until upcoming event data and approved provider capability are available.
+
+
+## Current continuation record — 2026-12-20 (supersedes stale viewer-gap wording above)
+
+- Current main implementation HEAD at time of continuation: `c546ac3011e102c0bf2ac1cbb37cf95e81978ff0`; subsequent governance-only commits may advance HEAD.
+- `DEG-VIEWER-001`: the current source uses `user_ticket_entitlements` for web My Seats and `GET /api/public/passes`; this corrects the older screening-only gap described in the historical paragraphs above. Existing CI evidence remains on the earlier recorded source commit; T4/T5 and populated pass lifecycle are not proven.
+- `DEG-VIEWER-002`: added isolated Playwright demo catalogue fixtures for premiere, concert, sports, community and live events, plus a discovery-to-checkout route journey. Fixtures are intercepted by the browser test only and are never seeded into the connected production database.
+- Connected database read-only recheck: 5 published rows, 0 upcoming rows, 0 lifecycle-live rows. No data mutation was performed. Payment provider remains disabled/non-live/health unknown, so provider-backed checkout/receipt/claim/entry cannot be completed safely.
+- Demo test workflow wiring is committed, but no Actions run for the new fixture/test commits was visible at the time of this record. T1 and exact-commit T2 for these new files are NOT RUN / UNVERIFIED.
+- Stage 1 remains open: full component-level source audit of 82 route files, Expo/device acceptance, deployed/source Edge Function behavioral parity, exact remote migration-content/hash mapping and runtime/provider proof are incomplete.
+- Stage 2 remains partial: discovery and event API source exist; demo test coverage is added but unexecuted; real checkout, confirmed payment, pass issuance, receipt, guest claim/recovery and protected entry remain unverified or externally blocked.
+- No Stage 3/4/5/6/7 readiness declaration. No migrations, production data, provider configuration, customer messages, payments or deployments changed.
