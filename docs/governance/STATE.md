@@ -1840,3 +1840,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 
 - GitHub branch metadata reports `main.protected=false` with no required status checks. This does not alter the founder's main-only/one-file-per-commit mandate, but it means GitHub does not technically enforce that mandate. Treat direct writes as controlled operations; do not enable branch protection or change repository settings without explicit approval.
 - Pre-flight tool boundary remains: connected GitHub API and read-only Supabase SQL are available, but no repository checkout/runtime shell or authorized test-user session is available in this execution. Product slices remain HOLD until exact ADR-017 evidence can be produced.
+
+
+## 2026-12-20 — High-velocity Batch 1 execution checkpoint
+
+- Execution began from founder-specified main HEAD `6c9a616bc299382687e6a95754df7565077c236f`.
+- One resolver source change was committed directly to main: `supabase/functions/resolve-live-stream-screening/index.ts`, commit `cfc41040cd69c154abf4f5fd28ba6721387178d2`. The handler now retains the caller-scoped entitlement row for explicit denial reasons: `PASS_REQUIRED`, `PASS_REVOKED`, `PASS_EXPIRED`, and `PASS_INACTIVE`; lookup errors fail closed with 503. Existing Bearer/Auth getUser validation and service-role isolation remain.
+- Slice disposition: Slice 1 existing authenticated unentitled 403 path was read back; Slice 2 explicit revoked/expired/inactive denial source was added. Both remain SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE; no T1/T2/T4/T5 claim.
+- Slices 3–12 were not implemented in this execution. They remain HOLD / NOT STARTED; no invented source completion. Paystack remains disabled.
+- Runtime boundary unchanged: GitHub API writes and read-only Supabase SQL only; no local repository runtime, authorized test JWT, or independent E2E session. No DB mutation, deployment, provider activation, payment, refund or payout.
+- Exact-current main HEAD at the time of this state update is recorded by the final control-document read-back; subsequent control commits advance it.
