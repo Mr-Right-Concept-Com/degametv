@@ -27,17 +27,36 @@ export default function CreatorOnboarding() {
  const [form,setForm]=useState({entityType:requestedPath==="organization"?"STUDIO":"INDIVIDUAL_CREATOR",displayName:"",legalName:"",countryCode:"NG",baseCurrency:"NGN",bio:"",identityVerificationId:"",businessVerificationId:"",taxIdentifier:"",bankAccountNumber:"",bankName:"",bankCountry:"NG",bankAccountName:""});
  const [team,setTeam]=useState({studioAccountId:"",email:"",role:"PRODUCER"});
  const [appeal,setAppeal]=useState("");
- useEffect(()=>{if(!user?.id)return;void (async()=>{
-  const {data:studio}=await supabase.from("studio_accounts").select("id").eq("user_id",user.id).maybeSingle();
-  if(studio?.id){setStudioAccountId(studio.id);setTeam(v=>({...v,studioAccountId:studio.id}));}
-  const invites=await invokeFn<{invitations:Invitation[]}>("creator-onboarding",{action:"list_invitations"});
-  if(invites.ok)setPendingInvitations(invites.data?.invitations??[]);
-  const cases=await invokeFn<{cases:NonNullable<Result["cases"]>}>("creator-onboarding",{action:"list_my_cases"});
-  if(cases.ok&&cases.data?.cases?.length){setCaseId(cases.data.cases[0].id);setApplicationStatus(cases.data.cases[0].status);setMessage("Latest creator application: "+cases.data.cases[0].status+".");}
-  if(studio?.id){const teamResult=await invokeFn<{members:Member[];invitations:Invitation[]}>("creator-onboarding",{action:"list_team",studioAccountId:studio.id});if(teamResult.ok){setTeamMembers(teamResult.data?.members??[]);setTeamInvitations(teamResult.data?.invitations??[]);}}
-  const {data:identity}=await supabase.from("identity_verifications").select("id").eq("user_id",user.id).eq("status","verified").order("submitted_at",{ascending:false}).limit(1).maybeSingle();
-  if(identity?.id)setForm(v=>({...v,identityVerificationId:identity.id}));
- })();},[user?.id]);
+ const [loadingState,setLoadingState]=useState(true),[loadError,setLoadError]=useState("");
+ const [authorizedStudios,setAuthorizedStudios]=useState<Array<{id:string;company_name?:string|null;role?:string;status?:string}>>([]);
+ useEffect(()=>{if(!user?.id){setLoadingState(false);return;}let active=true;void (async()=>{
+  setLoadingState(true);setLoadError("");
+  try {
+   const access=await invokeFn<{studios:Array<{id:string;company_name?:string|null;role?:string;status?:string}>}>("creator-onboarding",{action:"list_my_studios"});
+   if(!access.ok)throw new Error(access.error??"Studio authorization could not be checked.");
+   if(!active)return;
+   setAuthorizedStudios(access.data?.studios??[]);
+   const studio=(access.data?.studios??[])[0];
+   if(studio?.id){setStudioAccountId(studio.id);setTeam(v=>({...v,studioAccountId:studio.id}));}
+   const [invites,cases]=await Promise.all([
+    invokeFn<{invitations:Invitation[]}>("creator-onboarding",{action:"list_invitations"}),
+    invokeFn<{cases:NonNullable<Result["cases"]>}>("creator-onboarding",{action:"list_my_cases"})
+   ]);
+   if(!active)return;
+   if(!invites.ok)throw new Error(invites.error??"Invitations could not be loaded.");
+   if(!cases.ok)throw new Error(cases.error??"Application status could not be loaded.");
+   setPendingInvitations(invites.data?.invitations??[]);
+   if(cases.data?.cases?.length){setCaseId(cases.data.cases[0].id);setApplicationStatus(cases.data.cases[0].status);}
+   if(studio?.id){
+    const teamResult=await invokeFn<{members:Member[];invitations:Invitation[]}>("creator-onboarding",{action:"list_team",studioAccountId:studio.id});
+    if(teamResult.ok&&active){setTeamMembers(teamResult.data?.members??[]);setTeamInvitations(teamResult.data?.invitations??[]);}
+   }
+   const {data:identity,error:identityError}=await supabase.from("identity_verifications").select("id").eq("user_id",user.id).eq("status","verified").order("submitted_at",{ascending:false}).limit(1).maybeSingle();
+   if(identityError)throw identityError;
+   if(identity?.id&&active)setForm(v=>({...v,identityVerificationId:identity.id}));
+  } catch(error) { if(active)setLoadError(error instanceof Error?error.message:"Creator onboarding could not be loaded."); }
+  finally { if(active)setLoadingState(false); }
+ })();return()=>{active=false;};},[user?.id]);
  async function refreshTeam(){const invites=await invokeFn<{invitations:Invitation[]}>("creator-onboarding",{action:"list_invitations"});if(invites.ok)setPendingInvitations(invites.data?.invitations??[]);if(studioAccountId){const teamResult=await invokeFn<{members:Member[];invitations:Invitation[]}>("creator-onboarding",{action:"list_team",studioAccountId});if(teamResult.ok){setTeamMembers(teamResult.data?.members??[]);setTeamInvitations(teamResult.data?.invitations??[]);}}}
  async function submitBusinessVerification(){if(!form.identityVerificationId){setMessage("Complete and verify your personal identity before KYB.");return;}if(!kyb.registrationDocument){setMessage("Upload your business registration document.");return;}setBusy(true);setMessage("");try{
   const path=user!.id+"/kyb/"+crypto.randomUUID()+"-"+kyb.registrationDocument.name.replace(/[^a-zA-Z0-9._-]/g,"_");
@@ -60,12 +79,15 @@ export default function CreatorOnboarding() {
   const rightsDeclaration={ownershipType:"SOLE_OWNER",rightsHolder:form.legalName,attested:true};
   const result=await invokeFn<Result>("creator-onboarding",{action:"apply",...form,identityVerificationId:form.identityVerificationId||undefined,businessVerificationId:form.businessVerificationId||undefined,taxIdentifier:form.taxIdentifier||undefined,bankAccountNumber:form.bankAccountNumber||undefined,bankName:form.bankName||undefined,bankCountry:form.bankCountry||undefined,bankAccountName:form.bankAccountName||undefined,rightsDeclaration});
   if(!result.ok)throw new Error(result.error??"Application could not be submitted.");
-  setCaseId(result.data?.caseId??"");setApplicationStatus(result.data?.status??"submitted");setVaultMasks({bank:form.bankAccountNumber.slice(-4)||vaultMasks.bank,tax:form.taxIdentifier.slice(-4)||vaultMasks.tax});setForm(v=>({...v,taxIdentifier:"",bankAccountNumber:""}));setMessage("Application submitted. Sensitive payout and tax values were sent for Vault storage and cleared from this form.");setKyb(v=>({...v,bankAccountNumber:"",taxIdentifier:""}));
+  setCaseId(result.data?.caseId??"");setApplicationStatus(result.data?.status??"submitted");setVaultMasks({bank:form.bankAccountNumber.slice(-4)||vaultMasks.bank,tax:form.taxIdentifier.slice(-4)||vaultMasks.tax});setForm(v=>({...v,taxIdentifier:"",bankAccountNumber:""}));setMessage("Application submitted with status: "+(result.data?.status??"submitted")+". This is an application only; it does not grant Studio or broadcast permissions. Sensitive payout and tax values were sent for Vault storage and cleared from this form.");setKyb(v=>({...v,bankAccountNumber:"",taxIdentifier:""}));
  }catch(err){setMessage(err instanceof Error?err.message:"Application failed.");}finally{setBusy(false);}}
  async function invite(e:React.FormEvent){e.preventDefault();setBusy(true);try{const result=await invokeFn<Result>("creator-onboarding",{action:"invite",studioAccountId:team.studioAccountId,email:team.email,role:team.role});if(!result.ok)throw new Error(result.error??"Invitation failed.");setMessage("Invitation created. Share the one-time acceptance token securely: "+(result.data?.invitation?.acceptanceToken??"Token unavailable"));setTeam(v=>({...v,email:""}));await refreshTeam();}catch(err){setMessage(err instanceof Error?err.message:"Invitation failed.");}finally{setBusy(false);}}
  async function appealSubmit(e:React.FormEvent){e.preventDefault();if(!caseId)return;setBusy(true);try{const result=await invokeFn<Result>("creator-onboarding",{action:"submit_appeal",caseId,reason:appeal});if(!result.ok)throw new Error(result.error??"Appeal failed.");setMessage("Appeal submitted for God Mode review.");setAppeal("");}catch(err){setMessage(err instanceof Error?err.message:"Appeal failed.");}finally{setBusy(false);}}
  return <main className="mx-auto max-w-5xl space-y-8 p-4 pb-28 md:p-8"><header><p className="text-sm font-medium text-primary">Creator OS</p><h1 className="text-3xl font-semibold">Start your {journeyLabel.toLowerCase()} journey</h1><p className="mt-2 text-muted-foreground">Your DeGame identity works across every role. Apply as an individual creator, studio or production business; the platform will guide you through the checks required for your chosen account type.</p></header>
+ {loadingState&&<div role="status" className="rounded-lg border p-3 text-sm text-muted-foreground">Checking your application, invitations and server-authorized Studio access…</div>}
+ {loadError&&<div role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm"><p>{loadError}</p><button type="button" className="mt-2 underline" onClick={()=>{setLoadingState(true);setLoadError("");void invokeFn<{studios:Array<{id:string;company_name?:string|null;role?:string;status?:string}>}>("creator-onboarding",{action:"list_my_studios"}).then(r=>{if(r.ok){setAuthorizedStudios(r.data?.studios??[]);setLoadError("");}else setLoadError(r.error??"Retry failed.");}).finally(()=>setLoadingState(false));}}>Retry access check</button></div>}
  {message&&<div role="status" className="rounded-lg border p-3 text-sm">{message}</div>}
+ <section className="rounded-xl border border-primary/30 bg-primary/5 p-4"><h2 className="font-semibold">Application is not Studio authorization</h2><p className="mt-1 text-sm text-muted-foreground">Submitting or receiving an application status never grants publishing, broadcasting, team or financial permissions. Those capabilities are checked by the server against an approved Studio account and accepted membership.</p><p className="mt-2 text-sm font-medium">Authorized Studio access: {authorizedStudios.length?authorizedStudios.map(s=>s.company_name||s.id).join(", "):"No authorized Studio account confirmed."}</p>{applicationStatus&&<p className="mt-1 text-sm">Application status: {applicationStatus} (informational only).</p>}</section>
  <section className="space-y-4 rounded-2xl border bg-card p-5 md:p-6">
   <div><h2 className="text-xl font-semibold">Your creator journey</h2><p className="mt-1 text-sm text-muted-foreground">Start with your DeGame account, build your creator identity, complete the applicable checks and submit for review. Submitted verification and application status is restored when you return; unfinished form entries are not saved yet.</p></div>
   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
