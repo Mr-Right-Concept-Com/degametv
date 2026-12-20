@@ -1181,3 +1181,11 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - **152/283** remote statement bodies have exact local SQL blob matches (unique matches); **131/283** have no exact local blob match. All 131 non-exact rows are named. This does not by itself prove semantic divergence; formatting/comment drift, missing source, and changed SQL bodies still need classification.
 - Prior name/version mapping remains: 263 unique name candidates; 146 exact version prefixes / 117 differing prefixes; 4 ambiguous multi-candidate rows; 16 no direct filename candidates.
 - This is not closed: resolve all 131 non-exact bodies and 4 ambiguous candidate rows through semantic review. Do not change migration files or live history until an approved, evidence-backed plan exists. No DDL/db push/reset/repair.
+
+
+## 2026-12-20 — DEG-BASE-002 non-exact SQL body triage
+
+- Of 124 non-exact rows with one direct local filename candidate, conservative token comparison (comments/whitespace ignored; top-level PL/pgSQL body tokenized) found 92 token-equivalent and 32 token-different pairs. This is a triage heuristic, not a semantic certification or PostgreSQL parser.
+- Four ambiguous rows: `revalidate_content_settlement_target_updates` token-matches both duplicate candidates; `phase1_platform_foundations` matches the migration candidate, not the test file; both `enable_ordered_multi_provider_failover` ledger rows remain unresolved (one body length mismatch is large; the other differs at a credential-mode identifier).
+- Three rows have no direct local filename candidate. Manually review all 32 token-different pairs and resolve the three no-candidate and remaining ambiguous rows before Stage 1 closure.
+- Direct PG confirms current `public_site_url=https://degame.tv`; no setting changed. Historical preview-origin migration remains absent from local source.
