@@ -2665,3 +2665,39 @@ Creator storefront source and route-tree registration are committed. The route u
 - The community change is a narrow authorization-ordering hardening, not completion of chat, moderation, rate limiting, multi-guest or Obi step 4.
 - Obi steps 1–22 remain a mixed set of existing foundations, partial source, blocked dependencies and unverified journeys. No step is promoted to VERIFIED by this entry.
 - No production schema/data mutation, payment, provider activation, function deployment, workflow dispatch, customer communication or physical-device operation occurred.
+
+
+## 2026-12-21 — Obi continuation source sweep and governance closeout
+
+**Repository:** `Mr-Right-Concept-Com/degametv` · **Branch:** `main`  
+**Governance closeout parent HEAD:** `114d128e7bea6a1de296c37e34198815f443d061`. This append-only LEDGER update is the final commit in this sweep; its resulting commit SHA is the final `main` HEAD.
+
+### Source commits (one file per commit)
+| File | Commit | Read-back |
+|---|---|---|
+| `src/services/screeningCommunity.ts` | `3c6058fd5a350e9ea1aa2a64676a60cf2f9dfd57` | PASS |
+| `src/components/events/LiveCommunityPanel.tsx` | `ca55834efba4a8eda1c4a71fcf19b1c49e05affa` | PASS |
+| `src/pages/studio/StudioEarnings.tsx` | `3d81856688699e90aed2d7459faaff7e94da0472` | PASS |
+| `scripts/verify-obi-22-e2e.mjs` | `a268ef3cdbcf65a9d29afaaca831b5315b7d1c98` | PASS |
+| `package.json` | `97b6966d6154ac9bc8dbd4bf91d31df9c9c466e5` | PASS |
+
+### Governance commits
+| File | Commit |
+|---|---|
+| `docs/governance/STATE.md` | `44065831a245f36d13d520bd6eead1536c1fe063` |
+| `docs/governance/QUEUE.md` | `114d128e7bea6a1de296c37e34198815f443d061` |
+| `docs/governance/LEDGER.md` | final commit SHA returned by this update; final `main` HEAD |
+
+### Verification disposition
+T1 exact-main read-back: PASS for every changed file. The deterministic source harness is committed but NOT RUN. T2 build/typecheck/Playwright: NOT RUN. T3/PG schema and RLS: NOT RUN. T4 API/webhook/idempotency, auth/RBAC, provider and failure/retry tests: NOT RUN. T5 physical iOS/Android: NOT RUN. The source harness performs source-presence assertions only and does not certify these runtime properties.
+
+### Explicit external gates
+1. Approved staging migration application and schema/RLS verification (no production DDL/DML or migration-history repair authorized).
+2. Edge Function deployment parity and authenticated API/webhook replay tests.
+3. Valid provider credentials and explicit activation approval; Paystack remains `enabled: false`, `live: false`.
+4. Physical iOS/Android validation for authentication return, deep links, checkout, playback, push and OTA.
+5. Execute local/staging build, typecheck, Playwright and `npm run verify:obi`; reconcile any failures before promoting source status.
+
+**No VERIFIED-SOURCE claim:** Only the community reconnect/recovery source and financial provenance presentation changes are narrowly source-wired. Storefront live Page/follow adapter, unified gifts/tips/VOD/membership checkout, complete Studio authorization and rights/media lifecycle, canonical Page/team operations, server financial reconciliation, and native runtime continuity remain partial or externally blocked. No Obi step is certified end-to-end by this sweep.
+
+No database changes, migration application, provider activation, payments/refunds/payouts, Edge Function deployment, workflow dispatch, Flutter edits or device operations were performed.
