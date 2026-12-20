@@ -3,12 +3,26 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv` (intended; not yet attached to Vercel)  
 **Experience:** The Premiere Night  
-**State:** PRODUCT BASELINE DOCUMENTED; CONNECTED BASELINE AUDIT IN PROGRESS; PRODUCTION NOT CERTIFIED.  
-**Updated:** 2026-12-15  
-**Audited source baseline:** `ece5b9cdea569512a845c126fc0145dcf655e74f`  
+**State:** CURRENT BASELINE INVENTORIED; MIGRATION HISTORY AND FULL ROUTE/DEVICE ACCEPTANCE OPEN; STAGE 2 VIEWER JOURNEY ACTIVE; PRODUCTION NOT CERTIFIED.  
+**Updated:** 2026-12-20  
+**Audited source baseline:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516`  
 **Latest frontend source commit:** `1c033bab215dadd46ddabfc502a6486a81907341`  
 **Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
-**Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY)
+**Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY; direct read-only inventory 2026-12-20)
+
+
+## Current authoritative update — 2026-12-20
+
+- Current source-of-truth overlay: [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md).
+- Complete joined inventory: [DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md](../product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md).
+- Observed `main` HEAD: `a8319d61e1325bf60b0403a35f55f6ddf1bca516`.
+- 19 December 11-slice batch is closed; workflow `50532192030` passed route generation, import inventory, lockfile/clean install, build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation E2E. Feature-specific T4/T5 remains open.
+- Current connected database read-back: 88 public tables, all 88 RLS-enabled; 135 public policies; 127 public SQL functions; 40 public non-internal triggers; 283 migration-ledger records; project ACTIVE_HEALTHY.
+- Repository SQL inventory: 286 files (8 active, 278 archived); duplicate local prefixes `20261118133000`, `20261118140000`, `20261118150000`. Exact remote SQL hash reconciliation remains BLOCKED; no migration history or production schema mutation was made.
+- 51 deployed Edge Functions are ACTIVE; source directory count is 51 (excluding shared helpers). Content hash parity is not proven. Only observed current provider binding is payments/paystack, disabled/non-live/health unknown.
+- 82 web route files, six public API routes, 169 Expo files/10 route-layout files and 207 existing Flutter files are inventoried. Detailed component/device acceptance is still open.
+- Known viewer defect: `/api/public/passes` and web My Seats still use screening-ticket-only reads despite the canonical `user_ticket_entitlements` view containing screening and live rows. Stage 2 starts with `DEG-VIEWER-001` to reconcile those reads, after confirming view grants/RLS and preserving the separate VOD watch-code contract.
+- ADR-021 allows independent, safe viewer work to proceed while migration and mobile audit blockers remain open. Do not interpret this as permission for destructive DB tests, production payment, provider activation or customer data mutation.
 
 ## 1. Founder-approved product baseline
 
