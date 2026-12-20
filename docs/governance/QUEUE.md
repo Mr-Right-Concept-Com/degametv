@@ -1164,3 +1164,12 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Of 283 remote ledger rows, 271 have names. Name matching found 263 unique local SQL candidates, 4 ambiguous multi-candidate rows, and 16 no-direct-candidate rows (12 unnamed + 4 named).
 - Of the 263 unique name matches, 146 share the exact version prefix and 117 have different local/remote version prefixes. These must be body-reconciled; timestamps alone do not prove migration identity.
 - The remote SQL statements are available read-only from the live ledger. Continue exact/semantic statement-to-file comparison and classify each row. Preserve duplicates/history; no renumbering, DDL, db push, reset or ledger repair.
+
+
+## 2026-12-20 — DEG-BASE-002 unmatched migration body examples
+
+- Remote `20261118045702 / limit_checkout_to_verified_paystack_adapter` is an exact 3,761-character body match to local `20261118002200_limit_checkout_to_deployed_paystack_adapter.sql`, despite different version/name.
+- Remote `20261118050057 / configure_canonical_payment_return_origin` has no matching local migration; it inserts a Lovable preview `public_site_url`. The closest local `guest_checkout_origin_for_email_fulfillment` file is a different 81-character column-add migration. Current live `public_site_url` is `https://degame.tv`; no setting changed.
+- Remote `20261118061835 / require_verified_email_live_ticket_claim` is not byte-identical to its closest local file (one-character/formatting difference); semantic equivalence not yet certified.
+- Remote `20261118063107 / creator_self_publish_content_context_validation` is 9,756 characters vs 6,080 for the closest local creator self-publish file; live function definition is 7,661 characters. This is a substantive reconciliation item.
+- Continue read-only SQL/body review. No migration import, renumbering, DDL, db push, reset or history repair.
