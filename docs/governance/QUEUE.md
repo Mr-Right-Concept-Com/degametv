@@ -1081,3 +1081,13 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Source commit `8a255f88fdbdbb7c5d323d30a8a2d66bc4459cc8`; blob `9b9acb9aaf8e5e89f30f621c6e3a9f130c2d96e0`; exact-commit T1 read-back PASS.
 - Existing role lookup, creator-onboarding membership check, capability mapping and server-side action authorization are unchanged. No DB/API/provider/migration change.
 - Final workflow `50532192030` PASS: production build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation E2E. Specific sign-out/A→B/capability route tests remain untested. Status PARTIALLY_IMPLEMENTED / UNVERIFIED for feature-level acceptance.
+
+
+## 2026-12-20 — Stage 1/2 continuation run
+
+- Current main HEAD at this record: `c546ac3011e102c0bf2ac1cbb37cf95e81978ff0`.
+- Stage 1 is **NOT CLOSED**. The full 82-route component-level acceptance audit, complete Expo/device acceptance, deployed/source Edge Function behavior/hash parity, exact remote migration SQL hash mapping, and authenticated runtime/provider verification remain outstanding. Earlier route-path inventory is not a substitute for these checks.
+- Stage 2 remains **IN_PROGRESS / PARTIAL**. `DEG-VIEWER-001` source work remains present (canonical entitlement view for passes/My Seats), but T4/T5 and populated entitlement lifecycle are unproven. `DEG-VIEWER-002` now has isolated browser demo fixtures and an E2E journey spec covering premiere, concert, sports, community and live event catalogue types plus the listing-to-checkout route transition.
+- Demo fixtures are intercepted only in Playwright. They are not inserted into the connected Supabase project, production catalogue or customer data. Live database read-only query still shows 5 published screenings, 0 upcoming, 0 lifecycle-live. No payment provider is enabled; no charge, ticket, customer email, migration or production content mutation was performed.
+- The current Actions workflow has been extended to include the demo spec, but no workflow run matching the new commits is visible yet. The demo E2E has therefore **NOT RUN**; do not mark it passed. The latest prior successful workflow remains `50571455108` on its recorded earlier commit, not this HEAD.
+- Next eligible work: obtain an approved isolated Supabase test project/namespace and test identities; add read-only-safe API integration and feature-specific T4/T5 tests; finish source route/Expo audit; resolve provider readiness and test event readiness. Do not advance the programme status to Stage 3/4 as if Stages 1/2 were complete.
