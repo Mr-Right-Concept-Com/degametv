@@ -63,6 +63,9 @@ jobs:
           fi
           mkdir -p "$DEGAME_EVIDENCE_DIR"
           ls -1 supabase/migrations/*.sql | tee "$DEGAME_EVIDENCE_DIR/migrations.txt"
+      - name: Verify exact live migration ledger archive mapping
+        run: node scripts/migrations/verify-live-ledger-archive.mjs
+
       - name: Type-check payment, playback and test-environment functions
         run: |
           deno check \
