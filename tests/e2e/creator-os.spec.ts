@@ -84,6 +84,20 @@ test('approved creator can select free admission without entering prices', async
   await expect(page.getByPlaceholder('e.g. 5')).toBeVisible();
 });
 
+test('approved creator workspace exposes the canonical dependency surfaces', async ({ page }) => {
+  test.skip(!creatorEmail || !creatorPassword, 'Set dedicated approved-creator E2E credentials to run this test.');
+  await page.goto('/auth');
+  await page.locator('#email').fill(creatorEmail!);
+  await page.locator('#password').fill(creatorPassword!);
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page).not.toHaveURL(/\/auth$/);
+  for (const path of ['/studio/screenings', '/studio/live/manage', '/studio/team', '/studio/earnings']) {
+    await page.goto(path);
+    await expect(page).not.toHaveURL(/\/auth(?:\?|$)/);
+    await expect(page.locator('main')).toBeVisible();
+  }
+});
+
 test('signed provider events advance lifecycle and deduplicate retries', async ({ request }) => {
   test.skip(!supabaseUrl || !webhookSecret || !providerReference,
     'Configure a disposable, provider-provisioned WAITING_FOR_ENCODER stream and webhook secret to run provider lifecycle E2E.');
