@@ -10,6 +10,15 @@ const normalizedStatus=(value:string):NormalizedWebhook["status"]=>value==="paid
 const fractionDigits=(currency:string)=>new Intl.NumberFormat("en",{style:"currency",currency}).resolvedOptions().maximumFractionDigits??2;
 const majorAmount=(minor:number,currency:string)=>minor/Math.pow(10,fractionDigits(currency));
 const minorAmount=(major:number,currency:string)=>Math.round(major*Math.pow(10,fractionDigits(currency)));
+const healthResponseContract=(settings:Record<string,unknown>)=>{
+ const value=settings.health_success_value,type=settings.health_success_type;
+ return {
+  ...(typeof settings.health_success_path==="string"?{successPath:settings.health_success_path}:{}),
+  ...(typeof value==="string"||typeof value==="number"||typeof value==="boolean"?{successValue:value}:{}),
+  ...(typeof type==="string"&&["boolean","string","number","array","object"].includes(type)
+   ?{successType:type as "boolean"|"string"|"number"|"array"|"object"}:{}),
+ };
+};
 
 export function createPaymentProviderAdapter(providerKey:string, protocolKey:"paystack"|"stripe"|"flutterwave"|"generic"):PaymentProviderAdapter{
  const protocolSettings=(config:RuntimeProviderConfig)=>({...config.settings,checkout_adapter:protocolKey,verification_adapter:protocolKey,webhook_adapter:protocolKey,refund_adapter:protocolKey});
@@ -64,7 +73,8 @@ export function createPaymentProviderAdapter(providerKey:string, protocolKey:"pa
     const healthPath=endpoint(config,"health_check");
     const result=await probeProviderHealth({baseUrl:config.base_url,healthPath,credential:config.credential,
      authHeader:typeof config.settings.credential_header==="string"?config.settings.credential_header:"Authorization",
-     authPrefix:typeof config.settings.credential_prefix==="string"?config.settings.credential_prefix:"Bearer "});
+     authPrefix:typeof config.settings.credential_prefix==="string"?config.settings.credential_prefix:"Bearer ",
+     ...healthResponseContract(config.settings)});
     return {ok:result.healthy,mode:config.is_live?"live":"test",message:result.healthy?"Provider health check passed.":"Provider health check failed."};
    }catch{return {ok:false,mode:config.is_live?"live":"test",message:"Provider health endpoint is missing or unreachable."};}
   }
