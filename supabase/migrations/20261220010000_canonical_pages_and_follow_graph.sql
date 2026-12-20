@@ -102,6 +102,26 @@ CREATE UNIQUE INDEX IF NOT EXISTS page_members_one_active_membership_uidx
 CREATE INDEX IF NOT EXISTS page_members_user_active_idx
   ON public.page_members(user_id,page_id) WHERE revoked_at IS NULL;
 
+-- A newly created Page always receives its initial owner membership atomically.
+CREATE OR REPLACE FUNCTION public.add_page_owner_membership()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $function$
+BEGIN
+  INSERT INTO public.page_members(page_id,user_id,role,granted_by)
+  VALUES (NEW.id,NEW.owner_user_id,'owner',NEW.owner_user_id)
+  ON CONFLICT DO NOTHING;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.add_page_owner_membership() FROM PUBLIC, anon, authenticated, service_role;
+DROP TRIGGER IF EXISTS pages_add_initial_owner_membership ON public.pages;
+CREATE TRIGGER pages_add_initial_owner_membership
+AFTER INSERT ON public.pages
+FOR EACH ROW EXECUTE FUNCTION public.add_page_owner_membership();
+
 CREATE TABLE IF NOT EXISTS public.follows (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   follower_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
