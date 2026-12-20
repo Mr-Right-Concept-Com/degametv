@@ -28,7 +28,7 @@ type PaymentProvider={id:string;provider_key:string;is_live:boolean;credential:s
 type AuthUser={id:string;email?:string|null};
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 const parsePaymentProvider=(value:unknown):PaymentProvider|null=>{
- if(!isRecord(value)||typeof value.id!=="string"||typeof value.provider_key!=="string"||!providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)||typeof value.credential!=="string"||!value.credential||!isRecord(value.settings)||!isRecord(value.endpoints)||typeof value.base_url!=="string")return null;
+ if(!isRecord(value)||typeof value.id!=="string"||typeof value.provider_key!=="string"||typeof value.is_live!=="boolean"||!providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)||typeof value.credential!=="string"||!value.credential||!isRecord(value.settings)||!isRecord(value.endpoints)||typeof value.base_url!=="string")return null;
  return {id:value.id,provider_key:value.provider_key,is_live:value.is_live,credential:value.credential,settings:value.settings,endpoints:value.endpoints,base_url:value.base_url};
 };
 async function featureEnabled(db:TypedSupabaseClient,key:string,subject:string):Promise<boolean>{
