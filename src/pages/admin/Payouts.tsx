@@ -44,6 +44,7 @@ export default function Payouts() {
   const setW = async (id: string, status: string) => {
     const transition = status === 'approved' ? 'approve' : status === 'rejected' ? 'reject' : null;
     if (!transition) return;
+    if (!window.confirm(`Confirm ${transition} of this withdrawal request? Approval is not a payment instruction or proof of payment.`)) return;
     const adminNote = transition === 'reject' ? window.prompt('Enter the rejection reason (minimum 5 characters):') : undefined;
     if (transition === 'reject' && (!adminNote || adminNote.trim().length < 5)) return;
     const { data, error } = await supabase.functions.invoke('admin-payouts', {
@@ -57,6 +58,7 @@ export default function Payouts() {
     await load();
   };
   const setA = async (id: string, status: string) => {
+    if (!window.confirm(`Confirm ${status} of this Studio application? This changes the application status and must be supported by reviewed verification evidence.`)) return;
     const { error } = await supabase.from('studio_accounts').update({ status }).eq('id', id);
     if (error) {
       toast.error(error.message);
