@@ -22,6 +22,9 @@ test("authenticated viewer navigation preserves deep links, query state and brow
   await page.goto("/dashboard?tab=tickets");
   await expect(page).toHaveURL(/\/dashboard\?tab=tickets/);
   await expect(page.locator("main")).toBeVisible();
+  await page.goto("/tickets");
+  await expect(page).toHaveURL(/\/dashboard\?tab=tickets/);
+  await expect(page.locator("main")).toBeVisible();
 
   await page.goto("/cinema?view=schedule&type=live");
   await expect(page).toHaveURL(/\/cinema\?view=schedule&type=live/);
