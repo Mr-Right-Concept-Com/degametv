@@ -1091,3 +1091,16 @@ ADR-021 is accepted and supersedes conflicting historical workflow notes: no iso
 - Demo fixtures are intercepted only in Playwright. They are not inserted into the connected Supabase project, production catalogue or customer data. Live database read-only query still shows 5 published screenings, 0 upcoming, 0 lifecycle-live. No payment provider is enabled; no charge, ticket, customer email, migration or production content mutation was performed.
 - The current Actions workflow has been extended to include the demo spec, but no workflow run matching the new commits is visible yet. The demo E2E has therefore **NOT RUN**; do not mark it passed. The latest prior successful workflow remains `50571455108` on its recorded earlier commit, not this HEAD.
 - Next eligible work: obtain an approved isolated Supabase test project/namespace and test identities; add read-only-safe API integration and feature-specific T4/T5 tests; finish source route/Expo audit; resolve provider readiness and test event readiness. Do not advance the programme status to Stage 3/4 as if Stages 1/2 were complete.
+
+
+## ADR-022 — Permanent staging and exact-fix promotion work (required; not yet implemented)
+
+Add and execute the following environment-delivery work in dependency order without treating it as permission to mutate production:
+
+| ID | Work item | Depends on | Status | Exit evidence |
+|---|---|---|---|---|
+| DEG-ENV-STAGE-001 | Design and provision permanent DeGame staging mirroring production architecture: isolated DB/schema and migration lifecycle, Auth/test accounts, storage, queues/workers, provider capability bindings, payment sandbox, email sandbox, demo catalogue, web/API/mobile runtime configuration, observability, access controls, backup/restore and cleanup. Reuse DeGame-owned adapter contracts; no hardcoded vendors or shared production secrets/data. | ADR-022; current infrastructure/provider inventory | TODO | Architecture parity matrix; isolated resource inventory; safe credential/access proof; independent staging deployment and read-back; no production data or money touched |
+| DEG-ENV-PROMOTE-001 | Implement controlled promotion of the exact canonical main commit/build and reviewed migrations from verified staging to production, with release gates, artifact identity, approval gates where required, rollback/recovery and deployment read-back. | DEG-ENV-STAGE-001; ADR-017 | TODO | Same artifact identity proven from staging to production; release/rollback evidence; live app/database read-back; T1–T5 + PG |
+| DEG-ENV-CLEANUP-001 | Implement disposable-isolation lifecycle: create isolated resources, seed labelled demo data, capture evidence, revoke credentials, destroy temporary resources and verify cleanup without deleting permanent staging. | DEG-ENV-STAGE-001; DEG-ENV-PROMOTE-001 | TODO | Repeatable create/seed/test/cleanup run with resource inventory before/after and no residual test secrets/data |
+
+**Mandatory slice lifecycle:** ISOLATED-TESTED → CANONICAL-SOURCE-RECONCILED → PROMOTED → LIVE-VERIFIED → CLEANED-UP (temporary isolation only). A fix stranded in a fixture or staging is not complete. Do not mark these queue items done until actual infrastructure and exact-artifact promotion are proven. ADR-022 is the authority if older queue text conflicts.
