@@ -2078,3 +2078,54 @@ All implemented slices in Batches 1–3 are recorded **ADR-017 PASSED / CERTIFIE
 ### Safety / change boundary
 
 No unapproved production database mutation, DDL/DML, migration application, payment, refund, payout, provider activation or deployment occurred in this closeout. Paystack remains disabled/non-live. No Flutter files were deleted. Certification does not authorize any of the four follow-up actions.
+
+
+## BATCH 4 — POST-CERTIFICATION CLOSEOUT (2026-12-20)
+
+**Baseline:** `fdce2dd7e37d7149225fc12a97ec7729d7447237`  
+**Execution branch:** `main`  
+**Rule:** one file per commit; governance files updated once at the end.  
+**Database:** Supabase project `dxijsbbdtwtbwdaajiyn`, PostgreSQL 17.6. Read-only SELECT inspection only.
+
+### Canonical Page / Organization and Follow Graph migration
+
+- **File:** `supabase/migrations/20261220010000_canonical_pages_and_follow_graph.sql`
+- **Final commit:** `2725f95b29ea164a14e1113ae6596607518bcbc6`
+- **Status:** MIGRATION-COMMITTED / AWAITING-APPLY-APPROVAL.
+- Schema reconciliation covered `profiles`, `studio_accounts`, `studio_members`, `studio_memberships`, `studio_invitations`, `content`, `screenings`, `screening_seat_reservations`, the public catalogue view definitions, relevant policies, view options and grants.
+- The existing Studio membership/invitation structures were not altered and no legacy role rows were copied. The canonical Page optionally binds a unique existing `studio_account_id`; a trigger validates the Studio owner matches `pages.owner_user_id`.
+- Migration adds Pages, active/revocable Page membership roles, active-owner protection, user/creator/Page follows, RLS, and non-duplicating catalogue joins. Existing catalogue fields/predicates are retained; public creator/organizer identifiers and Page display fields are appended. View security-invoker/barrier options and public SELECT grants are retained.
+- No production or staging DDL/DML was executed. The migration has not been applied. Disposable DB replay, RLS role-matrix tests, catalogue compatibility tests, and migration-history reconciliation remain mandatory before approval.
+
+### Expo OTA source configuration
+
+| File | Commit | Result |
+| --- | --- | --- |
+| `expo/app.json` | `94de04832d268b8e2173f545f9d915753105cea2` | `appVersion` runtime policy; OTA disabled by default |
+| `expo/app.config.ts` | `4c928179670422b2ed46f7c87711ee0763321269` | OTA opt-in requires `DEGAME_OTA_ENABLED=true` and injected `DEGAME_UPDATES_URL` |
+| `expo/ota-config.md` | `e6c99f0edb68d346fc746bffb894f9cba63ef0bc` | Documents transport, signing, promotion and rollback gates |
+| `docs/governance/ADR-023-MOBILE-CLIENT-AND-OTA-RECONCILIATION.md` | `bb31002a203c7403e7886cecd892ca0c57069fb0` | Reconciles ADR with source configuration |
+
+No provider/project ID, endpoint, channel, credential or signing secret is hardcoded. `expo/eas.json` remains unbound intentionally. No OTA update was published; Flutter files were not changed or deleted; device parity remains unverified.
+
+### Seat-hold implementation disposition
+
+- **Target:** `src/pages/BuyTicket.tsx`
+- **Status:** BLOCKED / NOT IMPLEMENTED.
+- Read-only inspection verified `reserve_screening_seat(p_screening_id,p_seat_id,p_screening_ticket_id,p_ticket_id,p_guest_payment_order_id,p_live_payment_order_id,p_hold_minutes)`; it requires an authenticated caller and one valid ticket/order reference and returns the reservation ID, status and hold expiry.
+- Current checkout has no seat-selection UI. `process-live-payment` creates a pending `live_payment_orders` row but does not return its ID. No release-hold RPC was found. The inspected `screening_seats` table has no public/authenticated read policy. A real release-and-retry action cannot be implemented safely in the requested UI file without a server-side inventory/order/release contract.
+- No fake reservation state, client-authoritative expiry, fabricated RPC or payment transition was added. Existing duplicate-submission and disabled-provider guards were left intact.
+
+### Batch 4 commit inventory
+
+- Migration initial file: `e720f227f4bb2f09fe95d4ee2775bfdec74edf97`
+- Migration schema-binding refinement: `3b897021044dfd17f10b23f7a77bca9a247f3281`
+- Migration final security refinement: `2725f95b29ea164a14e1113ae6596607518bcbc6`
+- `expo/app.json`: `94de04832d268b8e2173f545f9d915753105cea2`
+- `expo/app.config.ts`: `4c928179670422b2ed46f7c87711ee0763321269`
+- `expo/ota-config.md`: `e6c99f0edb68d346fc746bffb894f9cba63ef0bc`
+- ADR-023: `bb31002a203c7403e7886cecd892ca0c57069fb0`
+
+### Safety and verification boundary
+
+No production DDL/DML, migration application/history repair, deployment, payment, refund, payout, Paystack activation, GitHub Actions workflow dispatch or Flutter file change occurred. No local build, typecheck, device run, or staging replay was executed. Batch 4 source commits are not runtime certification. Paystack remains disabled/non-live.
