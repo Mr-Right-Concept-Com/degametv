@@ -1692,3 +1692,14 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - **Governance deviation:** the initial cross-surface implementation used one five-file commit, contrary to the repo's single-file-per-commit instruction. Published history was not rewritten. Follow single-file commits going forward.
 - **Disposition:** PARTIALLY_IMPLEMENTED / UNVERIFIED. This is not completion of the viewer journey or Stage 2.
 
+
+
+## 2026-12-20 — Stage 1/2 continuation and demo catalogue test harness
+
+- `tests/fixtures/demo-catalogue.ts` — commit `f174b956487da6428eddac3436ed2ea8442e1aab`. Adds clearly marked, deterministic browser-test fixtures for premiere, concert, sports, community and live catalogue rows. Data is intercepted by Playwright and never written to Supabase.
+- `tests/e2e/demo-catalogue-journeys.spec.ts` — commits `0dc2346f6c8043d224cececfc5dfff7ce13d526e` and `cf0c40e23cd1a73cc3e6add4c3f5a66ef7a17201`, final assertion refinement `c546ac3011e102c0bf2ac1cbb37cf95e81978ff0`. Covers multi-type discovery and a safe listing-to-checkout route transition; payment methods are intercepted as unavailable and no success is fabricated.
+- `.github/workflows/tanstack-dependency-preflight.yml` — commit `3ae1ea6c0f56e07a0af8a572b45b099a99a560ab`. Adds the demo fixture/spec to path filters and runs it alongside authenticated-navigation E2E.
+- Read-only connected DB query: 5 published catalogue rows; 0 upcoming; 0 lifecycle-live. No writes were made.
+- T1: NOT RUN in this session (no terminal/runtime execution capability used). T2: NOT RUN for these commits; no matching workflow run was visible. Earlier workflow `50571455108` is not evidence for these later commits.
+- No migrations, production content, entitlements, payment bindings, secrets, customer data, email delivery or provider settings changed.
+- Stage 1/2 overall: PARTIALLY_COMPLETED / BLOCKED on explicit external prerequisites and incomplete audit coverage. No Stage 3+ completion is claimed.
