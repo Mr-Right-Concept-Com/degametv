@@ -19,6 +19,10 @@ import { fetchCatalogRows } from '@/integrations/supabase/catalog';
 const emailSchema = z.string().trim().email('Please enter a valid email');
 const freeClaimSchema = z.object({ claimed: z.boolean(), stream_id: z.string().uuid(), already_claimed: z.boolean().optional() });
 const paymentMethodsSchema = z.object({ methods: z.array(z.object({ id: z.string(), name: z.string(), mode: z.string(), available: z.boolean(), supportedCurrencies: z.array(z.string()) })) });
+const seatInventorySchema = z.array(z.object({ id:z.string().uuid(), screening_id:z.string().uuid(), section:z.string(), row_label:z.string().nullable().optional(), seat_label:z.string(), price_tier:z.string().nullable().optional(), is_enabled:z.boolean(), availability_status:z.enum(['available','reserved']), is_available:z.boolean() }));
+const seatReservationSchema = z.object({ success:z.literal(true), reservation_id:z.string().uuid(), status:z.literal('held'), hold_expires_at:z.string().datetime() });
+const releaseSeatSchema = z.object({ success:z.literal(true), reservation_id:z.string().uuid(), status:z.literal('released') });
+type SeatHoldState = { reservationId:string; seatId:string; orderId:string; expiresAt:string; checkoutUrl:string };
 
 interface Screening {
   id: string;
@@ -73,6 +77,15 @@ export default function BuyTicket() {
   const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(true);
   const [paymentMethodsLoadError, setPaymentMethodsLoadError] = useState(false);
   const [paymentMethodsReloadKey, setPaymentMethodsReloadKey] = useState(0);
+  const [seatInventory, setSeatInventory] = useState<z.infer<typeof seatInventorySchema>>([]);
+  const [seatInventoryLoading, setSeatInventoryLoading] = useState(false);
+  const [seatInventoryError, setSeatInventoryError] = useState(false);
+  const [seatInventoryReloadKey, setSeatInventoryReloadKey] = useState(0);
+  const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
+  const [seatHold, setSeatHold] = useState<SeatHoldState | null>(null);
+  const [seatHoldNow, setSeatHoldNow] = useState(Date.now());
+  const [seatHoldBusy, setSeatHoldBusy] = useState(false);
+  const [seatHoldError, setSeatHoldError] = useState('');
   const [walletBalance, setWalletBalance] = useState<{currency:string;balanceMajor:number}|null>(null);
   const [walletBalanceLoading, setWalletBalanceLoading] = useState(false);
   const [walletBalanceLoadError, setWalletBalanceLoadError] = useState(false);
@@ -185,6 +198,31 @@ export default function BuyTicket() {
     })();
     return () => { active = false; };
   }, [paymentMethodsReloadKey]);
+
+  // Runtime seat selection depends on applying migration 20261220020000_seat_hold_read_and_release.sql.
+  useEffect(() => {
+    if (!screening || screening.event_type !== 'live' || screening.lifecycle === 'replay') { setSeatInventory([]); setSelectedSeatId(null); return; }
+    let active = true;
+    setSeatInventoryLoading(true); setSeatInventoryError(false);
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('public_screening_seats' as never).select('*').eq('screening_id' as never, screening.id).order('seat_label' as never);
+        const parsed = seatInventorySchema.safeParse(data as unknown);
+        if (!active) return;
+        if (error || !parsed.success) { setSeatInventory([]); setSeatInventoryError(true); return; }
+        setSeatInventory(parsed.data);
+        setSelectedSeatId(current => current && parsed.data.some(seat => seat.id === current && seat.is_available) ? current : null);
+      } catch { if (active) { setSeatInventory([]); setSeatInventoryError(true); } }
+      finally { if (active) setSeatInventoryLoading(false); }
+    })();
+    return () => { active = false; };
+  }, [screening?.id, screening?.event_type, screening?.lifecycle, seatInventoryReloadKey]);
+
+  useEffect(() => {
+    if (!seatHold) return;
+    const timer = window.setInterval(() => setSeatHoldNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [seatHold?.reservationId]);
 
   useEffect(() => {
     if (!user) {
@@ -374,6 +412,8 @@ export default function BuyTicket() {
   const walletBalanceMatches = walletBalance?.currency === walletCurrency;
   const walletCanPay = Boolean(user?.email && walletBalanceMatches && walletBalance && walletBalance.balanceMajor >= (localConverted ?? total));
   const eligiblePaymentMethods = paymentMethods.filter(method => method.available && method.supportedCurrencies.includes(localCurrency ?? currency));
+  const seatHoldRemainingSeconds = seatHold ? Math.max(0, Math.ceil((Date.parse(seatHold.expiresAt) - seatHoldNow) / 1000)) : null;
+  const seatHoldExpired = seatHoldRemainingSeconds !== null && seatHoldRemainingSeconds <= 0;
   const localPriceLabel = localConverted !== null && localCurrency ? new Intl.NumberFormat(undefined,{style:'currency',currency:localCurrency,maximumFractionDigits:2}).format(localConverted) : null;
 
   const steps = ['location', 'email', 'payment', 'confirmation'] as const;
@@ -402,8 +442,38 @@ export default function BuyTicket() {
     }
   };
 
+  const reserveSeatHold = async (orderId: string, seatId: string, checkoutUrl: string): Promise<boolean> => {
+    if (!screening || !user) { setSeatHoldError('Sign in is required to reserve a seat.'); return false; }
+    // The release RPC and safe inventory view require migration 20261220020000_seat_hold_read_and_release.sql.
+    const { data, error } = await supabase.rpc('reserve_screening_seat', { p_screening_id:screening.id, p_seat_id:seatId, p_screening_ticket_id:null, p_ticket_id:null, p_guest_payment_order_id:null, p_live_payment_order_id:orderId, p_hold_minutes:10 });
+    const parsed = seatReservationSchema.safeParse(data as unknown);
+    if (error || !parsed.success || !parsed.data.hold_expires_at) {
+      setSeatHoldError(error?.message.includes('seat_already_reserved') || error?.message.includes('seat_unavailable') ? 'That seat is no longer available. Choose another seat and retry.' : error?.message.includes('valid_pending_order_required') ? 'The pending order is no longer eligible for a seat hold. Restart checkout.' : 'A seat hold could not be confirmed. No checkout was opened.');
+      setSeatInventoryReloadKey(key => key + 1); return false;
+    }
+    setSeatHold({ reservationId:parsed.data.reservation_id, seatId, orderId, expiresAt:parsed.data.hold_expires_at, checkoutUrl });
+    setSeatHoldNow(Date.now()); setSeatHoldError(''); return true;
+  };
+
+  const handleReleaseAndRetrySeatHold = async () => {
+    if (!seatHold || !user || seatHoldBusy) return;
+    setSeatHoldBusy(true); setSeatHoldError('');
+    try {
+      const { data, error } = await supabase.rpc('release_screening_seat_hold' as never, { p_reservation_id:seatHold.reservationId } as never);
+      const released = releaseSeatSchema.safeParse(data as unknown);
+      if (error || !released.success) {
+        setSeatHoldError(error?.message.includes('reservation_not_owned_or_releasable') ? 'This hold can no longer be released by this account. Refresh seat availability.' : 'Seat release is unavailable. Apply migration 20261220020000_seat_hold_read_and_release.sql before retrying.');
+        return;
+      }
+      const previousHold = seatHold; setSeatHold(null); setSeatInventoryReloadKey(key => key + 1);
+      if (await reserveSeatHold(previousHold.orderId, previousHold.seatId, previousHold.checkoutUrl)) toast.success('Your seat hold has been renewed. Continue to secure checkout before it expires.');
+    } catch { setSeatHoldError('Seat recovery could not be completed. Payment has not been confirmed.'); }
+    finally { setSeatHoldBusy(false); }
+  };
+
   const handlePayment = async () => {
     if (!selectedPayment || paymentAttemptRef.current) return;
+    if (selectedSeatId && (!user || selectedPayment === 'personal_wallet')) { setPaymentError('Seat holds require a signed-in account and a pending external checkout order. Clear the seat selection or choose an eligible external method.'); return; }
     setPaymentError('');
     const walletCheckout = selectedPayment === 'personal_wallet';
     const emailCheck = emailSchema.safeParse(walletCheckout ? (user?.email ?? email) : email);
@@ -439,11 +509,21 @@ export default function BuyTicket() {
           const message = 'Live event checkout did not return a valid provider checkout link.';
           setPaymentError(message); toast.error(message); return;
         }
+        if (selectedSeatId) {
+          if (typeof data.order_id !== 'string' || !z.string().uuid().safeParse(data.order_id).success || !user) {
+            const message = 'The payment service did not return a valid pending order for seat reservation. No checkout was opened.';
+            setPaymentError(message); toast.error(message); return;
+          }
+          if (!await reserveSeatHold(data.order_id, selectedSeatId, data.checkoutUrl)) {
+            setPaymentError(current => current || 'The selected seat could not be held. No checkout was opened.');
+            return;
+          }
+        }
         sessionStorage.setItem('degame_checkout_email', emailCheck.data);
         sessionStorage.setItem('degame_checkout_location', location);
         if (countryCode) sessionStorage.setItem('degame_checkout_country', countryCode);
         if (localCurrency) sessionStorage.setItem('degame_checkout_currency', localCurrency);
-        window.location.assign(data.checkoutUrl);
+        if (!selectedSeatId) window.location.assign(data.checkoutUrl);
         return;
       }
       const { data, error } = await supabase.functions.invoke('process-payment', { body: { method: selectedPayment, email: emailCheck.data, screeningId: screening.id, location, countryCode: countryCode ?? undefined, currency: localCurrency ?? currency, cohortId: runtime.config?.cohortId } });
@@ -515,6 +595,21 @@ export default function BuyTicket() {
               )}
             </div>
           </div>
+
+          {seatHold ? (
+            <Card className="mb-5 border-primary/40">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Your seat is temporarily held</CardTitle>
+                <CardDescription>{seatHoldExpired ? 'This hold has expired. Release it and retry for a fresh server-side hold.' : `Hold expires in ${Math.floor((seatHoldRemainingSeconds ?? 0) / 60).toString().padStart(2,'0')}:${((seatHoldRemainingSeconds ?? 0) % 60).toString().padStart(2,'0')}.`}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{seatHoldExpired ? 'Seat hold expired. No payment success or ticket has been inferred.' : 'The server confirmed this seat reservation. Complete provider checkout before the hold expires.'}</p>
+                {seatHoldError && <p role="alert" className="text-sm text-destructive">{seatHoldError}</p>}
+                <Button className="w-full" disabled={seatHoldExpired || seatHoldBusy} onClick={() => window.location.assign(seatHold.checkoutUrl)}>Continue to secure checkout</Button>
+                <Button type="button" variant="outline" className="w-full" disabled={seatHoldBusy} onClick={() => void handleReleaseAndRetrySeatHold()}>{seatHoldBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Release &amp; Retry Seat Hold</Button>
+              </CardContent>
+            </Card>
+          ) : null}
 
           {freeStreamId ? (
             <Card className="border-success/30">
@@ -683,7 +778,7 @@ export default function BuyTicket() {
                       type="button"
                       aria-pressed={selectedPayment === 'personal_wallet'}
                       disabled={!walletCanPay}
-                      onClick={() => setSelectedPayment('personal_wallet')}
+                      onClick={() => { setSelectedPayment('personal_wallet'); setSelectedSeatId(null); }}
                       className={`w-full p-3.5 border-2 rounded-xl transition-all flex items-center gap-3 ${selectedPayment === 'personal_wallet' ? 'border-primary bg-primary/5 shadow-sm' : 'border-border'} ${walletCanPay ? '' : 'opacity-60 cursor-not-allowed'}`}
                     >
                       <span className="text-xl">◈</span>
@@ -750,6 +845,23 @@ export default function BuyTicket() {
                     </button>
                   ))}
                 </div>
+
+                {screening.event_type === 'live' && !isReplay && selectedPayment !== 'personal_wallet' && (
+                  <section className="space-y-2 rounded-xl border border-border p-3" aria-labelledby="seat-selection-heading">
+                    <div><h3 id="seat-selection-heading" className="text-sm font-semibold">Choose a seat (optional)</h3><p className="text-xs text-muted-foreground">Seat holds require a signed-in account and a real pending external checkout order. Reserving a seat does not collect payment.</p></div>
+                    {!user && <p className="text-xs text-muted-foreground">Sign in to reserve a seat. Guest checkout can continue without seat selection.</p>}
+                    {seatInventoryLoading && <p role="status" aria-live="polite" className="text-xs text-muted-foreground">Loading seat availability…</p>}
+                    {seatInventoryError && <div role="alert" className="space-y-2 text-xs text-destructive"><p>Seat inventory is unavailable. Apply migration 20261220020000_seat_hold_read_and_release.sql before enabling seat selection. Ordinary checkout remains available without a seat.</p><Button type="button" size="sm" variant="outline" onClick={() => setSeatInventoryReloadKey(key => key + 1)}>Retry seat inventory</Button></div>}
+                    {!seatInventoryLoading && !seatInventoryError && seatInventory.length === 0 && <p className="text-xs text-muted-foreground">No selectable seats are configured for this public screening.</p>}
+                    {user && seatInventory.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Available seats">
+                      {seatInventory.map(seat => <button key={seat.id} type="button" disabled={!seat.is_available || seatHoldBusy || Boolean(seatHold)} aria-pressed={selectedSeatId === seat.id} onClick={() => { setSelectedSeatId(seat.id); setSeatHoldError(''); }} className={`rounded-lg border px-3 py-2 text-left text-xs transition-colors ${selectedSeatId === seat.id ? 'border-primary bg-primary/10' : 'border-border'} ${seat.is_available ? '' : 'cursor-not-allowed opacity-50'}`}>
+                        <span className="block font-medium">{seat.section} · {seat.seat_label}</span><span className="block text-muted-foreground">{seat.row_label ? `Row ${seat.row_label} · ` : ''}{seat.price_tier || (seat.is_available ? 'Available' : 'Reserved')}</span>
+                      </button>)}
+                    </div>}
+                    {selectedSeatId && !seatHold && <p className="text-xs text-primary" role="status" aria-live="polite">Selected seat: {seatInventory.find(seat => seat.id === selectedSeatId)?.seat_label}. A server hold is created only after a pending order exists.</p>}
+                    {seatHoldError && !seatHold && <p role="alert" className="text-xs text-destructive">{seatHoldError}</p>}
+                  </section>
+                )}
 
                 <div className="flex gap-2.5 pt-2">
                   <Button variant="outline" className="flex-1 rounded-full h-10" onClick={() => setStep('email')}>Back</Button>
