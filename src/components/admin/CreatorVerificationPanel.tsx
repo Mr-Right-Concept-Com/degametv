@@ -43,6 +43,10 @@ export function CreatorVerificationPanel() {
 
   async function decide(row: Case, action: string, decision?: "approve" | "reject") {
     const decisionReason = reason[row.id]?.trim();
+    if (["suspend", "reject", "resolve_appeal"].includes(action)) {
+      const label = action === "suspend" ? "suspend this creator" : action === "reject" ? "reject this verification" : "record this appeal decision";
+      if (!window.confirm(`Confirm you want to ${label}? This action is recorded in the verification audit trail.`)) return;
+    }
     if (!decisionReason || decisionReason.length < 3) {
       toast.error("Enter a decision reason before recording this action.");
       return;
