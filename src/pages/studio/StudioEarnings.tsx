@@ -258,7 +258,7 @@ export default function StudioEarnings() {
                     {errors[key] && <p className="text-xs text-destructive">{errors[key]}</p>}
                   </div>
                 ))}
-                <p className="text-xs text-muted-foreground">Payouts are requested only against settled funds in the selected currency. Availability depends on a verified payout provider for that currency and country.</p>
+                <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">Payout availability is not established by this wallet view. The server must re-check eligibility, reserves, fees, country and provider readiness when a request is submitted. A requested or approved withdrawal is not a completed payout; only verified provider settlement can confirm payment. No payout is fabricated when a provider is unavailable.</div>
                 <Button onClick={request} disabled={busy || !selectedBalance || selectedBalance.withdrawable <= 0} className="rounded-full">
                   {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Request payout
                 </Button>
