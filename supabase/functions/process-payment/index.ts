@@ -6,10 +6,10 @@ import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_s
 import { z } from "npm:zod@3.25.76";
 
 const allowTestPaymentProviders = allowsTestPaymentProviders({
-  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
-  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
-  runtimeUrl: Deno.env.get("SUPABASE_URL"),
-  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
+  runtimeUrl: Deno.env.get("SUPABASE_URL") ?? null,
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
 });
 
 const schema = z.object({
@@ -63,7 +63,7 @@ if (import.meta.main) serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json(405, { success: false, error: "Method not allowed." });
 
-  const url = Deno.env.get("SUPABASE_URL");
+  const url = Deno.env.get("SUPABASE_URL") ?? null;
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const anon = Deno.env.get("SUPABASE_ANON_KEY");
   if (!url || !service || !anon) return json(503, { success: false, error: "Checkout is temporarily unavailable." });
