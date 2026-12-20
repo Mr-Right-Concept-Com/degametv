@@ -26,7 +26,7 @@ export async function loadPaymentProviderRegistry(
  const allowTest=allowsTestPaymentProviders(options);
  const [{data:secrets,error:secretError},{data:metadata,error:metadataError}]=await Promise.all([
   db.rpc("get_service_provider_runtime_config",{p_capability:"payments"}),
-  db.from("service_provider_bindings").select("id,provider_key,enabled,is_live,priority,supported_currencies,supported_regions,health_status,base_url,endpoints,settings,display_name,config_public").eq("capability","payments").is("removed_at",null),
+  db.from("service_provider_bindings").select("id,provider_key,enabled,is_live,priority,is_default,supported_currencies,supported_regions,health_status,base_url,endpoints,settings,display_name,config_public").eq("capability","payments").is("removed_at",null),
  ]);
  if(secretError||metadataError||!Array.isArray(secrets)||!Array.isArray(metadata))throw new Error("PAYMENT_PROVIDER_REGISTRY_UNAVAILABLE");
  const byKey=new Map<string,Record<string,unknown>>();
@@ -40,11 +40,12 @@ export async function loadPaymentProviderRegistry(
   return [{
    id:String(row.id),provider_key:secret.provider_key,enabled:true,is_live:secret.is_live===true,
    priority:Number.isInteger(row.priority)?Number(row.priority):10000,
+   is_default:row.is_default===true||settings.is_default===true,
    supported_currencies:Array.isArray(settings.supported_currencies)?settings.supported_currencies.filter((v):v is string=>typeof v==="string"):Array.isArray(row.supported_currencies)?row.supported_currencies.filter((v):v is string=>typeof v==="string"):[],
    supported_regions:Array.isArray(settings.supported_regions)?settings.supported_regions.filter((v):v is string=>typeof v==="string"):Array.isArray(row.supported_regions)?row.supported_regions.filter((v):v is string=>typeof v==="string"):[],
    health_status:String(row.health_status),base_url:String(secret.base_url??""),
    endpoints,settings,credential:secret.credential,
    webhook_secret:typeof secret.webhook_secret==="string"?secret.webhook_secret:"",
   } satisfies RuntimeProviderConfig];
- }).sort((a,b)=>a.priority-b.priority||a.provider_key.localeCompare(b.provider_key));
+ }).sort((a,b)=>Number(b.is_default)-Number(a.is_default)||a.priority-b.priority||a.provider_key.localeCompare(b.provider_key));
 }
