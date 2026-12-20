@@ -3,7 +3,7 @@
 **Product:** DeGame | **Domain:** `degame.tv`  
 **Authority:** Work the first eligible item in order. Do not skip dependencies or silently reorder. Preserve existing IDs/history. Append new work after existing rows. Blocked items may be bypassed only for independent work, with the reason recorded.  
 **Statuses:** `todo`, `in-progress`, `blocked: <reason>`, `done T1+T2`, `done with external dependency unproven`.  
-**Current cursor:** `DEG-VIEWER-001` — source implementation PARTIAL; T2 PASS on exact current code source: workflow `50571455108` rerun SUCCESS, checkout `ce376dacb8e7338eb3a8cd9f60e6db37a6cae20d` (code-source HEAD `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`), build/typecheck/SSR/PWA and authenticated-navigation E2E (1 passed). Feature-specific T4/T5 remain NOT TESTED. T4/T5 are NOT TESTED. `DEG-BASE-002` remains open. The 2026-12-19 11-slice batch is closed (run `50532192030` PASS); do not reopen it.
+**Current cursor:** `DEG-BASE-002` — current-head source/control reconciliation remains IN PROGRESS. The latest read-only audit is recorded in `SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md`; production deployment/isolation boundary is inspected, but full 82-route component acceptance, Expo/device acceptance, migration SQL/hash mapping, deployed/source Edge Function hash/behavior parity and runtime/provider proof remain open. Stage 2 source is PARTIAL; T4/T5 remain NOT TESTED/BLOCKED. The 2026-12-19 11-slice batch is closed (run `50532192030` PASS); do not reopen it.
 
 **Important:** This is a target queue. It does not assert that any listed capability is missing or implemented; Phase 0 must inspect before changing code.
 
@@ -1114,3 +1114,11 @@ The canonical live DeGame project is the sole operational source of truth. Stagi
 ### Queue dependency correction — staging must never gate production deployment
 
 The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` describes optional staging-based promotion validation only; it does **not** mean production deployment depends on a staging connection or database. Remove that dependency from the production deployment path. Live DeGame must remain deployable and operational using only its approved production configuration and canonical production services. Staging provisioning and its tests are independent backlog work; they may improve release confidence but cannot become a hard runtime/deploy prerequisite. If staging is unavailable, do not request a staging/PGlite connection from the live project. Follow the applicable live-source, release approval and ADR-017 evidence requirements instead.
+
+
+### 2026-12-20 deployment/isolation audit update
+
+- Confirmed the local migration replay workflow is fail-closed against remote DB credentials and uses only local Supabase/PostgreSQL. No PGlite dependency was found in inspected root/Expo manifests or the Bun lockfile.
+- No repository-owned production deploy workflow exists in the current complete tree. The externally linked Vercel project is not live; latest production-target deployment is CANCELED by the ignored-build-step setting; `degame.tv` is not attached to the project and SSO protection remains enabled.
+- Live read-only recheck: 5 published screenings, 0 future/live/cancelled; 0 entitlements; one disabled/non-live/unhealthy payment binding. Supabase reports 51 ACTIVE functions and repository entrypoint slugs match 51/51; bundle hash/behavior parity remains open.
+- `DEG-CI-008` workflow self-trigger on workflow-file edits removed in commit `016f2b1e015785b1d26607e9f6003dfcf5fa4adf`. Exact source read-back is recorded; workflow execution after this edit is NOT TESTED.
