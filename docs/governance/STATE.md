@@ -1650,3 +1650,12 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Production read-back:** 0 current live catalogue rows, 0 upcoming rows, 0 visible entitlements. Payment provider remains disabled/non-live. No production DDL, data, payment or provider mutation.
 - **Stage 1:** OPEN; route/component audit, full Expo/device acceptance, migration SQL/hash mapping, bundle/shared dependency parity, provider behavior and domain/runtime proof remain incomplete.
 - **Stage 2:** PARTIAL; source changes are not equivalent to completed discovery-to-checkout-to-entry. E2E follow-up pending and real provider/event prerequisites absent.
+
+
+## 2026-12-20 — Migration SQL access and viewer E2E rerun
+
+- **Migration reconciliation discovery:** direct canonical PG query found `supabase_migrations.schema_migrations.statements` contains SQL text arrays. All 283/283 ledger rows have non-empty statements (283 statements; ~851,464 reconstructed SQL characters). There are 271 named rows and 12 blank-name rows.
+- Name/path comparison produced 263 unique local filename matches, 4 rows with multiple candidate files, and 16 rows with no direct filename match (12 unnamed + 4 named). Some matching names have different version prefixes and one inspected matching-name pair is not byte-identical. The prior claim that remote SQL bodies were inaccessible is superseded. Full content/semantic reconciliation remains open; no migration or production mutation was performed.
+- **Viewer E2E:** workflow `50583853822` SUCCESS; build/typecheck/Nitro SSR/PWA smoke passed; Playwright 3 passed, 4 skipped. This validates only browser-fixture discovery and checkout-route navigation. It does not validate real payment or ticket lifecycle.
+- **Stage 1:** OPEN. Exact 283-row migration content mapping is now actionable; full 82-route source acceptance, full Expo/device acceptance, shared deployed function dependency/hash and behavioral parity, provider behavior, and domain/runtime proof remain open.
+- **Stage 2:** PARTIAL. Demo discovery/browser navigation passes in CI, but real database-backed discovery runtime, checkout/payment confirmation, pass issuance, receipt, guest claim/recovery and protected entry remain unverified or blocked by no upcoming/live event rows, no entitlements and disabled payment binding.
