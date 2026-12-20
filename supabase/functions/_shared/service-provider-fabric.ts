@@ -8,7 +8,7 @@
 export const SERVICE_PROVIDER_CAPABILITIES = [
   "payments","identity","bank_verification","video_delivery","email","live_streaming",
   "fx_rates","storage","cdn","drm","sms","push","geolocation","analytics",
-  "ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl",
+  "ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder",
 ] as const;
 
 export type ServiceProviderCapability = typeof SERVICE_PROVIDER_CAPABILITIES[number];
