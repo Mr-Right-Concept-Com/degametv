@@ -3,10 +3,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { z } from "npm:zod@3";
 const allowTestPaymentProviders = allowsTestPaymentProviders({
-  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
-  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
-  runtimeUrl: Deno.env.get("SUPABASE_URL"),
-  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
+  runtimeUrl: Deno.env.get("SUPABASE_URL") ?? null,
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
 });
 
 const Body=z.object({amount:z.number().finite().positive().max(10000000),currency:z.string().regex(/^[A-Za-z]{3}$/),idempotencyKey:z.string().uuid()}).strict();
@@ -18,7 +18,7 @@ const isProvider=(value:unknown):value is PaymentProvider=>isRecord(value)&&type
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json(405,{success:false,error:"Method not allowed."});
- const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anon=Deno.env.get("SUPABASE_ANON_KEY"),auth=req.headers.get("Authorization")||"";
+ const url=Deno.env.get("SUPABASE_URL") ?? null,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anon=Deno.env.get("SUPABASE_ANON_KEY"),auth=req.headers.get("Authorization")||"";
  if(!url||!service||!anon||!auth.startsWith("Bearer "))return json(401,{success:false,error:"Sign in to top up your Personal Wallet."});
  const userClient=createClient(url,anon,{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
  const {data:{user},error:userError}=await userClient.auth.getUser();
