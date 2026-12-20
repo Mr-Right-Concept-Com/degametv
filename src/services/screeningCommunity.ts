@@ -87,14 +87,59 @@ export async function reserveScreeningSeat(input: {
   return data;
 }
 
-export function subscribeScreeningCommunity(screeningId: string, onChange: () => void) {
-  const channel = supabase.channel(`screening-community:${screeningId}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_chat_messages', filter: `screening_id=eq.${screeningId}` }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_polls', filter: `screening_id=eq.${screeningId}` }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_seats', filter: `screening_id=eq.${screeningId}` }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_seat_reservations', filter: `screening_id=eq.${screeningId}` }, onChange)
-    .subscribe();
-  return () => { void supabase.removeChannel(channel); };
+export type ScreeningCommunityConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
+
+export function subscribeScreeningCommunity(
+  screeningId: string,
+  onChange: () => void,
+  onStatus?: (state: ScreeningCommunityConnectionState) => void,
+) {
+  let active = true;
+  let channel: ReturnType<typeof supabase.channel> | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let attempts = 0;
+
+  const connect = () => {
+    if (!active) return;
+    onStatus?.(attempts === 0 ? 'connecting' : 'reconnecting');
+    const next = supabase.channel(`screening-community:${screeningId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_chat_messages', filter: `screening_id=eq.${screeningId}` }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_polls', filter: `screening_id=eq.${screeningId}` }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_seats', filter: `screening_id=eq.${screeningId}` }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'screening_seat_reservations', filter: `screening_id=eq.${screeningId}` }, onChange)
+      .subscribe((status) => {
+        if (!active || channel !== next) return;
+        if (status === 'SUBSCRIBED') {
+          attempts = 0;
+          onStatus?.('connected');
+          return;
+        }
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          onStatus?.('disconnected');
+          attempts += 1;
+          if (retryTimer) clearTimeout(retryTimer);
+          const delay = Math.min(30_000, 1_000 * (2 ** Math.min(attempts - 1, 5)));
+          retryTimer = setTimeout(() => {
+            if (!active) return;
+            const failed = channel;
+            channel = null;
+            if (failed) void supabase.removeChannel(failed);
+            connect();
+          }, delay);
+        }
+      });
+    channel = next;
+  };
+
+  connect();
+  return () => {
+    active = false;
+    if (retryTimer) clearTimeout(retryTimer);
+    const current = channel;
+    channel = null;
+    if (current) void supabase.removeChannel(current);
+    onStatus?.('disconnected');
+  };
 }
 
 export type ScreeningRoomResolution = {
