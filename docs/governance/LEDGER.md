@@ -1807,3 +1807,12 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Four ambiguous rows reviewed: one revalidation row token-matches both local copies; phase1 foundations matches its migration file (not the similarly named test); both ordered-provider-failover rows remain unresolved due to significant body/identifier differences.
 - Three non-exact ledger rows have no direct local filename candidate. Manually review the 32 token-different pairs, three no-candidate rows and remaining ambiguous cases before Stage 1 closure.
 - Direct PG read-back confirms current `public_site_url=https://degame.tv`. No setting or database state changed.
+
+
+## 2026-12-20 — DEG-VIEWER-003A — Personal Wallet RPC failure fingerprint
+
+- Commit: 2877871485110be4291d9de3e413fe3556b6c9a7 (single-file commit; supabase/functions/process-payment/index.ts).
+- Change: adds a redacted personal_wallet_ticket_purchase_failed server log with Postgres code/message and RPC success boolean when purchase_personal_wallet_screening_ticket fails or returns an unsuccessful payload. Public response remains generic. No sensitive request, identity, payment or ticket fields are logged.
+- Triggering evidence: isolated workflow 50630810058 passed migration replay, fixture load, DB lint/security tests, typechecks and public API startup; wallet purchase returned HTTP 409. The fixture now assigns the deterministic content creator but failure persists.
+- T1: PASS (exact-SHA read-back). T2: NOT TESTED on this SHA. T3/PG: NOT APPLICABLE to logging-only source change; inspected relevant live RPC/trigger definitions read-only. T4/T5: NOT TESTED. Status: PARTIALLY_COMPLETED / UNVERIFIED; diagnostic commit is not a checkout fix.
+- Safety: no production DB writes, real-money transactions, wallet/ticket mutations, provider activation or customer communications.
