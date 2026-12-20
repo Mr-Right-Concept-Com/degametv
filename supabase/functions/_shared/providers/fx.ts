@@ -1,6 +1,6 @@
 /** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE */
 import type { ServiceProviderRuntimeConfig } from "../service-provider-fabric.ts";
-import { configuredString,invokeProvider,readPath,requiredString,ProviderAdapterError } from "./runtime.ts";
+import { invokeProvider,readPath,requiredString,ProviderAdapterError } from "./runtime.ts";
 export type FxQuote = {base:string;quote:string;rate:number;fetchedAt:string;providerKey:string};
 export async function getFxQuote(config:ServiceProviderRuntimeConfig,base:string,quote:string):Promise<FxQuote>{
  if(!config.enabled)throw new ProviderAdapterError(503,"PROVIDER_DISABLED");
