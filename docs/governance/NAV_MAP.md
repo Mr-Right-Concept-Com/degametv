@@ -848,3 +848,11 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Canonical catalogue schema columns were confirmed by read-only PostgreSQL. No DDL/data mutation.
 - Source commit `1172e30449c0fefdb13c03eac9281c7221e5759b`; exact blob SHA `1420c3e7efe8472bb0ce911e7beead41435adaab`.
 - Runtime/API/browser verification is NOT TESTED; current production catalogue contains no live/upcoming rows. This route is source-updated, not runtime-certified.
+
+
+## 2026-12-20 — Edge Function source inventory verification
+
+- Deployed Supabase Edge Functions: 51/51 ACTIVE.
+- Repository `supabase/functions/*/index.ts` entrypoints: 51; exact slug-set parity with deployed functions.
+- All 51 deployed entrypoint text bodies returned by Supabase `get_edge_function` match their corresponding `main` source file exactly. This establishes entrypoint text parity, not compiled bundle hash reproducibility, shared dependency parity for all bundles, or runtime behavior.
+- No deployment or function mutation performed. Function behavior and provider integration acceptance remain NOT VERIFIED.
