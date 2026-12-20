@@ -1888,3 +1888,16 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - The live-room resolver is ACTIVE v4 with gateway verify_jwt=false; the function itself validates the Bearer session with Auth getUser() before privileged reads. Workflow 363 passed its isolated journey telemetry, but independent ADR-017 T4/T5 are NOT TESTED and signed-in unentitled denial remains absent. DEG-BASE-002 remains open.
 - Batch 1 matrix and 22-step Obi status are locked in the STATE.md pre-flight addendum. Screen 1/2/3 and Obi viewer-to-ticket slices remain PARTIAL; screen 4 is PARTIAL and dependent on resolver negative-path acceptance. No source feature slice was completed in this tool session.
 - Tool boundary: GitHub source/control read/write and read-only Supabase SQL are available; no repository checkout/runtime shell or authorized test-user session is available. Local T1/T2 and independent authenticated T4/T5 cannot be run here. Do not label code slices PASS or bypass ADR-017. No product code, DB DDL/data, migration history, provider binding, payment, refund, payout or production deployment was changed.
+
+
+## 2026-12-20 — BATCH1-RESOLVER-001: Explicit live entitlement denial
+
+- **Status:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE.
+- **Repository/branch:** `Mr-Right-Concept-Com/degametv`, `main`.
+- **Commit:** `cfc41040cd69c154abf4f5fd28ba6721387178d2`.
+- **File:** `supabase/functions/resolve-live-stream-screening/index.ts`.
+- **Change:** caller-scoped `user_ticket_entitlements` lookup now selects `entitlement_status,is_active,valid_until`; no visible row returns 403 `PASS_REQUIRED`; revoked, expired, refunded/inactive states return explicit 403 codes; lookup errors return 503. No anonymous or service-role fallback grants access. Existing Auth getUser validation remains before privileged lookups.
+- **Read-back:** GitHub fetch from main returned blob `56f0ac1b41a27bb2e01758cd1541c6077fc033a0` with the exact denial branches.
+- **Verification:** source read-back only. No local Deno check, T1/T2, signed-in entitled/unentitled T4/T5 or deployed-function verification was executed in this run. Status must not be promoted to PASS/CERTIFIED.
+- **DB/provider:** no DDL, DML, RLS/grant/migration-history change; no function deployment; payment provider remains disabled.
+- **Batch scope:** only resolver denial hardening shipped. Slices 3–12 remain HOLD / NOT STARTED; the 10–15-slice velocity target was not achieved.
