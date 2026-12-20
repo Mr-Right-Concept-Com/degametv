@@ -1857,3 +1857,13 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - tests/integration/viewer-wallet-playback.mjs now calls resolve-live-stream-screening with the authenticated viewer after the live guest ticket has been claimed and the entitlement is read back. It asserts the canonical screening ID and isHost=false. An unauthenticated request must return 401 or 403.
 - Source commit bd1fef4771130cb922551173015b9ffc94050b0e. Workflow run 362 / 50653606335 queued; run 361 / 50653327302 still in progress at local Supabase startup after static/typecheck gates passed. Runtime outcome not yet available.
 - T1/T2/PG-T3 PASS; T4/T5 PENDING. No further production DB changes.
+
+
+## 2026-12-20 — DEG-BASE-002 resolver gateway/Auth alignment
+
+- Changed path: supabase/config.toml — resolve-live-stream-screening gateway verify_jwt=false; function handler independently validates bearer session through Supabase Auth getUser() before privileged reads.
+- Failure evidence: workflow 362 / 50653606335, step Run real isolated viewer wallet-to-playback journey; authenticated resolver request returned HTTP 401 Invalid JWT at the gateway. This was not a handler authorization denial.
+- Commit: 9eb29aa09271921e80efe65d20f2b702bd20c4a1; blob b7872ef9fcbc1edd1d667414b3b4b975bef90ff8; exact-SHA source read-back PASS.
+- Deployment: Supabase function resolve-live-stream-screening ACTIVE version 4, verify_jwt=false, read back with get_edge_function. Handler-level Auth validation remains in source; no privileged access is available without a valid Auth user.
+- T1 PASS. T2 static/typecheck gates PASS on workflow 363 / 50654201582; full exact-commit runtime replay pending. T3/PG NOT APPLICABLE; no database contract or schema change. T4/T5 NOT TESTED pending isolated authenticated positive/negative path.
+- No production DB DDL/data/grant/RLS/migration-history change; no payment, wallet, ticket or provider mutation.
