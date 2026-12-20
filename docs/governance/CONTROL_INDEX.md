@@ -8,7 +8,7 @@
 
 ## Mandatory current-status authority
 
-**Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-18](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md).
+**Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-18](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md).
 
 That overlay records the current audited HEAD, reconciles newer Expo commits with older queue entries, distinguishes source changes from verified journeys, sets the current execution cursor, preserves database/provider/hosting safety, and explicitly supersedes stale status statements in older snapshots. It is the authoritative current status until a newer dated overlay is committed.
 
@@ -89,7 +89,7 @@ A slice is complete only when its real user journey, canonical domain contract, 
 
 - [Autonomous Engineering Master Prompt](../MASTER_PROMPT.md)
 - [Root Agent Instructions](../../AGENTS.md)
-- [Authoritative Source-of-Truth Reconciliation](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-18.md)
+- [Authoritative Source-of-Truth Reconciliation](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md)
 - [Master Product Specification](../product/MASTER_PRODUCT_SPEC.md)
 - [Premiere Night Design System](../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md)
 - [Architecture and Domain Contracts](../product/ARCHITECTURE_DOMAIN_CONTRACTS.md)
@@ -118,6 +118,10 @@ Read [Founder Requirements Register — 2026-12-18](../product/FOUNDER_REQUIREME
 
 Before implementation, read [Unified Live Entertainment Contract](../product/UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md) and ADR-020 below. The founder's example SQL/Redis design is not approved schema/DDL. Current mobile review SHA is a historical source snapshot; runtime/device completion requires ADR-017 evidence.
 
+
+## Current complete inventory and E2E programme
+
+Read [DeGame Complete Product Inventory & E2E Execution Programme — 2026-12-20](../product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md) for the current 82-route inventory, six public API routes, 17-screen status matrix, Obi's 22-step journey, live database/Edge Function/provider read-back, Expo/Flutter status and staged execution plan.
 
 ## Obi cross-product acceptance spine
 
