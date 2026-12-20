@@ -1,10 +1,3 @@
-export type PaymentProviderModeEnvironment = {
-  runtimeEnvironment: string | undefined;
-  allowTestProviders: string | undefined;
-  runtimeUrl: string | undefined;
-  canonicalRuntimeUrl: string | undefined;
-};
-
 export function allowsTestPaymentProviders(environment: PaymentProviderModeEnvironment): boolean {
   if (environment.runtimeEnvironment !== "test" || environment.allowTestProviders !== "true") return false;
   if (!environment.runtimeUrl || !environment.canonicalRuntimeUrl) return false;
