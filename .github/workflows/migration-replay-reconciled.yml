@@ -39,7 +39,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install workspace dependencies for Edge Function type-check
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
