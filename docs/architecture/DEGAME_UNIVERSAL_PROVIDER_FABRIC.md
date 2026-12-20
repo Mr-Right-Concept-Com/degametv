@@ -103,11 +103,11 @@ The seven generic adapters are implemented as configurable operation clients in 
 | payments | `supabase/functions/_shared/payments/{paystack,stripe,flutterwave,mobile_money}.ts`; `payments/registry.ts`; `process-live-payment/index.ts`; `payment-webhook/index.ts` | SPECIALIZED-EXISTING; webhook now resolves enabled/healthy mode-matched Vault runtime rows through `loadPaymentProviderRegistry`; AWAITING-RUNTIME-EVIDENCE |
 | identity | `supabase/functions/run-identity-provider/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
 | bank_verification | `supabase/functions/run-business-provider/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
-| video_delivery | `supabase/functions/playback-authorize/index.ts`; `supabase/functions/media-ingest-worker/index.ts` | SPECIALIZED-EXISTING; dedicated generic adapter mapping still requires contract reconciliation |
+| video_delivery | `supabase/functions/get-playback-url/index.ts`; `supabase/functions/authorize-live-playback/index.ts`; `supabase/functions/media-ingest-control/index.ts`; `supabase/functions/media-ingest-worker/index.ts` | SPECIALIZED-EXISTING; dedicated generic adapter mapping still requires contract reconciliation |
 | live_streaming | `supabase/functions/media-provider-control/index.ts`; `supabase/functions/live-stream-webhook/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
 | email | `supabase/functions/dispatch-email/index.ts`; `supabase/functions/test-email-provider/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
 | fx_rates | `supabase/functions/_shared/providers/fx.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
-| storage | `supabase/functions/_shared/storage/s3.ts`; `supabase/functions/media-ingest-worker/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
+| storage | `supabase/functions/_shared/s3-compatible-storage-adapter.ts`; `supabase/functions/media-ingest-worker/index.ts` | SPECIALIZED-EXISTING / NEEDS-KEYS |
 | cdn | `supabase/functions/_shared/providers/cdn.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
 | drm | `supabase/functions/_shared/providers/drm.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
 | sms | `supabase/functions/_shared/providers/sms.ts` | SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE / NEEDS-KEYS |
