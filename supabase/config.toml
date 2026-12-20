@@ -3,6 +3,10 @@ project_id = "dxijsbbdtwtbwdaajiyn"
 [functions.process-payment]
 verify_jwt = false
 
+# External payment webhooks authenticate through provider HMAC/signature verification in the handler.
+[functions.payment-webhook]
+verify_jwt = false
+
 [functions.validate-watch-code]
 verify_jwt = false
 
