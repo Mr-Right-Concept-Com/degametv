@@ -1467,3 +1467,21 @@ All 19 registered capabilities are in the shared control plane: payments, identi
 ### Safety and verification
 
 No migrations, production DB writes, deployments, provider activations, secret rotations, real vendor calls or GitHub Actions workflow dispatches occurred in Batch 7. The new Deno test file was committed but not executed. The shared router and admin changes are source-complete only, awaiting runtime evidence.
+
+
+
+## BATCH 8B — PROVIDER ADAPTER VERIFICATION QUEUE
+
+- [x] Commit shared vendor-neutral operation executor and seven capability adapter source files.
+- [x] Reconcile payment webhook to use the existing Vault-backed payment registry.
+- [x] Commit adapter fail-closed contract test source.
+- [x] Document all 19 capability source paths and evidence boundaries.
+- [ ] Verify exact paths/contracts against all specialized integration implementations.
+- [ ] Run Deno tests: `service-provider-fabric.test.ts` and `providers/adapters.test.ts`.
+- [ ] Run staging migrations in order: `20261220010000`, then `20261220020000`, then `20261220030000` only if approved and migration inventory is exact.
+- [ ] Deploy affected Edge Functions to approved staging and run provider-specific sandbox smoke tests.
+- [ ] Wire each new adapter into its owning business runtime path; no adapter is production-ready merely because its module exists.
+- [ ] Verify webhook replay/idempotency, unknown outcomes, secret rotation, disabled-provider behavior and failover.
+- [ ] Obtain separate explicit approval before any production migration, deployment, credential rotation or live provider activation.
+
+**Batch 8B status:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. No staging project reference supplied; no tests or deploys executed.
