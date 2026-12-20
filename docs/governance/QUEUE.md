@@ -1317,3 +1317,17 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Slice 7: checkout has a safe no-enabled-payment-method state and confirmation polling, but seat-hold expiry/retry and verified guest-order/refund idempotency recovery are not implemented/proven in the inspected UI. Keep IN PROGRESS.
 - Slice 12: no current Membership/Subscription UI consumer of `subscription_plans` and `subscriptions` was located. Keep BLOCKED pending locating/establishing the canonical route and lifecycle contract; do not fabricate purchase success.
 - No database writes, deployments, payment/refund/payout, provider activation or migration changes. Paystack remains disabled.
+
+
+
+## 2026-12-20 — Batch 2 execution disposition
+
+- **Slice 7 — IN PROGRESS / PARTIAL SOURCE EDIT:** duplicate checkout in-flight lock and disabled-provider/no-pass messaging committed in `src/pages/BuyTicket.tsx` (final commit `5e623c38da3aaa561d66ba8f991f6c62b2d260c1`). Still open: seat-hold expiry/retry, guest-order idempotency reconciliation and explicit refund lifecycle UI.
+- **Slice 12 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE (read-only entitlement experience):** Membership screen, protected route, Studio navigation and generated route registration committed. Active plans and own subscriptions are read-only; no purchase, renewal or cancellation endpoint was found, so those actions remain explicitly disabled and no success is fabricated.
+- **Screen 8 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE:** poster upload validation and recoverable failure handling added; existing rights attestation and media processing readiness gates preserved.
+- **Screen 9 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE:** event timezone, event date, ticket sales open/close and early-bird date relationships validated before save.
+- **Screen 10 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE:** creator auth revalidation, in-flight/idempotency preservation and strict provider provisioning response validation added. Provider credentials remain one-time and are not hardcoded.
+- **Screen 11 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE:** encoder-disconnected state now explains recovery and warns against creating a second stream; provider remains authoritative.
+- **Screens 6 & 13 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE (typed contract only):** public Page identity and Studio organization/dashboard now share the same canonical Page/Organization binding contract. Backend schema and proposal are still pending; no fake records.
+- **Screen 14 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE:** confirmations added for role changes, membership revocation and pending invitation revocation. Existing legacy role enum is preserved; canonical Page role migration is not implied.
+- **Verification boundary:** GitHub source read-back only. No local build/typecheck or authenticated runtime/device checks. No DB writes, migration changes, deployment, payment/refund/payout or provider activation. Paystack remains disabled.
