@@ -31,6 +31,25 @@ export interface PublicPageIdentity {
   publicSubPages?: readonly Pick<PublicPageIdentity, "id" | "handle" | "displayName" | "logoUrl">[];
 }
 
+/**
+ * The single canonical Page/Organization projection shared by public Page and
+ * authenticated organization workspace screens. Existing Studio accounts are
+ * references/legacy ownership context only; they are not a second Page model.
+ */
+export type CanonicalPageOrganization = PublicPageIdentity;
+
+export interface OrganizationPageBinding {
+  /** Existing Studio account reference, when one is already linked. */
+  studioAccountId: string | null;
+  /** Pending/unavailable until the canonical Page schema and adapter are deployed. */
+  page: ServiceResult<CanonicalPageOrganization>;
+}
+
+export interface OrganizationPageAdapter {
+  getForStudioAccount(studioAccountId: string): Promise<ServiceResult<CanonicalPageOrganization>>;
+  getForCurrentUser(): Promise<ServiceResult<CanonicalPageOrganization>>;
+}
+
 export type StudioRole = "owner" | "admin" | "producer" | "manager" | "editor" | "live_operator" | "accountant" | "analyst" | "member";
 export type PageCapability = "page.manage" | "page.publish" | "page.live.manage" | "page.finance.read" | "page.analytics.read" | "page.members.manage";
 
