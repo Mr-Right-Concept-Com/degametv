@@ -1514,3 +1514,14 @@ This section supersedes older queue statements that described the seven new adap
 - No staging project reference was supplied in Batch 9B; no staging apply, deployment, provider sandbox call or device test was run.
 - Supabase inspection was read-only. No DDL/DML, migration apply/history repair, secret rotation, provider activation, payment/refund/payout, or workflow dispatch occurred.
 - **Production release remains NO-GO** until the schema diffs, migration approval, deployed runtime parity, security tests and provider/native evidence are complete.
+
+
+## Batch 10 remaining gates — 2026-12-20
+
+- [ ] Approved disposable/staging rehearsal only after reviewing the exact migration diffs; production remains read-only.
+- [ ] Complete full function-body, function/table/column grant and RLS comparison for `20261220103000_harden_viewer_payment_and_creator_privileges.sql`.
+- [ ] Compare the complete live body of `refund_personal_wallet_ticket(uuid,text)` with `20261220051500_isolated_payment_sandbox_and_wallet_refund.sql`.
+- [ ] Run exact-head static/typecheck/build and Deno tests for the FX adapter integration; deploy only to approved staging and capture runtime/cache/fail-closed evidence.
+- [ ] Verify FX disabled, missing-binding, unhealthy-provider, malformed-response and cache-hit paths. No fake fallback rates.
+- [ ] Paystack activation remains **approval-gated**: keep disabled/non-live until explicit approval, credential readiness, sandbox checkout/webhook/refund evidence and idempotency verification.
+- [ ] Do not apply migrations or deploy Edge Functions to production without separate explicit approval.
