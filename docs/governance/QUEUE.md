@@ -1122,3 +1122,14 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - No repository-owned production deploy workflow exists in the current complete tree. The externally linked Vercel project is not live; latest production-target deployment is CANCELED by the ignored-build-step setting; `degame.tv` is not attached to the project and SSO protection remains enabled.
 - Live read-only recheck: 5 published screenings, 0 future/live/cancelled; 0 entitlements; one disabled/non-live/unhealthy payment binding. Supabase reports 51 ACTIVE functions and repository entrypoint slugs match 51/51; bundle hash/behavior parity remains open.
 - `DEG-CI-008` workflow self-trigger on workflow-file edits removed in commit `016f2b1e015785b1d26607e9f6003dfcf5fa4adf`. Exact source read-back is recorded; workflow execution after this edit is NOT TESTED.
+
+
+## 2026-12-20 — DEG-VIEWER-002 execution disposition
+
+- **Status:** PARTIALLY_COMPLETED / T2-T4-T5 UNVERIFIED. This is an independent viewer discovery slice; it does not close Stage 1 or Stage 2.
+- **Canonical source change:** `src/routes/api/public/whats-on.ts` now queries currently-live broadcasts independently of the 12-hour recent-premiere window, keeps them in `items` until `live_ended_at` is set, and de-duplicates them against upcoming/recent rows.
+- **Commit:** `1172e30449c0fefdb13c03eac9281c7221e5759b`; exact file read-back blob SHA `1420c3e7efe8472bb0ce911e7beead41435adaab`.
+- **T1:** exact commit/file read-back PASS. Local lint/typecheck/build not run; no repository runtime or terminal execution is available in this session.
+- **PG/T3:** canonical production read-only PostgreSQL confirmed all selected catalogue columns exist, including `live_started_at`, `live_ended_at`, and `cancelled_at`. No DDL or data mutation.
+- **T2/T4/T5:** NOT RUN / UNVERIFIED. No CI was dispatched to avoid unnecessary Actions cost; no local runtime/API E2E or authenticated browser test was executed. Live catalogue still has no upcoming/live rows and payment provider remains disabled, so real purchase-to-entry remains externally blocked.
+- **Next:** add and execute regression coverage for long-running live listings in an authorized runtime; then continue the Stage 1 inventory and Stage 2 discovery/event runtime acceptance. Do not mark either stage closed.
