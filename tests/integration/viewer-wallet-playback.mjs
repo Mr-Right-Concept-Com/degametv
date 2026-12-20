@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 
 const apiUrl = process.env.SUPABASE_API_URL;
+const appUrl = process.env.DEGAME_APP_URL;
 const anonKey = process.env.SUPABASE_ANON_KEY;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const email = process.env.CI_VIEWER_EMAIL;
 const password = process.env.CI_VIEWER_PASSWORD;
 
-for (const [name, value] of Object.entries({ apiUrl, anonKey, serviceRoleKey, email, password })) {
+for (const [name, value] of Object.entries({ apiUrl, appUrl, anonKey, serviceRoleKey, email, password })) {
   if (!value) throw new Error(`Missing required isolated viewer journey setting: ${name}`);
 }
 
@@ -40,12 +41,32 @@ assert.equal(typeof login.user?.id, "string", "Viewer sign-in must return the vi
 const accessToken = login.access_token;
 const viewerId = login.user.id;
 
+const whatsOnResponse = await fetch(new URL("/api/public/whats-on", appUrl), {
+  headers: { "API-Version": "1" },
+});
+const whatsOn = expectOk({
+  status: whatsOnResponse.status,
+  payload: await whatsOnResponse.json(),
+}, "Public What's On API");
+const screening = [...(whatsOn.items ?? []), ...(whatsOn.past ?? [])]
+  .find(item => item.slug === "ci-viewer-journey");
+assert.ok(screening, "The published CI replay must appear in the real What's On API");
+
+const eventResponse = await fetch(new URL(`/api/public/events/${screening.id}`, appUrl), {
+  headers: { "API-Version": "1" },
+});
+const eventDetail = expectOk({
+  status: eventResponse.status,
+  payload: await eventResponse.json(),
+}, "Public event detail API");
+assert.equal(eventDetail.id, screening.id);
+assert.equal(eventDetail.slug, "ci-viewer-journey");
+
 const catalogue = expectOk(await request(
-  "/rest/v1/public_screenings_catalog?select=id,title,slug,lifecycle&slug=eq.ci-viewer-journey",
-), "Public event catalogue");
-assert.equal(catalogue.length, 1, "The published CI replay must appear exactly once in the public catalogue");
-const screening = catalogue[0];
-assert.equal(screening.slug, "ci-viewer-journey");
+  `/rest/v1/public_screenings_catalog?select=id,title,slug,lifecycle&slug=eq.ci-viewer-journey`,
+), "Canonical public screening catalogue view");
+assert.equal(catalogue.length, 1, "The canonical catalogue view must contain the CI replay exactly once");
+assert.equal(catalogue[0].id, screening.id);
 
 const checkout = expectOk(await request("/functions/v1/process-payment", {
   method: "POST",
