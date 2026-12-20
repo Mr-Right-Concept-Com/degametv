@@ -21,7 +21,7 @@ The previous queue rows and batch records remain historical. ADR-021 permits ind
 
 ### Current Stage 2 evidence and next eligible work
 
-- Current main HEAD: `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
+- Last code-source HEAD (later commits are documentation-only): `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
 - `DEG-VIEWER-001` source commits: `7b81a1f4e12273b50c13ae0cfc5c728e03d6432e`, `6d8047702a603ea4926f427d30fee8f60ef8b058`, `aad7ce42114b707df389948123c90414e78551ca`, `b585aa2fcb45fe0c382a9e329a98594a3829a0d5`.
 - The 2026-12-20 public catalogue read-back returned five screenings, all past, zero upcoming. The entitlement view returned zero rows. Payment binding is disabled/non-live/health unknown. No live purchase or entry E2E can be executed without safe event/provider readiness.
 - `LiveGuestClaim` still requires sign-in and `authorize-live-playback` requires authenticated Supabase Auth. Track guest live entry as an explicit gap; do not bypass the current entitlement/claim contract.
