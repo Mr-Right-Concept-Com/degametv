@@ -18,6 +18,7 @@ on:
       - src/hooks/useAuth.tsx
       - src/App.tsx
       - src/pages/Index.tsx
+      - src/pages/UserDashboard.tsx
       - src/pages/PaymentReturn.tsx
       - src/pages/LiveGuestClaim.tsx
       - src/pages/LiveWatch.tsx
