@@ -139,7 +139,7 @@ serve(async(req:Request)=>{
   if(parsed.data.method!=="personal_wallet"){
    const {data:siteSetting,error:siteError}=await db.from("platform_settings").select("setting_value,is_public").eq("setting_key","public_site_url").maybeSingle();
    const siteUrl=typeof siteSetting?.setting_value==="string"?siteSetting.setting_value:"";
-   try{const site=new URL(siteUrl);if(siteError||siteSetting?.is_public!==true||site.protocol!=="https:"||site.username||site.password)throw new Error("invalid_site");siteOrigin=site.origin;}
+   try{const site=new URL(siteUrl);const isIsolatedLoopbackOrigin=allowTestPaymentProviders&&site.protocol==="http:"&&["localhost","127.0.0.1"].includes(site.hostname);if(siteError||siteSetting?.is_public!==true||(site.protocol!=="https:"&&!isIsolatedLoopbackOrigin)||site.username||site.password)throw new Error("invalid_site");siteOrigin=site.origin;}
    catch{return json(503,{error:"The canonical public return URL has not been published in God Mode."});}
   }
 
