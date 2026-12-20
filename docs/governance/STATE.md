@@ -1629,3 +1629,14 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Stage 1:** OPEN — 82 route component acceptance, full Expo/device audit, exact remote migration SQL/hash mapping, deployed/source function hash/behavior parity, provider behavior and live deployment/domain/runtime proof remain incomplete.
 - **Stage 2:** PARTIAL — canonical pass-list source exists and live view security_invoker is confirmed; demo browser fixtures remain unexecuted; zero upcoming/live catalogue rows and disabled provider prevent real purchase-to-entry T4/T5. No test/customer ticket or payment was created.
 - **Next eligible work:** continue `DEG-BASE-002` with focused source/device acceptance and migration/function parity evidence; then re-prove public discovery/event runtime and complete safe viewer journey checks. Do not declare Stage 1/2 closed or begin dependent Stage 3–7 gates while these acceptance dependencies remain open. Independent safe work may continue under the ordered queue.
+
+
+## 2026-12-20 — Viewer discovery execution continuation
+
+- **Current code slice:** `DEG-VIEWER-002` PARTIALLY_COMPLETED. Commit `1172e30449c0fefdb13c03eac9281c7221e5759b` changes only `src/routes/api/public/whats-on.ts`: currently-live broadcasts are queried by lifecycle timestamps independently of the 12-hour recent-premiere window and de-duplicated from upcoming/past rows.
+- **T1:** exact-commit file read-back PASS (blob `1420c3e7efe8472bb0ce911e7beead41435adaab`). Local lint/typecheck/build NOT RUN because no terminal/local checkout execution is available in this session.
+- **PG/T3:** canonical production schema read-only confirmed all selected `public_screenings_catalog` columns exist, including `live_started_at`, `live_ended_at`, and `cancelled_at`. No DDL, migration, or production data mutation.
+- **T2/T4/T5:** NOT RUN / UNVERIFIED. No workflow dispatched to avoid unnecessary Actions spend; no local runtime, API E2E, or authenticated browser execution. Current production catalogue has no live/upcoming rows, so production behavior cannot exercise the newly covered live-row case.
+- **Stage 1:** OPEN. Full 82-route component acceptance, Expo/device acceptance, exact remote migration SQL/hash mapping, deployed/source Edge Function content/behavior parity, provider behavior, and canonical domain/runtime proof remain unresolved.
+- **Stage 2:** PARTIAL. Pass-list source is present; discovery query logic has this targeted correction. Demo catalogue E2E remains unexecuted; real purchase/provider confirmation/pass issuance/receipt/claim/protected entry remains blocked by zero upcoming/live events, zero entitlement rows, and disabled/non-live payment binding. Do not report Stages 1–2 closed.
+- **Next:** run focused regression and project checks in an authorized local/runtime environment, then continue the ordered baseline and viewer acceptance work. No Stage 3 gate is opened by this slice.
