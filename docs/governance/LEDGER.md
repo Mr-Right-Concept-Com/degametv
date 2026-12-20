@@ -2129,3 +2129,84 @@ No provider/project ID, endpoint, channel, credential or signing secret is hardc
 ### Safety and verification boundary
 
 No production DDL/DML, migration application/history repair, deployment, payment, refund, payout, Paystack activation, GitHub Actions workflow dispatch or Flutter file change occurred. No local build, typecheck, device run, or staging replay was executed. Batch 4 source commits are not runtime certification. Paystack remains disabled/non-live.
+
+
+## BATCH 5 — SEAT-HOLD RECOVERY SOURCE CLOSEOUT (2026-12-20)
+
+**Locked starting HEAD:** `2c0c77245189c3dc68aeb1f5e38e2bd25af600aa`  
+**Branch:** `main`  
+**Execution discipline:** one file per commit; STATE, QUEUE and LEDGER updated once each at the end.  
+**Supabase:** `dxijsbbdtwtbwdaajiyn`, PostgreSQL 17.6 — read-only inspection only.
+
+### 1. Seat inventory, release and payment/hold integrity migration
+
+**File:** `supabase/migrations/20261220020000_seat_hold_read_and_release.sql`  
+**Final file commit:** `71ac3361f225381876f11ee4c81ff889af02bba9`  
+**Status:** MIGRATION-COMMITTED / AWAITING-APPLY-APPROVAL.
+
+Migration commit sequence:
+- Initial file: `9962f6d6d943a3a48e7ba7992b1124d38b81231b`
+- Payment completion guard: `8e1e86ea23410f0b1693a9d691f8f7a4dce6fac8`
+- SQL source correction: `07497b634d1196b7cb2cdb66761df24840cb60cf`
+- Final helper/view/guard hardening: `71ac3361f225381876f11ee4c81ff889af02bba9`
+
+Read-only schema reconciliation verified:
+- `screening_seats`: `id`, `screening_id`, `section`, `row_label`, `seat_label`, `position_x`, `position_y`, `price_tier`, `is_enabled`, `created_at`.
+- `screening_seat_reservations`: reservation, screening/seat, ticket/order references, `user_id`, `status`, `hold_expires_at`, timestamps. Status check permits `held`, `confirmed`, `released`, `expired`, `cancelled`.
+- Existing `reserve_screening_seat` exact arguments: `p_screening_id uuid, p_seat_id uuid, p_screening_ticket_id uuid, p_ticket_id uuid, p_guest_payment_order_id uuid, p_live_payment_order_id uuid, p_hold_minutes integer`. The live-order branch verifies pending order, screening and authenticated owner and returns `reservation_id`, `status`, `hold_expires_at`.
+- Existing read policy was not absent for authenticated users: `screening_seats_read_authenticated` had unrestricted `USING (true)`. There was no anon SELECT grant/policy. The migration replaces the broad policy with public published/unlisted non-invite screening scope and adds anon/authenticated SELECT for safe seat layout metadata.
+- `public_screening_seats` is `security_invoker=true`, `security_barrier=true`; exposes seat layout and availability only. It does not expose reservation owner, ticket or payment-order identifiers.
+- `release_screening_seat_hold(uuid)` requires authenticated ownership and only changes `held` or `expired` reservations to `released`.
+- A service-role-only `live_payment_orders` transition trigger locks any attached reservation when an order changes pending→paid, confirms a still-held/unexpired reservation transactionally, and blocks fulfillment if the hold was expired/released. Orders without seat holds keep the existing flow.
+- SQL is transaction-wrapped and idempotent with rollback instructions. **Not applied** to staging or production.
+
+### 2. Pending order ID response
+
+**File:** `supabase/functions/process-live-payment/index.ts`  
+**Commit:** `85d2d3e996aee515c47d708499bd9ec778bd9456`  
+**Status:** SOURCE-COMPLETE / AWAITING-DEPLOYMENT-AND-RUNTIME-EVIDENCE.
+
+The external provider path now inserts the pending order with `.select("id").single()` and returns `order_id` alongside the existing checkout URL, reference and safe response fields. Order insertion failure remains fail-closed. Personal Wallet paid flow is unchanged; no fake payment success or Paystack activation was introduced.
+
+### 3. BuyTicket seat selection and recovery
+
+**File:** `src/pages/BuyTicket.tsx`  
+**Commit sequence:**
+- Inventory/reservation state, server expiry timer, RPC helpers and checkout order binding: `e69b46a1eb0ea3454da48ca6cb5dc97257713c3a`
+- Seat picker and accessible hold/retry presentation: `d618fa56652954b7a4a33918524bbe470022046c`
+- Prevent duplicate checkout while a hold is active: `255e5ca2f60299f85a354c7d751e5a071115370c`
+
+**Status:** SOURCE-COMPLETE / AWAITING-MIGRATION-APPLY-AND-RUNTIME-EVIDENCE.
+
+- Loads and validates `public_screening_seats`; offers optional seat selection to signed-in users for live screenings.
+- Creates a real pending external checkout order, then calls existing `reserve_screening_seat` with the returned `order_id`; it does not open provider checkout until the server confirms the hold.
+- Countdown uses server-returned `hold_expires_at`, with an explicit expired state and accessible status text.
+- `Release & Retry Seat Hold` invokes the new owner-authorized release RPC and requests a fresh hold against the still-pending order.
+- Guest checkout remains seatless because the verified reservation RPC requires `auth.uid()` and a user-owned pending order. Personal Wallet clears seat selection because that flow does not create a pending external order. Existing duplicate-submission lock and provider-disabled guard remain intact.
+- Source comments and UI unavailable-state copy identify migration `20261220020000_seat_hold_read_and_release.sql` as a runtime prerequisite.
+
+### Batch 5 source commit inventory
+
+| File | Commit SHA |
+| --- | --- |
+| `supabase/migrations/20261220020000_seat_hold_read_and_release.sql` (final) | `71ac3361f225381876f11ee4c81ff889af02bba9` |
+| `supabase/functions/process-live-payment/index.ts` | `85d2d3e996aee515c47d708499bd9ec778bd9456` |
+| `src/pages/BuyTicket.tsx` — hold/order wiring | `e69b46a1eb0ea3454da48ca6cb5dc97257713c3a` |
+| `src/pages/BuyTicket.tsx` — picker/presentation | `d618fa56652954b7a4a33918524bbe470022046c` |
+| `src/pages/BuyTicket.tsx` — checkout lock | `255e5ca2f60299f85a354c7d751e5a071115370c` |
+
+### Activation and evidence boundary
+
+- Both canonical Pages migration `20261220010000_canonical_pages_and_follows.sql` and Batch 5 seat-hold migration `20261220020000_seat_hold_read_and_release.sql` remain unapplied.
+- Updated `process-live-payment` Edge Function remains undeployed.
+- No staging project reference was supplied; no staging apply/dry-run was run. No production DDL/DML or migration-history mutation was run.
+- No local build/typecheck, disposable DB replay, RLS role matrix, payment simulation, authenticated runtime test or device test was run. Do not mark Batch 5 as runtime-certified.
+- Paystack remains `enabled: false`, `live: false`. No payment/refund/payout, provider activation, deployment, GitHub Actions workflow dispatch or Flutter file modification/deletion occurred.
+
+### Governance closeout commits
+
+- `docs/governance/STATE.md`: `3ee9879a6d9dc6de50aa9df670aeec8b7171c9d6`
+- `docs/governance/QUEUE.md`: `b5d1ca05f756d6fcbec6b5c9fbdacf411b149f61`
+- `docs/governance/LEDGER.md`: this entry's commit; final Batch 5 `main` HEAD is the resulting LEDGER commit SHA.
+
+Remaining queue is limited to migration apply approval plus staging Edge Function deployment/runtime validation, Paystack activation approval, and physical OTA/Flutter parity sign-off. This source closeout does not authorize production migration application or deployment.
