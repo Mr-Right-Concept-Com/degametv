@@ -1834,3 +1834,9 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - The source and DB pre-flight is complete at the read-only level. This tool session can inspect and write GitHub files and run read-only Supabase SQL, but it has no repository checkout/runtime shell or authorized test-user session. Therefore local T1/T2 and independent authenticated T4/T5 cannot be honestly executed here.
 - No product-code slice is marked PASS on the strength of source inspection or CI telemetry. Do not proceed through dependent slices under ADR-017 without their required exact-commit static, functional and runtime evidence.
 - No database DDL, migration-history edit, data mutation, provider activation, payment, refund, payout, deployment or customer communication occurred in this pre-flight.
+
+
+## 2026-12-20 — Repository governance observation
+
+- GitHub branch metadata reports `main.protected=false` with no required status checks. This does not alter the founder's main-only/one-file-per-commit mandate, but it means GitHub does not technically enforce that mandate. Treat direct writes as controlled operations; do not enable branch protection or change repository settings without explicit approval.
+- Pre-flight tool boundary remains: connected GitHub API and read-only Supabase SQL are available, but no repository checkout/runtime shell or authorized test-user session is available in this execution. Product slices remain HOLD until exact ADR-017 evidence can be produced.
