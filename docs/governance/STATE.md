@@ -2363,3 +2363,12 @@ The following already exist on `main`: `supabase/migrations/20261220030000_payme
 
 ### Verification and safety
 The storefront uses the existing `CanonicalPageOrganization` / `deferredCreatorPlatformService` contract and renders an explicit pending/unavailable state without fabricated Page or creator records. Migration `20261220010000_canonical_pages_and_follow_graph.sql` remains the explicit binding dependency for this route. Source commits were made individually on `main`. No production DB mutation, payment, provider activation, Edge Function deployment, workflow dispatch, build, typecheck, or device test was performed in this closeout. Source status is committed; runtime certification remains open.
+
+
+## 2026-12-21 — Obi execution continuation: live reaction authorization ordering
+
+- Obi step 4 (community interactions) source slice: `src/components/video/LiveReactions.tsx`, commit `1316b5ffd42b03b48a25238505c9e8981bef6927`.
+- Corrected ordering so the canonical `live_reactions` insert must succeed under database RLS before a realtime reaction broadcast is emitted. This prevents a rejected/unauthorized database write from still producing a visible broadcast.
+- Realtime animation is explicitly best-effort after persistence; durable database/feed state remains authoritative. Added explicit button type and accessible reaction labels.
+- T1 exact-main read-back PASS. T2 build/typecheck/tests NOT RUN. T3/PG policy behavior NOT RE-QUERIED in this slice. T4/T5 community moderation, rate limiting, multi-guest, realtime delivery and device behavior NOT TESTED.
+- This is a narrow hardening slice, not completion of Obi step 4 or the 22-step journey. No schema, production data, provider, payment, deployment or workflow was changed.
