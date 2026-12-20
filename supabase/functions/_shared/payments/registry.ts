@@ -40,8 +40,8 @@ export async function loadPaymentProviderRegistry(
   return [{
    id:String(row.id),provider_key:secret.provider_key,enabled:true,is_live:secret.is_live===true,
    priority:Number.isInteger(row.priority)?Number(row.priority):10000,
-   supported_currencies:Array.isArray(row.supported_currencies)&&row.supported_currencies.length?row.supported_currencies.filter((v):v is string=>typeof v==="string"):Array.isArray(settings.supported_currencies)?settings.supported_currencies.filter((v):v is string=>typeof v==="string"):[],
-   supported_regions:Array.isArray(row.supported_regions)&&row.supported_regions.length?row.supported_regions.filter((v):v is string=>typeof v==="string"):Array.isArray(settings.supported_regions)?settings.supported_regions.filter((v):v is string=>typeof v==="string"):[],
+   supported_currencies:Array.isArray(settings.supported_currencies)?settings.supported_currencies.filter((v):v is string=>typeof v==="string"):Array.isArray(row.supported_currencies)?row.supported_currencies.filter((v):v is string=>typeof v==="string"):[],
+   supported_regions:Array.isArray(settings.supported_regions)?settings.supported_regions.filter((v):v is string=>typeof v==="string"):Array.isArray(row.supported_regions)?row.supported_regions.filter((v):v is string=>typeof v==="string"):[],
    health_status:String(row.health_status),base_url:String(secret.base_url??""),
    endpoints,settings,credential:secret.credential,
    webhook_secret:typeof secret.webhook_secret==="string"?secret.webhook_secret:"",
