@@ -1867,3 +1867,12 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 - Deployment: Supabase function resolve-live-stream-screening ACTIVE version 4, verify_jwt=false, read back with get_edge_function. Handler-level Auth validation remains in source; no privileged access is available without a valid Auth user.
 - T1 PASS. T2 static/typecheck gates PASS on workflow 363 / 50654201582; full exact-commit runtime replay pending. T3/PG NOT APPLICABLE; no database contract or schema change. T4/T5 NOT TESTED pending isolated authenticated positive/negative path.
 - No production DB DDL/data/grant/RLS/migration-history change; no payment, wallet, ticket or provider mutation.
+
+
+## 2026-12-20 — DEG-BASE-002 resolver isolated runtime evidence
+
+- Workflow 363 / run 50654201582 completed SUCCESS for source commit 9eb29aa09271921e80efe65d20f2b702bd20c4a1. All steps through isolated migration replay, SQL security tests, API/Auth and Edge Function serving, viewer wallet-to-playback journey, cleanup and evidence upload completed.
+- Test source commit bd1fef4771130cb922551173015b9ffc94050b0e asserts authenticated entitled viewer resolution returns the expected screeningId and isHost=false, and anonymous resolver access is denied (401/403). It continues through My Seats and live playback authorization. This is CI-run isolated functional/runtime telemetry only; under ADR-017 it is not independent acceptance authority.
+- Live PG read-only recheck via connected Supabase SQL: database postgres, PostgreSQL 17.6; live_streams SELECT granted only to service_role; user_ticket_entitlements has reloption security_invoker=true, SELECT granted to authenticated and service_role, no anon grant. No live DB writes.
+- Deployed Edge Function read-back: resolve-live-stream-screening ACTIVE v4, verify_jwt=false. Handler validates Authorization bearer via Supabase Auth getUser() before service-role lookup.
+- T1 exact-source/config read-back PASS. T2 static/typecheck CI telemetry PASS. T3/PG direct read-only security evidence PASS. T4/T5: isolated CI journey PASS as telemetry; independent ADR-017 functional/runtime verification NOT TESTED. Signed-in unentitled denial path is not yet asserted. No production DDL/data/grant/RLS/history, payment or provider mutation.
