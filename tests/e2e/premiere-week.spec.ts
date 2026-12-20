@@ -42,3 +42,30 @@ test('home discovery reports catalogue failure instead of a false empty state', 
   await expect(page.getByText('No premieres scheduled for the next seven days.')).toHaveCount(0);
   await expect(page.getByText('No upcoming screenings available yet')).toHaveCount(0);
 });
+
+
+test('confirmed checkout keeps receipt delivery pending until the email provider succeeds', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/functions/v1/payment-status', async route => {
+    attempts += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'paid',
+        email: 'viewer@example.invalid',
+        emailSent: attempts > 1,
+      }),
+    });
+  });
+
+  await page.goto('/payment/return?reference=DTV_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+  await expect(page.getByText('Payment is confirmed. Ticket email delivery is retrying; keep this reference.')).toBeVisible();
+  await expect(page.getByText('Your screening ticket and receipt have been sent to your email.')).toBeVisible({ timeout: 10000 });
+  expect(attempts).toBeGreaterThanOrEqual(2);
+});
+
+test('live-room recovery points to the canonical My Tickets tab', async ({ page }) => {
+  await page.goto('/live/watch/00000000-0000-4000-8000-000000000103');
+  await expect(page.getByRole('link', { name: 'Return to My Tickets' })).toHaveAttribute('href', '/dashboard?tab=tickets');
+});
