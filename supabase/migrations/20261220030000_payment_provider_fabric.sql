@@ -155,8 +155,8 @@ begin
   if v_id is null then raise exception 'payment_provider_not_registered' using errcode='P0002'; end if;
   if p_is_default then
     update public.service_provider_bindings
-      set is_default=false, updated_at=now(), updated_by=v_actor
-    where capability='payments' and id<>v_id and is_default=true;
+      set is_default=false, settings=coalesce(settings,'{}'::jsonb)||jsonb_build_object('is_default',false), updated_at=now(), updated_by=v_actor
+    where capability='payments' and id<>v_id and (is_default=true or settings->>'is_default'='true');
   end if;
   insert into public.audit_logs(user_id,action,entity_type,entity_id,new_data)
   values(v_actor,'payment_provider.routing_updated','service_provider',v_id,
