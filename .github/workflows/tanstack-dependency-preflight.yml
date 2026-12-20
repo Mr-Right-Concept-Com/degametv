@@ -27,6 +27,7 @@ on:
       - tests/e2e/demo-catalogue-journeys.spec.ts
       - tests/fixtures/demo-catalogue.ts
       - playwright.config.ts
+      - .github/workflows/tanstack-dependency-preflight.yml
 
 permissions:
   contents: write
