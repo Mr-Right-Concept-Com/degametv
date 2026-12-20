@@ -1640,3 +1640,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - **Stage 1:** OPEN. Full 82-route component acceptance, Expo/device acceptance, exact remote migration SQL/hash mapping, deployed/source Edge Function content/behavior parity, provider behavior, and canonical domain/runtime proof remain unresolved.
 - **Stage 2:** PARTIAL. Pass-list source is present; discovery query logic has this targeted correction. Demo catalogue E2E remains unexecuted; real purchase/provider confirmation/pass issuance/receipt/claim/protected entry remains blocked by zero upcoming/live events, zero entitlement rows, and disabled/non-live payment binding. Do not report Stages 1–2 closed.
 - **Next:** run focused regression and project checks in an authorized local/runtime environment, then continue the ordered baseline and viewer acceptance work. No Stage 3 gate is opened by this slice.
+
+
+## 2026-12-20 — 51-function source parity and discovery E2E follow-up
+
+- **Edge Functions:** current canonical Supabase inventory is 51/51 ACTIVE; current Git tree has 51 function entrypoints; deployed and source slug sets match exactly. Each deployed entrypoint was retrieved and compared directly with the matching GitHub `main` source: **51/51 exact text matches**. This does not prove compiled bundle/shared-dependency hash parity or runtime behavior.
+- **Viewer discovery:** code fix commit `1172e30449c0fefdb13c03eac9281c7221e5759b` separates currently-live events from the 12-hour recent-premiere window. Exact source read-back passed; PG confirmed all queried catalogue columns exist.
+- **Playwright result:** run `50583637733` passed build, typecheck and Nitro SSR/PWA smoke, but demo discovery test failed because a locator matched three rendered instances. Fixed test selectors in `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`; exact source read-back passed. Follow-up run `50583853822` was queued at the time of this update; no test pass is claimed.
+- **Production read-back:** 0 current live catalogue rows, 0 upcoming rows, 0 visible entitlements. Payment provider remains disabled/non-live. No production DDL, data, payment or provider mutation.
+- **Stage 1:** OPEN; route/component audit, full Expo/device acceptance, migration SQL/hash mapping, bundle/shared dependency parity, provider behavior and domain/runtime proof remain incomplete.
+- **Stage 2:** PARTIAL; source changes are not equivalent to completed discovery-to-checkout-to-entry. E2E follow-up pending and real provider/event prerequisites absent.
