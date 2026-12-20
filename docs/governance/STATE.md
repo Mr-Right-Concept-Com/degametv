@@ -1675,3 +1675,10 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - The live-ticket-claim migration candidate differs by one character/formatting; semantic equivalence is not certified.
 - The creator self-publish context-validation migration body (9,756 chars) is substantially larger than its closest local candidate (6,080 chars); the current live function is 7,661 chars. Requires detailed review.
 - This confirms migration source reconciliation cannot be closed from name/version matches alone. No migration/DDL/data changes.
+
+
+## 2026-12-20 — Migration SQL blob-hash classification
+
+- Byte-level comparison of all 283 remote ledger statement bodies against all 310 local SQL Git blobs: 152 exact local blob matches; 131 remote bodies have no exact local blob match. All 131 are named rows. Exact non-match does not alone establish semantic divergence; each needs semantic classification.
+- 4 candidate-name ambiguities remain. Name/version mapping: 263 unique name candidates, 146 exact prefixes and 117 differing prefixes. No live migration history or files changed.
+- Stage 1 migration reconciliation remains OPEN; do not close until all 131 non-exact bodies and ambiguous candidates are reviewed.
