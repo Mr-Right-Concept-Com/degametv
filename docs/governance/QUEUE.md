@@ -1277,3 +1277,12 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - The live-room resolver is ACTIVE v4 with gateway verify_jwt=false; the function itself validates the Bearer session with Auth getUser() before privileged reads. Workflow 363 passed its isolated journey telemetry, but independent ADR-017 T4/T5 are NOT TESTED and signed-in unentitled denial remains absent. DEG-BASE-002 remains open.
 - Batch 1 matrix and 22-step Obi status are locked in the STATE.md pre-flight addendum. Screen 1/2/3 and Obi viewer-to-ticket slices remain PARTIAL; screen 4 is PARTIAL and dependent on resolver negative-path acceptance. No source feature slice was completed in this tool session.
 - Tool boundary: GitHub source/control read/write and read-only Supabase SQL are available; no repository checkout/runtime shell or authorized test-user session is available. Local T1/T2 and independent authenticated T4/T5 cannot be run here. Do not label code slices PASS or bypass ADR-017. No product code, DB DDL/data, migration history, provider binding, payment, refund, payout or production deployment was changed.
+
+
+## 2026-12-20 — High-velocity Batch 1 execution disposition
+
+- Slice 1: SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Existing resolver validates the bearer session with Auth getUser(), scopes entitlement reads through the security-invoker view, and returns 403 when no entitlement is visible. Independent signed-in-unentitled test still required.
+- Slice 2: SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Commit `cfc41040cd69c154abf4f5fd28ba6721387178d2` adds explicit `PASS_REQUIRED`, `PASS_REVOKED`, `PASS_EXPIRED`, and `PASS_INACTIVE` denial codes. Exact source read-back completed; runtime not run.
+- Slices 3–12: HOLD / NOT STARTED. Do not infer API/UI, event identity, checkout, native parity, playback/community/gifts or membership completion from existing partial surfaces. Implement after targeted source/DB contract inspection and produce per-slice commits.
+- The 12-slice high-velocity target was not met in this tool run. No slice is CERTIFIED/PASS. Paystack binding remains disabled/non-live/unknown.
+- Available execution boundary: GitHub API source read/write and read-only Supabase SQL. No checkout/runtime shell or authorized test JWT; consolidated exact-commit ADR-017 commands must be run in founder-controlled runtime before certification.
