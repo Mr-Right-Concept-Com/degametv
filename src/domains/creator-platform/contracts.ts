@@ -50,6 +50,17 @@ export interface OrganizationPageAdapter {
   getForCurrentUser(): Promise<ServiceResult<CanonicalPageOrganization>>;
 }
 
+/** Safe placeholder state for legacy Studio workspaces until the canonical Page adapter is deployed. */
+export function pendingOrganizationPageBinding(studioAccountId: string | null): OrganizationPageBinding {
+  return {
+    studioAccountId,
+    page: {
+      status: "pending",
+      reason: "Canonical Page identity is awaiting the approved Page schema and read adapter. Existing Studio account data remains the only verified organization context.",
+    },
+  };
+}
+
 export type StudioRole = "owner" | "admin" | "producer" | "manager" | "editor" | "live_operator" | "accountant" | "analyst" | "member";
 export type PageCapability = "page.manage" | "page.publish" | "page.live.manage" | "page.finance.read" | "page.analytics.read" | "page.members.manage";
 
