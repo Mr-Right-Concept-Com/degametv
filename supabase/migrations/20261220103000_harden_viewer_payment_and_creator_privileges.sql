@@ -10,6 +10,21 @@ REVOKE ALL ON FUNCTION public.escalate_breached_support_tickets(integer)
 GRANT EXECUTE ON FUNCTION public.escalate_breached_support_tickets(integer) TO service_role;
 REVOKE ALL ON TABLE public.payment_refunds FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON TABLE public.platform_security_alerts FROM PUBLIC, anon, authenticated;
+
+-- Withdrawal bank coordinates and Vault references are not browser-readable.
+REVOKE ALL ON TABLE public.withdrawal_requests FROM PUBLIC, anon, authenticated;
+REVOKE SELECT (account_name,account_number,account_secret_ref,payout_provider_key,payout_reference,
+  admin_note,failure_reason,approved_by,processing_by,rejected_by,fx_provider,fx_rate,fx_timestamp,
+  original_currency,creator_base_currency,platform_base_currency,settlement_currency,payout_currency,
+  approved_at,processing_at,paid_at,rejected_at)
+  ON TABLE public.withdrawal_requests FROM PUBLIC, anon, authenticated;
+GRANT SELECT (id,user_id,amount,currency,bank_country,bank_name,status,created_at,updated_at)
+  ON TABLE public.withdrawal_requests TO authenticated;
+
+REVOKE ALL ON FUNCTION public.accept_studio_invitation(uuid,uuid,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.accept_studio_invitation(uuid,uuid,text) TO service_role;
+
 REVOKE ALL ON FUNCTION public.get_media_worker_secret() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_media_worker_secret() TO service_role;
 REVOKE ALL ON FUNCTION public.get_media_transcoder_callback_secret() FROM PUBLIC, anon, authenticated;

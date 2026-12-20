@@ -7,6 +7,7 @@ declare
   v_view text;
   v_definition text;
   v_policy_count integer;
+  v_anon_definer text;
 begin
   -- Personal stored-value wallet: owner-keyed accounts, non-negative balances,
   -- and immutable client-side ledger access. Creator earnings stay separate.
