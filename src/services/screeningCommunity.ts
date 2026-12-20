@@ -96,23 +96,19 @@ export type ScreeningRoomResolution = {
   reason?: 'unlinked' | 'screening_missing' | 'ownership_mismatch';
 };
 
-/** Resolves only through live_streams.screening_id -> screenings.id -> content.creator_id. */
-export async function resolveLiveStreamScreening(streamId: string, userId?: string | null): Promise<ScreeningRoomResolution> {
-  const { data: stream, error: streamError } = await supabase
-    .from('live_streams').select('creator_id,screening_id').eq('id', streamId).maybeSingle();
-  if (streamError) throw new Error(streamError.message);
-  if (!stream?.screening_id) return { screeningId: null, isHost: false, reason: 'unlinked' };
-
-  const { data: screening, error: screeningError } = await supabase
-    .from('screenings').select('id,content_id').eq('id', stream.screening_id).maybeSingle();
-  if (screeningError) throw new Error(screeningError.message);
-  if (!screening) return { screeningId: null, isHost: false, reason: 'screening_missing' };
-
-  const { data: content, error: contentError } = await supabase
-    .from('content').select('creator_id').eq('id', screening.content_id).maybeSingle();
-  if (contentError) throw new Error(contentError.message);
-  if (!content?.creator_id || content.creator_id !== stream.creator_id) {
-    return { screeningId: null, isHost: false, reason: 'ownership_mismatch' };
+/** Resolves a live room through the authenticated server-side resolver.
+ * The browser never reads live_streams; viewers must hold an active canonical entitlement.
+ */
+export async function resolveLiveStreamScreening(streamId: string, _userId?: string | null): Promise<ScreeningRoomResolution> {
+  const { data, error } = await supabase.functions.invoke('resolve-live-stream-screening', {
+    body: { streamId },
+  });
+  if (error) throw new Error(error.message);
+  if (!data || typeof data !== 'object') throw new Error('Live room could not be resolved.');
+  const result = data as ScreeningRoomResolution;
+  if (result.screeningId !== null && typeof result.screeningId !== 'string') {
+    throw new Error('Live room resolver returned an invalid screening ID.');
   }
-  return { screeningId: screening.id, isHost: Boolean(userId && userId === content.creator_id) };
+  if (typeof result.isHost !== 'boolean') throw new Error('Live room resolver returned an invalid host flag.');
+  return result;
 }
