@@ -5,10 +5,10 @@ import { buildPaymentVerificationRequest, parsePaymentVerificationResponse } fro
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "npm:zod@3.25.76";
 const allowTestPaymentProviders = allowsTestPaymentProviders({
-  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
-  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
-  runtimeUrl: Deno.env.get("SUPABASE_URL"),
-  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
+  runtimeUrl: Deno.env.get("SUPABASE_URL") ?? null,
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
 });
 
 const schema=z.object({reference:z.string().min(20).max(80).regex(/^DTV(?:L|G|W)?_[A-Za-z0-9]+$/)}).strict();
@@ -82,7 +82,7 @@ serve(async(req:Request)=>{
  if(req.method!=="POST")return json(405,{error:"Method not allowed."});
  const parsed=schema.safeParse(await req.json().catch(()=>null));
  if(!parsed.success)return json(400,{error:"A valid payment reference is required."});
- const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ const url=Deno.env.get("SUPABASE_URL") ?? null,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!service)return json(503,{error:"Payment status is temporarily unavailable."});
  try{
   const admin=createServiceClient(url,service);
