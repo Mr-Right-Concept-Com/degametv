@@ -74,6 +74,12 @@ test("platform administrator can navigate protected admin file routes", async ({
   await page.goto("/admin/godmode");
   await expect(page).toHaveURL(/\/admin\/godmode$/);
   await expect(page.locator("main")).toBeVisible();
+
+  for (const path of ["/admin/users", "/admin/screenings", "/admin/tickets", "/admin/filmmaker-applications", "/admin/studio-applications"]) {
+    await page.goto(path);
+    await expect(page).not.toHaveURL(/\/auth(?:\?|$)/);
+    await expect(page.locator("main")).toBeVisible();
+  }
 });
 
 
