@@ -2310,3 +2310,24 @@ No production DDL/DML, migration apply/history repair, Edge Function deployment,
 6. Run the full Deno type-check/build/tests and approved disposable/staging E2E suite. No staging project was supplied and no full native/device/provider sandbox run was performed.
 
 **Current state:** all incremental repository migrations are reconciled to the live DB. Several backend callers and durable push infrastructure are now deployed. External provider operations and native/device certification are not yet operational and must not be represented as complete.
+
+
+## BATCH 12 — PROVIDER SANDBOX PREPARATION AND TEST FINDINGS (2026-12-20)
+
+- Added a strict sandbox-only provider test path: provider control refuses a binding in live mode and resolves only the test Vault credential.
+- Added configurable provider health response matching (`health_success_path`, `health_success_value`, `health_success_type`) so providers with different successful response envelopes can be tested without generic HTTP-200 assumptions.
+- Configured test-mode runtime endpoint maps for Paystack, Stripe, Flutterwave and Resend. All remain disabled and `is_live=false`.
+- Executed four read-only external sandbox GET probes using Vault test credentials without exposing credential values:
+  - Paystack: HTTP 401, invalid key.
+  - Stripe: HTTP 401.
+  - Flutterwave: HTTP 401, invalid authorization key.
+  - Resend: HTTP 400, API key invalid.
+- Mobile Money remains unconfigured: no test credential reference, base URL or vendor-specific endpoint contract.
+- Marked the four rejected providers unhealthy with sanitized reasons. No provider was enabled and no secret was changed.
+- Corrected Paystack SHA-512 webhook verification: the legacy `SHA-512` setting previously fell through to SHA-256. Added Paystack, Stripe and Flutterwave signature contract tests.
+- Corrected Flutterwave verification endpoint configuration to the documented `/v3/transactions/verify_by_reference?tx_ref=...` contract.
+- Updated provider health handling in the payment adapter factory to use the same configured health matcher.
+- Deployed `admin-provider-control` v432, `payment-webhook` v468, `payment-status` v460 and `process-live-payment` v431.
+- Added provider health and payment contract suites to the manual release gate. The gate was not run in this session; source is deployed but the new tests and full Deno type-check remain uncertified.
+
+**Current provider disposition:** provider fabric is runtime-configurable and frontend-rebuild independent for existing adapters. Four currently registered test credentials are rejected; Mobile Money is unconfigured; 17 other capability families have no provider binding. No vendor is certified ready for checkout or delivery until valid sandbox credentials, webhook secrets and operation-level tests pass.
