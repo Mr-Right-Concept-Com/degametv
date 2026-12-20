@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from "@/lib/routing/router-compat";
 import { useAuth } from '@/hooks/useAuth';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -78,6 +78,7 @@ export default function BuyTicket() {
   const [walletBalanceLoadError, setWalletBalanceLoadError] = useState(false);
   const [walletBalanceReloadKey, setWalletBalanceReloadKey] = useState(0);
   const [processing, setProcessing] = useState(false);
+  const paymentAttemptRef = useRef(false);
   const [paymentError, setPaymentError] = useState('');
   const [screening, setScreening] = useState<Screening | null>(null);
   const [loadingScreening, setLoadingScreening] = useState(true);
@@ -402,7 +403,8 @@ export default function BuyTicket() {
   };
 
   const handlePayment = async () => {
-    if (!selectedPayment) return;
+    if (!selectedPayment || paymentAttemptRef.current) return;
+    paymentAttemptRef.current = true;
     setPaymentError('');
     const walletCheckout = selectedPayment === 'personal_wallet';
     const emailCheck = emailSchema.safeParse(walletCheckout ? (user?.email ?? email) : email);
@@ -478,7 +480,7 @@ export default function BuyTicket() {
       if (localCurrency) sessionStorage.setItem('degame_checkout_currency', localCurrency);
       window.location.assign(data.authorizationUrl);
     } catch { setPaymentError('Could not reach payment service. No charge was made.'); }
-    finally { setProcessing(false); }
+    finally { paymentAttemptRef.current = false; setProcessing(false); }
   };
 
   return (
@@ -725,7 +727,7 @@ export default function BuyTicket() {
                   )}
                   {!paymentMethodsLoading && !paymentMethodsLoadError && eligiblePaymentMethods.length === 0 && (
                     <div role="status" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-muted-foreground">
-                      No external payment method is currently enabled for this screening and currency.
+                      No external payment provider is currently enabled for this screening and currency. Checkout is unavailable; no payment has been attempted and no pass has been issued. Retry after provider availability is restored or use an eligible existing wallet balance.
                     </div>
                   )}
                   {eligiblePaymentMethods.map((m) => (
