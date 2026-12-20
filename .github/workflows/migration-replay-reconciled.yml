@@ -84,6 +84,14 @@ jobs:
 
       - name: Verify isolated payment-mode guard
         run: node --test tests/unit/payment-provider-mode.test.mjs
+
+      - name: Type-check the DeGame application
+        run: npm run typecheck
+
+      - name: Syntax-check isolated viewer journey providers
+        run: |
+          node --check scripts/ci/degame-playback-provider.mjs
+          node --check tests/integration/viewer-wallet-playback.mjs
       - name: Start the isolated Supabase stack
         run: supabase start
       - name: Replay baseline and forward migrations
@@ -94,34 +102,23 @@ jobs:
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
-          identity="$(psql "$DB_URL" -v ON_ERROR_STOP=1 -Atqc "SELECT current_user || '|' || pg_get_userbyid(c.relowner) FROM pg_class c WHERE c.oid = to_regclass('storage.objects')")"
-          if [ -z "$identity" ]; then
-            echo "::error::The isolated database does not expose storage.objects; refusing to guess a schema owner."
+          storage_container="$(docker ps -a --filter "name=supabase_storage" --format '{{.Names}}' | head -n 1)"
+          if [ -z "$storage_container" ]; then
+            echo "::error::The isolated Supabase Storage container was not found."
             exit 1
           fi
-          IFS='|' read -r db_user storage_owner <<< "$identity"
-          for role in "$db_user" "$storage_owner"; do
-            if [[ ! "$role" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
-              echo "::error::Could not safely resolve isolated database role identity."
-              exit 1
-            fi
-          done
-          echo "Applying local-only Storage compatibility metadata (database role: $db_user; table owner: $storage_owner)."
-          if [ "$db_user" = "$storage_owner" ]; then
-            psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
-          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
-          SQL
-          else
-            psql "$DB_URL" -v ON_ERROR_STOP=1 <<SQL
-          GRANT "$storage_owner" TO "$db_user";
-          SET ROLE "$storage_owner";
-          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
-          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
-          RESET ROLE;
-          REVOKE "$storage_owner" FROM "$db_user";
-          SQL
+          storage_db_uri="$(docker inspect "$storage_container" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^PGRST_DB_URI=//p' | head -n 1)"
+          if [ -z "$storage_db_uri" ]; then
+            echo "::error::The isolated Storage container did not expose PGRST_DB_URI."
+            exit 1
           fi
+          storage_admin_db_url="$(STORAGE_DB_URI="$storage_db_uri" DB_URL="$DB_URL" node -e 'const storage = new URL(process.env.STORAGE_DB_URI); const db = new URL(process.env.DB_URL); storage.hostname = db.hostname; storage.port = db.port; storage.pathname = db.pathname; process.stdout.write(storage.toString());')"
+          echo "::add-mask::$storage_db_uri"
+          echo "::add-mask::$storage_admin_db_url"
+          psql "$storage_admin_db_url" -v ON_ERROR_STOP=1 <<'SQL'
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+          ALTER TABLE storage.objects ADD COLUMN IF NOT EXISTS is_delete_marker boolean NOT NULL DEFAULT false;
+          SQL
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
           ALTER TABLE public.service_provider_bindings
             DROP CONSTRAINT IF EXISTS service_provider_bindings_base_url_check;
