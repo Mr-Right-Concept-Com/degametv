@@ -1,5 +1,13 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
+
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
 
 const corsHeaders={
  "Access-Control-Allow-Origin":"*",
@@ -11,6 +19,7 @@ const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.string
 type PlaybackProvider = {
  id: string;
  provider_key: string;
+  is_live: boolean;
  base_url: string;
  credential: string;
  endpoints: Record<string, unknown>;
@@ -23,6 +32,7 @@ const isStringArray=(value:unknown):value is string[] =>
 const isPlaybackProvider=(value:unknown):value is PlaybackProvider =>
  isRecord(value)&&typeof value.id==="string"&&typeof value.provider_key==="string"&&
  typeof value.base_url==="string"&&typeof value.credential==="string"&&
+  providerMatchesRuntimeMode(value.is_live,allowTestPaymentProviders)&&
  isRecord(value.endpoints)&&isRecord(value.settings);
 
 const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,"0")).join("");
