@@ -23,6 +23,19 @@ INSERT INTO auth.users (
 )
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO auth.identities (provider_id,user_id,identity_data,provider,email,created_at,updated_at)
+VALUES (
+  '00000000-0000-4000-8000-000000000001',
+  '00000000-0000-4000-8000-000000000001',
+  '{"sub":"00000000-0000-4000-8000-000000000001","email":"ci-super-admin@example.invalid","email_verified":true}'::jsonb,
+  'email',
+  'ci-super-admin@example.invalid',
+  now(),
+  now()
+)
+ON CONFLICT (provider_id,provider) DO UPDATE
+SET user_id=EXCLUDED.user_id,identity_data=EXCLUDED.identity_data,email=EXCLUDED.email,updated_at=now();
+
 INSERT INTO public.user_roles (user_id, role)
 SELECT '00000000-0000-4000-8000-000000000001', 'super_admin'
 WHERE NOT EXISTS (
@@ -96,6 +109,19 @@ SET encrypted_password = EXCLUDED.encrypted_password,
     email_confirmed_at = EXCLUDED.email_confirmed_at,
     raw_user_meta_data = EXCLUDED.raw_user_meta_data,
     updated_at = now();
+
+INSERT INTO auth.identities (provider_id,user_id,identity_data,provider,email,created_at,updated_at)
+VALUES (
+  '00000000-0000-4000-8000-000000000002',
+  '00000000-0000-4000-8000-000000000002',
+  '{"sub":"00000000-0000-4000-8000-000000000002","email":"ci-viewer@example.invalid","email_verified":true}'::jsonb,
+  'email',
+  'ci-viewer@example.invalid',
+  now(),
+  now()
+)
+ON CONFLICT (provider_id,provider) DO UPDATE
+SET user_id=EXCLUDED.user_id,identity_data=EXCLUDED.identity_data,email=EXCLUDED.email,updated_at=now();
 
 INSERT INTO public.tenants (id, name, slug, type)
 VALUES (

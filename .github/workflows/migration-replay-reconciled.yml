@@ -228,6 +228,17 @@ jobs:
             echo "::error::Supabase Auth did not become schema-ready after the local database replay."
             exit 1
           fi
+          login_body='{"email":"ci-viewer@example.invalid","password":"ci-viewer-only-2026-12-20"}'
+          login_status="$(curl -sS -o "$RUNNER_TEMP/degame-auth-login.json" -w '%{http_code}' "$API_URL/auth/v1/token?grant_type=password" -H "apikey: $ANON_KEY" -H "Content-Type: application/json" --data "$login_body" || true)"
+          if [ "$login_status" != "200" ]; then
+            echo "::error::Supabase Auth password-grant probe failed (HTTP $login_status)."
+            cat "$RUNNER_TEMP/degame-auth-login.json" || true
+            if [ -n "$auth_container" ]; then docker logs "$auth_container" --tail=160 || true; fi
+            psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "SELECT to_regclass('auth.users') AS users, to_regclass('auth.identities') AS identities;"
+            psql "$DB_URL" -X -v ON_ERROR_STOP=1 -c "SELECT provider,provider_id,user_id,email FROM auth.identities WHERE user_id='00000000-0000-4000-8000-000000000002'::uuid;"
+            exit 1
+          fi
+          echo "Supabase Auth password-grant probe passed."
 
       - name: Serve DeGame public viewer APIs
         if: ${{ success() }}
