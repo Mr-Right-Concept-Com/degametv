@@ -1926,3 +1926,18 @@ Acceptance: desktop/mobile reference fidelity, real canonical data/actions, serv
 ### Unshipped scope
 - Slices 5, 6, 7, 8, 10, 11, 12 remain HOLD pending confirmed canonical contracts and complete source wiring. Existing partial UI/services are not counted as full slice completion.
 - Runtime T1/T2/T4/T5 not run in this tool execution. No deploy, DB mutation, provider activation, payment, refund or payout. Paystack remains disabled.
+
+
+## BATCH1D-PAGE-FOLLOW-PROPOSAL — Review-only contract specification
+- **Status:** PROPOSAL COMMITTED; NOT APPLIED.
+- **File:** `docs/proposals/canonical_pages_and_follows.sql`.
+- **Commit:** `22a7709721d597843463f8b208ef325ff4faf1da`.
+- **Scope:** Canonical Page/Organization identity; owner/admin/editor/member roles and revocation; user-to-creator/Page follow graph; proposed security-invoker catalogue view extensions for organizer and creator display identity.
+- **Safety:** SQL statements are commented and explicitly non-executable pending live FK/view reconciliation, disposable-database tests and approval. No production DDL/DML or migration-history mutation occurred.
+- **Batch 1D source disposition:** Slices 6, 7, 8, 10 and 12 were not changed and remain NOT SOURCE-COMPLETE. Slices 5 and 11 await approval and application of the identity/follow contract. No ADR-017 runtime evidence was generated.
+- **Financial/provider boundary:** Paystack remains disabled; no simulated payment, refund, payout or provider activation.
+
+## BATCH1D-GOVERNANCE — Control document synchronization
+- `docs/governance/STATE.md`: `33af97e891c1e3732bcfcf4e36a5a3a037e90e12`.
+- `docs/governance/QUEUE.md`: `31750181e4d5015c18e3a9aa5129f502984c96b5`.
+- This ledger update is committed separately after the STATE and QUEUE updates; exact final main HEAD is to be read back after this commit.
