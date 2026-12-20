@@ -33,6 +33,7 @@ export type CanonicalRefund = {
   amountMinor: number;
   currency: string;
   reason: string;
+  providerTransactionId?: string | null;
 };
 export type RefundResult = {
   accepted: boolean;
