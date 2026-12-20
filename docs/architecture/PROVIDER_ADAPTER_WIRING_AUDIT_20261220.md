@@ -38,3 +38,34 @@ No adapter was connected in this audit. This is deliberate: each candidate needs
 - Production DB, secrets, provider enablement and live traffic: unchanged.
 
 **Disposition:** all seven adapters remain `UNWIRED-NO-CALLER` until a verified caller is implemented and tested. Do not report any of these capabilities as operational solely because the adapter source exists.
+
+
+## Batch 11 — updated wiring and deployment status
+
+This section supersedes the original `UNWIRED-NO-CALLER` disposition where a caller was subsequently implemented.
+
+| Adapter | Current caller / control path | Source and deployment status | Live operational status |
+|---|---|---|---|
+| FX | `convert-currency` invokes `getFxQuote` using the Vault-backed service-provider runtime config and existing FX cache. | Wired; Edge Function deployed (version 467). | No active `fx_rates` binding. Endpoint fails closed with 503 until a healthy provider is configured. |
+| CDN | `get-playback-url` optionally invokes `executeCdnOperation(..., "signed_url")` after ticket/session authorization. It validates HTTPS, configured delivery-origin allowlist and expiry bounds. | Wired; Edge Function deployed (version 478). Admin provider control now requires the matching `signed_url` endpoint. | No active CDN binding; current video-delivery URL remains the path when CDN is not required. |
+| DRM | `get-playback-url` optionally invokes `requestDrmLicense` only after entitlement and playback-session authorization. Required DRM metadata fails closed when no healthy DRM provider exists. | Wired; Edge Function deployed (version 478). | No active DRM binding and no DRM-required content was runtime-tested. |
+| Push | `register-push-device`, `user_push_devices`, `push_delivery_outbox`, per-device attempts, `dispatch-push-notifications`, and the event-notification enqueue trigger. | Wired and deployed. The worker is scheduled every minute and its recent cron runs succeeded. Push dispatch requires a configured idempotency header. | No push provider binding and no registered devices; no real push has been sent. Native token registration requires a built device app with APNs/FCM credentials. |
+| SMS | Admin provider control validates the adapter's `send` operation and requires an idempotency header. | Provider control is wired; no business caller. | Not operational. A verified phone-number and explicit SMS-consent contract is still required. |
+| Geolocation | Existing playback/country rules continue to use the trusted request country header. | No external adapter caller added. | Not wired to an external provider. IP data is not sent to a third party without a privacy/retention contract. |
+| Analytics | First-party analytics read paths remain in place. | No external adapter caller added. | Not wired to an external provider. Consent, event governance and an idempotent ingestion outbox are still required. |
+
+### Media pipeline capability registry
+
+The provider registry, shared capability type, and admin provider control now recognize `media_storage`, `media_scanner`, and `media_transcoder`. Admin configuration validates the required operation endpoints and prevents disabling/removing these bindings while media jobs are active. No media provider bindings or credentials are configured, so the media worker can idle safely but cannot process real uploads until these services are configured and health-tested.
+
+### Runtime and safety evidence
+
+- 57 Edge Functions are currently deployed and active.
+- Updated FX, playback, provider-control, push-registration and push-dispatch functions deployed successfully.
+- The push worker's one-minute cron schedule is active; recent executions returned successfully with an empty queue.
+- The provider registry contains no enabled operational bindings for payments, email, FX, media, CDN/DRM, push, SMS, geolocation or external analytics.
+- No provider was enabled, no live payment/refund/payout was executed, and no provider credential was changed.
+- The previous full Deno type-check failed on playback-expiry narrowing and optional runtime environment values. Those source issues were corrected; the full type-check was not rerun.
+- No real provider sandbox call, push delivery, SMS delivery, external analytics ingestion, or native-device test was performed.
+
+**Current disposition:** FX, CDN, DRM and push now have real source-level callers and deployed control paths. Only FX has a deployed caller that can run without optional playback metadata; all four remain externally non-operational until their provider bindings and credentials are configured and tested. SMS, geolocation and external analytics remain intentionally unwired pending their identity/consent contracts.
