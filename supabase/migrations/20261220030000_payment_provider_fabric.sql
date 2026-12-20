@@ -17,14 +17,6 @@ alter table public.service_provider_bindings
   add constraint service_provider_bindings_config_public_object
   check (jsonb_typeof(config_public) = 'object');
 
-alter table public.service_provider_bindings
-  drop constraint if exists service_provider_bindings_supported_currencies_format;
-alter table public.service_provider_bindings
-  add constraint service_provider_bindings_supported_currencies_format
-  check (supported_currencies <@ array(
-    select upper(value) from unnest(supported_currencies) value
-  ));
-
 -- Day-one adapters are registered but deliberately disabled. Provider URLs,
 -- credentials and webhook secrets are supplied by an authorized administrator.
 insert into public.service_provider_bindings
