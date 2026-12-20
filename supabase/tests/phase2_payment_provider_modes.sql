@@ -21,6 +21,9 @@ BEGIN
   IF position('coalesce(current_setting(' IN guest_definition) = 0 THEN
     RAISE EXCEPTION 'payment order service-role guard must fail closed';
   END IF;
+  IF position('v_provider_mode=''test'' AND v_origin ~' IN guest_definition) = 0 THEN
+    RAISE EXCEPTION 'loopback checkout origins must be restricted to test-mode providers';
+  END IF;
   IF has_function_privilege('anon', guest_signature, 'EXECUTE')
      OR has_function_privilege('authenticated', guest_signature, 'EXECUTE')
      OR NOT has_function_privilege('service_role', guest_signature, 'EXECUTE') THEN
