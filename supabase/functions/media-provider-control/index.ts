@@ -59,7 +59,7 @@ Deno.serve(async req=>{
   if(p.action==="stop_live"){
    const streamResult=p.streamId
     ? await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,lifecycle_status,actual_ended_at").eq("id",p.streamId).eq("creator_id",user.id).maybeSingle()
-    : await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,actual_ended_at").eq("screening_id",p.screeningId!).eq("creator_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    : await db.from("live_streams").select("id,creator_id,screening_id,metadata,status,lifecycle_status,actual_ended_at").eq("screening_id",p.screeningId!).eq("creator_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
    const {data:stream,error}=streamResult;
    if(error||!stream)return json({error:"Live stream not found."},404);
    if(stream.status==="ended"&&stream.actual_ended_at){
@@ -88,6 +88,7 @@ Deno.serve(async req=>{
     .select("id").maybeSingle();
    if(endingError)return json({error:"Broadcast state could not be locked for termination."},503);
    if(!endingStream)return json({error:"Broadcast state changed before termination. Refresh and try again."},409);
+   const restoreLiveState=async()=>{await db.from("live_streams").update({lifecycle_status:stream.lifecycle_status,updated_at:new Date().toISOString()}).eq("id",stream.id).eq("creator_id",user.id).eq("status","live").eq("lifecycle_status","ENDING");};
    const [{data:binding},{data:secrets}]=await Promise.all([
     db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",stream.metadata?.provider).maybeSingle(),
     db.rpc("get_service_provider_admin_secret",{p_capability:"live_streaming",p_provider_key:stream.metadata?.provider})
@@ -95,9 +96,11 @@ Deno.serve(async req=>{
    const vault=Array.isArray(secrets)?secrets[0]:null,mode=stream.metadata?.provider_mode==="live"?"live":"test";
    const credential=mode==="live"?(vault?.live_credential||vault?.test_credential):(vault?.test_credential||vault?.live_credential);
    const stopProviderValue=binding?{...binding,credential}:null;
-   if(!isMediaProvider(stopProviderValue)||typeof stopProviderValue.endpoints.live_stop!=="string")return json({error:"The provider that created this stream is no longer configured. Restore its Vault binding to stop it safely."},503);
+   if(!isMediaProvider(stopProviderValue)||typeof stopProviderValue.endpoints.live_stop!=="string"){
+    await restoreLiveState();
+    return json({error:"The provider that created this stream is no longer configured. Restore its Vault binding to stop it safely."},503);
+   }
    const stopProvider=stopProviderValue;
-   const restoreLiveState=async()=>{await db.from("live_streams").update({lifecycle_status:stream.lifecycle_status,updated_at:new Date().toISOString()}).eq("id",stream.id).eq("creator_id",user.id).eq("status","live").eq("lifecycle_status","ENDING");};
    const response=await fetch(endpoint(stopProvider.base_url,stopProvider.endpoints.live_stop),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+stopProvider.credential},body:JSON.stringify({stream_id:stream.id,provider_reference:stream.metadata?.provider_reference}),signal:AbortSignal.timeout(15000)}).catch(()=>null);
    if(!response){await restoreLiveState();return json({error:"Provider termination request timed out or could not connect; the broadcast remains live."},502);}
    const result=await response.json().catch(()=>null);
