@@ -839,3 +839,12 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **Edge Function topology:** 51/51 deployed functions ACTIVE; 51 source entrypoints and exact slug-set parity. Bundle hash parity and behavioral parity remain unverified.
 - **Viewer path:** `GET /api/public/whats-on`, `GET /api/public/events/:id` and `GET /api/public/passes` are TanStack server routes. Pass API queries `user_ticket_entitlements` and deliberately omits ticket/watch codes. Expo Passes consumes generated API contract. Web dashboard separately reads screening tickets plus live-source entitlements; it is not a single normalized UI list yet. Demo catalogue fixtures intercept `public_screenings_catalog` in Playwright only; no test run is recorded.
 - **Acceptance status:** Stage 1 and Stage 2 remain open/partial. Full 82-route component audit, Expo physical-device acceptance, migration SQL/hash reconciliation, deployed/source function content parity, provider behavior, public-domain routing and real purchase-to-entry journey remain outstanding.
+
+
+## 2026-12-20 — Public discovery live-lifecycle query
+
+- `GET /api/public/whats-on` (`src/routes/api/public/whats-on.ts`) now reads active broadcasts separately from scheduled/upcoming and recent-past premieres. The live branch is based on `live_started_at IS NOT NULL`, `live_ended_at IS NULL`, and `cancelled_at IS NULL`; long-running broadcasts are not aged out by the 12-hour recent-premiere window.
+- Live IDs are excluded from upcoming and past arrays to avoid duplicate cards and false ended-state presentation.
+- Canonical catalogue schema columns were confirmed by read-only PostgreSQL. No DDL/data mutation.
+- Source commit `1172e30449c0fefdb13c03eac9281c7221e5759b`; exact blob SHA `1420c3e7efe8472bb0ce911e7beead41435adaab`.
+- Runtime/API/browser verification is NOT TESTED; current production catalogue contains no live/upcoming rows. This route is source-updated, not runtime-certified.
