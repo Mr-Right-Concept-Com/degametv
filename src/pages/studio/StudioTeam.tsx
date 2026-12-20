@@ -124,6 +124,7 @@ export default function StudioTeam() {
   // Team access is an entitlement of an approved Studio account, not a legacy paid Business tier.
   const canManageTeam = acct?.status === 'approved' && (acct.isOwner || acct.role === 'ADMIN');
   const canGrantAdmin = acct?.isOwner === true;
+  // Stored roles remain canonical; UI capabilities are derived without rewriting the membership role model.
   const active = members;
   const usedSeats = active.length + pendingInvitations.length;
 
