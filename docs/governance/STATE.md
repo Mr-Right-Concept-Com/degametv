@@ -1722,3 +1722,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Exact workflow `50638056562` (run 358) SUCCESS. Its `Run real isolated viewer wallet-to-playback journey` step PASS; the job completed SUCCESS. This covers authenticated wallet debit/ticket creation, entitlement, My Seats, secure VOD playback, guest live checkout/provider confirmation, receipt/claim, authenticated My Seats and live entry, plus negative analytics access checks.
 - T1: PASS (source and migration read-back). T2: PASS (exact-push workflow run). T3/PG: PASS on disposable local replay, migration replay, DB lint and SQL security tests; no production DB changes. T4/T5: PASS for the integrated authenticated viewer journey and denial checks in run 358.
 - No production DDL, migration-history repair, provider activation, real-money charge, or production data mutation. Stage 1 and the 17-screen programme remain OPEN; this closes only the isolated viewer wallet-to-playback acceptance slice.
+
+
+## 2026-12-20 — DEG-BASE-002 live-stream resolution approval gate
+
+- Current main baseline at start of this continuation: `fd58af977e625457bd5b6647086313c136fe9f6b`.
+- During current-head source acceptance, `src/services/screeningCommunity.ts::resolveLiveStreamScreening` was read back and found to query `live_streams` directly from the browser client.
+- Direct read-only PostgreSQL confirms `live_streams` SELECT is granted only to `service_role`; `anon` and `authenticated` have no SELECT. The canonical `user_ticket_entitlements` view contains `stream_id` and `screening_id`, but it does not provide creator/stream metadata. The existing `get_my_live_stream_lifecycle` RPC is keyed by `screening_id` and cannot resolve a stream ID.
+- This is a real route/runtime permission defect, not a reason to relax table grants. A safe fix needs a server-side resolver that validates the caller and proves either a valid ticket entitlement for that stream or authorized creator/team ownership before returning minimal metadata. That is a new security-sensitive DB/API contract and must not be guessed or deployed without the specific contract approval required by the governance controls.
+- T1: source and live contract read-back PASS. PG/T3: read-only grants/view/routine evidence PASS. T2/T4/T5: NOT TESTED. No production DDL, migration, grants, function, data, payment, provider or runtime configuration changed.
+- `DEG-BASE-002` remains IN_PROGRESS; this narrow sub-slice is BLOCKED pending contract approval. Continue with independent baseline slices after this gate; Stage 1 and all 17 screens remain OPEN.
