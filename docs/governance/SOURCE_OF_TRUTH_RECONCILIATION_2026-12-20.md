@@ -142,3 +142,35 @@ The following addendum supersedes older statements in this overlay that still de
 - Stage 2 remains partial: catalogue API source exists and demo journey coverage is authored but not run. Real checkout, provider confirmation, idempotent pass issuance, receipt, guest claim/recovery and protected entry remain unverified/blocked.
 - Do not proceed to Stage 3/4/5/6/7 under a false completion state. Stage 3+ may be prepared only where independent and explicitly non-dependent; the ordered programme still requires Stage 1/2 closure before declaring the gates passed.
 - Current main HEAD at addendum preparation: `e8586cfff453e184870b868b2b37beec98a73196` (governance commit; product source commits listed in LEDGER).
+
+
+## 2026-12-20 execution continuation — deployment/isolation audit and live recheck
+
+**Repository read-back:** the governance-only updates and workflow cost correction are now on `main`. Latest execution-control commits: `c042ac21dcd7b9eace2b247677423d638bd9e25f` (root AGENTS ADR-021/022 reconciliation) and `016f2b1e015785b1d26607e9f6003dfcf5fa4adf` (remove the TanStack preflight workflow's self-trigger on edits). These are governance/CI changes, not Stage 1/2 product completion evidence.
+
+### Production versus isolation boundary
+
+- The repository currently has two GitHub workflows. `migration-replay-reconciled.yml` starts a local Supabase/PostgreSQL stack, explicitly fails if remote database credentials/URLs are present, replays migrations with `--local`, runs local SQL lint/tests and stops the local stack. This is an isolated test workflow; it is not a production deployment/runtime dependency.
+- The root `package.json`, `expo/package.json` and `bun.lock` were inspected: no PGlite package/reference was found in those manifests/lockfile. This is not a claim that every source file has been exhaustively searched; repository code search returned incomplete results. No PGlite runtime dependency was identified in the inspected production manifests or the two workflows.
+- The TanStack preflight supplies a placeholder Supabase URL/key only to its Playwright job. It is not production runtime configuration. Its workflow-file self-trigger path has been removed; workflow edits now require manual dispatch rather than triggering a full build automatically.
+- No repository-owned production deployment workflow was found in the complete Git tree. DeGame is linked to a Vercel project externally. The current Vercel project reports `live=false`, SSO protection enabled, only generated Vercel aliases, and no `degame.tv` project domain. Its latest production-target deployment is CANCELED with the Vercel ignored-build-step error reference. This is a deployment-path blocker; no deployment or Vercel configuration was changed during this audit.
+
+### Current canonical database read-only evidence
+
+- PostgreSQL 17.6; migration ledger count 283.
+- Public catalogue: 5 published rows, 0 future rows, 0 lifecycle-live rows, 0 cancelled rows.
+- `user_ticket_entitlements`: 0 rows; view option `security_invoker=true`.
+- Provider registry: only `payments/paystack`; disabled, non-live, health `unknown`, not removed.
+- No DDL, migration, migration-history, provider, payment, ticket, entitlement, customer or financial data mutation was performed.
+
+### Deployed Edge Function inventory
+
+- Supabase reports 51/51 Edge Functions ACTIVE.
+- Canonical `main` contains 51 `supabase/functions/<slug>/index.ts` entrypoints; set comparison found no missing or extra slugs.
+- This proves inventory/slug parity only. Deployed bundle SHA-256 versus repository source/dependency hash parity and per-function behavior remain NOT VERIFIED.
+
+### Stage 1/2 disposition
+
+- Stage 1 remains OPEN: full source-level acceptance of all 82 web route components; full Expo source/device acceptance; exact migration SQL/hash mapping; deployed/source Edge Function hash and behavior parity; provider adapter behavior; production deployment/domain/runtime verification.
+- Stage 2 remains PARTIAL: web and Expo pass listing source uses the canonical entitlement view; public event/catalogue API source is present; demo catalogue E2E fixtures are isolated browser interceptions only and remain unexecuted. The live catalogue has no upcoming/live events, the entitlement view has no rows, and the only payment binding is disabled. Real checkout, provider confirmation, pass issuance, receipt, claim/recovery, protected live entry and replay cannot be certified without approved test-mode provider readiness and suitable event data.
+- Do not advance the stage gate by treating source presence, inventory parity, CI, isolated fixtures or an empty live dataset as journey completion. Continue independent safe work, but do not claim Stage 1/2 closed or production certified.
