@@ -1219,3 +1219,12 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - Full isolated viewer wallet-to-playback journey PASS, including checkout, ticket/entitlement, My Seats, secure playback, guest live payment/receipt/claim, live entry and negative analytics access checks. Migration replay, DB lint and SQL security tests passed in the same run.
 - T1/T2/T3/T4/T5: PASS for this isolated slice. No production DDL/data/history changes or real-money movement.
 - Next queue item: resume the next dependency-eligible viewer/runtime item under the authoritative queue. Organization Page contract, native client reconciliation and migration reconciliation remain separate gates; do not start Obi until all 17 screens pass authenticated acceptance.
+
+
+## 2026-12-20 continuation — DEG-BASE-002 live-stream resolver contract gate
+
+- Current main baseline at start: `fd58af977e625457bd5b6647086313c136fe9f6b`.
+- Continued current-head source/DB reconciliation after closing the migration SQL-body subtask. Read the canonical `user_ticket_entitlements` view definition and live table grants using read-only PostgreSQL.
+- Confirmed `user_ticket_entitlements` exposes `stream_id` and `screening_id`, while `live_streams` grants SELECT only to `service_role` (no `anon` or `authenticated` SELECT). The existing `src/services/screeningCommunity.ts::resolveLiveStreamScreening` directly queries `live_streams` from the client, so its viewer/creator runtime path cannot be accepted under current grants.
+- The live DB has no existing public stream-id resolver RPC: the only lifecycle RPC is `get_my_live_stream_lifecycle(p_screening_id uuid)` and it cannot resolve a stream ID. Do not grant direct table access or guess/repurpose this RPC.
+- **Disposition:** this exact DB-dependent sub-slice is BLOCKED pending approval of a narrowly scoped, entitlement/ownership-checked server-side resolver contract (or an already-approved equivalent). No DDL, grant, function, data or migration change was made. Continue independent baseline work; do not mark DEG-BASE-002 complete.
