@@ -6,10 +6,10 @@ import type { Json } from "../_shared/database.types.ts";
 import { buildPaymentVerificationRequest, expectedPaymentSuccessEvent, extractPaymentWebhookReference, normalizePaymentWebhookEvent, parsePaymentVerificationResponse, verifyPaymentWebhookSignature } from "../_shared/payment-verification-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 const allowTestPaymentProviders = allowsTestPaymentProviders({
-  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
-  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
-  runtimeUrl: Deno.env.get("SUPABASE_URL"),
-  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
+  runtimeUrl: Deno.env.get("SUPABASE_URL") ?? null,
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
 });
 
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -39,7 +39,7 @@ async function sendTicketEmail(admin:TypedSupabaseClient,url:string,service:stri
 }
 serve(async(req:Request)=>{
  if(req.method!=="POST")return json(405,{error:"Method not allowed."});
- const url=Deno.env.get("SUPABASE_URL"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ const url=Deno.env.get("SUPABASE_URL") ?? null,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!service)return json(503,{error:"Webhook processor unavailable."});
  const raw=await req.text();
  try{
@@ -72,10 +72,10 @@ serve(async(req:Request)=>{
   const mode=orderLookup.provider_mode==="live"?"live":"test";
   if(mode==="test"&&!allowTestPaymentProviders)return json(403,{error:"Test-mode payment webhooks are restricted to isolated test environments."});
   const runtimeProviders=await loadPaymentProviderRegistry(admin,{
-   runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
-   allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+   runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
+   allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
    runtimeUrl:url,
-   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
   }).catch(()=>[]);
   const provider=runtimeProviders.find(candidate=>candidate.provider_key===orderLookup?.provider&&candidate.is_live===(mode==="live"));
   const credential=provider?.credential;
