@@ -1,7 +1,15 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import {serve} from "https://deno.land/std@0.168.0/http/server.ts";
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import {z} from "npm:zod@3.25.76";
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
+
 const schema=z.object({streamId:z.string().uuid(),mode:z.enum(["live","replay"])}).strict();
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,apikey,x-client-info,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
@@ -55,7 +63,10 @@ if(import.meta.main)serve(async(req:Request)=>{
    db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",providerKey).maybeSingle(),
    db.rpc("get_service_provider_admin_secret",{p_capability:"live_streaming",p_provider_key:providerKey})
   ]);
-  const vault=Array.isArray(secrets)?secrets[0]:null,mode=streamMetadata.provider_mode==="live"?"live":"test";
+  const providerMode=streamMetadata.provider_mode;
+  if(providerMode!=="live"&&providerMode!=="test")return json(503,{error:"The stream has no valid payment-provider mode."});
+  if(providerMode==="test"&&!allowTestPaymentProviders)return json(403,{error:"Test-mode playback is restricted to isolated test environments."});
+  const vault=Array.isArray(secrets)?secrets[0]:null,mode=providerMode;
   const credential=mode==="live"?vault?.live_credential:vault?.test_credential;
   if(bindingError||secretError||!binding||!credential)return json(503,{error:"The stream's pinned provider credentials are unavailable"});
   const bindingEndpoints=isJsonObject(binding.endpoints)?binding.endpoints:{};
