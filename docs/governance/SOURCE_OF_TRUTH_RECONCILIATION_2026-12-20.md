@@ -227,3 +227,12 @@ No migration was imported, renumbered, applied, rolled back or repaired. No live
 - **131/283 remote statement bodies have no exact local SQL blob match.** All 131 are named ledger rows. This is an exact-content mismatch classification, not by itself proof that all 131 SQL semantics differ: comments/formatting, changed source bodies, missing source files and candidate ambiguity must be separated by semantic review.
 - Existing name/version classification remains: 263 unique name candidates; 146 exact local/remote version prefixes and 117 different prefixes; 4 ambiguous multi-candidate rows; 16 no direct filename candidates.
 - This is the strongest read-only baseline comparison so far, but Stage 1 migration reconciliation remains OPEN until all 131 non-exact bodies are classified and the four ambiguous rows resolved. No migration files or live ledger rows were changed; no DDL, db push, reset or repair.
+
+
+## 2026-12-20 follow-up — non-exact migration token comparison and runtime-origin read-back
+
+- For the 124 non-exact ledger rows with one direct filename candidate, a conservative SQL token scan that ignores comments/whitespace and tokenizes top-level PL/pgSQL bodies found **92 token-equivalent pairs** and **32 token-different pairs**. This is a triage signal only, not a PostgreSQL parser or semantic proof. Token-different pairs require manual SQL review; some token differences may still be harmless identifier/formatting changes.
+- Four multi-candidate rows were checked: `revalidate_content_settlement_target_updates` token-matches both candidate copies; `phase1_platform_foundations` token-matches the migration file but not the test file; the two `enable_ordered_multi_provider_failover` records remain unresolved (one remote body is much shorter than both candidates; the other differs at a credential-mode identifier).
+- Three non-exact ledger rows have no direct local filename candidate. Together with the 32 token-different pairs, these remain migration reconciliation work; do not infer semantic equivalence.
+- Fresh direct PG read-back confirms `platform_settings.public_site_url = https://degame.tv`. No setting changed. The historical migration that seeded a Lovable preview origin remains absent from the current local migration tree; the current runtime setting is canonical and correct.
+- No migration file, DB function, setting, DDL or ledger history was changed.
