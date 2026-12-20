@@ -1344,3 +1344,16 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - The 17-screen and Obi 22-step dispositions are recorded in STATE.md. Screens 1–5 are deliberately marked NOT MAPPED rather than assigned invented names. The trace identifies blocked dependencies and does not certify end-to-end completion.
 - **Next eligible work:** (1) locate/establish the canonical seat reservation UI contract and implement hold-expiry/retry against server responses; (2) verify admin Edge Function session/role/audit enforcement; (3) reconcile verification/badge lifecycle against existing server contracts; (4) establish DeGame-controlled OTA release policy without vendor secrets; (5) execute exact-head ADR-017 T1–T5/PG checks when authorized runtime/device access exists.
 - No production DDL/DML, migration application, deployment, payment/refund/payout, provider activation or Flutter deletion. Paystack remains disabled.
+
+## 2026-12-20 — Post-certification active queue (authoritative closeout)
+
+**ADR-017 certification:** Founder reports 19/19 independent checks passed on HEAD `4704ce2c0fa72dad6d9120f4a3c4f5d0131e7ce1`. Implemented Batch 1–3 scope is PASSED / CERTIFIED. This section supersedes earlier historical HOLD/awaiting-runtime entries; historical notes remain for audit traceability.
+
+Only four post-certification follow-ups remain:
+
+1. **Paystack live activation — DISABLED / APPROVAL REQUIRED.** Keep `payments/paystack` at `enabled: false`, `live: false`. No provider activation or live payment until explicit founder approval.
+2. **Canonical Page/Organization migration — PROPOSAL ONLY / APPROVAL REQUIRED.** Review-only `docs/proposals/canonical_pages_and_follows.sql` is not applied. Do not execute or convert to production migration without explicit approval.
+3. **Seat-hold expiry and retry UX — OPEN.** Implement against the established `reserve_screening_seat` contract; no fabricated hold state or client-authoritative expiry. Existing checkout entry: `src/pages/BuyTicket.tsx`.
+4. **Expo OTA and Flutter/Expo device parity — OPEN.** Define DeGame-controlled OTA runtimeVersion/updates policy in `expo/app.json` and `expo/eas.json` per ADR-023, then complete physical-device parity sign-off. Preserve all 207 Flutter files.
+
+No other Batch 1–3 items remain in the active queue. No production DB mutation, migration application, payment, refund, payout, provider activation or deployment is authorized by this closeout.
