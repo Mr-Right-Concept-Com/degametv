@@ -109,7 +109,8 @@ if (import.meta.main) serve(async (req: Request) => {
       }
       try {
         const configured = new URL(configuredSiteUrl);
-        if (configured.protocol !== "https:" || configured.username || configured.password) throw new Error("invalid_site_url");
+        const isIsolatedLoopbackOrigin = allowTestPaymentProviders && configured.protocol === "http:" && ["localhost", "127.0.0.1"].includes(configured.hostname);
+        if ((configured.protocol !== "https:" && !isIsolatedLoopbackOrigin) || configured.username || configured.password) throw new Error("invalid_site_url");
         siteOrigin = configured.origin;
       } catch {
         return json(503, { success: false, error: "Secure payment return URL is invalid. Contact platform support." });
