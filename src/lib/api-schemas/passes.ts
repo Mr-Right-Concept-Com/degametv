@@ -45,7 +45,7 @@ function toIso(value: string | null): string | null {
  * ticket sources. Unpaid screening rows and non-paid live rows never become passes; future
  * paid live passes remain visible as upcoming. Watch codes are deliberately not returned.
  */
-export function toPasses(rows: PassRow[], events: PassEventRow[], _now: number): z.input<typeof Pass>[] {
+export function toPasses(rows: PassRow[], events: PassEventRow[], now: number): z.input<typeof Pass>[] {
   const byId = new Map(events.flatMap((event) => (event.id ? [[event.id, event] as const] : [])));
   return rows.flatMap((row) => {
     const purchasedAt = toIso(row.purchased_at);
@@ -54,11 +54,12 @@ export function toPasses(rows: PassRow[], events: PassEventRow[], _now: number):
     if (row.source_type === "live" && row.payment_status !== "paid" && row.entitlement_status !== "refunded" && row.entitlement_status !== "revoked") return [];
     if (row.source_type !== "screening" && row.source_type !== "live") return [];
 
+    const expiry = row.valid_until ? new Date(row.valid_until).getTime() : Number.NaN;
     const status =
-      row.entitlement_status === "pending" ? "upcoming" :
-      row.entitlement_status === "expired" ? "expired" :
       row.entitlement_status === "refunded" ? "refunded" :
-      row.entitlement_status === "revoked" ? "revoked" : "active";
+      row.entitlement_status === "revoked" ? "revoked" :
+      row.entitlement_status === "expired" || (Number.isFinite(expiry) && expiry <= now) ? "expired" :
+      row.entitlement_status === "pending" ? "upcoming" : "active";
     const event = row.screening_id ? byId.get(row.screening_id) : undefined;
 
     return [{
