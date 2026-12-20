@@ -79,6 +79,7 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
     let endpointValue:Record<string,unknown>,settingValue:Record<string,unknown>;
     try{endpointValue=JSON.parse(endpoints);settingValue=JSON.parse(settings);if(!endpointValue||Array.isArray(endpointValue)||typeof endpointValue!=='object'||!settingValue||Array.isArray(settingValue)||typeof settingValue!=='object')throw new Error();}
     catch{toast.error('Endpoints and settings must be JSON objects.');return;}
+    if(enabled&&live&&!window.confirm('Enable LIVE payment processing for '+providerKey+'? Real customer payments may be collected. Confirm that live API credentials, live webhook signing secret, callback URLs, refund endpoints and settlement settings have been independently verified.'))return;
     setSaving(true);
     try{
       const r=await invokeFn('admin-provider-control',{action:'configure',capability,providerKey,baseUrl,enabled,live,priority,endpoints:endpointValue,settings:settingValue,testCredential:testCredential||undefined,liveCredential:liveCredential||undefined,testWebhookSecret:testWebhookSecret||undefined,liveWebhookSecret:liveWebhookSecret||undefined});
