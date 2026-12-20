@@ -1850,3 +1850,14 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Slices 3–12 were not implemented in this execution. They remain HOLD / NOT STARTED; no invented source completion. Paystack remains disabled.
 - Runtime boundary unchanged: GitHub API writes and read-only Supabase SQL only; no local repository runtime, authorized test JWT, or independent E2E session. No DB mutation, deployment, provider activation, payment, refund or payout.
 - Exact-current main HEAD at the time of this state update is recorded by the final control-document read-back; subsequent control commits advance it.
+
+
+## 2026-12-20 — Batch 1B (Slices 3–12) source checkpoint
+
+- Execution baseline: founder-specified main HEAD `0442755f4839eef36c0629b8822de9eb845e40a7`.
+- Slice 3 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Commit `44860f24233f91a27b20232d2966b75cadaad234`, file `src/pages/Cinema.tsx`. Adds catalogue-backed category/status facets and expands local search across published title/event metadata. Existing canonical `public_content_catalog` and `public_screenings_catalog` reads retained. This is client-side filtering over fetched canonical rows, not a new backend search index.
+- Slice 4 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Commit `f1ebc470f4fc309dca799cab94ba53f8804f2d03`, same file, one-file follow-up commit. Adds accessible loading announcement, assertive error announcement, empty-state announcement and clear-filters recovery. Responsive grid/scroll patterns remain in existing page.
+- Slice 9 — SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Commit `f77e3b80419bde448ea80fea59c96fd3b000cf8e`, file `src/pages/LiveWatch.tsx`. Maps resolver `PASS_REQUIRED`, `PASS_REVOKED`, `PASS_EXPIRED`, and `PASS_INACTIVE` response codes to clear playback denial UX; preserves the existing authorize-live-playback grant path and canonical resolver integration.
+- Slices 5, 6, 7, 8, 10, 11 and 12 remain HOLD / NOT SOURCE-COMPLETE as full acceptance slices. Existing event landing, checkout, pass API/native state mapper, community chat/poll/moderation, and gift/contribution surfaces were inspected; their presence does not prove the requested complete organizer identity, owned-pass/VOD continuity, seat/guest/refund lifecycle, native parity, authoritative community/telemetry, canonical creator storefront/follow graph, or membership ledger lifecycle.
+- No new Page, follow, or membership model was invented. No DB migration/DDL/DML, provider activation, payment/refund/payout or deployment occurred. Paystack remains disabled.
+- Runtime verification not performed: this execution has GitHub API source read/write and read-only Supabase inspection, but no local checkout/runtime or authorized test-user JWT. All shipped slices await exact-commit ADR-017 runtime evidence.
