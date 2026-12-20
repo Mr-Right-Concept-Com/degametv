@@ -128,3 +128,17 @@ ADR-017 T1/T2/T3/T4/T5 + PG, accessibility, security, performance, resilience, b
 - Main-only, focused commits. Inspect workflow triggers and cost impact before code pushes. No duplicate broad CI dispatches.
 - Preserve one canonical identity, ticket/pass, entitlement, wallet and immutable ledger.
 - No destructive/irreversible database operation, financial test mutation, customer communication, payment/refund or provider activation without specific approval and a documented safe plan.
+
+
+## 2026-12-20 continuation addendum — Stage 1/2
+
+The following addendum supersedes older statements in this overlay that still describe the unified pass read path as a known unimplemented gap.
+
+- Current source uses `user_ticket_entitlements` for `GET /api/public/passes` and web My Seats. Native Passes uses the generated API contract. This is source-level implementation, not complete ticket lifecycle acceptance; T4/T5 remain untested.
+- Added `tests/fixtures/demo-catalogue.ts` with isolated, clearly labelled demo records for premiere, concert, sports, community and live events. Added `tests/e2e/demo-catalogue-journeys.spec.ts` for public discovery and checkout-route navigation. Fixtures are browser-intercepted only; they are not database seed data and cannot be mistaken for production catalogue rows.
+- Updated `.github/workflows/tanstack-dependency-preflight.yml` to include the demo spec and fixtures. No workflow run matching these commits was visible at record time; no T1/T2 result is claimed for this new test harness.
+- Connected DB read-only recheck: 5 published screenings, 0 upcoming, 0 lifecycle-live. The payment provider binding remains disabled/non-live/health unknown. No production data, migration, provider, payment or communication mutation was performed.
+- Stage 1 remains open: full 82-route source-level acceptance, Expo/device audit, deployed/source function behavioral parity, exact remote migration SQL/hash mapping and current runtime/provider proof are incomplete.
+- Stage 2 remains partial: catalogue API source exists and demo journey coverage is authored but not run. Real checkout, provider confirmation, idempotent pass issuance, receipt, guest claim/recovery and protected entry remain unverified/blocked.
+- Do not proceed to Stage 3/4/5/6/7 under a false completion state. Stage 3+ may be prepared only where independent and explicitly non-dependent; the ordered programme still requires Stage 1/2 closure before declaring the gates passed.
+- Current main HEAD at addendum preparation: `e8586cfff453e184870b868b2b37beec98a73196` (governance commit; product source commits listed in LEDGER).
