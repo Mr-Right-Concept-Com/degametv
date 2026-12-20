@@ -273,4 +273,80 @@ SET enabled = EXCLUDED.enabled, is_live = EXCLUDED.is_live, base_url = EXCLUDED.
     health_status = EXCLUDED.health_status, health_checked_at = EXCLUDED.health_checked_at,
     priority = EXCLUDED.priority, updated_by = EXCLUDED.updated_by, updated_at = now();
 
+
+INSERT INTO public.service_provider_bindings (
+  id, capability, provider_key, enabled, is_live, base_url, endpoints, settings,
+  test_credential_secret_ref, health_status, health_checked_at, priority, updated_by
+) VALUES (
+  '00000000-0000-4000-8000-000000000106',
+  'live_streaming',
+  'ci-local-media',
+  true,
+  false,
+  'http://degame-ci-playback:3000',
+  '{"playback_authorize":"/authorize"}'::jsonb,
+  '{"credential_header":"Authorization","credential_prefix":"Bearer ","allowed_playback_origins":["https://example.test"]}'::jsonb,
+  :'ci_playback_secret_id'::uuid,
+  'healthy',
+  now(),
+  1,
+  '00000000-0000-4000-8000-000000000001'
+)
+ON CONFLICT (capability, provider_key) DO UPDATE
+SET enabled = EXCLUDED.enabled, is_live = EXCLUDED.is_live, base_url = EXCLUDED.base_url,
+    endpoints = EXCLUDED.endpoints, settings = EXCLUDED.settings,
+    test_credential_secret_ref = EXCLUDED.test_credential_secret_ref,
+    health_status = EXCLUDED.health_status, health_checked_at = EXCLUDED.health_checked_at,
+    priority = EXCLUDED.priority, updated_by = EXCLUDED.updated_by, updated_at = now();
+
+INSERT INTO public.service_provider_bindings (
+  id, capability, provider_key, enabled, is_live, base_url, endpoints, settings,
+  test_credential_secret_ref, health_status, health_checked_at, priority, updated_by
+) VALUES (
+  '00000000-0000-4000-8000-000000000107',
+  'payments',
+  'ci-local-payments',
+  true,
+  false,
+  'http://degame-ci-playback:3000',
+  '{"checkout_initialize":"/checkout","payment_verify":"/verify","refund":"/refund"}'::jsonb,
+  '{"checkout_adapter":"generic","verification_adapter":"generic","webhook_adapter":"generic","credential_header":"Authorization","credential_prefix":"Bearer ","supported_currencies":["NGN"],"allowed_checkout_origins":["https://example.test"],"verify_method":"POST","verify_reference_mode":"body","verify_reference_field":"reference"}'::jsonb,
+  :'ci_playback_secret_id'::uuid,
+  'healthy',
+  now(),
+  1,
+  '00000000-0000-4000-8000-000000000001'
+)
+ON CONFLICT (capability, provider_key) DO UPDATE
+SET enabled = EXCLUDED.enabled, is_live = EXCLUDED.is_live, base_url = EXCLUDED.base_url,
+    endpoints = EXCLUDED.endpoints, settings = EXCLUDED.settings,
+    test_credential_secret_ref = EXCLUDED.test_credential_secret_ref,
+    health_status = EXCLUDED.health_status, health_checked_at = EXCLUDED.health_checked_at,
+    priority = EXCLUDED.priority, updated_by = EXCLUDED.updated_by, updated_at = now();
+
+INSERT INTO public.service_provider_bindings (
+  id, capability, provider_key, enabled, is_live, base_url, endpoints, settings,
+  test_credential_secret_ref, health_status, health_checked_at, priority, updated_by
+) VALUES (
+  '00000000-0000-4000-8000-000000000108',
+  'email',
+  'ci-local-email',
+  true,
+  false,
+  'http://degame-ci-playback:3000',
+  '{"send_email":"/send-email"}'::jsonb,
+  '{"adapter":"generic","credential_header":"Authorization","credential_prefix":"Bearer ","from_email":"noreply@degame.invalid","from_name":"DeGame CI"}'::jsonb,
+  :'ci_playback_secret_id'::uuid,
+  'healthy',
+  now(),
+  1,
+  '00000000-0000-4000-8000-000000000001'
+)
+ON CONFLICT (capability, provider_key) DO UPDATE
+SET enabled = EXCLUDED.enabled, is_live = EXCLUDED.is_live, base_url = EXCLUDED.base_url,
+    endpoints = EXCLUDED.endpoints, settings = EXCLUDED.settings,
+    test_credential_secret_ref = EXCLUDED.test_credential_secret_ref,
+    health_status = EXCLUDED.health_status, health_checked_at = EXCLUDED.health_checked_at,
+    priority = EXCLUDED.priority, updated_by = EXCLUDED.updated_by, updated_at = now();
+
 COMMIT;
