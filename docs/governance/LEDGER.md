@@ -2435,3 +2435,14 @@ Adapter source commit inventory (as recorded in Batch 8B):
 - No staging project reference was supplied; no staging replay, provider sandbox test, Deno test, build/typecheck, or native device verification was executed.
 - This batch is a source/catalog documentation closeout, not runtime certification.
 - **Staging / production release disposition: NO-GO** pending approved staging migration diff/replay, security and payment tests, real adapter caller implementation, provider sandbox evidence, and native OTA/deep-link/device verification.
+
+
+## BATCH 10 — CLOSEOUT RECORD (2026-12-20)
+
+**Baseline:** `161e60ef285f52074094c0f337c4f70c3b396c7d`.  
+**Commits:** partial-drift report `5c62b95e703d49faf5f62133ef215942732ea5eb`; FX adapter caller `fdf8a2e96107292765a061148a10ebc1a2e321da`. Governance sync commits are recorded in the Batch 10 closeout table in this file after their successful creation.  
+**Read-back:** both source deliverables were fetched from `main` after commit and their contents confirmed.
+
+The partial-drift report intentionally leaves the complete `20261220103000` grants/function-body diff and wallet-refund body comparison open. FX source now routes through `getFxQuote` and the Vault-backed runtime-config RPC, preserves the cache and currency policy, and contains no hardcoded/fabricated fallback rate. Status is SOURCE-COMPLETE / AWAITING-DEPLOYMENT-AND-RUNTIME-EVIDENCE.
+
+No production database mutation, migration apply, deployment, provider/secret change, payment/refund/payout or workflow dispatch occurred. Paystack remains activation-gated.
