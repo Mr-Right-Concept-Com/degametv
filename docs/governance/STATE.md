@@ -1861,3 +1861,11 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - Slices 5, 6, 7, 8, 10, 11 and 12 remain HOLD / NOT SOURCE-COMPLETE as full acceptance slices. Existing event landing, checkout, pass API/native state mapper, community chat/poll/moderation, and gift/contribution surfaces were inspected; their presence does not prove the requested complete organizer identity, owned-pass/VOD continuity, seat/guest/refund lifecycle, native parity, authoritative community/telemetry, canonical creator storefront/follow graph, or membership ledger lifecycle.
 - No new Page, follow, or membership model was invented. No DB migration/DDL/DML, provider activation, payment/refund/payout or deployment occurred. Paystack remains disabled.
 - Runtime verification not performed: this execution has GitHub API source read/write and read-only Supabase inspection, but no local checkout/runtime or authorized test-user JWT. All shipped slices await exact-commit ADR-017 runtime evidence.
+
+
+## 2026-12-20 — Batch 1D proposal checkpoint
+
+- Proposal commit: `22a7709721d597843463f8b208ef325ff4faf1da`; file `docs/proposals/canonical_pages_and_follows.sql`. This is a review-only, commented SQL contract proposal for canonical Pages, scoped membership roles/revocation, follows, and security-invoker catalogue view extensions. It is not executable migration SQL and was not applied.
+- Batch 1D source slices 6, 7, 8, 10 and 12 were not changed in this pass. Their existing source surfaces/contracts were inspected but not reconciled sufficiently to claim source completion. Slices 5 and 11 remain dependent on the proposed canonical Page/follow contract.
+- No production DDL/DML, migration history changes, deployment, provider activation, payment, refund or payout. Paystack remains disabled.
+- Exact current main HEAD before this state update: `22a7709721d597843463f8b208ef325ff4faf1da`. GitHub API read-back only; no local T1/T2 or authenticated T4/T5 runtime execution.
