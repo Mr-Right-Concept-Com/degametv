@@ -131,10 +131,13 @@ Deno.serve(async req => {
       admin.rpc("get_service_provider_admin_secret",{p_capability:p.capability,p_provider_key:p.providerKey})
     ]);
     const vault=Array.isArray(secrets)?secrets[0]:null;
-    const mode=binding?.is_live===true?"live":"test";
-    const credential=mode==="live"?vault?.live_credential:vault?.test_credential;
-    const credentialRequired=binding?.settings?.credential_required!==false;
-    if(bindingError||secretError||!binding?.base_url||(credentialRequired&&!credential))return json({error:"Save the required test/live credential and HTTPS base URL before testing."},409);
+    // Sandbox tests must never exercise live credentials. The binding's base_url
+    // is the selected environment endpoint; refuse testing while it is live.
+    if(bindingError||secretError||!binding||binding.is_live===true)return json({error:"Sandbox tests are blocked while this provider binding is in live mode. Switch it to test mode and configure its sandbox base URL first."},409);
+    const mode="test";
+    const credential=vault?.test_credential;
+    const credentialRequired=binding.settings?.credential_required!==false;
+    if(!binding.base_url||(credentialRequired&&!credential))return json({error:"Save the required test credential and HTTPS sandbox base URL before testing."},409);
     const healthPath=binding.endpoints?.health_check;
     if(typeof healthPath!=="string"||!healthPath.startsWith("/")||healthPath.startsWith("//"))return json({error:"Configure a relative health_check endpoint in the provider contract."},409);
     try{
