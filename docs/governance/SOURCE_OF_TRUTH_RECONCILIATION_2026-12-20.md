@@ -247,3 +247,12 @@ No migration was imported, renumbered, applied, rolled back or repaired. No live
 - Six archived local copies omit the PL/pgSQL body terminator present in the executed ledger body; the exact executed statements are preserved in the evidence archive. No legacy archive files or production migration history were rewritten.
 - Sensitive-token scan of the 130 archived SQL bodies found no Paystack live/test key prefixes, webhook-secret prefixes, private-key blocks, bearer tokens, or common inline password/secret assignments.
 - No production DDL, data, migration history, provider activation, payment, or runtime setting was changed. SQL-body reconciliation subtask is CLOSED with exact evidence. Stage 1 overall remains OPEN for its other route/runtime/schema acceptance gates.
+
+
+## 2026-12-20 continuation addendum — live-room resolver gateway correction and isolated acceptance
+
+- Source commit `9eb29aa09271921e80efe65d20f2b702bd20c4a1` sets only `resolve-live-stream-screening` to gateway `verify_jwt=false` because the local gateway previously rejected the Auth-issued session before the handler ran. The handler itself requires a Bearer token and validates it with Auth `getUser()` before privileged reads. No caller-supplied identity is trusted.
+- Supabase deployment read-back: function ACTIVE version 4, `verify_jwt=false`.
+- Workflow 363 / `50654201582` completed its isolated migration replay, SQL security tests, Auth/API startup, Edge Function serving and viewer wallet-to-playback journey. The journey asserts authenticated entitled viewer resolution returns the expected screening and non-host role, and anonymous access is denied; downstream My Seats/live-playback checks also pass in that isolated run.
+- Direct live PG read-only recheck: PostgreSQL 17.6; `live_streams` SELECT remains service_role-only; `user_ticket_entitlements` remains `security_invoker=true`, with authenticated SELECT and no anon grant. No production DB mutation.
+- Important ADR-017 qualification: workflow and isolated runtime evidence are supplementary CI telemetry, not independent acceptance authority. T1 and direct PG checks are recorded; independent T4/T5 are NOT TESTED. Signed-in unentitled-viewer denial is also not asserted. DEG-BASE-002 and the 17-screen baseline remain open.
