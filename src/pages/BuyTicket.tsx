@@ -863,6 +863,23 @@ export default function BuyTicket() {
                   </section>
                 )}
 
+                {screening.event_type === 'live' && !isReplay && selectedPayment !== 'personal_wallet' && (
+                  <section className="space-y-2 rounded-xl border border-border p-3" aria-labelledby="seat-selection-heading">
+                    <div><h3 id="seat-selection-heading" className="text-sm font-semibold">Choose a seat (optional)</h3><p className="text-xs text-muted-foreground">Seat holds require a signed-in account and a real pending external checkout order. Reserving a seat does not collect payment.</p></div>
+                    {!user && <p className="text-xs text-muted-foreground">Sign in to reserve a seat. Guest checkout can continue without seat selection.</p>}
+                    {seatInventoryLoading && <p role="status" aria-live="polite" className="text-xs text-muted-foreground">Loading seat availability…</p>}
+                    {seatInventoryError && <div role="alert" className="space-y-2 text-xs text-destructive"><p>Seat inventory is unavailable. Apply migration 20261220020000_seat_hold_read_and_release.sql before enabling seat selection. Ordinary checkout remains available without a seat.</p><Button type="button" size="sm" variant="outline" onClick={() => setSeatInventoryReloadKey(key => key + 1)}>Retry seat inventory</Button></div>}
+                    {!seatInventoryLoading && !seatInventoryError && seatInventory.length === 0 && <p className="text-xs text-muted-foreground">No selectable seats are configured for this public screening.</p>}
+                    {user && seatInventory.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Available seats">
+                      {seatInventory.map(seat => <button key={seat.id} type="button" disabled={!seat.is_available || seatHoldBusy || Boolean(seatHold)} aria-pressed={selectedSeatId === seat.id} onClick={() => { setSelectedSeatId(seat.id); setSeatHoldError(''); }} className={`rounded-lg border px-3 py-2 text-left text-xs transition-colors ${selectedSeatId === seat.id ? 'border-primary bg-primary/10' : 'border-border'} ${seat.is_available ? '' : 'cursor-not-allowed opacity-50'}`}>
+                        <span className="block font-medium">{seat.section} · {seat.seat_label}</span><span className="block text-muted-foreground">{seat.row_label ? `Row ${seat.row_label} · ` : ''}{seat.price_tier || (seat.is_available ? 'Available' : 'Reserved')}</span>
+                      </button>)}
+                    </div>}
+                    {selectedSeatId && !seatHold && <p className="text-xs text-primary" role="status" aria-live="polite">Selected seat: {seatInventory.find(seat => seat.id === selectedSeatId)?.seat_label}. A server hold is created only after a pending order exists.</p>}
+                    {seatHoldError && !seatHold && <p role="alert" className="text-xs text-destructive">{seatHoldError}</p>}
+                  </section>
+                )}
+
                 <div className="flex gap-2.5 pt-2">
                   <Button variant="outline" className="flex-1 rounded-full h-10" onClick={() => setStep('email')}>Back</Button>
                   <Button
