@@ -1434,3 +1434,36 @@ Batch 6 source implementation is committed on `main`; it is **not staging- or pr
 - No production DDL/DML, migration application, Edge Function deployment, provider activation, payment/refund/payout, credential entry or workflow dispatch occurred.
 - Paystack, Stripe, Flutterwave and Mobile Money are registered disabled in the new migration. No keys or webhook secrets were supplied.
 - No Batch 1–3 ADR-017 certification item is reopened. Batch 4/5 migration and seat-hold source status remain as recorded; their activation queue is now extended by Batch 6.
+
+
+## 2026-12-20 — Batch 7 Universal Vendor & Provider Fabric
+
+**Source baseline:** `8736b6438b14e511e4e80bd890ffa6315eda45bc`  
+**Source HEAD before governance sync:** `539c62c803a20fb2227eaa5ce30dfeb1dd868c77`
+
+### Source foundation committed
+
+- Reuses the existing `service_provider_bindings`, Vault secret/version ledger and `admin-provider-control`; no duplicate provider registry.
+- Shared contract/router: `supabase/functions/_shared/service-provider-fabric.ts` — `db5a210f9f7c5630af99ba28f5714d9f6f4da7ee`.
+- Router test source: `supabase/functions/_shared/service-provider-fabric.test.ts` — `d51d066ceee4ed4f441c6b2a07e4428e939ae4f5`.
+- Webhook-secret enforcement for any binding declaring `settings.webhook_required=true`: `supabase/functions/admin-provider-control/index.ts` — `594d5e144ee3657e670a1a70eb870b5bce74341d`.
+- Admin UI live-mode confirmation, disabled-by-default new bindings, and explicit detach confirmation across all capability families: `src/components/admin/ProviderRegistryPanel.tsx` — `558ae1b8fe61488feb9a4dfec2037a0347305960`.
+- Architecture/capability inventory: `docs/architecture/DEGAME_UNIVERSAL_PROVIDER_FABRIC.md` — `539c62c803a20fb2227eaa5ce30dfeb1dd868c77`.
+
+### Capability scope
+
+All 19 registered capabilities are in the shared control plane: payments, identity, bank verification, video delivery, live streaming, email, FX, storage, CDN, DRM, SMS, push, geolocation, analytics, AI text, AI moderation, AI embeddings, DNS resolution and domain SSL.
+
+### Next required work
+
+1. **Complete capability-by-capability runtime audit and adapter wiring.** Existing specialized runtime integrations were confirmed for payments, identity, bank verification, email, AI inference, S3-compatible storage, media/live streaming, DNS and SSL. Do not mark all capabilities complete based only on registry/UI coverage.
+2. Implement and test dedicated runtime adapters for FX, CDN, DRM, SMS, push, geolocation and analytics. Reconcile video delivery and any capability that currently has only endpoint validation or provider-control metadata.
+3. Wire the shared candidate resolver into the eligible capability runtimes without bypassing domain-specific policy, permissions, webhook verification, idempotency or provider-specific response validation.
+4. Add contract tests per adapter: health, auth, operation payload/response normalization, timeout, retry/fallback, unknown-outcome handling and webhook replay/idempotency where applicable.
+5. Add provider dependency checks for disable/detach across every capability before allowing a provider with active sessions, jobs, callbacks or historical reconciliation requirements to be removed.
+6. Exact-head typecheck/build and Deno tests, then staging-only sandbox verification with one provider per capability. No production changes or live activation without separate approval.
+7. Keep every newly registered provider disabled and test-mode by default. Do not fabricate credentials, provider readiness or successful operations.
+
+### Safety and verification
+
+No migrations, production DB writes, deployments, provider activations, secret rotations, real vendor calls or GitHub Actions workflow dispatches occurred in Batch 7. The new Deno test file was committed but not executed. The shared router and admin changes are source-complete only, awaiting runtime evidence.
