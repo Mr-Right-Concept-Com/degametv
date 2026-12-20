@@ -31,13 +31,33 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
   }, [screeningId]);
 
   const send = async (emoji: string) => {
-    if(!EMOJIS.includes(emoji)||!channelRef.current)return;
+    const channel = channelRef.current;
+    if (!EMOJIS.includes(emoji) || !channel) return;
+
     try {
-      const status=await channelRef.current.send({ type:'broadcast', event:'reaction', payload:{emoji} });
-      if(status!=='ok')return;
-      const {error}=await supabase.from('live_reactions').insert({screening_id:screeningId,emoji});
-      if(error)console.error('Live reaction persistence failed.');
-    } catch { console.error('Live reaction could not be sent.'); }
+      // Persist first: database RLS is the authorization boundary. Never broadcast a
+      // reaction that the caller was not permitted to create.
+      const { error } = await supabase
+        .from('live_reactions')
+        .insert({ screening_id: screeningId, emoji });
+      if (error) {
+        console.warn('Live reaction was not accepted by the community policy.');
+        return;
+      }
+
+      const status = await channel.send({
+        type: 'broadcast',
+        event: 'reaction',
+        payload: { emoji },
+      });
+      if (status !== 'ok') {
+        // The durable reaction remains available to the canonical feed; realtime
+        // animation is best-effort and must not be treated as the source of truth.
+        console.warn('Live reaction was saved but its realtime animation was unavailable.');
+      }
+    } catch {
+      console.warn('Live reaction could not be submitted.');
+    }
   };
 
   return (
@@ -58,7 +78,9 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
           {EMOJIS.map(e => (
             <button
               key={e}
-              onClick={() => send(e)}
+              type="button"
+              aria-label={`Send ${e} reaction`}
+              onClick={() => void send(e)}
               className="w-10 h-10 rounded-full bg-black/50 backdrop-blur-sm hover:bg-black/70 text-xl transition-transform active:scale-90"
             >
               {e}
