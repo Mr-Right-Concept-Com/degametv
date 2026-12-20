@@ -1,8 +1,16 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
 import type { Database, Json } from "../_shared/database.types.ts";
 import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
 import { z } from "npm:zod@3.25.76";
+
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
 
 const schema = z.object({
   method: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/),
@@ -45,7 +53,7 @@ async function convertAmount(baseUrl: string, serviceKey: string, amount: number
 
 type PaymentProvider={id:string;capability:string;credential:string;endpoints:Json;is_live:boolean;provider_key:string;settings:Json;webhook_secret:string;base_url:string};
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
-const isPaymentProvider=(value:unknown):value is PaymentProvider=>isRecord(value)&&typeof value.provider_key==="string"&&value.is_live===true&&typeof value.credential==="string"&&isRecord(value.settings)&&isRecord(value.endpoints)&&typeof value.base_url==="string";
+const isPaymentProvider=(value:unknown):value is PaymentProvider=>isRecord(value)&&typeof value.provider_key==="string"&&providerMatchesRuntimeMode(value.is_live, allowTestPaymentProviders)&&typeof value.credential==="string"&&isRecord(value.settings)&&isRecord(value.endpoints)&&typeof value.base_url==="string";
 const randomCode = (bytes: number) => {
   const data = crypto.getRandomValues(new Uint8Array(bytes));
   return Array.from(data, b => b.toString(16).padStart(2, "0")).join("");
@@ -112,22 +120,35 @@ if (import.meta.main) serve(async (req: Request) => {
     let checkoutEndpoint = "";
     if (method !== "personal_wallet") {
       const { data: configs, error: configError } = await admin.rpc("get_service_provider_runtime_config", { p_capability: "payments" });
-      if (configError || !Array.isArray(configs) || !configs.length) return json(503, { success: false, error: "No live payment adapter is available." });
+      if (configError || !Array.isArray(configs) || !configs.length) return json(503, { success: false, error: "No payment provider is available for this runtime environment." });
       config = configs.find((provider) => isPaymentProvider(provider) && provider.provider_key === method) ?? null;
-      if (!config) return json(503, { success: false, error: "The selected live payment adapter is not active or its Vault credentials are incomplete." });
+      if (!config) return json(503, { success: false, error: "The selected payment provider is not active for this runtime environment or its Vault credentials are incomplete." });
       const providerEndpoints = isRecord(config.endpoints) ? config.endpoints : {};
       if (!config.credential || typeof providerEndpoints.checkout_initialize !== "string" || !providerEndpoints.checkout_initialize.startsWith("/") || providerEndpoints.checkout_initialize.startsWith("//") || typeof providerEndpoints.payment_verify !== "string" || !providerEndpoints.payment_verify.startsWith("/") || providerEndpoints.payment_verify.startsWith("//") || typeof providerEndpoints.refund !== "string" || !providerEndpoints.refund.startsWith("/") || providerEndpoints.refund.startsWith("//")) return json(503, { success: false, error: "The active payment adapter is missing its checkout contract." });
       checkoutEndpoint = providerEndpoints.checkout_initialize;
-      if (config.is_live) {
-        const { data: delivery } = await admin.rpc("get_service_provider_runtime_config", { p_capability: "video_delivery" });
-        if (!Array.isArray(delivery) || !delivery.length || !isRecord(delivery[0]) || !isRecord(delivery[0].endpoints) || typeof delivery[0].endpoints.playback_authorize !== "string") return json(503, { success: false, error: "Live sales require configured secure playback entitlement. No charge was made." });
-      }
     }
 
     const { data: screening, error: screeningError } = await admin.from("screenings")
       .select("id,tenant_id,title,slug,status,location_pricing,screening_date,lifecycle,replay_price_ngn,replay_price_usd,base_price,base_currency,replay_base_price")
       .eq("id", screeningId).eq("status", "published").maybeSingle();
     if (screeningError || !screening) return json(404, { success: false, error: "This screening is no longer available." });
+    const { data: delivery, error: deliveryError } = await admin.rpc("get_service_provider_runtime_config", { p_capability: "video_delivery" });
+    const hasSecurePlayback = !deliveryError && Array.isArray(delivery) && delivery.some((candidate: unknown) =>
+      isRecord(candidate) &&
+      providerMatchesRuntimeMode(candidate.is_live, allowTestPaymentProviders) &&
+      typeof candidate.credential === "string" && candidate.credential.length > 0 &&
+      typeof candidate.base_url === "string" &&
+      isRecord(candidate.endpoints) &&
+      typeof candidate.endpoints.playback_authorize === "string" &&
+      candidate.endpoints.playback_authorize.startsWith("/") &&
+      !candidate.endpoints.playback_authorize.startsWith("//") &&
+      isRecord(candidate.settings) &&
+      Array.isArray(candidate.settings.allowed_playback_origins) &&
+      candidate.settings.allowed_playback_origins.length > 0
+    );
+    if (!hasSecurePlayback) {
+      return json(503, { success: false, error: "Secure playback is not configured for this runtime. No charge was made." });
+    }
     if (screening.screening_date && new Date(screening.screening_date).getTime() < Date.now() && screening.lifecycle !== "replay") {
       return json(409, { success: false, error: "Ticket sales for this screening have closed." });
     }
