@@ -1,8 +1,16 @@
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import type { Json } from "../_shared/database.types.ts";
 import { buildPaymentVerificationRequest, expectedPaymentSuccessEvent, extractPaymentWebhookReference, normalizePaymentWebhookEvent, parsePaymentVerificationResponse, verifyPaymentWebhookSignature } from "../_shared/payment-verification-adapter.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+const allowTestPaymentProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
+
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const isRecord=(value:unknown):value is Record<string,unknown> =>
  value!==null&&typeof value==="object"&&!Array.isArray(value);
@@ -66,6 +74,8 @@ serve(async(req:Request)=>{
   ]);
   const vault=Array.isArray(secrets)?secrets[0]:null;
   const mode=orderLookup.provider_mode==="live"||(orderLookup.provider_mode==null&&binding?.is_live===true)?"live":"test";
+  if(mode!=="live"&&mode!=="test")return json(409,{error:"Payment provider mode is invalid."});
+  if(mode==="test"&&!allowTestPaymentProviders)return json(403,{error:"Test-mode payment webhooks are restricted to isolated test environments."});
   const credential=mode==="live"?vault?.live_credential:vault?.test_credential;
   const webhookSecret=mode==="live"?vault?.live_webhook_secret:vault?.test_webhook_secret;
   if(bindingError||secretError||!binding?.base_url||!credential||!webhookSecret)return json(503,{error:"The provider used by this payment has no retained webhook credentials."});
