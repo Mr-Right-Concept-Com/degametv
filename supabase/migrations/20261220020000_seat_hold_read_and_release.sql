@@ -68,7 +68,6 @@ AS $function$
   SELECT EXISTS (
     SELECT 1
     FROM public.screening_seats ss
-    FROM public.screening_seats ss
     JOIN public.screenings s ON s.id = ss.screening_id
     WHERE ss.id = p_seat_id
       AND ss.screening_id = p_screening_id
