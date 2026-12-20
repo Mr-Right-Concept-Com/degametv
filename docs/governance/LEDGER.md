@@ -2521,3 +2521,56 @@ The five deliverables were fetched from `main` after their commits. The ledger c
 
 **Recorded parent HEAD before this ledger update:** `cda7d959960762c4ae6a8eceeea76cafd3cd31ae`.
 **Current release disposition:** incremental database migrations reconciled; provider and native runtime certification remains open.
+
+
+## BATCH 12 — PROVIDER SANDBOX PREPARATION (2026-12-20)
+
+### Source commits
+
+| Change | Commit |
+|---|---|
+| Sandbox test action refuses live credentials | `6e1f8677236a344545fa0b9a05a7c322017f5b6b` |
+| Provider health probe tests | `5d5b42b51e39f31827f3fbe940f6ed9ff3760a0f` |
+| Manual release gate includes provider test suites | `ba47dcefa292a6e15af0a563d2ef9d3cc5b170af` |
+| Paystack SHA-512 webhook signature fix | `67cc74fb7ea80d4464a27830bb447f54ef5bc0e0` |
+| Payment adapter contract tests | `1691a073dcc97f3af68a0a11ff948006fbc5c7b8` |
+| Payment test suite included in manual release gate | `541a83c759546ab5a6421d0321db1df4fa8edd88` |
+| Configurable provider health response matcher | `bc5e6dd3cd5fc7f745d26b7a3eb2dca12fbdb1b9` |
+| Provider control passes health response contract | `284ff7e97d96213b55ccdea9c54e5640372ef0d6` |
+| Provider health matcher tests | `be709e2620870cf46a1aacad577a5f2720a905e6` |
+| Type-safe provider health settings | `4a3e9cd53ab36f574a1728615f29e22dfb240b97` |
+| Payment adapter factory shares health matcher | `cee148c26d028d9fb4414a94f9120ea075fd364b` |
+| Provider sandbox certification report | `eff747300ee4a0c6323ce58334e0ca1608a2f5e1` |
+| Batch 12 STATE update | `33f66633917f25461d62e332c49c68d7c45df947` |
+| Batch 12 QUEUE update | `e32a7d8dd91feef885c059faaca9e48362ea5791` |
+
+### Live database provider configuration
+
+Four existing provider bindings received non-secret test endpoint/response-contract configuration: Paystack, Stripe, Flutterwave and Resend. Flutterwave verification was corrected to the documented `verify_by_reference` route with `tx_ref` query mapping. All bindings remain disabled and test-mode.
+
+The test Vault credentials were used only in four read-only GET health probes:
+- Paystack: 401 invalid key.
+- Stripe: 401.
+- Flutterwave: 401 invalid authorization key.
+- Resend: 400 invalid API key.
+
+The four bindings are recorded unhealthy. The generic Mobile Money binding has no test credential reference or endpoint and remains unconfigured. No Vault secret was read into tool output or modified.
+
+### Live Edge Function deployments
+
+| Function | Version | Result |
+|---|---:|---|
+| `admin-provider-control` | 432 | Deployed |
+| `payment-webhook` | 468 | Deployed |
+| `payment-status` | 460 | Deployed |
+| `process-live-payment` | 431 | Deployed |
+
+### Test and runtime boundary
+
+- New Deno suites cover provider health URL/response contracts, Paystack/Stripe/Flutterwave webhook signature verification, payment checkout/verification/refund mapping, and existing fail-closed provider adapters.
+- The suites are included in the manual migration replay/release workflow, but that workflow was not dispatched. No claim of passing Deno tests or full type-check is made.
+- No checkout, payment, refund, email, SMS, push, media processing, or provider sandbox transaction was executed; the four credential health probes were read-only.
+- No provider was activated. No live secret or test secret was changed.
+- Existing vendor changes are runtime-configurable without a frontend rebuild; genuinely new protocols still require a server adapter and one backend deployment.
+
+**Recorded provider disposition:** SOURCE/CONFIGURATION HARDENED; current test credentials rejected; Mobile Money unconfigured; provider operational certification remains blocked.
