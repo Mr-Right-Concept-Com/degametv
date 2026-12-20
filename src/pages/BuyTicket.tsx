@@ -823,7 +823,7 @@ export default function BuyTicket() {
                   )}
                   {!paymentMethodsLoading && !paymentMethodsLoadError && eligiblePaymentMethods.length === 0 && (
                     <div role="status" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-muted-foreground">
-                      No external payment provider is currently enabled for this screening and currency. Checkout is unavailable; no payment has been attempted and no pass has been issued. Retry after provider availability is restored or use an eligible existing wallet balance.
+                      No payment provider is currently enabled for this currency and region. Checkout is unavailable; no payment has been attempted and no pass has been issued. Retry after provider availability is restored or use an eligible existing wallet balance.
                     </div>
                   )}
                   {eligiblePaymentMethods.map((m) => (
