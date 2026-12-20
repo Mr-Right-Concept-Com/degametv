@@ -1133,3 +1133,12 @@ The earlier table's `DEG-ENV-PROMOTE-001` dependency on `DEG-ENV-STAGE-001` desc
 - **PG/T3:** canonical production read-only PostgreSQL confirmed all selected catalogue columns exist, including `live_started_at`, `live_ended_at`, and `cancelled_at`. No DDL or data mutation.
 - **T2/T4/T5:** NOT RUN / UNVERIFIED. No CI was dispatched to avoid unnecessary Actions cost; no local runtime/API E2E or authenticated browser test was executed. Live catalogue still has no upcoming/live rows and payment provider remains disabled, so real purchase-to-entry remains externally blocked.
 - **Next:** add and execute regression coverage for long-running live listings in an authorized runtime; then continue the Stage 1 inventory and Stage 2 discovery/event runtime acceptance. Do not mark either stage closed.
+
+
+## 2026-12-20 — DEG-BASE-002 deployed Edge Function entrypoint reconciliation
+
+- **Status:** PARTIALLY_COMPLETED. Fresh read-only inventory: 51/51 deployed Edge Functions ACTIVE; 51 repository entrypoints; deployed/repository slug sets match exactly.
+- **Exact source comparison:** Supabase `get_edge_function` entrypoint text compared byte-for-byte with each matching `main` file: 51/51 exact matches. This is entrypoint parity only; compiled bundle hashes, every shared dependency file and behavior remain NOT VERIFIED.
+- **Evidence:** current recursive Git tree SHA at comparison: `7af68d6cfaa78aac78e0b6fa210a86e855121e8b`. No function was deployed or modified.
+- **Remaining Stage 1:** exact remote migration SQL/hash mapping; complete source acceptance for all 82 route components; full Expo project/device acceptance; shared deployed bundle dependency/hash and behavioral parity; provider behavioral proof; production domain/runtime verification.
+- **Disposition:** this reduces the Edge Function source-parity gap but does not close `DEG-BASE-002` or Stage 1.
