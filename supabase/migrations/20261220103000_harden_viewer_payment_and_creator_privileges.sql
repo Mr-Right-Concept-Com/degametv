@@ -38,7 +38,7 @@ ALTER TABLE public.withdrawal_requests
   DROP CONSTRAINT IF EXISTS withdrawal_account_number_masked_check;
 ALTER TABLE public.withdrawal_requests
   ADD CONSTRAINT withdrawal_account_number_masked_check
-  CHECK (account_number ~ '^\\*{4}[A-Za-z0-9]{4}$');
+  CHECK (account_number ~ '^\*{4}[A-Za-z0-9]{4}$');
 
 -- Test-mode loopback origins are allowed only for isolated test providers.
 -- Live providers and all non-loopback origins remain HTTPS-only.
