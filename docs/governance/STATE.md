@@ -1605,3 +1605,13 @@ The 2026-12-19 scope update was committed as individual main-branch file commits
 - ADR-022 supersedes ADR-021 only on the use of isolated testing; all protections against destructive production tests and unauthorized production data mutation remain active.
 - Governance commits: ADR-022 `cb40e43c8242783e61d52644d6c0cb8b552224f9`; ADR register `642f586ba2445f687916073db3c41b8fe3aa0e19`; master prompt `06a241e5afeed6b4c854a3a27302eec7305b0c80`; verification protocol `7254e5eeb41831efd5b0d7923545ed5cf718b7be`; control index `da9898c462b19c751fd922f6a31c190f3fb000a9`; ledger `2363d39637003f1632e3e4f953a6eeb5fb4f63e7`.
 - Governance exact-commit read-back is pending; do not claim the operational staging/promotion workflow is implemented until its own queue slices pass T1–T5 + PG.
+
+
+## 2026-12-20 — ADR-023: Live DeGame is the sole operational source of truth
+
+- Canonical `main` source and approved live DeGame runtime/database are authoritative. Staging, isolation, PGlite, mocks and fixtures are never production truth.
+- Production build, deploy, startup and runtime must not require an isolated DB or prompt to connect PGlite/staging. No test connection string, key, fixture switch or staging endpoint may leak into production config/bundles.
+- PGlite is not a production/runtime database. PostgreSQL behavior must be verified against PostgreSQL; production state is read back from the canonical live database.
+- Permanent staging is an independent optional pre-production verifier, not a production runtime/deployment dependency. It must never be required to keep DeGame running or deploy.
+- Exact canonical source/build is promoted; only approved production migrations/config changes are applied to live services. Isolation is cleaned up after test evidence capture.
+- Governance documentation updated; actual workflow/configuration audit and runtime verification remain OPEN. No live deployment or DB mutation performed.
