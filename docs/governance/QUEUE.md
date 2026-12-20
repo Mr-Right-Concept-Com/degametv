@@ -1485,3 +1485,32 @@ No migrations, production DB writes, deployments, provider activations, secret r
 - [ ] Obtain separate explicit approval before any production migration, deployment, credential rotation or live provider activation.
 
 **Batch 8B status:** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. No staging project reference supplied; no tests or deploys executed.
+
+
+## Batch 9B — authoritative remaining queue (2026-12-20)
+
+This section supersedes older queue statements that described the seven new adapters as still needing source creation. Their source files exist; the audit found no verified direct callers.
+
+### Completed documentation
+- [x] Migration reconciliation report: `docs/governance/MIGRATION_RECONCILIATION_20261220.md`.
+- [x] Seven-adapter caller audit: `docs/architecture/PROVIDER_ADAPTER_WIRING_AUDIT_20261220.md`.
+- [x] Viewer / Creator / Admin / Expo / Flutter runtime wiring matrix: `docs/architecture/RUNTIME_WIRING_MATRIX.md`.
+
+### Open work — ordered by release risk
+1. **Pages/follow schema — BLOCKED / APPROVAL REQUIRED.** `pages`, `page_members`, and `follows` were absent in the targeted live catalog probe. Validate the canonical migration on a disposable staging database, verify exact constraints/RLS/grants and application contract, then obtain explicit approval before applying anywhere.
+2. **Seat-hold schema — BLOCKED / APPROVAL REQUIRED.** The public seat view and release/availability routines were absent in the targeted live catalog probe. Reconcile the committed migration against the live schema and run RLS, reservation ownership, expiry, release/retry and payment transition tests on staging.
+3. **Payment provider fabric / sandbox / privilege migrations — DIFF REQUIRED.** Existing provider and payment objects are present, but full function-body, ACL, policy and constraint equivalence has not been proven. Produce exact staging schema/ACL diffs before any apply decision. No production migration push or migration-history repair.
+4. **FX adapter — UNWIRED.** `convert-currency` has a legacy FX implementation but does not call `providers/fx.ts`. Consolidate only after preserving cache, Vault credential lookup, provider fallback, response mapping and rate policy with tests.
+5. **CDN adapter — UNWIRED.** Identify a real media-delivery/purge/signed-URL owner and its idempotency/authorization contract before wiring.
+6. **DRM adapter — UNWIRED.** Wire only after playback entitlement and ownership checks; test license issuance, expiry, errors and revocation.
+7. **SMS adapter — UNWIRED.** Establish notification ownership, recipient consent, idempotency and delivery/retry semantics.
+8. **Push adapter — UNWIRED.** Connect native device registration to a server-owned delivery workflow; validate token lifecycle, platform routing, retries and receipt/error handling.
+9. **Geolocation adapter — UNWIRED.** Establish IP source, consent, retention and minimization policy before provider lookup.
+10. **Analytics adapter — UNWIRED.** Establish event schema, consent/privacy filtering, deduplication and ingestion ownership; existing analytics reads are not ingestion callers.
+11. **Runtime certification.** Run exact-head static/typecheck/build and Deno tests; deploy only to an approved staging project; verify payment/webhook/idempotency, media playback, native checkout/deep links, push and OTA update/rollback on physical devices.
+12. **Governance closeout.** Keep production read-only and all providers disabled/non-live until separate explicit approvals.
+
+### Evidence and safety gate
+- No staging project reference was supplied in Batch 9B; no staging apply, deployment, provider sandbox call or device test was run.
+- Supabase inspection was read-only. No DDL/DML, migration apply/history repair, secret rotation, provider activation, payment/refund/payout, or workflow dispatch occurred.
+- **Production release remains NO-GO** until the schema diffs, migration approval, deployed runtime parity, security tests and provider/native evidence are complete.
