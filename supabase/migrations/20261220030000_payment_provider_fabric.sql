@@ -17,6 +17,62 @@ alter table public.service_provider_bindings
   add constraint service_provider_bindings_config_public_object
   check (jsonb_typeof(config_public) = 'object');
 
+-- A narrow public catalog prevents the security-invoker view from requiring
+-- public SELECT privileges on the secret-bearing provider binding table.
+create table if not exists public.payment_provider_public_catalog (
+  provider_key text primary key,
+  display_name text not null,
+  supported_currencies text[] not null default '{}',
+  supported_regions text[] not null default '{}',
+  priority integer not null default 100,
+  enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.payment_provider_public_catalog enable row level security;
+drop policy if exists payment_provider_public_catalog_read on public.payment_provider_public_catalog;
+create policy payment_provider_public_catalog_read
+on public.payment_provider_public_catalog for select to anon, authenticated
+using (enabled=true);
+grant select on public.payment_provider_public_catalog to anon, authenticated;
+
+create or replace function public.sync_payment_provider_public_catalog()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  if TG_OP='DELETE' then
+    if OLD.capability='payments' then
+      update public.payment_provider_public_catalog set enabled=false,updated_at=now()
+      where provider_key=OLD.provider_key;
+    end if;
+    return OLD;
+  end if;
+  if NEW.capability='payments' then
+    insert into public.payment_provider_public_catalog
+      (provider_key,display_name,supported_currencies,supported_regions,priority,enabled,updated_at)
+    values
+      (NEW.provider_key,coalesce(NEW.display_name,NEW.provider_key),
+       coalesce(NEW.supported_currencies,'{}'::text[]),coalesce(NEW.supported_regions,'{}'::text[]),
+       coalesce(NEW.priority,100),NEW.enabled and NEW.removed_at is null,now())
+    on conflict(provider_key) do update set
+      display_name=excluded.display_name,
+      supported_currencies=excluded.supported_currencies,
+      supported_regions=excluded.supported_regions,
+      priority=excluded.priority,
+      enabled=excluded.enabled,
+      updated_at=now();
+  end if;
+  return NEW;
+end;
+$function$;
+revoke all on function public.sync_payment_provider_public_catalog() from public,anon,authenticated;
+drop trigger if exists sync_payment_provider_public_catalog on public.service_provider_bindings;
+create trigger sync_payment_provider_public_catalog
+after insert or update or delete on public.service_provider_bindings
+for each row execute function public.sync_payment_provider_public_catalog();
+
 -- Day-one adapters are registered but deliberately disabled. Provider URLs,
 -- credentials and webhook secrets are supplied by an authorized administrator.
 insert into public.service_provider_bindings
@@ -43,19 +99,10 @@ create view public.public_active_payment_providers
 with (security_invoker=true, security_barrier=true)
 as
 select provider_key, display_name, supported_currencies, supported_regions, priority
-from public.service_provider_bindings
-where capability='payments'
-  and enabled=true
-  and removed_at is null;
+from public.payment_provider_public_catalog
+where enabled=true;
 
 grant select on public.public_active_payment_providers to anon, authenticated;
-
-drop policy if exists payment_provider_public_catalog_read on public.service_provider_bindings;
-create policy payment_provider_public_catalog_read
-on public.service_provider_bindings
-for select
-to anon, authenticated
-using (capability='payments' and enabled=true and removed_at is null);
 
 create or replace function public.admin_set_payment_provider_routing(
   p_provider_key text,
