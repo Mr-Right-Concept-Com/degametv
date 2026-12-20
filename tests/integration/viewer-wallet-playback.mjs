@@ -293,7 +293,7 @@ const claimResult = expectOk(await request("/rest/v1/rpc/claim_live_guest_ticket
   body: { p_token_hash: claimTokenHash },
 }), "Claim provider-paid guest ticket using receipt token");
 assert.equal(claimResult.claimed, true);
-assert.equal(claimResult.ticket_id, claimTicketId);
+// The canonical claim RPC deliberately returns only a boolean; verify ownership below by the known ticket id.
 
 const claimedTicket = expectOk(await request(
   `/rest/v1/tickets?select=id,user_id,guest_email,claim_token_hash,claimed_at,stream_id&id=eq.${claimTicketId}`,
