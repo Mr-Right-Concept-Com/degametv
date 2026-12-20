@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { buildEmailDeliveryRequest, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
+import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -18,6 +19,12 @@ const Message = z.object({
 });
 const Body = z.object({ messages: z.array(Message).min(1).max(2000) }).strict();
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: cors });
+const allowTestProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -41,17 +48,20 @@ Deno.serve(async (req) => {
       const message = parsed.data.messages[index];
       let delivered = false, uncertain = false, lastError = "provider_unavailable";
       for (const config of providers) {
-        if (!config?.credential || typeof config.base_url !== "string") continue;
+        if (!config?.credential || typeof config.base_url !== "string" || !providerMatchesRuntimeMode(config.is_live, allowTestProviders)) continue;
         const endpoint = config.endpoints?.send_email;
         if (typeof endpoint !== "string" || !endpoint.startsWith("/") || endpoint.startsWith("//")) continue;
         let sendUrl:URL;
         try {
           const base = new URL(config.base_url);
           const host = base.hostname.toLowerCase();
-          if (base.protocol !== "https:" || base.username || base.password || !host.includes(".")
-            || host==="localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")
-            || host.startsWith("[") || /^(127|10|0|224|240)\./.test(host) || /^192\.168\./.test(host)
-            || /^169\.254\./.test(host) || /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host)) continue;
+          const publicHttps = base.protocol === "https:" && host.includes(".")
+            && host !== "localhost" && !host.endsWith(".localhost") && !host.endsWith(".local") && !host.endsWith(".internal")
+            && !host.startsWith("[") && !/^(127|10|0|224|240)\./.test(host) && !/^192\.168\./.test(host)
+            && !/^169\.254\./.test(host) && !/^172\.(1[6-9]|2[0-9]|3[01])\./.test(host);
+          const localTestHttp = !config.is_live && allowTestProviders && base.protocol === "http:"
+            && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(host);
+          if (base.username || base.password || (!publicHttps && !localTestHttp)) continue;
           sendUrl = new URL(endpoint,base);
           if (sendUrl.origin !== base.origin) continue;
         } catch { continue; }
