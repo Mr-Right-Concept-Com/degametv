@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { followPage, getPageFollowState, unfollowPage } from "@/features/pages/followAdapter";
 
 type PublicPage = {
   id: string;
@@ -125,16 +126,19 @@ function CreatorStorefrontRoute() {
       if (page.status !== "connected") return;
       if (authLoading) { setFollowState("checking"); return; }
       if (!user?.id) { setFollowState("signed_out"); return; }
-      const { data, error } = await db
-        .from("follows")
-        .select("id")
-        .eq("page_id", page.data.id)
-        .eq("follower_user_id", user.id)
-        .maybeSingle();
-      if (!active) return;
-      setFollowState(error ? "unavailable" : data ? "following" : "not_following");
-      if (error) setFollowMessage("Follow status could not be verified. Please retry.");
-      else setFollowMessage("");
+      try {
+        const following = await getPageFollowState(db, {
+          pageId: page.data.id,
+          followerUserId: user.id,
+        });
+        if (!active) return;
+        setFollowState(following ? "following" : "not_following");
+        setFollowMessage("");
+      } catch {
+        if (!active) return;
+        setFollowState("unavailable");
+        setFollowMessage("Follow status could not be verified. Please retry.");
+      }
     };
     void loadFollowState();
     return () => { active = false; };
@@ -150,18 +154,12 @@ function CreatorStorefrontRoute() {
     setFollowBusy(true);
     setFollowMessage("");
     try {
+      const identity = { pageId: page.data.id, followerUserId: user.id };
       if (followState === "following") {
-        const { error } = await db.from("follows").delete()
-          .eq("page_id", page.data.id)
-          .eq("follower_user_id", user.id);
-        if (error) throw error;
+        await unfollowPage(db, identity);
         setFollowState("not_following");
       } else if (followState === "not_following") {
-        const { error } = await db.from("follows").insert({
-          page_id: page.data.id,
-          follower_user_id: user.id,
-        });
-        if (error) throw error;
+        await followPage(db, identity);
         setFollowState("following");
       }
     } catch {
