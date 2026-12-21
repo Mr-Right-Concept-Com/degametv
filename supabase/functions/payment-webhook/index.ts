@@ -155,12 +155,15 @@ serve(async(req:Request)=>{
    amount_minor:normalized.amountMinor,
    currency:normalized.currency,
   };
-  if(!verification.ok||result?.verified!==true||result?.status!=="paid"||!Number.isFinite(Number(result?.amount_minor))||typeof result?.currency!=="string"){
+  const verifiedAmount=Number(result?.amount_minor);
+  const verifiedCurrency=typeof result?.currency==="string"?result.currency.toUpperCase():"";
+  const amountOrCurrencyMismatch=verifiedAmount!==Number(orderLookup.amount_minor)||verifiedCurrency!==String(orderLookup.currency).toUpperCase();
+  if(!verification.ok||result?.verified!==true||result?.status!=="paid"||!Number.isSafeInteger(verifiedAmount)||!verifiedCurrency||amountOrCurrencyMismatch){
    let reconciliationQueued=false;
-   try{reconciliationQueued=await enqueuePaymentReconciliation(admin,orderLookup,reference,"webhook_verification_pending_or_mismatch");}
+   try{reconciliationQueued=await enqueuePaymentReconciliation(admin,orderLookup,reference,amountOrCurrencyMismatch?"webhook_amount_or_currency_mismatch":"webhook_verification_pending");}
    catch(error){console.error("payment-webhook reconciliation enqueue",error);}
-   await failWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash,"provider_verification_pending_or_mismatch");
-   return json(202,{received:true,verified:false,reconciliationQueued,retryScheduled:reconciliationQueued});
+   await failWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash,amountOrCurrencyMismatch?"provider_amount_or_currency_mismatch":"provider_verification_pending");
+   return json(202,{received:true,verified:false,reconciliationQueued,retryScheduled:reconciliationQueued,mismatch:amountOrCurrencyMismatch});
   }
   if(walletTopupOrder){
    const {data:credited,error:creditError}=await admin.rpc("credit_personal_wallet_topup",{
