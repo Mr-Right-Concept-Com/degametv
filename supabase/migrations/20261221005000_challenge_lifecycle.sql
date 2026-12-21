@@ -10,7 +10,7 @@ CREATE TABLE public.challenges (
   slug text NOT NULL CHECK (slug ~ '^[a-z0-9]+([a-z0-9-]*[a-z0-9])?$'),
   description text NOT NULL DEFAULT '',
   rules jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(rules) = 'object'),
-  challenge_type text NOT NULL CHECK (challenge_type IN ('individual','team','open_submission','bracket',' judged')),
+  challenge_type text NOT NULL CHECK (challenge_type IN ('individual','team','open_submission','bracket','judged')),
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','open','closed','judging','published','cancelled')),
   visibility text NOT NULL DEFAULT 'public' CHECK (visibility IN ('public','unlisted','private')),
   starts_at timestamptz,
@@ -158,7 +158,7 @@ REVOKE ALL ON public.challenges, public.challenge_judges, public.challenge_entri
  public.challenge_disputes, public.challenge_rewards, public.challenge_audit_events
  FROM anon, authenticated;
 GRANT SELECT ON public.challenges, public.challenge_entries, public.challenge_submissions,
- public.challenge_judges, public.challenge_results, public.challenge_disputes,
+ public.challenge_judges, public.challenge_scores, public.challenge_results, public.challenge_disputes,
  public.challenge_rewards TO anon, authenticated;
 GRANT ALL ON public.challenges, public.challenge_judges, public.challenge_entries,
  public.challenge_submissions, public.challenge_scores, public.challenge_results,
