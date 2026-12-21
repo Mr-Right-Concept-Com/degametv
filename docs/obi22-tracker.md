@@ -462,3 +462,10 @@ These are additional tasks, not a new success metric. They are created from the 
 - A journey can move from PARTIAL to BUILT (unverified) only when every numbered step has a real implementation, all listed failure paths are handled, and a journey-level E2E spec exists. Do not count an unrelated slice's spec as journey coverage.
 - Operator-blocked means only the external provider/device action is blocked after provider-neutral code, configuration path, and provider/device E2E spec are committed. The remaining code steps must still be built.
 - No verification or CI repair in Phase 1. Runtime acceptance remains Phase 2.
+
+
+### Phase 1 progress — J1 Viewer / Slice 26
+
+- **Slice 26 — BUILT (unverified)** — catalogue search, category/status filtering, deterministic date/title/rating sorting, bounded pagination, filter reset, and retryable catalogue error state are implemented in `src/pages/Cinema.tsx`. Added `tests/e2e/viewer-discovery-journey.spec.ts` for viewer discovery interactions and catalogue failure-state behavior. No runtime verification was run in Phase 1.
+- **J1 Viewer remains PARTIAL**: home/live/schedule and content detail are present, but a complete journey-level spec covering home → detail → registration/sign-in or permitted guest continuation, including session failure/recovery, remains outstanding. Do not mark J1 BUILT yet.
+- Next J1 task: close the home/detail/auth continuation and journey-level E2E before advancing to J2.
