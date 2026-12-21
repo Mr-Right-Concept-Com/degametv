@@ -190,7 +190,7 @@ Deno.serve(async(req)=>{
    }
   }
   if(!selected||!checkoutUrl){await db.from("event_contributions").update({status:"failed"}).eq("provider_reference",reference);return json(502,{error:"Payment provider did not accept this contribution. No charge was made."});}
-  const {error:updateError}=await db.from("event_contributions").update({provider_key:selected.provider_key,provider_checkout_id:checkoutId,checkout_url:checkoutUrl}).eq("provider_reference",reference);
+  const {error:updateError}=await db.from("event_contributions").update({provider_key:selected.provider_key,provider_mode:selected.is_live?"live":"test",provider_checkout_id:checkoutId,checkout_url:checkoutUrl}).eq("provider_reference",reference);
   if(updateError)return json(503,{error:"Checkout started but contribution order reconciliation is pending. Contact support before retrying."});
   return json(200,{success:true,checkoutUrl,reference,amount:amountMajor,currency,contributionType:p.contributionType});
  }catch(error:unknown){console.error("process-event-contribution",error);return json(503,{error:error instanceof Error?error.message:"Contribution checkout unavailable."});}
