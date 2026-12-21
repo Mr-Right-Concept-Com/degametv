@@ -22,11 +22,11 @@ Scope: Discovery/catalogue endpoints, taxonomy/indexes if required, discovery UI
 
 | Workstream | Status | Evidence |
 |---|---|---|
-| Endpoints / service contracts | TODO | — |
+| Endpoints / service contracts | TODO | Handler `8e8c5b4`; close/judging transitions `4352628` (not runtime-verified). |
 | Migrations / RLS / grants | TODO | — |
 | Frontend integration | TODO | — |
-| Failure handling / security | TODO | — |
-| E2E spec + real test output | TODO | — |
+| Failure handling / security | TODO | Page-role caller-JWT correction `147922e`; function registration `28eafee`; still requires runtime authorization tests. |
+| E2E spec + real test output | TODO | Security spec `7389fdd`; assertion correction `0552320`; no runtime output yet. |
 
 ### J2 — Profile, verification and preferences
 
@@ -285,7 +285,7 @@ Scope: Shared auth/pass/playback/creator APIs and native OTA lifecycle, metadata
 Each slice should normally be one coherent commit. Split further only when needed to keep commits reviewable; update this tracker first.
 
 | # | Slice | Journeys | Commit boundary | Status | Commit / test evidence |
-| 01 | J16 lifecycle contract, authorization and state machine | J16 | Server actions, strict validation, organizer/entrant/judge guards, state transitions, audit. | TODO | — |
+| 01 | J16 lifecycle contract, authorization and state machine | J16 | Server actions, strict validation, organizer/entrant/judge guards, state transitions, audit. | TODO | Existing handler `8e8c5b4`; registration `28eafee`; role correction `147922e`; added close/judging transitions `4352628`. No runtime tests available in this environment. |
 | 02 | J16 scoring, ranking, results, disputes and appeals | J16 | Transactional scoring/ranking/results and dispute resolution/appeal workflow. | TODO | — |
 | 03 | J16 rewards through canonical wallet ledger | J16 | Idempotent wallet reward fulfillment and compensation; no parallel ledger. | TODO | — |
 | 04 | J16 creator/participant/judge/viewer frontend | J16 | Role-specific UI, loading/empty/error/retry states. | TODO | — |
@@ -309,7 +309,7 @@ Each slice should normally be one coherent commit. Split further only when neede
 | 22 | Artist/performance event integration | J17 | Rights-aware artist/performance workflows across media and ticketing. | TODO | — |
 | 23 | Web/PWA/Expo shared contracts and parity | J22 | Auth, passes, playback and creator tools parity. | TODO | — |
 | 24 | Expo OTA lifecycle and native E2E | J22 | Signed update channels, rollout/rollback and device acceptance. | TODO | — |
-| 25 | verify:all orchestration and final acceptance | J1-J22 | Single command runs all suites and prints pass/fail/operator-blocked table. | TODO | — |
+| 25 | verify:all orchestration and final acceptance | J1-J22 | Single command runs all suites and prints pass/fail/operator-blocked table. | TODO | Runner `adfb533`; package command `5b050d0`; manual workflow `32108ae`. Awaiting operator-triggered workflow run. |
 
 ## Operator-dependent acceptance
 
@@ -325,6 +325,14 @@ External dependencies never justify stubs. Mark these blocked only after the cod
 | Expo/native devices | Expo/EAS credentials and physical iOS/Android devices | Install build, authenticate, test pass/playback/creator flows, deploy OTA and verify rollback | BLOCKED: needs operator |
 
 ## Existing artifacts — not automatically DONE
+
+J16 task mapping (statuses remain TODO until runtime tests pass):
+- Endpoint/state-machine baseline: `8e8c5b406e6e26bd2fa519a6a01853bff1b2653d`.
+- Supabase function registration/config: `28eafee7fdb0599501740cc3c416689e0fa6a695`.
+- Page-role authorization uses the caller JWT context: `147922ebffc6b37b0e46741fc691a893c2b0209f`.
+- Security E2E specification: `7389fdd92af38257b9e0bb135ccbe825b55a70be`; assertion correction: `05523207ac24cc3e2eaff5028e3fb49ddefaaacc`.
+- Additional close and start-judging state transitions: `4352628ef6370aa08c4856911b122b5a1257f937`.
+- Known runtime verification remains outstanding; no J16 workstream is marked DONE.
 The following commits/files exist on main but are not accepted as complete until their full checklist and runtime test output pass:
 - Challenge lifecycle endpoint: `8e8c5b406e6e26bd2fa519a6a01853bff1b2653d`.
 - Supabase function registration: `28eafee7fdb0599501740cc3c416689e0fa6a695`.
@@ -338,3 +346,4 @@ The following commits/files exist on main but are not accepted as complete until
 | Date | Slice | Commit | Test command | Real output | Tracker update commit |
 |---|---|---|---|---|---|
 | 2026-12-21 | Tracker initialization | `e0547f11a815fec393a201c6b363b1c8f146b722` | Not run (documentation-only) | Not run — no application code changed. | `e0547f11a815fec393a201c6b363b1c8f146b722` |
+| 2026-12-21 | J16 lifecycle + verify:all bootstrap | `4352628`, `adfb533`, `32108ae`, `5b050d0` | Not run — unavailable locally | Cannot run: no repository checkout; Deno, Supabase CLI, Docker and Vitest are absent; npm/Node exist but dependencies are not installed. `verify:all` is wired for manual CI execution. | Pending workflow dispatch by operator. |
