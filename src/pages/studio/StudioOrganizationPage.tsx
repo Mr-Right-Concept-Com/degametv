@@ -76,7 +76,7 @@ export default function StudioOrganizationPage() {
           {[{label:"Verification",value:verified?"Verified":"Not verified",icon:ShieldCheck,href:"/studio/profile",detail:"Existing creator verification"},{label:"Team access",value:teamError?"Unavailable":(canManageTeam?String(members.length)+" members":(account.role || "Member")),icon:Users,href:"/studio/team",detail:teamError?"Membership count unavailable":(canManageTeam?"Existing Studio memberships":"Your assigned Studio role")},{label:"Financial records",value:account.base_currency||"Not configured",icon:Wallet,href:"/studio/earnings",detail:"Shared creator ledger and payout flow"},{label:"Catalogue",value:"Manage titles",icon:Film,href:"/studio/movies",detail:"Existing organization content"}].map(item=><Card key={item.label}><CardContent className="p-5"><item.icon className="mb-3 h-5 w-5 text-primary"/><p className="text-lg font-semibold">{item.value}</p><p className="text-sm font-medium">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p><Button asChild variant="ghost" size="sm" className="mt-3 -ml-3"><Link to={item.href}>Open <ArrowRight className="ml-1 h-3.5 w-3.5"/></Link></Button></CardContent></Card>)}
         </div>
         {teamError && <p role="status" className="text-sm text-muted-foreground">{teamError} Open Team & Promotion to review your available access.</p>}
-        <CanonicalPageManager studioAccountId={account.id} />
+        <CanonicalPageManager studioAccountId={account.id} canCreate={account.isOwner} />
       </>}
     </div>
   </StudioLayout>;
