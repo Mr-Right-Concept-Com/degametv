@@ -8,7 +8,7 @@ export type ScreeningChatMessage = {
 export type ScreeningPoll = {
   id: string; screening_id: string; question: string; is_active: boolean; closes_at: string | null;
   screening_poll_options: Array<{ id: string; label: string; position: number }>;
-  screening_poll_votes: Array<{ option_id: string; user_id: string }>;
+  screening_poll_votes: Array<{ option_id: string }>;
 };
 export type ScreeningSeat = {
   id: string; screening_id: string; section: string | null; row_label: string | null;
@@ -23,9 +23,9 @@ export type SeatReservation = {
 export async function loadScreeningCommunity(screeningId: string) {
   const [messages, polls, seats, reservations] = await Promise.all([
     supabase.from('screening_chat_messages').select('id,screening_id,user_id,body,is_pinned,is_hidden,created_at').eq('screening_id', screeningId).eq('is_hidden', false).order('is_pinned', { ascending: false }).order('created_at', { ascending: true }).limit(100),
-    supabase.from('screening_polls').select('id,screening_id,question,is_active,closes_at,screening_poll_options(id,label,position),screening_poll_votes(option_id,user_id)').eq('screening_id', screeningId).order('created_at', { ascending: false }).limit(20),
+    supabase.from('screening_polls').select('id,screening_id,question,is_active,closes_at,screening_poll_options(id,label,position),screening_poll_votes(option_id)').eq('screening_id', screeningId).order('created_at', { ascending: false }).limit(20),
     supabase.from('screening_seats').select('id,screening_id,section,row_label,seat_label,price_tier,is_enabled').eq('screening_id', screeningId).eq('is_enabled', true).order('section').order('row_label').order('seat_label').limit(500),
-    supabase.from('screening_seat_reservations').select('id,seat_id,status,hold_expires_at,user_id').eq('screening_id', screeningId).in('status', ['held','confirmed']).limit(500),
+    supabase.from('screening_seat_reservations').select('id,seat_id,status,hold_expires_at').eq('screening_id', screeningId).in('status', ['held','confirmed']).limit(500),
   ]);
   const firstError = messages.error || polls.error || seats.error || reservations.error;
   if (firstError) throw new Error(firstError.message);
