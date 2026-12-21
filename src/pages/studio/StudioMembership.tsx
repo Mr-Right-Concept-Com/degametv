@@ -93,7 +93,13 @@ export default function StudioMembership() {
   useEffect(() => { void load(); }, [load]);
 
   const planById = new Map(plans.map(plan => [plan.id, plan]));
-  const activeEntitlement = subscriptions.find(item => item.status === "active" || item.status === "trial");
+  const now = Date.now();
+  const activeEntitlement = subscriptions.find(item => {
+    if (item.status !== "active" && item.status !== "trial") return false;
+    const periodStart = Date.parse(item.current_period_start);
+    const periodEnd = Date.parse(item.current_period_end);
+    return Number.isFinite(periodStart) && Number.isFinite(periodEnd) && periodStart <= now && periodEnd > now;
+  });
   const activePlan = activeEntitlement ? planById.get(activeEntitlement.plan_id) : undefined;
 
   return (
