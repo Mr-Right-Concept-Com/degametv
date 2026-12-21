@@ -117,3 +117,6 @@ verify_jwt = true
 
 [functions.page-invitations]
 verify_jwt = true
+
+[functions.review-page-verification]
+verify_jwt = true
