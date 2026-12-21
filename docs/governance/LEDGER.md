@@ -2736,3 +2736,11 @@ No database changes, migration application, provider activation, payments/refund
 - **Read-back:** exact-main T1 PASS for each commit.
 - **Limits:** no Auth email was sent, no user/account was created, and no live claim RPC or playback session was executed. Supabase Auth email delivery, same-email verification, callback restoration, one-time claim and subsequent playback remain T4 runtime tests.
 - **Disposition:** improves Obi steps 5 and 6 source continuity; not E2E-certified.
+
+## OBI-2026-12-21D — Guest claim and public Page source cleanup
+
+- **Public Page route:** repaired source formatting after adding the canonical catalogue query; commit `4aa5ba1e9dfffc8c910816c0b3b506318ade037a`. Follow-status retry and responsive catalogue layout added in `968aa597f67cd8a298bb93e8e84f7cab4e332d0d`.
+- **Guest claim route:** explicit React form event type read back at `3921d62ec4438d25b2f30ae736ab38e8dd2dd514`. OTP callback storage and claim cleanup remain source-only until authenticated runtime acceptance.
+- **T1:** exact-main file read-back PASS for all three changes.
+- **T2/T4:** not run. Latest GitHub combined status for `main` reports Vercel `failure` with `build-rate-limit`; this is an infrastructure/build-capacity blocker, not evidence of an application compile failure. No Actions workflow run was found for the latest push.
+- **Disposition:** source changes remain committed; do not dispatch additional CI workflows while the Vercel build-rate limit is active. Re-run the bounded verification gate when build capacity is available.
