@@ -57,7 +57,42 @@ Deno.serve(async (req) => {
     .eq("id", screening.content_id)
     .maybeSingle();
   if (contentError) return json(500, { error: "Creator ownership could not be verified." });
-  if (!content || content.creator_id !== user.id) {
+  if (!content) return json(404, { error: "Screening not found." });
+
+  let canViewAnalytics = content.creator_id === user.id;
+  if (!canViewAnalytics && content.creator_id) {
+    const { data: studioAccounts, error: accountError } = await service
+      .from("studio_accounts")
+      .select("id")
+      .eq("user_id", content.creator_id);
+    if (accountError) return json(503, { error: "Studio analytics permissions could not be verified." });
+
+    const accountIds = (studioAccounts ?? []).map(row => row.id);
+    if (accountIds.length) {
+      const { data: pages, error: pageError } = await service
+        .from("pages")
+        .select("id")
+        .in("studio_account_id", accountIds)
+        .is("archived_at", null);
+      if (pageError) return json(503, { error: "Page analytics permissions could not be verified." });
+
+      const pageIds = (pages ?? []).map(row => row.id);
+      if (pageIds.length) {
+        const { data: memberships, error: membershipError } = await service
+          .from("page_members")
+          .select("id")
+          .eq("user_id", user.id)
+          .in("page_id", pageIds)
+          .in("role", ["admin", "analyst", "finance"])
+          .is("revoked_at", null)
+          .limit(1);
+        if (membershipError) return json(503, { error: "Page analytics permissions could not be verified." });
+        canViewAnalytics = Boolean(memberships?.length);
+      }
+    }
+  }
+
+  if (!canViewAnalytics) {
     // Do not reveal whether another creator's screening exists.
     return json(404, { error: "Screening not found." });
   }
