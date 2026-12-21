@@ -2726,3 +2726,13 @@ No database changes, migration application, provider activation, payments/refund
 - **Governance read-back:** state update `0e1d700017530d5841fb45390589f098fc5dc648`; queue updates `969fa3a6d499e2a300c1f86edcd96109554e1bfd` and `7af97ca660262626289c8c03834398e402bb712e`.
 - **Limits:** no published Page data currently exists in the live database (0 Page rows), so the new Page create/follow/catalogue flow has not been exercised with a real Page. No test accounts or production data were created. T2 build/typecheck and T4 authenticated browser E2E remain NOT RUN.
 - **Disposition:** improves Obi steps 3 and 18 source coverage; does not certify either step or the complete 22-step journey.
+
+## OBI-2026-12-21C — Guest live ticket verified-email continuation
+
+- **File:** `src/pages/LiveGuestClaim.tsx`.
+- **Implementation:** guest ticket claim now offers passwordless sign-in/account creation using the purchase email via Supabase Auth OTP; after email verification the existing `claim_live_guest_ticket` RPC resumes. The one-time claim token is removed from the URL, persisted across email callback tabs without adding it to the redirect URL, and cleared from browser storage after claim or invalid-token rejection. An already signed-in user can switch accounts if the claim email does not match.
+- **Commits:** initial OTP flow `c797dc54fec3645700add03282caee6cd52c662f`; cross-tab token continuity `7112d6e8d4666917f575b43755513a31ad865e78`; source cleanup/read-back `84653cdf23bd4509678e6c7dbbf3538a44766781`.
+- **Source gate:** `PASS_GUEST_LIVE_CLAIM_SOURCE` added in `e3ac45edf57194e5ab443ffc3d70d9fd6a3ad0a0`, formatting correction `f1fa44c8abb2ecd807dd61ddabc8cc6df0898924`.
+- **Read-back:** exact-main T1 PASS for each commit.
+- **Limits:** no Auth email was sent, no user/account was created, and no live claim RPC or playback session was executed. Supabase Auth email delivery, same-email verification, callback restoration, one-time claim and subsequent playback remain T4 runtime tests.
+- **Disposition:** improves Obi steps 5 and 6 source continuity; not E2E-certified.
