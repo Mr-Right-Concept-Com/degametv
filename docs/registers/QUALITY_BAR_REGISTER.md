@@ -118,3 +118,11 @@ Thresholds remain unchanged. No L2/L3 certification or launch approval is grante
 - Required bar: real browser WHIP ingest where advertised; RTMP/RTMPS and SRT only when provider-advertised; adaptive playback; measured latency/bitrate/FPS/dropped frames; signed playback and ticket authorization; recording/replay finalization; reconnect/failover; chat/moderation safety; WCAG 2.2 AA; low-end mobile performance; load/soak and cost budgets.
 - Evidence available: SOURCE inspection confirms RTMP/RTMPS provider provisioning and HLS playback code. It does not prove a real provider, browser publisher, mobile publisher, transcoding, recording/replay, multistream, chat or load acceptance.
 - Exit: complete docs/product/DEGAME_LIVE_PLATFORM_BUILD_SPEC.md phases P0–P10 with RUN, HTTP and BROWSER/DEVICE evidence. STATIC is not PASS.
+
+
+## DeGame Live re-audit — 2026-12-21
+- Outcome: NOT PASS; L1 foundations only; not launch-ready.
+- New release blocker: clean npm install fails ERESOLVE for `@vite-pwa/tanstack@0.0.4` optional Nitro peer against locked `nitro@3.0.261211-rc`. Reproducible clean install is a mandatory gate; do not use `--force` or `--legacy-peer-deps`.
+- StudioLive remains honestly encoder-only (OBS/vMix RTMP/RTMPS); browser WHIP is explicitly unavailable.
+- No media capability may be marked PASS without real provider HTTP, browser/device and lifecycle evidence.
+- Full audit and prioritized next-build brief: `docs/audits/DEGAME_LIVE_REAUDIT_2026-12-21.md`.
