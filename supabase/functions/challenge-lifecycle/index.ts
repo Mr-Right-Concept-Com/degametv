@@ -128,16 +128,15 @@ Deno.serve(async req => {
       if(input.action==="publish_results"){
         if(!organizer)return reply(403,{error:"Organizer permission required."});
         if(c.status!=="judging"&&c.status!=="closed")return reply(409,{error:"Challenge must be closed or judging before results can publish."});
-        const {data:rows,error}=await db.from("challenge_submissions").select("id,entry_id,challenge_scores!inner(score)").eq("challenge_id",id).in("status",["submitted","under_review","accepted"]);
-        if(error)throw error;
-        const ranked=(rows??[]).map(row=>({entryId:row.entry_id,score:row.challenge_scores.length?row.challenge_scores.reduce((s:number,v:any)=>s+Number(v.score),0)/row.challenge_scores.length:0})).sort((a,b)=>b.score-a.score||a.entryId.localeCompare(b.entryId));
-        if(!ranked.length)return reply(409,{error:"No eligible scored submissions exist."});
-        const now=new Date().toISOString();
-        const {error:deleteError}=await db.from("challenge_results").delete().eq("challenge_id",id).is("published_at",null);if(deleteError)throw deleteError;
-        const results=ranked.map((r,i)=>({challenge_id:id,entry_id:r.entryId,rank:i+1,aggregate_score:r.score,decision:i===0?"winner":i===1?"runner_up":"finalist",published_at:now}));
-        const {data,error:insertError}=await db.from("challenge_results").insert(results).select("*");if(insertError)throw insertError;
-        const {error:statusError}=await db.from("challenges").update({status:"published",updated_at:now}).eq("id",id);if(statusError)throw statusError;
-        await audit(id,"results",null,"results.published",{count:(data??[]).length});return reply(200,{success:true,results:data??[]});
+        const {data,error}=await db.rpc("publish_challenge_results",{p_challenge_id:id});
+        if(error){
+          const status=error.code==="P0002"?404:error.code==="22023"?409:error.code==="42501"?403:503;
+          return reply(status,{error:"Challenge results could not be published.",code:error.code??"RESULT_PUBLICATION_FAILED"});
+        }
+        const result=isRecord(data)?data:{};
+        const results=Array.isArray(result.results)?result.results:[];
+        if(result.already_published!==true)await audit(id,"results",null,"results.published",{count:results.length});
+        return reply(200,{success:true,alreadyPublished:result.already_published===true,results});
       }
       if(input.action==="dispute"){
         const {data:entry,error:entryError}=await db.from("challenge_entries").select("id,entrant_user_id").eq("id",input.entryId).eq("challenge_id",id).maybeSingle();
