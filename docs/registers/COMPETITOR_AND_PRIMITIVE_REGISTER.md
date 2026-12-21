@@ -91,3 +91,12 @@ Sources reviewed directly from official vendor/help sites; this is feature-level
 - DeGame's canonical event model and double-entry journal exist at schema level but are not populated/wired; payment order and entitlement E2E is not tested; no operational media provider is enabled. Category position therefore remains **UNVERIFIED / behind on demonstrated completeness**, not a market ranking.
 - Do not adopt competitor provider coupling. Implement equivalent primitives behind DeGame's existing Provider Fabric/Vault, rights, identity, entitlement, event and ledger contracts. Legal review is required before any DRM, watermark, territory or rights policy is used with licensed content.
 - No numeric performance, conversion, revenue, market-share or superiority benchmark was found that is directly comparable with DeGame. Those metrics remain NOT MEASURED.
+
+
+## DeGame Live benchmark refresh — 2026-12-21
+- Scope: public capability research for Twitch/Kick/YouTube Live/TikTok Live-class broadcasting; no measured competitive superiority is claimed.
+- Standards primitive: IETF RFC 9725 WHIP (March 2025), standardized WebRTC HTTP ingest.
+- Provider primitives reviewed: Cloudflare Stream live input docs (RTMPS/SRT, provider-managed encode/delivery/recording); Mux live docs (RTMP/RTMPS/SRT, HLS playback, recording asset lifecycle; direct WebRTC ingest not supported per FAQ).
+- Decision: protocol-specific capability flags and adapter ports; do not couple browser Go Live to an RTMP-only provider. Run a measured bake-off before provisioning paid production infrastructure.
+- Sources/date: https://www.rfc-editor.org/rfc/rfc9725 (March 2025); https://developers.cloudflare.com/stream/stream-live/start-stream-live/ (last updated 2026-10-15); https://www.mux.com/docs/guides/start-live-streaming and https://www.mux.com/docs/guides/live-streaming-faqs (accessed 2026-12-21).
+- No code, assets, trade dress or proprietary copy adapted.
