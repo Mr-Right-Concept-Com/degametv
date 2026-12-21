@@ -20,8 +20,11 @@ type PaymentOrderLookup={provider:string|null;provider_mode:string|null;provider
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
 const sha256=async(value:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));
-async function claimWebhookEvent(admin:TypedSupabaseClient,providerKey:string,eventType:string,reference:string,raw:string){
- const payloadHash=await sha256(raw),eventKey="body:"+payloadHash;
+async function claimWebhookEvent(admin:TypedSupabaseClient,providerKey:string,eventType:string,reference:string,providerEventId:string|null,raw:string){
+ const payloadHash=await sha256(raw);
+ // Prefer the gateway's immutable event envelope ID. Gateways without one use a
+ // payload digest so exact retries remain idempotent without guessing from transaction IDs.
+ const eventKey=providerEventId ? "provider:"+providerEventId : "body:"+payloadHash;
  const {data,error}=await admin.rpc("claim_payment_webhook_event",{
   p_provider_key:providerKey,p_event_key:eventKey,p_event_type:eventType,
   p_payment_reference:reference,p_payload_sha256:payloadHash
@@ -112,6 +115,7 @@ serve(async(req:Request)=>{
   const normalizedEvent=normalizePaymentWebhookEvent(settings,String(orderLookup.provider??""),parsedEvent);
   if(normalizedEvent.reference!==reference)return json(400,{error:"Webhook reference does not match the selected payment adapter."});
   const eventName=normalizedEvent.eventName;
+  const providerEventId=normalizedEvent.providerEventId;
   let successEvent:string;
   try {
    successEvent=expectedPaymentSuccessEvent(settings,String(orderLookup.provider??""));
@@ -120,7 +124,7 @@ serve(async(req:Request)=>{
   }
   if(eventName!==(typeof settings.success_event==="string"?settings.success_event:successEvent))return json(200,{received:true,ignored:true});
   let webhookClaim:{payloadHash:string;eventKey:string;claimed:boolean;duplicate:boolean;status:string};
-  try{webhookClaim=await claimWebhookEvent(admin,String(orderLookup.provider),eventName,reference,raw);}
+  try{webhookClaim=await claimWebhookEvent(admin,String(orderLookup.provider),eventName,reference,providerEventId,raw);}
   catch(error){console.error("payment-webhook event claim",error);return json(503,{error:"Webhook event could not be claimed safely."});}
   if(!webhookClaim.claimed)return json(200,{received:true,verified:true,duplicate:true,processing:webhookClaim.status==="processing",alreadyProcessed:webhookClaim.status==="processed"});
   const verifyPath=endpoints.payment_verify;
