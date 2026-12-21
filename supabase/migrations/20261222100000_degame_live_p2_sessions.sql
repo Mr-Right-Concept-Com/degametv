@@ -118,6 +118,9 @@ begin
  r:=public.live_studio_role(v.studio_account_id,auth.uid());
  if r not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then raise exception 'Active Studio operator required' using errcode='42501'; end if;
  if p_next_state in ('LIVE_OPEN','LIVE_GATED') then
+  if v.session_mode='PRIVATE_TEST' then raise exception 'Private test sessions cannot be published' using errcode='42501'; end if;
+  if p_next_state='LIVE_OPEN' and v.session_mode='TICKETED_PPV' then raise exception 'Ticketed PPV sessions must start gated' using errcode='22023'; end if;
+  if p_next_state='LIVE_GATED' and v.session_mode not in ('TICKETED_PPV','HYBRID_GATED') then raise exception 'Only ticketed or hybrid sessions can be gated' using errcode='22023'; end if;
   if not public.live_creator_approved(v.studio_account_id) or r not in ('owner','lead_operator') then raise exception 'APPROVED verification and owner/lead-operator authority required' using errcode='42501'; end if;
   if p_next_state='LIVE_OPEN' and (v.lifecycle_state<>'WAITING_FOR_SFU' or v.sfu_node_id is null or v.sfu_ready_at is null) then
    raise exception 'DeGame SFU is offline or has not attested readiness; public LIVE remains blocked until P3' using errcode='55000';
@@ -207,6 +210,9 @@ begin
    (old.lifecycle_state='PROCESSING_REPLAY' and new.lifecycle_state in ('REPLAY_AVAILABLE','FAILED'))
   ) then raise exception 'Illegal DeGame Live transition % -> %',old.lifecycle_state,new.lifecycle_state using errcode='22023'; end if;
   if new.lifecycle_state in ('LIVE_OPEN','LIVE_GATED') then
+   if new.session_mode='PRIVATE_TEST' then raise exception 'Private test sessions cannot be published' using errcode='42501'; end if;
+   if new.lifecycle_state='LIVE_OPEN' and new.session_mode='TICKETED_PPV' then raise exception 'Ticketed PPV sessions must start gated' using errcode='22023'; end if;
+   if new.lifecycle_state='LIVE_GATED' and new.session_mode not in ('TICKETED_PPV','HYBRID_GATED') then raise exception 'Only ticketed or hybrid sessions can be gated' using errcode='22023'; end if;
    if new.sfu_node_id is null or new.sfu_ready_at is null then raise exception 'SFU readiness attestation required before LIVE' using errcode='55000'; end if;
    if not public.live_creator_approved(new.studio_account_id) then raise exception 'APPROVED creator verification required' using errcode='42501'; end if;
    if auth.uid() is null then raise exception 'Authenticated owner/lead operator required for LIVE transition' using errcode='42501'; end if;
