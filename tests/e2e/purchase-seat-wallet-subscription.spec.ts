@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 const url=process.env.VITE_SUPABASE_URL?.replace(/\/$/,"");
 const token=process.env.DEGAME_E2E_PURCHASE_USER_ACCESS_TOKEN;
+const anon=process.env.VITE_SUPABASE_ANON_KEY;
 const screeningId=process.env.DEGAME_E2E_SCREENING_ID;
 const seatId=process.env.DEGAME_E2E_AVAILABLE_SEAT_ID;
 const screeningTicketId=process.env.DEGAME_E2E_PAID_SCREENING_TICKET_ID;
 const subscriptionId=process.env.DEGAME_E2E_CANCELLABLE_SUBSCRIPTION_ID;
-const ready=Boolean(url&&token&&screeningId&&seatId&&screeningTicketId&&subscriptionId);
-const headers={apikey:process.env.VITE_SUPABASE_ANON_KEY??"",Authorization:`Bearer ${token??""}`,"Content-Type":"application/json"};
+const ready=Boolean(url&&anon&&token&&screeningId&&seatId&&screeningTicketId&&subscriptionId);
+const headers={apikey:anon??"",Authorization:`Bearer ${token??""}`,"Content-Type":"application/json"};
 
 test.describe("Purchase, seat, wallet and subscription lifecycle — isolated staging",()=>{
  test.skip(!ready,"Requires isolated staging user, paid ticket, available seat and cancellable subscription. Tests perform real writes; no synthetic provider responses.");
