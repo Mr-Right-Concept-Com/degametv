@@ -24,7 +24,7 @@ Scope: Discovery/catalogue endpoints, taxonomy/indexes if required, discovery UI
 |---|---|---|
 | Endpoints / service contracts | TODO | Handler `8e8c5b4`; close/judging transitions `4352628` (not runtime-verified). |
 | Migrations / RLS / grants | TODO | — |
-| Frontend integration | TODO | — |
+| Frontend integration | TODO | Reward API actions wired; role-specific reward UI remains in slice 04. |
 | Failure handling / security | TODO | Page-role caller-JWT correction `147922e`; function registration `28eafee`; still requires runtime authorization tests. |
 | E2E spec + real test output | TODO | Security spec `7389fdd`; assertion correction `0552320`; no runtime output yet. |
 
@@ -37,8 +37,8 @@ Scope: Profile/preferences endpoints and persistence, settings/verification UI, 
 | Endpoints / service contracts | TODO | — |
 | Migrations / RLS / grants | TODO | — |
 | Frontend integration | TODO | — |
-| Failure handling / security | TODO | — |
-| E2E spec + real test output | TODO | — |
+| Failure handling / security | TODO | RPC requires service_role; authenticated/anon EXECUTE revoked; idempotency keys, balance locking, append-only credit/reversal, insufficient-balance rejection. |
+| E2E spec + real test output | TODO | Unauthenticated fulfill/reverse E2E cases added `f87e16c`; live DB authorization/missing-reward checks succeeded; full Playwright not run. |
 
 ### J3 — Follow creators, Pages and watch
 
@@ -287,7 +287,7 @@ Each slice should normally be one coherent commit. Split further only when neede
 | # | Slice | Journeys | Commit boundary | Status | Commit / test evidence |
 | 01 | J16 lifecycle contract, authorization and state machine | J16 | Server actions, strict validation, organizer/entrant/judge guards, state transitions, audit. | TODO | Existing handler `8e8c5b4`; registration `28eafee`; role correction `147922e`; added close/judging transitions `4352628`. No runtime tests available in this environment. |
 | 02 | J16 scoring, ranking, results, disputes and appeals | J16 | Transactional scoring/ranking/results and dispute resolution/appeal workflow. | TODO | — |
-| 03 | J16 rewards through canonical wallet ledger | J16 | Idempotent wallet reward fulfillment and compensation; no parallel ledger. | TODO | — |
+| 03 | J16 rewards through canonical wallet ledger | J16 | Idempotent wallet reward fulfillment and compensation; no parallel ledger. | TODO | Partial implementation committed: `ba0e330`, `2c651ab`, `8038cb3`, `f87e16c`, `86c14e8`; follow-up hardening `35e5d97`. Supabase migrations applied. Read-only DB checks passed for RPC existence, SECURITY DEFINER, service_role-only EXECUTE, ledger entry types and reward statuses. Runtime E2E not run; keep TODO. |
 | 04 | J16 creator/participant/judge/viewer frontend | J16 | Role-specific UI, loading/empty/error/retry states. | TODO | — |
 | 05 | J16 full E2E suite and local execution | J16 | Happy path, unauthorized, invalid state, duplicate, entry limit and reward failure; run and fix. | TODO | — |
 | 06 | Payment webhook signatures, replay and idempotency | J5-J8,J13,J20 | Provider-neutral event verification, deduplication and replay safety. | TODO | — |
@@ -347,3 +347,4 @@ The following commits/files exist on main but are not accepted as complete until
 |---|---|---|---|---|---|
 | 2026-12-21 | Tracker initialization | `e0547f11a815fec393a201c6b363b1c8f146b722` | Not run (documentation-only) | Not run — no application code changed. | `e0547f11a815fec393a201c6b363b1c8f146b722` |
 | 2026-12-21 | J16 lifecycle + verify:all bootstrap | `4352628`, `adfb533`, `32108ae`, `5b050d0` | Not run — unavailable locally | Cannot run: no repository checkout; Deno, Supabase CLI, Docker and Vitest are absent; npm/Node exist but dependencies are not installed. `verify:all` is wired for manual CI execution. | Pending workflow dispatch by operator. |
+| 2026-12-21 | Slice 03 — canonical wallet rewards | `ba0e330`, `2c651ab`, `8038cb3`, `f87e16c`, `86c14e8`, `35e5d97` | Live Supabase SQL authorization/integrity checks | PASS: both RPCs exist as SECURITY DEFINER; `service_role` EXECUTE=true; `authenticated`/`anon` EXECUTE=false; ledger credit/reversal types and `reversed` status constraints present; role/missing-reward DO-block completed without exception. Deno/Vitest/Playwright unavailable locally. | Pending tracker update. |
