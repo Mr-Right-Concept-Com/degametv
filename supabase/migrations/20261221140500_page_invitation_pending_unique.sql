@@ -1,0 +1,2 @@
+ALTER TABLE public.page_invitations DROP CONSTRAINT IF EXISTS page_invitations_page_id_invitee_user_id_status_key;
+CREATE UNIQUE INDEX IF NOT EXISTS page_invitations_one_pending_uidx ON public.page_invitations(page_id,invitee_user_id) WHERE status='pending';
