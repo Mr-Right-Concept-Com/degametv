@@ -72,7 +72,7 @@ begin
  ) order by (a.user_id=v_actor) desc limit 1;
  if not found then raise exception 'Accepted Studio membership required' using errcode='42501'; end if;
  v_role:=public.live_studio_role(v_studio.id,v_actor);
- if v_role not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then
+ if v_role is null or v_role not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then
   raise exception 'Studio role cannot create draft sessions' using errcode='42501'; end if;
  if p_screening_id is not null and not exists(select 1 from public.screenings sc join public.content c on c.id=sc.content_id where sc.id=p_screening_id and c.creator_id=v_studio.user_id) then
   raise exception 'Screening is not owned by Studio creator' using errcode='42501'; end if;
@@ -116,12 +116,12 @@ begin
  select * into v from public.live_broadcast_sessions where id=p_session_id for update;
  if not found then raise exception 'Session not found' using errcode='P0002'; end if;
  r:=public.live_studio_role(v.studio_account_id,auth.uid());
- if r not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then raise exception 'Active Studio operator required' using errcode='42501'; end if;
+ if r is null or r not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then raise exception 'Active Studio operator required' using errcode='42501'; end if;
  if p_next_state in ('LIVE_OPEN','LIVE_GATED') then
   if v.session_mode='PRIVATE_TEST' then raise exception 'Private test sessions cannot be published' using errcode='42501'; end if;
   if p_next_state='LIVE_OPEN' and v.session_mode='TICKETED_PPV' then raise exception 'Ticketed PPV sessions must start gated' using errcode='22023'; end if;
   if p_next_state='LIVE_GATED' and v.session_mode not in ('TICKETED_PPV','HYBRID_GATED') then raise exception 'Only ticketed or hybrid sessions can be gated' using errcode='22023'; end if;
-  if not public.live_creator_approved(v.studio_account_id) or r not in ('owner','lead_operator') then raise exception 'APPROVED verification and owner/lead-operator authority required' using errcode='42501'; end if;
+  if not public.live_creator_approved(v.studio_account_id) or r is null or r not in ('owner','lead_operator') then raise exception 'APPROVED verification and owner/lead-operator authority required' using errcode='42501'; end if;
   if p_next_state='LIVE_OPEN' and (v.lifecycle_state<>'WAITING_FOR_SFU' or v.sfu_node_id is null or v.sfu_ready_at is null) then
    raise exception 'DeGame SFU is offline or has not attested readiness; public LIVE remains blocked until P3' using errcode='55000';
   end if;
@@ -156,7 +156,7 @@ begin
  if not found then raise exception 'Session not found' using errcode='P0002'; end if;
  r:=public.live_studio_role(v.studio_account_id,auth.uid());
  if p_participant_role='publisher' then
-  if r not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then raise exception 'Publisher Studio role required' using errcode='42501'; end if;
+  if r is null or r not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then raise exception 'Publisher Studio role required' using errcode='42501'; end if;
   if v.session_mode<>'PRIVATE_TEST' and (not public.live_creator_approved(v.studio_account_id) or r not in ('owner','lead_operator')) then raise exception 'Approved owner/lead-operator required' using errcode='42501'; end if;
   if v.lifecycle_state not in ('DRAFT','TESTING','WAITING_FOR_SFU','LIVE_OPEN','LIVE_GATED') then raise exception 'Session not accepting publisher' using errcode='55000'; end if;
  else
@@ -217,7 +217,7 @@ begin
    if not public.live_creator_approved(new.studio_account_id) then raise exception 'APPROVED creator verification required' using errcode='42501'; end if;
    if auth.uid() is null then raise exception 'Authenticated owner/lead operator required for LIVE transition' using errcode='42501'; end if;
    v_role:=public.live_studio_role(new.studio_account_id,auth.uid());
-   if v_role not in ('owner','lead_operator') then raise exception 'Owner/lead-operator authority required' using errcode='42501'; end if;
+   if v_role is null or v_role not in ('owner','lead_operator') then raise exception 'Owner/lead-operator authority required' using errcode='42501'; end if;
   end if;
   if old.lifecycle_state='LIVE_OPEN' and new.lifecycle_state='LIVE_GATED' then new.gate_switched_at:=coalesce(new.gate_switched_at,now()); end if;
   if new.lifecycle_state in ('LIVE_OPEN','LIVE_GATED') then new.started_at:=coalesce(new.started_at,now()); end if;
