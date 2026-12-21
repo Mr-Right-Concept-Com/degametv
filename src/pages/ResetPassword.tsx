@@ -15,6 +15,15 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
+  const requestedNext = new URLSearchParams(window.location.search).get('next');
+  const returnTo = (() => {
+    if (!requestedNext || !requestedNext.startsWith('/') || requestedNext.startsWith('//') || requestedNext.includes('\\\\')) return '/';
+    try {
+      const target = new URL(requestedNext, window.location.origin);
+      if (target.origin !== window.location.origin || target.pathname === '/auth' || target.pathname === '/reset-password') return '/';
+      return target.pathname + target.search + target.hash;
+    } catch { return '/'; }
+  })();
   const isMounted = useRef(false);
   const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -50,7 +59,7 @@ export default function ResetPassword() {
       setSuccess(true);
       toast.success('Password updated successfully!');
       redirectTimer.current = setTimeout(() => {
-        if (isMounted.current) navigate('/', { replace: true });
+        if (isMounted.current) navigate(returnTo, { replace: true });
       }, 2000);
     } catch (err: unknown) {
       if (!isMounted.current) return;
