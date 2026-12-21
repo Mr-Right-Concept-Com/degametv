@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Building2, ExternalLink, Loader2, Link2 } from "lucide-react";
+import { PageTeamPanel, MyPageInvitations } from "@/features/pages/PageTeamPanel";
+import { PageStorefrontEditor } from "@/features/pages/PageStorefrontEditor";
 
 type PageRecord = {
   id: string;
@@ -155,6 +157,7 @@ export function CanonicalPageManager({ studioAccountId, canCreate }: { studioAcc
   };
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Building2 className="h-5 w-5" />Canonical public Page</CardTitle>
@@ -198,5 +201,11 @@ export function CanonicalPageManager({ studioAccountId, canCreate }: { studioAcc
         </form>}
       </CardContent>
     </Card>
+    <MyPageInvitations client={db} />
+    {page && <>
+      <PageTeamPanel client={db} pageId={page.id} />
+      <PageStorefrontEditor client={db} pageId={page.id} />
+    </>}
+    </>
   );
 }
