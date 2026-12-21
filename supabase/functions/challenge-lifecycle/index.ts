@@ -5,6 +5,7 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const reply = (status: number, body: Record<string, unknown>) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const uuid = z.string().uuid();
 const actions = z.discriminatedUnion("action", [
+  z.object({ action:z.literal("list_mine") }).strict(),
   z.object({ action:z.literal("create"), title:z.string().trim().min(3).max(160), slug:z.string().regex(/^[a-z0-9]+([a-z0-9-]*[a-z0-9])?$/), description:z.string().max(8000).default(""), rules:z.record(z.unknown()).default({}), challengeType:z.enum(["individual","team","open_submission","bracket","judged"]), visibility:z.enum(["public","unlisted","private"]).default("public"), pageId:uuid.optional(), startsAt:z.string().datetime().optional(), endsAt:z.string().datetime().optional(), judgingEndsAt:z.string().datetime().optional(), entryLimit:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional() }).strict(),
   z.object({ action:z.literal("publish"), challengeId:uuid }).strict(),
   z.object({ action:z.literal("close"), challengeId:uuid }).strict(),
@@ -52,6 +53,11 @@ Deno.serve(async req => {
     return data===true;
   };
   try {
+    if(input.action==="list_mine") {
+      const {data,error}=await db.from("challenges").select("id,title,slug,status,challenge_type,starts_at,ends_at,created_at").eq("organizer_user_id",user.id).order("created_at",{ascending:false}).limit(50);
+      if(error)throw error;
+      return reply(200,{success:true,challenges:data??[]});
+    }
     if(input.action==="create") {
       let pageId=null;
       if(input.pageId){
