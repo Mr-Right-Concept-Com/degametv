@@ -36,7 +36,7 @@ for (const name of ["lint", "typecheck", "build", "verify:obi"]) {
   else skip("npm:" + name, "No script is configured.");
 }
 
-const denoTests = walk(join(root, "supabase", "functions")).filter((path) => /(?:\\.test|_test)\\.ts$/.test(path));
+const denoTests = walk(join(root, "supabase", "functions")).filter((path) => path.endsWith(".test.ts") || path.endsWith("_test.ts"));
 if (!denoTests.length) skip("Deno tests", "No Deno test files discovered under supabase/functions.");
 else if (spawnSync("deno", ["--version"], { encoding: "utf8" }).status === 0) {
   for (const path of denoTests) run("Deno " + relative(root, path), "deno", ["test", "--allow-all", path]);
