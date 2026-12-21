@@ -133,7 +133,7 @@ Deno.serve(async req => {
           const status=error.code==="P0002"?404:error.code==="22023"?409:error.code==="42501"?403:503;
           return reply(status,{error:"Challenge results could not be published.",code:error.code??"RESULT_PUBLICATION_FAILED"});
         }
-        const result=isRecord(data)?data:{};
+        const result=data&&typeof data==="object"&&!Array.isArray(data)?data as Record<string,unknown>:{};
         const results=Array.isArray(result.results)?result.results:[];
         if(result.already_published!==true)await audit(id,"results",null,"results.published",{count:results.length});
         return reply(200,{success:true,alreadyPublished:result.already_published===true,results});
