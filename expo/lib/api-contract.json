@@ -264,8 +264,10 @@
                   "type": "string",
                   "enum": [
                     "active",
+                    "upcoming",
                     "expired",
-                    "refunded"
+                    "refunded",
+                    "revoked"
                   ]
                 },
                 "purchasedAt": {
