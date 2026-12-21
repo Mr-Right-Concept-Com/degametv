@@ -161,7 +161,7 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
         <CardDescription>Use one Page identity linked to this existing Studio account. Page ownership and access are enforced by database RLS.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {loading ? <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading Page…</div> : error && !page && unlinkedPages.length === 0 && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {loading ? <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading Page…</div> : loadFailed && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm text-destructive"><p>{error}</p><Button size="sm" variant="outline" onClick={() => void load()}>Retry Page lookup</Button></div>}
         {!loading && page && <div className="space-y-4 rounded-xl border p-4">
           <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{page.display_name}</h3><Badge variant={page.verification === "verified" ? "default" : "secondary"}>{page.verification}</Badge><Badge variant="outline">{page.visibility}</Badge></div>
           <p className="text-sm text-muted-foreground">@{page.handle} · {page.page_type.replaceAll("_", " ")}</p>
