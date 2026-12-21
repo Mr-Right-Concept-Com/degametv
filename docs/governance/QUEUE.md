@@ -11,7 +11,7 @@
 |---|---|---|
 | 1 | Discover DeGame | Homepage/catalogue foundations; complete discovery/API/browser/runtime proof |
 | 2 | Profile, verification, preferences | Auth/Start/dashboard foundations; verify contact, privacy and notification persistence |
-| 3 | Creator/Pages follow and watch | Public catalogue and follow gaps; canonical Page/follow adapter and playback proof |
+| 3 | Creator/Pages follow and watch | Canonical Page public read + RLS-backed follow/unfollow now source-wired; catalogue association, notification preferences and playback proof remain |
 | 4 | Community and multi-guest | RLS-first reaction persistence and reconnect/backoff + visible recovery committed (`1316b5f`, `3c6058f`, `ca55834`); RLS, moderation, reports, rate limits, guest roles and multi-guest runtime proof remain |
 | 5 | Purchase/claim pass | Canonical entitlement view and pass API; provider confirmation, receipt, guest claim and native pass proof remain |
 | 6 | Ticketed live/replay | Separate live/VOD authorization; guest continuity, rights/expiry and replay runtime proof remain |
@@ -26,7 +26,7 @@
 | 15 | Ticketed premiere | Sale windows, tiers, seat/pass, claim and protected playback proof remain |
 | 16 | Challenge/competition production | Collaborator, event-control, moderation and settlement proof remain |
 | 17 | Artist/performance event | Rights-cleared music use by exact surface/territory/term; no publishing scope |
-| 18 | Page/team/org | Storefront shell uses deferred canonical contract; migration `20261220010000` and certified live read/follow adapter, ownership, invites, role scopes and revocation remain |
+| 18 | Page/team/org | Live migration `20261220010000` is applied; Studio can create/connect a canonical Page and public handle/follow are source-wired. Page metadata editing, ownership transfer, invitations, Page-scoped roles/revocation and runtime proof remain |
 | 19 | Analytics | Earnings view now labels server wallet projection provenance (`3d81856`); product-specific analytics and fee/reserve/refund source breakdown remain |
 | 20 | Financial closeout/payout | `wallet_balance_by_currency` remains the sole displayed balance source; payout eligibility explanation added (`3d81856`); server-side eligibility evidence, fee/refund reconciliation and provider settlement tests remain |
 | 21 | Creator organisation operations | Recurring catalogue/events/team/audience continuity remains |
@@ -51,9 +51,18 @@
 - Community realtime reconnect/recovery source is committed and read back; it is not a live RLS or multi-guest certification.
 - Earnings provenance/payout wording is committed; the numeric wallet projection remains server-derived and no browser-side balance or parallel ledger was introduced.
 - `scripts/verify-obi-22-e2e.mjs` is a read-only source gate, exposed as `npm run verify:obi`. It has been committed and read back but NOT EXECUTED. Its PASS_* checks are source-presence assertions, not API/SQL/runtime tests.
-- Storefront follow/unfollow and Page metadata remain pending the canonical migration and a certified adapter. No speculative table access was introduced.
-- Payment product convergence, Studio capability enforcement, complete rights/media lifecycle, Page/team revocation and native runtime parity are not closed by this sweep.
+- Canonical Page migration is present in the live ledger (301 migrations; latest `20261220157000`). Public storefront reads `pages` and follows/unfollows through the existing RLS policies. Studio Organization now creates or connects a Page to its existing Studio account; zero Page records currently exist in production. This is source implementation, not E2E certification.
+- Payment product convergence, Studio capability enforcement, complete rights/media lifecycle, Page-team invitations/revocation and native runtime parity are not closed by this sweep.
 - Paystack remains disabled and not live. No provider, production database, customer funds, Edge Function deployment or physical device was changed.
 
 ## Verification ledger
 For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/PG schema/RLS evidence, T4 positive/denied/failure/retry/idempotency/recovery tests and T5 runtime/device evidence. Missing evidence is NOT TESTED or BLOCKED, never PASS.
+
+## Current implementation checkpoint — 2026-12-21
+
+- **Public Page:** `src/routes/creator/$slug.tsx` now reads canonical Page metadata from the live `pages` contract and supports follow/unfollow using the existing `follows` table and RLS. No follower counts are fabricated.
+- **Studio Page:** `src/components/studio/CanonicalPageManager.tsx` creates a Page linked to the approved Studio account or connects an existing unlinked Page. The database owner trigger creates the initial Page owner membership. `StudioOrganizationPage` now mounts this manager.
+- **My Seats:** current API and dashboard source already use `user_ticket_entitlements`, the live security-invoker projection for screening and live passes. This source defect is corrected; guest claim/playback continuity remains open.
+- **Least privilege:** live grants are broader than intended despite RLS. Forward migration `20261221100000_harden_page_and_entitlement_grants.sql` was added but NOT applied. Staging test and approval are required before applying.
+- **Obi harness:** added source assertions for Page wiring, viewer entitlements and privilege migration; Flutter preservation now compares all 207 tracked files under `native/` against the audited baseline. Harness NOT EXECUTED.
+- **No runtime claims:** no build/typecheck, authenticated E2E, pgTAP, migration application, Edge redeploy, provider activation, payments, payouts, production deploy or device release was performed.
