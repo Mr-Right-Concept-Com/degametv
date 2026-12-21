@@ -4,8 +4,90 @@ import { createServiceClient } from "../_shared/supabase.ts";
 import { loadPaymentProviderRegistry, paymentProviderAdapters } from "../_shared/payments/registry.ts";
 
 const bodySchema=z.object({batchSize:z.number().int().min(1).max(20).default(10)}).strict();
+const jobSchema=z.object({
+ id:z.string().uuid(),lease_token:z.string().uuid(),
+ provider_key:z.string().min(1).max(120),payment_reference:z.string().min(1).max(160),
+ payment_mode:z.enum(["test","live"]),expected_amount_minor:z.number().int().positive(),
+ expected_currency:z.string().regex(/^[A-Z]{3}$/),attempts:z.number().int().positive(),
+}).passthrough();
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const safeEqual=(a:string,b:string)=>{if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;};
+const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+const sha256=async(value:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));
+const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
+type Db=ReturnType<typeof createServiceClient>;
+
+async function sendGuestScreeningTicketEmail(db:Db,url:string,service:string,reference:string):Promise<boolean>{
+ const {data:order,error}=await db.from("guest_payment_orders").select("id,ticket_id,email,currency,email_sent_at").eq("provider_reference",reference).maybeSingle();
+ if(error)throw error;
+ if(!order)throw new Error("guest_payment_order_not_found");
+ if(order.email_sent_at)return true;
+ const {data:siteSetting,error:settingError}=await db.from("platform_settings").select("setting_value,is_public").eq("setting_key","public_site_url").maybeSingle();
+ if(settingError)throw settingError;
+ let canonical:string|null=null;
+ try{const site=new URL(typeof siteSetting?.setting_value==="string"?siteSetting.setting_value:"");if(siteSetting?.is_public===true&&site.protocol==="https:")canonical=site.origin;}catch{canonical=null;}
+ if(!canonical)throw new Error("canonical_public_site_url_unavailable");
+ const {data:claim,error:claimError}=await db.from("guest_payment_orders").update({email_sent_at:new Date().toISOString()}).eq("id",order.id).is("email_sent_at",null).select("id").maybeSingle();
+ if(claimError)throw claimError;
+ if(!claim)return false;
+ const {data:ticket,error:ticketError}=await db.from("screening_tickets").select("ticket_code,watch_code,expires_at,screening_id,location,price").eq("id",order.ticket_id).maybeSingle();
+ if(ticketError)throw ticketError;
+ const {data:screening,error:screeningError}=ticket?await db.from("screenings").select("title").eq("id",ticket.screening_id).maybeSingle():{data:null,error:null};
+ if(screeningError)throw screeningError;
+ if(!ticket){await db.from("guest_payment_orders").update({email_sent_at:null}).eq("id",order.id);throw new Error("fulfilled_screening_ticket_missing");}
+ const response=await fetch(url+"/functions/v1/send-watch-email",{method:"POST",headers:{Authorization:"Bearer "+service,apikey:service,"Content-Type":"application/json"},body:JSON.stringify({email:order.email,movieTitle:screening?.title||"Your DeGame screening",watchUrl:canonical+"/watch/"+ticket.watch_code+"?email="+encodeURIComponent(order.email),ticketCode:ticket.ticket_code,expiresAt:ticket.expires_at,location:ticket.location,price:Number(ticket.price),currency:order.currency}),signal:AbortSignal.timeout(20000)}).catch(()=>null);
+ if(!response?.ok){await db.from("guest_payment_orders").update({email_sent_at:null}).eq("id",order.id);throw new Error("guest_ticket_email_delivery_failed");}
+ return true;
+}
+
+async function fulfillVerifiedOrder(db:Db,url:string,service:string,reference:string,transactionId:string,amountMinor:number,currency:string):Promise<Record<string,unknown>>{
+ if(reference.startsWith("DTVW_")){
+  const {data,error}=await db.rpc("credit_personal_wallet_topup",{p_reference:reference,p_transaction_id:transactionId,p_amount_minor:amountMinor,p_currency:currency});
+  if(error)throw error;
+  return {kind:"wallet_topup",result:data};
+ }
+ if(reference.startsWith("DTVG_")){
+  const {data,error}=await db.rpc("complete_event_contribution",{p_reference:reference,p_transaction_id:transactionId,p_amount_minor:amountMinor,p_currency:currency});
+  if(error)throw error;
+  return {kind:"event_contribution",result:data};
+ }
+ if(reference.startsWith("DTVL_")){
+  const {data:order,error:orderError}=await db.from("live_payment_orders").select("user_id,email,metadata,email_sent_at").eq("provider_reference",reference).maybeSingle();
+  if(orderError)throw orderError;
+  if(!order)throw new Error("live_payment_order_not_found");
+  let claimToken:string|null=null,claimOwned=false;
+  if(order.user_id===null&&!order.email_sent_at){
+   const {data:claimed,error}=await db.rpc("claim_live_payment_email",{p_reference:reference});
+   if(error)throw error;
+   if(claimed!==true)throw new Error("live_guest_claim_delivery_already_leased");
+   claimOwned=true;claimToken=randomToken();
+  }
+  const claimHash=claimToken?await sha256(claimToken):null;
+  const {data:completed,error}=await db.rpc("complete_live_payment_order",{
+   p_reference:reference,p_transaction_id:transactionId,p_amount_minor:amountMinor,p_currency:currency,p_claim_token_hash:claimHash,
+  });
+  if(error){
+   if(claimOwned)await db.from("live_payment_orders").update({email_delivery_claimed_at:null}).eq("provider_reference",reference);
+   throw error;
+  }
+  const record=completed&&typeof completed==="object"&&!Array.isArray(completed)?completed as Record<string,unknown>:{};
+  if(order.user_id===null&&claimOwned&&claimToken){
+   const {data:siteSetting,error:settingError}=await db.from("platform_settings").select("setting_value,is_public").eq("setting_key","public_site_url").maybeSingle();
+   if(settingError)throw settingError;
+   let deliveryUrl:string|null=null;
+   try{const site=new URL(typeof siteSetting?.setting_value==="string"?siteSetting.setting_value:"");if(siteSetting?.is_public===true&&site.protocol==="https:")deliveryUrl=new URL("/live/claim?token="+encodeURIComponent(claimToken),site).toString();}catch{deliveryUrl=null;}
+   const mail=deliveryUrl?await fetch(url+"/functions/v1/send-watch-email",{method:"POST",headers:{Authorization:"Bearer "+service,apikey:service,"Content-Type":"application/json"},body:JSON.stringify({email:record.email??order.email,movieTitle:record.title||"Live event",watchUrl:deliveryUrl,ticketCode:record.ticket_code,expiresAt:record.valid_until,location:(order.metadata&&typeof order.metadata==="object"&&!Array.isArray(order.metadata)&&typeof (order.metadata as Record<string,unknown>).country_code==="string"?(order.metadata as Record<string,unknown>).country_code:"Global"),price:Number(record.price),currency:record.currency}),signal:AbortSignal.timeout(20000)}).catch(()=>null):null;
+   if(!mail?.ok){await db.from("live_payment_orders").update({email_delivery_claimed_at:null}).eq("provider_reference",reference);throw new Error("live_guest_claim_email_delivery_failed");}
+   const {error:updateError}=await db.from("live_payment_orders").update({email_sent_at:new Date().toISOString(),email_delivery_claimed_at:null}).eq("provider_reference",reference);
+   if(updateError)throw updateError;
+  }
+  return {kind:"live_order",result:completed};
+ }
+ const {data:completed,error}=await db.rpc("complete_guest_payment_order",{p_reference:reference,p_transaction_id:transactionId,p_amount_minor:amountMinor,p_currency:currency});
+ if(error)throw error;
+ const emailSent=await sendGuestScreeningTicketEmail(db,url,service,reference);
+ return {kind:"guest_screening_order",result:completed,emailSent};
+}
 
 serve(async(req:Request)=>{
  if(req.method!=="POST")return json(405,{error:"Method not allowed."});
@@ -28,43 +110,42 @@ serve(async(req:Request)=>{
   });
   const results:Record<string,unknown>[]=[];
   for(const raw of claimed){
-   if(!raw||typeof raw!=="object")continue;
-   const job=raw as Record<string,unknown>;
-   const id=String(job.id??""),lease=String(job.lease_token??"");
-   const providerKey=String(job.provider_key??""),reference=String(job.payment_reference??"");
-   const mode=job.payment_mode==="live"?"live":"test";
+   const parsedJob=jobSchema.safeParse(raw);
+   if(!parsedJob.success){results.push({outcome:"invalid_claimed_job"});continue;}
+   const job=parsedJob.data,id=job.id,lease=job.lease_token,reference=job.payment_reference;
    try{
-    const provider=providers.find(p=>p.provider_key===providerKey&&p.is_live===(mode==="live"));
-    const adapter=paymentProviderAdapters.get(providerKey);
+    const provider=providers.find(p=>p.provider_key===job.provider_key&&p.is_live===(job.payment_mode==="live"));
+    const adapter=paymentProviderAdapters.get(job.provider_key);
     if(!provider||!adapter)throw new Error("provider_runtime_unavailable");
     const verified=await adapter.verifyTransaction(reference,provider);
-    const expectedAmount=Number(job.expected_amount_minor);
-    const expectedCurrency=String(job.expected_currency??"").toUpperCase();
-    const matches=verified.status==="paid"&&Number.isSafeInteger(verified.amountMinor)&&verified.amountMinor===expectedAmount&&verified.currency===expectedCurrency;
-    const outcome=matches?"completed":verified.status==="paid"?"mismatch":verified.status==="failed"||verified.status==="refunded"?"mismatch":null;
-    if(outcome){
-     const {data,error}=await db.rpc("complete_payment_reconciliation_job",{
-      p_job_id:id,p_lease_token:lease,p_outcome:outcome,p_provider_status:verified.status,
-      p_provider_transaction_id:verified.rawId,
-     });
+    const matches=verified.status==="paid"&&Number.isSafeInteger(verified.amountMinor)&&verified.amountMinor===job.expected_amount_minor&&verified.currency.toUpperCase()===job.expected_currency;
+    const terminal=verified.status==="failed"||verified.status==="refunded";
+    if(verified.status==="paid"&&!matches){
+     const {data,error}=await db.rpc("complete_payment_reconciliation_job",{p_job_id:id,p_lease_token:lease,p_outcome:"mismatch",p_provider_status:verified.status,p_provider_transaction_id:verified.rawId});
      if(error||data!==true)throw new Error("reconciliation_lease_lost");
-     results.push({jobId:id,outcome,providerStatus:verified.status});
-    }else{
-     const attempts=Number(job.attempts)||1;
-     const delay=Math.min(3600,30*Math.pow(2,Math.min(attempts-1,7)));
-     const {data,error}=await db.rpc("fail_payment_reconciliation_job",{
-      p_job_id:id,p_lease_token:lease,p_error_code:"provider_status_pending",p_retry_after_seconds:delay,
-     });
-     if(error)throw error;
-     results.push({jobId:id,outcome:data??"failed",providerStatus:verified.status});
+     results.push({jobId:id,outcome:"mismatch",providerStatus:verified.status});continue;
     }
-   }catch(error){
-    const attempts=Number(job.attempts)||1;
-    const delay=Math.min(3600,30*Math.pow(2,Math.min(attempts-1,7)));
-    const code=error instanceof Error?error.message:"reconciliation_provider_error";
-    const {data,error:failError}=await db.rpc("fail_payment_reconciliation_job",{
-     p_job_id:id,p_lease_token:lease,p_error_code:code,p_retry_after_seconds:delay,
+    if(terminal){
+     const {data,error}=await db.rpc("complete_payment_reconciliation_job",{p_job_id:id,p_lease_token:lease,p_outcome:"mismatch",p_provider_status:verified.status,p_provider_transaction_id:verified.rawId});
+     if(error||data!==true)throw new Error("reconciliation_lease_lost");
+     results.push({jobId:id,outcome:"mismatch",providerStatus:verified.status});continue;
+    }
+    if(!matches){
+     const delay=Math.min(3600,30*Math.pow(2,Math.min(job.attempts-1,7)));
+     const {data,error}=await db.rpc("fail_payment_reconciliation_job",{p_job_id:id,p_lease_token:lease,p_error_code:"provider_status_pending",p_retry_after_seconds:delay});
+     if(error)throw error;
+     results.push({jobId:id,outcome:data??"failed",providerStatus:verified.status});continue;
+    }
+    const fulfillment=await fulfillVerifiedOrder(db,url,service,reference,verified.rawId,verified.amountMinor,verified.currency.toUpperCase());
+    const {data,error}=await db.rpc("complete_payment_reconciliation_job",{
+     p_job_id:id,p_lease_token:lease,p_outcome:"completed",p_provider_status:verified.status,p_provider_transaction_id:verified.rawId,
     });
+    if(error||data!==true)throw new Error("reconciliation_lease_lost_after_idempotent_fulfillment");
+    results.push({jobId:id,outcome:"completed",providerStatus:verified.status,fulfillment});
+   }catch(error){
+    const delay=Math.min(3600,30*Math.pow(2,Math.min(job.attempts-1,7)));
+    const code=error instanceof Error?error.message:"reconciliation_provider_error";
+    const {data,error:failError}=await db.rpc("fail_payment_reconciliation_job",{p_job_id:id,p_lease_token:lease,p_error_code:code,p_retry_after_seconds:delay});
     results.push({jobId:id,outcome:failError?"lease_lost":data??"failed"});
    }
   }
