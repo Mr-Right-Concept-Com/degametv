@@ -28,3 +28,15 @@ CREATE CONSTRAINT TRIGGER trg_balanced_ledger_entry
 AFTER INSERT OR UPDATE OR DELETE ON public.ledger_postings
 DEFERRABLE INITIALLY DEFERRED
 FOR EACH ROW EXECUTE FUNCTION public.assert_balanced_ledger_entry();
+
+-- Immutable posting guard is kept beside the deferred integrity trigger.
+CREATE OR REPLACE FUNCTION public.reject_ledger_mutation()
+RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
+BEGIN
+  RAISE EXCEPTION 'ledger postings are immutable - post a compensating entry' USING ERRCODE='55000';
+END;
+$fn$;
+DROP TRIGGER IF EXISTS trg_ledger_postings_immutable ON public.ledger_postings;
+CREATE TRIGGER trg_ledger_postings_immutable
+BEFORE UPDATE OR DELETE ON public.ledger_postings
+FOR EACH ROW EXECUTE FUNCTION public.reject_ledger_mutation();
