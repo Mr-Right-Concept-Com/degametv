@@ -142,3 +142,34 @@ Deno.test("payment verification and refund adapters preserve idempotency and nor
   if (!normalized.verified || normalized.amountMinor !== 12500 || normalized.currency !== "NGN") throw new Error("Paystack verification normalization failed.");
   if (!refundResult.succeeded || refundResult.providerRefundId !== "9") throw new Error("Paystack refund normalization failed.");
 });
+
+Deno.test("Stripe rejects stale webhook timestamps even when the HMAC is otherwise correct", async () => {
+  const timestamp = String(Math.floor(Date.now() / 1000) - 301);
+  const rawBody = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_test_stale" } } });
+  const secret = "whsec_sandbox";
+  const digest = await hmac(secret, timestamp + "." + rawBody, "SHA-256");
+  const valid = await verifyPaymentWebhookSignature(
+    { signature_algorithm: "stripe_hmac_sha256" },
+    "stripe",
+    secret,
+    new Headers({ "stripe-signature": "t=" + timestamp + ",v1=" + digest }),
+    rawBody,
+  );
+  if (valid) throw new Error("A stale Stripe webhook timestamp was accepted.");
+});
+
+Deno.test("Stripe webhook signature binds the exact raw body and timestamp", async () => {
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const rawBody = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_test_1" } } });
+  const secret = "whsec_sandbox";
+  const digest = await hmac(secret, timestamp + "." + rawBody, "SHA-256");
+  const headers = new Headers({ "stripe-signature": "t=" + timestamp + ",v1=" + digest });
+  const changedBody = await verifyPaymentWebhookSignature(
+    { signature_algorithm: "stripe_hmac_sha256" }, "stripe", secret, headers, rawBody + " ",
+  );
+  const changedTimestamp = await verifyPaymentWebhookSignature(
+    { signature_algorithm: "stripe_hmac_sha256" }, "stripe", secret,
+    new Headers({ "stripe-signature": "t=" + (Number(timestamp) - 1) + ",v1=" + digest }), rawBody,
+  );
+  if (changedBody || changedTimestamp) throw new Error("Stripe signature did not bind raw body and timestamp.");
+});
