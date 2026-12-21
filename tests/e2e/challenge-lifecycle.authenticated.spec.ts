@@ -163,5 +163,32 @@ test.describe("J16 challenge lifecycle — authenticated staging E2E", () => {
       reason: "Automated E2E compensation verification.",
     });
     expect(reversedRetry.status, JSON.stringify(reversedRetry.body)).toBe(200);
+
+    const digitalReward = await call(request, organizerToken!, {
+      action: "create_reward",
+      challengeId,
+      entryId,
+      rewardType: "digital",
+      description: "J16 E2E digital reward delivery.",
+    });
+    expect(digitalReward.status, JSON.stringify(digitalReward.body)).toBe(201);
+    const digitalRewardId = digitalReward.body.reward.id as string;
+    const digitalFulfilled = await call(request, organizerToken!, {
+      action: "fulfill_reward",
+      challengeId,
+      rewardId: digitalRewardId,
+      fulfillmentReference: `e2e-delivery-${suffix}`,
+      fulfillmentNote: "Delivered to the staging recipient using the test delivery process.",
+    });
+    expect(digitalFulfilled.status, JSON.stringify(digitalFulfilled.body)).toBe(200);
+    expect(digitalFulfilled.body.rewardResult.already_fulfilled).toBe(false);
+    const digitalRetry = await call(request, organizerToken!, {
+      action: "fulfill_reward",
+      challengeId,
+      rewardId: digitalRewardId,
+      fulfillmentReference: `e2e-delivery-${suffix}`,
+    });
+    expect(digitalRetry.status, JSON.stringify(digitalRetry.body)).toBe(200);
+    expect(digitalRetry.body.rewardResult.already_fulfilled).toBe(true);
   });
 });
