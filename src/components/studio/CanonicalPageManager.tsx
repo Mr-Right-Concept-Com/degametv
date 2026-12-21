@@ -32,7 +32,7 @@ const pageInput = z.object({
 const db = supabase as unknown as SupabaseClient;
 const PAGE_COLUMNS = "id,handle,display_name,page_type,description,verification,visibility,studio_account_id";
 
-export function CanonicalPageManager({ studioAccountId }: { studioAccountId: string }) {
+export function CanonicalPageManager({ studioAccountId, canCreate }: { studioAccountId: string; canCreate: boolean }) {
   const { user } = useAuth();
   const [page, setPage] = useState<PageRecord | null>(null);
   const [unlinkedPages, setUnlinkedPages] = useState<PageRecord[]>([]);
@@ -77,7 +77,7 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
 
   const createPage = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!user?.id || saving) return;
+    if (!user?.id || !canCreate || saving) return;
     const parsed = pageInput.safeParse(form);
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check the Page details."); return; }
     setSaving(true);
@@ -130,7 +130,7 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
   };
 
   const connectPage = async (candidate: PageRecord) => {
-    if (saving) return;
+    if (!canCreate || saving) return;
     setSaving(true);
     setError("");
     try {
@@ -177,7 +177,7 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
             <div className="sm:col-span-2"><Button type="submit" disabled={saving}>{saving ? "Saving Page…" : "Save Page details"}</Button><p className="mt-2 text-xs text-muted-foreground">Verification status is controlled by the existing review workflow and cannot be self-assigned here.</p></div>
           </form>
         </div>}
-        {!loading && !page && unlinkedPages.length > 0 && <div className="space-y-3">
+        {!loading && !page && unlinkedPages.length > 0 && canCreate && <div className="space-y-3">
           <p className="text-sm text-muted-foreground">You already own a canonical Page. Connect it to this Studio account instead of creating a duplicate.</p>
           {unlinkedPages.map((candidate) => <div key={candidate.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
             <div><p className="font-medium">{candidate.display_name}</p><p className="text-xs text-muted-foreground">@{candidate.handle}</p></div>
@@ -185,7 +185,8 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
           </div>)}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>}
-        {!loading && !loadFailed && !page && unlinkedPages.length === 0 && <form className="grid gap-3 sm:grid-cols-2" onSubmit={createPage}>
+        {!loading && !loadFailed && !page && !canCreate && <p role="status" className="text-sm text-muted-foreground">The linked Studio account owner must create or connect the canonical Page. Your existing Page roles continue to control access to any Page already connected.</p>}
+        {!loading && !loadFailed && !page && unlinkedPages.length === 0 && canCreate && <form className="grid gap-3 sm:grid-cols-2" onSubmit={createPage}>
           <div className="space-y-1"><Label htmlFor="canonical-page-name">Page name</Label><Input id="canonical-page-name" required maxLength={160} value={form.display_name} onChange={(e) => setForm((v) => ({ ...v, display_name: e.target.value }))} placeholder="Your organisation or creator name" /></div>
           <div className="space-y-1"><Label htmlFor="canonical-page-handle">Public handle</Label><Input id="canonical-page-handle" required maxLength={80} value={form.handle} onChange={(e) => setForm((v) => ({ ...v, handle: e.target.value }))} placeholder="your-page" autoCapitalize="none" /></div>
           <div className="space-y-1"><Label htmlFor="canonical-page-type">Page type</Label><select id="canonical-page-type" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.page_type} onChange={(e) => setForm((v) => ({ ...v, page_type: e.target.value as PageRecord["page_type"] }))}>
