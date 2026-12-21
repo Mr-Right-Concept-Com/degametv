@@ -18,7 +18,7 @@ export function PageTeamPanel({client,pageId}:{client:SupabaseClient;pageId:stri
   setError(null);
  },[client,pageId]);
  useEffect(()=>{void load();},[load]);
- const run=async(fn:()=>Promise<{error:unknown}>)=>{
+ const run=async(fn:()=>PromiseLike<{error:unknown}>)=>{
   setBusy(true);setError(null);
   try{const result=await fn();if(result.error)throw result.error;await load();}
   catch(e){setError(e instanceof Error?e.message:"Page team operation failed.");}
