@@ -270,6 +270,7 @@ BEGIN
   INSERT INTO public.ledger_postings(entry_id,account_id,side,amount_minor)
   VALUES(entry_id,clearing_id,'DEBIT',intent.amount_minor);
 
+  remaining_rules := rule_count;
   FOR rule IN
     SELECT * FROM public.event_split_rules WHERE event_id=intent.event_id ORDER BY priority,id
   LOOP
