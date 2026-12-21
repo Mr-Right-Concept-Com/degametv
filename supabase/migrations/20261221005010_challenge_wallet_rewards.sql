@@ -56,6 +56,9 @@ BEGIN
   IF r.status='fulfilled' THEN
     SELECT id INTO ledger_id FROM public.personal_wallet_ledger
       WHERE user_id=entrant_id AND idempotency_key='challenge_reward:'||r.id::text;
+    IF ledger_id IS NULL THEN
+      RAISE EXCEPTION 'fulfilled_challenge_reward_ledger_entry_missing' USING errcode='P0002';
+    END IF;
     RETURN jsonb_build_object('success',true,'already_fulfilled',true,'reward_id',r.id,'ledger_id',ledger_id);
   END IF;
   IF r.status NOT IN ('pending','approved') THEN
