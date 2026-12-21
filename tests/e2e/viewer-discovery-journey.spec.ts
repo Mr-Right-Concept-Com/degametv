@@ -25,4 +25,21 @@ test.describe("viewer discovery journey", () => {
       await expect(page.getByText("No matching events found")).toHaveCount(0);
     }
   });
+
+  test("viewer can open a real published title and continue to sign-in without losing the return path", async ({ page }) => {
+    await page.goto("/cinema");
+    const titleLink = page.locator('a[href^="/content/"]').first();
+    if (await titleLink.count() === 0) test.skip(true, "No published content is available in the connected catalogue.");
+    await titleLink.click();
+    await expect(page).toHaveURL(/\/content\/[^/]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const detailPath = new URL(page.url()).pathname;
+    await page.getByRole("link", { name: "Sign in to continue" }).click();
+    await expect(page).toHaveURL(/\/auth\?next=/);
+    const authUrl = new URL(page.url());
+    expect(authUrl.searchParams.get("next")).toBe(detailPath);
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    await page.getByRole("button", { name: "Sign up" }).click();
+    await expect(page.getByRole("heading", { name: "Create account" })).toBeVisible();
+  });
 });
