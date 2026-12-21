@@ -18,7 +18,8 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("dispute"), challengeId:uuid, entryId:uuid, reason:z.string().trim().min(10).max(5000), evidence:z.array(z.unknown()).max(20).default([]) }).strict(),
   z.object({ action:z.literal("resolve_dispute"), disputeId:uuid, outcome:z.enum(["upheld","rejected"]), resolution:z.string().trim().min(10).max(4000) }).strict(),
   z.object({ action:z.literal("create_reward"), challengeId:uuid, entryId:uuid, rewardType:z.enum(["wallet_credit","loyalty_points","physical","digital","recognition"]), amountMinor:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional(), points:z.number().int().positive().optional(), description:z.string().max(2000).default("") }).strict(),
-  z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid }).strict(),\n  z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000) }).strict()
+  z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid }).strict(),
+  z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000) }).strict()
 ]);
 type Input = z.infer<typeof actions>;
 
