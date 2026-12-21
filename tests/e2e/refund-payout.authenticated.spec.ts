@@ -10,9 +10,11 @@ const bankCountry=process.env.DEGAME_PAYOUT_TEST_BANK_COUNTRY;
 const bankName=process.env.DEGAME_PAYOUT_TEST_BANK_NAME;
 const accountNumber=process.env.DEGAME_PAYOUT_TEST_ACCOUNT_NUMBER;
 const accountName=process.env.DEGAME_PAYOUT_TEST_ACCOUNT_NAME;
+const payoutProviderKey=process.env.DEGAME_PAYOUT_TEST_PROVIDER_KEY;
+const payoutProviderReference=process.env.DEGAME_PAYOUT_TEST_PROVIDER_REFERENCE;
 const refundAdmin=process.env.DEGAME_REFUND_ADMIN_ACCESS_TOKEN;
 const refundTicketId=process.env.DEGAME_REFUND_PAID_TICKET_ID;
-const payoutReady=Boolean(url&&anon&&requester&&approver&&processor&&Number.isFinite(amount)&&amount>0&&currency&&bankCountry&&bankName&&accountNumber&&accountName);
+const payoutReady=Boolean(url&&anon&&requester&&approver&&processor&&Number.isFinite(amount)&&amount>0&&currency&&bankCountry&&bankName&&accountNumber&&accountName&&payoutProviderKey&&payoutProviderReference);
 const refundReady=Boolean(url&&anon&&refundAdmin&&refundTicketId);
 const headers=(token:string)=>({apikey:anon!,Authorization:`Bearer ${token}`,"Content-Type":"application/json"});
 
@@ -49,5 +51,14 @@ test.describe("Refund and payout approval lifecycle — isolated staging",()=>{
   });
   const startedText=await started.text();expect(started.ok(),startedText).toBeTruthy();
   expect(JSON.parse(startedText).request.status).toBe("processing");
+
+  const paid=await request.post(`${url}/functions/v1/manage-withdrawal-request`,{
+   headers:headers(processor!),data:{action:"complete_payout",requestId,
+    providerKey:payoutProviderKey,providerReference:payoutProviderReference},
+  });
+  const paidText=await paid.text();expect(paid.ok(),paidText).toBeTruthy();
+  expect(JSON.parse(paidText).request.status).toBe("paid");
+  expect(JSON.parse(paidText).request.payout_provider_key).toBe(payoutProviderKey);
+  expect(JSON.parse(paidText).request.payout_reference).toBe(payoutProviderReference);
  });
 });
