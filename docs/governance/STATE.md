@@ -2445,3 +2445,15 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 - The DB schema slice now has T1 read-back and T3/PG evidence for object presence, RLS/table grants, trigger properties, function grants and non-destructive settlement/integrity probes.
 - T2 local migration replay/lint, application build/typecheck and full test suite remain NOT TESTED. T4/T5 app/browser/device journeys remain NOT TESTED.
 - DB-BRIDGE-002 remains P0: the new payment-intent/journal objects must be reconciled to the existing order, webhook, reconciliation, settlement-hold and wallet ledger contracts before any live payment path uses them.
+
+## 2026-12-21 — P0 continuation checkpoint
+
+- Latest governance/source checkpoint: main contains webhook source correction commit `e692c78472710037fca4b8ddea4da89e77221e59`, finance/Studio audit ledger and ranked build brief; latest main head is maintained in GitHub branch history.
+- `payment-webhook/index.ts`: three malformed literal backslash-n separators corrected; exact-main source readback confirms zero remaining occurrences. No Deno parse/typecheck or runtime test was run.
+- Payment reconciliation is still OPEN: worker verifies provider transaction and marks its job completed but does not fulfil the existing guest/live order or connect the new payment-intent journal. Existing order completion remains the source for screening/live tickets, settlement holds and creator wallet ledger.
+- Canonical events: live read-only snapshot showed 5 screenings, 0 live streams, 0 canonical events, 0 payment intents and 0 journal entries. No event mapping/backfill was performed.
+- Studio six-step lifecycle, entitlement/VOD, playback, CDN/DRM/watermark, simulcast, financial closeout and notifications remain OPEN or SPECIFIED FOR NEXT BUILD as recorded in `QUEUE.md`.
+- Supabase issue inventory has open security/performance warnings; details and safe dispositions are in `LEDGER.md`. No broad grant revocation or Auth setting change was made.
+- No production DDL, customer data mutation, payment, payout, provider activation, Edge Function deployment, GitHub Actions run or Vercel deployment occurred in this checkpoint.
+- T2 build/typecheck/lint/Deno tests, T3 migration replay, T4 browser/API E2E and T5 device verification remain NOT TESTED. Product launch readiness remains NO.
+
