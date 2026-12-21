@@ -3,6 +3,8 @@ import { z } from "npm:zod@3";
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("request"),amount:z.number().positive(),currency:z.string().regex(/^[A-Z]{3}$/),bankCountry:z.string().regex(/^[A-Z]{2}$/),bankName:z.string().trim().min(2).max(120),accountNumber:z.string().trim().min(4).max(34),accountName:z.string().trim().min(2).max(160)}).strict(),
  z.object({action:z.enum(["approve","reject","start_processing"]),requestId:z.string().uuid(),adminNote:z.string().max(1000).optional()}).strict(),
+ z.object({action:z.literal("complete_payout"),requestId:z.string().uuid(),providerKey:z.string().trim().min(1).max(120),providerReference:z.string().trim().min(1).max(180)}).strict(),
+ z.object({action:z.literal("fail_payout"),requestId:z.string().uuid(),failureReason:z.string().trim().min(5).max(1000)}).strict(),
  z.object({action:z.literal("list"),status:z.enum(["pending","approved","rejected","processing","paid","failed"]).optional()}).strict()
 ]);
 const reply=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -33,6 +35,21 @@ Deno.serve(async req=>{
    const {data,error}=await query;
    if(error)return reply(503,{error:"Withdrawal requests could not be loaded."});
    return reply(200,{success:true,requests:data??[]});
+  }
+  if(parsed.data.action==="complete_payout"){
+   const {data,error}=await admin.rpc("complete_withdrawal_payout",{
+    p_request_id:parsed.data.requestId,p_processor_id:user.id,
+    p_provider_key:parsed.data.providerKey,p_provider_reference:parsed.data.providerReference
+   });
+   if(error)return reply(error.code==="42501"?403:error.code==="40001"?409:503,{error:"Payout completion was not recorded.",code:error.code});
+   return reply(200,{success:true,request:data});
+  }
+  if(parsed.data.action==="fail_payout"){
+   const {data,error}=await admin.rpc("fail_withdrawal_payout",{
+    p_request_id:parsed.data.requestId,p_processor_id:user.id,p_failure_reason:parsed.data.failureReason
+   });
+   if(error)return reply(error.code==="42501"?403:error.code==="40001"?409:503,{error:"Payout failure was not recorded.",code:error.code});
+   return reply(200,{success:true,request:data});
   }
   const {data,error}=await admin.rpc("transition_withdrawal_request",{
    p_request_id:parsed.data.requestId,p_transition:parsed.data.action,p_actor_id:user.id,
