@@ -42,7 +42,7 @@ test.describe("Refund and payout approval lifecycle — isolated staging",()=>{
   const sameActor=await request.post(`${url}/functions/v1/manage-withdrawal-request`,{
    headers:headers(approver!),data:{action:"start_processing",requestId},
   });
-  expect(sameActor.status()).toBe(409);
+  expect(sameActor.status()).toBe(403);
 
   const started=await request.post(`${url}/functions/v1/manage-withdrawal-request`,{
    headers:headers(processor!),data:{action:"start_processing",requestId},
