@@ -2701,3 +2701,20 @@ T1 exact-main read-back: PASS for every changed file. The deterministic source h
 **No VERIFIED-SOURCE claim:** Only the community reconnect/recovery source and financial provenance presentation changes are narrowly source-wired. Storefront live Page/follow adapter, unified gifts/tips/VOD/membership checkout, complete Studio authorization and rights/media lifecycle, canonical Page/team operations, server financial reconciliation, and native runtime continuity remain partial or externally blocked. No Obi step is certified end-to-end by this sweep.
 
 No database changes, migration application, provider activation, payments/refunds/payouts, Edge Function deployment, workflow dispatch, Flutter edits or device operations were performed.
+
+## OBI-2026-12-21 — Canonical Page, follow and viewer entitlement continuation
+
+- **Live project read-only reconciliation:** `dxijsbbdtwtbwdaajiyn`, ACTIVE_HEALTHY, PostgreSQL 17.6.1. Migration ledger contains 301 records, latest `20261220157000`; canonical Page migration `20261220010000` is present. Do not reapply it.
+- **Live Page schema:** `pages`, `page_members`, `follows` exist; RLS and expected policies are present. Live counts: 0 Pages, 0 memberships, 0 follows.
+- **Viewer pass source:** `user_ticket_entitlements` is a `security_invoker=true` view over screening and live tickets. `src/routes/api/public/passes.ts` and `src/pages/UserDashboard.tsx` already consume it. The old screening-ticket-only blocker is closed at source level; authenticated acceptance remains open.
+- **Source commits (each exact-main read-back):**
+  - `src/routes/creator/$slug.tsx` — `25a8afd399bedf2a49b435628386ce1c122e7715`; canonical public Page read and RLS-backed follow/unfollow.
+  - `src/components/studio/CanonicalPageManager.tsx` — `609100cfca46e7b300d6af492dd8b8fa3d5b1db4`; create/connect Page linked to existing Studio account.
+  - `src/pages/studio/StudioOrganizationPage.tsx` — `9492811424bef0ca3b0a236e7e71662ab961eb04`; mount canonical Page manager in Organization workspace.
+  - `src/components/studio/CanonicalPageManager.tsx` — `e095b1fc9c03dcafcb542df495c55e5dd1bd5c86`, `f08d1beafeeb39f0c7482b6e8ce0315e1e078eb6`, `f7f08cd6ff00eff46172ac438d46f3bb6e3ae611`; lookup recovery, Page metadata editing and retry UI.
+  - `src/routes/creator/$slug.tsx` — `40b77332f6432590a3e83c5493f1d00e3de65342`; hide suspended Pages and retry follow-state lookup.
+- **Forward migration source only:** `supabase/migrations/20261221100000_harden_page_and_entitlement_grants.sql` — `f4b255af5a1a1cb439b3f99a0e9fa704d369918e`, policy/security follow-up `c433a40d58cefcc5fd459079c4ed110680ab356b`. It revokes overbroad anon/authenticated grants, keeps only the intended client operations, separates anonymous public Page reads from authenticated member checks, and revokes anon execution of `has_active_page_role`. **NOT APPLIED** to production or staging.
+- **Source gate:** `scripts/verify-obi-22-e2e.mjs` extended in `11563e1086889ae006c730c69a2d3566c7a6b7f2` and `009fb9fdbf40fd6ec355711b812dab927c4e7f31`; it now checks Page/follow wiring, canonical viewer entitlements, least-privilege migration and the 207-file Flutter baseline. It remains a source-presence gate and was NOT EXECUTED.
+- **Supabase advisor:** no critical findings returned. Warnings include leaked-password protection disabled, multiple SECURITY DEFINER function notices, RLS initplan performance and GraphQL visibility. The Page-role helper warning is addressed in the unapplied forward migration; other warnings require individual contract review.
+- **Verification:** exact-main T1 read-back PASS for each listed commit. T2 build/typecheck, T3 migration/pgTAP, T4 authenticated follow/Page/My Seats E2E, T5 native-device tests NOT RUN. No production database mutation, Edge Function deploy, provider activation, payment, payout, customer communication or device operation.
+- **Disposition:** Steps 3, 5 and 18 have improved source implementation; none is E2E-certified. Overall Obi 22-step completion remains NOT VERIFIED.
