@@ -34,7 +34,8 @@ jobs:
         with:
           version: 3.5.0
       - name: Install Node dependencies
-        run: npm ci
+        # Nitro's timestamped RC satisfies the optional runtime integration in the lockfile; npm's strict peer resolver rejects this optional prerelease range.
+        run: npm ci --legacy-peer-deps
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Start isolated local Supabase stack
