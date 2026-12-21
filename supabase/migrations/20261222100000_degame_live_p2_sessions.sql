@@ -95,6 +95,7 @@ begin
  return to_jsonb(v)||jsonb_build_object(
   'actor_role',v_role,'creator_approved',public.live_creator_approved(v.studio_account_id),
   'allowed_next_transitions',case
+   when v_role is null or v_role not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then '[]'::jsonb
    when v.lifecycle_state='DRAFT' then jsonb_build_array('SCHEDULED','TESTING','CANCELLED')
    when v.lifecycle_state='SCHEDULED' then jsonb_build_array('TESTING','CANCELLED')
    when v.lifecycle_state='TESTING' then jsonb_build_array('WAITING_FOR_SFU','ENDING','FAILED','CANCELLED')
