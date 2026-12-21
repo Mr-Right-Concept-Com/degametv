@@ -946,6 +946,11 @@ export interface FileRouteTypes {
     | '/studio/analytics'
     | '/studio/live'
     | '/api/public/events/$id'
+    | '/api/live/sessions'
+    | '/api/live/sessions/$id'
+    | '/api/live/sessions/$id/transition'
+    | '/api/live/sessions/$id/signal-token'
+    | '/api/live/sessions/$id/health'
   id:
     | '__root__'
     | '/'
