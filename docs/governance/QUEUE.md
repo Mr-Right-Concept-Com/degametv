@@ -14,7 +14,7 @@
 | 3 | Creator/Pages follow and watch | Canonical Page public read + RLS-backed follow/unfollow now source-wired; catalogue association, notification preferences and playback proof remain |
 | 4 | Community and multi-guest | RLS-first reaction persistence and reconnect/backoff + visible recovery committed (`1316b5f`, `3c6058f`, `ca55834`); RLS, moderation, reports, rate limits, guest roles and multi-guest runtime proof remain |
 | 5 | Purchase/claim pass | Canonical entitlement view and pass API; provider confirmation, receipt, guest claim and native pass proof remain |
-| 6 | Ticketed live/replay | Separate live/VOD authorization; guest continuity, rights/expiry and replay runtime proof remain |
+| 6 | Ticketed live/replay | Guest claim now offers verified-email magic-link sign-in and preserves the one-time claim across callback tabs; server claim/playback, delivery, rights/expiry and replay runtime proof remain |
 | 7 | Gifts and tips | Contribution/gift foundations; distinct product receipts and immutable-ledger reconciliation remain |
 | 8 | Membership/subscriptions | Billing/entitlement contract and renewal/cancel/reversal E2E remain |
 | 9 | Creator application | Existing onboarding/review; identity and case lifecycle proof remains |
@@ -71,3 +71,4 @@ For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/
 - Supabase advisor returned no critical findings; warning set includes disabled leaked-password protection, other SECURITY DEFINER exposure notices, RLS initplan performance and GraphQL visibility. Do not blanket-revoke functions used by legitimate public RLS policies; review each contract.
 - The public Page now lists published content from the canonical catalogue and links to existing content routes. It does not fabricate follower counts or Page-owned content.
 - Page manager now supports metadata edits and owner-gated create/connect. Page verification remains exclusively controlled by the existing review workflow.
+- Guest live claim now offers a passwordless verified-email sign-in/create-account path using the purchase email, then resumes the one-time claim RPC after auth. The one-time token is kept out of the URL and cleared from browser storage after claim. This is source-only; Supabase Auth email delivery and live claim acceptance are not yet tested.
