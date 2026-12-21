@@ -1,4 +1,4 @@
-import type { LiveParticipantRole, SignalingTokenPort } from "./ports";
+import type { SignalingTokenPort } from "./ports";
 
 const encoder = new TextEncoder();
 const base64Url = (bytes: Uint8Array): string =>
@@ -19,7 +19,7 @@ export function createHmacSignalingTokenPort(secret: string): SignalingTokenPort
       const payload = base64Url(encoder.encode(JSON.stringify({
         iss: "degame-live-control",
         sub: input.subjectId,
-        role: input.role satisfies LiveParticipantRole,
+        role: input.role,
         room_id: input.roomId,
         session_id: input.sessionId,
         iat: now,
