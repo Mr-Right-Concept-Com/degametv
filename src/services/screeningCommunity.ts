@@ -16,7 +16,6 @@ export type ScreeningSeat = {
 };
 export type SeatReservation = {
   id: string; seat_id: string; status: string; hold_expires_at: string | null;
-  user_id: string | null;
 };
 
 
