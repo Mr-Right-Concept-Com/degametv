@@ -212,7 +212,7 @@ DECLARE
   intent public.payment_intents%ROWTYPE;
   existing_entry uuid;
   clearing_id uuid;
-  entry_id uuid;
+  v_entry_id uuid;
   rule record;
   allocated bigint := 0;
   portion bigint;
@@ -248,14 +248,14 @@ BEGIN
   INSERT INTO public.ledger_entries(payment_intent_id,idempotency_key,entry_kind,currency,description)
   VALUES (intent.id,p_idempotency_key,'SALE_SETTLEMENT',intent.currency,'Deterministic event split settlement')
   ON CONFLICT(payment_intent_id,entry_kind) DO NOTHING
-  RETURNING id INTO entry_id;
-  IF entry_id IS NULL THEN
-    SELECT id INTO entry_id FROM public.ledger_entries WHERE payment_intent_id=intent.id AND entry_kind='SALE_SETTLEMENT';
-    RETURN entry_id;
+  RETURNING id INTO v_entry_id;
+  IF v_entry_id IS NULL THEN
+    SELECT id INTO v_entry_id FROM public.ledger_entries WHERE payment_intent_id=intent.id AND entry_kind='SALE_SETTLEMENT';
+    RETURN v_entry_id;
   END IF;
 
   INSERT INTO public.ledger_postings(entry_id,account_id,side,amount_minor)
-  VALUES(entry_id,clearing_id,'DEBIT',intent.amount_minor);
+  VALUES(v_entry_id,clearing_id,'DEBIT',intent.amount_minor);
 
   remaining_rules := rule_count;
   FOR rule IN
@@ -283,7 +283,7 @@ BEGIN
       ON CONFLICT(account_code,currency) DO UPDATE SET account_code=EXCLUDED.account_code
       RETURNING id INTO clearing_id;
       INSERT INTO public.ledger_postings(entry_id,account_id,side,amount_minor)
-      VALUES(entry_id,clearing_id,'CREDIT',portion);
+      VALUES(v_entry_id,clearing_id,'CREDIT',portion);
     END IF;
   END LOOP;
   IF allocated <> intent.amount_minor THEN
@@ -292,12 +292,12 @@ BEGIN
   SELECT COALESCE(sum(amount_minor) FILTER (WHERE side='DEBIT'),0),
          COALESCE(sum(amount_minor) FILTER (WHERE side='CREDIT'),0)
     INTO debit_total,credit_total
-    FROM public.ledger_postings WHERE entry_id=entry_id;
+    FROM public.ledger_postings lp WHERE lp.entry_id=v_entry_id;
   IF debit_total <> credit_total OR debit_total <> intent.amount_minor THEN
     RAISE EXCEPTION 'settlement ledger zero-sum assertion failed (debits %, credits %)',debit_total,credit_total
       USING ERRCODE='23514';
   END IF;
-  RETURN entry_id;
+  RETURN v_entry_id;
 END; $fn$;
 
 REVOKE ALL ON public.events,public.ticket_tiers,public.event_split_rules,
