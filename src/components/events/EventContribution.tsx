@@ -99,7 +99,7 @@ export function EventContribution({screeningId,liveStreamId,contentId,currency="
   finally{setBusy(false);}
  };
  if(targetCount!==1)return null;
- if(!user)return <div className="rounded-xl border border-border/70 p-4"><p className="text-sm font-medium">Support this creator</p><p className="mt-1 text-xs text-muted-foreground">Sign in to send a tip or digital gift.</p><Button asChild size="sm" className="mt-3"><Link to={"/auth?redirectTo="+encodeURIComponent(window.location.pathname)}>Sign in to support</Link></Button></div>;
+ if(!user)return <div className="rounded-xl border border-border/70 p-4"><p className="text-sm font-medium">Support this creator</p><p className="mt-1 text-xs text-muted-foreground">Sign in to send a tip or digital gift.</p><Button asChild size="sm" className="mt-3"><Link to={"/auth?next="+encodeURIComponent(window.location.pathname+window.location.search+window.location.hash)}>Sign in to support</Link></Button></div>;
  return <details className={overlay?"absolute bottom-3 left-3 z-40 w-[min(24rem,90%)] rounded-xl border border-white/20 bg-background/95 p-3 shadow-2xl backdrop-blur-md":"rounded-xl border border-border/70 p-4"}>
   <summary className="flex cursor-pointer list-none items-center gap-2 font-medium"><Heart className="h-4 w-4 text-primary"/> Support this creator <Badge variant="secondary">Optional</Badge></summary>
   <div className="mt-4 grid gap-3 sm:grid-cols-2">
