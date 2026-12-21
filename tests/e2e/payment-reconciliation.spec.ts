@@ -17,22 +17,24 @@ test.describe("Payment reconciliation — real provider transaction",()=>{
    headers,data:{p_provider_key:providerKey,p_payment_reference:reference,p_payment_mode:mode,
     p_expected_amount_minor:amount,p_expected_currency:currency,p_reason:"authenticated_e2e_provider_reconciliation"},
   });
-  expect(enqueue.ok(),await enqueue.text()).toBeTruthy();
-  const jobId=await enqueue.json() as string;
+  const enqueueText=await enqueue.text();
+  expect(enqueue.ok(),enqueueText).toBeTruthy();
+  const jobId=JSON.parse(enqueueText) as string;
   expect(jobId).toBeTruthy();
 
   const run=await request.post(`${baseUrl}/functions/v1/payment-reconciliation-worker`,{
    headers,data:{batchSize:10},
   });
-  expect(run.ok(),await run.text()).toBeTruthy();
-  const runBody=await run.json();
+  const runText=await run.text();
+  expect(run.ok(),runText).toBeTruthy();
+  const runBody=JSON.parse(runText);
   expect(runBody.processed).toBeGreaterThan(0);
 
   const read=await request.get(`${baseUrl}/rest/v1/payment_reconciliation_jobs?id=eq.${jobId}&select=id,status,attempts,provider_status,provider_transaction_id,last_error_code`,{headers});
   expect(read.ok(),await read.text()).toBeTruthy();
   const rows=await read.json();
   expect(rows).toHaveLength(1);
-  expect(["completed","mismatch","failed","dead_letter"]).toContain(rows[0].status);
+  expect(rows[0].status).toBe("completed");
   expect(rows[0].attempts).toBeGreaterThan(0);
  });
 });
