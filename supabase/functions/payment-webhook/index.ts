@@ -76,7 +76,7 @@ serve(async(req:Request)=>{
    if(error||!data)return json(404,{error:"Payment order not found."});
    orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,amount_minor:data.amount_minor,currency:data.currency,status:data.status};
   }else if(walletTopupOrder){
-   const {data,error}=await admin.from("wallet_topup_orders").select("provider:provider_key,provider_mode,provider_checkout_id,status").eq("provider_reference",reference).maybeSingle();
+   const {data,error}=await admin.from("wallet_topup_orders").select("provider:provider_key,provider_mode,provider_checkout_id,amount_minor,currency,status").eq("provider_reference",reference).maybeSingle();
    if(error||!data)return json(404,{error:"Payment order not found."});
    orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,status:data.status};
   }else{
