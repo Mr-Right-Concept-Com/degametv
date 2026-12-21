@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type APIRequestContext } from "@playwright/test";
 
 const baseUrl=process.env.VITE_SUPABASE_URL?.replace(/\/$/,"");
 const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -9,18 +9,18 @@ const amount=Number(process.env.DEGAME_RECONCILIATION_TEST_AMOUNT_MINOR);
 const currency=process.env.DEGAME_RECONCILIATION_TEST_CURRENCY?.toUpperCase();
 const ready=Boolean(baseUrl&&serviceKey&&providerKey&&reference&&mode==="test"&&Number.isSafeInteger(amount)&&amount>0&&/^[A-Z]{3}$/.test(currency??""));
 const headers=()=>({apikey:serviceKey!,Authorization:`Bearer ${serviceKey}`,"Content-Type":"application/json"});
-async function enqueue(request:any,reason:string){
+async function enqueue(request:APIRequestContext,reason:string){
  const response=await request.post(`${baseUrl}/rest/v1/rpc/enqueue_payment_reconciliation_job`,{
   headers:headers(),data:{p_provider_key:providerKey,p_payment_reference:reference,p_payment_mode:mode,
    p_expected_amount_minor:amount,p_expected_currency:currency,p_reason:reason},
  });
  const body=await response.text();expect(response.ok(),body).toBeTruthy();return JSON.parse(body) as string;
 }
-async function runWorker(request:any){
+async function runWorker(request:APIRequestContext){
  const response=await request.post(`${baseUrl}/functions/v1/payment-reconciliation-worker`,{headers:headers(),data:{batchSize:10}});
  const body=await response.text();expect(response.ok(),body).toBeTruthy();return JSON.parse(body);
 }
-async function rows(request:any,table:string,query:string){
+async function rows(request:APIRequestContext,table:string,query:string){
  const response=await request.get(`${baseUrl}/rest/v1/${table}?${query}`,{headers:headers()});
  const body=await response.text();expect(response.ok(),body).toBeTruthy();return JSON.parse(body);
 }
