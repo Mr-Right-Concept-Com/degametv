@@ -42,4 +42,18 @@ test.describe("viewer discovery journey", () => {
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page.getByRole("heading", { name: "Create account" })).toBeVisible();
   });
+
+  test("viewer can continue from a premiere detail page to sign-in with its return path", async ({ page }) => {
+    await page.goto("/");
+    const premiereLink = page.locator('a[href^="/movie/"]').first();
+    if (await premiereLink.count() === 0) test.skip(true, "No published premiere is available in the connected catalogue.");
+    await premiereLink.click();
+    await expect(page).toHaveURL(/\/movie\/[^/]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const detailPath = new URL(page.url()).pathname;
+    await page.getByRole("link", { name: "Sign in to continue" }).click();
+    await expect(page).toHaveURL(/\/auth\?next=/);
+    expect(new URL(page.url()).searchParams.get("next")).toBe(detailPath);
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  });
 });
