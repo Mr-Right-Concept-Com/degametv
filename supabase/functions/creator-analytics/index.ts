@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
           .select("id")
           .eq("user_id", user.id)
           .in("page_id", pageIds)
-          .in("role", ["admin", "analyst", "finance"])
+          .in("role", ["owner", "admin", "analyst", "finance"])
           .is("revoked_at", null)
           .limit(1);
         if (membershipError) return json(503, { error: "Page analytics permissions could not be verified." });
