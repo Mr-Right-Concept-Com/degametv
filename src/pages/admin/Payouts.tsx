@@ -12,19 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { PageVerificationReviewQueue } from '@/features/pages/PageVerificationReviewQueue';
 import { WithdrawalCenter } from '@/features/finance/WithdrawalCenter';
 
-type WR = { id: string; user_id: string; amount: number; currency: string; bank_name: string; account_last4: string | null; account_name: string; bank_country: string | null; status: string; admin_note: string | null; created_at: string };
 type SA = Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'company_name' | 'cac_number' | 'tax_id' | 'seats' | 'created_at'>;
-
-function isWithdrawalRow(value: unknown): value is WR {
-  if (typeof value !== 'object' || value === null) return false;
-  const row = value as Record<string, unknown>;
-  return typeof row.id === 'string' && typeof row.user_id === 'string'
-    && typeof row.amount === 'number' && typeof row.currency === 'string'
-    && typeof row.bank_name === 'string' && (typeof row.account_last4 === 'string' || row.account_last4 === null)
-    && typeof row.account_name === 'string' && (typeof row.bank_country === 'string' || row.bank_country === null)
-    && typeof row.status === 'string' && (typeof row.admin_note === 'string' || row.admin_note === null)
-    && typeof row.created_at === 'string';
-}
 
 export default function Payouts() {
   usePageTitle('Admin: Payouts & Studio Tiers');
