@@ -52,3 +52,16 @@ export interface LiveCapabilityPorts {
   transcoder: TranscoderPort; recorder: RecorderPort; simulcast: SimulcastRelayPort;
   cdnSigner: CdnSignerPort; drm: DrmLicensePort; playback: PlaybackPort;
 }
+
+export type LiveParticipantRole = "publisher" | "subscriber" | "guest";
+
+/** Signs short-lived, room-scoped signaling grants; secret material stays inside the server adapter. */
+export interface SignalingTokenPort {
+  issue(input: {
+    subjectId: string;
+    role: LiveParticipantRole;
+    roomId: string;
+    sessionId: string;
+    ttlSeconds: number;
+  }): Promise<{ token: string; jti: string; expiresAt: string }>;
+}
