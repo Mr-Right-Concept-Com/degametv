@@ -43,7 +43,7 @@ Deno.serve(async req => {
   const isOrganizer=async(c:any)=>{
     if(c.organizer_user_id===user.id) return true;
     if(!c.page_id) return false;
-    const {data,error}=await db.rpc("has_active_page_role",{p_page_id:c.page_id,p_roles:["owner","admin"]});
+    const {data,error}=await caller.rpc("has_active_page_role",{p_page_id:c.page_id,p_roles:["owner","admin"]});
     if(error) throw error;
     return data===true;
   };
@@ -54,7 +54,7 @@ Deno.serve(async req => {
         const {data:page,error}=await db.from("pages").select("id,owner_user_id").eq("id",input.pageId).maybeSingle();
         if(error) throw error;
         if(!page) return reply(404,{error:"Page not found."});
-        const {data:role,error:roleError}=await db.rpc("has_active_page_role",{p_page_id:input.pageId,p_roles:["owner","admin"]});
+        const {data:role,error:roleError}=await caller.rpc("has_active_page_role",{p_page_id:input.pageId,p_roles:["owner","admin"]});
         if(roleError) throw roleError;
         if(page.owner_user_id!==user.id&&role!==true) return reply(403,{error:"Page owner or administrator access is required."});
         pageId=input.pageId;
@@ -78,7 +78,7 @@ Deno.serve(async req => {
       if(input.action==="enter"){
         if(c.status!=="open"||(c.starts_at&&Date.parse(c.starts_at)>Date.now())||(c.ends_at&&Date.parse(c.ends_at)<=Date.now())) return reply(409,{error:"Challenge is not accepting entries."});
         if(c.entry_limit){const {count,error}=await db.from("challenge_entries").select("id",{count:"exact",head:true}).eq("challenge_id",id).eq("status","entered");if(error)throw error;if((count??0)>=c.entry_limit)return reply(409,{error:"Challenge entry limit reached."});}
-        if(input.teamPageId){const {data:role,error}=await db.rpc("has_active_page_role",{p_page_id:input.teamPageId,p_roles:["owner","admin","editor"]});if(error)throw error;if(role!==true)return reply(403,{error:"Active team Page membership required."});}
+        if(input.teamPageId){const {data:role,error}=await caller.rpc("has_active_page_role",{p_page_id:input.teamPageId,p_roles:["owner","admin","editor"]});if(error)throw error;if(role!==true)return reply(403,{error:"Active team Page membership required."});}
         const {data,error}=await db.from("challenge_entries").insert({challenge_id:id,entrant_user_id:user.id,team_page_id:input.teamPageId??null}).select("*").single();
         if(error)return reply(error.code==="23505"?409:400,{error:"Challenge entry could not be created."});
         await audit(id,"entry",data.id,"entry.created");return reply(201,{success:true,entry:data});
