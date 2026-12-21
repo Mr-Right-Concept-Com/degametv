@@ -91,6 +91,7 @@ Deno.serve(async(req)=>{
   const binding=bindingResult.data;
   const refundPath=binding?.endpoints?.refund;
   if(bindingResult.error||secretError||!binding?.base_url||!credential||typeof refundPath!=="string"||!refundPath.startsWith("/")||refundPath.startsWith("//"))return json({error:"The original provider has no retained refund adapter or Vault credential. No ticket access was changed."},503);
+  if(!providerMatchesRuntimeMode(binding.is_live,order.provider_mode==="test"&&allowTestPaymentProviders))return json({error:"The original payment order mode does not match the configured provider binding. No refund was sent and ticket access was not changed."},409);
 
   const {data:existing}=await admin.from("payment_refunds").select("id,status,provider_refund_id").eq("payment_reference",order.provider_reference).in("status",["pending","provider_confirmed","succeeded"]).maybeSingle();
   if(existing?.status==="succeeded")return json({success:true,alreadyRefunded:true,refundId:existing.id});
