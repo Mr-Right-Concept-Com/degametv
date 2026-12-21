@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from "@/lib/routing/router-compat";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -39,13 +39,17 @@ export default function LiveGuestClaim() {
   // The one-time claim secret must not remain in browser history or referrer URLs.
   useEffect(() => {
     if (!claimToken) return;
-    if (queryToken) {\n      // The verified-email link may open a new tab; localStorage preserves this one-time claim across tabs.\n      window.localStorage.setItem('degame_live_guest_claim_token', claimToken);\n      window.sessionStorage.setItem('degame_live_guest_claim_token', claimToken);\n    }
+    if (queryToken) {
+      // The verified-email link may open a new tab; localStorage preserves this one-time claim across tabs.
+      window.localStorage.setItem('degame_live_guest_claim_token', claimToken);
+      window.sessionStorage.setItem('degame_live_guest_claim_token', claimToken);
+    }
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('token');
     window.history.replaceState(window.history.state, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
   }, [claimToken, queryToken]);
 
-  const requestVerifiedSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
+  const requestVerifiedSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (emailBusy) return;
     const email = claimEmail.trim().toLowerCase();
@@ -78,7 +82,8 @@ export default function LiveGuestClaim() {
     const claim = async () => {
       if (authLoading) return;
       if (!claimToken || !/^[a-f0-9]{64}$/i.test(claimToken)) {
-        window.localStorage.removeItem('degame_live_guest_claim_token');\n        window.sessionStorage.removeItem('degame_live_guest_claim_token');
+        window.localStorage.removeItem('degame_live_guest_claim_token');
+        window.sessionStorage.removeItem('degame_live_guest_claim_token');
         setMessage('This ticket claim link is invalid.');
         return;
       }
@@ -97,6 +102,7 @@ export default function LiveGuestClaim() {
           setMessage('This ticket could not be claimed. Sign in with the purchase email and try again, or contact support.');
           return;
         }
+        window.localStorage.removeItem('degame_live_guest_claim_token');
         window.sessionStorage.removeItem('degame_live_guest_claim_token');
         setDone(true);
         setMessage('Your ticket is now attached to your account.');
