@@ -6271,6 +6271,44 @@ export type Database = {
         }
         Returns: Json
       }
+      claim_payment_reconciliation_jobs: {
+        Args: { p_limit?: number; p_lease_seconds?: number }
+        Returns: Json
+      }
+      complete_payment_reconciliation_job: {
+        Args: {
+          p_job_id: string
+          p_lease_token: string
+          p_outcome: string
+          p_provider_status: string
+          p_provider_transaction_id: string | null
+        }
+        Returns: boolean
+      }
+      enqueue_payment_reconciliation_job: {
+        Args: {
+          p_provider_key: string
+          p_payment_reference: string
+          p_payment_mode: string
+          p_expected_amount_minor: number
+          p_expected_currency: string
+          p_reason: string
+        }
+        Returns: string
+      }
+      fail_payment_reconciliation_job: {
+        Args: {
+          p_job_id: string
+          p_lease_token: string
+          p_error_code: string
+          p_retry_after_seconds?: number
+        }
+        Returns: string
+      }
+      publish_challenge_results: {
+        Args: { p_challenge_id: string }
+        Returns: Json
+      }
       complete_guest_payment_order: {
         Args: {
           p_amount_minor: number
