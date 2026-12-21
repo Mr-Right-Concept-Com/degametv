@@ -26,7 +26,7 @@ export default function LiveGuestClaim() {
   const [params] = useSearchParams();
   const queryToken = params.get('token') || '';
   const [claimToken] = useState(() =>
-    queryToken || (typeof window !== 'undefined' ? window.sessionStorage.getItem('degame_live_guest_claim_token') : '') || ''
+    queryToken || (typeof window !== 'undefined' ? window.localStorage.getItem('degame_live_guest_claim_token') || window.sessionStorage.getItem('degame_live_guest_claim_token') : '') || ''
   );
   const { user, loading: authLoading, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
@@ -39,7 +39,7 @@ export default function LiveGuestClaim() {
   // The one-time claim secret must not remain in browser history or referrer URLs.
   useEffect(() => {
     if (!claimToken) return;
-    if (queryToken) window.sessionStorage.setItem('degame_live_guest_claim_token', claimToken);
+    if (queryToken) {\n      // The verified-email link may open a new tab; localStorage preserves this one-time claim across tabs.\n      window.localStorage.setItem('degame_live_guest_claim_token', claimToken);\n      window.sessionStorage.setItem('degame_live_guest_claim_token', claimToken);\n    }
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('token');
     window.history.replaceState(window.history.state, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
@@ -78,7 +78,7 @@ export default function LiveGuestClaim() {
     const claim = async () => {
       if (authLoading) return;
       if (!claimToken || !/^[a-f0-9]{64}$/i.test(claimToken)) {
-        window.sessionStorage.removeItem('degame_live_guest_claim_token');
+        window.localStorage.removeItem('degame_live_guest_claim_token');\n        window.sessionStorage.removeItem('degame_live_guest_claim_token');
         setMessage('This ticket claim link is invalid.');
         return;
       }
