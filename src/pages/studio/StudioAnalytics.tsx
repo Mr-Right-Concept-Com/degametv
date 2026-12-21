@@ -152,6 +152,18 @@ export default function StudioAnalytics() {
         </div>
 
         <Card>
+          <CardHeader><CardTitle className="text-base">Live pass settlement</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            {analytics.stats.livePasses.revenue.map(row => <div key={row.currency} className="rounded-lg border p-3">
+              <p className="font-medium">{row.count.toLocaleString()} passes · {row.currency}</p>
+              <p className="mt-1 text-sm">Gross {formatMoney(row.gross,row.currency)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Platform fees {formatMoney(row.platformFees,row.currency)} · Creator net {formatMoney(row.creatorNet,row.currency)}</p>
+            </div>)}
+            {analytics.stats.livePasses.revenue.length===0&&<p className="text-sm text-muted-foreground">No paid live passes yet.</p>}
+          </CardContent>
+        </Card>
+
+        <Card>
           <CardHeader><CardTitle className="text-base">Contribution breakdown</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div><p className="text-sm text-muted-foreground">Tips</p><p className="text-xl font-semibold">{analytics.stats.contributions.tips.toLocaleString()}</p></div>
