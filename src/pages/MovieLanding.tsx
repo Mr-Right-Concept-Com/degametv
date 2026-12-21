@@ -15,6 +15,7 @@ import {
   ChevronLeft, ChevronRight, Loader2, MessageCircle, Shield
 } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAuth } from '@/hooks/useAuth';
 import { LifecycleBanner } from '@/components/cinema/LifecycleBanner';
 import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
@@ -57,6 +58,7 @@ interface Comment {
 
 export default function MovieLanding() {
   const { slug } = useParams<{ slug: string }>();
+  const { user } = useAuth();
   const [screening, setScreening] = useState<Screening | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -314,6 +316,8 @@ export default function MovieLanding() {
                 )}
               </div>
             )}
+
+            {!user && <section aria-label="Viewer account options" className="max-w-xl rounded-xl border border-border/70 bg-card/60 p-4"><p className="font-medium">Keep your DeGame experience connected</p><p className="mt-1 text-sm text-muted-foreground">Sign in or create an account to keep your profile and viewing activity together. You can continue browsing and use available guest options.</p><Button asChild variant="outline" className="mt-3 rounded-full"><Link to={'/auth?next=' + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}>Sign in to continue</Link></Button></section>}
 
             {/* CTAs */}
             <div className="flex flex-wrap gap-3 pt-2">
