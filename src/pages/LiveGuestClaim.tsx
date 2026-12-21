@@ -132,7 +132,7 @@ export default function LiveGuestClaim() {
           <p className="text-xs text-muted-foreground">Use the same email address that received the ticket. If you do not have an account, DeGame will create one after email verification.</p>
         </form>}
         {user && !done && <Button type="button" variant="outline" className="w-full" onClick={() => void signOut()}>Switch to the purchase email account</Button>}
-        {!user && !authLoading && !done && <Button asChild variant="ghost" className="w-full"><Link to={'/auth?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)}>Use password sign-in instead</Link></Button>}
+        {!user && !authLoading && !done && <Button asChild variant="ghost" className="w-full"><Link to={'/auth?next=' + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}>Use password sign-in instead</Link></Button>}
         {done && <Button asChild className="w-full"><Link to="/dashboard?tab=tickets">Open My Tickets</Link></Button>}
         <Button variant="outline" asChild className="w-full"><Link to="/">Return home</Link></Button>
       </CardContent></Card>
