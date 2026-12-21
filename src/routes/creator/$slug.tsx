@@ -183,15 +183,15 @@ function CreatorStorefrontRoute() {
             {pageData && <div className="mt-8 flex flex-wrap items-center gap-3">
               {followState === "signed_out"
                 ? <Button asChild><a href={"/auth?next=" + encodeURIComponent("/creator/" + slug)}>Sign in to follow</a></Button>
-                : <Button onClick={() => void toggleFollow()} disabled={followBusy || followState === "checking" || followState === "unavailable"} variant={followState === "following" ? "outline" : "default"}>
-                    {followBusy ? "Saving…" : followState === "following" ? "Following · Unfollow" : followState === "checking" ? "Checking…" : followState === "unavailable" ? "Follow unavailable" : "Follow Page"}
+                : <Button onClick={() => followState === "unavailable" ? retryFollowState() : void toggleFollow()} disabled={followBusy || followState === "checking"} variant={followState === "following" ? "outline" : "default"}>
+                    {followBusy ? "Saving…" : followState === "following" ? "Following · Unfollow" : followState === "checking" ? "Checking…" : followState === "unavailable" ? "Retry follow status" : "Follow Page"}
                   </Button>}
               {followMessage && <p role="status" className="text-sm text-muted-foreground">{followMessage}</p>}
             </div>}
 
-            {pageData && <div className="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Page sections">
+            {pageData && <div className="mt-8 grid gap-4 sm:grid-cols-2" aria-label="Page sections">
               <section className="rounded-xl border p-4"><h2 className="font-medium">About</h2><p className="mt-1 text-sm text-muted-foreground">{pageData.description || "This Page has not added a description yet."}</p></section>
-              <section className="rounded-xl border p-4 sm:col-span-3"><h2 className="font-medium">Published content</h2>
+              <section className="rounded-xl border p-4 sm:col-span-2"><h2 className="font-medium">Published content</h2>
                 {contentState === "loading" ? <p role="status" className="mt-2 text-sm text-muted-foreground">Loading published titles…</p>
                   : contentState === "unavailable" ? <p role="alert" className="mt-2 text-sm text-muted-foreground">Published titles could not be loaded. Page identity and follow state remain available.</p>
                   : publishedContent.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No published titles are available on this Page yet.</p>
