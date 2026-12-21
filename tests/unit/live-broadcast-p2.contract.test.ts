@@ -12,6 +12,8 @@ const studio = readFileSync("src/components/studio/LiveSessionWorkspace.tsx", "u
 test("database lifecycle guard defines legal edges and rejects illegal jumps", () => {
   assert.match(migration, /guard_live_broadcast_session_transition/);
   assert.match(migration, /Illegal DeGame Live transition/);
+  assert.match(migration, /TG_OP='INSERT'/);
+  assert.match(migration, /Broadcast sessions must be created as unattested DRAFT records/);
   assert.match(migration, /old\.lifecycle_state='DRAFT' and new\.lifecycle_state in \('SCHEDULED','TESTING','CANCELLED'\)/);
   assert.match(migration, /old\.lifecycle_state='LIVE_OPEN' and new\.lifecycle_state in \('LIVE_GATED','ENDING'\)/);
   assert.doesNotMatch(migration, /old\.lifecycle_state='DRAFT' and new\.lifecycle_state in \([^)]*'LIVE_OPEN'/);
@@ -30,6 +32,8 @@ test("public transitions require canonical APPROVED verification, owner/lead ope
   assert.match(migration, /v_role in \('owner','lead_operator'\)/);
   assert.match(migration, /sfu_node_id is null or new\.sfu_ready_at is null/);
   assert.match(migration, /DeGame SFU is offline or has not attested readiness/);
+  assert.match(migration, /Private test sessions cannot be published/);
+  assert.match(migration, /Only ticketed or hybrid sessions can be gated/);
 });
 
 test("signaling JWT is short-lived, role-scoped, and bound to room and session", () => {
