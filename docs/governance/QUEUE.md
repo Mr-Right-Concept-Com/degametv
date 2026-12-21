@@ -51,7 +51,7 @@
 - Community realtime reconnect/recovery source is committed and read back; it is not a live RLS or multi-guest certification.
 - Earnings provenance/payout wording is committed; the numeric wallet projection remains server-derived and no browser-side balance or parallel ledger was introduced.
 - `scripts/verify-obi-22-e2e.mjs` is a read-only source gate, exposed as `npm run verify:obi`. It has been committed and read back but NOT EXECUTED. Its PASS_* checks are source-presence assertions, not API/SQL/runtime tests.
-- Canonical Page migration is present in the live ledger (301 migrations; latest `20261220157000`). Public storefront reads `pages` and follows/unfollows through the existing RLS policies. Studio Organization now creates or connects a Page to its existing Studio account; zero Page records currently exist in production. This is source implementation, not E2E certification.
+- Canonical Page migration is present in the live ledger (301 migrations; latest `20261220157000`). Public storefront reads `pages`, published titles from `public_content_catalog`, and follows/unfollows through existing RLS policies. Studio Organization now creates, connects and edits a Page; create/connect are restricted to the Studio owner. Zero Page records currently exist in production. This is source implementation, not E2E certification.
 - Payment product convergence, Studio capability enforcement, complete rights/media lifecycle, Page-team invitations/revocation and native runtime parity are not closed by this sweep.
 - Paystack remains disabled and not live. No provider, production database, customer funds, Edge Function deployment or physical device was changed.
 
