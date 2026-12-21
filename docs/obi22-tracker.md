@@ -22,9 +22,9 @@ Scope: Discovery/catalogue endpoints, taxonomy/indexes if required, discovery UI
 
 | Workstream | Status | Evidence |
 |---|---|---|
-| Endpoints / service contracts | TODO | Handler `8e8c5b4`; close/judging transitions `4352628` (not runtime-verified). |
+| Endpoints / service contracts | TODO | — |
 | Migrations / RLS / grants | TODO | — |
-| Frontend integration | TODO | Reward API actions wired; role-specific reward UI remains in slice 04. |
+| Frontend integration | TODO | — |
 | Failure handling / security | TODO | Page-role caller-JWT correction `147922e`; function registration `28eafee`; still requires runtime authorization tests. |
 | E2E spec + real test output | TODO | Security spec `7389fdd`; assertion correction `0552320`; no runtime output yet. |
 
@@ -202,11 +202,11 @@ Scope: Create/publish/close/enter/submit/judge/score/rank/results/reward/dispute
 
 | Workstream | Status | Evidence |
 |---|---|---|
-| Endpoints / service contracts | TODO | — |
-| Migrations / RLS / grants | TODO | — |
-| Frontend integration | TODO | — |
-| Failure handling / security | TODO | — |
-| E2E spec + real test output | TODO | — |
+| Endpoints / service contracts | TODO | Lifecycle handler `8e8c5b4`; close/judging transitions `4352628`; wallet fulfill/reverse actions `2c651ab` (runtime E2E pending). |
+| Migrations / RLS / grants | TODO | Challenge schema migrations `20261221004916`, `20261221004938`; wallet reward ledger migrations `20261221005010`, `20261221005011` applied to project. RPCs service_role-only. |
+| Frontend integration | TODO | Reward API actions wired; role-specific reward UI remains in slice 04. |
+| Failure handling / security | TODO | Caller-JWT Page role `147922e`; RPC service_role guard; idempotency keys, locked balance, append-only credit/reversal, insufficient-balance rejection. |
+| E2E spec + real test output | TODO | Security spec `7389fdd`/`0552320`; wallet unauthenticated cases `f87e16c`; DB authorization/integrity checks passed; Playwright not run. |
 
 ### J17 — Pages, teams and organisations
 
