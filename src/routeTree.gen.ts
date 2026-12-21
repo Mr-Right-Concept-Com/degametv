@@ -92,6 +92,11 @@ import { Route as StudioAnalyticsScreeningIdRouteImport } from './routes/studio/
 import { Route as StudioLiveIndexRouteImport } from './routes/studio/live/index'
 import { Route as StudioLiveManageRouteImport } from './routes/studio/live/manage'
 import { Route as ApiPublicEventsIdRouteImport } from './routes/api/public/events.$id'
+import { Route as ApiLiveSessionsRouteImport } from './routes/api/live/sessions'
+import { Route as ApiLiveSessionsIdRouteImport } from './routes/api/live/sessions.$id'
+import { Route as ApiLiveSessionsIdTransitionRouteImport } from './routes/api/live/sessions.$id.transition'
+import { Route as ApiLiveSessionsIdSignalTokenRouteImport } from './routes/api/live/sessions.$id.signal-token'
+import { Route as ApiLiveSessionsIdHealthRouteImport } from './routes/api/live/sessions.$id.health'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -514,6 +519,11 @@ const ApiPublicEventsIdRoute = ApiPublicEventsIdRouteImport.update({
   path: '/api/public/events/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLiveSessionsRoute = ApiLiveSessionsRouteImport.update({ id: '/api/live/sessions', path: '/api/live/sessions', getParentRoute: () => rootRouteImport } as any)
+const ApiLiveSessionsIdRoute = ApiLiveSessionsIdRouteImport.update({ id: '/api/live/sessions/$id', path: '/api/live/sessions/$id', getParentRoute: () => rootRouteImport } as any)
+const ApiLiveSessionsIdTransitionRoute = ApiLiveSessionsIdTransitionRouteImport.update({ id: '/api/live/sessions/$id/transition', path: '/api/live/sessions/$id/transition', getParentRoute: () => rootRouteImport } as any)
+const ApiLiveSessionsIdSignalTokenRoute = ApiLiveSessionsIdSignalTokenRouteImport.update({ id: '/api/live/sessions/$id/signal-token', path: '/api/live/sessions/$id/signal-token', getParentRoute: () => rootRouteImport } as any)
+const ApiLiveSessionsIdHealthRoute = ApiLiveSessionsIdHealthRouteImport.update({ id: '/api/live/sessions/$id/health', path: '/api/live/sessions/$id/health', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -599,6 +609,11 @@ export interface FileRoutesByFullPath {
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
   '/studio/live/': typeof StudioLiveIndexRoute
   '/api/public/events/$id': typeof ApiPublicEventsIdRoute
+  '/api/live/sessions': typeof ApiLiveSessionsRoute
+  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRoute
+  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
+  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
+  '/api/live/sessions/$id/health': typeof ApiLiveSessionsIdHealthRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -842,6 +857,11 @@ export interface FileRouteTypes {
     | '/studio/analytics/'
     | '/studio/live/'
     | '/api/public/events/$id'
+    | '/api/live/sessions'
+    | '/api/live/sessions/$id'
+    | '/api/live/sessions/$id/transition'
+    | '/api/live/sessions/$id/signal-token'
+    | '/api/live/sessions/$id/health'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1847,6 +1867,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   ApiPublicWhatsOnRoute: ApiPublicWhatsOnRoute,
   ApiPublicEventsIdRoute: ApiPublicEventsIdRoute,
+  ApiLiveSessionsRoute: ApiLiveSessionsRoute,
+  ApiLiveSessionsIdRoute: ApiLiveSessionsIdRoute,
+  ApiLiveSessionsIdTransitionRoute: ApiLiveSessionsIdTransitionRoute,
+  ApiLiveSessionsIdSignalTokenRoute: ApiLiveSessionsIdSignalTokenRoute,
+  ApiLiveSessionsIdHealthRoute: ApiLiveSessionsIdHealthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
