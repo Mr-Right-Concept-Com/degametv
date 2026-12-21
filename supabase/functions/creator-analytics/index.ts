@@ -97,13 +97,19 @@ Deno.serve(async (req) => {
     return json(404, { error: "Screening not found." });
   }
 
-  const [ticketResult, watchResult, contributionResult] = await Promise.all([
+  const [ticketResult, liveOrderResult, watchResult, contributionResult] = await Promise.all([
     service.from("screening_tickets")
       .select("id,email,created_at,last_country,location,price,currency,payment_status,refunded_at")
       .eq("screening_id", screening.id)
       .eq("payment_status", "completed")
       .is("refunded_at", null)
       .order("created_at", { ascending: false })
+      .limit(5000),
+    service.from("live_payment_orders")
+      .select("id,ticket_type,amount_major,platform_fee_major,currency,paid_at,created_at")
+      .eq("screening_id", screening.id)
+      .eq("status", "paid")
+      .order("paid_at", { ascending: false })
       .limit(5000),
     service.from("watch_history")
       .select("user_id,session_id,watch_duration_seconds,country")
@@ -116,11 +122,12 @@ Deno.serve(async (req) => {
       .order("paid_at", { ascending: false })
       .limit(5000),
   ]);
-  if (ticketResult.error || watchResult.error || contributionResult.error) {
+  if (ticketResult.error || liveOrderResult.error || watchResult.error || contributionResult.error) {
     return json(500, { error: "Screening analytics data could not be loaded." });
   }
 
   const tickets = ticketResult.data ?? [];
+  const liveOrders = liveOrderResult.data ?? [];
   const history = watchResult.data ?? [];
   const contributions = contributionResult.data ?? [];
   const revenueByCurrency = new Map<string, number>();
@@ -128,6 +135,20 @@ Deno.serve(async (req) => {
     const currency = typeof ticket.currency === "string" ? ticket.currency.toUpperCase() : "";
     if (!/^[A-Z]{3}$/.test(currency)) continue;
     revenueByCurrency.set(currency, (revenueByCurrency.get(currency) ?? 0) + (Number(ticket.price) || 0));
+  }
+
+  const livePassRevenueByCurrency = new Map<string, { gross: number; platformFees: number; creatorNet: number; count: number }>();
+  for (const order of liveOrders) {
+    const currency = typeof order.currency === "string" ? order.currency.toUpperCase() : "";
+    if (!/^[A-Z]{3}$/.test(currency)) continue;
+    const gross = Math.max(0, Number(order.amount_major) || 0);
+    const platformFee = Math.min(gross, Math.max(0, Number(order.platform_fee_major) || 0));
+    const current = livePassRevenueByCurrency.get(currency) ?? { gross: 0, platformFees: 0, creatorNet: 0, count: 0 };
+    current.gross += gross;
+    current.platformFees += platformFee;
+    current.creatorNet += gross - platformFee;
+    current.count += 1;
+    livePassRevenueByCurrency.set(currency, current);
   }
 
   const contributionRevenueByCurrency = new Map<string, { gross: number; platformFees: number; creatorNet: number; tips: number; gifts: number }>();
@@ -165,6 +186,18 @@ Deno.serve(async (req) => {
       revenue: [...revenueByCurrency.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([currency, amount]) => ({ currency, amount: Number(amount.toFixed(2)) })),
+      livePasses: {
+        count: liveOrders.length,
+        revenue: [...livePassRevenueByCurrency.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([currency, value]) => ({
+            currency,
+            gross: Number(value.gross.toFixed(2)),
+            platformFees: Number(value.platformFees.toFixed(2)),
+            creatorNet: Number(value.creatorNet.toFixed(2)),
+            count: value.count,
+          })),
+      },
       contributions: {
         count: contributions.length,
         tips: contributions.filter(row => row.contribution_type === "tip").length,
