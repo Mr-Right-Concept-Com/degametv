@@ -29,7 +29,7 @@ async function sendGuestScreeningTicketEmail(db:Db,url:string,service:string,ref
  if(!canonical)throw new Error("canonical_public_site_url_unavailable");
  const {data:claim,error:claimError}=await db.from("guest_payment_orders").update({email_sent_at:new Date().toISOString()}).eq("id",order.id).is("email_sent_at",null).select("id").maybeSingle();
  if(claimError)throw claimError;
- if(!claim)return false;
+ if(!claim)throw new Error("guest_ticket_email_delivery_already_claimed");
  const {data:ticket,error:ticketError}=await db.from("screening_tickets").select("ticket_code,watch_code,expires_at,screening_id,location,price,payment_status,refunded_at").eq("id",order.ticket_id).maybeSingle();
  if(ticketError)throw ticketError;
  const {data:screening,error:screeningError}=ticket?await db.from("screenings").select("title").eq("id",ticket.screening_id).maybeSingle():{data:null,error:null};
