@@ -59,7 +59,13 @@ export default function PaymentReturn(){
     if(active){console.error('payment_status_check_failed',error);setStatus('pending');}
    }
    checks+=1;
-   if(active&&!terminal&&checks<20)timer=setTimeout(()=>{void check();},3000);
+   // Keep the return journey alive while the customer remains on this page. Provider
+   // webhooks and asynchronous ticket/email fulfillment can legitimately finish later
+   // than the initial checkout window, so a fixed 20-attempt cutoff strands valid orders.
+   if(active&&!terminal){
+    const delay=Math.min(30000,3000*Math.pow(2,Math.min(checks-1,4)));
+    timer=setTimeout(()=>{void check();},delay);
+   }
   };
   void check();
   return()=>{active=false;if(timer)clearTimeout(timer);};
