@@ -308,7 +308,7 @@ export default function Auth() {
                     setResetLoading(true);
                     try {
                       const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-                        redirectTo: `${window.location.origin}/reset-password`,
+                        redirectTo: `${window.location.origin}/reset-password?next=${encodeURIComponent(returnTo)}`,
                       });
                       if (error) throw error;
                       if (isMounted.current) toast.success('Password reset link sent! Check your email.');
