@@ -124,8 +124,8 @@ BEGIN
       RAISE EXCEPTION 'published event split rules must total 10000 bps' USING ERRCODE='23514';
     END IF;
   END IF;
-  RETURN COALESCE(NEW,OLD);
-END $$;
+  RETURN NULL;
+END $;
 DROP TRIGGER IF EXISTS trg_guard_published_event_splits ON public.event_split_rules;
 CREATE TRIGGER trg_guard_published_event_splits
 AFTER INSERT OR UPDATE OR DELETE ON public.event_split_rules
@@ -308,3 +308,4 @@ END $$;
 REVOKE ALL ON public.events,public.ticket_tiers,public.event_split_rules,
   public.payment_intents,public.ledger_accounts,public.ledger_entries,public.ledger_postings FROM anon,authenticated;
 REVOKE ALL ON FUNCTION public.fn_settle_payment_intent_split(uuid,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_settle_payment_intent_split(uuid,text) TO service_role;
