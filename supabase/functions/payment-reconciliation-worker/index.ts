@@ -52,11 +52,17 @@ async function fulfillVerifiedOrder(db:Db,url:string,service:string,reference:st
   return {kind:"event_contribution",result:data};
  }
  if(reference.startsWith("DTVL_")){
-  const {data:order,error:orderError}=await db.from("live_payment_orders").select("user_id,email,metadata,email_sent_at").eq("provider_reference",reference).maybeSingle();
+  const {data:order,error:orderError}=await db.from("live_payment_orders").select("status,user_id,email,metadata,email_sent_at").eq("provider_reference",reference).maybeSingle();
   if(orderError)throw orderError;
   if(!order)throw new Error("live_payment_order_not_found");
   let claimToken:string|null=null,claimOwned=false;
-  if(order.user_id===null&&!order.email_sent_at){
+  if(order.user_id===null&&order.email_sent_at&&order.status==="paid"){
+   const {data:existing,error:existingError}=await db.from("tickets").select("id").eq("metadata->>payment_reference",reference).limit(2);
+   if(existingError)throw existingError;
+   if(!existing||existing.length!==1)throw new Error("paid_live_order_ticket_integrity_failure");
+   return {kind:"live_order",result:{already_paid:true,ticket_id:existing[0].id},emailSent:true};
+  }
+  if(order.user_id===null){
    const {data:claimed,error}=await db.rpc("claim_live_payment_email",{p_reference:reference});
    if(error)throw error;
    if(claimed!==true)throw new Error("live_guest_claim_delivery_already_leased");
@@ -136,7 +142,7 @@ serve(async(req:Request)=>{
      if(error)throw error;
      results.push({jobId:id,outcome:data??"failed",providerStatus:verified.status});continue;
     }
-    const fulfillment=await fulfillVerifiedOrder(db,url,service,reference,verified.rawId,verified.amountMinor,verified.currency.toUpperCase());
+    const fulfillment=await fulfillVerifiedOrder(db,url,service,reference,verified.rawId||reference,verified.amountMinor,verified.currency.toUpperCase());
     const {data,error}=await db.rpc("complete_payment_reconciliation_job",{
      p_job_id:id,p_lease_token:lease,p_outcome:"completed",p_provider_status:verified.status,p_provider_transaction_id:verified.rawId,
     });
