@@ -9,3 +9,15 @@
 - Research: RFC 9725 WHIP, Cloudflare Stream live input, Mux live stream/FAQ. Protocol decision and dated sources are in the build spec and competitor register.
 - Guardrail: do not expose a capability unless configured provider metadata advertises it and adapter contract tests plus real integration evidence pass.
 - Next: P0 provider/Vault/RBAC/capability foundation; provider bake-off and non-production credentials; then P1/P2. Follow P0–P10 in the build spec.
+
+
+## 2026-12-21 — DeGame Live re-audit
+- Audit artifact: `docs/audits/DEGAME_LIVE_REAUDIT_2026-12-21.md`.
+- Verdict NOT PASS; L1 foundations only; not launch-ready; category BEHIND/UNVERIFIED; quality bar BELOW.
+- Both Quality Bar and Competitor/Primitive registers were refreshed 2026-12-21; no second refresh required.
+- DLA-001 BLOCKER: clean npm install fails ERESOLVE for `@vite-pwa/tanstack@0.0.4` optional Nitro peer versus locked `nitro@3.0.261211-rc`; `tsc` unavailable after install failure. Do not bypass with force/legacy-peer-deps.
+- DLA-002 BLOCKER: no real non-production media provider credentials/webhook secret for HTTP contract testing.
+- DLA-003–DLA-010 major gaps: browser WHIP, native capture, ABR/recording/replay, realtime safety, multistream, admin/API parity, accessibility/platform proof, reliability/cost.
+- `git diff --check` RUN PASS; typecheck and other suites NOT TESTED because dependency install failed.
+- No production DDL/migrations, secrets, provider settings, deployment or Vercel configuration changed.
+- Next build prerequisite: fix reproducible dependency installation, then P0 Vault/provider capability contracts and P1 real provider verification.
