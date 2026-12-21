@@ -2761,3 +2761,13 @@ No database changes, migration application, provider activation, payments/refund
 - **[NOT TESTED]** Local full migration replay, SQL lint, app build/typecheck, T4 API/authenticated journeys, T5 browser/device/runtime, webhook ordering, payment reconciliation, Studio UI, vendor swap/removal, and full regression suite. No Vercel deployment or workflow dispatch was triggered.
 - **OPEN P0 ARCHITECTURE RECONCILIATION:** production already has `guest_payment_orders`, `live_payment_orders`, `payment_webhook_events`, `payment_reconciliation_jobs`, `wallet_ledger`, `personal_wallet_ledger`, and `event_settlement_holds`. The new `payment_intents` and double-entry tables are currently not wired to these canonical order/ledger flows. Do not enable settlement or create a second financial source of truth until source-level consumer mapping and an explicit wallet_ledger/hold/ledger bridge are implemented and verified. No payment, payout, wallet, ticket or customer rows were changed.
 - **Disposition:** the parser blocker is FIXED at the database migration layer. This does not close the broader P0 payment reconciliation or production launch gate.
+
+
+## DB-SEC-002 — Restrict internal ledger trigger RPC grants (2026-12-21)
+
+- **Source migration:** `supabase/migrations/20261221051057_harden_ledger_trigger_function_grants.sql`; exact-main read-back SHA `7f3b4df2e31ecee7409948fd9a964147758da721`.
+- **Commits:** migration creation `e171f0b56f770f34630adb1dc9d321ece120b362`; exact remote-version filename alignment `018fce45baa2eaa329f8d79daa6df996bd4e182d`, `513a3455ee11220641faa270344f14970fbe694e`.
+- **[SUPABASE-VERIFIED]** Migration version `20261221051057` is recorded in the live migration ledger.
+- **[SUPABASE-VERIFIED]** `assert_balanced_ledger_entry()`, `reject_ledger_mutation()` and `fn_settle_payment_intent_split()` are executable by service_role and not executable by anon or authenticated.
+- **[RUN/PG]** Re-ran the 10,001 NGN split settlement smoke under `SET LOCAL ROLE service_role`; the settlement function and both ledger triggers completed successfully, with the transaction rolled back.
+- **Disposition:** trigger-function grant exposure fixed and verified. Full payment-to-wallet reconciliation remains OPEN as DB-BRIDGE-002; no live payment/order/wallet rows were changed.
