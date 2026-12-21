@@ -17,7 +17,7 @@ export default function ResetPassword() {
   const navigate = useNavigate();
   const requestedNext = new URLSearchParams(window.location.search).get('next');
   const returnTo = (() => {
-    if (!requestedNext || !requestedNext.startsWith('/') || requestedNext.startsWith('//') || requestedNext.includes('\\\\')) return '/';
+    if (!requestedNext || !requestedNext.startsWith("/") || requestedNext.startsWith("//") || requestedNext.includes("\\")) return "/";
     try {
       const target = new URL(requestedNext, window.location.origin);
       if (target.origin !== window.location.origin || target.pathname === '/auth' || target.pathname === '/reset-password') return '/';
