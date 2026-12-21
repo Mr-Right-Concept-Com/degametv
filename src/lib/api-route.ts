@@ -223,7 +223,10 @@ async function readInput(request: Request, method: ApiMethod, params: unknown): 
 // policies, so a fixed message answers and the original goes to the server log.
 const SUPABASE_ERROR_ANSWERS: Record<string, { status: number; message: string }> = {
   PGRST116: { status: 404, message: "Not found" },
+  P0002: { status: 404, message: "Not found" },
   "42501": { status: 403, message: "Not allowed" },
+  "22023": { status: 400, message: "Invalid request" },
+  "55000": { status: 503, message: "Service temporarily unavailable" },
   "23505": { status: 409, message: "Already exists" },
 };
 
