@@ -1,56 +1,42 @@
-²×hº×.¶Ø^•«-ãM4¡þxÛÆòµëIËX›WÛ˜[YK	ÙÜ˜[YIËÜ˜[YK	ÙÜ˜[Ü‰ËÜ˜[Ü‹	Üš]š[YÙIËš]š[YÙWÝ\K	ÙÜ˜[X›IË\×ÙÜ˜[X›JHœ›ÛH[™›Ü›X][Û—ÜØÚ[XKœ›ÛWÝX›WÙÜ˜[ÈÜ™\ˆžHNŽ^ˆ›Ý][™WÙÜ˜[ÎˆÙ[XÝœÛÛ˜—ØZ[ÛØš™XÝ
-	ÜØÚ[XIË›Ý][™WÜØÚ[XK	Ü›Ý][™IË›Ý][™WÛ˜[YK	ÙÜ˜[YIËÜ˜[YK	ÙÜ˜[Ü‰ËÜ˜[Ü‹	Üš]š[YÙIËš]š[YÙWÝ\K	ÙÜ˜[X›IË\×ÙÜ˜[X›JHœ›ÛH[™›Ü›X][Û—ÜØÚ[XKœ›Ý][™WÜš]š[YÙ\ÈÜ™\ˆžHNŽ^ˆ^[œÚ[ÛœÎˆÙ[XÝœÛÛ˜—ØZ[ÛØš™XÝ
-	Û˜[YIË^˜[YK	Ý™\œÚ[Û‰Ë^™\œÚ[ÛŠHœ›ÛH×Ù^[œÚ[ÛˆÜ™\ˆžHNŽ^ŸNÂ˜ÛÛœÝØ[›ÛšXØ[H˜[YHOˆÂˆYˆ
-\œ˜^Kš\Ð\œ˜^J˜[YJJH™]\›ˆ	ÖÉÈ
-È˜[YK›X\
-Ø[›ÛšXØ[
-Kš›Ú[Š	Ë	ÊH
-È	×IÎÂˆYˆ
-˜[YH	‰ˆ\[Ùˆ˜[YHOOH	ÛØš™XÝ	ÊH™]\›ˆ	ÞÉÈ
-ÈØš™XÝšÙ^\Ê˜[YJKœÛÜ
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
-K›X\
-Ù^HOˆ”ÓÓ‹œÝš[™ÚYžJÙ^JH
-È	Î‰È
-ÈØ[›ÛšXØ[
-˜[YVÚÙ^WJJKš›Ú[Š	Ë	ÊH
-È	ßIÎÂˆ™]\›ˆ”ÓÓ‹œÝš[™ÚYžJ˜[YJNÂŸNÂ˜ÛÛœÝY[]HH
-Ú[™Øš™XÝ
-HOˆÂˆYˆ
-Ú[™OOH	Ù[˜Ý[ÛœÉÊH™]\›ˆÛØš™XÝœØÚ[XKØš™XÝ›˜[YKØš™XÝšY[]WØ\™Ý[Y[×Kš›Ú[Š	Ë‰ÊNÂˆYˆ
-Ú[™OOH	ÜÛXÚY\ÉÊH™]\›ˆÛØš™XÝœØÚ[XKØš™XÝX›KØš™XÝ›˜[YWKš›Ú[Š	Ë‰ÊNÂˆYˆ
-Ú[™OOH	ÝX›WÙÜ˜[ÉÊH™]\›ˆÛØš™XÝœØÚ[XKØš™XÝX›KØš™XÝ™Ü˜[YKØš™XÝœš]š[YÙWKš›Ú[Š	Ë‰ÊNÂˆYˆ
-Ú[™OOH	Ü›Ý][™WÙÜ˜[ÉÊH™]\›ˆÛØš™XÝœØÚ[XKØš™XÝœ›Ý][™KØš™XÝ™Ü˜[YKØš™XÝœš]š[YÙWKš›Ú[Š	Ë‰ÊNÂˆ™]\›ˆØš™XÝ›˜[YNÂŸNÂ˜ÛÛœÝ™\Ý[HÈÙ[™\˜]YØ]ˆ™]È]J
-KÒTÓÔÝš[™Ê
-K˜\Ù[[™WØÛÝ[Îˆ˜\Ù[[™K˜ÛÝ[ËÛÛ\\™YˆßHNÂ™›Üˆ
-ÛÛœÝÚÚ[™]Y\žWHÙˆØš™XÝ™[šY\Ê]Y\šY\ÊJHÂˆÛÛœÝ›ØÙ\ÜÈHÜ]Û”Þ[˜Ê	ÜÜ[	ËÝ\›	ËV	Ë	Ë\IË	Ë]	Ë	ËPIË	ËXÉË]Y\žWKÈ[˜ÛÙ[™Îˆ	Ý]Ž	ËX^Y™™\ŽˆÌˆ
-ˆL
-ˆLJNÂˆYˆ
-›ØÙ\ÜËœÝ]\ÈOOH
-H›ÝÈ™]È\œ›ÜŠÚ[™
-È	ÈØ][ÙÈ]Y\žH˜Z[Yˆ	È
-È›ØÙ\ÜËœÝ\œŠNÂˆÛÛœÝXÝX[›ÝÜÈH›ØÙ\ÜËœÝÝ]œÜ]
-	×‰ÊK›X\
-[™HOˆ[™Kš[J
-JK™š[\Š›ÛÛX[ŠK›X\
-[™HOˆ”ÓÓ‹œ\œÙJ[™JJNÂˆÛÛœÝ^XÝY›ÝÜÈH˜\Ù[[™K›Øš™XÝÏË–ÚÚ[™NÂˆYˆ
-P\œ˜^Kš\Ð\œ˜^J^XÝY›ÝÜÊJH›ÝÈ™]È\œ›ÜŠ	Ð˜\Ù[[™HØš™XÝË‰È
-ÈÚ[™
-È	È\È›Ý[ˆØš™XÝ\œ˜^NÈ™Y\Ú[™ÈÛÝ[[Û›HÛÛ\\š\ÛÛ‹‰ÊNÂˆÛÛœÝ^XÝYH™]ÈX\
-^XÝY›ÝÜË›X\
-Øš™XÝOˆÚY[]JÚ[™Øš™XÝ
-KØš™XÝJJNÂˆÛÛœÝXÝX[H™]ÈX\
-XÝX[›ÝÜË›X\
-Øš™XÝOˆÚY[]JÚ[™Øš™XÝ
-KØš™XÝJJNÂˆÛÛœÝZ\ÜÚ[™ÈHË‹‹™^XÝYšÙ^\Ê
-WK™š[\ŠÙ^HOˆXXÝX[š\ÊÙ^JJNÂˆÛÛœÝYYHË‹‹˜XÝX[šÙ^\Ê
-WK™š[\ŠÙ^HOˆY^XÝYš\ÊÙ^JJNÂˆÛÛœÝÚ[™ÙYHË‹‹™^XÝYšÙ^\Ê
-WK™š[\ŠÙ^HOˆXÝX[š\ÊÙ^JH	‰ˆØ[›ÛšXØ[
-^XÝY™Ù]
-Ù^JJHOOHØ[›ÛšXØ[
-XÝX[™Ù]
-Ù^JJJNÂˆ™\Ý[˜ÛÛ\\™YÚÚ[™HHÈXÝX[ØÛÝ[ˆXÝX[›ÝÜË›[™Ý^XÝYØÛÝ[ˆ^XÝY›ÝÜË›[™ÝZ\ÜÚ[™ËYYÚ[™ÙYNÂŸBœ™\Ý[š\×ÙY™™\™[˜Ù\ÈHØš™XÝ˜[Y\Ê™\Ý[˜ÛÛ\\™Y
-KœÛÛYJY™ˆOˆY™‹›Z\ÜÚ[™Ë›[™ÝY™‹˜YY›[™ÝY™‹˜Ú[™ÙY›[™Ý
-NÂ˜]ØZ]ZÙ\Š]š›Ú[Š›ÛÝ	Ø\Y˜XÝÉÊKÈ™XÝ\œÚ]™NˆYHJNÂ˜]ØZ]Üš]Qš[J]š›Ú[Š›ÛÝ	Ø\Y˜XÝËÜØÚ[XKYY™‹šœÛÛ‰ÊK”ÓÓ‹œÝš[™ÚYžJ™\Ý[[ŠH
-È	×‰ÊNÂ˜ÛÛœÛÛK›ÙÊ”ÓÓ‹œÝš[™ÚYžJ™\Ý[[ŠJNÂšYˆ
-™\Ý[š\×ÙY™™\™[˜Ù\ÊHÛØ˜[\Ëœ›ØÙ\ÜË™^]ÛÙHHNÂ
+const root = process.cwd();
+const baseline = JSON.parse(await readFile(path.join(root, 'supabase/reconciliation/production-schema-baseline.json'), 'utf8'));
+const url = process.env.DEGAME_REPLAY_DATABASE_URL;
+if (!url) throw new Error('DEGAME_REPLAY_DATABASE_URL is required; this script is read-only.');
+const queries = {
+  functions: `select jsonb_build_object('schema',n.nspname,'name',p.proname,'identity_arguments',pg_get_function_identity_arguments(p.oid),'definition',pg_get_functiondef(p.oid)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('pg_catalog','information_schema') order by 1::text`,
+  policies: `select jsonb_build_object('schema',schemaname,'table',tablename,'name',policyname,'command',cmd,'permissive',permissive,'roles',roles,'qual',qual,'with_check',with_check) from pg_policies order by 1::text`,
+  table_grants: `select jsonb_build_object('schema',table_schema,'table',table_name,'grantee',grantee,'grantor',grantor,'privilege',privilege_type,'grantable',is_grantable) from information_schema.role_table_grants order by 1::text`,
+  routine_grants: `select jsonb_build_object('schema',routine_schema,'routine',routine_name,'grantee',grantee,'grantor',grantor,'privilege',privilege_type,'grantable',is_grantable) from information_schema.routine_privileges order by 1::text`,
+  extensions: `select jsonb_build_object('name',extname,'version',extversion) from pg_extension order by 1::text`
+};
+const canonical = value => {\n  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';\n  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';\n  return JSON.stringify(value);\n};
+const identity = (kind, object) => {
+  if (kind === 'functions') return [object.schema, object.name, object.identity_arguments].join('.');
+  if (kind === 'policies') return [object.schema, object.table, object.name].join('.');
+  if (kind === 'table_grants') return [object.schema, object.table, object.grantee, object.privilege].join('.');
+  if (kind === 'routine_grants') return [object.schema, object.routine, object.grantee, object.privilege].join('.');
+  return object.name;
+};
+const result = { generated_at: new Date().toISOString(), baseline_counts: baseline.counts, compared: {} };
+for (const [kind, query] of Object.entries(queries)) {
+  const process = spawnSync('psql', [url, '-X', '-q', '-t', '-A', '-c', query], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  if (process.status !== 0) throw new Error(kind + ' catalog query failed: ' + process.stderr);
+  const actualRows = process.stdout.split('\n').map(line => line.trim()).filter(Boolean).map(line => JSON.parse(line));
+  const expectedRows = baseline.objects?.[kind];
+  if (!Array.isArray(expectedRows)) throw new Error('Baseline objects.' + kind + ' is not an object array; refusing count-only comparison.');
+  const expected = new Map(expectedRows.map(object => [identity(kind, object), object]));
+  const actual = new Map(actualRows.map(object => [identity(kind, object), object]));
+  const missing = [...expected.keys()].filter(key => !actual.has(key));
+  const added = [...actual.keys()].filter(key => !expected.has(key));
+  const changed = [...expected.keys()].filter(key => actual.has(key) && canonical(expected.get(key)) !== canonical(actual.get(key)));
+  result.compared[kind] = { actual_count: actualRows.length, expected_count: expectedRows.length, missing, added, changed };
+}
+result.has_differences = Object.values(result.compared).some(diff => diff.missing.length || diff.added.length || diff.changed.length);
+await mkdir(path.join(root, 'artifacts'), { recursive: true });
+await writeFile(path.join(root, 'artifacts/schema-diff.json'), JSON.stringify(result, null, 2) + '\n');
+console.log(JSON.stringify(result, null, 2));
+if (result.has_differences) globalThis.process.exitCode = 1;

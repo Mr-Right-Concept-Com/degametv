@@ -2471,3 +2471,13 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 - Cost incident recorded in LEDGER: three worker commits caused three automatic Edge Function deploy workflow runs; all reported SUCCESS. Two verify runs were cancelled by concurrency and the final run failed at extension setup. No Vercel deployment or financial/customer mutation occurred.
 - T2 full lint/typecheck/build/Deno/Playwright/SQL suites remain NOT TESTED; T3 full local migration replay NOT TESTED after baseline correction; T4 provider-backed reconciliation E2E NOT TESTED; T5 real device tests NOT TESTED.
 - Production launch readiness remains NO; no L1/L2/L3 maturity certification.
+
+
+## 2026-12-21 — DeGame Live P0/P1 checkpoint
+
+- P0 audit completed for Studio, media-provider-control, authorize-live-playback and stream_configs. Existing stop_live source restored from the last intact parent; source-level regression tests cover request stream ID, screening fallback and creator ownership.
+- New live creation through legacy provider control now fails closed with HTTP 503 until the first-party media plane is deployed. Existing provider-managed sessions remain stoppable for compatibility.
+- P0 capability ports and application/control/media/distribution/data-plane boundaries documented.
+- P1 Studio entry opens `/studio/live`. Camera/mic capture starts on entry; screen-share preview is user-initiated; capture remains local-only. Eight-point preflight is visible; upload bandwidth, media-engine and destination checks remain BLOCKED.
+- T1 regression tests 2/2 PASS; targeted ESLint PASS; full typecheck PASS; production build PASS. Browser/device T4/T5 NOT TESTED.
+- P2–P8 remain OPEN. No SFU/relay/transcoder/recorder, Broadcast API, HLS/LL-HLS, CDN signing or concurrency enforcement deployed. No database/production changes.

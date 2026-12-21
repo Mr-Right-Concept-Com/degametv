@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from "@/lib/routing/router-compat";
 import { StudioLayout } from '@/components/studio/StudioLayout';
+import { LiveDevicePreflight } from '@/components/studio/LiveDevicePreflight';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -283,12 +284,13 @@ export default function StudioLive() {
   };
 
   return (
-    <StudioLayout title="Go Live" description="Provision a protected encoder stream for OBS, vMix and other RTMP/RTMPS encoders.">
+    <StudioLayout title="Go Live" description="Prepare your broadcast and check your devices. Public broadcasting remains unavailable until DeGame first-party media plane is deployed.">
+      <LiveDevicePreflight />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><Video className="h-5 w-5" /> Broadcast control</CardTitle>
-              <CardDescription>Stream state is controlled by the media provider. DeGameTV will not report a stream as live based on a browser-side button.</CardDescription></CardHeader>
+              <CardDescription>DeGame reports LIVE only after the first-party media plane confirms publisher connectivity. Local preview never starts a broadcast.</CardDescription></CardHeader>
             <CardContent className="space-y-4">
               {eventsError && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 p-3 text-sm"><span className="text-destructive">{eventsError}</span><Button size="sm" variant="outline" onClick={retryEvents}>Retry events</Button></div>}
               {lifecycleError && <p role="alert" className="rounded-lg border border-destructive/30 p-3 text-sm text-destructive">{lifecycleError} Provisioning is disabled until the lifecycle can be verified.</p>}
@@ -321,7 +323,7 @@ export default function StudioLive() {
           </Card>
         </div>
         <Card>
-          <CardHeader><CardTitle className="text-base">Create encoder stream</CardTitle><CardDescription>Provision a server-managed stream for an existing creator event.</CardDescription></CardHeader>
+          <CardHeader><CardTitle className="text-base">Prepare DeGame Live session</CardTitle><CardDescription>Choose the creator event and configure access. Session provisioning remains disabled until the first-party media plane is deployed.</CardDescription></CardHeader>
           <CardContent className="space-y-3">
             <div><Label htmlFor="live-screening">Creator event</Label><Select value={screeningId} onValueChange={value => { setBroadcastLifecycle(null); setLifecycleError(null); setLifecycleLoading(true); setStatus('idle'); setReplayDraftId(null); setProvisioningNotice(null); setScreeningId(value); }}><SelectTrigger id="live-screening" disabled={eventsLoading || !!eventsError || !!grant || busy || lifecycleLoading || !!lifecycleError || hasActiveBroadcast}><SelectValue placeholder={eventsLoading ? 'Loading events…' : eventsError ? 'Events unavailable' : events.length ? 'Choose event' : 'No events available'} /></SelectTrigger><SelectContent>{events.map(event => <SelectItem key={event.id} value={event.id}>{event.title}</SelectItem>)}</SelectContent></Select></div>
             {screeningId && (lifecycleLoading || lifecycleError || hasActiveBroadcast) && <p role="status" className="text-xs text-muted-foreground">{lifecycleLoading ? 'Checking provider status before allowing event changes…' : lifecycleError ? 'Event switching is locked until provider status can be verified.' : 'End the provider-managed stream before switching to another event.'}</p>}
@@ -345,7 +347,7 @@ export default function StudioLive() {
               <div><Label htmlFor="replay-hours">Replay access duration (hours)</Label><Input id="replay-hours" type="number" min="1" max="8760" value={replayHours} onChange={e => setReplayHours(e.target.value)} /></div>
               <Button className="w-full" variant="outline" disabled={busy || !screeningId} onClick={savePricing}>Save access pricing</Button>
             </div>
-            <Button className="w-full" disabled={busy || !screeningId || !!grant || lifecycleLoading || !!lifecycleError} onClick={provision}>{busy ? 'Provisioning…' : 'Provision secure encoder'}</Button>
+            <Button className="w-full" disabled onClick={provision}>First-party broadcast engine not deployed</Button>
             <p className="text-xs text-muted-foreground">Supports standard RTMP/RTMPS encoder output. Browser WHIP publishing is intentionally unavailable until a provider-backed WHIP contract is configured.</p>
           </CardContent>
         </Card>

@@ -15,6 +15,7 @@
     "test:e2e:public": "playwright test tests/e2e/premiere-week.spec.ts",
     "start": "node dist/server/index.mjs",
     "test:start:smoke": "node scripts/tanstack-start-smoke.mjs",
+    "test:live-contracts": "tsx --test supabase/functions/_shared/live-stream-stop-lookup.test.ts",
     "gen:api": "tsx scripts/degame-gen-api.ts",
     "verify:obi": "node scripts/verify-obi-22-e2e.mjs",
     "verify:all": "node scripts/verify-all.mjs"

@@ -201,3 +201,20 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 
 ### STUDIO-001 — six-step Studio lifecycle
 - **Status:** OPEN — P0. No six-step end-to-end authenticated draft → rights → event setup → preview/readiness → review/approval → publish/rollback journey is certified. Reuse existing Studio identity, Page ownership, rights/QC, approval and Provider Fabric; no parallel workflow.
+
+
+## DeGame Live Master Execution — 2026-12-21
+
+- [x] P0 audit existing Studio, media-provider-control, authorize-live-playback and stream_configs contracts.
+- [x] P0 restore the stop_live stream-ID lookup and add regression coverage for stream-ID, screening-ID and creator ownership paths.
+- [x] P0 fail closed on new third-party live-provider provisioning until the first-party media plane is deployed; preserve existing stop/reconciliation behavior.
+- [x] P0 define first-party media capability ports and plane boundaries.
+- [x] P1 route native Studio entry and add camera/mic/screen local preview lifecycle.
+- [x] P1 show honest eight-point preflight status with media-plane checks blocked until real services exist.
+- [ ] P2 implement Broadcast API and persisted session lifecycle/entitlement transitions.
+- [ ] P3 implement and run DeGame SFU and self-hosted TURN relay.
+- [ ] P4 implement private room test, ICE recovery and real stream telemetry.
+- [ ] P5 implement WebRTC/HLS playback, concurrency leases and signed CDN delivery.
+- [ ] P6 implement recorder/transcoder and verified playable replay/VOD.
+- [ ] P7 integrate guests, moderation, scheduling, notifications and canonical ledger.
+- [ ] P8 deploy dedicated media nodes and run concurrent publisher/viewer/eviction/load tests.

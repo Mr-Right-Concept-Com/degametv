@@ -922,3 +922,13 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - The new `payment_intents` and double-entry journal remain schema-only. No application route/worker currently creates a source mapping or journal entry.
 - `events` remains empty. Existing `screenings`/`live_streams` remain authoritative; no automatic event backfill was performed because the five observed screening rows lack creator ownership and contain stale lifecycle/schedule data.
 - Reconciliation E2E spec asserts source fulfilment and replay idempotency but has not run. Database-level completion guard and guest email outbox remain missing.
+
+
+## DeGame Live first-party media architecture
+
+- **Studio entry:** `/studio/live` → `src/routes/studio/live/index.tsx` → `src/pages/studio/StudioLive.tsx`.
+- **Device preflight:** `src/components/studio/LiveDevicePreflight.tsx` (camera/mic permission on entry, screen-share preview by user action, local-only tracks, eight-point readiness checklist).
+- **Ports:** `src/lib/live/ports.ts` (ingest, SFU, relay, transcoder, recorder, simulcast, CDN signer, DRM and playback).
+- **Media services (architecture scaffold only):** `services/degame-sfu`, `services/degame-relay`, `services/degame-transcoder`, `services/degame-recorder`.
+- **P0 regression:** `supabase/functions/_shared/live-stream-stop-lookup.test.ts` verifies the restored `media-provider-control` request-ID lookup and creator ownership filters.
+- **Architecture evidence:** `docs/architecture/DEGAME-LIVE-P0-AUDIT.md` and `docs/architecture/DEGAME-LIVE-MEDIA-PLANE.md`.
