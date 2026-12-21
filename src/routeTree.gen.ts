@@ -687,6 +687,11 @@ export interface FileRoutesByTo {
   '/studio/analytics': typeof StudioAnalyticsIndexRoute
   '/studio/live': typeof StudioLiveIndexRoute
   '/api/public/events/$id': typeof ApiPublicEventsIdRoute
+  '/api/live/sessions': typeof ApiLiveSessionsRoute
+  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRoute
+  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
+  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
+  '/api/live/sessions/$id/health': typeof ApiLiveSessionsIdHealthRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -771,6 +776,11 @@ export interface FileRoutesById {
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
   '/studio/live/': typeof StudioLiveIndexRoute
   '/api/public/events/$id': typeof ApiPublicEventsIdRoute
+  '/api/live/sessions': typeof ApiLiveSessionsRoute
+  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRoute
+  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
+  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
+  '/api/live/sessions/$id/health': typeof ApiLiveSessionsIdHealthRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1634,6 +1644,41 @@ declare module '@tanstack/react-router' {
       path: '/api/public/events/$id'
       fullPath: '/api/public/events/$id'
       preLoaderRoute: typeof ApiPublicEventsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/live/sessions': {
+      id: '/api/live/sessions'
+      path: '/api/live/sessions'
+      fullPath: '/api/live/sessions'
+      preLoaderRoute: typeof ApiLiveSessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/live/sessions/$id': {
+      id: '/api/live/sessions/$id'
+      path: '/api/live/sessions/$id'
+      fullPath: '/api/live/sessions/$id'
+      preLoaderRoute: typeof ApiLiveSessionsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/live/sessions/$id/transition': {
+      id: '/api/live/sessions/$id/transition'
+      path: '/api/live/sessions/$id/transition'
+      fullPath: '/api/live/sessions/$id/transition'
+      preLoaderRoute: typeof ApiLiveSessionsIdTransitionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/live/sessions/$id/signal-token': {
+      id: '/api/live/sessions/$id/signal-token'
+      path: '/api/live/sessions/$id/signal-token'
+      fullPath: '/api/live/sessions/$id/signal-token'
+      preLoaderRoute: typeof ApiLiveSessionsIdSignalTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/live/sessions/$id/health': {
+      id: '/api/live/sessions/$id/health'
+      path: '/api/live/sessions/$id/health'
+      fullPath: '/api/live/sessions/$id/health'
+      preLoaderRoute: typeof ApiLiveSessionsIdHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
