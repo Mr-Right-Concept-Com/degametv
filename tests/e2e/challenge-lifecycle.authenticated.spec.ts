@@ -208,5 +208,16 @@ test.describe("J16 challenge lifecycle — authenticated staging E2E", () => {
     });
     expect(pointsRetry.status, JSON.stringify(pointsRetry.body)).toBe(200);
     expect(pointsRetry.body.rewardResult.already_fulfilled).toBe(true);
+    const pointsReversed = await call(request, organizerToken!, {
+      action: "reverse_reward", challengeId, rewardId: pointsRewardId,
+      reason: "Authenticated staging loyalty reward reversal.",
+    });
+    expect(pointsReversed.status, JSON.stringify(pointsReversed.body)).toBe(200);
+    const pointsReversedRetry = await call(request, organizerToken!, {
+      action: "reverse_reward", challengeId, rewardId: pointsRewardId,
+      reason: "Authenticated staging loyalty reward reversal.",
+    });
+    expect(pointsReversedRetry.status, JSON.stringify(pointsReversedRetry.body)).toBe(200);
+    expect(pointsReversedRetry.body.rewardResult.already_reversed).toBe(true);
   });
 });
