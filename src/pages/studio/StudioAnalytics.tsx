@@ -5,7 +5,7 @@ import { StudioLayout } from "@/components/studio/StudioLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Globe, Clock, Eye, DollarSign, ArrowLeft, Users, RefreshCw } from "lucide-react";
+import { Loader2, Globe, Clock, Eye, DollarSign, ArrowLeft, Users, RefreshCw, Radio, Heart } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import type { LucideIcon } from "lucide-react";
@@ -15,6 +15,16 @@ const AnalyticsOutput = z.object({
   stats: z.object({
     ticketsSold: z.number(),
     revenue: z.array(z.object({ currency: z.string(), amount: z.number() })),
+    livePasses: z.object({
+      count: z.number(),
+      revenue: z.array(z.object({ currency: z.string(), gross: z.number(), platformFees: z.number(), creatorNet: z.number(), count: z.number() })),
+    }),
+    contributions: z.object({
+      count: z.number(),
+      tips: z.number(),
+      gifts: z.number(),
+      revenue: z.array(z.object({ currency: z.string(), gross: z.number(), platformFees: z.number(), creatorNet: z.number(), tips: z.number(), gifts: z.number() })),
+    }),
     watchSessions: z.number(),
     uniqueViewers: z.number(),
     totalWatchSeconds: z.number(),
@@ -104,9 +114,13 @@ export default function StudioAnalytics() {
   }
 
   const revenueDisplay = analytics.stats.revenue.map(row => formatMoney(row.amount, row.currency)).join(" · ") || "—";
+  const livePassRevenueDisplay = analytics.stats.livePasses.revenue.map(row => formatMoney(row.gross, row.currency)).join(" · ") || "—";
+  const contributionRevenueDisplay = analytics.stats.contributions.revenue.map(row => formatMoney(row.gross, row.currency)).join(" · ") || "—";
   const stats: Stat[] = [
-    { label: "Tickets Sold", value: analytics.stats.ticketsSold.toLocaleString(), icon: Users },
-    { label: "Revenue", value: revenueDisplay, icon: DollarSign },
+    { label: "Screening Tickets", value: analytics.stats.ticketsSold.toLocaleString(), icon: Users },
+    { label: "Ticket Revenue", value: revenueDisplay, icon: DollarSign },
+    { label: "Live Passes", value: analytics.stats.livePasses.count.toLocaleString(), icon: Radio, sub: livePassRevenueDisplay },
+    { label: "Tips & Gifts", value: analytics.stats.contributions.count.toLocaleString(), icon: Heart, sub: contributionRevenueDisplay },
     { label: "Unique Viewers", value: analytics.stats.uniqueViewers.toLocaleString(), icon: Eye, sub: `${analytics.stats.watchSessions.toLocaleString()} watch sessions` },
     { label: "Avg Watch Time", value: formatDuration(analytics.stats.avgWatchSeconds), icon: Clock, sub: `${Math.round(analytics.stats.totalWatchSeconds / 60).toLocaleString()} total mins` },
   ];
@@ -136,6 +150,19 @@ export default function StudioAnalytics() {
             </Card>
           ))}
         </div>
+
+        <Card>
+          <CardHeader><CardTitle className="text-base">Contribution breakdown</CardTitle></CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div><p className="text-sm text-muted-foreground">Tips</p><p className="text-xl font-semibold">{analytics.stats.contributions.tips.toLocaleString()}</p></div>
+            <div><p className="text-sm text-muted-foreground">Gifts</p><p className="text-xl font-semibold">{analytics.stats.contributions.gifts.toLocaleString()}</p></div>
+            {analytics.stats.contributions.revenue.map(row => <div key={row.currency} className="rounded-lg border p-3 sm:col-span-2">
+              <p className="font-medium">{row.currency} · Gross {formatMoney(row.gross,row.currency)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Platform fees {formatMoney(row.platformFees,row.currency)} · Creator net {formatMoney(row.creatorNet,row.currency)}</p>
+            </div>)}
+            {analytics.stats.contributions.revenue.length===0&&<p className="text-sm text-muted-foreground sm:col-span-2">No paid tips or gifts yet.</p>}
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>
