@@ -19,7 +19,7 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("dispute"), challengeId:uuid, entryId:uuid, reason:z.string().trim().min(10).max(5000), evidence:z.array(z.unknown()).max(20).default([]) }).strict(),
   z.object({ action:z.literal("resolve_dispute"), disputeId:uuid, outcome:z.enum(["upheld","rejected"]), resolution:z.string().trim().min(10).max(4000) }).strict(),
   z.object({ action:z.literal("create_reward"), challengeId:uuid, entryId:uuid, rewardType:z.enum(["wallet_credit","loyalty_points","physical","digital","recognition"]), amountMinor:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional(), points:z.number().int().positive().optional(), description:z.string().max(2000).default("") }).strict(),
-  z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid }).strict(),
+  z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid, fulfillmentReference:z.string().trim().max(240).optional(), fulfillmentNote:z.string().trim().max(2000).optional() }).strict(),
   z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000) }).strict()
 ]);
 type Input = z.infer<typeof actions>;
@@ -154,15 +154,25 @@ Deno.serve(async req => {
         if(!organizer)return reply(403,{error:"Organizer permission required."});
         const {data:reward,error:rewardError}=await db.from("challenge_rewards").select("id,reward_type,status,challenge_id").eq("id",input.rewardId).eq("challenge_id",id).maybeSingle();
         if(rewardError)throw rewardError;if(!reward)return reply(404,{error:"Challenge reward not found."});
-        if(reward.reward_type!=="wallet_credit")return reply(400,{error:"Only wallet-credit rewards use wallet ledger fulfillment."});
-        const {data,error}=input.action==="fulfill_reward"
-          ? await db.rpc("fulfill_challenge_wallet_reward",{p_reward_id:input.rewardId})
-          : await db.rpc("reverse_challenge_wallet_reward",{p_reward_id:input.rewardId,p_reason:input.reason});
+        let data:unknown,error: {code?:string}|null=null;
+        if(input.action==="fulfill_reward"){
+          const result=reward.reward_type==="wallet_credit"
+            ? await db.rpc("fulfill_challenge_wallet_reward",{p_reward_id:input.rewardId})
+            : await db.rpc("fulfill_challenge_non_wallet_reward",{
+                p_reward_id:input.rewardId,p_fulfilled_by:user.id,
+                p_fulfillment_reference:input.fulfillmentReference??null,p_fulfillment_note:input.fulfillmentNote??null
+              });
+          data=result.data;error=result.error;
+        }else{
+          if(reward.reward_type!=="wallet_credit")return reply(409,{error:"Non-wallet rewards cannot be reversed through wallet compensation. Resolve fulfillment operationally."});
+          const result=await db.rpc("reverse_challenge_wallet_reward",{p_reward_id:input.rewardId,p_reason:input.reason});
+          data=result.data;error=result.error;
+        }
         if(error){
           const status=error.code==="P0002"?404:error.code==="22023"?409:error.code==="42501"?403:503;
-          return reply(status,{error:"Wallet reward operation was not completed.",code:error.code??"WALLET_REWARD_ERROR"});
+          return reply(status,{error:"Reward operation was not completed.",code:error.code??"REWARD_OPERATION_ERROR"});
         }
-        await audit(id,"reward",input.rewardId,input.action==="fulfill_reward"?"reward.wallet_fulfilled":"reward.wallet_reversed",{result:data});
+        await audit(id,"reward",input.rewardId,input.action==="fulfill_reward"?"reward.fulfilled":"reward.wallet_reversed",{result:data});
         return reply(200,{success:true,rewardResult:data});
       }
       if(input.action==="create_reward"){
