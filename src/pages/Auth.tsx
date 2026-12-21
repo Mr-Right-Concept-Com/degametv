@@ -16,7 +16,7 @@ const passwordSchema = z.string().min(6, 'Password must be at least 6 characters
 const fullNameSchema = z.string().trim().min(2, 'Enter your full name').max(100, 'Name must be 100 characters or fewer');
 
 function safeInternalReturnTo(value: string | null | undefined, fallback = "/"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\\\") || /[\\u0000-\\u001f\\u007f]/.test(value)) return fallback;
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\u0000-\u001f\u007f]/.test(value)) return fallback;
   try {
     const parsed = new URL(value, window.location.origin);
     if (parsed.origin !== window.location.origin || parsed.pathname === "/auth" || parsed.pathname === "/reset-password") return fallback;
