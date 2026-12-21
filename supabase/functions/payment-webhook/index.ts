@@ -15,7 +15,7 @@ const allowTestPaymentProviders = allowsTestPaymentProviders({
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const isRecord=(value:unknown):value is Record<string,unknown> =>
  value!==null&&typeof value==="object"&&!Array.isArray(value);
-type PaymentOrderLookup={provider:string|null;provider_mode:string|null;provider_checkout_id:string|null;status?:string;email_sent_at?:string|null;user_id?:string|null;metadata?:Json|null};
+type PaymentOrderLookup={provider:string|null;provider_mode:string|null;provider_checkout_id:string|null;amount_minor:number;currency:string;status?:string;email_sent_at?:string|null;user_id?:string|null;metadata?:Json|null};
 
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -68,21 +68,21 @@ serve(async(req:Request)=>{
   const walletTopupOrder=reference.startsWith("DTVW_");
   let orderLookup:PaymentOrderLookup|null=null;
   if(liveOrder){
-   const {data,error}=await admin.from("live_payment_orders").select("provider,provider_mode,provider_checkout_id,metadata,email_sent_at,status,user_id").eq("provider_reference",reference).maybeSingle();
+   const {data,error}=await admin.from("live_payment_orders").select("provider,provider_mode,provider_checkout_id,amount_minor,currency,metadata,email_sent_at,status,user_id").eq("provider_reference",reference).maybeSingle();
    if(error||!data)return json(404,{error:"Payment order not found."});
-   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,metadata:data.metadata,email_sent_at:data.email_sent_at,status:data.status,user_id:data.user_id};
+   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,amount_minor:data.amount_minor,currency:data.currency,metadata:data.metadata,email_sent_at:data.email_sent_at,status:data.status,user_id:data.user_id};
   }else if(contributionOrder){
-   const {data,error}=await admin.from("event_contributions").select("provider:provider_key,provider_mode,provider_checkout_id,status").eq("provider_reference",reference).maybeSingle();
+   const {data,error}=await admin.from("event_contributions").select("provider:provider_key,provider_mode,provider_checkout_id,amount_minor,currency,status").eq("provider_reference",reference).maybeSingle();
    if(error||!data)return json(404,{error:"Payment order not found."});
-   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,status:data.status};
+   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,amount_minor:data.amount_minor,currency:data.currency,status:data.status};
   }else if(walletTopupOrder){
    const {data,error}=await admin.from("wallet_topup_orders").select("provider:provider_key,provider_mode,provider_checkout_id,status").eq("provider_reference",reference).maybeSingle();
    if(error||!data)return json(404,{error:"Payment order not found."});
    orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,status:data.status};
   }else{
-   const {data,error}=await admin.from("guest_payment_orders").select("provider,provider_mode,provider_checkout_id").eq("provider_reference",reference).maybeSingle();
+   const {data,error}=await admin.from("guest_payment_orders").select("provider,provider_mode,provider_checkout_id,amount_minor,currency").eq("provider_reference",reference).maybeSingle();
    if(error||!data)return json(404,{error:"Payment order not found."});
-   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id};
+   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,amount_minor:data.amount_minor,currency:data.currency};
   }
   if(!orderLookup?.provider)return json(404,{error:"Payment order not found."});
   const mode=orderLookup.provider_mode==="live"?"live":"test";
@@ -155,7 +155,13 @@ serve(async(req:Request)=>{
    amount_minor:normalized.amountMinor,
    currency:normalized.currency,
   };
-  if(!verification.ok||result?.verified!==true||result?.status!=="paid"||!Number.isFinite(Number(result?.amount_minor))||typeof result?.currency!=="string")return json(409,{error:"Payment has not been verified as successful."});
+  if(!verification.ok||result?.verified!==true||result?.status!=="paid"||!Number.isFinite(Number(result?.amount_minor))||typeof result?.currency!=="string"){
+   let reconciliationQueued=false;
+   try{reconciliationQueued=await enqueuePaymentReconciliation(admin,orderLookup,reference,"webhook_verification_pending_or_mismatch");}
+   catch(error){console.error("payment-webhook reconciliation enqueue",error);}
+   await failWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash,"provider_verification_pending_or_mismatch");
+   return json(202,{received:true,verified:false,reconciliationQueued,retryScheduled:reconciliationQueued});
+  }
   if(walletTopupOrder){
    const {data:credited,error:creditError}=await admin.rpc("credit_personal_wallet_topup",{
     p_reference:reference,p_transaction_id:String(result.transaction_id||reference),
