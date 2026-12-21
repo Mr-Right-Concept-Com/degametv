@@ -32,7 +32,7 @@ export class ApiError extends Error {
 export class BackendUnavailableError extends Error {
   constructor() {
     super(
-      "This preview has no backend address: EXPO_PUBLIC_LOVABLE_API_URL is unset. A draft preview cannot reach the backend; run the main project or a device build.",
+      "This preview has no backend address: EXPO_PUBLIC_DEGAME_API_URL is unset. Configure the DeGame API origin for this build.",
     );
     this.name = "BackendUnavailableError";
   }
@@ -98,11 +98,11 @@ export function appVersion(): string {
 }
 
 export function isBackendAvailable(): boolean {
-  return Boolean(process.env.EXPO_PUBLIC_LOVABLE_API_URL);
+  return Boolean(process.env.EXPO_PUBLIC_DEGAME_API_URL || process.env.EXPO_PUBLIC_LOVABLE_API_URL);
 }
 
 export function apiBaseUrl(): string {
-  const baseUrl = process.env.EXPO_PUBLIC_LOVABLE_API_URL;
+  const baseUrl = process.env.EXPO_PUBLIC_DEGAME_API_URL || process.env.EXPO_PUBLIC_LOVABLE_API_URL;
   if (!baseUrl) throw new BackendUnavailableError();
   return baseUrl.replace(/\/+$/, "");
 }
@@ -114,7 +114,7 @@ async function send(path: string, init: RequestInit, versionCheckSeq?: number): 
   headers.set("App-Version", appVersion());
   headers.set("App-Platform", Platform.OS);
   // No default: a missing label must stay distinguishable from device, store and preview.
-  const buildKind = process.env.EXPO_PUBLIC_LOVABLE_BUILD_KIND;
+  const buildKind = process.env.EXPO_PUBLIC_DEGAME_BUILD_KIND || process.env.EXPO_PUBLIC_LOVABLE_BUILD_KIND;
   if (buildKind) headers.set("App-Env", buildKind);
   else headers.delete("App-Env");
   const token = tokenProvider ? await tokenProvider() : null;
