@@ -12,6 +12,7 @@ export function ChallengeRewardPanel({client,challengeId,entries,rewards,onChang
  const [description,setDescription]=useState("");
  const [reference,setReference]=useState("");
  const [note,setNote]=useState("");
+ const [disposition,setDisposition]=useState<"return_confirmed"|"delivery_cancelled"|"digital_access_revoked">("return_confirmed");
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState<string|null>(null);
  const [message,setMessage]=useState<string|null>(null);
@@ -27,7 +28,7 @@ export function ChallengeRewardPanel({client,challengeId,entries,rewards,onChang
   void invoke(body);
  };
  const fulfill=(reward:Reward)=>invoke({action:"fulfill_reward",rewardId:reward.id,fulfillmentReference:reference||undefined,fulfillmentNote:note||undefined});
- const reverse=(reward:Reward)=>invoke({action:"reverse_reward",rewardId:reward.id,reason:note});
+ const reverse=(reward:Reward)=>invoke({action:"reverse_reward",rewardId:reward.id,reason:note,disposition,operationalReference:reference});
  return <section aria-labelledby="challenge-rewards-title">
   <h2 id="challenge-rewards-title">Rewards and fulfillment</h2>
   <form onSubmit={create}>
@@ -40,11 +41,13 @@ export function ChallengeRewardPanel({client,challengeId,entries,rewards,onChang
   </form>
   <label>Fulfillment reference <input value={reference} onChange={e=>setReference(e.target.value)} maxLength={240}/></label>
   <label>Fulfillment note / reversal reason <textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={2000}/></label>
+  <label>Operational disposition <select value={disposition} onChange={e=>setDisposition(e.target.value as typeof disposition)}><option value="return_confirmed">Physical return confirmed</option><option value="delivery_cancelled">Delivery cancelled</option><option value="digital_access_revoked">Digital access revoked</option></select></label>
   {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
   <ul>{rewards.map(reward=><li key={reward.id}>
    <strong>{reward.reward_type}</strong> — {reward.description} — {reward.status}
    {reward.status!=="fulfilled"&&reward.status!=="reversed"&&<button type="button" disabled={busy} onClick={()=>void fulfill(reward)}>Fulfill</button>}
-   {reward.reward_type==="wallet_credit"&&reward.status==="fulfilled"&&<button type="button" disabled={busy} onClick={()=>void reverse(reward)}>Reverse wallet credit</button>}
+   {(reward.reward_type==="wallet_credit"||reward.reward_type==="loyalty_points")&&reward.status==="fulfilled"&&<button type="button" disabled={busy||note.trim().length<10} onClick={()=>void reverse(reward)}>Reverse ledger reward</button>}
+   {(reward.reward_type==="physical"||reward.reward_type==="digital")&&reward.status==="fulfilled"&&<button type="button" disabled={busy||note.trim().length<10||reference.trim().length<3||(reward.reward_type==="physical"&&disposition==="digital_access_revoked")||(reward.reward_type==="digital"&&disposition==="return_confirmed")} onClick={()=>void reverse(reward)}>Record return / cancellation / access revocation</button>}
   </li>)}</ul>
  </section>;
 }
