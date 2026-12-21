@@ -76,13 +76,20 @@ function CinemaContent() {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   useEffect(() => { setCurrentPage(1); }, [normalizedQuery, selectedCategory, selectedStatus, contentFilter]);
+  const titleById = new Map(titles.map(title => [title.id, title]));
   const categories = [...new Set(titles.flatMap(title => title.genres ?? []).map(genre => genre.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const filtered = screenings.filter(s => {
-    const matchesQuery = !normalizedQuery || s.title.toLowerCase().includes(normalizedQuery) || (s.description ?? '').toLowerCase().includes(normalizedQuery);
+    const linkedTitle = s.content_id ? titleById.get(s.content_id) : undefined;
+    const searchableText = [s.title, s.description ?? '', linkedTitle?.title ?? '', ...(linkedTitle?.genres ?? [])].join(' ').toLowerCase();
+    const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery);
     const lifecycle = (s.lifecycle ?? '').toLowerCase();
     const matchesLive = contentFilter !== 'live' || s.event_type === 'live' || lifecycle === 'live';
     const matchesStatus = selectedStatus === 'all' || lifecycle === selectedStatus;
-    const matchesCategory = selectedCategory === 'all' || (s.event_type ?? '').toLowerCase() === selectedCategory.toLowerCase();
+    const category = selectedCategory.toLowerCase();
+    const matchesCategory = selectedCategory === 'all'
+      || (s.event_type ?? '').toLowerCase() === category
+      || (linkedTitle?.type ?? '').toLowerCase() === category
+      || (linkedTitle?.genres ?? []).some(genre => genre.trim().toLowerCase() === category);
     return matchesQuery && matchesLive && matchesStatus && matchesCategory;
   });
   const sortedFiltered = [...filtered].sort((a, b) => {
