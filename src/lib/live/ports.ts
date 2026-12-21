@@ -48,7 +48,7 @@ export interface PlaybackPort {
   resolve(input: { sessionId: LiveSessionId; viewerId: string; preferredTransport: MediaTransport; dataSaver: boolean; audioOnly: boolean }): Promise<{ transport: MediaTransport; playbackUrl: string; expiresAt: string; quality: "audio" | "240p" | "360p" | "720p" | "1080p" | "2160p" }>;
 }
 export interface LiveCapabilityPorts {
-  ingest: MediaIngestPort; sfu: SfuControlPort; relay: RelayCredentialPort;
+  ingest: MediaIngestPort; sfu: SfuControlPort; relay: RelayCredentialPort; signalingTokens: SignalingTokenPort;
   transcoder: TranscoderPort; recorder: RecorderPort; simulcast: SimulcastRelayPort;
   cdnSigner: CdnSignerPort; drm: DrmLicensePort; playback: PlaybackPort;
 }
