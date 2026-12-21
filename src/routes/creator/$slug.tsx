@@ -17,6 +17,7 @@ type PublicPage = {
 };
 
 type PublicContent = { id: string; title: string; description: string | null; type: string | null; poster_url: string | null; duration: number | null; release_date: string | null };
+type PublicStorefront = { legal_seller_name: string | null; contact_email: string | null; return_policy: string | null; terms_of_sale: string | null };
 
 type PageState =
   | { status: "loading" }
@@ -39,6 +40,8 @@ function CreatorStorefrontRoute() {
   const [followMessage, setFollowMessage] = useState("");
   const [followRevision, setFollowRevision] = useState(0);
   const [publishedContent, setPublishedContent] = useState<PublicContent[]>([]);
+  const [storefront, setStorefront] = useState<PublicStorefront | null>(null);
+  const [storefrontUnavailable, setStorefrontUnavailable] = useState(false);
   const [contentState, setContentState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   const loadPage = useCallback(async () => {
@@ -89,6 +92,30 @@ function CreatorStorefrontRoute() {
       setContentState("ready");
     };
     void loadPublishedContent();
+    return () => { active = false; };
+  }, [page]);
+
+  useEffect(() => {
+    let active = true;
+    const loadStorefront = async () => {
+      if (page.status !== "connected") {
+        setStorefront(null);
+        setStorefrontUnavailable(false);
+        return;
+      }
+      const { data, error } = await db.from("page_storefronts")
+        .select("legal_seller_name,contact_email,return_policy,terms_of_sale")
+        .eq("page_id", page.data.id).eq("is_published", true).maybeSingle();
+      if (!active) return;
+      if (error) {
+        setStorefront(null);
+        setStorefrontUnavailable(true);
+        return;
+      }
+      setStorefront(data as PublicStorefront | null);
+      setStorefrontUnavailable(false);
+    };
+    void loadStorefront();
     return () => { active = false; };
   }, [page]);
 
@@ -191,6 +218,14 @@ function CreatorStorefrontRoute() {
 
             {pageData && <div className="mt-8 grid gap-4 sm:grid-cols-2" aria-label="Page sections">
               <section className="rounded-xl border p-4"><h2 className="font-medium">About</h2><p className="mt-1 text-sm text-muted-foreground">{pageData.description || "This Page has not added a description yet."}</p></section>
+              {storefront && <section className="rounded-xl border p-4 sm:col-span-2" aria-label="Verified seller disclosures">
+                <h2 className="font-medium">Verified seller</h2>
+                <p className="mt-2 text-sm font-semibold">{storefront.legal_seller_name}</p>
+                {storefront.contact_email && <p className="mt-1 text-sm"><a className="underline" href={"mailto:" + storefront.contact_email}>{storefront.contact_email}</a></p>}
+                {storefront.return_policy && <div className="mt-4"><h3 className="text-sm font-medium">Returns and cancellations</h3><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{storefront.return_policy}</p></div>}
+                {storefront.terms_of_sale && <div className="mt-4"><h3 className="text-sm font-medium">Terms of sale</h3><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{storefront.terms_of_sale}</p></div>}
+              </section>}
+              {storefrontUnavailable && <p role="alert" className="text-sm text-muted-foreground">Seller disclosures are temporarily unavailable.</p>}
               <section className="rounded-xl border p-4 sm:col-span-2"><h2 className="font-medium">Published content</h2>
                 {contentState === "loading" ? <p role="status" className="mt-2 text-sm text-muted-foreground">Loading published titles…</p>
                   : contentState === "unavailable" ? <p role="alert" className="mt-2 text-sm text-muted-foreground">Published titles could not be loaded. Page identity and follow state remain available.</p>
