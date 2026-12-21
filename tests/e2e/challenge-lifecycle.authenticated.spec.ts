@@ -102,11 +102,35 @@ test.describe("J16 challenge lifecycle — authenticated staging E2E", () => {
     const selfScore = await call(request, entrantToken!, { action: "score", submissionId, score: 100 });
     expect(selfScore.status).toBe(403);
 
+    const dispute = await call(request, entrantToken!, {
+      action: "dispute",
+      challengeId,
+      entryId,
+      reason: "Request a documented review of the published judging score.",
+      evidence: [],
+    });
+    expect(dispute.status, JSON.stringify(dispute.body)).toBe(201);
+
+    const blockedResults = await call(request, organizerToken!, { action: "publish_results", challengeId });
+    expect(blockedResults.status).toBe(409);
+
+    const resolved = await call(request, organizerToken!, {
+      action: "resolve_dispute",
+      disputeId: dispute.body.dispute.id,
+      outcome: "rejected",
+      resolution: "The submitted score and rubric were reviewed and upheld.",
+    });
+    expect(resolved.status, JSON.stringify(resolved.body)).toBe(200);
+
     const results = await call(request, organizerToken!, { action: "publish_results", challengeId });
     expect(results.status, JSON.stringify(results.body)).toBe(200);
     expect(results.body.results).toHaveLength(1);
     expect(results.body.results[0].entry_id).toBe(entryId);
     expect(results.body.results[0].rank).toBe(1);
+
+    const publishRetry = await call(request, organizerToken!, { action: "publish_results", challengeId });
+    expect(publishRetry.status, JSON.stringify(publishRetry.body)).toBe(200);
+    expect(publishRetry.body.alreadyPublished).toBe(true);
 
     const reward = await call(request, organizerToken!, {
       action: "create_reward",
