@@ -6378,6 +6378,16 @@ export type Database = {
         Args: { p_page_id: string; p_member_user_id: string; p_action: string; p_role?: string | null }
         Returns: Json
       }
+      reverse_challenge_non_wallet_reward: {
+        Args: {
+          p_reward_id: string
+          p_actor_id: string
+          p_disposition: string
+          p_reference: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       reverse_challenge_loyalty_reward: {
         Args: { p_reward_id: string; p_reason: string }
         Returns: Json
