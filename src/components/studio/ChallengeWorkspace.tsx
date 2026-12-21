@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export function ChallengeWorkspace() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const create = async (event: React.FormEvent) => {
+  const create = async (event: FormEvent) => {
     event.preventDefault(); setSaving(true); setError(null); setNotice(null);
     const { data, error: invokeError } = await supabase.functions.invoke("challenge-lifecycle", {
       body: { action: "create", title: title.trim(), slug: slug.trim().toLowerCase(), challengeType, visibility: "public" },
