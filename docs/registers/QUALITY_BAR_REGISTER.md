@@ -111,3 +111,10 @@ Thresholds remain unchanged. No L2/L3 certification or launch approval is grante
 - Current security advisor warnings and the 7 anon / 60 authenticated SECURITY DEFINER grants, leaked-password protection, GraphQL exposure and performance findings remain OPEN for individual review. No blanket grant changes were made.
 - WCAG 2.2 AA, payment success/replay/refund, zero-difference accounting, playback origin/DRM, low-end device performance, cross-device UX, fraud drills and vendor swap remain NOT TESTED.
 - **Quality bar:** thresholds unchanged; no PASS, L1/L2/L3 certification, launch approval or competitor-superiority claim. DeGame remains behind on proven completeness until real end-to-end payment, entitlement, protected playback and creator settlement journeys pass.
+
+
+## DeGame Live quality bar refresh — 2026-12-21
+- Status: NOT MET / NOT TESTED for production live-broadcast quality.
+- Required bar: real browser WHIP ingest where advertised; RTMP/RTMPS and SRT only when provider-advertised; adaptive playback; measured latency/bitrate/FPS/dropped frames; signed playback and ticket authorization; recording/replay finalization; reconnect/failover; chat/moderation safety; WCAG 2.2 AA; low-end mobile performance; load/soak and cost budgets.
+- Evidence available: SOURCE inspection confirms RTMP/RTMPS provider provisioning and HLS playback code. It does not prove a real provider, browser publisher, mobile publisher, transcoding, recording/replay, multistream, chat or load acceptance.
+- Exit: complete docs/product/DEGAME_LIVE_PLATFORM_BUILD_SPEC.md phases P0–P10 with RUN, HTTP and BROWSER/DEVICE evidence. STATIC is not PASS.
