@@ -16,7 +16,9 @@ type PublicPage = {
   verification: "verified" | "unverified" | "pending" | "suspended";
 };
 
-type PublicContent = { id: string; title: string; description: string | null; type: string | null; poster_url: string | null; duration: number | null; release_date: string | null };\n\ntype PageState =
+type PublicContent = { id: string; title: string; description: string | null; type: string | null; poster_url: string | null; duration: number | null; release_date: string | null };
+
+type PageState =
   | { status: "loading" }
   | { status: "not_found" }
   | { status: "unavailable"; reason: string }
@@ -35,7 +37,9 @@ function CreatorStorefrontRoute() {
   const [followState, setFollowState] = useState<FollowState>("checking");
   const [followBusy, setFollowBusy] = useState(false);
   const [followMessage, setFollowMessage] = useState("");
-  const [followRevision, setFollowRevision] = useState(0);\n  const [publishedContent, setPublishedContent] = useState<PublicContent[]>([]);\n  const [contentState, setContentState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [followRevision, setFollowRevision] = useState(0);
+  const [publishedContent, setPublishedContent] = useState<PublicContent[]>([]);
+  const [contentState, setContentState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   const loadPage = useCallback(async () => {
     setPage({ status: "loading" });
