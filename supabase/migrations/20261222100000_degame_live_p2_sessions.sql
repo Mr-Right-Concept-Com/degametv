@@ -199,6 +199,13 @@ create or replace function public.guard_live_broadcast_session_transition()
 returns trigger language plpgsql security definer set search_path=public,pg_temp as $
 declare v_role text;
 begin
+ if tg_op='INSERT' then
+  if new.lifecycle_state<>'DRAFT' or new.sfu_node_id is not null or new.sfu_ready_at is not null then
+   raise exception 'Broadcast sessions must be created as unattested DRAFT records' using errcode='22023';
+  end if;
+  new.updated_at:=now();
+  return new;
+ end if;
  if new.lifecycle_state is distinct from old.lifecycle_state then
   if not (
    (old.lifecycle_state='DRAFT' and new.lifecycle_state in ('SCHEDULED','TESTING','CANCELLED')) or
@@ -228,7 +235,7 @@ begin
  return new;
 end $;
 drop trigger if exists live_broadcast_session_transition_guard on public.live_broadcast_sessions;
-create trigger live_broadcast_session_transition_guard before update on public.live_broadcast_sessions
+create trigger live_broadcast_session_transition_guard before insert or update on public.live_broadcast_sessions
 for each row execute function public.guard_live_broadcast_session_transition();
 revoke all on function public.guard_live_broadcast_session_transition() from public,anon,authenticated;
 
