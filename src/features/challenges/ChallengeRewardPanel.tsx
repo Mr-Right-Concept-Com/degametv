@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 type RewardType="wallet_credit"|"loyalty_points"|"physical"|"digital"|"recognition";
 type Reward={id:string;entry_id:string;reward_type:RewardType;amount_minor:number|null;currency:string|null;points:number|null;description:string;status:string;fulfilled_at:string|null};
@@ -20,7 +21,7 @@ export function ChallengeRewardPanel({client,challengeId,entries,rewards,onChang
   catch(e){setError(e instanceof Error?e.message:"Reward operation failed. Retry after checking the challenge state.");}
   finally{setBusy(false);}
  };
- const create=(e:React.FormEvent)=>{e.preventDefault();const body:Record<string,unknown>={action:"create_reward",entryId,rewardType:type,description};
+ const create=(e:FormEvent)=>{e.preventDefault();const body:Record<string,unknown>={action:"create_reward",entryId,rewardType:type,description};
   if(type==="wallet_credit"){body.amountMinor=Number(amount);body.currency=currency.toUpperCase();}
   if(type==="loyalty_points")body.points=Number(points);
   void invoke(body);
