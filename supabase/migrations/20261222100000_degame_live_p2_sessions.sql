@@ -92,7 +92,20 @@ begin
  if not found then raise exception 'Session not found' using errcode='P0002'; end if;
  v_role:=public.live_studio_role(v.studio_account_id,auth.uid());
  if v_role is null and v.created_by<>auth.uid() then raise exception 'Not allowed' using errcode='42501'; end if;
- return to_jsonb(v)||jsonb_build_object('actor_role',v_role,'creator_approved',public.live_creator_approved(v.studio_account_id));
+ return to_jsonb(v)||jsonb_build_object(
+  'actor_role',v_role,'creator_approved',public.live_creator_approved(v.studio_account_id),
+  'allowed_next_transitions',case
+   when v.lifecycle_state='DRAFT' then jsonb_build_array('SCHEDULED','TESTING','CANCELLED')
+   when v.lifecycle_state='SCHEDULED' then jsonb_build_array('TESTING','CANCELLED')
+   when v.lifecycle_state='TESTING' then jsonb_build_array('WAITING_FOR_SFU','ENDING','FAILED','CANCELLED')
+   when v.lifecycle_state='WAITING_FOR_SFU' and v.sfu_node_id is not null and v.sfu_ready_at is not null and public.live_creator_approved(v.studio_account_id) and v_role in ('owner','lead_operator') then jsonb_build_array('LIVE_OPEN','LIVE_GATED','ENDING','FAILED','CANCELLED')
+   when v.lifecycle_state='WAITING_FOR_SFU' then jsonb_build_array('ENDING','FAILED','CANCELLED')
+   when v.lifecycle_state='LIVE_OPEN' and public.live_creator_approved(v.studio_account_id) and v_role in ('owner','lead_operator') then jsonb_build_array('LIVE_GATED','ENDING')
+   when v.lifecycle_state in ('LIVE_OPEN','LIVE_GATED') then jsonb_build_array('ENDING')
+   when v.lifecycle_state='ENDING' then jsonb_build_array('PROCESSING_REPLAY','FAILED')
+   when v.lifecycle_state='PROCESSING_REPLAY' then jsonb_build_array('REPLAY_AVAILABLE','FAILED')
+   else '[]'::jsonb end
+ );
 end $$;
 
 create or replace function public.live_transition_broadcast_session(p_session_id uuid,p_next_state text) returns jsonb
@@ -147,7 +160,7 @@ begin
   if v.session_mode='PRIVATE_TEST' then raise exception 'Private test room has no subscribers' using errcode='42501'; end if;
   if v.lifecycle_state not in ('LIVE_OPEN','LIVE_GATED') then raise exception 'Session is not publicly playable' using errcode='55000'; end if;
   if v.lifecycle_state='LIVE_GATED' or v.session_mode='TICKETED_PPV' then
-   select exists(select 1 from public.user_ticket_entitlements e where e.user_id=auth.uid() and e.screening_id=v.screening_id and e.is_active=true and e.entitlement_status='ACTIVE' and lower(e.payment_status) in ('paid','completed','succeeded')) into ok;
+   select exists(select 1 from public.user_ticket_entitlements e where e.user_id=auth.uid() and e.screening_id=v.screening_id and e.is_active=true and lower(e.entitlement_status)='active' and e.revoked_at is null and (e.valid_until is null or e.valid_until>now()) and lower(e.payment_status) in ('paid','completed','succeeded')) into ok;
    if not ok then raise exception 'Active paid entitlement required' using errcode='42501'; end if;
   end if;
  end if;
@@ -158,6 +171,9 @@ create or replace function public.live_audit_signaling_token(p_session_id uuid,p
 language plpgsql security definer set search_path=public,pg_temp as $$
 begin
  if auth.uid() is null or auth.uid()<>p_subject_id then raise exception 'Token subject mismatch' using errcode='42501'; end if;
+ if p_expires<=now() or p_expires>now()+interval '2 minutes' then raise exception 'Signaling token TTL must be 60–120 seconds' using errcode='22023'; end if;
+ if not exists(select 1 from public.live_broadcast_sessions s where s.id=p_session_id and s.room_id=p_room_id) then raise exception 'Room/session binding mismatch' using errcode='42501'; end if;
+ perform public.live_authorize_signaling(p_session_id,p_role);
  insert into public.live_signaling_tokens(session_id,subject_id,participant_role,room_id,token_jti,expires_at,created_by)
  values(p_session_id,p_subject_id,p_role,p_room_id,p_jti,p_expires,auth.uid());
 end $$;
