@@ -80,12 +80,13 @@ export async function createScreeningPoll(screeningId: string, userId: string, q
     .insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
   if (optionError) {
     // Avoid leaving a visible poll with no complete option set if the second write fails.
-    const { error: cleanupError } = await supabase.from('screening_polls').delete().eq('id', poll.id);
-    if (cleanupError) {
-      console.error('screening_poll_compensation_failed', { pollId: poll.id, optionError, cleanupError });
-      throw new Error('Poll options could not be saved and the incomplete poll could not be removed. Contact support.');
+    const { error: deactivateError } = await supabase.from('screening_polls')
+      .update({ is_active: false }).eq('id', poll.id);
+    if (deactivateError) {
+      console.error('screening_poll_compensation_failed', { pollId: poll.id, optionError, deactivateError });
+      throw new Error('Poll options could not be saved and the incomplete poll could not be deactivated. Contact support.');
     }
-    throw new Error('Poll options could not be saved. The incomplete poll was removed; try again.');
+    throw new Error('Poll options could not be saved. The incomplete poll was deactivated; try again.');
   }
 }
 
