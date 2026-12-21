@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Linking, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -7,6 +7,8 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { Notice, ScreenTitle } from "@/components/states";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { supabase } from "@/integrations/supabase/client";
 import { Text } from "@/components/ui/Text";
 import { getMyAccount, listMyWalletBalances } from "@/lib/api.gen";
 import { moneyLabel } from "@/lib/format";
@@ -24,6 +26,9 @@ export default function AccountScreen() {
   const wallet = useLoad(listMyWalletBalances, "your wallet", signedIn);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMessage, setProfileMessage] = useState<string | null>(null);
   const creatorUrl = (() => {
     const configured = process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.trim();
     if (!configured) return null;
@@ -53,6 +58,31 @@ export default function AccountScreen() {
   const top = Platform.OS === "ios" ? 0 : insets.top;
   const profile = account.load.state === "ready" ? account.load.data : null;
   const name = profile?.displayName ?? profile?.email ?? session?.user.email ?? "Your account";
+
+  useEffect(() => {
+    if (profile) setDisplayName(profile.displayName ?? "");
+  }, [profile?.displayName]);
+
+  const saveProfile = useCallback(async () => {
+    const nextName = displayName.trim();
+    if (!session?.user.id || savingProfile || nextName.length < 2 || nextName.length > 120) return;
+    setSavingProfile(true);
+    setProfileMessage(null);
+    try {
+      const { data, error } = await supabase.from("profiles")
+        .update({ display_name: nextName, full_name: nextName })
+        .eq("user_id", session.user.id)
+        .select("user_id")
+        .single();
+      if (error || data?.user_id !== session.user.id) throw error ?? new Error("Profile update could not be confirmed.");
+      setProfileMessage("Your profile name has been saved.");
+      await account.refresh();
+    } catch {
+      setProfileMessage("Your profile name could not be saved. Check your connection and retry.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }, [account, displayName, savingProfile, session?.user.id]);
 
   return (
     <ScrollView
@@ -106,6 +136,23 @@ export default function AccountScreen() {
               </View>
             </View>
           )}
+
+          <View className="mt-group gap-item px-margin">
+            <Text accessibilityRole="header" className="font-semibold text-foreground" style={{ fontSize: 18, lineHeight: 24 }}>Profile details</Text>
+            <Input
+              accessibilityLabel="Display name"
+              placeholder="Your display name"
+              autoCapitalize="words"
+              maxLength={120}
+              value={displayName}
+              onChangeText={setDisplayName}
+              className="min-h-[48px]"
+            />
+            <Button variant="tinted" disabled={savingProfile || displayName.trim().length < 2 || displayName.trim().length > 120} onPress={() => void saveProfile()}>
+              {savingProfile ? "Saving profile…" : "Save profile"}
+            </Button>
+            {profileMessage ? <Text accessibilityLiveRegion="polite" className="text-muted-foreground" style={{ fontSize: 13, lineHeight: 18 }}>{profileMessage}</Text> : undefined}
+          </View>
 
           <Text
             accessibilityRole="header"
