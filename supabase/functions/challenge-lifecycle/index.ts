@@ -172,7 +172,9 @@ Deno.serve(async req => {
           const status=error.code==="P0002"?404:error.code==="22023"?409:error.code==="42501"?403:503;
           return reply(status,{error:"Reward operation was not completed.",code:error.code??"REWARD_OPERATION_ERROR"});
         }
-        await audit(id,"reward",input.rewardId,input.action==="fulfill_reward"?"reward.fulfilled":"reward.wallet_reversed",{result:data});
+        if(reward.reward_type==="wallet_credit") {
+          await audit(id,"reward",input.rewardId,input.action==="fulfill_reward"?"reward.wallet_fulfilled":"reward.wallet_reversed",{result:data});
+        }
         return reply(200,{success:true,rewardResult:data});
       }
       if(input.action==="create_reward"){
