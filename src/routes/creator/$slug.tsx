@@ -1,26 +1,119 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { deferredCreatorPlatformService, type CanonicalPageOrganization, type ServiceResult } from "@/domains/creator-platform/contracts";
+import { useCallback, useEffect, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+type PublicPage = {
+  id: string;
+  handle: string;
+  display_name: string;
+  page_type: string;
+  description: string | null;
+  logo_url: string | null;
+  cover_url: string | null;
+  verification: "verified" | "unverified" | "pending" | "suspended";
+};
+
+type PageState =
+  | { status: "loading" }
+  | { status: "not_found" }
+  | { status: "unavailable"; reason: string }
+  | { status: "connected"; data: PublicPage };
+
+type FollowState = "checking" | "signed_out" | "following" | "not_following" | "unavailable";
+
+const db = supabase as unknown as SupabaseClient;
 
 export const Route = createFileRoute("/creator/$slug")({ component: CreatorStorefrontRoute });
 
 function CreatorStorefrontRoute() {
   const { slug } = Route.useParams();
-  const [binding, setBinding] = useState<ServiceResult<CanonicalPageOrganization>>({
-    status: "pending",
-    reason: "The canonical public Page binding is awaiting migration 20261220010000_canonical_pages_and_follow_graph.sql and its certified read adapter.",
-  });
+  const { user, loading: authLoading } = useAuth();
+  const [page, setPage] = useState<PageState>({ status: "loading" });
+  const [followState, setFollowState] = useState<FollowState>("checking");
+  const [followBusy, setFollowBusy] = useState(false);
+  const [followMessage, setFollowMessage] = useState("");
+
+  const loadPage = useCallback(async () => {
+    setPage({ status: "loading" });
+    const { data, error } = await db
+      .from("pages")
+      .select("id,handle,display_name,page_type,description,logo_url,cover_url,verification")
+      .eq("handle", slug)
+      .in("visibility", ["public", "unlisted"])
+      .is("archived_at", null)
+      .maybeSingle();
+    if (error) {
+      setPage({ status: "unavailable", reason: "The public Page service could not be reached. No creator profile has been inferred or fabricated." });
+      return;
+    }
+    if (!data) {
+      setPage({ status: "not_found" });
+      return;
+    }
+    setPage({ status: "connected", data: data as PublicPage });
+  }, [slug]);
+
+  useEffect(() => { void loadPage(); }, [loadPage]);
 
   useEffect(() => {
     let active = true;
-    void deferredCreatorPlatformService.getPublicPage(slug).then((result) => {
-      if (active) setBinding(result);
-    }).catch(() => {
-      if (active) setBinding({ status: "unavailable", reason: "The public Page service could not be reached. No creator profile has been inferred or fabricated." });
-    });
+    const loadFollowState = async () => {
+      if (page.status !== "connected") return;
+      if (authLoading) { setFollowState("checking"); return; }
+      if (!user?.id) { setFollowState("signed_out"); return; }
+      const { data, error } = await db
+        .from("follows")
+        .select("id")
+        .eq("page_id", page.data.id)
+        .eq("follower_user_id", user.id)
+        .maybeSingle();
+      if (!active) return;
+      setFollowState(error ? "unavailable" : data ? "following" : "not_following");
+      if (error) setFollowMessage("Follow status could not be verified. Please retry.");
+      else setFollowMessage("");
+    };
+    void loadFollowState();
     return () => { active = false; };
-  }, [slug]);
+  }, [page, user?.id, authLoading]);
+
+  const toggleFollow = async () => {
+    if (page.status !== "connected" || !user?.id || followBusy) return;
+    setFollowBusy(true);
+    setFollowMessage("");
+    try {
+      if (followState === "following") {
+        const { error } = await db.from("follows").delete()
+          .eq("page_id", page.data.id)
+          .eq("follower_user_id", user.id);
+        if (error) throw error;
+        setFollowState("not_following");
+      } else if (followState === "not_following") {
+        const { error } = await db.from("follows").insert({
+          page_id: page.data.id,
+          follower_user_id: user.id,
+        });
+        if (error) throw error;
+        setFollowState("following");
+      }
+    } catch {
+      setFollowMessage("Your follow change could not be saved. Your current follow state has not been changed on screen.");
+      setFollowState("unavailable");
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  const pageData = page.status === "connected" ? page.data : null;
+  const verificationLabel = pageData?.verification === "verified"
+    ? "Verified Page"
+    : pageData?.verification === "pending"
+      ? "Verification pending"
+      : pageData?.verification === "suspended"
+        ? "Page suspended"
+        : "Unverified Page";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -32,20 +125,36 @@ function CreatorStorefrontRoute() {
       </header>
       <section aria-labelledby="storefront-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-20">
         <div className="overflow-hidden rounded-3xl border bg-card">
-          <div className="h-36 bg-gradient-to-r from-muted via-muted/60 to-primary/10 sm:h-52" aria-hidden="true" />
+          {pageData?.cover_url
+            ? <img src={pageData.cover_url} alt="" className="h-36 w-full object-cover sm:h-52" />
+            : <div className="h-36 bg-gradient-to-r from-muted via-muted/60 to-primary/10 sm:h-52" aria-hidden="true" />}
           <div className="px-6 pb-8 sm:px-10">
-            <div className="-mt-10 mb-5 grid h-20 w-20 place-items-center rounded-2xl border-4 border-card bg-muted text-2xl font-semibold" aria-hidden="true">D</div>
-            <p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">Creator storefront</p>
-            <h1 id="storefront-title" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Creator page</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Requested public handle: <span className="font-medium text-foreground">@{slug}</span></p>
-            <div role="status" aria-live="polite" className="mt-8 rounded-2xl border border-dashed p-6 sm:p-8">
-              <h2 className="text-lg font-semibold">{binding.status === "connected" ? binding.data.displayName : "This storefront is awaiting its canonical Page connection"}</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{binding.status === "connected" ? "The canonical Page identity is connected. Public content and follow capabilities will appear as their certified services become available." : "The public Creator Storefront shell is ready, but no Page record is being displayed. Live Page binding awaits migration 20261220010000_canonical_pages_and_follow_graph.sql and a deployed, certified read adapter. This page does not create or guess creator, Page, follower or content records."}</p>
-              {binding.status !== "connected" && <p className="mt-3 text-xs text-muted-foreground">Binding status: {binding.status} · {binding.reason}</p>}
+            <div className="-mt-10 mb-5 grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border-4 border-card bg-muted text-2xl font-semibold">
+              {pageData?.logo_url ? <img src={pageData.logo_url} alt="" className="h-full w-full object-cover" /> : <span aria-hidden="true">{pageData?.display_name.slice(0, 1).toUpperCase() ?? "D"}</span>}
             </div>
-            <div className="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Storefront sections pending Page binding">
-              {["About", "Published content", "Community"].map((label) => <section key={label} className="rounded-xl border p-4"><h3 className="font-medium">{label}</h3><p className="mt-1 text-sm text-muted-foreground">Available when the canonical Page service is connected.</p></section>)}
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">DeGame Page · {pageData?.page_type.replaceAll("_", " ") ?? "Creator storefront"}</p>
+            <h1 id="storefront-title" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{pageData?.display_name ?? "Creator storefront"}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">@{slug}{pageData ? " · " + verificationLabel : ""}</p>
+            {pageData?.description && <p className="mt-5 max-w-3xl whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{pageData.description}</p>}
+
+            {page.status === "loading" && <div role="status" className="mt-8 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">Loading the canonical Page…</div>}
+            {page.status === "not_found" && <div role="status" className="mt-8 rounded-2xl border border-dashed p-6"><h2 className="font-semibold">Page not found</h2><p className="mt-2 text-sm text-muted-foreground">This public Page does not exist, is not visible, or has been archived.</p></div>}
+            {page.status === "unavailable" && <div role="alert" className="mt-8 rounded-2xl border border-destructive/30 p-6"><h2 className="font-semibold">Page temporarily unavailable</h2><p className="mt-2 text-sm text-muted-foreground">{page.reason}</p><Button className="mt-4" variant="outline" onClick={() => void loadPage()}>Retry</Button></div>}
+
+            {pageData && <div className="mt-8 flex flex-wrap items-center gap-3">
+              {followState === "signed_out"
+                ? <Button asChild><a href={"/auth?next=" + encodeURIComponent("/creator/" + slug)}>Sign in to follow</a></Button>
+                : <Button onClick={() => void toggleFollow()} disabled={followBusy || followState === "checking" || followState === "unavailable"} variant={followState === "following" ? "outline" : "default"}>
+                    {followBusy ? "Saving…" : followState === "following" ? "Following · Unfollow" : followState === "checking" ? "Checking…" : followState === "unavailable" ? "Follow unavailable" : "Follow Page"}
+                  </Button>}
+              {followMessage && <p role="status" className="text-sm text-muted-foreground">{followMessage}</p>}
+            </div>}
+
+            {pageData && <div className="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Page sections">
+              <section className="rounded-xl border p-4"><h2 className="font-medium">About</h2><p className="mt-1 text-sm text-muted-foreground">{pageData.description || "This Page has not added a description yet."}</p></section>
+              <section className="rounded-xl border p-4"><h2 className="font-medium">Published content</h2><p className="mt-1 text-sm text-muted-foreground">Content catalogue is being connected to the canonical Page ownership scope.</p></section>
+              <section className="rounded-xl border p-4"><h2 className="font-medium">Community</h2><p className="mt-1 text-sm text-muted-foreground">Follow this Page to keep it in your DeGame audience list.</p></section>
+            </div>}
           </div>
         </div>
       </section>
