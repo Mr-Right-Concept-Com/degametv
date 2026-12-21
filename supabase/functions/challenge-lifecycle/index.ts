@@ -17,7 +17,8 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("publish_results"), challengeId:uuid }).strict(),
   z.object({ action:z.literal("dispute"), challengeId:uuid, entryId:uuid, reason:z.string().trim().min(10).max(5000), evidence:z.array(z.unknown()).max(20).default([]) }).strict(),
   z.object({ action:z.literal("resolve_dispute"), disputeId:uuid, outcome:z.enum(["upheld","rejected"]), resolution:z.string().trim().min(10).max(4000) }).strict(),
-  z.object({ action:z.literal("create_reward"), challengeId:uuid, entryId:uuid, rewardType:z.enum(["wallet_credit","loyalty_points","physical","digital","recognition"]), amountMinor:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional(), points:z.number().int().positive().optional(), description:z.string().max(2000).default("") }).strict(),\n  z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid }).strict(),\n  z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000) }).strict()
+  z.object({ action:z.literal("create_reward"), challengeId:uuid, entryId:uuid, rewardType:z.enum(["wallet_credit","loyalty_points","physical","digital","recognition"]), amountMinor:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional(), points:z.number().int().positive().optional(), description:z.string().max(2000).default("") }).strict(),
+  z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid }).strict(),\n  z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000) }).strict()
 ]);
 type Input = z.infer<typeof actions>;
 
@@ -162,7 +163,8 @@ Deno.serve(async req => {
         if(!organizer)return reply(403,{error:"Organizer permission required."});
         if(input.rewardType==="wallet_credit"&&(!input.amountMinor||!input.currency))return reply(400,{error:"Wallet rewards require a positive amount and currency."});
         if(input.rewardType==="loyalty_points"&&!input.points)return reply(400,{error:"Points rewards require a positive point amount."});
-        if(c.status!=="published")return reply(409,{error:"Rewards can only be created after results are published."});\n        const {data:entry,error:entryError}=await db.from("challenge_entries").select("id,challenge_results!inner(id)").eq("id",input.entryId).eq("challenge_id",id).maybeSingle();if(entryError)throw entryError;if(!entry)return reply(404,{error:"A result-published challenge entry is required."});
+        if(c.status!=="published")return reply(409,{error:"Rewards can only be created after results are published."});
+        const {data:entry,error:entryError}=await db.from("challenge_entries").select("id,challenge_results!inner(id)").eq("id",input.entryId).eq("challenge_id",id).maybeSingle();if(entryError)throw entryError;if(!entry)return reply(404,{error:"A result-published challenge entry is required."});
         const {data,error}=await db.from("challenge_rewards").insert({challenge_id:id,entry_id:input.entryId,reward_type:input.rewardType,amount_minor:input.amountMinor??null,currency:input.currency??null,points:input.points??null,description:input.description,status:"pending"}).select("*").single();
         if(error)throw error;await audit(id,"reward",data.id,"reward.created",{rewardType:input.rewardType});return reply(201,{success:true,reward:data,fulfillment:"pending"});
       }
