@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,7 +75,7 @@ export function CanonicalPageManager({ studioAccountId, canCreate }: { studioAcc
     });
   }, [page]);
 
-  const createPage = async (event: React.FormEvent<HTMLFormElement>) => {
+  const createPage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user?.id || !canCreate || saving) return;
     const parsed = pageInput.safeParse(form);
@@ -104,7 +104,7 @@ export function CanonicalPageManager({ studioAccountId, canCreate }: { studioAcc
     }
   };
 
-  const updatePage = async (event: React.FormEvent<HTMLFormElement>) => {
+  const updatePage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!page || saving) return;
     const parsed = pageInput.safeParse(form);
