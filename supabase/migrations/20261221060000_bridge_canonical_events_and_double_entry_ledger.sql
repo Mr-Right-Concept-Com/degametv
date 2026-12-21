@@ -190,16 +190,6 @@ CREATE TABLE IF NOT EXISTS public.ledger_postings (
 CREATE INDEX IF NOT EXISTS ledger_postings_entry_idx ON public.ledger_postings(entry_id);
 ALTER TABLE public.ledger_postings ENABLE ROW LEVEL SECURITY;
 
-CREATE OR REPLACE FUNCTION public.reject_ledger_mutation()
-RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
-BEGIN
-  RAISE EXCEPTION 'ledger postings are immutable - post a compensating entry' USING ERRCODE='55000';
-END; $fn$;
-DROP TRIGGER IF EXISTS trg_ledger_postings_immutable ON public.ledger_postings;
-CREATE TRIGGER trg_ledger_postings_immutable
-BEFORE UPDATE OR DELETE ON public.ledger_postings
-FOR EACH ROW EXECUTE FUNCTION public.reject_ledger_mutation();
-
 CREATE OR REPLACE FUNCTION public.fn_settle_payment_intent_split(
   p_payment_intent_id uuid,
   p_idempotency_key text
