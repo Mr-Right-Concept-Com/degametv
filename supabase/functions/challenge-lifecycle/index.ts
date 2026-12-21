@@ -20,7 +20,7 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("resolve_dispute"), disputeId:uuid, outcome:z.enum(["upheld","rejected"]), resolution:z.string().trim().min(10).max(4000) }).strict(),
   z.object({ action:z.literal("create_reward"), challengeId:uuid, entryId:uuid, rewardType:z.enum(["wallet_credit","loyalty_points","physical","digital","recognition"]), amountMinor:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional(), points:z.number().int().positive().optional(), description:z.string().max(2000).default("") }).strict(),
   z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid, fulfillmentReference:z.string().trim().max(240).optional(), fulfillmentNote:z.string().trim().max(2000).optional() }).strict(),
-  z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000) }).strict()
+  z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000), disposition:z.enum(["return_confirmed","delivery_cancelled","digital_access_revoked"]).optional(), operationalReference:z.string().trim().min(3).max(240).optional() }).strict()
 ]);
 type Input = z.infer<typeof actions>;
 
@@ -164,17 +164,21 @@ Deno.serve(async req => {
               });
           data=result.data;error=result.error;
         }else{
-          if(reward.reward_type!=="wallet_credit"&&reward.reward_type!=="loyalty_points")return reply(409,{error:"Physical and digital rewards require operational return or cancellation handling."});
           const result=reward.reward_type==="wallet_credit"
             ? await db.rpc("reverse_challenge_wallet_reward",{p_reward_id:input.rewardId,p_reason:input.reason})
-            : await db.rpc("reverse_challenge_loyalty_reward",{p_reward_id:input.rewardId,p_reason:input.reason});
+            : reward.reward_type==="loyalty_points"
+              ? await db.rpc("reverse_challenge_loyalty_reward",{p_reward_id:input.rewardId,p_reason:input.reason})
+              : await db.rpc("reverse_challenge_non_wallet_reward",{
+                  p_reward_id:input.rewardId,p_actor_id:user.id,
+                  p_disposition:input.disposition??null,p_reference:input.operationalReference??null,p_reason:input.reason
+                });
           data=result.data;error=result.error;
         }
         if(error){
           const status=error.code==="P0002"?404:error.code==="22023"?409:error.code==="42501"?403:503;
           return reply(status,{error:"Reward operation was not completed.",code:error.code??"REWARD_OPERATION_ERROR"});
         }
-        if(reward.reward_type==="wallet_credit" || input.action==="reverse_reward") {
+        if(reward.reward_type==="wallet_credit" || reward.reward_type==="loyalty_points") {
           await audit(id,"reward",input.rewardId,input.action==="fulfill_reward"?"reward.wallet_fulfilled":"reward.wallet_reversed",{result:data});
         }
         return reply(200,{success:true,rewardResult:data});
