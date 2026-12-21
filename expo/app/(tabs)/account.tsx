@@ -23,6 +23,7 @@ export default function AccountScreen() {
   const account = useLoad(getMyAccount, "your account", signedIn);
   const wallet = useLoad(listMyWalletBalances, "your wallet", signedIn);
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const creatorUrl = (() => {
     const configured = process.env.EXPO_PUBLIC_PUBLIC_SITE_URL?.trim();
     if (!configured) return null;
@@ -37,13 +38,17 @@ export default function AccountScreen() {
   }, [account, wallet]);
 
   const leave = useCallback(async () => {
+    if (signingOut) return;
     setSigningOut(true);
+    setSignOutError(null);
     try {
       await signOut();
+    } catch {
+      setSignOutError("This device could not be securely detached from your account. Check your connection and retry sign out.");
     } finally {
       setSigningOut(false);
     }
-  }, []);
+  }, [signingOut]);
 
   const top = Platform.OS === "ios" ? 0 : insets.top;
   const profile = account.load.state === "ready" ? account.load.data : null;
@@ -137,6 +142,7 @@ export default function AccountScreen() {
           )}
 
           <View className="mt-group px-margin gap-item">
+            {signOutError ? <Notice title="Sign out couldn't be completed" message={signOutError} action="Retry" onAction={() => void leave()} /> : undefined}
             <Button variant="tinted" className="min-h-[52px]" disabled={!creatorUrl} onPress={() => creatorUrl && void Linking.openURL(creatorUrl)}>
               Creator Studio
             </Button>
