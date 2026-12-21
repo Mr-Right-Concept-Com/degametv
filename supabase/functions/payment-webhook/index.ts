@@ -175,7 +175,8 @@ serve(async(req:Request)=>{
     p_amount_minor:Number(result.amount_minor),p_currency:String(result.currency).toUpperCase()
    });
    if(creditError){await failWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash,"wallet_credit_failed");return json(409,{error:"Payment was verified but Personal Wallet credit could not be completed."});}
-   await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);\n   return json(200,{received:true,verified:true,walletCredit:credited,entitlementGranted:false});
+   await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);
+   return json(200,{received:true,verified:true,walletCredit:credited,entitlementGranted:false});
   }
   if(contributionOrder){
    const {data:completed,error:completeError}=await admin.rpc("complete_event_contribution",{
@@ -183,7 +184,8 @@ serve(async(req:Request)=>{
     p_amount_minor:Number(result.amount_minor),p_currency:String(result.currency)
    });
    if(completeError){await failWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash,"contribution_settlement_failed");return json(409,{error:"Payment was verified but the contribution ledger could not be completed."});}
-   await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);\n   return json(200,{received:true,verified:true,fulfillment:completed,entitlementGranted:false});
+   await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);
+   return json(200,{received:true,verified:true,fulfillment:completed,entitlementGranted:false});
   }
   const liveOrderRow=liveOrder?orderLookup:null;
   let claimToken:string|null=null,emailClaimed=false;
@@ -210,6 +212,7 @@ serve(async(req:Request)=>{
    emailSent=Boolean(mail?.ok);
    await admin.from("live_payment_orders").update(emailSent?{email_sent_at:new Date().toISOString(),email_delivery_claimed_at:null}:{email_delivery_claimed_at:null}).eq("provider_reference",reference);
   }else if(!liveOrder)emailSent=await sendTicketEmail(admin,url,service,reference);
-  await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);\n  return json(200,{received:true,verified:true,fulfillment:completed,emailSent});
+  await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);
+  return json(200,{received:true,verified:true,fulfillment:completed,emailSent});
  }catch(error){console.error("payment-webhook",error);return json(500,{error:"Webhook could not be processed."});}
 });
