@@ -108,3 +108,6 @@ verify_jwt = false
 # Internal reconciliation worker accepts only the service-role bearer token.
 [functions.payment-reconciliation-worker]
 verify_jwt = false
+
+[functions.manage-withdrawal-request]
+verify_jwt = true
