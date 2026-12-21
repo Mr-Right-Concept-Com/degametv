@@ -2,7 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("request"),amount:z.number().positive(),currency:z.string().regex(/^[A-Z]{3}$/),bankCountry:z.string().regex(/^[A-Z]{2}$/),bankName:z.string().trim().min(2).max(120),accountNumber:z.string().trim().min(4).max(34),accountName:z.string().trim().min(2).max(160)}).strict(),
- z.object({action:z.enum(["approve","reject","start_processing"]),requestId:z.string().uuid(),adminNote:z.string().max(1000).optional()}).strict(),\n z.object({action:z.literal("list"),status:z.enum(["pending","approved","rejected","processing","paid","failed"]).optional()}).strict()
+ z.object({action:z.enum(["approve","reject","start_processing"]),requestId:z.string().uuid(),adminNote:z.string().max(1000).optional()}).strict(),
+ z.object({action:z.literal("list"),status:z.enum(["pending","approved","rejected","processing","paid","failed"]).optional()}).strict()
 ]);
 const reply=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 Deno.serve(async req=>{
