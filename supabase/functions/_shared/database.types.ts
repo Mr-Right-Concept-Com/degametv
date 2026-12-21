@@ -6394,10 +6394,6 @@ export type Database = {
         Args: { p_page_id: string; p_is_published: boolean; p_business_verification_id: string | null; p_contact_email: string | null; p_return_policy: string | null; p_terms_of_sale: string | null }
         Returns: Json
       }
-      transition_withdrawal_request: {
-        Args: { p_request_id: string; p_transition: string; p_actor_id: string; p_admin_note?: string | null }
-        Returns: Json
-      }
       confirm_event_delivery: {
         Args: {
           p_evidence?: Json
