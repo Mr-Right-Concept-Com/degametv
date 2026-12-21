@@ -2421,3 +2421,17 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 - These are source and read-only database findings, not T2/T4/T5 acceptance. No migration, provider, function, payment, deployment or device operation was performed.
 
 - **Guest live claim continuation:** `src/pages/LiveGuestClaim.tsx` now offers passwordless verified-email sign-in/create-account using the purchase email, resumes `claim_live_guest_ticket` after auth, keeps the one-time token out of the URL, preserves it across the email callback tab via browser storage, and clears it after claim. Commit `c797dc54fec3645700add03282caee6cd52c662f`; cross-tab persistence fix `7112d6e8d4666917f575b43755513a31ad865e78`; source read-back repair `84653cdf23bd4509678e6c7dbbf3538a44766781`. The Obi harness now checks this source path (`e3ac45edf57194e5ab443ffc3d70d9fd6a3ad0a0`, formatting correction `f1fa44c8abb2ecd807dd61ddabc8cc6df0898924)). Supabase Auth email delivery, claim RPC and playback continuity remain NOT TESTED.
+
+
+## 2026-12-21 — Canonical event migration parser unblock
+
+- **Current source HEAD before this state update:** `7e35235dbada6e34c23e12629813976e92f480b1` (evidence ledger update).
+- **Parser root cause:** malformed function terminator in `guard_published_event_splits()` (`END $;`) caused downstream PL/pgSQL parse errors. Corrected to `END; $fn$;` in migration `20261221050815`.
+- **Production migration application:** Supabase recorded `20261221050815 bridge_canonical_events_and_double_entry_ledger` and `20261221050820 deferred_balanced_ledger_constraint`. Repository filenames now exactly match the remote versions. No migration-history repair was performed.
+- **T1:** Both exact migration files fetched from `main` after their commits; corrected function terminator, settlement zero-sum assertion and deferred constraint trigger are present.
+- **T3/PG:** Seven requested tables exist; all have RLS enabled, service_role has required table privileges, and anon/authenticated have no table privileges. Settlement, balance-assertion and immutable-posting functions resolve. Deferred trigger is enabled, deferrable and initially deferred.
+- **RUN/PG:** Transactional synthetic settlement of 10,001 NGN with 7,500/2,500 split produced equal debit/credit postings; rollback verified no test rows persisted. Negative integrity probe rejected an unbalanced entry and immutable-posting update; rollback completed.
+- **Open P0:** The new payment-intent/double-entry layer is not yet reconciled to existing guest/live payment orders, webhook inbox, reconciliation jobs, `wallet_ledger`, `personal_wallet_ledger` and settlement holds. Do not route live payment settlement through the new journal until this bridge is implemented and tested. Existing financial flows remain authoritative.
+- **NOT TESTED:** local migration replay/lint, app build/typecheck, full integration/E2E, T4/T5 runtime, Studio six-step flow, webhook ordering, payment reconciliation, route checks, Redis/CDN/DRM/simulcast, payout/reserve/reminder workflows and mobile devices.
+- **Deployment:** Vercel build-rate limit remains a hold. No Vercel deployment or additional workflow dispatch was triggered.
+- **Disposition:** migration syntax and database object creation are unblocked; overall P0–P2 and launch-readiness remain NOT PASS.
