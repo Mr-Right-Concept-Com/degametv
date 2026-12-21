@@ -20,6 +20,22 @@ type PaymentOrderLookup={provider:string|null;provider_mode:string|null;provider
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
 const sha256=async(value:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));
+async function claimWebhookEvent(admin:TypedSupabaseClient,providerKey:string,eventType:string,reference:string,raw:string){
+ const payloadHash=await sha256(raw),eventKey="body:"+payloadHash;
+ const {data,error}=await admin.rpc("claim_payment_webhook_event",{
+  p_provider_key:providerKey,p_event_key:eventKey,p_event_type:eventType,
+  p_payment_reference:reference,p_payload_sha256:payloadHash
+ });
+ if(error)throw error;
+ return {payloadHash,eventKey,claimed:isJsonObject(data)&&data.claimed===true,duplicate:isJsonObject(data)&&data.duplicate===true};
+}
+async function completeWebhookEvent(admin:TypedSupabaseClient,providerKey:string,eventKey:string,payloadHash:string){
+ const {data,error}=await admin.rpc("complete_payment_webhook_event",{p_provider_key:providerKey,p_event_key:eventKey,p_payload_sha256:payloadHash});
+ if(error||data!==true)throw error??new Error("webhook_event_completion_failed");
+}
+async function failWebhookEvent(admin:TypedSupabaseClient,providerKey:string,eventKey:string,payloadHash:string,code:string){
+ await admin.rpc("fail_payment_webhook_event",{p_provider_key:providerKey,p_event_key:eventKey,p_payload_sha256:payloadHash,p_error_code:code});
+}
 async function sendTicketEmail(admin:TypedSupabaseClient,url:string,service:string,reference:string){
  const {data:order}=await admin.from("guest_payment_orders").select("id,ticket_id,email,currency,email_sent_at").eq("provider_reference",reference).maybeSingle();
  if(!order||order.email_sent_at)return false;
@@ -103,6 +119,10 @@ serve(async(req:Request)=>{
    return json(503,{error:"Payment webhook adapter is unavailable."});
   }
   if(eventName!==(typeof settings.success_event==="string"?settings.success_event:successEvent))return json(200,{received:true,ignored:true});
+  let webhookClaim:{payloadHash:string;eventKey:string;claimed:boolean;duplicate:boolean};
+  try{webhookClaim=await claimWebhookEvent(admin,String(orderLookup.provider),eventName,reference,raw);}
+  catch(error){console.error("payment-webhook event claim",error);return json(503,{error:"Webhook event could not be claimed safely."});}
+  if(!webhookClaim.claimed)return json(200,{received:true,verified:true,duplicate:true,processing:!webhookClaim.duplicate||false});
   const verifyPath=endpoints.payment_verify;
   if(typeof verifyPath!=="string"||!verifyPath.startsWith("/")||verifyPath.startsWith("//"))return json(503,{error:"Payment verification endpoint is not configured."});
   let verificationRequest:ReturnType<typeof buildPaymentVerificationRequest>;
@@ -141,16 +161,16 @@ serve(async(req:Request)=>{
     p_reference:reference,p_transaction_id:String(result.transaction_id||reference),
     p_amount_minor:Number(result.amount_minor),p_currency:String(result.currency).toUpperCase()
    });
-   if(creditError)return json(409,{error:"Payment was verified but Personal Wallet credit could not be completed."});
-   return json(200,{received:true,verified:true,walletCredit:credited,entitlementGranted:false});
+   if(creditError){await failWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash,"wallet_credit_failed");return json(409,{error:"Payment was verified but Personal Wallet credit could not be completed."});}
+   await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);\n   return json(200,{received:true,verified:true,walletCredit:credited,entitlementGranted:false});
   }
   if(contributionOrder){
    const {data:completed,error:completeError}=await admin.rpc("complete_event_contribution",{
     p_reference:reference,p_transaction_id:String(result.transaction_id||reference),
     p_amount_minor:Number(result.amount_minor),p_currency:String(result.currency)
    });
-   if(completeError)return json(409,{error:"Payment was verified but the contribution ledger could not be completed."});
-   return json(200,{received:true,verified:true,fulfillment:completed,entitlementGranted:false});
+   if(completeError){await failWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash,"contribution_settlement_failed");return json(409,{error:"Payment was verified but the contribution ledger could not be completed."});}
+   await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);\n   return json(200,{received:true,verified:true,fulfillment:completed,entitlementGranted:false});
   }
   const liveOrderRow=liveOrder?orderLookup:null;
   let claimToken:string|null=null,emailClaimed=false;
@@ -177,6 +197,6 @@ serve(async(req:Request)=>{
    emailSent=Boolean(mail?.ok);
    await admin.from("live_payment_orders").update(emailSent?{email_sent_at:new Date().toISOString(),email_delivery_claimed_at:null}:{email_delivery_claimed_at:null}).eq("provider_reference",reference);
   }else if(!liveOrder)emailSent=await sendTicketEmail(admin,url,service,reference);
-  return json(200,{received:true,verified:true,fulfillment:completed,emailSent});
+  await completeWebhookEvent(admin,String(orderLookup.provider),webhookClaim.eventKey,webhookClaim.payloadHash);\n  return json(200,{received:true,verified:true,fulfillment:completed,emailSent});
  }catch(error){console.error("payment-webhook",error);return json(500,{error:"Webhook could not be processed."});}
 });
