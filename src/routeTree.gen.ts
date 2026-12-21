@@ -1073,6 +1073,11 @@ export interface RootRouteChildren {
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   ApiPublicWhatsOnRoute: typeof ApiPublicWhatsOnRoute
   ApiPublicEventsIdRoute: typeof ApiPublicEventsIdRoute
+  ApiLiveSessionsRoute: typeof ApiLiveSessionsRoute
+  ApiLiveSessionsIdRoute: typeof ApiLiveSessionsIdRoute
+  ApiLiveSessionsIdTransitionRoute: typeof ApiLiveSessionsIdTransitionRoute
+  ApiLiveSessionsIdSignalTokenRoute: typeof ApiLiveSessionsIdSignalTokenRoute
+  ApiLiveSessionsIdHealthRoute: typeof ApiLiveSessionsIdHealthRoute
 }
 
 declare module '@tanstack/react-router' {
