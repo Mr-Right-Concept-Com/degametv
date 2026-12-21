@@ -56,13 +56,37 @@ export async function moderateScreeningMessage(messageId: string, changes: { is_
 }
 
 export async function createScreeningPoll(screeningId: string, userId: string, question: string, labels: string[]) {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError) throw new Error('Your sign-in could not be verified. Refresh your session and try again.');
+  if (!user) throw new Error('Sign in is required to publish a poll.');
+  if (user.id !== userId) throw new Error('The signed-in account does not match the poll session. Refresh and try again.');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(screeningId)) {
+    throw new Error('A valid screening is required to publish a poll.');
+  }
+
   const cleanQuestion = question.trim();
   const options = labels.map(label => label.trim()).filter(Boolean);
-  if (!cleanQuestion || options.length < 2 || options.length > 8) throw new Error('Add a question and between two and eight options.');
-  const { data: poll, error } = await supabase.from('screening_polls').insert({ screening_id: screeningId, created_by: userId, question: cleanQuestion, is_active: true }).select('id').single();
-  if (error || !poll) throw new Error(error?.message || 'Poll could not be created.');
-  const { error: optionError } = await supabase.from('screening_poll_options').insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
-  if (optionError) throw new Error(optionError.message);
+  if (!cleanQuestion || cleanQuestion.length > 500 || options.length < 2 || options.length > 8 ||
+      options.some(label => label.length > 120) || new Set(options.map(label => label.toLocaleLowerCase())).size !== options.length) {
+    throw new Error('Add a question (up to 500 characters) and two to eight unique options (up to 120 characters each).');
+  }
+
+  const { data: poll, error } = await supabase.from('screening_polls')
+    .insert({ screening_id: screeningId, created_by: user.id, question: cleanQuestion, is_active: true })
+    .select('id').single();
+  if (error || !poll) throw new Error('Poll could not be created. Verify host permissions and try again.');
+
+  const { error: optionError } = await supabase.from('screening_poll_options')
+    .insert(options.map((label, position) => ({ poll_id: poll.id, label, position })));
+  if (optionError) {
+    // Avoid leaving a visible poll with no complete option set if the second write fails.
+    const { error: cleanupError } = await supabase.from('screening_polls').delete().eq('id', poll.id);
+    if (cleanupError) {
+      console.error('screening_poll_compensation_failed', { pollId: poll.id, optionError, cleanupError });
+      throw new Error('Poll options could not be saved and the incomplete poll could not be removed. Contact support.');
+    }
+    throw new Error('Poll options could not be saved. The incomplete poll was removed; try again.');
+  }
 }
 
 export async function voteScreeningPoll(pollId: string, optionId: string) {
