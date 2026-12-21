@@ -2771,3 +2771,52 @@ No database changes, migration application, provider activation, payments/refund
 - **[SUPABASE-VERIFIED]** `assert_balanced_ledger_entry()`, `reject_ledger_mutation()` and `fn_settle_payment_intent_split()` are executable by service_role and not executable by anon or authenticated.
 - **[RUN/PG]** Re-ran the 10,001 NGN split settlement smoke under `SET LOCAL ROLE service_role`; the settlement function and both ledger triggers completed successfully, with the transaction rolled back.
 - **Disposition:** trigger-function grant exposure fixed and verified. Full payment-to-wallet reconciliation remains OPEN as DB-BRIDGE-002; no live payment/order/wallet rows were changed.
+
+## 2026-12-21 — BUILD STANDARDS audit execution checkpoint
+
+**Verdict: NOT PASS.** This checkpoint records one source correction and evidence-backed triage; it does not certify launch readiness. No payment, wallet, ticket, payout, provider, production schema, Edge Function deployment, Vercel deployment, or GitHub Actions workflow was changed or triggered in this pass.
+
+### Triage register
+
+| ID | Severity | Location | Root cause / violated standard | Evidence | Status / dependency |
+|---|---|---|---|---|---|
+| PAY-001 | BLOCKER | `supabase/functions/payment-reconciliation-worker/index.ts`; `complete_payment_reconciliation_job` | A provider-verified reconciliation job is marked completed without completing the matching canonical guest/live order, entitlement, hold, or wallet projection. This violates one financial source of truth, idempotency, users-never-stranded and end-to-end verification. | SOURCE + RUN/PG read-only function-definition inspection | OPEN. Depends on an order-source resolver and an atomic, idempotent bridge into existing order completion routines. |
+| PAY-002 | MAJOR | `supabase/functions/payment-webhook/index.ts` | Three literal backslash-n sequences appeared between statements, producing malformed source separators. This violates real-code/build integrity. | SOURCE before/after; exact-main readback | SOURCE CORRECTED in commit `e692c78472710037fca4b8ddea4da89e77221e59`; T2 parse/typecheck and runtime regression remain NOT TESTED. |
+| PAY-003 | BLOCKER | `payment_intents`, `ledger_entries`, `ledger_postings`; existing order and wallet routines | The new double-entry journal has no demonstrated transactional bridge to the existing payment orders, ticket fulfilment, settlement holds or wallet ledger. The live settlement routines still write the established `wallet_ledger` and `event_settlement_holds`; the new journal remains a separate schema. This violates the single-source-of-financial-truth rule. | SOURCE + RUN/PG read-only schema/function inspection; prior DB bridge synthetic test only covered isolated journal settlement | OPEN. No real order rows may be posted to the new journal until the bridge and reconciliation invariant are proven. |
+| EVT-001 | MAJOR | `events`, `screenings`, `live_streams` | Canonical event schema has legacy-link columns but no live mapping was observed. No safe owner/lifecycle/backfill contract is proven. This violates reuse/no-duplicate-entity and UUID/tenant ownership standards. | RUN/PG read-only counts: 5 screenings, 0 live streams, 0 events, 0 payment intents, 0 journal entries; event legacy links 0 | OPEN. Requires deterministic one-to-one mapping and rollback proof before any backfill. |
+| STUDIO-001 | MAJOR | Studio draft/publish UI, API and DB lifecycle | No complete six-step persisted Studio draft-to-approved-publish journey is evidenced by this audit. Existing identity, Page, approval and provider primitives must be reused. | SOURCE review; no browser/runtime evidence | OPEN. Depends on event mapping, canonical content ownership and approved lifecycle contract. |
+| P1-ACCESS | MAJOR | ticket entitlements, VOD, playback | Existing ticket/entitlement paths are not yet proven across purchase, guest claim, expiry, refund, revocation and playback authorization. | Existing source inventory; no full E2E | OPEN; depends on payment bridge and event mapping. |
+| P1-MEDIA | MAJOR | playback leases, CDN signing, DRM, watermark, simulcast | Shared concurrency/revocation and provider-neutral media delivery contracts are not proven end-to-end. | SOURCE inventory only | SPECIFIED FOR NEXT BUILD; depends on entitlement contract, provider registry/Vault and media ports. |
+| P2-CLOSEOUT | MAJOR | reserves, payout batches, reversal, notifications | Existing holds/wallet history must remain authoritative; payout execution and NotifyPort delivery/retry must not create duplicate financial or reminder effects. | SOURCE inventory only | SPECIFIED FOR NEXT BUILD; depends on PAY-001/PAY-003 and separation-of-duties controls. |
+
+### Verified source/database facts
+
+- Existing `complete_guest_payment_order` locks the guest order, checks amount/currency and pending/paid state, completes the existing `screening_tickets` entitlement, creates/recovers `event_settlement_holds`, and inserts the creator sale into `wallet_ledger` idempotently.
+- Existing `complete_live_payment_order` locks the live order, verifies amount/currency, creates or recovers the ticket, creates the hold and wallet-ledger sale, and marks the order paid.
+- `payment-reconciliation-worker` claims leased jobs, calls the configured payment adapter, checks provider status/amount/currency, then calls `complete_payment_reconciliation_job`. That SQL function only updates the reconciliation job state and provider result; it does not invoke either existing order completion routine or settle a payment intent.
+- `payment-webhook` is already the current path that calls `complete_guest_payment_order` / `complete_live_payment_order` after provider verification. The new journal is not wired into those calls.
+- The live database contains the new journal tables and functions, but the observed counts for `payment_intents` and `ledger_entries` were both zero at the time of the read. No customer order, ticket, wallet, or payout rows were mutated in this pass.
+- The canonical `events` table had zero rows, while `screenings` had five and `live_streams` had zero. The event legacy-link columns had no populated rows. Do not infer a mapping or backfill from this alone.
+
+### Source correction PAY-002
+
+- Replaced exactly three literal two-character `\\n` separators in `supabase/functions/payment-webhook/index.ts` with actual line breaks.
+- Commit: `e692c78472710037fca4b8ddea4da89e77221e59`.
+- T1 readback: blob SHA `e037335ef23ef8a867d15327c011614382098b99`; literal backslash-n count is zero and all three return paths are separated into valid source lines.
+- No build, Deno check, TypeScript check, unit test, webhook simulation or deployment was run. PAY-002 remains NOT TESTED at T2/T4; it is not certified FIXED.
+
+### Hard gates and no-change controls
+
+- GitHub main head at audit start: `900eecf7707346849eae7caf3ff2590c50b7757b`; branch is unprotected and direct push permission exists. No branch or PR was created.
+- Supabase project `dxijsbbdtwtbwdaajiyn` was queried read-only only. No migration or DDL was applied in this pass.
+- No GitHub Actions workflow or Vercel build/deployment was dispatched. The existing post-quota deployment hold remains.
+- No active provider credentials were retrieved or activated; no external payment was initiated.
+- Local repository execution capability was not available through the connected GitHub/Supabase actions used in this pass. Therefore T2 local migration replay, Deno tests, lint, typecheck, build and full product suite are NOT TESTED. Do not use remote CI as a substitute for ADR-017 acceptance.
+
+### Required human handoff before financial release
+
+- Finance owner must approve the canonical accounting treatment for each existing payment source, refunds, chargebacks, FX, fees, reserves and historical corrections.
+- Security owner must review the service-role reconciliation bridge, idempotency scope, lease expiry/replay and tenant isolation.
+- Payment provider test credentials and isolated provider test mode are required for signed webhook/reconciliation E2E. Production provider activation is not authorized by this checkpoint.
+- Do not route real payment orders through `payment_intents` or the new journal until the source-order bridge is implemented and zero-difference reconciliation passes.
+
