@@ -41,5 +41,16 @@ test.describe("Purchase, seat, wallet and subscription lifecycle — isolated st
   const cancelBody=JSON.parse(cancelText);
   expect(cancelBody.success).toBe(true);
   expect(cancelBody.cancellation.cancel_at).toBeTruthy();
+  expect(cancelBody.cancellation.already_cancelled).toBe(false);
+
+  const cancelRetry=await request.post(`${url}/functions/v1/cancel-subscription`,{
+   headers,data:{subscriptionId},
+  });
+  const retryText=await cancelRetry.text();
+  expect(cancelRetry.ok(),retryText).toBeTruthy();
+  const retryBody=JSON.parse(retryText);
+  expect(retryBody.success).toBe(true);
+  expect(retryBody.cancellation.already_cancelled).toBe(true);
+  expect(retryBody.cancellation.cancel_at).toBe(cancelBody.cancellation.cancel_at);
  });
 });
