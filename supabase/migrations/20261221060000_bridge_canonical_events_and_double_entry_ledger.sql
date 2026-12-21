@@ -131,7 +131,7 @@ BEGIN
     END IF;
   END IF;
   RETURN NULL;
-END $;
+END; $fn$;
 DROP TRIGGER IF EXISTS trg_guard_published_event_splits ON public.event_split_rules;
 CREATE TRIGGER trg_guard_published_event_splits
 AFTER INSERT OR UPDATE OR DELETE ON public.event_split_rules
