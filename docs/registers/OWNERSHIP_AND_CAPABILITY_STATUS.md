@@ -71,3 +71,10 @@ No capability is certified L2/L3 based on this audit. Product baseline maturity 
 - **Provider ownership:** provider credentials remain Vault-backed; payment provider binding is disabled/non-live/health unknown. No provider swap/removal drill was run.
 - **Financial ownership:** wallet and settlement remain in the existing source order and ledger systems. The new journal is not a second wallet and must not be treated as operational until source mappings and reconciliation are implemented.
 - Ownership percentage remains UNVERIFIED. No production customer payment, payout, event backfill or financial row was changed.
+
+
+## DeGame Live capability ownership refresh — 2026-12-21
+- Product/control-plane owner: DeGame (identity, Studio, events/tickets, entitlement, chat policy, moderation, wallet/ledger integration, discovery and analytics semantics).
+- Media-plane ownership: replaceable provider adapters only (ingest, transcode, package, playback, recording, delivery and external destination relay); provider-specific imports stay inside adapters.
+- Shared dependencies: Vault/config and provider admin RBAC; identity/tenant authorization; audit/idempotency; risk engine; realtime; jobs/queues; observability; notifications; design system; public API/SDK.
+- Status: RTMP/RTMPS provisioning and HLS viewer foundations exist in source. Real provider health, browser WHIP, native broadcast, full pipeline, replay, chat parity, multistream, scale and production ownership remain OPEN/BLOCKED/NOT TESTED per docs/product/DEGAME_LIVE_PLATFORM_BUILD_SPEC.md.
