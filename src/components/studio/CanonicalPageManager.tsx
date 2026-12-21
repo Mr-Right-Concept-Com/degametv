@@ -65,6 +65,16 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    if (!page) return;
+    setForm({
+      handle: page.handle,
+      display_name: page.display_name,
+      page_type: page.page_type,
+      description: page.description ?? "",
+    });
+  }, [page]);
+
   const createPage = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user?.id || saving) return;
@@ -89,6 +99,31 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
       setUnlinkedPages([]);
     } catch {
       setError("The Page could not be created. Please retry.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updatePage = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!page || saving) return;
+    const parsed = pageInput.safeParse(form);
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check the Page details."); return; }
+    setSaving(true);
+    setError("");
+    try {
+      const { data, error: updateError } = await db.from("pages")
+        .update(parsed.data)
+        .eq("id", page.id)
+        .select(PAGE_COLUMNS)
+        .single();
+      if (updateError) {
+        setError(updateError.code === "23505" ? "That public handle is already in use." : "Page details could not be saved. Confirm your Page owner permission and retry.");
+        return;
+      }
+      setPage(data as PageRecord);
+    } catch {
+      setError("Page details could not be saved. Please retry.");
     } finally {
       setSaving(false);
     }
@@ -127,14 +162,20 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading Page…</div> : error && !page && unlinkedPages.length === 0 && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {!loading && page && <div className="rounded-xl border p-4">
+        {!loading && page && <div className="space-y-4 rounded-xl border p-4">
           <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{page.display_name}</h3><Badge variant={page.verification === "verified" ? "default" : "secondary"}>{page.verification}</Badge><Badge variant="outline">{page.visibility}</Badge></div>
-          <p className="mt-1 text-sm text-muted-foreground">@{page.handle} · {page.page_type.replaceAll("_", " ")}</p>
-          {page.description && <p className="mt-3 whitespace-pre-wrap text-sm">{page.description}</p>}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button asChild size="sm"><a href={"/creator/" + encodeURIComponent(page.handle)} target="_blank" rel="noreferrer">Open public Page <ExternalLink className="ml-2 h-3.5 w-3.5" /></a></Button>
-            <Button size="sm" variant="outline" onClick={() => void load()}>Refresh</Button>
-          </div>
+          <p className="text-sm text-muted-foreground">@{page.handle} · {page.page_type.replaceAll("_", " ")}</p>
+          <Button asChild size="sm" variant="outline"><a href={"/creator/" + encodeURIComponent(page.handle)} target="_blank" rel="noreferrer">Open public Page <ExternalLink className="ml-2 h-3.5 w-3.5" /></a></Button>
+          <form className="grid gap-3 border-t pt-4 sm:grid-cols-2" onSubmit={updatePage}>
+            <div className="space-y-1"><Label htmlFor="edit-page-name">Page name</Label><Input id="edit-page-name" required maxLength={160} value={form.display_name} onChange={(e) => setForm((v) => ({ ...v, display_name: e.target.value }))} /></div>
+            <div className="space-y-1"><Label htmlFor="edit-page-handle">Public handle</Label><Input id="edit-page-handle" required maxLength={80} value={form.handle} onChange={(e) => setForm((v) => ({ ...v, handle: e.target.value }))} autoCapitalize="none" /></div>
+            <div className="space-y-1"><Label htmlFor="edit-page-type">Page type</Label><select id="edit-page-type" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.page_type} onChange={(e) => setForm((v) => ({ ...v, page_type: e.target.value as PageRecord["page_type"] }))}>
+              <option value="studio">Studio</option><option value="company">Company</option><option value="event_organizer">Event organiser</option><option value="church_ngo">Church / NGO</option><option value="school">School</option><option value="other">Other</option>
+            </select></div>
+            <div className="space-y-1 sm:col-span-2"><Label htmlFor="edit-page-description">Description</Label><Textarea id="edit-page-description" maxLength={2000} value={form.description} onChange={(e) => setForm((v) => ({ ...v, description: e.target.value }))} /></div>
+            {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
+            <div className="sm:col-span-2"><Button type="submit" disabled={saving}>{saving ? "Saving Page…" : "Save Page details"}</Button><p className="mt-2 text-xs text-muted-foreground">Verification status is controlled by the existing review workflow and cannot be self-assigned here.</p></div>
+          </form>
         </div>}
         {!loading && !page && unlinkedPages.length > 0 && <div className="space-y-3">
           <p className="text-sm text-muted-foreground">You already own a canonical Page. Connect it to this Studio account instead of creating a duplicate.</p>
