@@ -18,7 +18,8 @@
     "test:live-contracts": "tsx --test supabase/functions/_shared/live-stream-stop-lookup.test.ts",
     "gen:api": "tsx scripts/degame-gen-api.ts",
     "verify:obi": "node scripts/verify-obi-22-e2e.mjs",
-    "verify:all": "node scripts/verify-all.mjs"
+    "verify:all": "node scripts/verify-all.mjs",
+    "test:live-p2": "tsx --test tests/unit/live-broadcast-p2.contract.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
