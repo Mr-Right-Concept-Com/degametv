@@ -1,7 +1,9 @@
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import { countryCurrencyMatches } from "../_shared/country-currency.ts";
-import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
+import { loadPaymentProviderRegistry } from "../_shared/payments/registry.ts";
+import { paymentProviderAdapters } from "../_shared/payments/registry.ts";
+import type { RuntimeProviderConfig } from "../_shared/payments/provider-fabric.ts";
 import { z } from "npm:zod@3";
 const Body=z.object({
  screeningId:z.string().uuid().optional(),
@@ -21,13 +23,9 @@ const Body=z.object({
 }).strict().refine(v=>[v.screeningId,v.liveStreamId,v.contentId].filter(Boolean).length===1,"Choose exactly one support target.").refine(v=>v.contributionType==="tip"?v.amount!==undefined:Boolean(v.giftCatalogKey),"Tips require an amount; gifts require a catalogue item.");
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type, cf-ipcountry","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
-const markProviderHealth=async(db:TypedSupabaseClient,id:string,status:'healthy'|'unhealthy',error:string|null=null)=>{await db.from('service_provider_bindings').update({health_status:status,health_checked_at:new Date().toISOString(),health_error:error}).eq('id',id);};
-type PaymentProvider={id:string;provider_key:string;is_live:boolean;credential:string;settings:Record<string,unknown>;endpoints:Record<string,unknown>;base_url:string};
+const markProviderHealth=async(db:TypedSupabaseClient,id:string,status:"healthy"|"unhealthy",error:string|null=null)=>{await db.from("service_provider_bindings").update({health_status:status,health_checked_at:new Date().toISOString(),health_error:error}).eq("id",id);};
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
-const parsePaymentProvider=(value:unknown):PaymentProvider|null=>{
- if(!isRecord(value)||typeof value.id!=="string"||typeof value.provider_key!=="string"||value.is_live!==true||typeof value.credential!=="string"||!value.credential||!isRecord(value.settings)||!isRecord(value.endpoints)||typeof value.base_url!=="string")return null;
- return {id:value.id,provider_key:value.provider_key,is_live:true,credential:value.credential,settings:value.settings,endpoints:value.endpoints,base_url:value.base_url};
-};
+type PaymentProvider=RuntimeProviderConfig;
 const minorScale=(currency:string)=>["BIF","CLP","DJF","GNF","ISK","JPY","KMF","KRW","PYG","RWF","UGX","VND","VUV","XAF","XOF","XPF"].includes(currency)?1:["BHD","IQD","JOD","KWD","LYD","OMR","TND"].includes(currency)?1000:100;
 async function convert(base:string,service:string,amount:number,from:string,to:string,country:string){
  if(from===to)return amount;
@@ -127,10 +125,17 @@ Deno.serve(async(req)=>{
   if(!Number.isSafeInteger(amountMinor)||amountMinor<=0)return json(422,{error:"Contribution amount is invalid."});
   let usable:PaymentProvider[]=[];
   if(p.paymentMethod==="provider"){
-   const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"payments"});
-   if(providerError||!Array.isArray(providers))return json(503,{error:"No payment provider is configured."});
-   usable=(Array.isArray(providers)?providers:[]).map((value:unknown)=>parsePaymentProvider(value)).filter((value):value is PaymentProvider=>value!==null).filter(value=>Array.isArray(value.settings.supported_currencies)&&value.settings.supported_currencies.some((item:unknown)=>item===currency)&&typeof value.endpoints.checkout_initialize==="string"&&value.endpoints.checkout_initialize.startsWith("/")&&!value.endpoints.checkout_initialize.startsWith("//")&&typeof value.endpoints.payment_verify==="string"&&value.endpoints.payment_verify.startsWith("/")&&!value.endpoints.payment_verify.startsWith("//")&&(!p.method||value.provider_key===p.method));
-   if(!usable.length)return json(503,{error:"No live payment provider is available for this currency."});
+   usable=await loadPaymentProviderRegistry(db,{
+    runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT")??null,
+    allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS")??null,
+    runtimeUrl:url,
+    canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL")??null,
+   });
+   usable=usable.filter(provider=>provider.supported_currencies.includes(currency)&&
+    (provider.supported_regions.length===0||provider.supported_regions.includes(country))&&
+    (!p.method||provider.provider_key===p.method)&&
+    typeof provider.endpoints.checkout_initialize==="string");
+   if(!usable.length)return json(503,{error:"No enabled, healthy payment provider supports this currency and region."});
   }
   const {data:commissionSetting,error:commissionError}=await db.from("platform_settings").select("setting_value").eq("setting_key","commission_rates").maybeSingle();
   const commissionConfig=isJsonObject(commissionSetting?.setting_value)?commissionSetting.setting_value:{};
@@ -145,7 +150,7 @@ Deno.serve(async(req)=>{
    contributor_user_id:user.id,idempotency_key:p.idempotencyKey??null,contributor_name:p.isAnonymous?null:(p.contributorName||user.user_metadata?.full_name||user.email),
    contributor_email:user.email,contribution_type:p.contributionType,gift_catalog_key:p.contributionType==="gift"?p.giftCatalogKey??"standard":null,
    message:p.message??null,amount_minor:amountMinor,amount_major:amountMajor,platform_fee_major:feeMajor,currency,
-   provider_key:p.paymentMethod==="personal_wallet"?"personal_wallet":usable[0].provider_key,provider_reference:reference,provider_mode:p.paymentMethod==="personal_wallet"?"wallet":"live",status:"pending",is_anonymous:p.isAnonymous
+   provider_key:p.paymentMethod==="personal_wallet"?"personal_wallet":usable[0].provider_key,provider_reference:reference,provider_mode:p.paymentMethod==="personal_wallet"?"wallet":usable[0].is_live?"live":"test",status:"pending",is_anonymous:p.isAnonymous
   }).select("id").single();
   if(insertError){
    if(p.idempotencyKey){
@@ -167,33 +172,22 @@ Deno.serve(async(req)=>{
   let checkoutUrl:string|null=null,selected:PaymentProvider|null=null,checkoutId:string|null=null;
   for(const provider of usable){
    try{
-    const checkoutEndpoint=provider.endpoints.checkout_initialize;if(typeof checkoutEndpoint!=="string")continue;const target=new URL(checkoutEndpoint,provider.base_url);if(target.origin!==new URL(provider.base_url).origin){await markProviderHealth(db,provider.id,"unhealthy","Checkout endpoint host mismatch.");continue;}
+    const adapter=paymentProviderAdapters.get(provider.provider_key);
+    if(!adapter)continue;
     const callback=new URL("/payment/return?reference="+reference,origin).toString();
-    const metadata={reference,contribution_id:reference,contribution_type:p.contributionType,screening_id:screeningId,live_stream_id:liveStreamId,content_id:contentId};
-    const productName=p.contributionType==="tip"?"Creator tip":"Creator gift";
-    const checkoutRequest=buildPaymentCheckoutRequest({
-     providerKey:provider.provider_key,
-     credential:provider.credential,
-     settings:provider.settings,
-    },{
-     email:user.email,
-     amountMinor,
-     amountMajor,
-     currency,
-     reference,
-     callbackUrl:callback,
-     metadata,
-     productName,
-     description:eventTitle,
-    });
-    const response=await fetch(target,{method:"POST",headers:checkoutRequest.headers,body:checkoutRequest.body,signal:AbortSignal.timeout(15000)});
-    const result=await response.json().catch(()=>null);
-    const {checkoutUrl:candidateUrl,checkoutId:candidateId}=parsePaymentCheckoutResponse(checkoutRequest.adapter,response.ok,result,reference);
-    if(!response.ok||typeof candidateUrl!=="string"){await markProviderHealth(db,provider.id,"unhealthy","Checkout initialization failed.");continue;}
-    const checkout=new URL(candidateUrl),allowed=provider.settings?.allowed_checkout_origins;
-    if(checkout.protocol!=="https:"||!Array.isArray(allowed)||!allowed.includes(checkout.origin)){await markProviderHealth(db,provider.id,"unhealthy","Provider returned an untrusted checkout URL.");continue;}
-    checkoutUrl=checkout.toString();selected=provider;checkoutId=candidateId;await markProviderHealth(db,provider.id,'healthy',null);break;
-   }catch{await markProviderHealth(db,provider.id,'unhealthy','Checkout provider did not respond.');continue;}
+    const initialized=await adapter.initializeCheckout({
+     id:createdContribution.id,reference,amountMinor,currency,email:user.email,callbackUrl:callback,
+     metadata:{reference,contribution_id:createdContribution.id,contribution_type:p.contributionType,screening_id:screeningId,live_stream_id:liveStreamId,content_id:contentId,product_name:p.contributionType==="tip"?"Creator tip":"Creator gift",description:eventTitle},
+    },provider);
+    if(!initialized.redirectUrl)continue;
+    checkoutUrl=initialized.redirectUrl;selected=provider;
+    checkoutId=typeof initialized.providerMetadata.provider_checkout_id==="string"?initialized.providerMetadata.provider_checkout_id:initialized.reference;
+    await markProviderHealth(db,provider.id,"healthy",null);
+    break;
+   }catch{
+    await markProviderHealth(db,provider.id,"unhealthy","Checkout initialization failed.");
+    continue;
+   }
   }
   if(!selected||!checkoutUrl){await db.from("event_contributions").update({status:"failed"}).eq("provider_reference",reference);return json(502,{error:"Payment provider did not accept this contribution. No charge was made."});}
   const {error:updateError}=await db.from("event_contributions").update({provider_key:selected.provider_key,provider_checkout_id:checkoutId,checkout_url:checkoutUrl}).eq("provider_reference",reference);
