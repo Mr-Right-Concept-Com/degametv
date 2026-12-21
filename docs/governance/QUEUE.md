@@ -69,3 +69,5 @@ For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/
 
 - Studio Page management now supports owner-controlled metadata updates; verification remains review-controlled and cannot be self-assigned. Public storefront hides suspended Pages and offers follow-status retry.
 - Supabase advisor returned no critical findings; warning set includes disabled leaked-password protection, other SECURITY DEFINER exposure notices, RLS initplan performance and GraphQL visibility. Do not blanket-revoke functions used by legitimate public RLS policies; review each contract.
+- The public Page now lists published content from the canonical catalogue and links to existing content routes. It does not fabricate follower counts or Page-owned content.
+- Page manager now supports metadata edits and owner-gated create/connect. Page verification remains exclusively controlled by the existing review workflow.
