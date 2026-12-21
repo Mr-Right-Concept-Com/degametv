@@ -164,8 +164,10 @@ Deno.serve(async req => {
               });
           data=result.data;error=result.error;
         }else{
-          if(reward.reward_type!=="wallet_credit")return reply(409,{error:"Non-wallet rewards cannot be reversed through wallet compensation. Resolve fulfillment operationally."});
-          const result=await db.rpc("reverse_challenge_wallet_reward",{p_reward_id:input.rewardId,p_reason:input.reason});
+          if(reward.reward_type!=="wallet_credit"&&reward.reward_type!=="loyalty_points")return reply(409,{error:"Physical and digital rewards require operational return or cancellation handling."});
+          const result=reward.reward_type==="wallet_credit"
+            ? await db.rpc("reverse_challenge_wallet_reward",{p_reward_id:input.rewardId,p_reason:input.reason})
+            : await db.rpc("reverse_challenge_loyalty_reward",{p_reward_id:input.rewardId,p_reason:input.reason});
           data=result.data;error=result.error;
         }
         if(error){
