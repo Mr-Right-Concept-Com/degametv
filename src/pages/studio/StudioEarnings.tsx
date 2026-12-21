@@ -22,6 +22,13 @@ const wSchema = z.object({
   account_name: z.string().trim().min(2, 'Account name required').max(150),
 });
 
+const balanceSchema = z.object({
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  gross: z.coerce.number().finite().nonnegative(),
+  fees: z.coerce.number().finite().nonnegative(),
+  escrow: z.coerce.number().finite().nonnegative(),
+  withdrawable: z.coerce.number().finite().nonnegative(),
+});
 type Bal = { currency: string; gross: number; fees: number; escrow: number; withdrawable: number };
 type WR = { id: string; amount: number; currency: string; bank_country: string | null; status: string; created_at: string; bank_name: string };
 type Contribution = { id: string; contribution_type: 'tip' | 'gift'; amount_minor: number; amount_major: number | null; currency: string; contributor_name: string; message: string | null; is_anonymous: boolean; status: string; paid_at: string | null; event_title: string };
@@ -77,9 +84,15 @@ export default function StudioEarnings() {
       if (!isCurrent()) return;
       if (b.error) { issues.push('Wallet balances'); setBalances([]); }
       else {
-        const rows = (b.data as Bal[] | null) || [];
-        setBalances(rows.map(row => ({ ...row, gross: Number(row.gross), fees: Number(row.fees), escrow: Number(row.escrow), withdrawable: Number(row.withdrawable) })));
-        setForm(current => ({ ...current, currency: current.currency || rows[0]?.currency || '', bank_country: current.bank_country || runtime.config?.geo.countryCode || '' }));
+        const parsedBalances = z.array(balanceSchema).safeParse(b.data ?? []);
+        if (!parsedBalances.success) {
+          issues.push('Wallet balances');
+          setBalances([]);
+        } else {
+          const rows = parsedBalances.data;
+          setBalances(rows);
+          setForm(current => ({ ...current, currency: current.currency || rows[0]?.currency || '', bank_country: current.bank_country || runtime.config?.geo.countryCode || '' }));
+        }
       }
       if (w.error) { issues.push('Payout history'); setReqs([]); }
       else setReqs((w.data as WR[]) || []);
