@@ -12,6 +12,7 @@ create table if not exists public.live_broadcast_sessions(
  lifecycle_state text not null default 'DRAFT' check(lifecycle_state in ('DRAFT','SCHEDULED','TESTING','WAITING_FOR_SFU','LIVE_OPEN','LIVE_GATED','ENDING','PROCESSING_REPLAY','REPLAY_AVAILABLE','FAILED','CANCELLED')),
  room_id uuid not null default gen_random_uuid() unique,
  sfu_node_id text,
+ sfu_ready_at timestamptz,
  gate_switched_at timestamptz,
  started_at timestamptz,
  ended_at timestamptz,
@@ -34,7 +35,7 @@ alter table public.live_signaling_tokens enable row level security;
 drop policy if exists live_broadcast_sessions_member_read on public.live_broadcast_sessions;
 create policy live_broadcast_sessions_member_read on public.live_broadcast_sessions for select to authenticated using(
  created_by=(select auth.uid()) or exists(select 1 from public.studio_accounts a where a.id=studio_account_id and a.user_id=(select auth.uid()))
- or exists(select 1 from public.studio_memberships m where m.studio_account_id=studio_account_id and m.user_id=(select auth.uid()) and m.accepted_at is not null and m.revoked_at is null)
+ or exists(select 1 from public.studio_memberships m where m.studio_account_id=live_broadcast_sessions.studio_account_id and m.user_id=(select auth.uid()) and m.accepted_at is not null and m.revoked_at is null)
 );
 drop policy if exists live_signaling_tokens_no_client_read on public.live_signaling_tokens;
 create policy live_signaling_tokens_no_client_read on public.live_signaling_tokens for select to authenticated using(false);
@@ -48,7 +49,7 @@ language sql stable security definer set search_path=public,pg_temp as $$
  from public.studio_accounts a left join public.studio_memberships m
  on m.studio_account_id=a.id and m.user_id=p_actor and m.accepted_at is not null and m.revoked_at is null
  where a.id=p_studio and (a.user_id=p_actor or m.user_id=p_actor)
- and a.verification_status::text<>'SUSPENDED' limit 1
+ and coalesce(a.verification_status::text,'')<>'SUSPENDED' limit 1
 $$;
 create or replace function public.live_creator_approved(p_studio uuid) returns boolean
 language sql stable security definer set search_path=public,pg_temp as $$
@@ -105,7 +106,12 @@ begin
  if r not in ('owner','admin','producer','director','host','lead_operator','sound_engineer','stage_director','co_host') then raise exception 'Active Studio operator required' using errcode='42501'; end if;
  if p_next_state in ('LIVE_OPEN','LIVE_GATED') then
   if not public.live_creator_approved(v.studio_account_id) or r not in ('owner','lead_operator') then raise exception 'APPROVED verification and owner/lead-operator authority required' using errcode='42501'; end if;
-  raise exception 'DeGame SFU is offline; public LIVE transitions remain blocked until P3' using errcode='55000';
+  if p_next_state='LIVE_OPEN' and (v.lifecycle_state<>'WAITING_FOR_SFU' or v.sfu_node_id is null or v.sfu_ready_at is null) then
+   raise exception 'DeGame SFU is offline or has not attested readiness; public LIVE remains blocked until P3' using errcode='55000';
+  end if;
+  if p_next_state='LIVE_GATED' and v.lifecycle_state='WAITING_FOR_SFU' and (v.sfu_node_id is null or v.sfu_ready_at is null) then
+   raise exception 'DeGame SFU is offline or has not attested readiness; paid LIVE remains blocked until P3' using errcode='55000';
+  end if;
  end if;
  if not ((v.lifecycle_state='DRAFT' and p_next_state in ('SCHEDULED','TESTING','CANCELLED')) or
  (v.lifecycle_state='SCHEDULED' and p_next_state in ('TESTING','CANCELLED')) or
@@ -140,7 +146,7 @@ begin
  else
   if v.session_mode='PRIVATE_TEST' then raise exception 'Private test room has no subscribers' using errcode='42501'; end if;
   if v.lifecycle_state not in ('LIVE_OPEN','LIVE_GATED') then raise exception 'Session is not publicly playable' using errcode='55000'; end if;
-  if v.lifecycle_state='LIVE_GATED' or v.session_mode in ('TICKETED_PPV','HYBRID_GATED') then
+  if v.lifecycle_state='LIVE_GATED' or v.session_mode='TICKETED_PPV' then
    select exists(select 1 from public.user_ticket_entitlements e where e.user_id=auth.uid() and e.screening_id=v.screening_id and e.is_active=true and e.entitlement_status='ACTIVE' and lower(e.payment_status) in ('paid','completed','succeeded')) into ok;
    if not ok then raise exception 'Active paid entitlement required' using errcode='42501'; end if;
   end if;
@@ -166,6 +172,42 @@ begin
  if not found then raise exception 'Session not found' using errcode='P0002'; end if;
  return to_jsonb(v);
 end $$;
+
+ 
+-- DB-level transition guard: applies even to privileged writers; public state requires an SFU-side readiness attestation.
+create or replace function public.guard_live_broadcast_session_transition()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+declare v_role text;
+begin
+ if new.lifecycle_state is distinct from old.lifecycle_state then
+  if not (
+   (old.lifecycle_state='DRAFT' and new.lifecycle_state in ('SCHEDULED','TESTING','CANCELLED')) or
+   (old.lifecycle_state='SCHEDULED' and new.lifecycle_state in ('TESTING','CANCELLED')) or
+   (old.lifecycle_state='TESTING' and new.lifecycle_state in ('WAITING_FOR_SFU','ENDING','FAILED','CANCELLED')) or
+   (old.lifecycle_state='WAITING_FOR_SFU' and new.lifecycle_state in ('LIVE_OPEN','LIVE_GATED','ENDING','FAILED','CANCELLED')) or
+   (old.lifecycle_state='LIVE_OPEN' and new.lifecycle_state in ('LIVE_GATED','ENDING')) or
+   (old.lifecycle_state='LIVE_GATED' and new.lifecycle_state='ENDING') or
+   (old.lifecycle_state='ENDING' and new.lifecycle_state in ('PROCESSING_REPLAY','FAILED')) or
+   (old.lifecycle_state='PROCESSING_REPLAY' and new.lifecycle_state in ('REPLAY_AVAILABLE','FAILED'))
+  ) then raise exception 'Illegal DeGame Live transition % -> %',old.lifecycle_state,new.lifecycle_state using errcode='22023'; end if;
+  if new.lifecycle_state in ('LIVE_OPEN','LIVE_GATED') then
+   if new.sfu_node_id is null or new.sfu_ready_at is null then raise exception 'SFU readiness attestation required before LIVE' using errcode='55000'; end if;
+   if not public.live_creator_approved(new.studio_account_id) then raise exception 'APPROVED creator verification required' using errcode='42501'; end if;
+   if auth.uid() is null then raise exception 'Authenticated owner/lead operator required for LIVE transition' using errcode='42501'; end if;
+   v_role:=public.live_studio_role(new.studio_account_id,auth.uid());
+   if v_role not in ('owner','lead_operator') then raise exception 'Owner/lead-operator authority required' using errcode='42501'; end if;
+  end if;
+  if old.lifecycle_state='LIVE_OPEN' and new.lifecycle_state='LIVE_GATED' then new.gate_switched_at:=coalesce(new.gate_switched_at,now()); end if;
+  if new.lifecycle_state in ('LIVE_OPEN','LIVE_GATED') then new.started_at:=coalesce(new.started_at,now()); end if;
+  if new.lifecycle_state='ENDING' then new.ended_at:=coalesce(new.ended_at,now()); end if;
+ end if;
+ new.updated_at:=now();
+ return new;
+end $;
+drop trigger if exists live_broadcast_session_transition_guard on public.live_broadcast_sessions;
+create trigger live_broadcast_session_transition_guard before update on public.live_broadcast_sessions
+for each row execute function public.guard_live_broadcast_session_transition();
+revoke all on function public.guard_live_broadcast_session_transition() from public,anon,authenticated;
 
 revoke all on function public.live_studio_role(uuid,uuid),public.live_creator_approved(uuid),public.live_operator(uuid,uuid) from public,anon;
 revoke all on function public.live_create_broadcast_session(text,text,text,uuid),public.live_get_broadcast_session(uuid),public.live_transition_broadcast_session(uuid,text),public.live_authorize_signaling(uuid,text),public.live_audit_signaling_token(uuid,uuid,text,uuid,uuid,timestamptz),public.live_record_broadcast_health(uuid,jsonb) from public,anon;
