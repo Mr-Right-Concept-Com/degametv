@@ -17,7 +17,7 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("publish_results"), challengeId:uuid }).strict(),
   z.object({ action:z.literal("dispute"), challengeId:uuid, entryId:uuid, reason:z.string().trim().min(10).max(5000), evidence:z.array(z.unknown()).max(20).default([]) }).strict(),
   z.object({ action:z.literal("resolve_dispute"), disputeId:uuid, outcome:z.enum(["upheld","rejected"]), resolution:z.string().trim().min(10).max(4000) }).strict(),
-  z.object({ action:z.literal("create_reward"), challengeId:uuid, entryId:uuid, rewardType:z.enum(["wallet_credit","loyalty_points","physical","digital","recognition"]), amountMinor:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional(), points:z.number().int().positive().optional(), description:z.string().max(2000).default("") }).strict()
+  z.object({ action:z.literal("create_reward"), challengeId:uuid, entryId:uuid, rewardType:z.enum(["wallet_credit","loyalty_points","physical","digital","recognition"]), amountMinor:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional(), points:z.number().int().positive().optional(), description:z.string().max(2000).default("") }).strict(),\n  z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid }).strict(),\n  z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000) }).strict()
 ]);
 type Input = z.infer<typeof actions>;
 
@@ -66,7 +66,7 @@ Deno.serve(async req => {
       await audit(data.id,"challenge",data.id,"challenge.created");
       return reply(201,{success:true,challenge:data});
     }
-    if(input.action==="publish"||input.action==="close"||input.action==="start_judging"||input.action==="enter"||input.action==="submit"||input.action==="invite_judge"||input.action==="accept_judge"||input.action==="publish_results"||input.action==="dispute"||input.action==="create_reward") {
+    if(input.action==="publish"||input.action==="close"||input.action==="start_judging"||input.action==="enter"||input.action==="submit"||input.action==="invite_judge"||input.action==="accept_judge"||input.action==="publish_results"||input.action==="dispute"||input.action==="create_reward"||input.action==="fulfill_reward"||input.action==="reverse_reward") {
       const id=input.challengeId;
       const c=await challenge(id);
       if(!c) return reply(404,{error:"Challenge not found."});
@@ -143,11 +143,26 @@ Deno.serve(async req => {
         const {data,error}=await db.from("challenge_disputes").insert({challenge_id:id,entry_id:input.entryId,raised_by:user.id,reason:input.reason,evidence:input.evidence}).select("*").single();
         if(error)throw error;await audit(id,"dispute",data.id,"dispute.opened");return reply(201,{success:true,dispute:data});
       }
+      if(input.action==="fulfill_reward"||input.action==="reverse_reward"){
+        if(!organizer)return reply(403,{error:"Organizer permission required."});
+        const {data:reward,error:rewardError}=await db.from("challenge_rewards").select("id,reward_type,status,challenge_id").eq("id",input.rewardId).eq("challenge_id",id).maybeSingle();
+        if(rewardError)throw rewardError;if(!reward)return reply(404,{error:"Challenge reward not found."});
+        if(reward.reward_type!=="wallet_credit")return reply(400,{error:"Only wallet-credit rewards use wallet ledger fulfillment."});
+        const {data,error}=input.action==="fulfill_reward"
+          ? await db.rpc("fulfill_challenge_wallet_reward",{p_reward_id:input.rewardId})
+          : await db.rpc("reverse_challenge_wallet_reward",{p_reward_id:input.rewardId,p_reason:input.reason});
+        if(error){
+          const status=error.code==="P0002"?404:error.code==="22023"?409:error.code==="42501"?403:503;
+          return reply(status,{error:"Wallet reward operation was not completed.",code:error.code??"WALLET_REWARD_ERROR"});
+        }
+        await audit(id,"reward",input.rewardId,input.action==="fulfill_reward"?"reward.wallet_fulfilled":"reward.wallet_reversed",{result:data});
+        return reply(200,{success:true,rewardResult:data});
+      }
       if(input.action==="create_reward"){
         if(!organizer)return reply(403,{error:"Organizer permission required."});
         if(input.rewardType==="wallet_credit"&&(!input.amountMinor||!input.currency))return reply(400,{error:"Wallet rewards require a positive amount and currency."});
         if(input.rewardType==="loyalty_points"&&!input.points)return reply(400,{error:"Points rewards require a positive point amount."});
-        const {data:entry,error:entryError}=await db.from("challenge_entries").select("id").eq("id",input.entryId).eq("challenge_id",id).maybeSingle();if(entryError)throw entryError;if(!entry)return reply(404,{error:"Challenge entry not found."});
+        if(c.status!=="published")return reply(409,{error:"Rewards can only be created after results are published."});\n        const {data:entry,error:entryError}=await db.from("challenge_entries").select("id,challenge_results!inner(id)").eq("id",input.entryId).eq("challenge_id",id).maybeSingle();if(entryError)throw entryError;if(!entry)return reply(404,{error:"A result-published challenge entry is required."});
         const {data,error}=await db.from("challenge_rewards").insert({challenge_id:id,entry_id:input.entryId,reward_type:input.rewardType,amount_minor:input.amountMinor??null,currency:input.currency??null,points:input.points??null,description:input.description,status:"pending"}).select("*").single();
         if(error)throw error;await audit(id,"reward",data.id,"reward.created",{rewardType:input.rewardType});return reply(201,{success:true,reward:data,fulfillment:"pending"});
       }
