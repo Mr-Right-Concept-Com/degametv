@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     return json(404, { error: "Screening not found." });
   }
 
-  const [ticketResult, watchResult] = await Promise.all([
+  const [ticketResult, watchResult, contributionResult] = await Promise.all([
     service.from("screening_tickets")
       .select("id,email,created_at,last_country,location,price,currency,payment_status,refunded_at")
       .eq("screening_id", screening.id)
@@ -74,18 +74,40 @@ Deno.serve(async (req) => {
       .select("user_id,session_id,watch_duration_seconds,country")
       .eq("screening_id", screening.id)
       .limit(10000),
+    service.from("event_contributions")
+      .select("id,contribution_type,amount_major,platform_fee_major,currency,paid_at,created_at")
+      .eq("screening_id", screening.id)
+      .eq("status", "paid")
+      .order("paid_at", { ascending: false })
+      .limit(5000),
   ]);
-  if (ticketResult.error || watchResult.error) {
+  if (ticketResult.error || watchResult.error || contributionResult.error) {
     return json(500, { error: "Screening analytics data could not be loaded." });
   }
 
   const tickets = ticketResult.data ?? [];
   const history = watchResult.data ?? [];
+  const contributions = contributionResult.data ?? [];
   const revenueByCurrency = new Map<string, number>();
   for (const ticket of tickets) {
     const currency = typeof ticket.currency === "string" ? ticket.currency.toUpperCase() : "";
     if (!/^[A-Z]{3}$/.test(currency)) continue;
     revenueByCurrency.set(currency, (revenueByCurrency.get(currency) ?? 0) + (Number(ticket.price) || 0));
+  }
+
+  const contributionRevenueByCurrency = new Map<string, { gross: number; platformFees: number; creatorNet: number; tips: number; gifts: number }>();
+  for (const contribution of contributions) {
+    const currency = typeof contribution.currency === "string" ? contribution.currency.toUpperCase() : "";
+    if (!/^[A-Z]{3}$/.test(currency)) continue;
+    const gross = Math.max(0, Number(contribution.amount_major) || 0);
+    const platformFee = Math.min(gross, Math.max(0, Number(contribution.platform_fee_major) || 0));
+    const current = contributionRevenueByCurrency.get(currency) ?? { gross: 0, platformFees: 0, creatorNet: 0, tips: 0, gifts: 0 };
+    current.gross += gross;
+    current.platformFees += platformFee;
+    current.creatorNet += gross - platformFee;
+    if (contribution.contribution_type === "tip") current.tips += 1;
+    if (contribution.contribution_type === "gift") current.gifts += 1;
+    contributionRevenueByCurrency.set(currency, current);
   }
 
   const totalWatchSeconds = history.reduce(
@@ -108,6 +130,21 @@ Deno.serve(async (req) => {
       revenue: [...revenueByCurrency.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([currency, amount]) => ({ currency, amount: Number(amount.toFixed(2)) })),
+      contributions: {
+        count: contributions.length,
+        tips: contributions.filter(row => row.contribution_type === "tip").length,
+        gifts: contributions.filter(row => row.contribution_type === "gift").length,
+        revenue: [...contributionRevenueByCurrency.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([currency, value]) => ({
+            currency,
+            gross: Number(value.gross.toFixed(2)),
+            platformFees: Number(value.platformFees.toFixed(2)),
+            creatorNet: Number(value.creatorNet.toFixed(2)),
+            tips: value.tips,
+            gifts: value.gifts,
+          })),
+      },
       watchSessions: history.length,
       uniqueViewers,
       totalWatchSeconds,
