@@ -2435,3 +2435,13 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 - **NOT TESTED:** local migration replay/lint, app build/typecheck, full integration/E2E, T4/T5 runtime, Studio six-step flow, webhook ordering, payment reconciliation, route checks, Redis/CDN/DRM/simulcast, payout/reserve/reminder workflows and mobile devices.
 - **Deployment:** Vercel build-rate limit remains a hold. No Vercel deployment or additional workflow dispatch was triggered.
 - **Disposition:** migration syntax and database object creation are unblocked; overall P0–P2 and launch-readiness remain NOT PASS.
+
+
+## 2026-12-21 — Ledger trigger least-privilege hardening
+
+- Forward migration `20261221051057_harden_ledger_trigger_function_grants.sql` applied and recorded in live migration history.
+- Direct PostgreSQL read-back confirms service_role EXECUTE = true and anon/authenticated EXECUTE = false for both internal trigger functions and the settlement function.
+- Re-ran transactional settlement smoke as `service_role` after grant hardening; it completed without error and rolled back.
+- The DB schema slice now has T1 read-back and T3/PG evidence for object presence, RLS/table grants, trigger properties, function grants and non-destructive settlement/integrity probes.
+- T2 local migration replay/lint, application build/typecheck and full test suite remain NOT TESTED. T4/T5 app/browser/device journeys remain NOT TESTED.
+- DB-BRIDGE-002 remains P0: the new payment-intent/journal objects must be reconciled to the existing order, webhook, reconciliation, settlement-hold and wallet ledger contracts before any live payment path uses them.
