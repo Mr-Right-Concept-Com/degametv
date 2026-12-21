@@ -1,5 +1,9 @@
 project_id = "dxijsbbdtwtbwdaajiyn"
 
+[functions.challenge-lifecycle]
+# The handler validates the bearer session with Supabase Auth getUser() before privileged access.
+verify_jwt = false
+
 [functions.process-payment]
 verify_jwt = false
 
