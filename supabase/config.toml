@@ -104,3 +104,7 @@ verify_jwt = false
 # session token format; this does not permit anonymous access to the handler.
 [functions.resolve-live-stream-screening]
 verify_jwt = false
+
+# Internal reconciliation worker accepts only the service-role bearer token.
+[functions.payment-reconciliation-worker]
+verify_jwt = false
