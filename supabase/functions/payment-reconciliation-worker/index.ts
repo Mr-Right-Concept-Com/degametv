@@ -30,11 +30,11 @@ async function sendGuestScreeningTicketEmail(db:Db,url:string,service:string,ref
  const {data:claim,error:claimError}=await db.from("guest_payment_orders").update({email_sent_at:new Date().toISOString()}).eq("id",order.id).is("email_sent_at",null).select("id").maybeSingle();
  if(claimError)throw claimError;
  if(!claim)return false;
- const {data:ticket,error:ticketError}=await db.from("screening_tickets").select("ticket_code,watch_code,expires_at,screening_id,location,price").eq("id",order.ticket_id).maybeSingle();
+ const {data:ticket,error:ticketError}=await db.from("screening_tickets").select("ticket_code,watch_code,expires_at,screening_id,location,price,payment_status,refunded_at").eq("id",order.ticket_id).maybeSingle();
  if(ticketError)throw ticketError;
  const {data:screening,error:screeningError}=ticket?await db.from("screenings").select("title").eq("id",ticket.screening_id).maybeSingle():{data:null,error:null};
  if(screeningError)throw screeningError;
- if(!ticket){await db.from("guest_payment_orders").update({email_sent_at:null}).eq("id",order.id);throw new Error("fulfilled_screening_ticket_missing");}
+ if(!ticket||ticket.payment_status!=="completed"||ticket.refunded_at){await db.from("guest_payment_orders").update({email_sent_at:null}).eq("id",order.id);throw new Error("fulfilled_screening_ticket_integrity_failure");}
  const response=await fetch(url+"/functions/v1/send-watch-email",{method:"POST",headers:{Authorization:"Bearer "+service,apikey:service,"Content-Type":"application/json"},body:JSON.stringify({email:order.email,movieTitle:screening?.title||"Your DeGame screening",watchUrl:canonical+"/watch/"+ticket.watch_code+"?email="+encodeURIComponent(order.email),ticketCode:ticket.ticket_code,expiresAt:ticket.expires_at,location:ticket.location,price:Number(ticket.price),currency:order.currency}),signal:AbortSignal.timeout(20000)}).catch(()=>null);
  if(!response?.ok){await db.from("guest_payment_orders").update({email_sent_at:null}).eq("id",order.id);throw new Error("guest_ticket_email_delivery_failed");}
  return true;
@@ -87,6 +87,9 @@ async function fulfillVerifiedOrder(db:Db,url:string,service:string,reference:st
    const {error:updateError}=await db.from("live_payment_orders").update({email_sent_at:new Date().toISOString(),email_delivery_claimed_at:null}).eq("provider_reference",reference);
    if(updateError)throw updateError;
   }
+  const {data:fulfilledTickets,error:ticketError}=await db.from("tickets").select("id").eq("metadata->>payment_reference",reference).limit(2);
+  if(ticketError)throw ticketError;
+  if(!fulfilledTickets||fulfilledTickets.length!==1)throw new Error("live_order_ticket_integrity_failure");
   return {kind:"live_order",result:completed};
  }
  const {data:completed,error}=await db.rpc("complete_guest_payment_order",{p_reference:reference,p_transaction_id:transactionId,p_amount_minor:amountMinor,p_currency:currency});
