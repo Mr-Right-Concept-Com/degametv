@@ -223,6 +223,7 @@ export default function ContentLanding() {
         </div>
       </div>
       {content.type === 'live' && !user && <div className="mt-8 max-w-md space-y-2"><label htmlFor="live-ticket-email" className="text-sm font-medium">Email for ticket delivery</label><Input id="live-ticket-email" type="email" autoComplete="email" placeholder="you@example.com" value={guestEmail} onChange={e => setGuestEmail(e.target.value)} /><p className="text-xs text-muted-foreground">Your secure ticket claim link will be sent after payment is confirmed.</p></div>}
+      {!user && <section aria-label="Viewer account options" className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 bg-card/60 p-4"><div className="min-w-0 flex-1"><p className="font-medium">Keep your DeGame experience connected</p><p className="text-sm text-muted-foreground">Sign in or create an account to keep your profile and viewing activity together. You can also continue browsing as a guest.</p></div><Button asChild variant="outline"><Link to={'/auth?next=' + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}>Sign in to continue</Link></Button></section>}
       <section className="mt-8 space-y-4"><h2 className="text-xl font-semibold">Support this creator</h2><EventContribution contentId={content.id} currency={supportCurrency} /><EventContributionFeed contentId={content.id} /></section>
       <section className="mt-12 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
