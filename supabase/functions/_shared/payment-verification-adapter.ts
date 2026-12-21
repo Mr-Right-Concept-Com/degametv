@@ -217,6 +217,8 @@ export type NormalizedPaymentWebhookEvent = {
   eventName: string;
   reference: string | null;
   transactionId: string | null;
+  /** Provider-issued envelope identity, when the gateway supplies one. */
+  providerEventId: string | null;
 };
 
 /** Provider-specific webhook envelope fields are parsed only inside this adapter module. */
@@ -247,10 +249,14 @@ export function normalizePaymentWebhookEvent(
     transactionId = data.transaction_id ?? data.id ?? object.transaction_id;
   }
 
+  const providerEventId = event.event_id ?? event.id;
   return {
     eventName: String(event.event ?? event.type ?? ""),
     reference: typeof reference === "string" ? reference : null,
     transactionId: transactionId === undefined || transactionId === null ? null : String(transactionId),
+    providerEventId: typeof providerEventId === "string" || typeof providerEventId === "number"
+      ? String(providerEventId)
+      : null,
   };
 }
 
