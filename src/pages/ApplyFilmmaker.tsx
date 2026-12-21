@@ -58,7 +58,7 @@ export default function ApplyFilmmaker() {
   if (loading || checking) {
     return <MainLayout><div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div></MainLayout>;
   }
-  if (!user) return <Navigate to="/auth?redirect=/apply-filmmaker" replace />;
+  if (!user) return <Navigate to="/auth?next=%2Fapply-filmmaker" replace />;
   if (canEnterStudio) return <Navigate to="/dashboard" replace />;
 
   return (
