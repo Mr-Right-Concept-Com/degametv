@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Film, Upload, CalendarDays, Eye, DollarSign, Loader2 } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { TierUpgradeCard } from '@/components/studio/TierUpgradeCard';
+import { ChallengeWorkspace } from '@/components/studio/ChallengeWorkspace';
 import { pendingOrganizationPageBinding } from '@/domains/creator-platform/contracts';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -73,5 +74,6 @@ export default function StudioDashboard(){
    <Card><CardContent className="p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Your upcoming events</h2><Button asChild size="sm" variant="ghost"><Link to="/studio/live/manage">Manage live</Link></Button></div>
    {dashboardLoading?<div role="status" aria-label="Loading scheduled events"><Loader2 aria-hidden="true" className="h-5 w-5 animate-spin"/></div>:eventsUnavailable?<p role="alert" className="py-8 text-center text-sm text-destructive">Your events could not be loaded. Retry to check again.</p>:visibleEvents.length===0?<div className="py-8 text-center"><CalendarDays className="mx-auto mb-3 h-8 w-8 text-muted-foreground"/><p className="text-sm text-muted-foreground">No scheduled screenings or premieres yet.</p></div>:<div className="space-y-3">{visibleEvents.map(e=><div key={e.id} className="flex items-center justify-between gap-3 border-b pb-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-medium">{e.title}</p><p className="text-xs text-muted-foreground">{e.screening_date?new Date(e.screening_date).toLocaleString():'Date to be announced'}</p></div><Badge variant="outline">{e.event_type||e.status}</Badge></div>)}</div>}</CardContent></Card>
   </div>
+  <ChallengeWorkspace />
  </StudioLayout>;
 }
