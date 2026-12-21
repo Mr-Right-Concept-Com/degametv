@@ -21,7 +21,7 @@
 - Repository SQL inventory: 286 files (8 active, 278 archived); duplicate local prefixes `20261118133000`, `20261118140000`, `20261118150000`. Exact remote SQL hash reconciliation remains BLOCKED; no migration history or production schema mutation was made.
 - 51 deployed Edge Functions are ACTIVE; source directory count is 51 (excluding shared helpers). Content hash parity is not proven. Only observed current provider binding is payments/paystack, disabled/non-live/health unknown.
 - 82 web route files, six public API routes, 169 Expo files/10 route-layout files and 207 existing Flutter files are inventoried. Detailed component/device acceptance is still open.
-- Known viewer defect: `/api/public/passes` and web My Seats still use screening-ticket-only reads despite the canonical `user_ticket_entitlements` view containing screening and live rows. Stage 2 starts with `DEG-VIEWER-001` to reconcile those reads, after confirming view grants/RLS and preserving the separate VOD watch-code contract.
+- Viewer pass source is now reconciled: `/api/public/passes` and web My Seats read `user_ticket_entitlements`, a `security_invoker=true` view over screening and live tickets. The former screening-ticket-only blocker is closed at source level; authenticated runtime, grants and VOD watch-code separation still require acceptance.
 - ADR-021 allows independent, safe viewer work to proceed while migration and mobile audit blockers remain open. Do not interpret this as permission for destructive DB tests, production payment, provider activation or customer data mutation.
 
 ## 1. Founder-approved product baseline
@@ -2408,3 +2408,13 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 - **Source implementation:** public creator storefront now reads the canonical Page row and supports RLS-backed follow/unfollow; Studio Organization workspace now creates or connects a Page to the existing Studio account, relying on the database owner trigger and RLS. No duplicate identity, Page, wallet or follow system was created.
 - **Source evidence only:** the new UI and grant migration have exact-main read-back. Build, typecheck, browser E2E, pgTAP, migration application, deployed-function parity and physical-device tests have not been run. The source-only Obi gate was expanded but remains unexecuted.
 - **Disposition:** Page/follow and My Seats source gaps are reduced, not certified complete. The remaining 22-step acceptance scope remains open. Do not apply the grant migration or deploy until the approved staging verification path is available.
+
+### Current read-only reconciliation — 2026-12-21 (supersedes stale 20 December counts)
+
+- Live migration ledger: 301 records; latest version `20261220157000`. Canonical Page/follow migration `20261220010000` is present in the live ledger and its tables/policies are present. Do not repeat it.
+- Live Pages state: `pages`, `page_members`, `follows` all exist with RLS enabled and expected policies; current row counts are zero. Source now has a public Page read/follow adapter and Studio Page create/connect UI.
+- Live ticket projection: `user_ticket_entitlements` is a security-invoker view unioning screening and live ticket rows. Pass API and dashboard source already consume it.
+- Client grants on Page/follow tables and the entitlement view are broader than the intended least-privilege contract. Forward migration `20261221100000` narrows grants but is source-only and NOT applied.
+- Current provider read-back: Paystack, Stripe, Flutterwave and Mobile Money disabled/non-live; Paystack unhealthy. Resend disabled/non-live/unhealthy.
+- Latest implementation source commits: public storefront `25a8afd399bedf2a49b435628386ce1c122e7715`; Page manager `609100cfca46e7b300d6af492dd8b8fa3d5b1db4`; Studio integration `9492811424bef0ca3b0a236e7e71662ab961eb04`; manager recovery `e095b1fc9c03dcafcb542df495c55e5dd1bd5c86`; grant migration `f4b255af5a1a1cb439b3f99a0e9fa704d369918e`; source gate `11563e1086889ae006c730c69a2d3566c7a6b7f2`.
+- These are source and read-only database findings, not T2/T4/T5 acceptance. No migration, provider, function, payment, deployment or device operation was performed.
