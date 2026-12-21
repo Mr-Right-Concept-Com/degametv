@@ -7,6 +7,8 @@ const uuid = z.string().uuid();
 const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("create"), title:z.string().trim().min(3).max(160), slug:z.string().regex(/^[a-z0-9]+([a-z0-9-]*[a-z0-9])?$/), description:z.string().max(8000).default(""), rules:z.record(z.unknown()).default({}), challengeType:z.enum(["individual","team","open_submission","bracket","judged"]), visibility:z.enum(["public","unlisted","private"]).default("public"), pageId:uuid.optional(), startsAt:z.string().datetime().optional(), endsAt:z.string().datetime().optional(), judgingEndsAt:z.string().datetime().optional(), entryLimit:z.number().int().positive().optional(), currency:z.string().regex(/^[A-Z]{3}$/).optional() }).strict(),
   z.object({ action:z.literal("publish"), challengeId:uuid }).strict(),
+  z.object({ action:z.literal("close"), challengeId:uuid }).strict(),
+  z.object({ action:z.literal("start_judging"), challengeId:uuid }).strict(),
   z.object({ action:z.literal("enter"), challengeId:uuid, teamPageId:uuid.optional() }).strict(),
   z.object({ action:z.literal("submit"), challengeId:uuid, entryId:uuid, contentId:uuid.optional(), submissionUrl:z.string().url().max(2048).optional(), description:z.string().max(4000).default("") }).strict().refine(v=>!!v.contentId||!!v.submissionUrl),
   z.object({ action:z.literal("invite_judge"), challengeId:uuid, judgeUserId:uuid }).strict(),
@@ -64,7 +66,7 @@ Deno.serve(async req => {
       await audit(data.id,"challenge",data.id,"challenge.created");
       return reply(201,{success:true,challenge:data});
     }
-    if(input.action==="publish"||input.action==="enter"||input.action==="submit"||input.action==="invite_judge"||input.action==="accept_judge"||input.action==="publish_results"||input.action==="dispute"||input.action==="create_reward") {
+    if(input.action==="publish"||input.action==="close"||input.action==="start_judging"||input.action==="enter"||input.action==="submit"||input.action==="invite_judge"||input.action==="accept_judge"||input.action==="publish_results"||input.action==="dispute"||input.action==="create_reward") {
       const id=input.challengeId;
       const c=await challenge(id);
       if(!c) return reply(404,{error:"Challenge not found."});
@@ -74,6 +76,24 @@ Deno.serve(async req => {
         if(c.status!=="draft") return reply(409,{error:"Only a draft challenge can be published."});
         const {data,error}=await db.from("challenges").update({status:"open",updated_at:new Date().toISOString()}).eq("id",id).eq("status","draft").select("*").single();
         if(error) throw error; await audit(id,"challenge",id,"challenge.published"); return reply(200,{success:true,challenge:data});
+      }
+      if(input.action==="close"){
+        if(!organizer)return reply(403,{error:"Organizer permission required."});
+        if(c.status!=="open")return reply(409,{error:"Only an open challenge can be closed."});
+        const now=new Date().toISOString();
+        const {data,error}=await db.from("challenges").update({status:"closed",updated_at:now}).eq("id",id).eq("status","open").select("*").maybeSingle();
+        if(error)throw error;if(!data)return reply(409,{error:"Challenge state changed; reload and retry."});
+        await audit(id,"challenge",id,"challenge.closed");
+        return reply(200,{success:true,challenge:data});
+      }
+      if(input.action==="start_judging"){
+        if(!organizer)return reply(403,{error:"Organizer permission required."});
+        if(c.status!=="closed")return reply(409,{error:"Only a closed challenge can enter judging."});
+        const now=new Date().toISOString();
+        const {data,error}=await db.from("challenges").update({status:"judging",updated_at:now}).eq("id",id).eq("status","closed").select("*").maybeSingle();
+        if(error)throw error;if(!data)return reply(409,{error:"Challenge state changed; reload and retry."});
+        await audit(id,"challenge",id,"challenge.judging_started");
+        return reply(200,{success:true,challenge:data});
       }
       if(input.action==="enter"){
         if(c.status!=="open"||(c.starts_at&&Date.parse(c.starts_at)>Date.now())||(c.ends_at&&Date.parse(c.ends_at)<=Date.now())) return reply(409,{error:"Challenge is not accepting entries."});
@@ -106,7 +126,7 @@ Deno.serve(async req => {
       if(input.action==="publish_results"){
         if(!organizer)return reply(403,{error:"Organizer permission required."});
         if(c.status!=="judging"&&c.status!=="closed")return reply(409,{error:"Challenge must be closed or judging before results can publish."});
-        const {data:rows,error}=await db.from("challenge_submissions").select("id,entry_id,challenge_scores(score)").eq("challenge_id",id).in("status",["submitted","under_review","accepted"]);
+        const {data:rows,error}=await db.from("challenge_submissions").select("id,entry_id,challenge_scores!inner(score)").eq("challenge_id",id).in("status",["submitted","under_review","accepted"]);
         if(error)throw error;
         const ranked=(rows??[]).map(row=>({entryId:row.entry_id,score:row.challenge_scores.length?row.challenge_scores.reduce((s:number,v:any)=>s+Number(v.score),0)/row.challenge_scores.length:0})).sort((a,b)=>b.score-a.score||a.entryId.localeCompare(b.entryId));
         if(!ranked.length)return reply(409,{error:"No eligible scored submissions exist."});
@@ -115,7 +135,7 @@ Deno.serve(async req => {
         const results=ranked.map((r,i)=>({challenge_id:id,entry_id:r.entryId,rank:i+1,aggregate_score:r.score,decision:i===0?"winner":i===1?"runner_up":"finalist",published_at:now}));
         const {data,error:insertError}=await db.from("challenge_results").insert(results).select("*");if(insertError)throw insertError;
         const {error:statusError}=await db.from("challenges").update({status:"published",updated_at:now}).eq("id",id);if(statusError)throw statusError;
-        await audit(id,"results",null,"results.published",{count:insert.length});return reply(200,{success:true,results:insert});
+        await audit(id,"results",null,"results.published",{count:(data??[]).length});return reply(200,{success:true,results:data??[]});
       }
       if(input.action==="dispute"){
         const {data:entry,error:entryError}=await db.from("challenge_entries").select("id,entrant_user_id").eq("id",input.entryId).eq("challenge_id",id).maybeSingle();
@@ -133,9 +153,10 @@ Deno.serve(async req => {
       }
     }
     if(input.action==="score"){
-      const {data:submission,error}=await db.from("challenge_submissions").select("id,challenge_id").eq("id",input.submissionId).maybeSingle();if(error)throw error;if(!submission)return reply(404,{error:"Submission not found."});
+      const {data:submission,error}=await db.from("challenge_submissions").select("id,challenge_id,challenge_entries!inner(entrant_user_id)").eq("id",input.submissionId).maybeSingle();if(error)throw error;if(!submission)return reply(404,{error:"Submission not found."});
       const c=await challenge(submission.challenge_id);if(!c)return reply(404,{error:"Challenge not found."});
       const {data:judge,error:judgeError}=await db.from("challenge_judges").select("id").eq("challenge_id",c.id).eq("judge_user_id",user.id).eq("status","accepted").maybeSingle();if(judgeError)throw judgeError;
+      if(submission.challenge_entries?.entrant_user_id===user.id)return reply(403,{error:"Entrants cannot score their own submission."});
       if(!judge&&!await isOrganizer(c))return reply(403,{error:"Accepted judge or organizer permission required."});
       if(c.status!=="judging")return reply(409,{error:"Challenge is not in judging state."});
       const {data,error:upsertError}=await db.from("challenge_scores").upsert({submission_id:input.submissionId,judge_user_id:user.id,score:input.score,rubric:input.rubric,feedback:input.feedback},{onConflict:"submission_id,judge_user_id"}).select("*").single();
