@@ -14,14 +14,15 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
   useEffect(() => {
     const timers = timersRef.current;
     const channel = supabase.channel(`reactions:${screeningId}`)
-      .on('broadcast', { event: 'reaction' }, (payload) => {
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'live_reactions', filter: `screening_id=eq.${screeningId}` }, (payload) => {
+        const row = payload.new as { id?: unknown; emoji?: unknown };
         const r: Reaction = {
-          id: crypto.randomUUID(),
-          emoji: typeof payload.payload?.emoji === 'string' && EMOJIS.includes(payload.payload.emoji) ? payload.payload.emoji : '',
+          id: typeof row.id === 'string' ? row.id : '',
+          emoji: typeof row.emoji === 'string' && EMOJIS.includes(row.emoji) ? row.emoji : '',
           x: Math.random() * 80 + 10,
         };
-        if(!r.emoji)return;
-        setFloating(prev => [...prev, r]);
+        if (!r.id || !r.emoji) return;
+        setFloating(prev => prev.some(item => item.id === r.id) ? prev : [...prev, r]);
         const timer=setTimeout(() => {setFloating(prev => prev.filter(p => p.id !== r.id));timersRef.current.delete(r.id);},3000);
         timersRef.current.set(r.id,timer);
       })
@@ -45,16 +46,8 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
         return;
       }
 
-      const status = await channel.send({
-        type: 'broadcast',
-        event: 'reaction',
-        payload: { emoji },
-      });
-      if (status !== 'ok') {
-        // The durable reaction remains available to the canonical feed; realtime
-        // animation is best-effort and must not be treated as the source of truth.
-        console.warn('Live reaction was saved but its realtime animation was unavailable.');
-      }
+      // The committed row is the only source for the animation. Do not accept
+      // client-authored broadcasts, which can be forged without passing table RLS.
     } catch {
       console.warn('Live reaction could not be submitted.');
     }
