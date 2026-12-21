@@ -191,6 +191,41 @@ test.describe("J16 challenge lifecycle — authenticated staging E2E", () => {
     expect(digitalRetry.status, JSON.stringify(digitalRetry.body)).toBe(200);
     expect(digitalRetry.body.rewardResult.already_fulfilled).toBe(true);
 
+    const digitalReversed = await call(request, organizerToken!, {
+      action: "reverse_reward", challengeId, rewardId: digitalRewardId,
+      reason: "Revoke digital reward access after cancellation.",
+      disposition: "digital_access_revoked", operationalReference: `e2e-revoke-${suffix}`,
+    });
+    expect(digitalReversed.status, JSON.stringify(digitalReversed.body)).toBe(200);
+    expect(digitalReversed.body.rewardResult.already_reversed).toBe(false);
+    const digitalReversedRetry = await call(request, organizerToken!, {
+      action: "reverse_reward", challengeId, rewardId: digitalRewardId,
+      reason: "Revoke digital reward access after cancellation.",
+      disposition: "digital_access_revoked", operationalReference: `e2e-revoke-${suffix}`,
+    });
+    expect(digitalReversedRetry.status, JSON.stringify(digitalReversedRetry.body)).toBe(200);
+    expect(digitalReversedRetry.body.rewardResult.already_reversed).toBe(true);
+
+    const physicalReward = await call(request, organizerToken!, {
+      action: "create_reward", challengeId, entryId, rewardType: "physical",
+      description: "J16 E2E physical reward return.",
+    });
+    expect(physicalReward.status, JSON.stringify(physicalReward.body)).toBe(201);
+    const physicalRewardId = physicalReward.body.reward.id as string;
+    const physicalFulfilled = await call(request, organizerToken!, {
+      action: "fulfill_reward", challengeId, rewardId: physicalRewardId,
+      fulfillmentReference: `e2e-physical-delivery-${suffix}`,
+      fulfillmentNote: "Physical reward delivered to the staging recipient.",
+    });
+    expect(physicalFulfilled.status, JSON.stringify(physicalFulfilled.body)).toBe(200);
+    const physicalReversed = await call(request, organizerToken!, {
+      action: "reverse_reward", challengeId, rewardId: physicalRewardId,
+      reason: "Physical item return inspected and confirmed.",
+      disposition: "return_confirmed", operationalReference: `e2e-return-${suffix}`,
+    });
+    expect(physicalReversed.status, JSON.stringify(physicalReversed.body)).toBe(200);
+    expect(physicalReversed.body.rewardResult.already_reversed).toBe(false);
+
     const pointsReward = await call(request, organizerToken!, {
       action: "create_reward", challengeId, entryId, rewardType: "loyalty_points", points: 50,
       description: "J16 E2E loyalty points reward.",
