@@ -22,6 +22,18 @@ test.describe("J16 challenge lifecycle security boundary", () => {
     expect([400, 401]).toContain(response.status());
   });
 
+  test("rejects unauthenticated wallet reward fulfillment and reversal", async ({ request }) => {
+    test.skip(!endpoint, "Requires the configured local/staging Supabase URL.");
+    for (const data of [
+      { action: "fulfill_reward", challengeId: "00000000-0000-4000-8000-000000000001", rewardId: "00000000-0000-4000-8000-000000000002" },
+      { action: "reverse_reward", challengeId: "00000000-0000-4000-8000-000000000001", rewardId: "00000000-0000-4000-8000-000000000002", reason: "Unauthorized reversal attempt" },
+    ]) {
+      const response = await request.post(endpoint!, { data });
+      expect(response.status()).toBe(401);
+      expect(await response.json()).toEqual({ error: "Authentication required." });
+    }
+  });
+
   test("does not expose lifecycle actions through non-POST methods", async ({ request }) => {
     test.skip(!endpoint, "Requires the configured local/staging Supabase URL.");
     const response = await request.get(endpoint!);
