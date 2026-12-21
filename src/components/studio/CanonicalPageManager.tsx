@@ -39,18 +39,21 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [form, setForm] = useState({ handle: "", display_name: "", page_type: "studio" as PageRecord["page_type"], description: "" });
 
   const load = useCallback(async () => {
     if (!user?.id || !studioAccountId) { setPage(null); setUnlinkedPages([]); setLoading(false); return; }
     setLoading(true);
     setError("");
+    setLoadFailed(false);
     const [linked, unlinked] = await Promise.all([
       db.from("pages").select(PAGE_COLUMNS).eq("studio_account_id", studioAccountId).is("archived_at", null).maybeSingle(),
       db.from("pages").select(PAGE_COLUMNS).eq("owner_user_id", user.id).is("studio_account_id", null).is("archived_at", null).order("created_at", { ascending: true }),
     ]);
     if (linked.error || unlinked.error) {
       setError("Canonical Page records could not be loaded. Check the Page permissions and retry.");
+      setLoadFailed(true);
       setPage(null);
       setUnlinkedPages([]);
     } else {
@@ -109,6 +112,8 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
       }
       setPage(data as PageRecord);
       setUnlinkedPages((rows) => rows.filter((row) => row.id !== candidate.id));
+    } catch {
+      setError("The Page could not be connected. Please retry.");
     } finally {
       setSaving(false);
     }
@@ -139,7 +144,7 @@ export function CanonicalPageManager({ studioAccountId }: { studioAccountId: str
           </div>)}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>}
-        {!loading && !page && unlinkedPages.length === 0 && <form className="grid gap-3 sm:grid-cols-2" onSubmit={createPage}>
+        {!loading && !loadFailed && !page && unlinkedPages.length === 0 && <form className="grid gap-3 sm:grid-cols-2" onSubmit={createPage}>
           <div className="space-y-1"><Label htmlFor="canonical-page-name">Page name</Label><Input id="canonical-page-name" required maxLength={160} value={form.display_name} onChange={(e) => setForm((v) => ({ ...v, display_name: e.target.value }))} placeholder="Your organisation or creator name" /></div>
           <div className="space-y-1"><Label htmlFor="canonical-page-handle">Public handle</Label><Input id="canonical-page-handle" required maxLength={80} value={form.handle} onChange={(e) => setForm((v) => ({ ...v, handle: e.target.value }))} placeholder="your-page" autoCapitalize="none" /></div>
           <div className="space-y-1"><Label htmlFor="canonical-page-type">Page type</Label><select id="canonical-page-type" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.page_type} onChange={(e) => setForm((v) => ({ ...v, page_type: e.target.value as PageRecord["page_type"] }))}>
