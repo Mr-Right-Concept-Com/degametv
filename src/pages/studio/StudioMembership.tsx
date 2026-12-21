@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { SubscriptionCancelButton } from "@/features/subscriptions/SubscriptionCancelButton";
 
 const planSchema = z.object({
   id: z.string().uuid(),
@@ -116,6 +117,7 @@ export default function StudioMembership() {
                 <p className="text-sm text-muted-foreground">Current period: {new Date(activeEntitlement.current_period_start).toLocaleDateString()} – {new Date(activeEntitlement.current_period_end).toLocaleDateString()}</p>
                 {activeEntitlement.cancel_at && <p className="text-sm text-amber-600">Cancellation is scheduled for {new Date(activeEntitlement.cancel_at).toLocaleDateString()}.</p>}
                 {activeEntitlement.cancelled_at && <p className="text-sm text-muted-foreground">Cancelled {new Date(activeEntitlement.cancelled_at).toLocaleDateString()}.</p>}
+                {!activeEntitlement.cancel_at && <SubscriptionCancelButton client={supabase} subscriptionId={activeEntitlement.id} onCancelled={() => setReloadKey(value => value + 1)} />}
               </> : <p className="text-sm text-muted-foreground">No active or trial membership entitlement was returned for this account.</p>}
               {subscriptions.filter(item => item.status !== "active" && item.status !== "trial").map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm"><span>{planById.get(item.plan_id)?.name || "Previous plan"}</span><Badge variant="secondary">{statusLabel[item.status]}</Badge></div>)}
             </CardContent>
@@ -129,7 +131,7 @@ export default function StudioMembership() {
             })}</div>}
           </section>
 
-          <Card><CardHeader><CardTitle>Renewal and cancellation</CardTitle><CardDescription>Financial lifecycle actions require a verified provider-independent billing command.</CardDescription></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">This account can display the authoritative subscription status, period and scheduled cancellation. The current backend exposes no user-scoped renewal or cancellation command, so this screen will not claim a change was submitted.</p><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setLifecycleNotice("No cancellation request was submitted. The account remains unchanged because a verified cancellation endpoint is not available.")}>Review cancellation</Button><Button variant="outline" onClick={() => setLifecycleNotice("No renewal or purchase was submitted. A supported billing provider and server-side confirmation flow are not currently available.")}>Review renewal</Button><Button size="icon" variant="ghost" aria-label="Refresh membership status" onClick={() => setReloadKey(value => value + 1)}><RefreshCw className="h-4 w-4" /></Button></div>{lifecycleNotice && <p role="status" className="rounded-lg border p-3 text-sm">{lifecycleNotice}</p>}<p className="text-xs text-amber-600">Checkout is unavailable while no approved billing provider is configured. No payment, renewal, cancellation or upgrade has been attempted.</p></CardContent></Card>
+          <Card><CardHeader><CardTitle>Renewal and cancellation</CardTitle><CardDescription>Financial lifecycle actions require a verified provider-independent billing command.</CardDescription></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">This account can display the authoritative subscription status, period and scheduled cancellation. Cancellation is available through the authenticated subscription lifecycle. New purchases and renewals remain unavailable until an approved billing provider is configured and confirmed.</p><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setLifecycleNotice(activeEntitlement ? "Use the cancellation control above to schedule cancellation at the end of the current period." : "There is no active subscription to cancel.")}>Review cancellation</Button><Button variant="outline" onClick={() => setLifecycleNotice("No renewal or purchase was submitted. A supported billing provider and server-side confirmation flow are not currently available.")}>Review renewal</Button><Button size="icon" variant="ghost" aria-label="Refresh membership status" onClick={() => setReloadKey(value => value + 1)}><RefreshCw className="h-4 w-4" /></Button></div>{lifecycleNotice && <p role="status" className="rounded-lg border p-3 text-sm">{lifecycleNotice}</p>}<p className="text-xs text-amber-600">Checkout is unavailable while no approved billing provider is configured. No payment, renewal, cancellation or upgrade has been attempted.</p></CardContent></Card>
         </>}
       </div>
     </StudioLayout>
