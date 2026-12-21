@@ -286,6 +286,7 @@ export default function StudioLive() {
   return (
     <StudioLayout title="Go Live" description="Prepare your broadcast and check your devices. Public broadcasting remains unavailable until DeGame first-party media plane is deployed.">
       <LiveDevicePreflight />
+      <LiveSessionWorkspace />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card>
