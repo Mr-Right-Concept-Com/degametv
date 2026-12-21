@@ -1,8 +1,11 @@
 import type { Config } from "tailwindcss";
+import { createRequire } from "node:module";
+
+const loadModule = createRequire(import.meta.url);
 
 import { radius } from "./lib/radius";
 
-const { hairlineWidth } = require("nativewind/theme");
+const { hairlineWidth } = loadModule("nativewind/theme") as { hairlineWidth: () => number };
 
 const semantic = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -11,7 +14,7 @@ export default {
   // Must stay "class": with the default "media", NativeWind's web startup colorScheme.set throws → blank screen.
   // Switch schemes with colorScheme.set from nativewind; never change this flag.
   darkMode: "class",
-  presets: [require("nativewind/preset")],
+  presets: [loadModule("nativewind/preset") as NonNullable<Config["presets"]>[number]],
   theme: {
     extend: {
       colors: {

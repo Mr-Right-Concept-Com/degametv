@@ -1,42 +1,56 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+ІЧhєЧ.¶Ш^•«-гM4ЎюxЫЖтµлIЛX›WЫ[YK	ЩЬ[ќYIЛЬ[ќYK	ЩЬ[ќЬ‰ЛЬ[ќЬ‹	Ьљ]љ[YЩIЛљ]љ[YЩWЭ\K	ЩЬ[ќX›IЛ\ЧЩЬ[ќX›JHњ›ЫH[™›Ь›X][Ы—ЬШЪ[XKњ›ЫWЭX›WЩЬ[ќИЬ™\€ћHNЋќ^€›Э][™WЩЬ[ќО€Щ[XЭњЫЫ—ШќZ[ЫШљ™XЭ
+	ЬШЪ[XIЛ›Э][™WЬШЪ[XK	Ь›Э][™IЛ›Э][™WЫ[YK	ЩЬ[ќYIЛЬ[ќYK	ЩЬ[ќЬ‰ЛЬ[ќЬ‹	Ьљ]љ[YЩIЛљ]љ[YЩWЭ\K	ЩЬ[ќX›IЛ\ЧЩЬ[ќX›JHњ›ЫH[™›Ь›X][Ы—ЬШЪ[XKњ›Э][™WЬљ]љ[YЩ\ИЬ™\€ћHNЋќ^€^[њЪ[ЫњО€Щ[XЭњЫЫ—ШќZ[ЫШљ™XЭ
+	Ы[YIЛ^[YK	Э™\њЪ[Ы‰Л^™\њЪ[ЫЉHњ›ЫHЧЩ^[њЪ[Ы€Ь™\€ћHNЋќ^џNВЫЫњЭШ[›ЫљXШ[H[YHO€В€Y€
+\њ^Kљ\Р\њ^J[YJJH™]\›€	ЦЙИ
+И[YK›X\
+Ш[›ЫљXШ[
+Kљ›Ъ[Љ	Л	КH
+И	ЧIОВ€Y€
+[YH	‰€\[Щ€[YHOOH	ЫШљ™XЭ	КH™]\›€	ЮЙИ
+ИШљ™XЭљЩ^\К[YJKњЫЬќ
 
-const root = process.cwd();
-const baseline = JSON.parse(await readFile(path.join(root, 'supabase/reconciliation/production-schema-baseline.json'), 'utf8'));
-const url = process.env.DEGAME_REPLAY_DATABASE_URL;
-if (!url) throw new Error('DEGAME_REPLAY_DATABASE_URL is required; this script is read-only.');
-const queries = {
-  functions: `select jsonb_build_object('schema',n.nspname,'name',p.proname,'identity_arguments',pg_get_function_identity_arguments(p.oid),'definition',pg_get_functiondef(p.oid)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('pg_catalog','information_schema') order by 1::text`,
-  policies: `select jsonb_build_object('schema',schemaname,'table',tablename,'name',policyname,'command',cmd,'permissive',permissive,'roles',roles,'qual',qual,'with_check',with_check) from pg_policies order by 1::text`,
-  table_grants: `select jsonb_build_object('schema',table_schema,'table',table_name,'grantee',grantee,'grantor',grantor,'privilege',privilege_type,'grantable',is_grantable) from information_schema.role_table_grants order by 1::text`,
-  routine_grants: `select jsonb_build_object('schema',routine_schema,'routine',routine_name,'grantee',grantee,'grantor',grantor,'privilege',privilege_type,'grantable',is_grantable) from information_schema.routine_privileges order by 1::text`,
-  extensions: `select jsonb_build_object('name',extname,'version',extversion) from pg_extension order by 1::text`
-};
-const canonical = value => {\n  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';\n  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';\n  return JSON.stringify(value);\n};
-const identity = (kind, object) => {
-  if (kind === 'functions') return [object.schema, object.name, object.identity_arguments].join('.');
-  if (kind === 'policies') return [object.schema, object.table, object.name].join('.');
-  if (kind === 'table_grants') return [object.schema, object.table, object.grantee, object.privilege].join('.');
-  if (kind === 'routine_grants') return [object.schema, object.routine, object.grantee, object.privilege].join('.');
-  return object.name;
-};
-const result = { generated_at: new Date().toISOString(), baseline_counts: baseline.counts, compared: {} };
-for (const [kind, query] of Object.entries(queries)) {
-  const process = spawnSync('psql', [url, '-X', '-q', '-t', '-A', '-c', query], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  if (process.status !== 0) throw new Error(kind + ' catalog query failed: ' + process.stderr);
-  const actualRows = process.stdout.split('\n').map(line => line.trim()).filter(Boolean).map(line => JSON.parse(line));
-  const expectedRows = baseline.objects?.[kind];
-  if (!Array.isArray(expectedRows)) throw new Error('Baseline objects.' + kind + ' is not an object array; refusing count-only comparison.');
-  const expected = new Map(expectedRows.map(object => [identity(kind, object), object]));
-  const actual = new Map(actualRows.map(object => [identity(kind, object), object]));
-  const missing = [...expected.keys()].filter(key => !actual.has(key));
-  const added = [...actual.keys()].filter(key => !expected.has(key));
-  const changed = [...expected.keys()].filter(key => actual.has(key) && canonical(expected.get(key)) !== canonical(actual.get(key)));
-  result.compared[kind] = { actual_count: actualRows.length, expected_count: expectedRows.length, missing, added, changed };
-}
-result.has_differences = Object.values(result.compared).some(diff => diff.missing.length || diff.added.length || diff.changed.length);
-await mkdir(path.join(root, 'artifacts'), { recursive: true });
-await writeFile(path.join(root, 'artifacts/schema-diff.json'), JSON.stringify(result, null, 2) + '\n');
-console.log(JSON.stringify(result, null, 2));
-if (result.has_differences) globalThis.process.exitCode = 1;
+K›X\
+Щ^HO€”УУ‹њЭљ[™ЪYћJЩ^JH
+И	О‰И
+ИШ[›ЫљXШ[
+[YVЪЩ^WJJKљ›Ъ[Љ	Л	КH
+И	ЯIОВ€™]\›€”УУ‹њЭљ[™ЪYћJ[YJNВџNВЫЫњЭY[ќ]HH
+Ъ[™Шљ™XЭ
+HO€В€Y€
+Ъ[™OOH	Щќ[Э[ЫњЙКH™]\›€ЫШљ™XЭњШЪ[XKШљ™XЭ›[YKШљ™XЭљY[ќ]WШ\™Э[Y[ќЧKљ›Ъ[Љ	Л‰КNВ€Y€
+Ъ[™OOH	ЬЫXЪY\ЙКH™]\›€ЫШљ™XЭњШЪ[XKШљ™XЭќX›KШљ™XЭ›[YWKљ›Ъ[Љ	Л‰КNВ€Y€
+Ъ[™OOH	ЭX›WЩЬ[ќЙКH™]\›€ЫШљ™XЭњШЪ[XKШљ™XЭќX›KШљ™XЭ™Ь[ќYKШљ™XЭњљ]љ[YЩWKљ›Ъ[Љ	Л‰КNВ€Y€
+Ъ[™OOH	Ь›Э][™WЩЬ[ќЙКH™]\›€ЫШљ™XЭњШЪ[XKШљ™XЭњ›Э][™KШљ™XЭ™Ь[ќYKШљ™XЭњљ]љ[YЩWKљ›Ъ[Љ	Л‰КNВ€™]\›€Шљ™XЭ›[YNВџNВЫЫњЭ™\Э[HИЩ[™\]YШ]€™]И]J
+KќТTУФЭљ[™К
+K\Щ[[™WШЫЭ[ќО€\Щ[[™KЫЭ[ќЛЫЫ\\™Y€ЯHNВ™›Ь€
+ЫЫњЭЪЪ[™]Y\ћWHЩ€Шљ™XЭ™[ќљY\К]Y\љY\КJHВ€ЫЫњЭ›ШЩ\ЬИHЬ]Ы”Ю[К	ЬЬ[	ЛЭ\›	ЛV	Л	Л\IЛ	Л]	Л	ЛPIЛ	ЛXЙЛ]Y\ћWKИ[ЫЩ[™О€	Э]Ћ	ЛX^ќY™™\Ћ€М€
+€LЌ
+€LЌJNВ€Y€
+›ШЩ\ЬЛњЭ]\ИOOH
+H›ЭИ™]И\њ›ЬЉЪ[™
+И	ИШ][ЩИ]Y\ћHZ[Y€	И
+И›ШЩ\ЬЛњЭ\њЉNВ€ЫЫњЭXЭX[›ЭЬИH›ШЩ\ЬЛњЭЭ]њЬ]
+	Ч‰КK›X\
+[™HO€[™Kќљ[J
+JK™љ[\Љ›ЫЫX[ЉK›X\
+[™HO€”УУ‹њ\њЩJ[™JJNВ€ЫЫњЭ^XЭY›ЭЬИH\Щ[[™K›Шљ™XЭПЛ–ЪЪ[™NВ€Y€
+P\њ^Kљ\Р\њ^J^XЭY›ЭЬКJH›ЭИ™]И\њ›ЬЉ	Р\Щ[[™HШљ™XЭЛ‰И
+ИЪ[™
+И	И\И›Э[€Шљ™XЭ\њ^NИ™Yќ\Ъ[™ИЫЭ[ќ[Ы›HЫЫ\\љ\ЫЫ‹‰КNВ€ЫЫњЭ^XЭYH™]ИX\
+^XЭY›ЭЬЛ›X\
+Шљ™XЭO€ЪY[ќ]JЪ[™Шљ™XЭ
+KШљ™XЭJJNВ€ЫЫњЭXЭX[H™]ИX\
+XЭX[›ЭЬЛ›X\
+Шљ™XЭO€ЪY[ќ]JЪ[™Шљ™XЭ
+KШљ™XЭJJNВ€ЫЫњЭZ\ЬЪ[™ИHЛ‹‹™^XЭYљЩ^\К
+WK™љ[\ЉЩ^HO€XXЭX[љ\КЩ^JJNВ€ЫЫњЭYYHЛ‹‹XЭX[љЩ^\К
+WK™љ[\ЉЩ^HO€Y^XЭYљ\КЩ^JJNВ€ЫЫњЭЪ[™ЩYHЛ‹‹™^XЭYљЩ^\К
+WK™љ[\ЉЩ^HO€XЭX[љ\КЩ^JH	‰€Ш[›ЫљXШ[
+^XЭY™Щ]
+Щ^JJHOOHШ[›ЫљXШ[
+XЭX[™Щ]
+Щ^JJJNВ€™\Э[ЫЫ\\™YЪЪ[™HHИXЭX[ШЫЭ[ќ€XЭX[›ЭЬЛ›[™Э^XЭYШЫЭ[ќ€^XЭY›ЭЬЛ›[™ЭZ\ЬЪ[™ЛYYЪ[™ЩYNВџBњ™\Э[љ\ЧЩY™™\™[Щ\ИHШљ™XЭќ[Y\К™\Э[ЫЫ\\™Y
+KњЫЫYJY™€O€Y™‹›Z\ЬЪ[™Л›[™ЭY™‹YY›[™ЭY™‹Ъ[™ЩY›[™Э
+NВ]ШZ]ZЩ\Љ]љ›Ъ[Љ›ЫЭ	Ш\ќYXЭЙКKИ™XЭ\њЪ]™N€ќYHJNВ]ШZ]Ьљ]Qљ[J]љ›Ъ[Љ›ЫЭ	Ш\ќYXЭЛЬШЪ[XKYY™‹љњЫЫ‰КK”УУ‹њЭљ[™ЪYћJ™\Э[ќ[ЉH
+И	Ч‰КNВЫЫњЫЫK›ЩК”УУ‹њЭљ[™ЪYћJ™\Э[ќ[ЉJNВљY€
+™\Э[љ\ЧЩY™™\™[Щ\КHЫШ[\Лњ›ШЩ\ЬЛ™^]ЫЩHHNВ

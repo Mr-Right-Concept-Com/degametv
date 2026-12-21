@@ -1,47 +1,24 @@
-/** SOURCE-COMPLETE / AWAITING-RUNTIME-EVIDENCE. Not executed in this source batch. */
-import type { ServiceProviderRuntimeConfig } from "../service-provider-fabric.ts";
-import { ProviderAdapterError } from "./runtime.ts";
-import { getFxQuote } from "./fx.ts";
-import { executeCdnOperation } from "./cdn.ts";
-import { requestDrmLicense } from "./drm.ts";
-import { sendSms } from "./sms.ts";
-import { sendPush } from "./push.ts";
-import { locateIp } from "./geolocation.ts";
-import { ingestAnalyticsEvent } from "./analytics.ts";
-
-const config=(overrides:Partial<ServiceProviderRuntimeConfig>={}):ServiceProviderRuntimeConfig=>({
- id:"test",capability:"fx_rates",provider_key:"configurable",enabled:true,is_live:false,priority:1,
- health_status:"healthy",base_url:"https://provider.invalid",endpoints:{
-  quote:{path:"/quote",method:"POST",auth_header:"Authorization",auth_scheme:"Bearer"},
-  purge:{path:"/purge",method:"POST",auth_header:"Authorization"},
-  signed_url:{path:"/signed",method:"POST",auth_header:"Authorization"},
-  license:{path:"/license",method:"POST",auth_header:"Authorization"},
-  send:{path:"/send",method:"POST",auth_header:"Authorization"},
-  lookup:{path:"/lookup",method:"POST",auth_header:"Authorization"},
-  ingest:{path:"/ingest",method:"POST",auth_header:"Authorization"},
- },settings:{response_fields:{base:"base",quote:"quote",rate:"rate",purge_id:"id",url:"url",license_token:"token",message_id:"id",status:"status",country_code:"country",accepted:"accepted"},idempotency_header:"Idempotency-Key"},
- credential:"vault-runtime-secret",...overrides,
-});
-const operations=[
- (c:ServiceProviderRuntimeConfig)=>getFxQuote(c,"USD","NGN"),
- (c:ServiceProviderRuntimeConfig)=>executeCdnOperation(c,"purge",{}),
- (c:ServiceProviderRuntimeConfig)=>requestDrmLicense(c,{entitlementAuthorized:true}),
- (c:ServiceProviderRuntimeConfig)=>sendSms(c,{},"idempotency"),
- (c:ServiceProviderRuntimeConfig)=>sendPush(c,{}),
- (c:ServiceProviderRuntimeConfig)=>locateIp(c,"203.0.113.1"),
- (c:ServiceProviderRuntimeConfig)=>ingestAnalyticsEvent(c,{event:"test"}),
-];
-for(const [index,operation] of operations.entries()){
- Deno.test("adapter "+index+" fails closed when provider is disabled",async()=>{
-  try{await operation(config({enabled:false}));throw new Error("Expected provider rejection.");}
-  catch(error){if(!(error instanceof ProviderAdapterError)||error.status!==503||error.code!=="PROVIDER_DISABLED")throw error;}
- });
- Deno.test("adapter "+index+" rejects missing Vault credential",async()=>{
-  try{await operation(config({credential:""}));throw new Error("Expected missing-secret rejection.");}
-  catch(error){if(!(error instanceof ProviderAdapterError)||error.status!==503||error.code!=="PROVIDER_NOT_CONFIGURED")throw error;}
- });
- Deno.test("adapter "+index+" rejects missing API base URL",async()=>{
-  try{await operation(config({base_url:null}));throw new Error("Expected missing-base-url rejection.");}
-  catch(error){if(!(error instanceof ProviderAdapterError)||error.status!==503||error.code!=="PROVIDER_NOT_CONFIGURED")throw error;}
- });
-}
+ІЧhєЧ.¶Ш^•«-гM4Ўю5ЫFтµлЬќ\HИЩ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYИHњ›ЫH‹‹‹ЬЩ\ќљXЩK\›ЭљY\‹YXњљXЛќИЋВљ[\ЬќИ›ЭљY\ђY\\‘\њ›Ь€Hњ›ЫH‹‹Ьќ[ќ[YKќИЋВљ[\ЬќИЩ]ћ][ЭHHњ›ЫH‹‹ЩћќИЋВљ[\ЬќИ^XЭ]PЩ“Ь\][Ы€Hњ›ЫH‹‹ШЩ‹ќИЋВљ[\ЬќИ™\]Y\Э›SXЩ[њЩHHњ›ЫH‹‹Щ›KќИЋВљ[\ЬќИЩ[™Ы\ИHњ›ЫH‹‹ЬЫ\ЛќИЋВљ[\ЬќИЩ[™\ЪHњ›ЫH‹‹Ь\ЪќИЋВљ[\ЬќИШШ]R\Hњ›ЫH‹‹ЩЩ[ЫШШ][Ы‹ќИЋВљ[\ЬќИ[™Щ\Э[[]XЬС]™[ќHњ›ЫH‹‹Ш[[]XЬЛќИЋВ‚ЫЫњЭЫЫ™љYПJЭ™\њљY\О”\ќX[Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYПЏ^ЯJN”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYПOЉВ€Y€ќ\Э‹Ш\Xљ[]N€™ћЬ]\И‹›ЭљY\—ЪЩ^N€ЫЫ™љYЭ\X›H‹[X›YќќYK\ЧЫ]™N™[ЩKљ[Ьљ]NЊK€X[ЬЭ]\О€љX[H‹\ЩWЭ\›€љО‹ЛЬ›ЭљY\‹љ[ќ[Y‹[™Ъ[ќОћВ€][ЭNћЬ]€‹Ь][ЭH‹Y]Щ€”ФХ‹]]ЪXY\Ћ€ђ]]Ьљ^][Ы€‹]]ЬШЪ[YN€ђ™X\™\€џK€\™ЩNћЬ]€‹Ь\™ЩH‹Y]Щ€”ФХ‹]]ЪXY\Ћ€ђ]]Ьљ^][Ы€џK€ЪYЫ™YЭ\›ћЬ]€‹ЬЪYЫ™Y‹Y]Щ€”ФХ‹]]ЪXY\Ћ€ђ]]Ьљ^][Ы€џK€XЩ[њЩNћЬ]€‹ЫXЩ[њЩH‹Y]Щ€”ФХ‹]]ЪXY\Ћ€ђ]]Ьљ^][Ы€џK€Щ[™ћЬ]€‹ЬЩ[™‹Y]Щ€”ФХ‹]]ЪXY\Ћ€ђ]]Ьљ^][Ы€џK€ЫЪЭ\ћЬ]€‹ЫЫЪЭ\‹Y]Щ€”ФХ‹]]ЪXY\Ћ€ђ]]Ьљ^][Ы€џK€[™Щ\ЭћЬ]€‹Ъ[™Щ\Э‹Y]Щ€”ФХ‹]]ЪXY\Ћ€ђ]]Ьљ^][Ы€џK€KЩ][™ЬОћЬ™\ЬЫњЩWЩљY[ОћШ\ЩN€\ЩH‹][ЭN€њ][ЭH‹]N€њ]H‹\™ЩWЪY€љY‹\›€ќ\›‹XЩ[њЩWЭЪЩ[Ћ€ќЪЩ[€‹Y\ЬШYЩWЪY€љY‹Э]\О€њЭ]\И‹ЫЭ[ќћWШЫЩN€ЫЭ[ќћH‹XШЩ\Y€XШЩ\YџKY[\Э[ЮWЪXY\Ћ€’Y[\Э[ЮKRЩ^HџK€Ь™Y[ќX[€ќ][\ќ[ќ[YK\ЩXЬ™]‹‹‹›Э™\њљY\ЛџJNВЫЫњЭЬ\][ЫњПVВ€
+О”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYКOO™Щ]ћ][ЭJЛ•TС‹“‘У€ЉK€
+О”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYКOO™^XЭ]PЩ“Ь\][ЫЉЛњ\™ЩH‹ЯJK€
+О”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYКOOњ™\]Y\Э›SXЩ[њЩJЛЩ[ќ][Y[ќ]]Ьљ^™YќќY_JK€
+О”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYКOOњЩ[™Ы\КЛЯKљY[\Э[ЮHЉK€
+О”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYКOOњЩ[™\Ъ
+ЛЯKљY[\Э[ЮHЉK€
+О”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYКOO›ШШ]R\
+ЛЊЊЛЊЊLLЛЊHЉK€
+О”Щ\ќљXЩT›ЭљY\”ќ[ќ[YPЫЫ™љYКOOљ[™Щ\Э[[]XЬС]™[ќ
+ЛЩ]™[ќ€ќ\ЭџJK—NВ™›ЬЉЫЫњЭЪ[™^Ь\][Ы—HЩ€Ь\][ЫњЛ™[ќљY\К
+J^В€[›Лќ\Э
+Y\\€ЉЪ[™^
+И€Z[ИЫЬЩYЪ[€›ЭљY\€\И\ШX›Y‹\Ю[К
+OOћВ€ћ^Ш]ШZ]Ь\][ЫЉЫЫ™љYКЩ[X›Y™[Щ_JJNЭ›ЭИ™]И\њ›ЬЉ‘^XЭY›ЭљY\€™Z™XЭ[Ы‹€ЉNЯB€Ш]Ъ
+\њ›ЬЉ^ЪYЉJ\њ›Ь€[њЭ[Щ[Щ€›ЭљY\ђY\\‘\њ›ЬЉ_\њ›Ь‹њЭ]\ИOOMLЯ\њ›Ь‹ЫЩHOOH”“Х’QT—СTРP“QЉ]›ЭИ\њ›ЬЋЯB€JNВ€[›Лќ\Э
+Y\\€ЉЪ[™^
+И€™Z™XЭИZ\ЬЪ[™И][Ь™Y[ќX[‹\Ю[К
+OOћВ€ћ^Ш]ШZ]Ь\][ЫЉЫЫ™љYКШЬ™Y[ќX[€€џJJNЭ›ЭИ™]И\њ›ЬЉ‘^XЭYZ\ЬЪ[™Л\ЩXЬ™]™Z™XЭ[Ы‹€ЉNЯB€Ш]Ъ
+\њ›ЬЉ^ЪYЉJ\њ›Ь€[њЭ[Щ[Щ€›ЭљY\ђY\\‘\њ›ЬЉ_\њ›Ь‹њЭ]\ИOOMLЯ\њ›Ь‹ЫЩHOOH”“Х’QT—У“ХРУУ‘’QХT‘QЉ]›ЭИ\њ›ЬЋЯB€JNВ€[›Лќ\Э
+Y\\€ЉЪ[™^
+И€™Z™XЭИZ\ЬЪ[™ИTH\ЩHT“‹\Ю[К
+OOћВ€ћ^Ш]ШZ]Ь\][ЫЉЫЫ™љYКШ\ЩWЭ\››ќ[JJNЭ›ЭИ™]И\њ›ЬЉ‘^XЭYZ\ЬЪ[™ЛX\ЩK]\›™Z™XЭ[Ы‹€ЉNЯB€Ш]Ъ
+\њ›ЬЉ^ЪYЉJ\њ›Ь€[њЭ[Щ[Щ€›ЭљY\ђY\\‘\њ›ЬЉ_\њ›Ь‹њЭ]\ИOOMLЯ\њ›Ь‹ЫЩHOOH”“Х’QT—У“ХРУУ‘’QХT‘QЉ]›ЭИ\њ›ЬЋЯB€JNВџB

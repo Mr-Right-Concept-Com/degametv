@@ -1,63 +1,40 @@
-import { useHeaderHeight } from "expo-router/react-navigation";
-import { createContext, forwardRef, type ReactNode, useContext, useEffect, useState } from "react";
-import { Animated, type LayoutChangeEvent, Platform } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+²×hº×.¶Ø^•«-ãM4¡ş9÷fòµë]H\ÈÛÛ\ÙYÈ\ÙRXY\’ZYÚÙY\È™\Ü[™ÈH^[™YZYÚ‚˜ÛÛœİS“S‘WĞTˆHMÂ‹ËÈ“ˆİ\ÈHİXÚŞHØÜ›Û˜[YH][[Hš\œİØÜ›Û]™[][™\ˆH˜\ˆH\İ™\İÈ]ZXY\ˆZYÚ‚˜ÛÛœİÙYYYH™]ÈÙXZÔÙ][š[X]Y•˜[YOŠ
+NÂ‚‹ÊŠˆÚ]™\ÈHØÜ›ÛšY]ÉÜÈİXÚŞHXY\œÈH˜\‰ÜÈ›İÛHYÙHÈØÚÈ]
+ÛˆSÔÈˆHØÜ›ÛšY]È[œÈ[™\ˆH˜\ŠKˆ
+‹Â™^Ü[˜İ[ÛˆØÚÕ[™\˜\ŠÈ\™ÙU]HH˜[ÙKÚ[™[ˆNˆÈ\™ÙU]OÎˆ›ÛÛX[ÈÚ[™[ˆ™XXİ›ÙHJHÂˆÛÛœİXY\ˆH\ÙRXY\’ZYÚ
 
-const DockContext = createContext({ dockAt: 0, rest: 0 });
-// iOS 26 bar height once a large title has collapsed; useHeaderHeight keeps reporting the expanded height.
-const INLINE_BAR = 54;
-// RN starts the sticky scroll value at 0 until the first scroll event, but under the bar the list rests at -header height.
-const seeded = new WeakSet<Animated.Value>();
+NÂˆÛÛœİÈÜHH\ÙTØY™P\™XR[œÙ]Ê
+NÂˆËÈ[™›ÚY	ÜÈ˜\ˆ\ÈÜ\]YH[™H\İİ\È™[İÈ]ÛÈ›İÜÈØÚÈ]H\İ	ÜÈİÛˆÜ\™K‚ˆÛÛœİ˜[YHH]›Ü›K“ÔÈOOHš[ÜÈˆÈÈØÚĞ]ˆ\™ÙU]HÈÜ
+ÈS“S‘WĞTˆˆXY\‹™\İˆZXY\ˆHˆÈØÚĞ]ˆ™\İˆNÂˆ™]\›ˆØÚĞÛÛ^”›İšY\ˆ˜[YO^İ˜[Y_OØÚ[™[ŸOÑØÚĞÛÛ^”›İšY\ÂŸB‚\H›ÜÈHÈ™^XY\“^[İ]OÎˆ[X™\ÈÛ“^[İ]ˆ
+Nˆ^[İ]Ú[™ÙQ]™[
+HOˆ›ÚYÈØÜ›Û[š[X]Y˜[YNˆ[š[X]Y•˜[YNÈÚ[™[Îˆ™XXİ›ÙHNÂ‚‹ÊŠ‚ˆ
+ˆİXÚŞRXY\ÛÛ\Û™[›ÜˆHØÜ›ÛšY]Îˆ™XXİ˜]]™IÜÈİÛˆİXÚŞHXY\‹ØÚÙY[™\ˆH˜\ˆ[œİXYÙˆ]Bˆ
+ˆØÜ›ÛšY]ÉÜÈÜˆ]šY\ÈH˜]]™KYš]™[ˆØÜ›Û˜[YKÛÈ][İ™\È[ˆHØÜ›Û	ÜÈİÛˆœ˜[YH[™™]™\ˆÛØ˜›\Ë‚ˆ
+‹Â\HØÚÙYXY\“›ÙHHšY]È	ˆÈÙ]™^XY\–OÎˆ\Ü]ÚÙ]İ]PXİ[Û[X™\ˆ[™Yš[™YˆNÂ‚™^ÜÛÛœİØÚÙYXY\ˆH›ÜØ\™™YØÚÙYXY\“›ÙK›ÜÏŠ[˜İ[ÛˆØÚÙYXY\ŠÈ™^XY\“^[İ]KÛ“^[İ]ØÜ›Û[š[X]Y˜[YKÚ[™[ˆK™YŠHÂˆÛÛœİÈØÚĞ]™\İHH\ÙPÛÛ^
+ØÚĞÛÛ^
+NÂˆÛÛœİÛ^[İ]Ù]^[İ]HH\ÙTİ]OÈNˆ[X™\Èˆ[X™\ˆH[Š[
+NÂˆËÈØÜ›ÛšY]È™\ÜÈH™^İXÚŞH›İÉÜÈH›İYÚ\È™YˆY]Ù›İ›İYÚH›Ü‚ˆÛÛœİÛ™^KÙ]™^WHH\ÙTİ]J™^XY\“^[İ]JNÂˆ\ÙQY™™Xİ
 
-/** Gives a scroll view's sticky headers the bar's bottom edge to dock at (on iOS 26 the scroll view runs under the bar). */
-export function DockUnderBar({ largeTitle = false, children }: { largeTitle?: boolean; children: ReactNode }) {
-  const header = useHeaderHeight();
-  const { top } = useSafeAreaInsets();
-  // Android's bar is opaque and the list starts below it, so rows dock at the list's own top there.
-  const value = Platform.OS === "ios" ? { dockAt: largeTitle ? top + INLINE_BAR : header, rest: -header } : { dockAt: 0, rest: 0 };
-  return <DockContext.Provider value={value}>{children}</DockContext.Provider>;
-}
 
-type Props = { nextHeaderLayoutY?: number; onLayout: (e: LayoutChangeEvent) => void; scrollAnimatedValue: Animated.Value; children?: ReactNode };
+HOˆÙ]™^J™^XY\“^[İ]JKÛ™^XY\“^[İ]WJNÂˆÛÛœİ]XÚH
+›ÙNˆØÚÙYXY\“›ÙH[
+HOˆÂˆYˆ
+›ÙJH›ÙKœÙ]™^XY\–HHÙ]™^NÂˆYˆ
+\[Ùˆ™YˆOOH™[˜İ[ÛˆŠH™YŠ›ÙJNÂˆ[ÙHYˆ
+™YŠH™Y‹˜İ\œ™[H›ÙNÂˆNÂˆ\ÙQY™™Xİ
 
-/**
- * `StickyHeaderComponent` for a ScrollView: React Native's own sticky header, docked under the bar instead of at the
- * scroll view's top. It rides the native-driven scroll value, so it moves in the scroll's own frame and never wobbles.
- */
-export const DockedHeader = forwardRef<any, Props>(function DockedHeader({ nextHeaderLayoutY, onLayout, scrollAnimatedValue, children }, ref) {
-  const { dockAt, rest } = useContext(DockContext);
-  const [layout, setLayout] = useState<{ y: number; h: number } | null>(null);
-  // ScrollView reports the next sticky row's y through this ref method, not through the prop.
-  const [nextY, setNextY] = useState(nextHeaderLayoutY);
-  useEffect(() => setNextY(nextHeaderLayoutY), [nextHeaderLayoutY]);
-  const attach = (node: any) => {
-    if (node) node.setNextHeaderY = setNextY;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
-  useEffect(() => {
-    if (seeded.has(scrollAnimatedValue)) return;
-    seeded.add(scrollAnimatedValue);
-    scrollAnimatedValue.setValue(rest);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scrollAnimatedValue]);
-  let translateY: Animated.AnimatedInterpolation<number> | number = 0;
-  if (layout) {
-    const start = layout.y - dockAt;
-    const end = nextY != null ? Math.max(start + 1, nextY - layout.h - dockAt) : start + 1e5;
-    translateY = scrollAnimatedValue.interpolate({ inputRange: [start, end], outputRange: [0, end - start], extrapolate: "clamp" });
-  }
-  return (
-    <Animated.View
-      ref={attach}
-      collapsable={false}
-      onLayout={(e) => {
-        setLayout({ y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height });
-        onLayout(e);
-      }}
-      style={{ zIndex: 10, transform: [{ translateY }] }}
-    >
-      {children}
-    </Animated.View>
-  );
-});
+
+HOˆÂˆYˆ
+ÙYYYš\ÊØÜ›Û[š[X]Y˜[YJJH™]\›ÂˆÙYYY˜Y
+ØÜ›Û[š[X]Y˜[YJNÂˆØÜ›Û[š[X]Y˜[YKœÙ]˜[YJ™\İ
+NÂˆËÈ\Û[Y\ØX›K[™^[[™H™XXİZÛÚÜËÙ^]\İ]™KY\ÂˆKÜØÜ›Û[š[X]Y˜[YWJNÂˆ]˜[œÛ]VNˆ[š[X]Y[š[X]Y[\œÛ][Û[X™\ˆ[X™\ˆHÂˆYˆ
+^[İ]
+HÂˆÛÛœİİ\H^[İ]HHØÚĞ]ÂˆÛÛœİ[™H™^HOH[ÈX]›X^
+İ\
+ÈK™^HH^[İ]šHØÚĞ]
+Hˆİ\
+ÈYMNÂˆ˜[œÛ]VHHØÜ›Û[š[X]Y˜[YKš[\œÛ]JÈ[œ]˜[™ÙNˆÜİ\[™Kİ]]˜[™ÙNˆÌ[™Hİ\K^˜\Û]Nˆ˜Û[\ˆJNÂˆBˆ™]\›ˆ
+ˆ[š[X]Y•šY]Âˆ™Y^Ø]XÚBˆÛÛ\ØX›O^Ù˜[Ù_BˆÛ“^[İ]^ÊJHOˆÂˆÙ]^[İ]
+ÈNˆK›˜]]™Q]™[›^[İ]KˆK›˜]]™Q]™[›^[İ]šZYÚJNÂˆÛ“^[İ]
+JNÂˆ_Bˆİ[O^ŞÈ’[™^ˆL˜[œÙ›Ü›NˆŞÈ˜[œÛ]VHWH_Bˆ‚ˆØÚ[™[ŸBˆĞ[š[X]Y•šY]Ï‚ˆ
+NÂŸJNÂ

@@ -1,138 +1,68 @@
-/**
- * Apple's on-screen game controller (GCVirtualController) for a game drawn in React Native.
- *
- *   const { available } = useVirtualController(["leftThumbstick", "buttonA"]);
- *   const padId = getPadId();
- *   useFrameCallback(() => { const s = readPad(padId); move(s[PAD.leftX], s[PAD.leftY]); });
- *   {!available && <OwnTouchControls />}
- *
- * Both clusters draw only in landscape. Without the native module (Android, web, a shell without it)
- * `available` is false and the game draws its own touch controls.
- */
-import { installOnUIRuntime, requireNativeView, requireOptionalNativeModule } from "expo";
-import { useEffect, useState, type ComponentType } from "react";
-import type { ViewProps } from "react-native";
-import { getUIRuntimeHolder } from "react-native-worklets";
+²×hº×.¶Ø^•«-ãM4¡şûß¦òµë
+Ë—×Ûİ˜X›TYYOOHYY
+HÂˆË—×Ûİ˜X›TYHË™^Ë”Ú\™YØš™Xİ—×Ü™\ÛÛ™R[•ÛÜšÛ]
+YY
+NÂˆË—×Ûİ˜X›TYYHYYÂˆBˆ™]\›ˆË—×Ûİ˜X›TYËœ™XY
 
-import { PAD, SOURCES } from "./types";
-import type { Availability, ButtonEvent, ButtonName, ControllerInfo, PadElement, PadSource, StickEvent } from "./types";
+HÏÈ×NÂŸB‚™^Ü[˜İ[ÛˆYÛİ\˜ÙJÛ˜\Úİˆ[X™\–×JNˆYÛİ\˜ÙHÂˆÛÜšÛ]Âˆ™]\›ˆÓÕTÑTÖÜÛ˜\ÚİÔQœÛİ\˜ÙWHÏÈHÏÈ››Û™HÂŸB‚™^ÜÛÛœİØ[YPÛÛ›Û\ˆHÂˆ\Ó[šÙYˆ˜]]™HOH[ˆÙ]]˜Z[Xš[]Nˆ
 
-export { BUTTONS, PAD } from "./types";
-export type {
-  Availability,
-  ButtonEvent,
-  ButtonName,
-  ControllerInfo,
-  PadElement,
-  PadSource,
-  StickEvent,
-  StickName,
-} from "./types";
+Nˆ]˜Z[Xš[]HO‚ˆ˜]]™OË™Ù]]˜Z[Xš[]J
+HÏÈÈš\X[ˆ˜[ÙKİXÚˆ˜[ÙK\ÚXØ[ÛÛ›™XİYˆ˜[ÙHKˆÙ]Xİ]™TÛİ\˜ÙNˆ
 
-type PadObject = { read(): number[]; __expo_shared_object_id__: number };
-type NativeModule = {
-  getAvailability(): Availability;
-  connect(options: { elements: PadElement[]; hapticButtons: ButtonName[] }): Promise<void>;
-  setPhysicalTakesOver(on: boolean): Promise<void>;
-  describeControllers(): ControllerInfo[];
-  disconnect(): void;
-  getActiveSource(): PadSource;
-  now(): number;
-  getPad(): PadObject;
-  addListener(event: "onStick", listener: (event: StickEvent) => void): { remove(): void };
-  addListener(event: "onButton", listener: (event: ButtonEvent) => void): { remove(): void };
-  addListener(event: "onControllerChange", listener: (event: { source: PadSource }) => void): { remove(): void };
-};
+NˆYÛİ\˜ÙHOˆ˜]]™OË™Ù]Xİ]™TÛİ\˜ÙJ
+HÏÈ››Û™H‹ˆ\ØÜšX™PÛÛ›Û\œÎˆ
 
-const native = requireOptionalNativeModule<NativeModule>("LovableGameController");
+NˆÛÛ›Û\’[™›Ö×HOˆ˜]]™OË™\ØÜšX™PÛÛ›Û\œÊ
+HÏÈ×KˆÊŠˆÛˆHY˜][ˆH™X[ÛÛ›Û\ˆY\ÈHÛ‹\ØÜ™Y[ˆÛ™K\È\H™XÛÛ[Y[™Ëˆ
+‹ÂˆÙ]\ÚXØ[ZÙ\Óİ™\ˆ
+Ûˆ›ÛÛX[ŠHOˆ˜]]™OËœÙ]\ÚXØ[ZÙ\Óİ™\ŠÛŠKˆÊŠˆ˜]]™HÛØÚÈ[ˆÙXÛÛ™ËHÛ™H]™[˜[Y\È\ÙKˆ
+‹Âˆ›İÎˆ
 
-// Held for the app's lifetime: the UI runtime resolves the native pad by this object's id.
-let pad: PadObject | null = null;
+HOˆ˜]]™OË››İÊ
+HÏÈ\™›Ü›X[˜ÙK››İÊ
+HÈLˆÛ”İXÚÎˆ
+\İ[™\ˆ
+]™[ˆİXÚÑ]™[
+HOˆ›ÚY
+HOˆ˜]]™OË˜Y\İ[™\Š›Û”İXÚÈ‹\İ[™\ŠKˆÛ]Ûˆ
+\İ[™\ˆ
+]™[ˆ]Û‘]™[
+HOˆ›ÚY
+HOˆ˜]]™OË˜Y\İ[™\Š›Û]Ûˆ‹\İ[™\ŠKˆÛÛÛ›Û\Ú[™ÙNˆ
+\İ[™\ˆ
+]™[ˆÈÛİ\˜ÙNˆYÛİ\˜ÙHJHOˆ›ÚY
+HO‚ˆ˜]]™OË˜Y\İ[™\Š›ÛÛÛ›Û\Ú[™ÙH‹\İ[™\ŠKŸNÂ‚‹ÊŠ‚ˆ
+ˆÚİÜÈ\IÜÈš\X[Ø[YHÛÛ›Û\ˆ
+ĞÕš\X[ÛÛ›Û\ŠHÚ[H[İ[Y[™[˜X›Y‚ˆ
+ˆH™X[ÛÛ›Û\ˆ]ÛÛ›™XİÈZÙ\Èİ™\ˆ[™HÛ‹\ØÜ™Y[ˆÛ™Hİ\È\ÚYK‚ˆ
+‹Â™^Ü[˜İ[Ûˆ\ÙUš\X[ÛÛ›Û\Šˆ[[Y[ÎˆY[[Y[×KˆÈ[˜X›YHYK\XĞ]ÛœÈH×HNˆÈ[˜X›YÎˆ›ÛÛX[È\XĞ]ÛœÏÎˆ]Û“˜[YV×HHHßKŠNˆÈ]˜Z[X›Nˆ›ÛÛX[ÈÛİ\˜ÙNˆYÛİ\˜ÙNÈ\œ›Üˆİš[™È[HÂˆÛÛœİÜÛİ\˜ÙKÙ]Ûİ\˜ÙWHH\ÙTİ]OYÛİ\˜ÙOŠ››Û™HŠNÂˆÛÛœİÙ\œ›Ü‹Ù]\œ›Ü—HH\ÙTİ]Oİš[™È[Š[
+NÂˆÛÛœİ[[Y[Ù^HH[[Y[Ëš›Ú[Š‹ŠNÂˆÛÛœİ\XÒÙ^HH\XĞ]ÛœËš›Ú[Š‹ŠNÂ‚ˆ\ÙQY™™Xİ
 
-/** Prepares the pad for UI-thread reads and returns its id; pass the id to `readPad` inside a worklet. */
-export function getPadId(): number {
-  if (!native) return 0;
-  if (!pad) {
-    installOnUIRuntime(getUIRuntimeHolder());
-    pad = native.getPad();
-  }
-  return pad.__expo_shared_object_id__;
-}
 
-/** Synchronous read of the live controller state; call it from `useFrameCallback`. Returns [] without the native module. */
-export function readPad(padId: number): number[] {
-  "worklet";
-  if (!padId) return [];
-  const g = globalThis as any;
-  if (g.__lovablePadId !== padId) {
-    g.__lovablePad = g.expo.SharedObject.__resolveInWorklet(padId);
-    g.__lovablePadId = padId;
-  }
-  return g.__lovablePad.read();
-}
+HOˆÂˆÛÛœİİXœØÜš\[ÛˆHØ[YPÛÛ›Û\‹›ÛÛÛ›Û\Ú[™ÙJ
+]™[
+HOˆÙ]Ûİ\˜ÙJ]™[œÛİ\˜ÙJJNÂˆÙ]Ûİ\˜ÙJØ[YPÛÛ›Û\‹™Ù]Xİ]™TÛİ\˜ÙJ
+JNÂˆ™]\›ˆ
 
-export function padSource(snapshot: number[]): PadSource {
-  "worklet";
-  return SOURCES[snapshot[PAD.source] ?? 0] ?? "none";
-}
+HOˆİXœØÜš\[ÛËœ™[[İ™J
+NÂˆK×JNÂ‚ˆ\ÙQY™™Xİ
 
-export const GameController = {
-  isLinked: native != null,
-  getAvailability: (): Availability =>
-    native?.getAvailability() ?? { virtual: false, touch: false, physicalConnected: false },
-  getActiveSource: (): PadSource => native?.getActiveSource() ?? "none",
-  describeControllers: (): ControllerInfo[] => native?.describeControllers() ?? [],
-  /** On by default: a real controller hides the on-screen one, as Apple recommends. */
-  setPhysicalTakesOver: (on: boolean) => native?.setPhysicalTakesOver(on),
-  /** Native clock in seconds, the one event `t` values use. */
-  now: () => native?.now() ?? performance.now() / 1000,
-  onStick: (listener: (event: StickEvent) => void) => native?.addListener("onStick", listener),
-  onButton: (listener: (event: ButtonEvent) => void) => native?.addListener("onButton", listener),
-  onControllerChange: (listener: (event: { source: PadSource }) => void) =>
-    native?.addListener("onControllerChange", listener),
-};
 
-/**
- * Shows Apple's virtual game controller (GCVirtualController) while mounted and enabled.
- * A real controller that connects takes over and the on-screen one steps aside.
- */
-export function useVirtualController(
-  elements: PadElement[],
-  { enabled = true, hapticButtons = [] }: { enabled?: boolean; hapticButtons?: ButtonName[] } = {},
-): { available: boolean; source: PadSource; error: string | null } {
-  const [source, setSource] = useState<PadSource>("none");
-  const [error, setError] = useState<string | null>(null);
-  const elementKey = elements.join(",");
-  const hapticKey = hapticButtons.join(",");
+HOˆÂˆYˆ
+[˜]]™HY[˜X›Y
+H™]\›Âˆ]]™HHYNÂˆ˜]]™Bˆ˜ÛÛ›™Xİ
+Âˆ[[Y[Îˆ[[Y[Ù^KœÜ]
+‹ŠH\ÈY[[Y[×Kˆ\XĞ]ÛœÎˆ\XÒÙ^HÈ
+\XÒÙ^KœÜ]
+‹ŠH\È]Û“˜[YV×JHˆ×KˆJBˆ[Š
 
-  useEffect(() => {
-    const subscription = GameController.onControllerChange((event) => setSource(event.source));
-    setSource(GameController.getActiveSource());
-    return () => subscription?.remove();
-  }, []);
+HOˆ]™H	‰ˆÙ]\œ›ÜŠ[
+JBˆ˜Ø]Ú
 
-  useEffect(() => {
-    if (!native || !enabled) return;
-    let live = true;
-    native
-      .connect({
-        elements: elementKey.split(",") as PadElement[],
-        hapticButtons: hapticKey ? (hapticKey.split(",") as ButtonName[]) : [],
-      })
-      .then(() => live && setError(null))
-      .catch((reason: unknown) => live && setError(String(reason)));
-    return () => {
-      live = false;
-      native.disconnect();
-    };
-  }, [enabled, elementKey, hapticKey]);
+™X\ÛÛˆ[šÛ›İÛŠHOˆ]™H	‰ˆÙ]\œ›ÜŠİš[™Ê™X\ÛÛŠJJNÂˆ™]\›ˆ
 
-  return { available: native != null, source, error };
-}
+HOˆÂˆ]™HH˜[ÙNÂˆ˜]]™K™\ØÛÛ›™Xİ
 
-type TouchControlsProps = ViewProps & { elements: PadElement[]; hapticButtons?: ButtonName[] };
-
-/** Apple's Touch Controller (iOS 26+) as a transparent overlay; lay it over the game with absoluteFill. */
-export const TouchControls: ComponentType<TouchControlsProps> | null = native
-  ? requireNativeView<TouchControlsProps>("LovableGameController")
-  : null;
+NÂˆNÂˆKÙ[˜X›Y[[Y[Ù^K\XÒÙ^WJNÂ‚ˆ™]\›ˆÈ]˜Z[X›Nˆ˜]]™HOH[Ûİ\˜ÙK\œ›ÜˆNÂŸB‚\HİXÚÛÛ›ÛÔ›ÜÈHšY]Ô›ÜÈ	ˆÈ[[Y[ÎˆY[[Y[×NÈ\XĞ]ÛœÏÎˆ]Û“˜[YV×HNÂ‚‹ÊŠˆ\IÜÈİXÚÛÛ›Û\ˆ
+SÔÈŠÊH\ÈH˜[œÜ\™[İ™\›^NÈ^H]İ™\ˆHØ[YHÚ]XœÛÛ]Qš[ˆ
+‹Â™^ÜÛÛœİİXÚÛÛ›ÛÎˆÛÛ\Û™[\OİXÚÛÛ›ÛÔ›ÜÏˆ[H˜]]™BˆÈ™\]Z\™S˜]]™UšY]ÏİXÚÛÛ›ÛÔ›ÜÏŠ“İ˜X›QØ[YPÛÛ›Û\ˆŠBˆˆ[Â
