@@ -16,6 +16,10 @@ const checks = [];
 const check = (name, pass, detail) => checks.push({ name, status: pass ? "PASS" : "BLOCKED", detail });
 
 const storefront = read("src/routes/creator/$slug.tsx");
+const pageManager = read("src/components/studio/CanonicalPageManager.tsx");
+const passesApi = read("src/routes/api/public/passes.ts");
+const dashboard = read("src/pages/UserDashboard.tsx");
+const grantMigration = read("supabase/migrations/20261221100000_harden_page_and_entitlement_grants.sql");
 const contracts = read("src/domains/creator-platform/contracts.ts");
 const community = read("src/services/screeningCommunity.ts");
 const liveCommunity = read("src/components/events/LiveCommunityPanel.tsx");
@@ -41,8 +45,12 @@ check("PASS_PAYMENT_SINGLE_FABRIC_SOURCE", has(payments, /loadPaymentProviderReg
   "Provider registry, payment fabric and canonical wallet projection are present; no provider activation is inferred.");
 check("PASS_PROVIDER_FAIL_CLOSED_SOURCE", has(payments, /enabled/) && has(payments, /featureEnabled/) && has(studioSubmit, /configured streaming provider is required/i),
   "Feature/provider guards exist in source; deployed binding state is not queried.");
-check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\.pages/i) && has(pagesMigration, /public\.follows/i) && has(storefront, /deferredCreatorPlatformService/),
-  "Canonical Page migration and deferred storefront contract exist; migration application and live Page adapter remain external.");
+check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\\.pages/i) && has(pagesMigration, /public\\.follows/i) && has(storefront, /from\\("pages"\\)/) && has(storefront, /from\\("follows"\\)/) && has(pageManager, /studio_account_id/),
+  "Canonical Page migration, public metadata read, RLS-backed follow/unfollow and Studio Page creation/binding source exist; runtime acceptance remains external.");
+check("PASS_VIEWER_ENTITLEMENT_SOURCE", has(passesApi, /user_ticket_entitlements/) && has(dashboard, /from\\('user_ticket_entitlements'\\)/) && has(dashboard, /source_type === 'live'/),
+  "My Seats API and dashboard consume the canonical screening/live entitlement projection; authenticated runtime acceptance remains external.");
+check("PASS_PAGE_GRANT_LEAST_PRIVILEGE_SOURCE", has(grantMigration, /REVOKE ALL PRIVILEGES ON TABLE public\\.pages FROM anon, authenticated/i) && has(grantMigration, /GRANT SELECT, INSERT, DELETE ON TABLE public\\.follows TO authenticated/i) && has(grantMigration, /user_ticket_entitlements FROM anon, authenticated/i),
+  "A forward migration narrows client grants on Pages, membership, follows and the read-only entitlement view; migration is source-only until approved staging application.");
 check("PASS_EXPO_OTA_CONFIG_SOURCE", has(expo, /DEGAME_OTA_ENABLED/) && has(expo, /DEGAME_UPDATES_URL/) && has(expo, /checkAutomatically/),
   "OTA uses DeGame-owned injected configuration and remains disabled unless explicitly enabled.");
 check("PASS_PWA_CONFIG_SOURCE", has(pwa, /TanStackNitroPWAPlugin/) && has(pwa, /registerType:\s*["']autoUpdate["']/) && has(pwa, /manifest:\s*brandManifest/),
@@ -50,14 +58,18 @@ check("PASS_PWA_CONFIG_SOURCE", has(pwa, /TanStackNitroPWAPlugin/) && has(pwa, /
 check("PASS_COMMUNITY_RECONNECT_SOURCE", has(community, /reconnecting/) && has(community, /Math\.min\(30_000/) && has(liveCommunity, /Live updates connected/),
   "Realtime reconnect state, bounded backoff and visible connection state exist.");
 
-const flutterRoots = ["flutter", "apps/flutter", "mobile/flutter"].filter((path) => existsSync(join(root, path)));
-let flutterClean = true;
-let flutterDetail = "No conventional Flutter source root detected; no Flutter changes are made by this script.";
-if (flutterRoots.length) {
-  const result = spawnSync("git", ["diff", "--name-only", "HEAD", "--", ...flutterRoots], { cwd: root, encoding: "utf8" });
-  flutterClean = result.status === 0 && result.stdout.trim() === "";
-  flutterDetail = flutterClean ? "Tracked Flutter paths are unchanged in the working tree." : "Flutter paths have working-tree differences; inspect before claiming continuity.";
-}
+const flutterRoot = "native";
+const flutterBaseline = process.env.OBI_FLUTTER_BASELINE ?? "b585aa2fcb45fe0c382a9e329a98594a3829a0d5";
+const baselineTree = spawnSync("git", ["ls-tree", "-r", "--name-only", flutterBaseline, "--", flutterRoot], { cwd: root, encoding: "utf8" });
+const currentTree = spawnSync("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", flutterRoot], { cwd: root, encoding: "utf8" });
+const flutterDiff = spawnSync("git", ["diff", "--name-status", flutterBaseline, "HEAD", "--", flutterRoot], { cwd: root, encoding: "utf8" });
+const baselineFlutterFiles = baselineTree.status === 0 ? baselineTree.stdout.trim().split("\n").filter(Boolean) : [];
+const currentFlutterFiles = currentTree.status === 0 ? currentTree.stdout.trim().split("\n").filter(Boolean) : [];
+const flutterClean = baselineTree.status === 0 && currentTree.status === 0 && flutterDiff.status === 0 &&
+  baselineFlutterFiles.length === 207 && currentFlutterFiles.length === 207 && flutterDiff.stdout.trim() === "";
+const flutterDetail = flutterClean
+  ? "All 207 tracked Flutter files under native/ match the audited baseline."
+  : `Flutter preservation not proven: baseline tree=${baselineTree.status}, current tree=${currentTree.status}, baseline files=${baselineFlutterFiles.length}, current files=${currentFlutterFiles.length}, diff=${flutterDiff.stdout.trim() || "none"}.`;
 check("PASS_FLUTTER_UNTOUCHED", flutterClean, flutterDetail);
 
 const runtimeTarget = process.env.OBI_RUNTIME_TARGET ?? "not-selected";
