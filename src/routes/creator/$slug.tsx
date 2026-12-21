@@ -16,7 +16,7 @@ type PublicPage = {
   verification: "verified" | "unverified" | "pending" | "suspended";
 };
 
-type PageState =
+type PublicContent = { id: string; title: string; description: string | null; type: string | null; poster_url: string | null; duration: number | null; release_date: string | null };\n\ntype PageState =
   | { status: "loading" }
   | { status: "not_found" }
   | { status: "unavailable"; reason: string }
@@ -35,7 +35,7 @@ function CreatorStorefrontRoute() {
   const [followState, setFollowState] = useState<FollowState>("checking");
   const [followBusy, setFollowBusy] = useState(false);
   const [followMessage, setFollowMessage] = useState("");
-  const [followRevision, setFollowRevision] = useState(0);
+  const [followRevision, setFollowRevision] = useState(0);\n  const [publishedContent, setPublishedContent] = useState<PublicContent[]>([]);\n  const [contentState, setContentState] = useState<"loading" | "ready" | "unavailable">("loading");
 
   const loadPage = useCallback(async () => {
     setPage({ status: "loading" });
@@ -59,6 +59,34 @@ function CreatorStorefrontRoute() {
   }, [slug]);
 
   useEffect(() => { void loadPage(); }, [loadPage]);
+
+  useEffect(() => {
+    let active = true;
+    const loadPublishedContent = async () => {
+      if (page.status !== "connected") {
+        setPublishedContent([]);
+        setContentState("loading");
+        return;
+      }
+      setContentState("loading");
+      const { data, error } = await db
+        .from("public_content_catalog")
+        .select("id,title,description,type,poster_url,duration,release_date")
+        .eq("creator_page_id", page.data.id)
+        .order("created_at", { ascending: false })
+        .limit(24);
+      if (!active) return;
+      if (error) {
+        setPublishedContent([]);
+        setContentState("unavailable");
+        return;
+      }
+      setPublishedContent((data ?? []) as PublicContent[]);
+      setContentState("ready");
+    };
+    void loadPublishedContent();
+    return () => { active = false; };
+  }, [page]);
 
   useEffect(() => {
     let active = true;
@@ -159,7 +187,15 @@ function CreatorStorefrontRoute() {
 
             {pageData && <div className="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Page sections">
               <section className="rounded-xl border p-4"><h2 className="font-medium">About</h2><p className="mt-1 text-sm text-muted-foreground">{pageData.description || "This Page has not added a description yet."}</p></section>
-              <section className="rounded-xl border p-4"><h2 className="font-medium">Published content</h2><p className="mt-1 text-sm text-muted-foreground">Content catalogue is being connected to the canonical Page ownership scope.</p></section>
+              <section className="rounded-xl border p-4 sm:col-span-3"><h2 className="font-medium">Published content</h2>
+                {contentState === "loading" ? <p role="status" className="mt-2 text-sm text-muted-foreground">Loading published titles…</p>
+                  : contentState === "unavailable" ? <p role="alert" className="mt-2 text-sm text-muted-foreground">Published titles could not be loaded. Page identity and follow state remain available.</p>
+                  : publishedContent.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No published titles are available on this Page yet.</p>
+                  : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{publishedContent.map((item) => <a key={item.id} href={"/content/" + encodeURIComponent(item.id)} className="group overflow-hidden rounded-xl border transition-colors hover:border-primary/50">
+                    {item.poster_url ? <img src={item.poster_url} alt="" loading="lazy" className="aspect-video w-full object-cover" /> : <div className="aspect-video bg-muted" aria-hidden="true" />}
+                    <div className="p-3"><p className="font-medium group-hover:text-primary">{item.title}</p><p className="mt-1 text-xs capitalize text-muted-foreground">{item.type?.replaceAll("_", " ") ?? "Published content"}{item.duration ? " · " + item.duration + " min" : ""}</p>{item.description && <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{item.description}</p>}</div>
+                  </a>)}</div>}
+              </section>
               <section className="rounded-xl border p-4"><h2 className="font-medium">Community</h2><p className="mt-1 text-sm text-muted-foreground">Follow this Page to keep it in your DeGame audience list.</p></section>
             </div>}
           </div>
