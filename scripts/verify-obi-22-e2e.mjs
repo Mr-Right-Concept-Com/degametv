@@ -45,7 +45,7 @@ check("PASS_PAYMENT_SINGLE_FABRIC_SOURCE", has(payments, /loadPaymentProviderReg
   "Provider registry, payment fabric and canonical wallet projection are present; no provider activation is inferred.");
 check("PASS_PROVIDER_FAIL_CLOSED_SOURCE", has(payments, /enabled/) && has(payments, /featureEnabled/) && has(studioSubmit, /configured streaming provider is required/i),
   "Feature/provider guards exist in source; deployed binding state is not queried.");
-check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\\.pages/i) && has(pagesMigration, /public\\.follows/i) && has(storefront, /from\\("pages"\\)/) && has(storefront, /from\\("follows"\\)/) && has(pageManager, /studio_account_id/),
+check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\\.pages/i) && has(pagesMigration, /public\\.follows/i) && has(storefront, /from\\("pages"\\)/) && has(storefront, /from\\("follows"\\)/) && has(storefront, /public_content_catalog/) && has(pageManager, /studio_account_id/) && has(pageManager, /update\\(parsed\\.data\\)/) && has(pageManager, /canCreate/),
   "Canonical Page migration, public metadata read, RLS-backed follow/unfollow and Studio Page creation/binding source exist; runtime acceptance remains external.");
 check("PASS_VIEWER_ENTITLEMENT_SOURCE", has(passesApi, /user_ticket_entitlements/) && has(dashboard, /from\\('user_ticket_entitlements'\\)/) && has(dashboard, /source_type === 'live'/),
   "My Seats API and dashboard consume the canonical screening/live entitlement projection; authenticated runtime acceptance remains external.");
