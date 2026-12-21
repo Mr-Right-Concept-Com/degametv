@@ -5,7 +5,8 @@ const owner=process.env.DEGAME_PAGE_OWNER_ACCESS_TOKEN;
 const reviewer=process.env.DEGAME_PAGE_REVIEWER_ACCESS_TOKEN;
 const pageId=process.env.DEGAME_PAGE_VERIFICATION_STAGING_ID;
 const businessVerificationId=process.env.DEGAME_VERIFIED_BUSINESS_RECORD_ID;
-const ready=Boolean(url&&anon&&owner&&reviewer&&pageId&&businessVerificationId);
+const contactEmail=process.env.DEGAME_PAGE_STOREFRONT_CONTACT_EMAIL;
+const ready=Boolean(url&&anon&&owner&&reviewer&&pageId&&businessVerificationId&&contactEmail);
 const headers=(token:string)=>({apikey:anon!,Authorization:`Bearer ${token}`,"Content-Type":"application/json"});
 
 test.describe("Page verification and storefront lifecycle — staging",()=>{
@@ -25,7 +26,7 @@ test.describe("Page verification and storefront lifecycle — staging",()=>{
 
   const save=await request.post(`${url}/rest/v1/rpc/upsert_page_storefront`,{
    headers:headers(owner!),data:{p_page_id:pageId,p_is_published:true,p_business_verification_id:businessVerificationId,
-    p_contact_email:process.env.DEGAME_PAGE_STOREFRONT_CONTACT_EMAIL,
+    p_contact_email:contactEmail,
     p_return_policy:"Staging storefront returns are handled within the published return window.",
     p_terms_of_sale:"Staging purchases are subject to the published seller terms and applicable law."},
   });
