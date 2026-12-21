@@ -169,3 +169,10 @@ Permanent production-architecture-mirroring staging is a required capability: se
 - Never use isolation to make an unimplemented production contract appear complete. Implement the real code in canonical source, test the same code/contracts in isolation, then verify the deployed live behavior. No fake production adapters or fixture-only fixes.
 
 This clarification takes precedence over any wording in ADR-022, ADR-021, the master prompt, verification protocol, queue or deployment instructions that could imply that staging/isolation is the production source of truth or a required runtime/deployment connection. Existing protections against destructive production tests and unauthorized production mutations remain binding.
+
+## 2026-12-21 — Cost-aware CI execution guard
+
+- The full repository suite in `.github/workflows/verify-all.yml` is manual-dispatch-only. It is a 90-minute maximum job that starts local Supabase, installs Chromium and runs lint, typecheck, build, Deno tests, Playwright, migration lint and pgTAP.
+- Do not trigger it for each small commit. Dispatch once against the final candidate after the changed migration baseline and code are ready. Do not rerun unless a code/config change or an independently reproducible test failure justifies it.
+- This policy does not lower thresholds or turn skipped checks into PASS. No release certification without a successful exact-commit run.
+- Edge Function deploy workflow remains push/path-scoped; group all related Edge Function edits in one commit to avoid sequential deployment churn.

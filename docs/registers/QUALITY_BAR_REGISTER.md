@@ -1,5 +1,5 @@
 # DeGameTV Quality Bar Register
-**Refreshed:** 2026-11-18 (UTC) · **Cadence:** monthly, plus trigger refresh on competitor launches, material accessibility/security changes, or benchmark regression. **Owner:** Product Engineering (named accountable individual not yet assigned).
+**Refreshed:** 2026-12-21 (UTC) · **Cadence:** monthly, plus trigger refresh on competitor launches, material accessibility/security changes, or benchmark regression. **Owner:** Product Engineering (named accountable individual not yet assigned).
 
 ## Non-negotiable release thresholds
 - Functional: 100% of mandatory user journeys pass on production-like integrations; no disabled primary checkout, no simulated playback, no client-trusted entitlement.
@@ -102,3 +102,12 @@ Source correction: `src/components/kyc/KYCVerification.tsx` does upload ID/selfi
 Lovable/GitHub SHA equality was observed at `4d2e8829159b75ea58067314998b491b25ecd702` before the follow-up commit. Recheck after the latest commit; do not infer synchronization.
 
 Thresholds remain unchanged. No L2/L3 certification or launch approval is granted.
+
+## 2026-12-21 measured status update
+
+- Payment reconciliation worker: SOURCE implementation now fulfils the existing order through canonical completion RPCs before job completion. Deployed source parity RUN/HTTP exact; no provider-backed transaction exists to prove runtime behavior. The regression E2E was authored but NOT TESTED.
+- Current live inventory: zero reconciliation jobs, guest/live orders, event contributions, wallet top-ups, payment intents, journal entries, canonical events, split rules and live streams. Five legacy screenings have stale/fixture-like ownership and schedule data; no event mapping or financial mutation was performed.
+- Full verification run 50734573175: FAIL before test suites, because local baseline replay reached `20261220156000_schedule_push_notification_worker.sql` without `cron.job`. The suite itself did not execute. The local baseline was updated to recreate the production `pg_cron` and `pg_net` extensions; replay after this correction remains NOT TESTED.
+- Current security advisor warnings and the 7 anon / 60 authenticated SECURITY DEFINER grants, leaked-password protection, GraphQL exposure and performance findings remain OPEN for individual review. No blanket grant changes were made.
+- WCAG 2.2 AA, payment success/replay/refund, zero-difference accounting, playback origin/DRM, low-end device performance, cross-device UX, fraud drills and vendor swap remain NOT TESTED.
+- **Quality bar:** thresholds unchanged; no PASS, L1/L2/L3 certification, launch approval or competitor-superiority claim. DeGame remains behind on proven completeness until real end-to-end payment, entitlement, protected playback and creator settlement journeys pass.

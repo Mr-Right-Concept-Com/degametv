@@ -177,3 +177,27 @@ For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/
 
 Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, refunds and chargebacks; security review of privileged worker/SQL execution and tenant isolation; legal/rights approval for DRM/watermark/territory policy; compliance review of payout and identity controls. No AI or source review substitutes for these approvals.
 
+## 2026-12-21 execution status overlay — P0 payment bridge
+
+### PAY-001 — payment reconciliation fulfilment order
+- **Status:** PARTIAL SOURCE FIX; deployed; E2E NOT TESTED; database guard OPEN.
+- Worker now invokes existing guest/live order, event contribution and wallet top-up completion contracts after provider verification and before marking a reconciliation job completed.
+- Worker checks ticket integrity and retries email delivery failures. It preserves existing ticket and wallet ledger paths; no second wallet or ticket table was introduced.
+- A regression Playwright spec checks order paid state, single ticket/credit/hold and an independent replay job.
+- **Evidence:** SOURCE commit `467f62549299280a47f9f31f1052e60c6d527056`; test commit `4a0fcd1b09e1d72e7d9b265b91b2702a01c81608`; RUN/HTTP deployed source parity exact, Edge deploy run `50734563551` SUCCESS.
+- **Not closed:** no isolated provider test transaction; no E2E run; no database guard; no payment-intent/journal integration; guest email claim crash recovery needs durable lease/outbox.
+
+### PAY-003 — one-source accounting journal
+- **Status:** OPEN — P0.
+- Existing source orders, webhook inbox, reconciliation jobs, holds and wallet ledgers remain authoritative. `payment_intents` and the double-entry journal are not populated or connected.
+- No events, split rules, payment orders or intents exist in the live snapshot; no financial test data was created.
+- Required: unique source-order mapping, exact provider reference/amount/currency/mode/tenant checks, atomic fulfilment plus journal projection, immutable reversal, and reconciliation report with zero unexplained financial difference. Do not activate live settlement through the journal before finance review.
+
+### EVT-001 — canonical event mapping
+- **Status:** OPEN — P0; ownership foundation required.
+- Live snapshot has 5 screenings, 0 live streams and 0 canonical events. The five screenings have deterministic fixture-style UUIDs, shared tenant, null creator association, past scheduled timestamps but published/upcoming flags. They are not safe evidence of real owner-approved event records.
+- Existing `events` schema has unique legacy screening/live-stream links but no first-class tenant/creator/Page ownership fields. Do not auto-create events from ambiguous fixture-like records.
+- Required: define canonical owner/Page membership and source precedence, reconcile real screening/live-stream ownership, add reversible unique mappings, then backfill only approved real records and verify lifecycle parity.
+
+### STUDIO-001 — six-step Studio lifecycle
+- **Status:** OPEN — P0. No six-step end-to-end authenticated draft → rights → event setup → preview/readiness → review/approval → publish/rollback journey is certified. Reuse existing Studio identity, Page ownership, rights/QC, approval and Provider Fabric; no parallel workflow.

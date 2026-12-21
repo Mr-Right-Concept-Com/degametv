@@ -914,3 +914,11 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Migration ledger: `20261221050815`, `20261221050820`, `20261221051057`.
 - **Boundary:** these objects are schema-level additions only. Existing `screenings`, `live_streams`, guest/live payment orders, webhook inbox, reconciliation jobs, `event_settlement_holds` and `wallet_ledger` remain the current product/payment/creator-wallet contracts until a verified integration slice wires them. No route or UI is mapped to the new objects yet.
 - **Evidence:** `docs/governance/LEDGER.md` entries DB-BRIDGE-001 and DB-SEC-002. Application/runtime topology is NOT TESTED.
+
+## 2026-12-21 — Payment reconciliation wiring update
+
+- `payment-reconciliation-worker` dispatches provider-verified references into the existing canonical completion RPCs for live orders, guest screening orders, event contributions and personal-wallet top-ups before attempting job completion.
+- Deployed function version 10 source is byte-identical to main source (RUN/HTTP). This proves source/deployment parity only; no order existed to execute.
+- The new `payment_intents` and double-entry journal remain schema-only. No application route/worker currently creates a source mapping or journal entry.
+- `events` remains empty. Existing `screenings`/`live_streams` remain authoritative; no automatic event backfill was performed because the five observed screening rows lack creator ownership and contain stale lifecycle/schedule data.
+- Reconciliation E2E spec asserts source fulfilment and replay idempotency but has not run. Database-level completion guard and guest email outbox remain missing.

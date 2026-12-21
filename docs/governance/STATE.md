@@ -2457,3 +2457,17 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 - No production DDL, customer data mutation, payment, payout, provider activation, Edge Function deployment, GitHub Actions run or Vercel deployment occurred in this checkpoint.
 - T2 build/typecheck/lint/Deno tests, T3 migration replay, T4 browser/API E2E and T5 device verification remain NOT TESTED. Product launch readiness remains NO.
 
+## 2026-12-21 — Payment reconciliation implementation checkpoint (supersedes earlier worker-open wording)
+
+- Main at checkpoint: `4a0fcd1b09e1d72e7d9b265b91b2702a01c81608`.
+- Payment reconciliation worker now calls existing source fulfilment contracts before attempting to complete a job. It covers `DTVL_` live orders (including guest claim email), `DTVG_` event contributions, `DTVW_` wallet top-ups and the existing guest screening order path.
+- Live worker deployment: ACTIVE version 10. RUN/HTTP source readback exactly matches current main worker source. Deployment workflow run `50734563551` SUCCESS.
+- Regression E2E spec checks paid source order, one ticket/credit/hold and a second independent replay job. NOT TESTED: no isolated provider transaction/credentials supplied; the test was not executed.
+- Read-only production inventory: no reconciliation jobs or payment orders, no payment intents/journal entries, no canonical events/split rules, and no live streams. Five legacy screening rows have deterministic IDs, null creator association, past scheduled timestamps paired with `published/upcoming` state and no ownership/Page mapping; no event mapping was performed.
+- P0 remains OPEN: database-level job-completion guard, durable guest email outbox/lease, payment-intent mapping and journal projection, source-order reconciliation and zero unexplained difference. Existing order/ticket/wallet/hold tables remain the sole operational truth.
+- P0 event/Studio remain OPEN: no canonical event backfill; current event schema has no first-class tenant/creator/Page owner columns, and legacy screening rows do not supply a creator. Establish ownership/Page contract before mapping; do not promote fixture-like rows.
+- Full verification run `50734573175` failed before tests while replaying `20261220156000_schedule_push_notification_worker.sql`: local baseline lacked `cron.job`. Production extensions are present. Baseline now includes local replay setup for `pg_cron` and `pg_net`; replay after this correction remains NOT TESTED.
+- `verify-all.yml` is now manual-dispatch-only; the full 90-minute suite is no longer triggered by every main push. No workflow was dispatched after this change.
+- Cost incident recorded in LEDGER: three worker commits caused three automatic Edge Function deploy workflow runs; all reported SUCCESS. Two verify runs were cancelled by concurrency and the final run failed at extension setup. No Vercel deployment or financial/customer mutation occurred.
+- T2 full lint/typecheck/build/Deno/Playwright/SQL suites remain NOT TESTED; T3 full local migration replay NOT TESTED after baseline correction; T4 provider-backed reconciliation E2E NOT TESTED; T5 real device tests NOT TESTED.
+- Production launch readiness remains NO; no L1/L2/L3 maturity certification.

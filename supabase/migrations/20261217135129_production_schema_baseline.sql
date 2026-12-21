@@ -12,6 +12,14 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+-- Reproduce production extensions required by the scheduled notification worker.
+-- This baseline is used only for isolated local replay; it is not a production migration.
+CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
+GRANT USAGE ON SCHEMA cron TO postgres;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres;
+CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA public;
+
+
 
 CREATE SCHEMA IF NOT EXISTS "public";
 

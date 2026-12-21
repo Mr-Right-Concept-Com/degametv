@@ -2834,3 +2834,31 @@ No database changes, migration application, provider activation, payments/refund
 
 **Disposition:** OPEN security/performance review queue. No advisor finding was silently waived or mutated in this pass. Human security review is required for the SECURITY DEFINER, GraphQL exposure and leaked-password items. Performance remediation must be evidence-led and must not weaken RLS or remove indexes solely because a low-traffic test has not used them.
 
+## PAY-BRIDGE-002 — Reconciliation worker fulfils canonical source orders before job completion
+
+**Date:** 2026-12-21  
+**Status:** SOURCE IMPLEMENTED; deployed source parity observed; E2E NOT TESTED; accounting journal bridge OPEN.
+
+- Worker source: `supabase/functions/payment-reconciliation-worker/index.ts`.
+- Source commits: `358462e0deaa5aed337af6193f3a76d52d414a20`, `fcfea2f359f435d314fc7d4f4cffaccb59478add`, final worker commit `467f62549299280a47f9f31f1052e60c6d527056`.
+- E2E regression spec: `tests/e2e/payment-reconciliation.spec.ts`, commit `4a0fcd1b09e1d72e7d9b265b91b2702a01c81608`.
+- Worker now dispatches verified source references through existing completion contracts: guest screening order, live order, event contribution, or personal-wallet top-up. It completes the reconciliation job only after the source fulfilment call succeeds. Ticket integrity is checked before successful completion; guest claim emails are retried on delivery failure. Existing order/wallet/hold/ticket records remain authoritative.
+- Reconciliation job completion is protected by worker ordering, but **there is not yet a database-level guard** preventing another privileged caller from marking a job completed without source fulfilment. Add that guard with a forward-only migration and regression tests before certifying P0.
+- Live Supabase Edge Function `payment-reconciliation-worker` is ACTIVE version 10. RUN/HTTP readback compared deployed entrypoint content byte-for-byte with the exact `main` source blob `953b7bc9e63a144767745240a43f4989fd263ae9`: exact match. Edge deployment workflow run `50734563551` completed SUCCESS for the worker source change. This is deployment/source parity, not runtime payment E2E.
+- E2E spec now asserts source order paid state, exactly one ticket or wallet credit/hold, then a second independent reconciliation job for the same provider transaction to check idempotency. Test requires an operator-provisioned isolated test-mode transaction and is deliberately skipped when those credentials/fixtures are absent. It has **NOT BEEN RUN**.
+- RUN/PG read-only inventory: `payment_reconciliation_jobs=0`, `guest_payment_orders=0`, `live_payment_orders=0`, `event_contributions=0`, `wallet_topup_orders=0`, `payment_intents=0`, `ledger_entries=0`, `events=0`, `event_split_rules=0`, `live_streams=0`; `screenings=5`. No real job existed for safe end-to-end execution; no order, ticket, wallet or journal row was changed.
+- Remaining P0: map source orders to one `payment_intents` row; connect event split rules and balanced journal projection; add database guard; build durable guest-email delivery lease/outbox (the current guest screening email claim uses `email_sent_at` and has a crash-recovery window); run test-mode duplicate/order/retry/lease drills; prove zero financial difference. Do not mark PAY-001/PAY-003 fixed yet.
+
+### Verification run 50734573175 — failed before suites
+
+- GitHub Actions full repository verification run `50734573175` ended FAILURE at local Supabase migration replay startup.
+- Actual failure: `ERROR: relation "cron.job" does not exist (SQLSTATE 42P01)` while applying `20261220156000_schedule_push_notification_worker.sql`. The run never reached `npm run verify:all`; no lint, typecheck, build, Deno, Playwright, SQL lint or pgTAP result was produced.
+- Production readback confirms `pg_cron` 1.6.4 in `pg_catalog`, `pg_net` 0.19.5 in `public`, and one active `degame-push-notification-dispatch` schedule. The local baseline did not recreate these extensions.
+- Local-only fix: baseline now creates the same `pg_cron` and `pg_net` extensions before replay. This is a test-replay baseline correction, not a production migration or extension mutation.
+- Full `verify-all` is changed to manual dispatch only to stop every main commit from launching the 90-minute suite. The threshold is unchanged; a release candidate still requires one explicit full run.
+
+### Cost-control incident — repeated pushes
+
+- Three worker-source commits each matched `.github/workflows/deploy-edge-functions.yml` and caused three automatic Edge Function deployment runs (`50734497573`, `50734552763`, `50734563551`); all reported SUCCESS. This happened because the connected repository's push trigger deploys changed Edge Function directories.
+- The `Verify all` push workflow was also triggered repeatedly; two runs were cancelled by its concurrency group and the final run `50734573175` failed at local extension setup. This was an avoidable cost/CI-churn mistake during this execution. No manual workflow dispatch, Vercel build, payment or provider activation occurred.
+- Future source changes should be bundled into one cohesive commit; full verification is now manual-only. No further workflow was dispatched in this pass.

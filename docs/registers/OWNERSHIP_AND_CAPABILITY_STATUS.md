@@ -62,3 +62,12 @@ No capability is certified L2/L3 based on this audit. Product baseline maturity 
 - KYC Edge Function configuration now requires gateway JWT verification for both submit and review endpoints, with explicit in-handler user verification retained.
 - KYC database RPC now performs strict null/path-length checks in addition to owner, MIME, size, state and row-lock validation.
 - CI is consolidated into one quality-gate workflow; execution evidence is pending.
+
+## 2026-12-21 — Capability ownership status overlay
+
+- **Payments/reconciliation:** worker is deployed and calls existing order fulfilment contracts before reconciliation job completion; source/deployed byte parity verified. Existing order/ticket/hold/wallet ledger remain operational truth. New payment-intent/journal projection is schema-only and OPEN. No active provider binding or test transaction; no ownership/portability certification.
+- **Event domain:** canonical `events` table exists but has no first-class tenant/creator/Page owner fields. Five observed legacy screening records have no creator association and stale lifecycle/schedule metadata. No event mapping is implemented or certified.
+- **Studio:** identity, Page, rights/QC and approval primitives exist in the platform, but the six-step draft-to-approved-publish lifecycle is not proven end-to-end.
+- **Provider ownership:** provider credentials remain Vault-backed; payment provider binding is disabled/non-live/health unknown. No provider swap/removal drill was run.
+- **Financial ownership:** wallet and settlement remain in the existing source order and ledger systems. The new journal is not a second wallet and must not be treated as operational until source mappings and reconciliation are implemented.
+- Ownership percentage remains UNVERIFIED. No production customer payment, payout, event backfill or financial row was changed.

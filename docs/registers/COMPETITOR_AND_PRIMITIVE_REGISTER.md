@@ -1,5 +1,5 @@
 # DeGameTV Competitor & Primitive Register
-**Refreshed:** 2026-11-18 (UTC) · **Cadence:** monthly and event-triggered. Public-source research only; no proprietary assets or code copied.
+**Refreshed:** 2026-12-21 (UTC) · **Cadence:** monthly and event-triggered. Public-source research only; no proprietary assets or code copied.
 
 ## Comparison set and source evidence
 1. **Eventive** — independent cinema/festival ticketing, virtual cinema, streaming and audience management. Its public site describes integrated ticketing, passes, memberships, audience data, marketing, streaming and reporting. Its virtual offering documents DRM, forensic watermarking, geoblocking, availability windows, ticketing and livestreaming. Sources accessed 2026-11-18: https://eventive.org/ ; https://eventive.org/virtual ; https://help.eventive.org/en/articles/4413531-eventive-virtual-single-film-faq ; https://help.eventive.org/en/articles/4382112-eventive-virtual-hybrid-organizer-faq
@@ -75,3 +75,19 @@ Metrics such as time-to-first-play, startup latency, rebuffer ratio, conversion,
 
 ### Primitive absorption correction
 No competitor primitive is marked ABSORBED until our own implementation is end-to-end RUN/BROWSER proven. Prior statuses remain PARTIAL or MISSING. Priority order: (1) secure origin-verified playback + rights enforcement; (2) complete payment, ledger and settlement; (3) ingestion/QC/avails/release lifecycle; (4) creator analytics/statements; (5) accessible cross-device playback and apps; (6) audience CRM/consent and event engagement.
+
+## Public-source refresh — 2026-12-21
+
+Sources reviewed directly from official vendor/help sites; this is feature-level research, not a performance ranking. No proprietary code, assets, copy or trade dress was copied.
+
+- **Eventive Virtual / Advanced Antipiracy:** current public materials describe multi-DRM, invisible forensic watermarking, per-screening territory restrictions, availability windows, concurrency restrictions, livestreams, ticketing, passes and audience analytics. Sources: https://eventive.org/virtual ; https://eventive.org/security ; https://help.eventive.org/en/articles/4198649-drm-security ; https://help.eventive.org/en/articles/4704563-geographic-restrictions .
+- **Vimeo OTT:** current pricing and help materials distinguish Starter (web-focused subscription/transaction VOD) from Enterprise (branded apps/API, AVOD/FVOD, live/linear and DRM capabilities). The help pricing breakdown also identifies subscription/TVOD fee components; exact economics vary by plan and transaction assumptions. Sources: https://vimeo.com/ott/pricing ; https://help.vimeo.com/hc/en-us/articles/12425768622481-Vimeo-OTT-pricing-breakdown ; https://help.vimeo.com/hc/en-us/articles/12427680741393-Security-provided-by-Vimeo-OTT .
+- **Filmhub:** official materials describe title rights/avails by license type, territory and date window; title QC/licensing activity; channel reporting, earnings, statements and transfer lifecycle. Sources: https://help.filmhub.com/en/articles/2663826-how-to-manage-your-avails-available-rights ; https://help.filmhub.com/activity ; https://help.filmhub.com/statements-transactions-and-transfers ; https://help.filmhub.com/en/articles/8365616-schedule-channel-payment-timelines .
+- **Accessibility floor:** WCAG 2.2 remains the normative baseline; no DeGame WCAG 2.2 AA conformance claim is made without manual assistive-technology and device testing. Source: https://www.w3.org/TR/WCAG22/ .
+
+### DeGame comparison disposition
+
+- Event/ticket/live/VOD, DRM/watermark, territory/time windows, concurrency, creator rights/avails, statements and API/app capabilities remain useful category primitives. They are not evidence that DeGame currently has equivalent operational capability.
+- DeGame's canonical event model and double-entry journal exist at schema level but are not populated/wired; payment order and entitlement E2E is not tested; no operational media provider is enabled. Category position therefore remains **UNVERIFIED / behind on demonstrated completeness**, not a market ranking.
+- Do not adopt competitor provider coupling. Implement equivalent primitives behind DeGame's existing Provider Fabric/Vault, rights, identity, entitlement, event and ledger contracts. Legal review is required before any DRM, watermark, territory or rights policy is used with licensed content.
+- No numeric performance, conversion, revenue, market-share or superiority benchmark was found that is directly comparable with DeGame. Those metrics remain NOT MEASURED.
