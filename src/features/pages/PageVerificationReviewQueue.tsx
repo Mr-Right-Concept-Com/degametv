@@ -1,0 +1,10 @@
+import { useCallback, useEffect, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+type RequestRow={id:string;status:string;created_at:string;pages?:{display_name:string;handle:string}|null;business_verifications?:{legal_business_name:string;registration_country:string;status:string}|null};
+export function PageVerificationReviewQueue({client}:{client:SupabaseClient}){
+ const [rows,setRows]=useState<RequestRow[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState<string|null>(null);
+ const load=useCallback(async()=>{setBusy(true);try{const {data,error}=await client.functions.invoke("review-page-verification",{body:{action:"list",status:"pending"}});if(error)throw error;if(data?.error)throw new Error(data.error);setRows(data.requests??[]);setError(null);}catch(e){setError(e instanceof Error?e.message:"Verification queue unavailable.");}finally{setBusy(false);}},[client]);
+ useEffect(()=>{void load();},[load]);
+ const review=async(requestId:string,decision:"approved"|"rejected")=>{setBusy(true);setError(null);try{const {data,error}=await client.functions.invoke("review-page-verification",{body:{action:"review",requestId,decision,note:decision==="rejected"?"Seller verification requirements were not met.":"Seller identity verified."}});if(error)throw error;if(data?.error)throw new Error(data.error);await load();}catch(e){setError(e instanceof Error?e.message:"Verification review failed.");}finally{setBusy(false);}};
+ return <section aria-labelledby="page-verification-queue-title"><h2 id="page-verification-queue-title">Page verification requests</h2>{error&&<p role="alert">{error}</p>}{busy&&<p>Loading…</p>}{!busy&&rows.length===0&&<p>No pending verification requests.</p>}<ul>{rows.map(row=><li key={row.id}><strong>{row.pages?.display_name??row.id}</strong> — {row.business_verifications?.legal_business_name} ({row.business_verifications?.registration_country})<button disabled={busy} onClick={()=>void review(row.id,"approved")}>Approve</button><button disabled={busy} onClick={()=>void review(row.id,"rejected")}>Reject</button></li>)}</ul></section>;
+}
