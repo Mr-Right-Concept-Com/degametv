@@ -82,3 +82,7 @@ For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/
 - **STUDIO-001 — OPEN / P0:** six-step Studio draft/publish workflow must reuse existing Studio identity, approval, content, screening/live stream, Page, provider and design-system contracts. Build only after source/route inventory and API contract review.
 - **Do not advance to P1/P2** until DB-BRIDGE-002 and the current Stage 1/2 acceptance gates are closed with ADR-017 evidence. Redis/CDN/DRM/simulcast and payout/reminder work are dependency-gated, not represented as complete.
 - **Vercel:** retain post-quota deployment hold; do not trigger a build/deployment during rate limiting.
+
+
+- **DB-SEC-002 — FIXED at database grant layer:** internal ledger trigger functions no longer have PUBLIC/anon/authenticated EXECUTE. Service-role execution and trigger behavior were rechecked after migration `20261221051057`; see LEDGER entry DB-SEC-002.
+- **Current gate:** do not advance to dependent payment integration until the database slice receives local T2 migration replay/lint and exact-main read-back is reconciled with the live migration ledger. The new journal remains isolated from live payment fulfilment until DB-BRIDGE-002 is complete.
