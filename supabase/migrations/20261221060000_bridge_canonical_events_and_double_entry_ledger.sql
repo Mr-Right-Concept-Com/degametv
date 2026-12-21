@@ -2,12 +2,8 @@
 -- Existing screenings/live_streams/tickets/wallet_ledger rows remain authoritative
 -- for their current consumers; this migration adds a canonical extension surface.
 
-DO $$ BEGIN
-  CREATE TYPE public.event_mode AS ENUM ('FREE_LIVE','TICKETED_PPV','HYBRID_GATED','VOD_DROP');
-EXCEPTION WHEN duplicate_object THEN NULL; END; $;
-DO $$ BEGIN
-  CREATE TYPE public.event_lifecycle_status AS ENUM ('DRAFT','SCHEDULED','PRE_SHOW_LOBBY','LIVE_OPEN','LIVE_GATED','ENDED','VOD_READY','ARCHIVED');
-EXCEPTION WHEN duplicate_object THEN NULL; END; $;
+CREATE TYPE public.event_mode AS ENUM ('FREE_LIVE','TICKETED_PPV','HYBRID_GATED','VOD_DROP');
+CREATE TYPE public.event_lifecycle_status AS ENUM ('DRAFT','SCHEDULED','PRE_SHOW_LOBBY','LIVE_OPEN','LIVE_GATED','ENDED','VOD_READY','ARCHIVED');
 
 CREATE TABLE IF NOT EXISTS public.events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -62,7 +58,7 @@ CREATE INDEX IF NOT EXISTS event_split_rules_order_idx ON public.event_split_rul
 ALTER TABLE public.event_split_rules ENABLE ROW LEVEL SECURITY;
 
 CREATE OR REPLACE FUNCTION public.guard_event_lifecycle()
-RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
 DECLARE
   allowed boolean := false;
   split_total integer;
@@ -106,14 +102,14 @@ BEGIN
   END IF;
   NEW.updated_at := now();
   RETURN NEW;
-END; $;
+END; $fn$;
 DROP TRIGGER IF EXISTS trg_guard_event_lifecycle ON public.events;
 CREATE TRIGGER trg_guard_event_lifecycle
 BEFORE INSERT OR UPDATE ON public.events
 FOR EACH ROW EXECUTE FUNCTION public.guard_event_lifecycle();
 
 CREATE OR REPLACE FUNCTION public.guard_published_event_splits()
-RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
 DECLARE eid uuid; st public.event_lifecycle_status; total_bps integer;
 BEGIN
   eid := COALESCE(NEW.event_id,OLD.event_id);
@@ -185,17 +181,17 @@ CREATE INDEX IF NOT EXISTS ledger_postings_entry_idx ON public.ledger_postings(e
 ALTER TABLE public.ledger_postings ENABLE ROW LEVEL SECURITY;
 
 CREATE OR REPLACE FUNCTION public.reject_ledger_mutation()
-RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
 BEGIN
   RAISE EXCEPTION 'ledger postings are immutable; post a compensating entry' USING ERRCODE='55000';
-END; $;
+END; $fn$;
 DROP TRIGGER IF EXISTS trg_ledger_postings_immutable ON public.ledger_postings;
 CREATE TRIGGER trg_ledger_postings_immutable
 BEFORE UPDATE OR DELETE ON public.ledger_postings
 FOR EACH ROW EXECUTE FUNCTION public.reject_ledger_mutation();
 
 CREATE OR REPLACE FUNCTION public.assert_balanced_ledger_entry()
-RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
 DECLARE eid uuid; debits numeric; credits numeric; posting_count bigint;
 BEGIN
   eid := COALESCE(NEW.entry_id,OLD.entry_id);
@@ -208,7 +204,7 @@ BEGIN
       USING ERRCODE='23514';
   END IF;
   RETURN NULL;
-END; $;
+END; $fn$;
 DROP TRIGGER IF EXISTS trg_balanced_ledger_entry ON public.ledger_postings;
 CREATE CONSTRAINT TRIGGER trg_balanced_ledger_entry
 AFTER INSERT OR UPDATE OR DELETE ON public.ledger_postings
@@ -222,7 +218,7 @@ CREATE OR REPLACE FUNCTION public.fn_settle_payment_intent_split(
 LANGUAGE plpgsql
 SECURITY INVOKER
 SET search_path=pg_catalog,public
-AS $$
+AS $fn$
 DECLARE
   intent public.payment_intents%ROWTYPE;
   existing_entry uuid;
@@ -303,7 +299,7 @@ BEGIN
     RAISE EXCEPTION 'split allocation failed to conserve minor units';
   END IF;
   RETURN entry_id;
-END; $;
+END; $fn$;
 
 REVOKE ALL ON public.events,public.ticket_tiers,public.event_split_rules,
   public.payment_intents,public.ledger_accounts,public.ledger_entries,public.ledger_postings FROM anon,authenticated;
