@@ -35,6 +35,7 @@ function CreatorStorefrontRoute() {
   const [followState, setFollowState] = useState<FollowState>("checking");
   const [followBusy, setFollowBusy] = useState(false);
   const [followMessage, setFollowMessage] = useState("");
+  const [followRevision, setFollowRevision] = useState(0);
 
   const loadPage = useCallback(async () => {
     setPage({ status: "loading" });
@@ -44,6 +45,7 @@ function CreatorStorefrontRoute() {
       .eq("handle", slug)
       .in("visibility", ["public", "unlisted"])
       .is("archived_at", null)
+      .neq("verification", "suspended")
       .maybeSingle();
     if (error) {
       setPage({ status: "unavailable", reason: "The public Page service could not be reached. No creator profile has been inferred or fabricated." });
@@ -77,7 +79,12 @@ function CreatorStorefrontRoute() {
     };
     void loadFollowState();
     return () => { active = false; };
-  }, [page, user?.id, authLoading]);
+  }, [page, user?.id, authLoading, followRevision]);
+
+  const retryFollowState = () => {
+    setFollowState("checking");
+    setFollowRevision((value) => value + 1);
+  };
 
   const toggleFollow = async () => {
     if (page.status !== "connected" || !user?.id || followBusy) return;
