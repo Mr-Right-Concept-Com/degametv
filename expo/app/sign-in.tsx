@@ -49,9 +49,15 @@ export default function SignInScreen() {
     try {
       if (creating) {
         await signUp(email.trim(), password, fullName);
-        setPassword("");
-        setCreating(false);
-        setSuccess("Your account request was accepted. Check your email to confirm your address, then sign in.");
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (sessionData.session) {
+          close();
+        } else {
+          setPassword("");
+          setCreating(false);
+          setSuccess("Your account request was accepted. Check your email to confirm your address, then sign in.");
+        }
       } else {
         await signIn(email.trim(), password);
         close();
@@ -146,7 +152,7 @@ export default function SignInScreen() {
             accessibilityLabel="Password"
             placeholder="Password"
             secureTextEntry
-            autoComplete="current-password"
+            autoComplete={creating ? "new-password" : "current-password"}
             textContentType={creating ? "newPassword" : "password"}
             returnKeyType="go"
             value={password}
