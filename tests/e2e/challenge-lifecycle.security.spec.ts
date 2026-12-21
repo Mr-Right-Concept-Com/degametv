@@ -10,7 +10,7 @@ test.describe("J16 challenge lifecycle security boundary", () => {
       data: { action: "create", title: "Unauthorized attempt", slug: "unauthorized-attempt", challengeType: "judged" },
     });
     expect(response.status()).toBe(401);
-    await expect(response).toHaveJSON({ error: "Authentication required." });
+    expect(await response.json()).toEqual({ error: "Authentication required." });
   });
 
   test("rejects malformed requests before privileged database access", async ({ request }) => {
