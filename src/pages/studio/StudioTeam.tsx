@@ -126,8 +126,7 @@ export default function StudioTeam() {
   const canManageTeam = acct?.status === 'approved' && (acct.isOwner || acct.role === 'ADMIN');
   const canGrantAdmin = acct?.isOwner === true;
   // Stored roles remain canonical; UI capabilities are derived without rewriting the membership role model.
-  const active = members.filter(member => !member.revoked_at);
-  const revoked = members.filter(member => Boolean(member.revoked_at));
+  const active = members;
   const usedSeats = active.length + pendingInvitations.length;
 
   const sendInvite = async () => {
@@ -199,12 +198,7 @@ export default function StudioTeam() {
                 {m.role !== 'OWNER' && canManageTeam && <Button size="icon" variant="ghost" aria-label={`Remove ${m.user_id}`} onClick={() => remove(m.id)}><Trash2 className="w-4 h-4" /></Button>}
               </div>
             ))}
-            {revoked.length > 0 && <details className="rounded-lg border p-3">
-              <summary className="cursor-pointer text-sm text-muted-foreground">Revoked access ({revoked.length})</summary>
-              <div className="mt-3 space-y-2">{revoked.map(member => <div key={member.id} className="flex items-center justify-between gap-2 text-sm">
-                <span className="truncate">{member.user_id}</span><Badge variant="destructive">Revoked</Badge>
-              </div>)}</div>
-            </details>}
+
             {myInvitations.length > 0 && <div className="space-y-2 rounded-lg border p-3"><h3 className="text-sm font-semibold">Invitations addressed to you</h3>{myInvitations.map((inv)=><div key={inv.id} className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs">{inv.email} · {inv.role}</span><div className="flex gap-2"><Button size="sm" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'accept_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Acceptance failed.');else{toast.success('Invitation accepted');load();}}}>Accept</Button><Button size="sm" variant="outline" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'reject_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Decline failed.');else{toast.success('Invitation declined');load();}}}>Decline</Button></div></div>)}</div>}
           </CardContent>
         </Card>
