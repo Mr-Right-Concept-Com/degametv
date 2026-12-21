@@ -126,7 +126,8 @@ export default function StudioTeam() {
   const canManageTeam = acct?.status === 'approved' && (acct.isOwner || acct.role === 'ADMIN');
   const canGrantAdmin = acct?.isOwner === true;
   // Stored roles remain canonical; UI capabilities are derived without rewriting the membership role model.
-  const active = members;
+  const active = members.filter(member => !member.revoked_at);
+  const revoked = members.filter(member => Boolean(member.revoked_at));
   const usedSeats = active.length + pendingInvitations.length;
 
   const sendInvite = async () => {
@@ -190,7 +191,7 @@ export default function StudioTeam() {
             {active.map(m => (
               <div key={m.id} className="flex items-center gap-2 border border-border rounded-xl p-2">
                 <div className="flex-1 min-w-0"><p className="text-sm truncate">{m.user_id}</p>
-                  <Badge variant={m.revoked_at ? 'destructive' : 'default'} className="text-[10px]" >{canonicalRoleLabel(m.role)}</Badge></div>
+                  <Badge variant="default" className="text-[10px]">{canonicalRoleLabel(m.role)}</Badge></div>
                 {m.role === 'OWNER' ? <Badge>Owner</Badge> : canManageTeam ? <Select value={m.role} onValueChange={v => updateRole(m.id, v)}>
                   <SelectTrigger className="w-36 h-8" aria-label={`Role for ${m.user_id}`}><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(ROLES).filter(([k]) => canGrantAdmin || (k !== 'ADMIN' && m.role !== 'ADMIN')).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
@@ -198,6 +199,12 @@ export default function StudioTeam() {
                 {m.role !== 'OWNER' && canManageTeam && <Button size="icon" variant="ghost" aria-label={`Remove ${m.user_id}`} onClick={() => remove(m.id)}><Trash2 className="w-4 h-4" /></Button>}
               </div>
             ))}
+            {revoked.length > 0 && <details className="rounded-lg border p-3">
+              <summary className="cursor-pointer text-sm text-muted-foreground">Revoked access ({revoked.length})</summary>
+              <div className="mt-3 space-y-2">{revoked.map(member => <div key={member.id} className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate">{member.user_id}</span><Badge variant="destructive">Revoked</Badge>
+              </div>)}</div>
+            </details>}
             {myInvitations.length > 0 && <div className="space-y-2 rounded-lg border p-3"><h3 className="text-sm font-semibold">Invitations addressed to you</h3>{myInvitations.map((inv)=><div key={inv.id} className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs">{inv.email} · {inv.role}</span><div className="flex gap-2"><Button size="sm" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'accept_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Acceptance failed.');else{toast.success('Invitation accepted');load();}}}>Accept</Button><Button size="sm" variant="outline" onClick={async()=>{const r=await invokeFn('creator-onboarding',{action:'reject_invitation',invitationId:inv.id});if(!r.ok)toast.error(r.error??'Decline failed.');else{toast.success('Invitation declined');load();}}}>Decline</Button></div></div>)}</div>}
           </CardContent>
         </Card>
