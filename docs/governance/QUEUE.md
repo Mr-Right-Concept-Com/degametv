@@ -86,3 +86,94 @@ For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/
 
 - **DB-SEC-002 — FIXED at database grant layer:** internal ledger trigger functions no longer have PUBLIC/anon/authenticated EXECUTE. Service-role execution and trigger behavior were rechecked after migration `20261221051057`; see LEDGER entry DB-SEC-002.
 - **Current gate:** do not advance to dependent payment integration until the database slice receives local T2 migration replay/lint and exact-main read-back is reconciled with the live migration ledger. The new journal remains isolated from live payment fulfilment until DB-BRIDGE-002 is complete.
+
+## 2026-12-21 — BUILD STANDARDS next-build brief (authoritative continuation)
+
+**Release gate: STOP before P1/P2 implementation until both P0 finance and P0 event/Studio gates have evidence-backed closure.** This is a build-ready specification, not a completion claim.
+
+### P0-A — One-source payment reconciliation bridge
+
+**Goal:** Make the existing payment-order lifecycle authoritative and connect the new journal only as a derived accounting projection in the same database transaction. Do not create a second order, ticket, wallet or entitlement system.
+
+**Reuse:** `guest_payment_orders`, `live_payment_orders`, `payment_webhook_events`, `payment_reconciliation_jobs`, `complete_guest_payment_order`, `complete_live_payment_order`, `screening_tickets`, `tickets`, `event_settlement_holds`, `wallet_ledger`, `personal_wallet_ledger`, the existing payment provider registry/Vault, and the new `payment_intents`/double-entry journal only after a deterministic mapping is approved.
+
+**Required implementation:**
+1. Define a source resolver for each existing order kind. Resolve by immutable order UUID and provider reference; never infer a source from an untrusted webhook payload.
+2. Store a unique, immutable mapping from (source kind, source order UUID) to one payment intent. The mapping must include expected minor-unit amount, ISO currency, provider key/reference, environment/mode, tenant and the canonical event. Enforce unique source mapping and idempotency in PostgreSQL.
+3. Reconciliation worker must verify provider status through the registered adapter, compare exact amount/currency/reference/mode, then invoke one atomic database operation that locks the source order and lease, calls the existing completion contract (or an equivalent shared internal routine), ensures exactly one ticket/entitlement, ensures exactly one hold and wallet-ledger sale, transitions the payment intent, and writes the balanced journal entry. A job must not be marked completed before all source fulfilment and accounting effects commit.
+4. Repeated, delayed and out-of-order webhook events must converge on the same order result. Replayed events cannot create a second ticket, wallet credit, hold, payment intent or journal entry.
+5. Failed, reversed, refunded and disputed transactions need explicit compensating entries and source status transitions. Never mutate/delete historical postings.
+6. Produce an idempotent read-only reconciliation report grouped by source order, provider transaction, currency and tenant: expected order amount, provider-confirmed amount, ticket count, hold amount, wallet-ledger net, journal debit/credit and unexplained difference. Block closeout when any difference is non-zero.
+7. Preserve current provider-neutral ports, Vault credentials, Zod input validation, UUID identifiers, service-role-only execution, RLS, tenant checks, audit and rate limits. No provider identifier in domain tables beyond mapping/adapter registry contracts.
+
+**Acceptance tests (all required):**
+- same successful webhook delivered repeatedly;
+- two distinct webhook IDs for one transaction;
+- webhook before/after browser return and reconciliation worker race;
+- worker lease expiry, reclaim, stale lease and concurrent workers;
+- pending → paid exactly once for guest and authenticated live order;
+- exact amount/currency pass; amount mismatch, currency mismatch, wrong reference and wrong mode fail closed;
+- provider unavailable/pending schedules retry without issuing access;
+- already-paid order does not issue another ticket or wallet credit;
+- cancelled, refunded, reversed and chargeback paths produce one immutable compensating entry;
+- guest email claim and authenticated entitlement remain the same ticket identity;
+- DB assertion: one source mapping, one order completion, one ticket, one hold, one sale ledger row, one payment intent, one settlement journal entry; journal balances by currency; unexplained difference equals zero;
+- tenant/RBAC/service-role positive and negative tests; no client role can execute privileged routines;
+- provider swap/removal contract test using a second adapter in isolated test mode.
+
+**Dependencies:** finance accounting policy, exact current SQL function contracts, existing payment provider test credentials, disposable database fixture or rollback-only transaction harness. Production provider activation and customer-fund tests remain prohibited until explicit release approval.
+
+### P0-B — Canonical event mapping
+
+**Goal:** Reuse the existing `events` entity as the canonical event projection while preserving existing screening/live-stream identifiers and behavior. No duplicate event or screening/live entity.
+
+**Required implementation:**
+- Inventory every source record and ownership field. Map each screening to at most one event through `legacy_screening_id`; map each live stream to at most one event through `legacy_live_stream_id`. Resolve the canonical relationship where a stream already references a screening; never create two event records for one product event.
+- Use tenant and creator ownership from the source record and approved Page/Studio membership; reject cross-tenant, ambiguous, orphaned and conflicting ownership.
+- Map schedule/timezone, visibility, sales windows, lifecycle, publish/rollback, cancellation, recording/VOD readiness, concurrency policy and entitlement references with explicit precedence and reversible migration.
+- Preserve all existing screening/live-stream routes and identifiers during staged compatibility; dual-read only during migration and converge to one canonical write contract.
+- Add database uniqueness/foreign-key constraints only after duplicate/orphan preflight and a reversible expand/contract migration. Backfill in bounded, resumable batches with audit evidence.
+- Reconcile counts and source hashes before/after; rollback must restore the previous read/write behavior without deleting customer entitlements.
+
+**Acceptance tests:** duplicate source mapping; one screening plus linked live stream; orphan and cross-tenant records; owner transfer/permission denial; draft/publish/cancel/rollback; schedule/timezone; sale open/close; replay/VOD transition; concurrency and entitlement preservation; migration replay on a disposable production-derived database.
+
+### P0-C — Six-step Studio draft-to-approved-publish journey
+
+**Goal:** A complete persisted Studio lifecycle, built on the existing Studio identity, creator verification, Page ownership, approval/review, catalogue, screening/live-stream, provider and design-system primitives.
+
+**Six lifecycle steps:**
+1. Draft creation — authenticated owner, tenant and canonical Page binding; UUID and resumable draft.
+2. Content and rights — metadata/media references, ownership/rights declarations, territory/term/surface scope and validation.
+3. Event setup — canonical event mapping, schedule/timezone, ticket/VOD options and existing pricing/risk policy.
+4. Preview and readiness — real persisted preview, provider/rights/config health, validation errors and actionable recovery; no fabricated readiness.
+5. Submit and review — immutable submission version, reviewer assignment, separation of duties, approval/rejection reasons, audit trail and revision loop.
+6. Publish and rollback — atomic publish gate, catalogue/event visibility, notification outbox and reversible rollback with preserved history.
+
+**Acceptance tests:** unauthorized create/edit/submit/publish; cross-tenant and Page-role denial; draft save/resume after refresh; concurrent edit/version conflict; invalid rights/media; provider outage; review/revision/approval; no self-approval; publish only after all gates; rollback; UI/API/DB readback parity; WCAG 2.2 AA and low-end mobile visual checks.
+
+### P1 — Unified access and media delivery (blocked by P0)
+
+- **P1-A Unified ticket/VOD entitlement:** reuse the existing entitlement projection and guest claim. Acceptance: purchase, claim, expiry, refund, revocation, account merge and playback authorization across screening/live/VOD, no duplicate ticket or access projection.
+- **P1-B Playback concurrency/revocation:** one shared lease/heartbeat/reconnect/session-close contract. Acceptance: concurrent race, stale lease, expiry, reconnect, heartbeat timeout, revocation during playback, logout and tenant isolation.
+- **P1-C Media delivery:** provider-neutral signing, DRM and watermark ports; provider credentials in Vault and policies in signed/versioned config. Acceptance: signature expiry/tampering, rights policy, key rotation, watermark payload privacy, provider swap/removal and failover.
+- **P1-D Simulcast:** normalized destination and relay lifecycle using existing media/provider fabric. Acceptance: destination isolation, credential revocation, retry/backoff, partial failure, relay shutdown, teaser cutoff and audit trail.
+- **P1-E Route consolidation:** preserve every public/authenticated/deep-link route and authorization parity while consolidating through the canonical router/API contract. Acceptance: route inventory, redirect/deep-link parity, API contract diff, SSR/SEO, auth and browser E2E.
+
+### P2 — Financial closeout and notifications (blocked by P0-A)
+
+- **P2-A Reserve releases:** derive release eligibility from existing settlement holds, delivery evidence and rights/risk policy. Acceptance: early/late release, hold extension, duplicate job, cancellation and immutable audit.
+- **P2-B Payout batches/reversal:** build on canonical wallet/ledger and provider payout adapters; separate maker/checker, immutable batch snapshots, idempotent retries and compensating reversal. Acceptance: eligibility, insufficient/held funds, FX, partial provider result, retry, reversal, reconciliation and separation of duties.
+- **P2-C NotifyPort reminders:** reuse existing notification orchestration and user preferences; transactional outbox, idempotency key, retry and delivery state. Acceptance: no duplicate reminder, schedule changes, cancellation, opt-out, provider failover, localization and user-visible recovery.
+
+### Required permanent guards
+
+- SQL and source tests enforce one canonical order-to-intent mapping and prohibit parallel ticket/wallet writes.
+- Reconciliation jobs cannot reach `completed` unless the atomic fulfilment/accounting transaction has committed.
+- Static boundary checks reject provider SDKs/endpoints outside adapters and provider identifiers in domain SQL.
+- A no-hardcoded-config scan, schema validation at every API/worker boundary, tenant/RBAC regression suite, immutable-ledger tests and migration replay gate are mandatory.
+- Stale Quality Bar Register, Competitor and Primitive Register, Capability Registry and Ownership Register block category certification; refresh with dated public evidence before making parity or quality claims.
+
+### Human sign-offs
+
+Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, refunds and chargebacks; security review of privileged worker/SQL execution and tenant isolation; legal/rights approval for DRM/watermark/territory policy; compliance review of payout and identity controls. No AI or source review substitutes for these approvals.
+
