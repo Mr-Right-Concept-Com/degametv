@@ -183,7 +183,7 @@ ALTER TABLE public.ledger_postings ENABLE ROW LEVEL SECURITY;
 CREATE OR REPLACE FUNCTION public.reject_ledger_mutation()
 RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
 BEGIN
-  RAISE EXCEPTION 'ledger postings are immutable; post a compensating entry' USING ERRCODE='55000';
+  RAISE EXCEPTION 'ledger postings are immutable - post a compensating entry' USING ERRCODE='55000';
 END; $fn$;
 DROP TRIGGER IF EXISTS trg_ledger_postings_immutable ON public.ledger_postings;
 CREATE TRIGGER trg_ledger_postings_immutable
