@@ -27,7 +27,7 @@ async function claimWebhookEvent(admin:TypedSupabaseClient,providerKey:string,ev
   p_payment_reference:reference,p_payload_sha256:payloadHash
  });
  if(error)throw error;
- return {payloadHash,eventKey,claimed:isJsonObject(data)&&data.claimed===true,duplicate:isJsonObject(data)&&data.duplicate===true};
+ return {payloadHash,eventKey,claimed:isJsonObject(data)&&data.claimed===true,duplicate:isJsonObject(data)&&data.duplicate===true,status:isJsonObject(data)&&typeof data.status==="string"?data.status:"unknown"};
 }
 async function completeWebhookEvent(admin:TypedSupabaseClient,providerKey:string,eventKey:string,payloadHash:string){
  const {data,error}=await admin.rpc("complete_payment_webhook_event",{p_provider_key:providerKey,p_event_key:eventKey,p_payload_sha256:payloadHash});
@@ -119,10 +119,10 @@ serve(async(req:Request)=>{
    return json(503,{error:"Payment webhook adapter is unavailable."});
   }
   if(eventName!==(typeof settings.success_event==="string"?settings.success_event:successEvent))return json(200,{received:true,ignored:true});
-  let webhookClaim:{payloadHash:string;eventKey:string;claimed:boolean;duplicate:boolean};
+  let webhookClaim:{payloadHash:string;eventKey:string;claimed:boolean;duplicate:boolean;status:string};
   try{webhookClaim=await claimWebhookEvent(admin,String(orderLookup.provider),eventName,reference,raw);}
   catch(error){console.error("payment-webhook event claim",error);return json(503,{error:"Webhook event could not be claimed safely."});}
-  if(!webhookClaim.claimed)return json(200,{received:true,verified:true,duplicate:true,processing:!webhookClaim.duplicate||false});
+  if(!webhookClaim.claimed)return json(200,{received:true,verified:true,duplicate:true,processing:webhookClaim.status==="processing",alreadyProcessed:webhookClaim.status==="processed"});
   const verifyPath=endpoints.payment_verify;
   if(typeof verifyPath!=="string"||!verifyPath.startsWith("/")||verifyPath.startsWith("//"))return json(503,{error:"Payment verification endpoint is not configured."});
   let verificationRequest:ReturnType<typeof buildPaymentVerificationRequest>;
