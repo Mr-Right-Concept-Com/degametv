@@ -330,7 +330,7 @@ export default function StudioSubmit() {
     const priceCheck=baseCurrencyPricingSchema.safeParse({amount:Number(form.base_price||0),currency,replayAmount:form.replay_base_price.trim()?Number(form.replay_base_price):undefined});
     if(!priceCheck.success){toast.error(priceCheck.error.errors[0]?.message||'Creator base-currency pricing is invalid.');return false;}
     const territories=form.rights_territories.split(',').map(v=>v.trim().toUpperCase()).filter(v=>v&&v!=='WORLD');
-    const rightsCheck=rightsDeclarationSchema.safeParse({ownershipType:form.rights_ownership_type,rightsHolder:form.rights_holder||form.submitter_name,territories,exclusivity:form.rights_exclusivity,attested:true,evidenceReferences:[]});
+    const rightsCheck=rightsDeclarationSchema.safeParse({ownershipType:form.rights_ownership_type,rightsHolder:form.rights_holder,territories,exclusivity:form.rights_exclusivity,attested:true,evidenceReferences:[]});
     if(!rightsCheck.success){toast.error(rightsCheck.error.errors[0]?.message||'Complete the rights holder, ownership and territory declaration.');return false;}
     setErrors({});
     return true;
@@ -457,7 +457,7 @@ export default function StudioSubmit() {
       declaration:{
         rightsType:form.distribution_rights,
         ownershipType:form.rights_ownership_type,
-        rightsHolder:form.rights_holder||form.submitter_name,
+        rightsHolder:form.rights_holder,
         exclusivity:form.rights_exclusivity,
         distributionScope:form.distribution_rights,
         territories:territories.length?territories:["WORLD"],
