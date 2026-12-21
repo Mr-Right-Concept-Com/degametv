@@ -4,10 +4,10 @@
 
 DO $$ BEGIN
   CREATE TYPE public.event_mode AS ENUM ('FREE_LIVE','TICKETED_PPV','HYBRID_GATED','VOD_DROP');
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+EXCEPTION WHEN duplicate_object THEN NULL; END; $;
 DO $$ BEGIN
   CREATE TYPE public.event_lifecycle_status AS ENUM ('DRAFT','SCHEDULED','PRE_SHOW_LOBBY','LIVE_OPEN','LIVE_GATED','ENDED','VOD_READY','ARCHIVED');
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+EXCEPTION WHEN duplicate_object THEN NULL; END; $;
 
 CREATE TABLE IF NOT EXISTS public.events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -106,7 +106,7 @@ BEGIN
   END IF;
   NEW.updated_at := now();
   RETURN NEW;
-END $$;
+END; $;
 DROP TRIGGER IF EXISTS trg_guard_event_lifecycle ON public.events;
 CREATE TRIGGER trg_guard_event_lifecycle
 BEFORE INSERT OR UPDATE ON public.events
@@ -188,7 +188,7 @@ CREATE OR REPLACE FUNCTION public.reject_ledger_mutation()
 RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
 BEGIN
   RAISE EXCEPTION 'ledger postings are immutable; post a compensating entry' USING ERRCODE='55000';
-END $$;
+END; $;
 DROP TRIGGER IF EXISTS trg_ledger_postings_immutable ON public.ledger_postings;
 CREATE TRIGGER trg_ledger_postings_immutable
 BEFORE UPDATE OR DELETE ON public.ledger_postings
@@ -208,7 +208,7 @@ BEGIN
       USING ERRCODE='23514';
   END IF;
   RETURN NULL;
-END $$;
+END; $;
 DROP TRIGGER IF EXISTS trg_balanced_ledger_entry ON public.ledger_postings;
 CREATE CONSTRAINT TRIGGER trg_balanced_ledger_entry
 AFTER INSERT OR UPDATE OR DELETE ON public.ledger_postings
@@ -303,7 +303,7 @@ BEGIN
     RAISE EXCEPTION 'split allocation failed to conserve minor units';
   END IF;
   RETURN entry_id;
-END $$;
+END; $;
 
 REVOKE ALL ON public.events,public.ticket_tiers,public.event_split_rules,
   public.payment_intents,public.ledger_accounts,public.ledger_entries,public.ledger_postings FROM anon,authenticated;
