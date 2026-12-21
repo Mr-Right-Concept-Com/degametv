@@ -1,5 +1,71 @@
-import test from "node:test"; import assert from "node:assert/strict";
-const edges:Record<string,string[]>={DRAFT:["SCHEDULED","TESTING","CANCELLED"],SCHEDULED:["TESTING","CANCELLED"],TESTING:["WAITING_FOR_SFU","ENDING","FAILED","CANCELLED"],WAITING_FOR_SFU:["ENDING","FAILED","CANCELLED"],LIVE_OPEN:["LIVE_GATED","ENDING"],LIVE_GATED:["ENDING"],ENDING:["PROCESSING_REPLAY","FAILED"],PROCESSING_REPLAY:["REPLAY_AVAILABLE","FAILED"]};
-test("lifecycle permits private test and gate switch but forbids draft-to-live",()=>{assert.ok(edges.DRAFT.includes("TESTING"));assert.ok(edges.LIVE_OPEN.includes("LIVE_GATED"));assert.ok(!edges.DRAFT.includes("LIVE_OPEN"));assert.ok(!edges.WAITING_FOR_SFU.includes("LIVE_OPEN"));});
-test("signaling token TTL is constrained to 60–120 seconds",()=>{const valid=(n:number)=>Number.isInteger(n)&&n>=60&&n<=120;assert.equal(valid(60),true);assert.equal(valid(120),true);assert.equal(valid(59),false);assert.equal(valid(121),false);});
-test("draft operator roles exclude read-only roles",()=>{const roles=new Set(["owner","admin","producer","director","host","lead_operator","sound_engineer","stage_director","co_host"]);assert.ok(roles.has("producer"));assert.ok(!roles.has("viewer"));assert.ok(!roles.has("readonly"));});
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const migration = readFileSync("supabase/migrations/20261222100000_degame_live_p2_sessions.sql", "utf8");
+const tokenRoute = readFileSync("src/routes/api/live/sessions.$id.signal-token.ts", "utf8");
+const sessionRoute = readFileSync("src/routes/api/live/sessions.ts", "utf8");
+const transitionRoute = readFileSync("src/routes/api/live/sessions.$id.transition.ts", "utf8");
+const healthRoute = readFileSync("src/routes/api/live/sessions.$id.health.ts", "utf8");
+const studio = readFileSync("src/components/studio/LiveSessionWorkspace.tsx", "utf8");
+
+test("database lifecycle guard defines legal edges and rejects illegal jumps", () => {
+  assert.match(migration, /guard_live_broadcast_session_transition/);
+  assert.match(migration, /Illegal DeGame Live transition/);
+  assert.match(migration, /old\.lifecycle_state='DRAFT' and new\.lifecycle_state in \('SCHEDULED','TESTING','CANCELLED'\)/);
+  assert.match(migration, /old\.lifecycle_state='LIVE_OPEN' and new\.lifecycle_state in \('LIVE_GATED','ENDING'\)/);
+  assert.doesNotMatch(migration, /old\.lifecycle_state='DRAFT' and new\.lifecycle_state in \([^)]*'LIVE_OPEN'/);
+});
+
+test("Studio draft access requires an accepted, non-revoked permitted member role", () => {
+  assert.match(migration, /m\.accepted_at is not null and m\.revoked_at is null/);
+  for (const role of ["producer", "director", "host", "lead_operator", "sound_engineer", "stage_director", "co_host"]) {
+    assert.ok(migration.includes("'" + role + "'"), "missing permitted role " + role);
+  }
+  assert.match(migration, /'owner','admin','producer','director','host','lead_operator'/);
+});
+
+test("public transitions require canonical APPROVED verification, owner/lead operator, and SFU attestation", () => {
+  assert.match(migration, /verification_status::text='APPROVED'/);
+  assert.match(migration, /v_role in \('owner','lead_operator'\)/);
+  assert.match(migration, /sfu_node_id is null or new\.sfu_ready_at is null/);
+  assert.match(migration, /DeGame SFU is offline or has not attested readiness/);
+});
+
+test("signaling JWT is short-lived, role-scoped, and bound to room and session", () => {
+  assert.match(tokenRoute, /min\(60\)\.max\(120\)/);
+  assert.match(tokenRoute, /role:input\.role/);
+  assert.match(tokenRoute, /room_id:a\.room_id/);
+  assert.match(tokenRoute, /session_id:input\.id/);
+  assert.match(tokenRoute, /exp,jti/);
+  assert.match(migration, /Room\/session binding mismatch/);
+  assert.match(migration, /p_expires>now\(\)\+interval '2 minutes'/);
+});
+
+test("signaling authorization excludes private-room subscribers and requires paid entitlements behind gates", () => {
+  assert.match(migration, /Private test room has no subscribers/);
+  assert.match(migration, /Active paid entitlement required/);
+  assert.match(migration, /v\.lifecycle_state='LIVE_GATED' or v\.session_mode='TICKETED_PPV'/);
+  assert.match(migration, /e\.revoked_at is null/);
+});
+
+test("HYBRID_GATED opens without viewer entitlement until the gate is switched", () => {
+  assert.match(migration, /gate_switched_at=case when v\.lifecycle_state='LIVE_OPEN' and p_next_state='LIVE_GATED' then now\(\)/);
+  assert.match(migration, /v\.lifecycle_state='LIVE_GATED' or v\.session_mode='TICKETED_PPV'/);
+});
+
+test("API routes are authenticated through apiHandlers and validate lifecycle inputs", () => {
+  for (const route of [sessionRoute, transitionRoute, tokenRoute, healthRoute]) assert.match(route, /apiHandlers\(apiPost/);
+  assert.match(sessionRoute, /live_create_broadcast_session/);
+  assert.match(transitionRoute, /live_transition_broadcast_session/);
+  assert.match(healthRoute, /live_record_broadcast_health/);
+  assert.match(healthRoute, /z\.literal\("studio"\)/);
+});
+
+test("Studio creates a persisted PRIVATE_TEST and never reports local preview as LIVE", () => {
+  assert.match(studio, /\/api\/live\/sessions/);
+  assert.match(studio, /sessionMode:"PRIVATE_TEST"/);
+  assert.match(studio, /\/signal-token/);
+  assert.match(studio, /SFU Engine: Offline \/ Ready for P3/);
+  assert.match(studio, /does not start a broadcast/);
+});
