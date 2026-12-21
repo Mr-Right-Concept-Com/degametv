@@ -2820,3 +2820,17 @@ No database changes, migration application, provider activation, payments/refund
 - Payment provider test credentials and isolated provider test mode are required for signed webhook/reconciliation E2E. Production provider activation is not authorized by this checkpoint.
 - Do not route real payment orders through `payment_intents` or the new journal until the source-order bridge is implemented and zero-difference reconciliation passes.
 
+### Fresh Supabase project issue inventory — 2026-12-21
+
+**Evidence:** RUN/PG via Supabase project issue checks; all three check groups (security, performance, health) reported complete. This is a project-wide advisory inventory, not a proof that every finding is exploitable.
+
+- SECURITY warning: 7 public SECURITY DEFINER functions are executable by anon, including `is_super_admin(uuid)`, event contribution feed/leaderboard/totals, seat availability, content support feed and release-domain resolution. Review function bodies, intended public contract, grants, input authorization and data exposure individually. Do not blanket-revoke without consumer/policy analysis.
+- SECURITY warning: 60 SECURITY DEFINER functions are executable by authenticated users. The list includes admin configuration functions and user-scoped actions such as ticket claims, playback authorization, subscriptions and poll voting. Review each function for explicit admin/owner/tenant checks and least-privilege grants; authenticated EXECUTE is not by itself proof of an authorization bypass.
+- SECURITY warning: leaked-password protection is disabled. This requires Auth configuration owner approval and a login/registration regression plan before changing the project setting.
+- SECURITY warning: pg_net is installed in the public schema; inspect extension placement/dependencies before changing.
+- SECURITY warning: GraphQL reports 25 anon-visible and 79 authenticated-visible objects. Cross-check intended public catalogue and authenticated APIs against RLS/grants; visibility in the GraphQL schema is not alone proof of row disclosure.
+- PERFORMANCE warnings: 14 RLS policies re-evaluate auth/current_setting calls per row; 78 tables have multiple permissive policies; 84 foreign keys lack covering indexes; 109 indexes are reported unused. Prioritize query/policy plans and measured workload before changes; unused-index findings must not trigger automatic index deletion.
+- INFO: 32 RLS-enabled tables have no policies, including new finance/journal tables. This is acceptable only if role grants and intended service-only access are verified; preserve service-role-only access for private finance tables.
+
+**Disposition:** OPEN security/performance review queue. No advisor finding was silently waived or mutated in this pass. Human security review is required for the SECURITY DEFINER, GraphQL exposure and leaked-password items. Performance remediation must be evidence-led and must not weaken RLS or remove indexes solely because a low-traffic test has not used them.
+
