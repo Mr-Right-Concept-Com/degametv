@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { toast } from 'sonner';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { PageVerificationReviewQueue } from '@/features/pages/PageVerificationReviewQueue';
 
 type WR = { id: string; user_id: string; amount: number; currency: string; bank_name: string; account_last4: string | null; account_name: string; bank_country: string | null; status: string; admin_note: string | null; created_at: string };
 type SA = Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'company_name' | 'cac_number' | 'tax_id' | 'seats' | 'created_at'>;
@@ -71,6 +73,10 @@ export default function Payouts() {
   return (
     <AdminLayout title="Payouts & Studio Tiers" description="Approve withdrawals and Creator/Business verifications">
       <div className="space-y-6">
+        <Card>
+          <CardHeader><CardTitle>Page seller verification</CardTitle><p className="text-sm text-muted-foreground">Review verified business identity before a Page storefront can publish seller disclosures.</p></CardHeader>
+          <CardContent><PageVerificationReviewQueue client={supabase as unknown as SupabaseClient} /></CardContent>
+        </Card>
         <Card>
           <CardHeader><CardTitle>Withdrawal requests</CardTitle><p className="text-sm text-muted-foreground">Approval is not payment confirmation. Only a verified payout-provider callback can mark a withdrawal paid.</p></CardHeader>
           <CardContent className="overflow-x-auto">
