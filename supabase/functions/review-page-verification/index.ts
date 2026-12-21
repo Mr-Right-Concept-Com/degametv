@@ -19,6 +19,13 @@ Deno.serve(async req=>{
   if(error)return reply(503,{error:"Page verification queue could not be loaded."});
   return reply(200,{success:true,requests:data??[]});
  }
+ if("action" in parsed.data && parsed.data.action==="list"){
+  const {data,error}=await admin.from("page_verification_requests")
+   .select("id,status,created_at,pages(display_name,handle),business_verifications(legal_business_name,registration_country,status)")
+   .eq("status",parsed.data.status).order("created_at",{ascending:true}).limit(100);
+  if(error)return reply(503,{error:"Page verification queue could not be loaded."});
+  return reply(200,{success:true,requests:data??[]});
+ }
  const {data,error}=await admin.rpc("review_page_verification_request",{p_request_id:parsed.data.requestId,p_reviewer_id:user.id,p_decision:parsed.data.decision,p_note:parsed.data.note??null});
  if(error)return reply(error.code==="42501"?403:error.code==="P0002"?404:error.code==="40001"?409:503,{error:"Page verification review was not completed.",code:error.code});
  return reply(200,{success:true,review:data});
