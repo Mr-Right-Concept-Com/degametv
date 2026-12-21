@@ -6342,6 +6342,62 @@ export type Database = {
         Args: { p_provider_refund_id: string; p_refund_id: string }
         Returns: Json
       }
+      accept_page_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: Json
+      }
+      cancel_my_subscription: {
+        Args: { p_subscription_id: string }
+        Returns: Json
+      }
+      complete_withdrawal_payout: {
+        Args: { p_request_id: string; p_processor_id: string; p_provider_key: string; p_provider_reference: string }
+        Returns: Json
+      }
+      create_page_invitation: {
+        Args: { p_page_id: string; p_invitee_user_id: string; p_role: string }
+        Returns: Json
+      }
+      fail_withdrawal_payout: {
+        Args: { p_request_id: string; p_processor_id: string; p_failure_reason: string }
+        Returns: Json
+      }
+      fulfill_challenge_non_wallet_reward: {
+        Args: { p_reward_id: string; p_fulfilled_by: string; p_fulfillment_reference?: string | null; p_fulfillment_note?: string | null }
+        Returns: Json
+      }
+      list_my_page_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      list_page_team: {
+        Args: { p_page_id: string }
+        Returns: Json
+      }
+      manage_page_member: {
+        Args: { p_page_id: string; p_member_user_id: string; p_action: string; p_role?: string | null }
+        Returns: Json
+      }
+      revoke_page_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: boolean
+      }
+      review_page_verification_request: {
+        Args: { p_request_id: string; p_reviewer_id: string; p_decision: string; p_note?: string | null }
+        Returns: Json
+      }
+      submit_page_verification_request: {
+        Args: { p_page_id: string; p_business_verification_id: string }
+        Returns: Json
+      }
+      upsert_page_storefront: {
+        Args: { p_page_id: string; p_is_published: boolean; p_business_verification_id: string | null; p_contact_email: string | null; p_return_policy: string | null; p_terms_of_sale: string | null }
+        Returns: Json
+      }
+      transition_withdrawal_request: {
+        Args: { p_request_id: string; p_transition: string; p_actor_id: string; p_admin_note?: string | null }
+        Returns: Json
+      }
       confirm_event_delivery: {
         Args: {
           p_evidence?: Json
