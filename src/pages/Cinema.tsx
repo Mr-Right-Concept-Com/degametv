@@ -36,6 +36,9 @@ function CinemaContent() {
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
   const [selectedStatus, setSelectedStatus] = useState(searchParams.get('status') || 'all');
+  const [sortOrder, setSortOrder] = useState<'date-asc' | 'date-desc' | 'title' | 'rating'>('date-asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 12;
   const [screenings, setScreenings] = useState<ScreeningRow[]>([]);
   const [titles, setTitles] = useState<ContentRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,6 +75,7 @@ function CinemaContent() {
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  useEffect(() => { setCurrentPage(1); }, [normalizedQuery, selectedCategory, selectedStatus, contentFilter]);
   const categories = [...new Set(titles.flatMap(title => title.genres ?? []).map(genre => genre.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const filtered = screenings.filter(s => {
     const matchesQuery = !normalizedQuery || s.title.toLowerCase().includes(normalizedQuery) || (s.description ?? '').toLowerCase().includes(normalizedQuery);
@@ -81,6 +85,15 @@ function CinemaContent() {
     const matchesCategory = selectedCategory === 'all' || (s.event_type ?? '').toLowerCase() === selectedCategory.toLowerCase();
     return matchesQuery && matchesLive && matchesStatus && matchesCategory;
   });
+  const sortedFiltered = [...filtered].sort((a, b) => {
+    if (sortOrder === 'title') return a.title.localeCompare(b.title);
+    if (sortOrder === 'rating') return (b.star_rating ?? 0) - (a.star_rating ?? 0) || a.title.localeCompare(b.title);
+    const left = a.screening_date ? new Date(a.screening_date).getTime() : 0;
+    const right = b.screening_date ? new Date(b.screening_date).getTime() : 0;
+    return sortOrder === 'date-desc' ? right - left : left - right;
+  });
+  const pageCount = Math.max(1, Math.ceil(sortedFiltered.length / pageSize));
+  const visibleScreenings = sortedFiltered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const filteredTitles = titles.filter(title => {
     const matchesQuery = !normalizedQuery || title.title.toLowerCase().includes(normalizedQuery) || (title.description ?? '').toLowerCase().includes(normalizedQuery) || (title.genres || []).some(genre => genre.toLowerCase().includes(normalizedQuery));
     const matchesCategory = selectedCategory === 'all' || (title.genres ?? []).some(genre => genre.toLowerCase() === selectedCategory.toLowerCase()) || title.type.toLowerCase() === selectedCategory.toLowerCase();
@@ -136,7 +149,11 @@ function CinemaContent() {
               <option value="live">Live</option>
               <option value="ended">Ended</option>
             </select>
-            {(selectedCategory !== 'all' || selectedStatus !== 'all' || searchQuery) && <Button type="button" size="sm" variant="ghost" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedStatus('all'); }}>Clear filters</Button>}
+            <label className="sr-only" htmlFor="catalogue-sort">Sort catalogue</label>
+            <select id="catalogue-sort" aria-label="Sort catalogue" value={sortOrder} onChange={event => { setSortOrder(event.target.value as typeof sortOrder); setCurrentPage(1); }} className="h-10 rounded-full border border-border bg-card px-4 text-sm text-foreground">
+              <option value="date-asc">Date: earliest first</option><option value="date-desc">Date: latest first</option><option value="title">Title: A–Z</option><option value="rating">Top rated</option>
+            </select>
+            {(selectedCategory !== 'all' || selectedStatus !== 'all' || searchQuery || sortOrder !== 'date-asc') && <Button type="button" size="sm" variant="ghost" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedStatus('all'); setSortOrder('date-asc'); setCurrentPage(1); }}>Clear filters</Button>}
           </div>
         </div>
 
@@ -164,7 +181,7 @@ function CinemaContent() {
           </div>
         ) : (
           <div className="flex flex-col gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
-            {filtered.map((s) => (
+            {visibleScreenings.map((s) => (
               <Link
                 key={s.id}
                 to={s.event_type === 'live' && s.content_id ? `/content/${s.content_id}` : `/movie/${s.slug}`}
@@ -233,12 +250,19 @@ function CinemaContent() {
           </div>
         )}
 
-        {!loading && !loadError && filtered.length === 0 && (
+        {!loading && !loadError && sortedFiltered.length > 0 && pageCount > 1 && (
+          <nav aria-label="Catalogue pagination" className="mt-7 flex items-center justify-center gap-3">
+            <Button type="button" variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setCurrentPage(page => Math.max(1, page - 1))}>Previous</Button>
+            <span aria-live="polite" className="text-sm text-muted-foreground">Page {currentPage} of {pageCount} · {sortedFiltered.length} events</span>
+            <Button type="button" variant="outline" size="sm" disabled={currentPage >= pageCount} onClick={() => setCurrentPage(page => Math.min(pageCount, page + 1))}>Next</Button>
+          </nav>
+        )}
+        {!loading && !loadError && sortedFiltered.length === 0 && (
           <div role="status" aria-live="polite" className="text-center py-16 sm:py-20">
             <Film className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 text-muted-foreground/40" />
             <h3 className="text-base sm:text-lg font-semibold mb-1">No matching events found</h3>
             <p className="text-xs sm:text-sm text-muted-foreground">Try another search or adjust the category and status filters to explore more events.</p>
-            <Button type="button" variant="outline" className="mt-4" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedStatus('all'); }}>Clear search and filters</Button>
+            <Button type="button" variant="outline" className="mt-4" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); setSelectedStatus('all'); setSortOrder('date-asc'); setCurrentPage(1); }}>Clear search and filters</Button>
           </div>
         )}
         </section>
