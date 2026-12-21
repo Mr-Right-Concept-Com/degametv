@@ -60,5 +60,24 @@ test.describe("Refund and payout approval lifecycle — isolated staging",()=>{
   expect(JSON.parse(paidText).request.status).toBe("paid");
   expect(JSON.parse(paidText).request.payout_provider_key).toBe(payoutProviderKey);
   expect(JSON.parse(paidText).request.payout_reference).toBe(payoutProviderReference);
+
+  const failedRequest=await request.post(`${url}/functions/v1/manage-withdrawal-request`,{
+   headers:headers(requester!),data:{action:"request",amount,currency,bankCountry,bankName,accountNumber,accountName},
+  });
+  const failedRequestText=await failedRequest.text();expect(failedRequest.ok(),failedRequestText).toBeTruthy();
+  const failedRequestId=JSON.parse(failedRequestText).request.id;
+  const secondApproval=await request.post(`${url}/functions/v1/manage-withdrawal-request`,{
+   headers:headers(approver!),data:{action:"approve",requestId:failedRequestId,adminNote:"Second staging payout approval."},
+  });
+  const secondApprovalText=await secondApproval.text();expect(secondApproval.ok(),secondApprovalText).toBeTruthy();
+  const secondProcessing=await request.post(`${url}/functions/v1/manage-withdrawal-request`,{
+   headers:headers(processor!),data:{action:"start_processing",requestId:failedRequestId},
+  });
+  const secondProcessingText=await secondProcessing.text();expect(secondProcessing.ok(),secondProcessingText).toBeTruthy();
+  const failed=await request.post(`${url}/functions/v1/manage-withdrawal-request`,{
+   headers:headers(processor!),data:{action:"fail_payout",requestId:failedRequestId,failureReason:"Staging provider transfer declined."},
+  });
+  const failedText=await failed.text();expect(failed.ok(),failedText).toBeTruthy();
+  expect(JSON.parse(failedText).request.status).toBe("failed");
  });
 });
