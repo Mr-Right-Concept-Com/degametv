@@ -190,5 +190,23 @@ test.describe("J16 challenge lifecycle — authenticated staging E2E", () => {
     });
     expect(digitalRetry.status, JSON.stringify(digitalRetry.body)).toBe(200);
     expect(digitalRetry.body.rewardResult.already_fulfilled).toBe(true);
+
+    const pointsReward = await call(request, organizerToken!, {
+      action: "create_reward", challengeId, entryId, rewardType: "loyalty_points", points: 50,
+      description: "J16 E2E loyalty points reward.",
+    });
+    expect(pointsReward.status, JSON.stringify(pointsReward.body)).toBe(201);
+    const pointsRewardId = pointsReward.body.reward.id as string;
+    const pointsFulfilled = await call(request, organizerToken!, {
+      action: "fulfill_reward", challengeId, rewardId: pointsRewardId,
+      fulfillmentNote: "Loyalty points credited to the canonical points ledger.",
+    });
+    expect(pointsFulfilled.status, JSON.stringify(pointsFulfilled.body)).toBe(200);
+    expect(pointsFulfilled.body.rewardResult.points_ledger_id).toBeTruthy();
+    const pointsRetry = await call(request, organizerToken!, {
+      action: "fulfill_reward", challengeId, rewardId: pointsRewardId,
+    });
+    expect(pointsRetry.status, JSON.stringify(pointsRetry.body)).toBe(200);
+    expect(pointsRetry.body.rewardResult.already_fulfilled).toBe(true);
   });
 });
