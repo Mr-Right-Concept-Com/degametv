@@ -2718,3 +2718,11 @@ No database changes, migration application, provider activation, payments/refund
 - **Supabase advisor:** no critical findings returned. Warnings include leaked-password protection disabled, multiple SECURITY DEFINER function notices, RLS initplan performance and GraphQL visibility. The Page-role helper warning is addressed in the unapplied forward migration; other warnings require individual contract review.
 - **Verification:** exact-main T1 read-back PASS for each listed commit. T2 build/typecheck, T3 migration/pgTAP, T4 authenticated follow/Page/My Seats E2E, T5 native-device tests NOT RUN. No production database mutation, Edge Function deploy, provider activation, payment, payout, customer communication or device operation.
 - **Disposition:** Steps 3, 5 and 18 have improved source implementation; none is E2E-certified. Overall Obi 22-step completion remains NOT VERIFIED.
+
+## OBI-2026-12-21B — Public Page catalogue and ownership controls
+
+- **Public Page catalogue:** `src/routes/creator/$slug.tsx` now reads canonical Page metadata, displays published titles from `public_content_catalog`, supports RLS-backed follow/unfollow, hides suspended Pages, and retries follow-state lookup. Commit `0f6d3a3727a6187a792dddd5611b04990955edbb`; subsequent harness assertion `987a289543a9125c3720822e272a7d3f2840f69c`.
+- **Studio Page ownership boundary:** `CanonicalPageManager` create/connect actions now require the Studio account owner; existing Page metadata edits continue to rely on Page owner/admin RLS. Commits `f857423ca161841d838de9c9653d911153837d5b`, `e01796cf03e4369dda210f260ff761fc3a8891a0`, `ac0e43feed2b7b4f087f2aeb91b951e4c1a1652f`.
+- **Governance read-back:** state update `0e1d700017530d5841fb45390589f098fc5dc648`; queue updates `969fa3a6d499e2a300c1f86edcd96109554e1bfd` and `7af97ca660262626289c8c03834398e402bb712e`.
+- **Limits:** no published Page data currently exists in the live database (0 Page rows), so the new Page create/follow/catalogue flow has not been exercised with a real Page. No test accounts or production data were created. T2 build/typecheck and T4 authenticated browser E2E remain NOT RUN.
+- **Disposition:** improves Obi steps 3 and 18 source coverage; does not certify either step or the complete 22-step journey.
