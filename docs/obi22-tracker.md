@@ -25,8 +25,8 @@ Scope: Discovery/catalogue endpoints, taxonomy/indexes if required, discovery UI
 | Endpoints / service contracts | TODO | — |
 | Migrations / RLS / grants | TODO | — |
 | Frontend integration | TODO | — |
-| Failure handling / security | TODO | Page-role caller-JWT correction `147922e`; function registration `28eafee`; still requires runtime authorization tests. |
-| E2E spec + real test output | TODO | Security spec `7389fdd`; assertion correction `0552320`; no runtime output yet. |
+| Failure handling / security | TODO | — |
+| E2E spec + real test output | TODO | — |
 
 ### J2 — Profile, verification and preferences
 
@@ -347,4 +347,4 @@ The following commits/files exist on main but are not accepted as complete until
 |---|---|---|---|---|---|
 | 2026-12-21 | Tracker initialization | `e0547f11a815fec393a201c6b363b1c8f146b722` | Not run (documentation-only) | Not run — no application code changed. | `e0547f11a815fec393a201c6b363b1c8f146b722` |
 | 2026-12-21 | J16 lifecycle + verify:all bootstrap | `4352628`, `adfb533`, `32108ae`, `5b050d0` | Not run — unavailable locally | Cannot run: no repository checkout; Deno, Supabase CLI, Docker and Vitest are absent; npm/Node exist but dependencies are not installed. `verify:all` is wired for manual CI execution. | Pending workflow dispatch by operator. |
-| 2026-12-21 | Slice 03 — canonical wallet rewards | `ba0e330`, `2c651ab`, `8038cb3`, `f87e16c`, `86c14e8`, `35e5d97` | Live Supabase SQL authorization/integrity checks | PASS: both RPCs exist as SECURITY DEFINER; `service_role` EXECUTE=true; `authenticated`/`anon` EXECUTE=false; ledger credit/reversal types and `reversed` status constraints present; role/missing-reward DO-block completed without exception. Deno/Vitest/Playwright unavailable locally. | Pending tracker update. |
+| 2026-12-21 | Slice 03 — canonical wallet rewards | `ba0e330`, `2c651ab`, `8038cb3`, `f87e16c`, `86c14e8`, `35e5d97` | Live Supabase SQL authorization/integrity checks | PASS: both RPCs exist as SECURITY DEFINER; `service_role` EXECUTE=true; `authenticated`/`anon` EXECUTE=false; ledger credit/reversal types and `reversed` status constraints present; role/missing-reward DO-block completed without exception. Deno/Vitest/Playwright unavailable locally. | `ddae228` (evidence mapping); this correction follows. |
