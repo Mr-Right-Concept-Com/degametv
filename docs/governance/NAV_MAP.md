@@ -902,3 +902,15 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Deployed Edge Function read-back: ACTIVE v4, gateway `verify_jwt=false`; function handler validates the Bearer session with Auth `getUser()` before service-role reads. Caller-supplied user IDs are not trusted.
 - Live PG read-back: `live_streams` SELECT remains service_role-only; `user_ticket_entitlements` remains security_invoker=true with authenticated SELECT and no anon SELECT grant.
 - Isolated workflow 363 / 50654201582 passed the positive authenticated-entitled resolver assertion and anonymous-denial assertion, plus downstream live-playback journey. CI telemetry only; no independent runtime certification. Signed-in unentitled denial remains untested. Do not mark Live Viewing Room verified.
+
+
+## 2026-12-21 — Canonical event and ledger schema read-back
+
+**Live PostgreSQL 17.6 objects verified (not yet wired to application routes):**
+- Tables: `events`, `ticket_tiers`, `event_split_rules`, `payment_intents`, `ledger_accounts`, `ledger_entries`, `ledger_postings`.
+- Routines: `guard_event_lifecycle()`, `guard_published_event_splits()`, `fn_settle_payment_intent_split(uuid,text)`, `assert_balanced_ledger_entry()`, `reject_ledger_mutation()`.
+- Triggers: event lifecycle guard; published split guard; immutable ledger posting guard; deferred initially-deferred balanced-entry guard.
+- Grants/RLS: all seven tables have RLS enabled; service_role has table privileges; anon/authenticated have no table privileges. Trigger and settlement function EXECUTE grants are service_role-only.
+- Migration ledger: `20261221050815`, `20261221050820`, `20261221051057`.
+- **Boundary:** these objects are schema-level additions only. Existing `screenings`, `live_streams`, guest/live payment orders, webhook inbox, reconciliation jobs, `event_settlement_holds` and `wallet_ledger` remain the current product/payment/creator-wallet contracts until a verified integration slice wires them. No route or UI is mapped to the new objects yet.
+- **Evidence:** `docs/governance/LEDGER.md` entries DB-BRIDGE-001 and DB-SEC-002. Application/runtime topology is NOT TESTED.
