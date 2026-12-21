@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { signIn } from "@/lib/supabase-auth";
+import { signIn, signUp } from "@/lib/supabase-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -21,6 +21,9 @@ export default function SignInScreen() {
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [success, setSuccess] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [sendingReset, setSendingReset] = useState(false);
@@ -32,22 +35,38 @@ export default function SignInScreen() {
       setProblem("Enter your email and password.");
       return;
     }
+    if (creating && !fullName.trim()) {
+      setProblem("Enter your full name.");
+      return;
+    }
+    if (creating && password.length < 8) {
+      setProblem("Choose a password with at least 8 characters.");
+      return;
+    }
     setBusy(true);
     setProblem(null);
+    setSuccess(null);
     try {
-      await signIn(email.trim(), password);
-      close();
+      if (creating) {
+        await signUp(email.trim(), password, fullName);
+        setPassword("");
+        setCreating(false);
+        setSuccess("Your account request was accepted. Check your email to confirm your address, then sign in.");
+      } else {
+        await signIn(email.trim(), password);
+        close();
+      }
     } catch (error) {
       const status = (error as { status?: number } | null)?.status;
       setProblem(
         status === 400
-          ? "That email and password don't match a DeGame account."
-          : "We couldn't sign you in. Check your connection and try again.",
+          ? "Those sign-in details don't match a DeGame account, or the password does not meet the requirements."
+          : "We couldn't complete the request. Check your details and connection, then try again.",
       );
     } finally {
       setBusy(false);
     }
-  }, [busy, email, password]);
+  }, [busy, creating, email, fullName, password]);
 
   const sendPasswordReset = useCallback(async () => {
     if (sendingReset) return;
@@ -91,11 +110,23 @@ export default function SignInScreen() {
             className="font-extrabold text-foreground"
             style={{ fontSize: 34, lineHeight: 40, letterSpacing: -0.6 }}
           >
-            Sign in
+            {creating ? "Create your account" : "Sign in"}
           </Text>
           <Text className="pb-stack text-muted-foreground" style={{ fontSize: 17, lineHeight: 24 }}>
-            Use the same email and password as on the DeGame website.
+            Use your DeGame account across the website and native app.
           </Text>
+          {creating ? (
+            <Input
+              accessibilityLabel="Full name"
+              placeholder="Full name"
+              autoCapitalize="words"
+              autoComplete="name"
+              textContentType="name"
+              value={fullName}
+              onChangeText={setFullName}
+              className="min-h-[52px]"
+            />
+          ) : undefined}
           <Input
             accessibilityLabel="Email"
             placeholder="Email"
@@ -116,20 +147,23 @@ export default function SignInScreen() {
             placeholder="Password"
             secureTextEntry
             autoComplete="current-password"
-            textContentType="password"
+            textContentType={creating ? "newPassword" : "password"}
             returnKeyType="go"
             value={password}
             onChangeText={setPassword}
             onSubmitEditing={submit}
             className="min-h-[52px]"
           />
+          {success ? (
+            <Text accessibilityLiveRegion="polite" className="text-muted-foreground" style={{ fontSize: 14, lineHeight: 20 }}>{success}</Text>
+          ) : undefined}
           {problem ? (
             <Text accessibilityLiveRegion="polite" className="text-destructive" style={{ fontSize: 15, lineHeight: 20 }}>
               {problem}
             </Text>
           ) : undefined}
           <Button className="mt-stack min-h-[52px]" disabled={busy} onPress={submit}>
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? (creating ? "Creating account…" : "Signing in…") : (creating ? "Create account" : "Sign in")}
           </Button>
           <Button variant="tinted" className="min-h-[48px]" disabled={sendingReset} onPress={sendPasswordReset}>
             {sendingReset ? "Sending reset link…" : "Forgot password?"}
@@ -139,10 +173,9 @@ export default function SignInScreen() {
               {resetMessage}
             </Text>
           ) : undefined}
-          <Text className="pt-stack text-muted-foreground" style={{ fontSize: 15, lineHeight: 22 }}>
-            New to DeGame, or forgot your password? Create your account or reset it on the DeGame website, then sign in
-            here.
-          </Text>
+          <Button variant="ghost" className="min-h-[44px]" disabled={busy} onPress={() => { setCreating(value => !value); setProblem(null); setSuccess(null); }}>
+            {creating ? "Already have an account? Sign in" : "New to DeGame? Create an account"}
+          </Button>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
