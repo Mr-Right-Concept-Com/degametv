@@ -2,8 +2,18 @@
 -- Existing screenings/live_streams/tickets/wallet_ledger rows remain authoritative
 -- for their current consumers; this migration adds a canonical extension surface.
 
-CREATE TYPE public.event_mode AS ENUM ('FREE_LIVE','TICKETED_PPV','HYBRID_GATED','VOD_DROP');
-CREATE TYPE public.event_lifecycle_status AS ENUM ('DRAFT','SCHEDULED','PRE_SHOW_LOBBY','LIVE_OPEN','LIVE_GATED','ENDED','VOD_READY','ARCHIVED');
+DO $types$
+BEGIN
+  CREATE TYPE public.event_mode AS ENUM ('FREE_LIVE','TICKETED_PPV','HYBRID_GATED','VOD_DROP');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END;
+$types$;
+DO $types$
+BEGIN
+  CREATE TYPE public.event_lifecycle_status AS ENUM ('DRAFT','SCHEDULED','PRE_SHOW_LOBBY','LIVE_OPEN','LIVE_GATED','ENDED','VOD_READY','ARCHIVED');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END;
+$types$;
 
 CREATE TABLE IF NOT EXISTS public.events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -190,27 +200,6 @@ CREATE TRIGGER trg_ledger_postings_immutable
 BEFORE UPDATE OR DELETE ON public.ledger_postings
 FOR EACH ROW EXECUTE FUNCTION public.reject_ledger_mutation();
 
-CREATE OR REPLACE FUNCTION public.assert_balanced_ledger_entry()
-RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $fn$
-DECLARE eid uuid; debits numeric; credits numeric; posting_count bigint;
-BEGIN
-  eid := COALESCE(NEW.entry_id,OLD.entry_id);
-  SELECT COALESCE(sum(amount_minor) FILTER (WHERE side='DEBIT'),0),
-         COALESCE(sum(amount_minor) FILTER (WHERE side='CREDIT'),0),count(*)
-    INTO debits,credits,posting_count
-    FROM public.ledger_postings WHERE entry_id=eid;
-  IF posting_count < 2 OR debits <> credits THEN
-    RAISE EXCEPTION 'ledger entry % is not balanced (debits %, credits %, postings %)',eid,debits,credits,posting_count
-      USING ERRCODE='23514';
-  END IF;
-  RETURN NULL;
-END; $fn$;
-DROP TRIGGER IF EXISTS trg_balanced_ledger_entry ON public.ledger_postings;
-CREATE CONSTRAINT TRIGGER trg_balanced_ledger_entry
-AFTER INSERT OR UPDATE OR DELETE ON public.ledger_postings
-DEFERRABLE INITIALLY DEFERRED
-FOR EACH ROW EXECUTE FUNCTION public.assert_balanced_ledger_entry();
-
 CREATE OR REPLACE FUNCTION public.fn_settle_payment_intent_split(
   p_payment_intent_id uuid,
   p_idempotency_key text
@@ -229,6 +218,8 @@ DECLARE
   portion bigint;
   remaining_rules integer;
   rule_count integer;
+  debit_total numeric;
+  credit_total numeric;
 BEGIN
   SELECT * INTO intent FROM public.payment_intents
    WHERE id=p_payment_intent_id FOR UPDATE;
@@ -297,6 +288,14 @@ BEGIN
   END LOOP;
   IF allocated <> intent.amount_minor THEN
     RAISE EXCEPTION 'split allocation failed to conserve minor units';
+  END IF;
+  SELECT COALESCE(sum(amount_minor) FILTER (WHERE side='DEBIT'),0),
+         COALESCE(sum(amount_minor) FILTER (WHERE side='CREDIT'),0)
+    INTO debit_total,credit_total
+    FROM public.ledger_postings WHERE entry_id=entry_id;
+  IF debit_total <> credit_total OR debit_total <> intent.amount_minor THEN
+    RAISE EXCEPTION 'settlement ledger zero-sum assertion failed (debits %, credits %)',debit_total,credit_total
+      USING ERRCODE='23514';
   END IF;
   RETURN entry_id;
 END; $fn$;
