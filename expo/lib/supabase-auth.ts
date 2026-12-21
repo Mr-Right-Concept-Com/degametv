@@ -77,9 +77,9 @@ export async function signUp(email: string, password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  await unregisterPushDevice().catch((error: unknown) => {
-    console.warn("push_device_revocation_failed", error);
-  });
+  // Do not detach the account while its device token remains registered to it.
+  // The caller stays signed in and can retry when the revocation endpoint is reachable.
+  await unregisterPushDevice();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
