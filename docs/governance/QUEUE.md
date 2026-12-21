@@ -72,3 +72,13 @@ For every slice record exact source SHA, T1 read-back, applicable T2 checks, T3/
 - The public Page now lists published content from the canonical catalogue and links to existing content routes. It does not fabricate follower counts or Page-owned content.
 - Page manager now supports metadata edits and owner-gated create/connect. Page verification remains exclusively controlled by the existing review workflow.
 - Guest live claim now offers a passwordless verified-email sign-in/create-account path using the purchase email, then resumes the one-time claim RPC after auth. The one-time token is kept out of the URL and cleared from browser storage after claim. This is source-only; Supabase Auth email delivery and live claim acceptance are not yet tested.
+
+
+## 2026-12-21 — P0 migration unblock and next dependency gate
+
+- **DB-BRIDGE-001 — FIXED at migration layer:** malformed PL/pgSQL function terminator corrected; canonical event/payment-intent/ledger schema and deferred ledger integrity migrations applied and read back from the live database. Evidence: `docs/governance/LEDGER.md`, section DB-BRIDGE-001.
+- **DB-BRIDGE-002 — OPEN / P0:** map existing `guest_payment_orders`, `live_payment_orders`, `payment_webhook_events`, `payment_reconciliation_jobs`, `wallet_ledger`, `personal_wallet_ledger` and `event_settlement_holds` to the new payment-intent and journal contracts. Preserve current order fulfilment and wallet truth; no parallel source of truth. Acceptance: idempotent source reconciliation, ordered/out-of-order webhook handling, amount/currency verification, exact ledger bridge, compensating reversal, and read-only reconciliation proving zero unexplained difference.
+- **EVT-001 — OPEN / P0:** backfill/bridge existing screenings and live_streams to canonical events only after ownership, uniqueness, lifecycle and rollback mapping are proven. No duplicate event records.
+- **STUDIO-001 — OPEN / P0:** six-step Studio draft/publish workflow must reuse existing Studio identity, approval, content, screening/live stream, Page, provider and design-system contracts. Build only after source/route inventory and API contract review.
+- **Do not advance to P1/P2** until DB-BRIDGE-002 and the current Stage 1/2 acceptance gates are closed with ADR-017 evidence. Redis/CDN/DRM/simulcast and payout/reminder work are dependency-gated, not represented as complete.
+- **Vercel:** retain post-quota deployment hold; do not trigger a build/deployment during rate limiting.
