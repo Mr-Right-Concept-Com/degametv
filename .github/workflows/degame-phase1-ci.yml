@@ -1,0 +1,46 @@
+name: DeGame Phase 1 Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: de game-phase1-verification
+  cancel-in-progress: true
+
+jobs:
+  phase1-verification:
+    name: Phase 1 source and portability checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: PostgreSQL data-access unit tests
+        run: npx tsx --test src/server/platform/postgres-data-access.test.ts
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Portable Nitro Node production build
+        run: npm run build
+
+      - name: Confirm portable Node server artifact
+        run: |
+          test -s dist/server/index.mjs
+          test -d dist/public
+
+      - name: Wrangler Worker bundle validation (dry run only)
+        run: npx wrangler deploy --config wrangler.degame.jsonc --dry-run
