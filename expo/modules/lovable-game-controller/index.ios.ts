@@ -30,6 +30,11 @@ export type {
 } from "./types";
 
 type PadObject = { read(): number[]; __expo_shared_object_id__: number };
+type WorkletGlobal = {
+  __lovablePadId?: number;
+  __lovablePad?: PadObject;
+  expo: { SharedObject: { __resolveInWorklet(id: number): PadObject } };
+};
 type NativeModule = {
   getAvailability(): Availability;
   connect(options: { elements: PadElement[]; hapticButtons: ButtonName[] }): Promise<void>;
@@ -63,7 +68,7 @@ export function getPadId(): number {
 export function readPad(padId: number): number[] {
   "worklet";
   if (!padId) return [];
-  const g = globalThis as any;
+  const g = globalThis as unknown as WorkletGlobal;
   if (g.__lovablePadId !== padId) {
     g.__lovablePad = g.expo.SharedObject.__resolveInWorklet(padId);
     g.__lovablePadId = padId;
