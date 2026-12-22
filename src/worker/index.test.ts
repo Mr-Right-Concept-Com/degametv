@@ -5,7 +5,6 @@ import type { DataAccessPort, PgTransaction, VerifiedSupabaseIdentity } from "..
 
 const env: DeGameWorkerEnv = {
   DEGAME_RUNTIME: "cloudflare-workers",
-  DEGAME_PUBLIC_ORIGIN: "https://degame.tv",
   SUPABASE_URL: "https://example.supabase.co",
   SUPABASE_JWT_ISSUER: "https://example.supabase.co/auth/v1",
   DEGAME_DB_DIAGNOSTICS_ENABLED: "true",
