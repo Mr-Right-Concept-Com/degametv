@@ -230,3 +230,10 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 - **Public LIVE:** NO-GO. Existing fail-closed live creation guard remains in place.
 - **Not tested:** repository package test command, Go build/test, Edge Function runtime, real WebRTC browser media, TURN daemon interoperability, T1–T5/PG end-to-end and P2 authenticated Studio lifecycle.
 - **Next gates:** isolated Supabase/PostgreSQL + authenticated Studio fixture; working repository checkout with Go module access; Docker/TURN daemon and WebRTC browser runner; deploy/control-plane secret provisioning only after explicit approval; founder confirms public site loads.
+
+
+### DEG-LIVE-P3 verification refinement — 2026-12-22
+- Relay module: `go test ./...` PASS and `go build ./...` PASS on Go 1.23.2 using exact GitHub-read-back blobs materialized into a temporary local module (blob hashes matched committed source).
+- HMAC suite logic: standalone Node v22.16.0 harness PASS 8/8; repository npm script remains NOT RUN.
+- SFU Go compile: NOT RUN because Pion v4.0.13 is not cached and module network access is unavailable. Docker absent; Chromium present; Deno absent.
+- This improves source-level evidence only; does not close P2 authenticated runtime, SFU WebRTC forwarding, TURN packet relay, or production release gates.
