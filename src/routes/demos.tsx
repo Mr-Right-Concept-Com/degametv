@@ -9,7 +9,7 @@ import { Link } from "@/lib/routing/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchCatalogRows } from "@/integrations/supabase/catalog";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { ArrowRight, CalendarDays, Clapperboard, Film, Radio, Users, Video, CirclePlay, Ticket, Loader2, RefreshCw, MonitorPlay } from "lucide-react";
+import { ArrowRight, CalendarDays, Clapperboard, Compass, Film, Radio, Users, Video, CirclePlay, Ticket, Loader2, RefreshCw, MonitorPlay } from "lucide-react";
 
 const contentSchema = z.object({
   id: z.string(),
@@ -159,7 +159,7 @@ export function DemoCenter() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { title: "Discover & watch", description: "Browse the catalogue and open a content detail page.", href: "/cinema", icon: CompassIcon },
+              { title: "Discover & watch", description: "Browse the catalogue and open a content detail page.", href: "/cinema", icon: Compass },
               { title: "Tickets & admission", description: "Inspect event pricing, checkout and your ticket wallet.", href: "/tickets", icon: Ticket },
               { title: "Creator Pages", description: "Visit a public creator or studio storefront.", href: "/creator/demo-ada-creator", icon: Users },
               { title: "Create & publish", description: "Enter the unified Studio creation workflow.", href: "/studio/create", icon: Clapperboard },
@@ -311,9 +311,6 @@ export function DemoCenter() {
   );
 }
 
-function CompassIcon(props: React.ComponentProps<typeof Film>) {
-  return <Film {...props} />;
-}
 
 export const Route = createFileRoute("/demos")({
   component: DemoCenter,
