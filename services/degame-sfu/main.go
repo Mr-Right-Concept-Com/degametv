@@ -158,6 +158,7 @@ func (s *service) publish(w http.ResponseWriter, r *http.Request) {
 			}
 			room.mu.Unlock()
 			for _, subscriber := range subscribers { _ = subscriber.Close() }
+			if state == webrtc.PeerConnectionStateDisconnected { go func() { _ = pc.Close() }() }
 			s.cleanupRoom(room)
 		}
 	})
@@ -195,6 +196,7 @@ func (s *service) subscribe(w http.ResponseWriter, r *http.Request) {
 			room.mu.Lock()
 			delete(room.subscribers, pc)
 			room.mu.Unlock()
+			if state == webrtc.PeerConnectionStateDisconnected { go func() { _ = pc.Close() }() }
 			s.cleanupRoom(room)
 		}
 	})
