@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { isManagedHostname, normalizeHostname } from "@/platform/portability/contracts";
 
 export type ProductionHostResolution = {
   content_id: string;
@@ -10,14 +11,13 @@ export type ProductionHostResolution = {
   domain_branding: Record<string, unknown> | null;
 };
 
-const normalizeHost = (host: string) => host.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
-
 const isJsonObject = (value: Json): value is { [key: string]: Json | undefined } =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 export async function resolveProductionHostname(hostname = window.location.hostname): Promise<ProductionHostResolution | null> {
-  const host = normalizeHost(hostname);
-  if (!host || host === "localhost" || host.endsWith(".vercel.app")) return null;
+  let host: string;
+  try { host = normalizeHostname(hostname); } catch { return null; }
+  if (host === "localhost" || host.endsWith(".localhost")) return null;
   const { data, error } = await supabase.rpc("resolve_release_domain", { p_hostname: host });
   if (error) throw new Error("Production storefront hostname could not be resolved.");
   const row = data?.[0];
@@ -32,7 +32,13 @@ export async function resolveProductionHostname(hostname = window.location.hostn
   };
 }
 
-export function isProductionStorefrontHost(hostname = window.location.hostname): boolean {
-  const host = normalizeHost(hostname);
-  return host.endsWith(".degametv.com") && host !== "degametv.com" && !["www","api","admin","studio","watch","app","cdn","auth"].includes(host.split(".")[0]);
+/**
+ * Synchronous host classification is possible only when the caller supplies
+ * roots already loaded from the domain registry. No product domain is assumed.
+ */
+export function isProductionStorefrontHost(
+  hostname = window.location.hostname,
+  registeredReleaseRoots: readonly string[] = [],
+): boolean {
+  return isManagedHostname(hostname, registeredReleaseRoots);
 }
