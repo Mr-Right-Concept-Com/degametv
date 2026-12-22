@@ -2,6 +2,12 @@ name: DeGame Live CI
 
 on:
   workflow_dispatch:
+    inputs:
+      generate_go_sum:
+        description: "Generate and upload the SFU go.sum artifact for a maintainer to commit"
+        required: false
+        type: boolean
+        default: false
   push:
     paths:
       - "services/degame-*/**"
@@ -10,6 +16,7 @@ on:
       - "supabase/functions/live-sfu-attestation/**"
       - "supabase/functions/_shared/live-sfu-attestation*"
       - "src/lib/live/**"
+      - "src/routes/api/live/**"
       - "tests/unit/live-broadcast-p2.contract.test.ts"
       - "package.json"
       - "package-lock.json"
@@ -33,8 +40,6 @@ jobs:
         with:
           node-version: "22.22.0"
           cache: npm
-      # @vite-pwa/tanstack's optional Nitro peer range rejects the repo's
-      # pinned Nitro prerelease under npm's strict peer resolver.
       - name: Install locked Node dependencies
         run: npm ci --legacy-peer-deps
       - run: npm run test:live-attestation
@@ -73,12 +78,53 @@ jobs:
         with:
           go-version: "1.23.x"
           cache: false
-      - name: Resolve Pion dependency graph and generate verified checksums before tests
+      - name: Generate SFU module checksums for maintainer capture
+        if: inputs.generate_go_sum
         working-directory: services/degame-sfu
         run: go mod tidy
+      - name: Upload generated go.sum
+        if: inputs.generate_go_sum
+        uses: actions/upload-artifact@v4
+        with:
+          name: degame-sfu-go-sum
+          path: services/degame-sfu/go.sum
+          if-no-files-found: error
+          retention-days: 14
+      - name: Resolve dependencies and verify checksums
+        if: ${{ !inputs.generate_go_sum }}
+        working-directory: services/degame-sfu
+        run: |
+          go mod download
+          go mod verify
       - name: Run SFU tests
         working-directory: services/degame-sfu
-        run: go test -v ./...
+        run: go test -mod=readonly -v ./...
       - name: Compile SFU
         working-directory: services/degame-sfu
-        run: go build ./...
+        run: go build -mod=readonly ./...
+
+  docker-media-stack:
+    name: Docker media images and Compose validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Provide non-secret Compose validation environment
+        run: cp services/.env.live.example services/.env.live
+      - name: Validate Compose configuration
+        run: docker compose -f services/docker-compose.live.yml config --quiet
+      - name: Build DeGame SFU image
+        uses: docker/build-push-action@v6
+        with:
+          context: services/degame-sfu
+          file: services/degame-sfu/Dockerfile
+          push: false
+          tags: degame-sfu:ci
+      - name: Build DeGame relay image
+        uses: docker/build-push-action@v6
+        with:
+          context: services/degame-relay
+          file: services/degame-relay/Dockerfile
+          push: false
+          tags: degame-relay:ci
