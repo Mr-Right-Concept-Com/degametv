@@ -16,7 +16,7 @@ const passwordSchema = z.string().min(6, 'Password must be at least 6 characters
 const fullNameSchema = z.string().trim().min(2, 'Enter your full name').max(100, 'Name must be 100 characters or fewer');
 
 function safeInternalReturnTo(value: string | null | undefined, fallback = "/"): string {
-  const containsControlCharacter = [...value].some((character) => {
+  const containsControlCharacter = typeof value === 'string' && [...value].some((character) => {
     const code = character.charCodeAt(0);
     return code <= 0x1f || code === 0x7f;
   });
