@@ -223,7 +223,12 @@ export function DemoCenter() {
                           })}
                         </div>
                       ) : (
-                        <p className="mt-3 rounded-lg bg-white/[.03] p-3 text-xs text-muted-foreground">No published demo record exists for this format yet. Create one through Studio to test its full metadata and publishing workflow.</p>
+                        <div className="mt-3 space-y-3">
+                          <p className="rounded-lg bg-white/[.03] p-3 text-xs text-muted-foreground">No published demo record exists for this format yet. Create one through Studio to test its metadata and publishing workflow.</p>
+                          <Button asChild size="sm" variant="outline" className="w-full">
+                            <Link to="/studio/create">Create {type.label.toLowerCase()} demo</Link>
+                          </Button>
+                        </div>
                       )}
                     </CardContent>
                   </Card>
