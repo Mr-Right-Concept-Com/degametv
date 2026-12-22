@@ -74,7 +74,7 @@ export async function verifySfuAttestation(
   const exp = value.exp as number;
   if (iat > nowSeconds + 10 || iat < nowSeconds - 60) throw new Error("Attestation issued outside allowed clock skew.");
   if (exp <= nowSeconds) throw new Error("Attestation expired.");
-  if (exp <= iat || exp - iat > 60) throw new Error("Attestation TTL must be between 1 and 60 seconds.");
+  if (exp <= iat || exp - iat > 60 || exp > nowSeconds + 60) throw new Error("Attestation TTL must be between 1 and 60 seconds.");
   if (expected && (value.session_id !== expected.sessionId || value.room_id !== expected.roomId)) {
     throw new Error("Attestation room/session binding mismatch.");
   }
