@@ -10,7 +10,7 @@ const judgeUserId = process.env.DEGAME_J16_JUDGE_USER_ID;
 const walletReady = process.env.DEGAME_J16_WALLET_READY === "true";
 const fixtureReady = Boolean(endpoint && organizerToken && entrantToken && secondEntrantToken && judgeToken && judgeUserId && walletReady);
 
-type ApiResult = { status: number; body: Record<string, any> };
+type ApiResult = { status: number; body: Record<string, unknown> };
 
 async function call(
   request: APIRequestContext,
