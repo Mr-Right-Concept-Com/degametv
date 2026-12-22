@@ -9,6 +9,7 @@
   // Temporary non-production smoke-test endpoint. Do not bind a production
   // hostname until application routes and release gates are complete.
   "workers_dev": true,
+  "preview_urls": false,
   "vars": {
     "DEGAME_RUNTIME": "cloudflare-workers",
     "SUPABASE_URL": "https://dxijsbbdtwtbwdaajiyn.supabase.co",
