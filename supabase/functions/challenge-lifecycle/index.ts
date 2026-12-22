@@ -45,7 +45,7 @@ Deno.serve(async req => {
     if(!data) return null;
     return data;
   };
-  const isOrganizer=async(c:any)=>{
+  const isOrganizer=async(c:{organizer_user_id:string;page_id:string|null})=>{
     if(c.organizer_user_id===user.id) return true;
     if(!c.page_id) return false;
     const {data,error}=await caller.rpc("has_active_page_role",{p_page_id:c.page_id,p_roles:["owner","admin"]});
