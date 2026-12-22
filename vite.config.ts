@@ -1,5 +1,4 @@
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
 import { fileURLToPath } from "node:url";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
@@ -20,15 +19,19 @@ const brandManifest = {
   ],
 };
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   server: {
     host: "::",
     port: 8080,
   },
+  // Use Vite's built-in esbuild JSX transform. This avoids a platform-specific
+  // SWC native binary dependency in the Cloudflare Workers Build image.
+  esbuild: {
+    jsx: "automatic",
+    jsxImportSource: "react",
+  },
   plugins: [
     nitro({
-      // Keep the existing portable Nitro/TanStack Start architecture, but emit
-      // a Cloudflare Workers module instead of a Node/Vercel server bundle.
       preset: "cloudflare_module",
       baseURL: "/",
       output: { dir: "dist" },
@@ -61,7 +64,6 @@ export default defineConfig(({ mode }) => ({
         },
       ],
     }),
-    react(),
     TanStackNitroPWAPlugin({
       strategies: "build-sw",
       registerType: "autoUpdate",
