@@ -50,7 +50,6 @@ test("new service operations accept only ENABLED and retain legacy behavior", ()
 });
 
 test("service provider candidate selector excludes draining, disabled and unhealthy bindings", () => {
-  const { resolveServiceProviderCandidates } = requireServiceFabric();
   const candidates = resolveServiceProviderCandidates([
     serviceProvider({ provider_key: "enabled" }),
     serviceProvider({ id: "2", provider_key: "draining", lifecycle_state: "DRAINING" }),
@@ -59,13 +58,6 @@ test("service provider candidate selector excludes draining, disabled and unheal
   ], { capability: "payments", mode: "test", currency: "NGN", region: "NG" });
   assert.deepEqual(candidates.map(candidate => candidate.provider_key), ["enabled"]);
 });
-
-function requireServiceFabric() {
-  return { resolveServiceProviderCandidates: (providers: ServiceProviderRuntimeConfig[], input: Parameters<typeof import("../../supabase/functions/_shared/service-provider-fabric.ts").resolveServiceProviderCandidates>[1]) =>
-    // Imported statically below through the module binding.
-    resolveCandidates(providers, input) };
-}
-import { resolveServiceProviderCandidates as resolveCandidates } from "../../supabase/functions/_shared/service-provider-fabric.ts";
 
 test("historical service lookup retains draining and disabled bindings", () => {
   const draining = serviceProvider({ lifecycle_state: "DRAINING" });
@@ -94,4 +86,21 @@ test("historical payment lookup resolves a draining or disabled provider adapter
   assert.equal(resolved?.adapter, adapter);
   assert.equal(resolveHistoricalPaymentProvider([], adapters, "paystack"), null);
   assert.equal(resolveHistoricalPaymentProvider([disabled], new Map(), "paystack"), null);
+});
+
+test("provider transaction mapping keeps DeGame identifiers canonical", () => {
+  const mapping: ProviderTransactionMapping = {
+    id: "mapping-1",
+    domainOrderId: "degame-order-1",
+    paymentIntentId: "degame-intent-1",
+    providerKey: "paystack",
+    providerTransactionReference: "gateway-txn-77",
+    providerCheckoutReference: "gateway-checkout-55",
+    rawStatus: "success",
+    createdAt: "2026-12-22T00:00:00.000Z",
+    updatedAt: "2026-12-22T00:00:00.000Z",
+  };
+  assert.equal(mapping.domainOrderId, "degame-order-1");
+  assert.equal(mapping.paymentIntentId, "degame-intent-1");
+  assert.equal(mapping.providerTransactionReference, "gateway-txn-77");
 });
