@@ -12,6 +12,7 @@
   "vars": {
     "DEGAME_RUNTIME": "cloudflare-workers",
     "SUPABASE_URL": "https://dxijsbbdtwtbwdaajiyn.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_BKGHHW9tstMemCOhkp1JaA_Ibuz7k6H",
     "SUPABASE_JWT_ISSUER": "https://dxijsbbdtwtbwdaajiyn.supabase.co/auth/v1",
     "DEGAME_DB_DIAGNOSTICS_ENABLED": "false"
   },
