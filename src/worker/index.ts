@@ -15,7 +15,6 @@ import {
 
 export interface DeGameWorkerEnv {
   DEGAME_RUNTIME: string;
-  DEGAME_PUBLIC_ORIGIN: string;
   SUPABASE_URL: string;
   SUPABASE_JWT_ISSUER: string;
   SUPABASE_PUBLISHABLE_KEY?: string;
