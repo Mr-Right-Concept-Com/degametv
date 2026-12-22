@@ -42,15 +42,15 @@ jobs:
         shell: bash
         run: |
           status="$(supabase status -o env)"
-          api_url="$(printf '%s\\n' "$status" | sed -n 's/^API_URL=//p' | tr -d '\"')"
-          anon_key="$(printf '%s\\n' "$status" | sed -n 's/^ANON_KEY=//p' | tr -d '\"')"
+          api_url="$(printf '%s\n' "$status" | sed -n 's/^API_URL=//p' | tr -d '\"')"
+          anon_key="$(printf '%s\n' "$status" | sed -n 's/^ANON_KEY=//p' | tr -d '\"')"
           if [[ -z "$api_url" || -z "$anon_key" ]]; then
             echo "Local Supabase API_URL or ANON_KEY was not reported; refusing to use external credentials." >&2
             exit 1
           fi
           {
-            printf 'VITE_SUPABASE_URL=%s\\n' "$api_url"
-            printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\\n' "$anon_key"
+            printf 'VITE_SUPABASE_URL=%s\n' "$api_url"
+            printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$anon_key"
           } >> "$GITHUB_ENV"
       - name: Run all configured suites and print results table
         run: npm run verify:all
