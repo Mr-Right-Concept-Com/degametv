@@ -1,0 +1,86 @@
+name: DeGame Live CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "services/degame-*/**"
+      - "services/docker-compose.live.yml"
+      - "services/.env.live.example"
+      - "supabase/functions/live-sfu-attestation/**"
+      - "supabase/functions/_shared/live-sfu-attestation*"
+      - "src/lib/live/**"
+      - "tests/unit/live-broadcast-p2.contract.test.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/degame-live-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: degame-live-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  control-plane-tests:
+    name: Control plane, P2 contracts and TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:live-attestation
+      - run: npm run test:live-p2
+      - run: npm run typecheck
+
+  deno-edge-check:
+    name: Deno Edge Function check and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Function and shared contract tests
+        run: deno check supabase/functions/live-sfu-attestation/index.ts supabase/functions/_shared/live-sfu-attestation.test.ts
+      - name: Run attestation contract tests under Deno
+        run: deno test supabase/functions/_shared/live-sfu-attestation.test.ts
+
+  go-relay:
+    name: Go relay tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - working-directory: services/degame-relay
+        run: go test -v ./...
+      - working-directory: services/degame-relay
+        run: go build ./...
+
+  go-sfu:
+    name: Go SFU tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - name: Download Pion and transitive modules
+        working-directory: services/degame-sfu
+        run: go mod download
+      - name: Run SFU tests
+        working-directory: services/degame-sfu
+        run: go test -v ./...
+      - name: Compile SFU
+        working-directory: services/degame-sfu
+        run: go build ./...
