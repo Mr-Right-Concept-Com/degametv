@@ -41,6 +41,7 @@ test("effectiveProviderState preserves legacy enabled fallback", () => {
   assert.equal(effectiveProviderState("ENABLED", false), "ENABLED");
   assert.equal(effectiveProviderState("DRAINING", true), "DRAINING");
   assert.equal(effectiveProviderState("DISABLED", true), "DISABLED");
+  assert.equal(effectiveProviderState("UNKNOWN" as never, true), "DISABLED");
 });
 
 test("new service operations accept only ENABLED and retain legacy behavior", () => {
