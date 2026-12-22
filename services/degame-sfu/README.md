@@ -1,6 +1,6 @@
 # DeGame SFU
 
-**Status: first-party WebRTC forwarding skeleton committed; NOT production-ready or runtime-certified.**
+**Status: first-party Pion WebRTC service source and local container recipe committed; NOT runtime-certified or approved for public LIVE.**
 
 ## Implemented source
 
@@ -8,8 +8,10 @@
 - HS256 signaling JWT validation for `sub`, `role`, `room_id`, `session_id`, `jti` and `exp`; publisher and subscriber roles are separated.
 - Publisher offer/answer endpoint and subscriber offer/answer endpoint.
 - RTP forwarding using `TrackLocalStaticRTP`; no transcoding is performed.
-- Authenticated `GET /healthz`.
-- Server-to-server readiness claims signed with HMAC-SHA256 and sent to the DeGame attestation control plane. The control plane performs verification and atomic nonce persistence before invoking the service-role RPC.
+- Authenticated `GET /healthz` reports `ok`, `ready`, `service`, `node_id`, and the HMAC-SHA256 attestation claim contract. This is process/configuration readiness, not proof that a specific room has attested.
+- Server-to-server readiness claims signed with HMAC-SHA256 and sent to the DeGame attestation control plane. The control plane verifies the claims and performs atomic nonce persistence before invoking the service-role RPC.
+- Pion ephemeral UDP port range is constrained to 10000–10100 to match the local Compose port mapping.
+- Publisher disconnect/failure closes its subscriber peers and clears the room tracks; subscriber disconnect/failure removes that peer. Empty rooms are removed.
 
 ## Runtime configuration
 
@@ -22,10 +24,23 @@
 
 Never put these secrets in a browser bundle or repository. The SFU is a dedicated media-node service; Vercel and Supabase are not in the RTP/RTCP packet path.
 
-## Current limitations / acceptance still open
+## Known gaps — do not treat as production complete
 
-This is the first runnable source slice, not a complete hardened SFU. The initial signaling API uses SDP offer/answer with gathered ICE candidates; trickle ICE, DTLS/SRTP interoperability tests, late-subscriber renegotiation, publisher reconnect, explicit room teardown, simulcast layer selection, quotas, rate limiting, regional routing, metrics, TLS termination and load testing remain. Subscribers must currently join after publisher media tracks are available. The health endpoint is authenticated but must be exposed only through private/operator networking.
+- **ICE trickling is not implemented.** The current API waits for ICE gathering and returns a complete SDP answer. A future version must add authenticated candidate exchange, candidate validation, end-of-candidates handling and renegotiation tests.
+- **Disconnect cleanup is basic.** Failed/closed/disconnected publisher peers close current subscribers and remove tracks; subscriber peers are removed individually. Grace-period recovery, explicit authenticated room teardown, stale-room sweeps and race-tested reconnect behavior remain unimplemented.
+- Late-subscriber renegotiation after tracks are added, DTLS/SRTP interoperability, TURN credential injection into Pion, simulcast layer selection, quotas, rate limiting, regional routing, metrics, TLS termination and load testing remain acceptance gaps.
+- `/healthz` is a node-level readiness/configuration probe. It does not attest a session or replace `live_attest_sfu_ready(...)`. The signed session readiness request remains the authoritative room/session signal.
 
-## Build and runtime
+## Local build and run
 
-Run `go test ./...` and `go build ./...` from this directory. No claim of compilation, deployment or real browser media forwarding is made until those commands and browser-to-browser media tests have actually run.
+From repository root, copy `services/.env.live.example` to `services/.env.live`, replace every placeholder with independently generated secrets and a real Supabase Edge Function URL, then run:
+
+```sh
+docker compose -f services/docker-compose.live.yml up --build
+```
+
+The Compose file maps the configured Pion UDP range (10000–10100), the SFU API (8080), relay credential API (8081), and coturn listener/allocation ports. For external browser clients, configure public DNS, firewall/NAT and coturn external address to match the URLs in `DEGAME_TURN_URLS`; the example hostname is intentionally non-routable.
+
+## Verification
+
+Run `go test -v ./...` and `go build ./...` from this directory, or dispatch `.github/workflows/degame-live-ci.yml`. No claim of compilation, Docker startup, deployment or real browser media forwarding is made until those checks have actually run.
