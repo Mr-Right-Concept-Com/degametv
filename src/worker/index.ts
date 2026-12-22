@@ -1,4 +1,4 @@
-/** DeGame API Worker. All application SQL runs inside verified, RLS-bound transactions. */
+/** DeGame API Worker. Application SQL runs only inside verified, RLS-bound transactions. */
 import { NodePostgresHyperdrivePool } from "../server/platform/node-postgres-pool";
 import { createPostgresDataAccess } from "../server/platform/postgres-hyperdrive";
 import type { DataAccessPort, PgTransaction } from "../server/platform/postgres-data-access";
@@ -38,8 +38,33 @@ const SCREENING_SELECT = "id,tenant_id,content_id,title,description,slug,poster_
 const EVENT_SELECT = "id,legacy_screening_id,legacy_live_stream_id,event_mode,status,slug,title,description,geo_policy,gate_switched_at,scheduled_at,vod_ready_at,max_concurrent_streams,concurrency_policy,created_at,updated_at";
 const TIER_SELECT = "id,event_id,tier_key,name,currency,amount_minor,capacity,sales_start_at,sales_end_at,metadata,created_at";
 const PROFILE_UPDATES = new Set(["full_name","display_name","avatar_url","bio","country","timezone","language","company_name","preferred_currency","preferred_country","locale_code","preferred_locale"]);
-const PAGE_UPDATES = new Set(["handle","display_name...[truncated]async function rows<T>(tx: PgTransaction, sql: string, values: readonly unknown[] = []): Promise<readonly T[]> {
+const PAGE_UPDATES = new Set(["handle","display_name","description","logo_url","cover_url","visibility"]);
+
+class HttpError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+function readJsonObject(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+}
+function pickAllowed(body: Record<string, unknown>, allowed: Set<string>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(body).filter(([key, value]) => allowed.has(key) && value !== undefined));
+}
+async function rows<T>(tx: PgTransaction, sql: string, values: readonly unknown[] = []): Promise<readonly T[]> {
   return (await tx.query<T>(sql, values)).rows;
+}
+async function authenticated<T>(
+  request: Request,
+  env: DeGameWorkerEnv,
+  factory: DataAccessFactory,
+  operation: (tx: PgTransaction, userId: string) => Promise<T>,
+): Promise<T> {
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = /^Bearer\s+(.+)$/i.exec(authorization)?.[1]?.trim();
+  if (!token) throw new HttpError(401, "Authentication required");
+  return factory(env).withUserTransaction(token, async (tx, identity) => {
+    if (identity.role !== "authenticated" || !identity.subject) throw new HttpError(403, "Authenticated identity required");
+    return operation(tx, identity.subject);
+  });
 }
 
 export function createDeGameWorker(createDataAccess: DataAccessFactory = defaultDataAccessFactory) {
@@ -47,25 +72,38 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
     async fetch(request: Request, env: DeGameWorkerEnv): Promise<Response> {
       const url = new URL(request.url);
       const path = url.pathname.replace(/\/+$/, "") || "/";
-      if (path === "/healthz") return json({ service: "degame-api", runtime: env.DEGAME_RUNTIME, status: "ready", publicLive: "NO-GO", databaseConfigured: Boolean(env.DEGAME_HYPERDRIVE?.connectionString) });
+      if (path === "/healthz") return json({
+        service: "degame-api", runtime: env.DEGAME_RUNTIME, status: "ready", publicLive: "NO-GO",
+        databaseConfigured: Boolean(env.DEGAME_HYPERDRIVE?.connectionString),
+      });
       if (path === "/internal/db-check") {
         if (env.DEGAME_DB_DIAGNOSTICS_ENABLED !== "true") return new Response("Not found", { status: 404, headers: noStore });
         if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { ...noStore, allow: "GET" } });
         try {
           await authenticated(request, env, createDataAccess, async (tx, userId) => {
             const identity = await verifyDatabaseIdentity(tx);
-            if (!identity || identity.database_role !== "authenticated" || identity.user_id !== userId) throw new Error("Database role or auth.uid() validation failed");
+            if (!identity || identity.database_role !== "authenticated" || identity.user_id !== userId) {
+              throw new Error("Database role or auth.uid() validation failed");
+            }
           });
           return json({ ok: true, databaseRole: "authenticated", authenticatedIdentityBound: true });
-        } catch (error) { return json({ error: error instanceof HttpError ? error.message : "Database identity verification failed" }, error instanceof HttpError ? error.status : error instanceof SupabaseAuthTokenRejectedError ? 401 : 503); }
+        } catch (error) {
+          return json({ error: error instanceof HttpError ? error.message : "Database identity verification failed" },
+            error instanceof HttpError ? error.status : error instanceof SupabaseAuthTokenRejectedError ? 401 : 503);
+        }
       }
       try {
-        // Host resolution uses the existing canonical DB function; no domain is embedded in code.
         if (path === "/api/domains/resolve" && request.method === "GET") {
           let hostname: string;
-          try { hostname = normalizeHostname(url.searchParams.get("hostname") ?? url.hostname); } catch { throw ne...[truncated]        if (path === "/api/me/profile" && request.method === "GET") {
-          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => rows(tx,
-            `select ${PROFILE_SELECT} from public.profiles where user_id = $1 limit 1`, [userId]));
+          try { hostname = normalizeHostname(url.searchParams.get("hostname") ?? url.hostname); }
+          catch { throw new HttpError(400, "A valid hostname is required"); }
+          const result = await authenticated(request, env, createDataAccess, tx =>
+            rows(tx, "select * from public.resolve_release_domain($1)", [hostname]));
+          return json(result[0] ?? null);
+        }
+        if (path === "/api/me/profile" && request.method === "GET") {
+          const result = await authenticated(request, env, createDataAccess, (tx, userId) =>
+            rows(tx, `select ${PROFILE_SELECT} from public.profiles where user_id = $1 limit 1`, [userId]));
           return json(result[0] ?? null);
         }
         if (path === "/api/me/profile" && request.method === "PATCH") {
@@ -82,15 +120,25 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
         }
         if (path === "/api/pages" && request.method === "GET") {
           const handle = url.searchParams.get("handle");
-          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => handle
+          const result = await authenticated(request, env, createDataAccess, tx => handle
             ? rows(tx, `select ${PAGE_SELECT} from public.pages where handle = $1 and archived_at is null limit 1`, [handle])
             : rows(tx, `select ${PAGE_SELECT} from public.pages order by created_at desc limit 100`));
           return json(handle ? result[0] ?? null : result);
         }
         if (path === "/api/pages" && request.method === "POST") {
           const body = readJsonObject(await request.json());
-          if (!body || typeof body.handle !== "string" || typeof body.display_name !== "string" || ...[truncated]          if (!["company","studio","event_organizer","church_ngo","school","other"].includes(body.page_type)) throw new HttpError(400, "Invalid page type");
-          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => rows(tx,
+          if (!body || typeof body.handle !== "string" || typeof body.display_name !== "string" || typeof body.page_type !== "string") {
+            throw new HttpError(400, "handle, display_name and page_type are required");
+          }
+          const handle = body.handle.trim().toLowerCase();
+          const displayName = body.display_name.trim();
+          if (!/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(handle) || !displayName || displayName.length > 120) {
+            throw new HttpError(400, "Invalid page handle or display name");
+          }
+          if (!["company","studio","event_organizer","church_ngo","school","other"].includes(body.page_type)) {
+            throw new HttpError(400, "Invalid page type");
+          }
+          const result = await authenticated(request, env, createDataAccess, (tx, userId) => rows(tx,
             `insert into public.pages (handle,display_name,page_type,description,owner_user_id) values ($1,$2,$3,$4,$5) returning ${PAGE_SELECT}`,
             [handle, displayName, body.page_type, typeof body.description === "string" ? body.description.slice(0, 2000) : null, userId]));
           return json(result[0] ?? null, 201);
@@ -101,7 +149,7 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
           if (!body) throw new HttpError(400, "A JSON object is required");
           const changes = pickAllowed(body, PAGE_UPDATES);
           if (!Object.keys(changes).length) throw new HttpError(400, "No supported page fields supplied");
-          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => {
+          const result = await authenticated(request, env, createDataAccess, async tx => {
             const keys = Object.keys(changes); const values = keys.map(key => changes[key]);
             const assignments = keys.map((key, index) => `"${key}" = $${index + 1}`).join(", ");
             return rows(tx, `update public.pages set ${assignments}, updated_at = now() where id = $${keys.length + 1} and public.has_active_page_role(id, ARRAY['owner','admin']::text[]) returning ${PAGE_SELECT}`,
@@ -110,21 +158,26 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
           return json(result[0] ?? null);
         }
         if (path === "/api/discovery/content" && request.method === "GET") {
-          const result = await authenticated(request, env, createDataAccess, async tx => rows(tx,
-            `select ${CONTENT_SELECT} from public.content order by created_at desc limit 100`));
+          const result = await authenticated(request, env, createDataAccess, tx =>
+            rows(tx, `select ${CONTENT_SELECT} from public.content order by created_at desc limit 100`));
           return json(result);
         }
-        if (path === "/api/discovery/s...[truncated]        if (path === "/api/discovery/events" && request.method === "GET") {
-          const result = await authenticated(request, env, createDataAccess, async tx => rows(tx,
-            `select ${EVENT_SELECT} from public.events order by scheduled_at desc nulls last limit 100`));
+        if (path === "/api/discovery/screenings" && request.method === "GET") {
+          const result = await authenticated(request, env, createDataAccess, tx =>
+            rows(tx, `select ${SCREENING_SELECT} from public.screenings order by screening_date desc nulls last limit 100`));
+          return json(result);
+        }
+        if (path === "/api/discovery/events" && request.method === "GET") {
+          const result = await authenticated(request, env, createDataAccess, tx =>
+            rows(tx, `select ${EVENT_SELECT} from public.events order by scheduled_at desc nulls last limit 100`));
           return json(result);
         }
         if (path === "/api/discovery/ticket-tiers" && request.method === "GET") {
           const rawEventId = url.searchParams.get("event_id");
           const eventId = rawEventId && /^[0-9a-f-]{36}$/i.test(rawEventId) ? rawEventId : null;
           if (rawEventId && !eventId) throw new HttpError(400, "event_id must be a UUID");
-          const result = await authenticated(request, env, createDataAccess, async tx => rows(tx,
-            `select ${TIER_SELECT} from public.ticket_tiers where ($1::uuid is null or event_id = $1::uuid) order by created_at desc limit 100`, [eventId]));
+          const result = await authenticated(request, env, createDataAccess, tx =>
+            rows(tx, `select ${TIER_SELECT} from public.ticket_tiers where ($1::uuid is null or event_id = $1::uuid) order by created_at desc limit 100`, [eventId]));
           return json(result);
         }
         return new Response("Not found", { status: 404, headers: noStore });
