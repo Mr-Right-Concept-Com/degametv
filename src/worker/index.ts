@@ -1,17 +1,9 @@
-/**
- * DeGame Workers runtime foundation.
- *
- * Application routes remain unmigrated. The opt-in database diagnostic route
- * validates the Supabase Auth -> transaction-local RLS identity -> Hyperdrive
- * path without returning application data or mutating production records.
- */
+/** DeGame API Worker. All application SQL runs inside verified, RLS-bound transactions. */
 import { NodePostgresHyperdrivePool } from "../server/platform/node-postgres-pool";
 import { createPostgresDataAccess } from "../server/platform/postgres-hyperdrive";
 import type { DataAccessPort, PgTransaction } from "../server/platform/postgres-data-access";
-import {
-  SupabaseAuthApiVerifier,
-  SupabaseAuthTokenRejectedError,
-} from "../server/platform/supabase-auth-api-verifier";
+import { SupabaseAuthApiVerifier, SupabaseAuthTokenRejectedError } from "../server/platform/supabase-auth-api-verifier";
+import { normalizeHostname } from "../platform/portability/contracts";
 
 export interface DeGameWorkerEnv {
   DEGAME_RUNTIME: string;
@@ -22,110 +14,126 @@ export interface DeGameWorkerEnv {
   DEGAME_HYPERDRIVE?: { connectionString: string };
   DEGAME_OBJECTS?: unknown;
 }
-
-interface DbIdentityRow {
-  readonly database_role: string;
-  readonly user_id: string | null;
-}
-
+interface DbIdentityRow { readonly database_role: string; readonly user_id: string | null }
 export type DataAccessFactory = (env: DeGameWorkerEnv) => DataAccessPort;
 
 function defaultDataAccessFactory(env: DeGameWorkerEnv): DataAccessPort {
-  if (!env.SUPABASE_PUBLISHABLE_KEY) {
-    throw new Error("SUPABASE_PUBLISHABLE_KEY is required for Auth API verification");
-  }
+  if (!env.SUPABASE_PUBLISHABLE_KEY) throw new Error("SUPABASE_PUBLISHABLE_KEY is required for Auth API verification");
   return createPostgresDataAccess({
     env,
     createPool: connectionString => new NodePostgresHyperdrivePool(connectionString),
-    verifier: new SupabaseAuthApiVerifier({
-      supabaseUrl: env.SUPABASE_URL,
-      publishableKey: env.SUPABASE_PUBLISHABLE_KEY,
-    }),
+    verifier: new SupabaseAuthApiVerifier({ supabaseUrl: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY }),
   });
 }
-
-async function verifyDatabaseIdentity(
-  transaction: PgTransaction,
-): Promise<DbIdentityRow | undefined> {
-  const result = await transaction.query<DbIdentityRow>(
-    "SELECT current_user::text AS database_role, auth.uid()::text AS user_id",
-  );
+async function verifyDatabaseIdentity(transaction: PgTransaction): Promise<DbIdentityRow | undefined> {
+  const result = await transaction.query<DbIdentityRow>("SELECT current_user::text AS database_role, auth.uid()::text AS user_id");
   return result.rows[0];
 }
+const noStore = { "cache-control": "no-store" };
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore });
+const PROFILE_SELECT = "user_id,full_name,display_name,email,avatar_url,bio,country,timezone,language,company_name,preferred_currency,preferred_country,locale_code,preferred_locale";
+const PAGE_SELECT = "id,handle,display_name,page_type,description,logo_url,cover_url,verification,visibility,owner_user_id,studio_account_id,created_at,updated_at";
+const CONTENT_SELECT = "id,tenant_id,creator_id,title,slug,description,type,status,thumbnail_url,poster_url,banner_url,trailer_url,duration,release_date,genres,tags,cast_crew,metadata,monetization,price,currency,availability_start,availability_end,view_count,like_count,rating,is_featured,parent_id,season_number,episode_number,sort_order,created_at,updated_at,preset_type,content_format";
+const SCREENING_SELECT = "id,tenant_id,content_id,title,description,slug,poster_url,banner_url,trailer_url,release_date,screening_date,duration,status,created_at,updated_at,cast_crew,gallery_images,age_rating,star_rating,review_count,allowed_countries,blocked_countries,refund_policy,max_streams_per_ticket,event_type,lifecycle,access_model,base_price,base_currency,sales_open_at,sales_close_at,event_visibility,invite_only,release_access_at,event_timezone,presale_enabled,price_amount,price_currency";
+const EVENT_SELECT = "id,legacy_screening_id,legacy_live_stream_id,event_mode,status,slug,title,description,geo_policy,gate_switched_at,scheduled_at,vod_ready_at,max_concurrent_streams,concurrency_policy,created_at,updated_at";
+const TIER_SELECT = "id,event_id,tier_key,name,currency,amount_minor,capacity,sales_start_at,sales_end_at,metadata,created_at";
+const PROFILE_UPDATES = new Set(["full_name","display_name","avatar_url","bio","country","timezone","language","company_name","preferred_currency","preferred_country","locale_code","preferred_locale"]);
+const PAGE_UPDATES = new Set(["handle","display_name...[truncated]async function rows<T>(tx: PgTransaction, sql: string, values: readonly unknown[] = []): Promise<readonly T[]> {
+  return (await tx.query<T>(sql, values)).rows;
+}
 
-export function createDeGameWorker(
-  createDataAccess: DataAccessFactory = defaultDataAccessFactory,
-) {
+export function createDeGameWorker(createDataAccess: DataAccessFactory = defaultDataAccessFactory) {
   return {
     async fetch(request: Request, env: DeGameWorkerEnv): Promise<Response> {
       const url = new URL(request.url);
-
-      if (url.pathname === "/healthz") {
-        return Response.json({
-          service: "degame-api",
-          runtime: env.DEGAME_RUNTIME,
-          status: "ready",
-          publicLive: "NO-GO",
-          databaseConfigured: Boolean(env.DEGAME_HYPERDRIVE?.connectionString),
-        }, { headers: { "cache-control": "no-store" } });
-      }
-
-      if (url.pathname === "/internal/db-check") {
-        if (env.DEGAME_DB_DIAGNOSTICS_ENABLED !== "true") {
-          return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
-        }
-        if (request.method !== "GET") {
-          return new Response("Method not allowed", {
-            status: 405,
-            headers: { allow: "GET", "cache-control": "no-store" },
-          });
-        }
-
-        const authorization = request.headers.get("authorization") ?? "";
-        const tokenMatch = /^Bearer\s+(.+)$/i.exec(authorization);
-        if (!tokenMatch) {
-          return Response.json({ error: "Authentication required" }, {
-            status: 401,
-            headers: { "cache-control": "no-store" },
-          });
-        }
-
+      const path = url.pathname.replace(/\/+$/, "") || "/";
+      if (path === "/healthz") return json({ service: "degame-api", runtime: env.DEGAME_RUNTIME, status: "ready", publicLive: "NO-GO", databaseConfigured: Boolean(env.DEGAME_HYPERDRIVE?.connectionString) });
+      if (path === "/internal/db-check") {
+        if (env.DEGAME_DB_DIAGNOSTICS_ENABLED !== "true") return new Response("Not found", { status: 404, headers: noStore });
+        if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { ...noStore, allow: "GET" } });
         try {
-          const dataAccess = createDataAccess(env);
-          await dataAccess.withUserTransaction(
-            tokenMatch[1],
-            async (transaction, identity) => {
-              const identityResult = await verifyDatabaseIdentity(transaction);
-              if (
-                !identityResult ||
-                identityResult.database_role !== "authenticated" ||
-                identityResult.user_id !== identity.subject
-              ) {
-                throw new Error("Database role or auth.uid() validation failed");
-              }
-              return true;
-            },
-          );
-          return Response.json({
-            ok: true,
-            databaseRole: "authenticated",
-            authenticatedIdentityBound: true,
-          }, { headers: { "cache-control": "no-store" } });
-        } catch (error) {
-          const status = error instanceof SupabaseAuthTokenRejectedError ? 401 : 503;
-          return Response.json({ error: status === 401 ? "Authentication failed" : "Database identity verification failed" }, {
-            status,
-            headers: { "cache-control": "no-store" },
+          await authenticated(request, env, createDataAccess, async (tx, userId) => {
+            const identity = await verifyDatabaseIdentity(tx);
+            if (!identity || identity.database_role !== "authenticated" || identity.user_id !== userId) throw new Error("Database role or auth.uid() validation failed");
           });
-        }
+          return json({ ok: true, databaseRole: "authenticated", authenticatedIdentityBound: true });
+        } catch (error) { return json({ error: error instanceof HttpError ? error.message : "Database identity verification failed" }, error instanceof HttpError ? error.status : error instanceof SupabaseAuthTokenRejectedError ? 401 : 503); }
       }
-
-      return new Response("DeGame Workers runtime foundation; application routes are not migrated.", {
-        status: 501,
-        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
-      });
+      try {
+        // Host resolution uses the existing canonical DB function; no domain is embedded in code.
+        if (path === "/api/domains/resolve" && request.method === "GET") {
+          let hostname: string;
+          try { hostname = normalizeHostname(url.searchParams.get("hostname") ?? url.hostname); } catch { throw ne...[truncated]        if (path === "/api/me/profile" && request.method === "GET") {
+          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => rows(tx,
+            `select ${PROFILE_SELECT} from public.profiles where user_id = $1 limit 1`, [userId]));
+          return json(result[0] ?? null);
+        }
+        if (path === "/api/me/profile" && request.method === "PATCH") {
+          const body = readJsonObject(await request.json());
+          if (!body) throw new HttpError(400, "A JSON object is required");
+          const changes = pickAllowed(body, PROFILE_UPDATES);
+          if (!Object.keys(changes).length) throw new HttpError(400, "No supported profile fields supplied");
+          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => {
+            const keys = Object.keys(changes); const values = keys.map(key => changes[key]);
+            const assignments = keys.map((key, index) => `"${key}" = $${index + 1}`).join(", ");
+            return rows(tx, `update public.profiles set ${assignments}, updated_at = now() where user_id = $${keys.length + 1} returning ${PROFILE_SELECT}`, [...values, userId]);
+          });
+          return json(result[0] ?? null);
+        }
+        if (path === "/api/pages" && request.method === "GET") {
+          const handle = url.searchParams.get("handle");
+          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => handle
+            ? rows(tx, `select ${PAGE_SELECT} from public.pages where handle = $1 and archived_at is null limit 1`, [handle])
+            : rows(tx, `select ${PAGE_SELECT} from public.pages where archived_at is null and (visibility in ('public','unlisted') or owner_user_id = $1) order by created_at desc limit 100`, [userId]));
+          return json(handle ? result[0] ?? null : result);
+        }
+        if (path === "/api/pages" && request.method === "POST") {
+          const body = readJsonObject(await request.json());...[truncated]          if (!["company","studio","event_organizer","church_ngo","school","other"].includes(body.page_type)) throw new HttpError(400, "Invalid page type");
+          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => rows(tx,
+            `insert into public.pages (handle,display_name,page_type,description,owner_user_id) values ($1,$2,$3,$4,$5) returning ${PAGE_SELECT}`,
+            [handle, displayName, body.page_type, typeof body.description === "string" ? body.description.slice(0, 2000) : null, userId]));
+          return json(result[0] ?? null, 201);
+        }
+        const pageMatch = /^\/api\/pages\/([0-9a-f-]+)$/.exec(path);
+        if (pageMatch && request.method === "PATCH") {
+          const body = readJsonObject(await request.json());
+          if (!body) throw new HttpError(400, "A JSON object is required");
+          const changes = pickAllowed(body, PAGE_UPDATES);
+          if (!Object.keys(changes).length) throw new HttpError(400, "No supported page fields supplied");
+          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => {
+            const keys = Object.keys(changes); const values = keys.map(key => changes[key]);
+            const assignments = keys.map((key, index) => `"${key}" = $${index + 1}`).join(", ");
+            return rows(tx, `update public.pages set ${assignments}, updated_at = now() where id = $${keys.length + 1} and owner_user_id = $${keys.length + 2} returning ${PAGE_SELECT}`,
+              [...values, pageMatch[1], userId]);
+          });
+          return json(result[0] ?? null);
+        }
+        if (path === "/api/discovery/content" && request.method === "GET") {
+          const result = await authenticated(request, env, createDataAccess, async tx => rows(tx,
+            `select ${CONTENT_SELECT} from public.content order by created_at desc limit 100`));
+          return json(result);
+        }
+        if (path === "/api/discovery/screenings" && reques...[truncated]        if (path === "/api/discovery/events" && request.method === "GET") {
+          const result = await authenticated(request, env, createDataAccess, async tx => rows(tx,
+            `select ${EVENT_SELECT} from public.events order by scheduled_at desc nulls last limit 100`));
+          return json(result);
+        }
+        if (path === "/api/discovery/ticket-tiers" && request.method === "GET") {
+          const rawEventId = url.searchParams.get("event_id");
+          const eventId = rawEventId && /^[0-9a-f-]{36}$/i.test(rawEventId) ? rawEventId : null;
+          if (rawEventId && !eventId) throw new HttpError(400, "event_id must be a UUID");
+          const result = await authenticated(request, env, createDataAccess, async tx => rows(tx,
+            `select ${TIER_SELECT} from public.ticket_tiers where ($1::uuid is null or event_id = $1::uuid) order by created_at desc limit 100`, [eventId]));
+          return json(result);
+        }
+        return new Response("Not found", { status: 404, headers: noStore });
+      } catch (error) {
+        if (error instanceof HttpError) return json({ error: error.message }, error.status);
+        if (error instanceof SupabaseAuthTokenRejectedError) return json({ error: "Authentication failed" }, 401);
+        if (error instanceof SyntaxError) return json({ error: "Invalid JSON body" }, 400);
+        return json({ error: "Request could not be completed" }, 500);
+      }
     },
   };
 }
-
 export default createDeGameWorker();
