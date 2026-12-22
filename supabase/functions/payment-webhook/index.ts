@@ -36,6 +36,26 @@ async function completeWebhookEvent(admin:TypedSupabaseClient,providerKey:string
  const {data,error}=await admin.rpc("complete_payment_webhook_event",{p_provider_key:providerKey,p_event_key:eventKey,p_payload_sha256:payloadHash});
  if(error||data!==true)throw error??new Error("webhook_event_completion_failed");
 }
+async function enqueuePaymentReconciliation(
+ admin:TypedSupabaseClient,
+ order:PaymentOrderLookup,
+ reference:string,
+ reason:string,
+):Promise<boolean>{
+ if(!order.provider||!order.provider_mode||!Number.isSafeInteger(order.amount_minor)||order.amount_minor<=0||!order.currency){
+  throw new Error("payment_order_reconciliation_contract_incomplete");
+ }
+ const {data,error}=await admin.rpc("enqueue_payment_reconciliation_job",{
+  p_provider_key:order.provider,
+  p_payment_reference:reference,
+  p_payment_mode:order.provider_mode==="live"?"live":"test",
+  p_expected_amount_minor:order.amount_minor,
+  p_expected_currency:order.currency,
+  p_reason:reason,
+ });
+ if(error)throw error;
+ return typeof data==="string"&&data.length>0;
+}
 async function failWebhookEvent(admin:TypedSupabaseClient,providerKey:string,eventKey:string,payloadHash:string,code:string){
  await admin.rpc("fail_payment_webhook_event",{p_provider_key:providerKey,p_event_key:eventKey,p_payload_sha256:payloadHash,p_error_code:code});
 }
@@ -81,7 +101,7 @@ serve(async(req:Request)=>{
   }else if(walletTopupOrder){
    const {data,error}=await admin.from("wallet_topup_orders").select("provider:provider_key,provider_mode,provider_checkout_id,amount_minor,currency,status").eq("provider_reference",reference).maybeSingle();
    if(error||!data)return json(404,{error:"Payment order not found."});
-   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,status:data.status};
+   orderLookup={provider:data.provider,provider_mode:data.provider_mode,provider_checkout_id:data.provider_checkout_id,amount_minor:data.amount_minor,currency:data.currency,status:data.status};
   }else{
    const {data,error}=await admin.from("guest_payment_orders").select("provider,provider_mode,provider_checkout_id,amount_minor,currency").eq("provider_reference",reference).maybeSingle();
    if(error||!data)return json(404,{error:"Payment order not found."});
