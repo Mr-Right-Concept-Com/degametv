@@ -567,8 +567,6 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/demos': typeof DemosRoute
-  '/demos': typeof DemosRoute
-  '/demos': typeof DemosRoute
   '/faq': typeof FaqRoute
   '/filmmaker': typeof FilmmakerRoute
   '/privacy': typeof PrivacyRoute
@@ -653,6 +651,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/demos': typeof DemosRoute
   '/faq': typeof FaqRoute
   '/filmmaker': typeof FilmmakerRoute
   '/privacy': typeof PrivacyRoute
@@ -740,6 +739,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/demos': typeof DemosRoute
   '/faq': typeof FaqRoute
   '/filmmaker': typeof FilmmakerRoute
   '/privacy': typeof PrivacyRoute
@@ -832,8 +832,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/dashboard'
-    | '/demos'
-    | '/demos'
     | '/demos'
     | '/faq'
     | '/filmmaker'
