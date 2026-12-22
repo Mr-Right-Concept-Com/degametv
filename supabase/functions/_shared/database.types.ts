@@ -6319,17 +6319,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      enqueue_payment_reconciliation_job: {
-        Args: {
-          p_provider_key: string
-          p_payment_reference: string
-          p_payment_mode: string
-          p_expected_amount_minor: number
-          p_expected_currency: string
-          p_reason: string
-        }
-        Returns: string
-      }
       fail_payment_reconciliation_job: {
         Args: {
           p_job_id: string
