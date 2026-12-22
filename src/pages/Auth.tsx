@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useBranding } from '@/components/branding/BrandingProvider';
+import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -132,7 +133,7 @@ export default function Auth() {
           navigate(returnTo, { replace: true });
         }
       } else {
-        const { error } = await signUp(email.trim().toLowerCase(), password, fullName.trim(), window.location.origin + '/auth?next=' + encodeURIComponent(returnTo));
+        const { error } = await signUp(email.trim().toLowerCase(), password, fullName.trim(), buildAuthCallbackUrl("/auth", returnTo, import.meta.env.VITE_AUTH_CALLBACK_ORIGIN, window.location.origin));
         if (!isMounted.current) return;
         if (error) {
           if (error.message.includes('already registered')) {
@@ -176,7 +177,7 @@ export default function Auth() {
               if (!emailSchema.safeParse(normalized).success) { setCallbackMessage("Enter your account email above, then request a fresh verification link."); return; }
               setResetLoading(true);
               try {
-                const { error } = await supabase.auth.resend({ type: "signup", email: normalized, options: { emailRedirectTo: window.location.origin + "/auth?next=" + encodeURIComponent(returnTo) } });
+                const { error } = await supabase.auth.resend({ type: "signup", email: normalized, options: { emailRedirectTo: buildAuthCallbackUrl("/auth", returnTo, import.meta.env.VITE_AUTH_CALLBACK_ORIGIN, window.location.origin) } });
                 if (error) throw error;
                 setCallbackMessage("A fresh verification email has been sent. Previously issued links may no longer work.");
                 setCallbackNeedsResend(false);
@@ -313,7 +314,7 @@ export default function Auth() {
                     setResetLoading(true);
                     try {
                       const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-                        redirectTo: `${window.location.origin}/reset-password?next=${encodeURIComponent(returnTo)}`,
+                        redirectTo: buildAuthCallbackUrl("/reset-password", returnTo, import.meta.env.VITE_AUTH_CALLBACK_ORIGIN, window.location.origin),
                       });
                       if (error) throw error;
                       if (isMounted.current) toast.success('Password reset link sent! Check your email.');
@@ -354,7 +355,7 @@ export default function Auth() {
               <Button type="button" variant="outline" className="mt-3 w-full" disabled={resetLoading} onClick={async () => {
                 setResetLoading(true);
                 try {
-                  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: window.location.origin + '/auth?next=' + encodeURIComponent(returnTo) } });
+                  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: buildAuthCallbackUrl("/auth", returnTo, import.meta.env.VITE_AUTH_CALLBACK_ORIGIN, window.location.origin) } });
                   if (error) throw error;
                   toast.success('A new verification email has been sent.');
                 } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Could not resend verification email.'); }
