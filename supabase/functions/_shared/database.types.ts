@@ -6230,6 +6230,40 @@ export type Database = {
         Args: { p_reference: string }
         Returns: boolean
       }
+      claim_payment_webhook_event: {
+        Args: {
+          p_event_key: string
+          p_event_type: string
+          p_payload_sha256: string
+          p_payment_reference: string
+          p_provider_key: string
+        }
+        Returns: Json
+      }
+      complete_payment_webhook_event: {
+        Args: { p_event_key: string; p_payload_sha256: string; p_provider_key: string }
+        Returns: boolean
+      }
+      fail_payment_webhook_event: {
+        Args: {
+          p_error_code?: string
+          p_event_key: string
+          p_payload_sha256: string
+          p_provider_key: string
+        }
+        Returns: boolean
+      }
+      enqueue_payment_reconciliation_job: {
+        Args: {
+          p_expected_amount_minor: number
+          p_expected_currency: string
+          p_payment_mode: string
+          p_payment_reference: string
+          p_provider_key: string
+          p_reason: string
+        }
+        Returns: string
+      }
       claim_media_processing_jobs: {
         Args: { p_limit?: number; p_worker: string }
         Returns: {
