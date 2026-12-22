@@ -1,22 +1,28 @@
-import { ReactNode, useState } from 'react';
+import { createContext, ReactNode, useContext, useState } from 'react';
 import { StudioSidebar } from './StudioSidebar';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
 
+export const PersistentStudioShellContext = createContext(false);
+
 interface StudioLayoutProps {
   children: ReactNode;
   title?: string;
   description?: string;
   actions?: ReactNode;
+  persistent?: boolean;
 }
 
-export function StudioLayout({ children, title, description, actions }: StudioLayoutProps) {
+export function StudioLayout({ children, title, description, actions, persistent = false }: StudioLayoutProps) {
+  const insidePersistentShell = useContext(PersistentStudioShellContext);
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  if (insidePersistentShell && !persistent) return <>{children}</>;
 
   return (
+    <PersistentStudioShellContext.Provider value={true}>
     <div className="min-h-screen bg-background safe-top safe-bottom">
       <div className="hidden md:block">
         <StudioSidebar />
@@ -50,5 +56,6 @@ export function StudioLayout({ children, title, description, actions }: StudioLa
         <main className="min-w-0 p-3 sm:p-4 md:p-6 lg:p-8">{children}</main>
       </div>
     </div>
+    </PersistentStudioShellContext.Provider>
   );
 }

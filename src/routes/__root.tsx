@@ -4,10 +4,12 @@ import {
   createRootRoute,
   HeadContent,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 import "@/index.css";
 import { AppProviders } from "@/components/routing/AppProviders";
 import { ReleaseDomainRouter } from "@/components/domains/ReleaseDomainRouter";
+import { MainLayout } from "@/components/layout/MainLayout";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -43,11 +45,14 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const isStudio = pathname === "/studio" || pathname.startsWith("/studio/");
+  const isStandalone = ["/auth", "/sign-in", "/sign-up", "/reset-password", "/admin", "/checkout", "/payment/return"].some(path => pathname === path || pathname.startsWith(path + "/"));
   return (
     <RootDocument>
       <AppProviders>
         <ReleaseDomainRouter />
-        <Outlet />
+        {isStudio || isStandalone ? <Outlet /> : <MainLayout persistent><Outlet /></MainLayout>}
       </AppProviders>
     </RootDocument>
   );

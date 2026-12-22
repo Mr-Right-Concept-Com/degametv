@@ -125,7 +125,7 @@ export function ProtectedCreatorRoute({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [userId, authLoading]);
 
-  const access = resolved?.userId === userId ? resolved.value : userId ? readCachedAccess(userId) : null;
+  const access = resolved && resolved.userId === userId ? resolved.value : userId ? readCachedAccess(userId) : null;
 
   if (authLoading || (userId && !access)) {
     return (

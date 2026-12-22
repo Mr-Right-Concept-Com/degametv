@@ -78,7 +78,6 @@ const step3Schema = z.object({
   distribution_rights: z.string().trim().min(1, 'A rights declaration is required before publishing.').max(120),
   release_strategy: z.enum(['on_demand', 'premiere', 'live']),
   trailer_url: z.string().url('Enter a valid trailer URL').optional().or(z.literal('')),
-  screener_url: z.string().url('Enter a valid screener URL').optional().or(z.literal('')),
   premiere_date: z.string().optional().refine(value => !value || /^\d{4}-\d{2}-\d{2}$/.test(value), 'Enter a valid release or premiere date'),
   premiere_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a valid event start time'),
   admission_model: z.enum(['FREE','TICKETED']).default('TICKETED'),
@@ -118,6 +117,8 @@ export default function StudioSubmit() {
   const [creatorBaseCurrency, setCreatorBaseCurrency] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [published, setPublished] = useState(false);
+  const submitIntent = useRef<'draft' | 'publish'>('draft');
+  const [activeSubmitIntent, setActiveSubmitIntent] = useState<'draft' | 'publish'>('draft');
   const [publicationWarning, setPublicationWarning] = useState<string | null>(null);
   const [createdContentId, setCreatedContentId] = useState<string | null>(null);
   const [createdScreeningId, setCreatedScreeningId] = useState<string | null>(null);
@@ -150,7 +151,6 @@ export default function StudioSubmit() {
     release_year: new Date().getFullYear().toString(),
     poster_url: '',
     trailer_url: '',
-    screener_url: '',
     video_url: '',
     budget_range: '',
     distribution_rights: '',
@@ -319,7 +319,7 @@ export default function StudioSubmit() {
   };
 
   const validateStep3 = () => {
-    const result = step3Schema.safeParse({ distribution_rights: form.distribution_rights, release_strategy: form.release_strategy, trailer_url: form.trailer_url, screener_url: form.screener_url, premiere_date: form.premiere_date, premiere_time: form.premiere_time, admission_model: form.admission_model, base_price: form.base_price, rights_territories: form.rights_territories, prior_screenings: form.prior_screenings, poster_url: form.poster_url, video_url: form.video_url });
+    const result = step3Schema.safeParse({ distribution_rights: form.distribution_rights, release_strategy: form.release_strategy, trailer_url: form.trailer_url, premiere_date: form.premiere_date, premiere_time: form.premiere_time, admission_model: form.admission_model, base_price: form.base_price, rights_territories: form.rights_territories, prior_screenings: form.prior_screenings, poster_url: form.poster_url, video_url: form.video_url });
     if (!result.success) {
       const errs: Record<string, string> = {};
       result.error.errors.forEach(e => { errs[e.path[0] as string] = e.message; });
@@ -339,7 +339,10 @@ export default function StudioSubmit() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    if ((form.project_type === 'live' || form.release_strategy === 'premiere') && !creatorBaseCurrency) {
+    const intent = submitIntent.current;
+    setActiveSubmitIntent(intent);
+    submitIntent.current = 'draft';
+    if (intent === 'publish' && (form.project_type === 'live' || form.release_strategy === 'premiere') && !creatorBaseCurrency) {
       toast.error('Platform base currency is unavailable. Refresh Creator Studio before publishing a priced event.');
       return;
     }
@@ -428,7 +431,6 @@ export default function StudioSubmit() {
         release_year: form.release_year ? parseInt(form.release_year, 10) : null,
         poster_url: form.poster_url || null,
         trailer_url: form.trailer_url || null,
-        screener_url: form.screener_url || null,
         video_url: form.video_url || null,
         budget_range: form.budget_range || null,
         distribution_rights: form.distribution_rights || null,
@@ -470,6 +472,15 @@ export default function StudioSubmit() {
     if (mediaUpload.sessionId && mediaUpload.status === 'READY') {
       try { await mediaUpload.attachToContent(contentId, mediaUpload.sessionId); }
       catch (attachmentError) { toast.error(attachmentError instanceof Error ? attachmentError.message : 'The uploaded master could not be attached. Your draft remains saved.'); setSubmitting(false); return; }
+    }
+
+    if (intent === 'draft') {
+      setPublished(false);
+      setPublicationWarning(null);
+      setSubmitted(true);
+      setSubmitting(false);
+      toast.success('Production saved as a draft. It has not been published or scheduled.');
+      return;
     }
 
     let publicationWarningMessage: string | null = null;
@@ -807,11 +818,6 @@ export default function StudioSubmit() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Screener URL</Label>
-                  <Input value={form.screener_url} onChange={e => setForm(f => ({ ...f, screener_url: e.target.value }))} placeholder="https://vimeo.com/..." />
-                  {errors.screener_url && <p className="text-xs text-destructive">{errors.screener_url}</p>}
-                </div>
-                <div className="space-y-2">
                   <Label>Budget Range</Label>
                   <Select value={form.budget_range} onValueChange={v => setForm(f => ({ ...f, budget_range: v }))}>
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
@@ -900,9 +906,13 @@ export default function StudioSubmit() {
 
                 <div className="flex gap-3">
                   <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => setStep(2)}>Back</Button>
-                  <Button type="submit" className="flex-1 rounded-full" disabled={submitting}>
-                    {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Upload className="w-4 h-4 mr-2" />}
-                    {submitting ? 'Publishing...' : 'Save draft / Publish'}
+                  <Button type="submit" variant="outline" className="flex-1 rounded-full" disabled={submitting} onClick={() => { submitIntent.current = 'draft'; }}>
+                    {submitting && activeSubmitIntent === 'draft' ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                    {submitting ? 'Saving...' : 'Save draft'}
+                  </Button>
+                  <Button type="submit" className="flex-1 rounded-full" disabled={submitting} onClick={() => { submitIntent.current = 'publish'; }}>
+                    {submitting && activeSubmitIntent === 'publish' ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Upload className="w-4 h-4 mr-2" />}
+                    {submitting ? 'Processing...' : 'Publish'}
                   </Button>
                 </div>
               </CardContent>
