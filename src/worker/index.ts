@@ -7,7 +7,7 @@
  */
 import { NodePostgresHyperdrivePool } from "../server/platform/node-postgres-pool";
 import { createPostgresDataAccess } from "../server/platform/postgres-hyperdrive";
-import type { DataAccessPort, PgTransaction, VerifiedSupabaseIdentity } from "../server/platform/postgres-data-access";
+import type { DataAccessPort, PgTransaction } from "../server/platform/postgres-data-access";
 import {
   SupabaseAuthApiVerifier,
   SupabaseAuthTokenRejectedError,
@@ -55,4 +55,78 @@ async function verifyDatabaseIdentity(
 }
 
 export function createDeGameWorker(
-  createDataAccess: Dat...[truncated]
+  createDataAccess: DataAccessFactory = defaultDataAccessFactory,
+) {
+  return {
+    async fetch(request: Request, env: DeGameWorkerEnv): Promise<Response> {
+      const url = new URL(request.url);
+
+      if (url.pathname === "/healthz") {
+        return Response.json({
+          service: "degame-api",
+          runtime: env.DEGAME_RUNTIME,
+          status: "ready",
+          publicLive: "NO-GO",
+          databaseConfigured: Boolean(env.DEGAME_HYPERDRIVE?.connectionString),
+        }, { headers: { "cache-control": "no-store" } });
+      }
+
+      if (url.pathname === "/internal/db-check") {
+        if (env.DEGAME_DB_DIAGNOSTICS_ENABLED !== "true") {
+          return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+        }
+        if (request.method !== "GET") {
+          return new Response("Method not allowed", {
+            status: 405,
+            headers: { allow: "GET", "cache-control": "no-store" },
+          });
+        }
+
+        const authorization = request.headers.get("authorization") ?? "";
+        const tokenMatch = /^Bearer\s+(.+)$/i.exec(authorization);
+        if (!tokenMatch) {
+          return Response.json({ error: "Authentication required" }, {
+            status: 401,
+            headers: { "cache-control": "no-store" },
+          });
+        }
+
+        try {
+          const dataAccess = createDataAccess(env);
+          await dataAccess.withUserTransaction(
+            tokenMatch[1],
+            async (transaction, identity) => {
+              const identityResult = await verifyDatabaseIdentity(transaction);
+              if (
+                !identityResult ||
+                identityResult.database_role !== "authenticated" ||
+                identityResult.user_id !== identity.subject
+              ) {
+                throw new Error("Database role or auth.uid() validation failed");
+              }
+              return true;
+            },
+          );
+          return Response.json({
+            ok: true,
+            databaseRole: "authenticated",
+            authenticatedIdentityBound: true,
+          }, { headers: { "cache-control": "no-store" } });
+        } catch (error) {
+          const status = error instanceof SupabaseAuthTokenRejectedError ? 401 : 503;
+          return Response.json({ error: status === 401 ? "Authentication failed" : "Database identity verification failed" }, {
+            status,
+            headers: { "cache-control": "no-store" },
+          });
+        }
+      }
+
+      return new Response("DeGame Workers runtime foundation; application routes are not migrated.", {
+        status: 501,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      });
+    },
+  };
+}
+
+export default createDeGameWorker();

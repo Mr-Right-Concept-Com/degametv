@@ -48,4 +48,50 @@ test("health endpoint reports configuration only and never exposes connection de
 });
 
 test("database diagnostic is disabled unless explicitly enabled", async () => {
-  const worker = createDeGameWorker(() => accessWith({ database_role: "authenti...[truncated]
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer token" } }),
+    { ...env, DEGAME_DB_DIAGNOSTICS_ENABLED: "false" },
+  );
+  assert.equal(response.status, 404);
+});
+
+test("database diagnostic requires a bearer token", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const response = await worker.fetch(new Request("https://worker.example/internal/db-check"), env);
+  assert.equal(response.status, 401);
+});
+
+test("database diagnostic confirms authenticated role and auth.uid without returning user data", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer valid-token" } }),
+    env,
+  );
+  const body = await response.json() as Record<string, unknown>;
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(body, {
+    ok: true,
+    databaseRole: "authenticated",
+    authenticatedIdentityBound: true,
+  });
+});
+
+test("database diagnostic fails closed if the effective role or auth.uid is wrong", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "degame_hyperdrive_app", user_id: null }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer valid-token" } }),
+    env,
+  );
+  assert.equal(response.status, 503);
+});
+
+test("database diagnostic rejects an auth.uid() that does not match the verified token subject", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "different-user" }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer valid-token" } }),
+    env,
+  );
+  assert.equal(response.status, 503);
+});

@@ -47,4 +47,18 @@ test("rejects an Auth response without a user id", async () => {
   const verifier = new SupabaseAuthApiVerifier({
     supabaseUrl: "https://example.supabase.co",
     publishableKey: "sb_publishable_test",
-    fetcher: async () => Response.json...[truncated]
+    fetcher: async () => Response.json({ id: null }),
+  });
+
+  await assert.rejects(verifier.verifyBearerToken("token"), /no verified user id/i);
+});
+
+test("rejects insecure non-local Supabase URLs", () => {
+  assert.throws(
+    () => new SupabaseAuthApiVerifier({
+      supabaseUrl: "http://example.supabase.co",
+      publishableKey: "sb_publishable_test",
+    }),
+    /HTTPS/i,
+  );
+});

@@ -56,4 +56,39 @@ export class SupabaseAuthApiVerifier implements SupabaseJwtVerifier {
       headers: {
         accept: "application/json",
         apikey: this.options.publishableKey,
-        ...[truncated]
+        authorization: `Bearer ${token}`,
+      },
+      redirect: "error",
+    });
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        throw new SupabaseAuthTokenRejectedError();
+      }
+      throw new Error("Supabase Auth verification is unavailable");
+    }
+
+    const user = await response.json() as SupabaseAuthUser;
+    if (typeof user.id !== "string" || !user.id.trim()) {
+      throw new Error("Supabase Auth returned no verified user id");
+    }
+
+    const appMetadata = user.app_metadata && typeof user.app_metadata === "object"
+      ? user.app_metadata as Readonly<Record<string, unknown>>
+      : {};
+
+    return {
+      subject: user.id,
+      role: "authenticated",
+      claims: Object.freeze({
+        iss: this.issuer,
+        aud: "authenticated",
+        sub: user.id,
+        role: "authenticated",
+        app_metadata: appMetadata,
+        ...(typeof user.email === "string" ? { email: user.email } : {}),
+        ...(typeof user.phone === "string" ? { phone: user.phone } : {}),
+        ...(typeof user.is_anonymous === "boolean" ? { is_anonymous: user.is_anonymous } : {}),
+      }),
+    };
+  }
+}
