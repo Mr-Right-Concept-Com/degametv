@@ -84,11 +84,12 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
           const handle = url.searchParams.get("handle");
           const result = await authenticated(request, env, createDataAccess, async (tx, userId) => handle
             ? rows(tx, `select ${PAGE_SELECT} from public.pages where handle = $1 and archived_at is null limit 1`, [handle])
-            : rows(tx, `select ${PAGE_SELECT} from public.pages where archived_at is null and (visibility in ('public','unlisted') or owner_user_id = $1) order by created_at desc limit 100`, [userId]));
+            : rows(tx, `select ${PAGE_SELECT} from public.pages order by created_at desc limit 100`));
           return json(handle ? result[0] ?? null : result);
         }
         if (path === "/api/pages" && request.method === "POST") {
-          const body = readJsonObject(await request.json());...[truncated]          if (!["company","studio","event_organizer","church_ngo","school","other"].includes(body.page_type)) throw new HttpError(400, "Invalid page type");
+          const body = readJsonObject(await request.json());
+          if (!body || typeof body.handle !== "string" || typeof body.display_name !== "string" || ...[truncated]          if (!["company","studio","event_organizer","church_ngo","school","other"].includes(body.page_type)) throw new HttpError(400, "Invalid page type");
           const result = await authenticated(request, env, createDataAccess, async (tx, userId) => rows(tx,
             `insert into public.pages (handle,display_name,page_type,description,owner_user_id) values ($1,$2,$3,$4,$5) returning ${PAGE_SELECT}`,
             [handle, displayName, body.page_type, typeof body.description === "string" ? body.description.slice(0, 2000) : null, userId]));
@@ -103,8 +104,8 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
           const result = await authenticated(request, env, createDataAccess, async (tx, userId) => {
             const keys = Object.keys(changes); const values = keys.map(key => changes[key]);
             const assignments = keys.map((key, index) => `"${key}" = $${index + 1}`).join(", ");
-            return rows(tx, `update public.pages set ${assignments}, updated_at = now() where id = $${keys.length + 1} and owner_user_id = $${keys.length + 2} returning ${PAGE_SELECT}`,
-              [...values, pageMatch[1], userId]);
+            return rows(tx, `update public.pages set ${assignments}, updated_at = now() where id = $${keys.length + 1} and public.has_active_page_role(id, ARRAY['owner','admin']::text[]) returning ${PAGE_SELECT}`,
+              [...values, pageMatch[1]]);
           });
           return json(result[0] ?? null);
         }
@@ -113,7 +114,7 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
             `select ${CONTENT_SELECT} from public.content order by created_at desc limit 100`));
           return json(result);
         }
-        if (path === "/api/discovery/screenings" && reques...[truncated]        if (path === "/api/discovery/events" && request.method === "GET") {
+        if (path === "/api/discovery/s...[truncated]        if (path === "/api/discovery/events" && request.method === "GET") {
           const result = await authenticated(request, env, createDataAccess, async tx => rows(tx,
             `select ${EVENT_SELECT} from public.events order by scheduled_at desc nulls last limit 100`));
           return json(result);
