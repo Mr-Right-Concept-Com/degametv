@@ -55,7 +55,7 @@ if (spawnSync("supabase", ["--version"], { encoding: "utf8" }).status === 0) {
   // an explicit plan and finish() are not pgTAP suites and must not be passed.
   const tapTests = sqlTests.filter((path) => {
     const source = readFileSync(path, "utf8");
-    return /\\b(?:plan|no_plan)\s*\(/i.test(source) && /\\bfinish\s*\(/i.test(source);
+    return /\b(?:plan|no_plan)\s*\(/i.test(source) && /\bfinish\s*\(/i.test(source);
   });
   if (tapTests.length) {
     run("Supabase pgTAP", "supabase", ["test", "db", ...tapTests]);
