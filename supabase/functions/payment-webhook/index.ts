@@ -1,5 +1,5 @@
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
-import { loadPaymentProviderRegistry } from "../_shared/payments/registry.ts";
+import { loadHistoricalPaymentProvider } from "../_shared/payments/registry.ts";
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import type { Json } from "../_shared/database.types.ts";
@@ -110,16 +110,10 @@ serve(async(req:Request)=>{
   if(!orderLookup?.provider)return json(404,{error:"Payment order not found."});
   const mode=orderLookup.provider_mode==="live"?"live":"test";
   if(mode==="test"&&!allowTestPaymentProviders)return json(403,{error:"Test-mode payment webhooks are restricted to isolated test environments."});
-  const runtimeProviders=await loadPaymentProviderRegistry(admin,{
-   runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
-   allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
-   runtimeUrl:url,
-   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
-  }).catch(()=>[]);
-  const provider=runtimeProviders.find(candidate=>candidate.provider_key===orderLookup?.provider&&candidate.is_live===(mode==="live"));
+  const provider=await loadHistoricalPaymentProvider(admin,String(orderLookup.provider),mode).catch(()=>null);
   const credential=provider?.credential;
   const webhookSecret=provider?.webhook_secret;
-  if(!provider?.enabled||provider.health_status!=="healthy"||!provider.base_url||!credential||!webhookSecret)return json(503,{error:"The payment provider is disabled or has no healthy Vault-backed runtime configuration."});
+  if(!provider?.base_url||!credential||!webhookSecret)return json(503,{error:"The historical payment provider binding or retained Vault credentials are unavailable."});
   const baseUrl=provider.base_url;
   const settings=provider.settings;
   const endpoints=provider.endpoints;
