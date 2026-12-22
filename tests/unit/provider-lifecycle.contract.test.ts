@@ -4,12 +4,14 @@ import {
   acceptsNewProviderOperations,
   effectiveProviderState,
   findHistoricalServiceProvider,
+  resolveServiceProviderCandidates,
   type ServiceProviderRuntimeConfig,
 } from "../../supabase/functions/_shared/service-provider-fabric.ts";
 import {
   resolveHistoricalPaymentProvider,
   routePaymentProvider,
   type PaymentProviderAdapter,
+  type ProviderTransactionMapping,
   type RuntimeProviderConfig,
 } from "../../supabase/functions/_shared/payments/provider-fabric.ts";
 
