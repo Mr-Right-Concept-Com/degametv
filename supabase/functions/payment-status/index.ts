@@ -1,4 +1,5 @@
-import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadHistoricalPaymentProvider } from "../_shared/payments/registry.ts";
 import { createServiceClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import { buildPaymentVerificationRequest, parsePaymentVerificationResponse } from "../_shared/payment-verification-adapter.ts";
@@ -25,21 +26,24 @@ const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b
 const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,"0")).join("");
 async function verifyProviderPayment(admin:TypedSupabaseClient,reference:string,order:PaymentVerificationOrder){
  if(!order.provider)return {state:"pending" as const};
- const [{data:binding,error:bindingError},{data:secretRows,error:secretError}]=await Promise.all([
-  admin.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings,is_live").eq("capability","payments").eq("provider_key",order.provider).maybeSingle(),
-  admin.rpc("get_service_provider_admin_secret",{p_capability:"payments",p_provider_key:order.provider}),
- ]);
- const secrets=Array.isArray(secretRows)?secretRows[0]:null;
- const mode=order.provider_mode??(binding?.is_live===true?"live":"test");
- if(mode!=="live"&&mode!=="test")return {state:"pending" as const};
+ const persistedMode=order.provider_mode;
+ if(persistedMode!==null&&persistedMode!=="live"&&persistedMode!=="test")return {state:"pending" as const};
+ const candidateModes:("test"|"live")[]=persistedMode
+  ?[persistedMode]
+  :(allowTestPaymentProviders?["test","live"]:["live"]);
+ let providerConfig=null;
+ let mode:"test"|"live"|null=null;
+ for(const candidate of candidateModes){
+  const loaded=await loadHistoricalPaymentProvider(admin,String(order.provider),candidate);
+  if(loaded){providerConfig=loaded;mode=candidate;break;}
+ }
+ if(!providerConfig||!mode||!providerConfig.base_url)return {state:"pending" as const};
  if(mode==="test"&&!allowTestPaymentProviders)return {state:"pending" as const};
- const credential=mode==="live"?secrets?.live_credential:secrets?.test_credential;
- if(bindingError||secretError||!binding?.base_url||!credential)return {state:"pending" as const};
- const settings=isJsonObject(binding.settings)?binding.settings:{};
- const endpoints=isJsonObject(binding.endpoints)?binding.endpoints:{};
- const baseUrl=binding.base_url;
- const path=endpoints.payment_verify;
- if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//"))return {state:"pending" as const};
+ const settings=providerConfig.settings;
+ const baseUrl=providerConfig.base_url;
+ const path=providerConfig.endpoints.payment_verify;
+ const credential=providerConfig.credential;
+ if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//")||typeof credential!=="string"||!credential)return {state:"pending" as const};
  let verificationRequest:ReturnType<typeof buildPaymentVerificationRequest>;
  try {
   verificationRequest=buildPaymentVerificationRequest({
