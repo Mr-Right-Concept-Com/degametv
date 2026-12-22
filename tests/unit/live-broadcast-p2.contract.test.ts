@@ -75,8 +75,9 @@ test("API routes are authenticated through apiHandlers and validate lifecycle in
 
 test("Studio creates a persisted PRIVATE_TEST and never reports local preview as LIVE", () => {
   assert.match(studio, /\/api\/live\/sessions/);
-  assert.match(studio, /sessionMode:"PRIVATE_TEST"/);
+  assert.match(studio, /sessionMode:\s*"PRIVATE_TEST"/);
   assert.match(studio, /\/signal-token/);
-  assert.match(studio, /SFU Engine: Offline \/ Ready for P3/);
+  assert.match(studio, /SFU Engine: Offline/);
   assert.match(studio, /does not start a broadcast/);
+  assert.match(studio, /Public LIVE: NO-GO/);
 });

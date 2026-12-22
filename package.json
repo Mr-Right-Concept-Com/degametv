@@ -20,7 +20,8 @@
     "verify:obi": "node scripts/verify-obi-22-e2e.mjs",
     "verify:all": "node scripts/verify-all.mjs",
     "test:live-p2": "tsx --test tests/unit/live-broadcast-p2.contract.test.ts",
-    "test:live-attestation": "tsx --test supabase/functions/_shared/live-sfu-attestation.test.ts"
+    "test:live-attestation": "tsx --test supabase/functions/_shared/live-sfu-attestation.test.ts",
+    "test:live-p4": "tsx --test tests/unit/live-signaling-p4.test.ts tests/unit/live-telemetry-p5.test.ts tests/unit/live-private-invites-p4.contract.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -112,5 +113,9 @@
   "engines": {
     "node": ">=22.22.0"
   },
-  "packageManager": "npm@10.9.4"
+  "packageManager": "npm@10.9.4",
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@swc/core@1.16.32": true
+  }
 }
