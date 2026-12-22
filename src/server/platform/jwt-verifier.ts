@@ -4,8 +4,6 @@
  */
 import type { SupabaseJwtVerifier, VerifiedSupabaseIdentity } from "./postgres-data-access";
 
-export type JwtVerificationAlgorithm = "HS256" | "RS256" | "ES256";
-
 export interface JwtVerifierConfig {
   readonly issuer?: string;
   readonly audience?: string | readonly string[];
@@ -22,7 +20,8 @@ interface JwtClaims {
   exp?: number; nbf?: number; iss?: string; aud?: string | string[];
   sub?: string; role?: string; [key: string]: unknown;
 }
-interface JwksDocument { keys?: JsonWebKey[] & Array<JsonWebKey & { kid?: string; alg?: string; use?: string }> }
+interface SigningJwk extends JsonWebKey { kid?: string; alg?: string; use?: string }
+interface JwksDocument { keys?: SigningJwk[] }
 
 const DEFAULT_ISSUER = "https://dxijsbbdtwtbwdaajiyn.supabase.co/auth/v1";
 const DEFAULT_AUDIENCE = "authenticated";
@@ -36,13 +35,8 @@ function decodeBase64Url(value: string): Uint8Array {
 function decodeJson<T>(segment: string): T {
   return JSON.parse(new TextDecoder().decode(decodeBase64Url(segment))) as T;
 }
-function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-function encodeJson(value: unknown): string {
-  return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(value)));
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  return new Uint8Array(bytes).buffer;
 }
 function audienceMatches(claim: string | string[] | undefined, expected: string | readonly string[]): boolean {
   const actual = Array.isArray(claim) ? claim : typeof claim === "string" ? [claim] : [];
@@ -59,7 +53,7 @@ export class SupabaseWebCryptoJwtVerifier implements SupabaseJwtVerifier {
   private readonly fetcher: typeof fetch;
   private readonly tolerance: number;
   private readonly now: () => number;
-  private jwksCache: { expiresAt: number; keys: JwksDocument["keys"] } | null = null;
+  private jwksCache: { expiresAt: number; keys: SigningJwk[] } | null = null;
 
   constructor(config: JwtVerifierConfig = {}) {
     const env = typeof process !== "undefined" ? process.env : undefined;
@@ -89,7 +83,7 @@ export class SupabaseWebCryptoJwtVerifier implements SupabaseJwtVerifier {
     if (this.algorithm === "HS256") {
       if (header.alg !== "HS256" || !this.secret) throw new Error("JWT algorithm does not match HS256 configuration");
       const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(this.secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-      valid = await crypto.subtle.verify("HMAC", key, signature, signingInput);
+      valid = await crypto.subtle.verify("HMAC", key, toArrayBuffer(signature), toArrayBuffer(signingInput));
     } else {
       valid = await this.verifyJwks(header, signature, signingInput);
     }
@@ -101,13 +95,13 @@ export class SupabaseWebCryptoJwtVerifier implements SupabaseJwtVerifier {
     if (claims.iss !== this.issuer) throw new Error("JWT issuer mismatch");
     if (!audienceMatches(claims.aud, this.audience)) throw new Error("JWT audience mismatch");
     if (typeof claims.sub !== "string" || !claims.sub.trim()) throw new Error("JWT subject is required");
-    if (typeof claims.role !== "string" || !["authenticated", "anon"].includes(claims.role)) throw new Error("JWT role is missing or unsupported");
+    if (claims.role !== "authenticated" && claims.role !== "anon") throw new Error("JWT role is missing or unsupported");
 
     return { subject: claims.sub, role: claims.role, claims: Object.freeze({ ...claims }) };
   }
 
   private async verifyJwks(header: JwtHeader, signature: Uint8Array, data: Uint8Array): Promise<boolean> {
-    if (!header.kid || !["RS256", "ES256"].includes(header.alg ?? "")) throw new Error("Unsupported or incomplete JWKS JWT header");
+    if (!header.kid || (header.alg !== "RS256" && header.alg !== "ES256")) throw new Error("Unsupported or incomplete JWKS JWT header");
     const jwks = await this.loadJwks();
     const jwk = jwks.find(key => key.kid === header.kid && (!key.alg || key.alg === header.alg) && (!key.use || key.use === "sig"));
     if (!jwk) throw new Error("No matching signing key in Supabase JWKS");
@@ -116,13 +110,13 @@ export class SupabaseWebCryptoJwtVerifier implements SupabaseJwtVerifier {
       : { name: "ECDSA", namedCurve: "P-256" };
     const key = await crypto.subtle.importKey("jwk", jwk, algorithm, false, ["verify"]);
     return header.alg === "RS256"
-      ? crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, data)
-      : crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, data);
+      ? crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, toArrayBuffer(signature), toArrayBuffer(data))
+      : crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, toArrayBuffer(signature), toArrayBuffer(data));
   }
 
-  private async loadJwks(): Promise<NonNullable<JwksDocument["keys"]>> {
+  private async loadJwks(): Promise<SigningJwk[]> {
     const now = this.now();
-    if (this.jwksCache && this.jwksCache.expiresAt > now && this.jwksCache.keys) return this.jwksCache.keys;
+    if (this.jwksCache && this.jwksCache.expiresAt > now) return this.jwksCache.keys;
     const response = await this.fetcher(this.jwksUrl!, { headers: { accept: "application/json" }, redirect: "error" });
     if (!response.ok) throw new Error("Unable to load Supabase JWKS");
     const document = await response.json() as JwksDocument;
