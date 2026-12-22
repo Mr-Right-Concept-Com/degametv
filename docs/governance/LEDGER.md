@@ -2910,3 +2910,12 @@ No database changes, migration application, provider activation, payments/refund
 
 ### Residual product boundary
 The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified production SFU: trickle ICE, late-subscriber renegotiation, reconnect, teardown, quota/rate controls, metrics, TLS/network hardening and real packet tests remain. Relay issues credentials but does not relay packets; a self-hosted TURN daemon and integration tests remain mandatory. Public LIVE remains NO-GO.
+
+
+### DEG-LIVE-P3 verification addendum — 2026-12-22
+- `services/degame-relay/main.go` blob `08263d4a183dfebe862c1781dc35c08b44fa6cc4`, `main_test.go` blob `0d68a6a52e8f5b4d5397dc13a51c0c45bef59b62`, and `go.mod` blob `30e19f3f553cece2a66fc79cac3c5613de980fcf` were reproduced locally; `git hash-object` matched all three GitHub blob hashes exactly. `go test ./...` PASS; `go build ./...` PASS on Go 1.23.2.
+- HMAC suite logic: standalone Node v22.16.0 harness PASS 8/8. The committed package script was not executed in a repository checkout.
+- SFU compile remains NOT RUN: Go is installed but Pion WebRTC v4.0.13 is not cached and outbound module download is unavailable.
+- Docker absent; Chromium installed; Deno absent. No browser WebRTC, Edge Function or live service runtime tests.
+- Additional commits after the initial sequence: `23675a0147afbf2b5eba079a869ad6817bc1e5b2` (SFU io import); `139f4535416e4b024888a2c2b8e0159a500fe7b9` (state verification addendum); `00a7ee5a27f45c67678a8b76aba95a84288a5576` (queue verification addendum); this ledger addendum is the current evidence update.
+- **Latest prior source SHA:** `23675a0147afbf2b5eba079a869ad6817bc1e5b2`. Final HEAD will be read back after this governance commit.
