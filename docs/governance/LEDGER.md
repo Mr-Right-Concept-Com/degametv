@@ -2862,3 +2862,51 @@ No database changes, migration application, provider activation, payments/refund
 - Three worker-source commits each matched `.github/workflows/deploy-edge-functions.yml` and caused three automatic Edge Function deployment runs (`50734497573`, `50734552763`, `50734563551`); all reported SUCCESS. This happened because the connected repository's push trigger deploys changed Edge Function directories.
 - The `Verify all` push workflow was also triggered repeatedly; two runs were cancelled by its concurrency group and the final run `50734573175` failed at local extension setup. This was an avoidable cost/CI-churn mistake during this execution. No manual workflow dispatch, Vercel build, payment or provider activation occurred.
 - Future source changes should be bundled into one cohesive commit; full verification is now manual-only. No further workflow was dispatched in this pass.
+
+
+## DEG-LIVE-P3 — HMAC attestation and first-party media source (2026-12-22)
+
+- **Status:** PARTIALLY_COMPLETED; source implementation committed; runtime/production readiness NOT VERIFIED.
+- **Starting HEAD:** `332a83e5c81f5d6d3f59b610aa14f5cc098718e`.
+- **Scope:** server-side SFU HMAC attestation; contract tests; Pion WebRTC SFU source; ephemeral TURN REST credential adapter; release-gate documentation.
+- **No production changes:** no Supabase SQL, data, Auth, secrets, deployments, Vercel settings or media infrastructure were mutated.
+
+### Exact single-file commits on main
+1. `ae9723d0c96d8a8f9a7320b686059e605f6c913a` — `supabase/functions/_shared/live-sfu-attestation.ts`
+2. `13c130d8f08245ca4479429b79791bd42751303b` — `supabase/functions/_shared/live-sfu-attestation.test.ts`
+3. `96119d86843edfc4a554ab6cab9eae7b16812b6a` — expiry test correction
+4. `fc97caeff024bc4e3992aef0cfb9ba6e77c95351` — `supabase/functions/live-sfu-attestation/index.ts`
+5. `7c083e8438f0adb055b981b69a1df0fa10bb3854` — `services/degame-sfu/go.mod`
+6. `61fd9062b361348241011a7cc5d1338076488d7c` — `services/degame-sfu/main.go`
+7. `65b28cd1cf376d1535937f37b7f66b8973239b1c` — cryptographic nonce correction
+8. `d6e7e843fb1a2a58484b01a661c3bcac4ae50c93` — `services/degame-relay/go.mod`
+9. `cc89d51482775854c6ec61d49c6ee09bfdc76e1d` — `services/degame-relay/main.go`
+10. `a219d8a97db5b369623785109564a35d2d603dde` — `services/degame-relay/main_test.go`
+11. `4c810d4ce81bc966f8023b48f1473d7219babf83` — `services/degame-sfu/main_test.go`
+12. `e1771518a701eb8a7b4c6baca7dbb7f73b122e81` — verify HMAC before session lookup
+13. `5ca4a08f1eec0a2ed568d376ea3eb37d27f853bc` — `package.json` test script
+14. `5b184514bd56b37661ccf4fa159660c71bfec717` — SFU README
+15. `8c0ffb7c4f0eea4e697afd9ce342098163c75437` — Relay README
+16. `38668916705cf3a45080571ef2a8df6fb7189ccc` — SFU import correction
+17. `7f31c20f2d7d88d2158e5eecd82d5bd5bba8ca8a` — deterministic signature test
+18. `7b1de2904a10bc039a6231551f58f12acf49fdae` — `supabase/config.toml` HMAC endpoint config
+19. `212c00f8c8545d199b3a3110eabdeca963fde56c` — SFU health bearer validation
+20. `3620cba341eb12cf93eca1794fa2e19bfae5309b` — Relay API bearer validation
+21. `e580b0af5674a87ac5bfd74111633999e2b2d244` — queue status
+22. `9c49581d8aee3ee45244156d8c398a658095593f` — state status
+23. `e097d4727019ed82cf674262366c77ef6e246b90` — state exact SHA correction
+
+### Verification record
+- **T1:** selected changed source and docs read back from GitHub. Exact final HEAD read-back is required after the final governance update.
+- **HMAC contract harness:** 8/8 passed on Node v22.16.0 in an isolated temporary harness using the committed verifier/test logic. This is not a claim that the repository npm script ran.
+- **Repository npm test:** NOT RUN; repository checkout/dependencies not mounted locally.
+- **Go test/build:** NOT RUN; Go 1.23.2 exists, but no local repo worktree and outbound GitHub/module access is unavailable.
+- **Docker:** NOT INSTALLED.
+- **Chromium:** installed; WebRTC service/browser runtime not running, so media forwarding E2E NOT RUN.
+- **Deno/Edge runtime:** NOT INSTALLED; function runtime NOT RUN.
+- **P2 authenticated Studio lifecycle:** NOT TESTED; no approved isolated test identity/database available.
+- **PG:** NOT APPLICABLE to source-only slice; production DB was not touched. Existing RPC/table permissions were read-only inspected in the prior P2 checkpoint; no new DB evidence was generated here.
+- **T5:** BLOCKED — no runnable SFU/relay deployment or browser media session.
+
+### Residual product boundary
+The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified production SFU: trickle ICE, late-subscriber renegotiation, reconnect, teardown, quota/rate controls, metrics, TLS/network hardening and real packet tests remain. Relay issues credentials but does not relay packets; a self-hosted TURN daemon and integration tests remain mandatory. Public LIVE remains NO-GO.
