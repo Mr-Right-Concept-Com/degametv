@@ -2481,3 +2481,37 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 - P1 Studio entry opens `/studio/live`. Camera/mic capture starts on entry; screen-share preview is user-initiated; capture remains local-only. Eight-point preflight is visible; upload bandwidth, media-engine and destination checks remain BLOCKED.
 - T1 regression tests 2/2 PASS; targeted ESLint PASS; full typecheck PASS; production build PASS. Browser/device T4/T5 NOT TESTED.
 - P2–P8 remain OPEN. No SFU/relay/transcoder/recorder, Broadcast API, HLS/LL-HLS, CDN signing or concurrency enforcement deployed. No database/production changes.
+
+
+## DEG-LIVE-P3 — 2026-12-22 implementation checkpoint
+
+**Status: PARTIALLY_COMPLETED / NO-GO for public LIVE.** Starting source SHA was `332a83e5c81f5d6d3f59b610aa14f5cc098718e`; work committed directly to `main` with `[skip ci]`. No production deployment, production DB mutation, synthetic production fixture, branch or PR was created.
+
+### Source delivered
+- `supabase/functions/_shared/live-sfu-attestation.ts`: HMAC-SHA256 signing/verification, timing-safe signature comparison, strict six-claim schema, expiry/TTL/skew checks, room/session binding and replay rejection mapping.
+- `supabase/functions/_shared/live-sfu-attestation.test.ts`: eight Node contract tests; `package.json` exposes `test:live-attestation`.
+- `supabase/functions/live-sfu-attestation/index.ts`: service-role-only database adapter path; loads the canonical session room, then invokes `live_attest_sfu_ready` after signature verification. `supabase/config.toml` disables gateway JWT verification for this function because the handler authenticates its dedicated HMAC signature itself.
+- `services/degame-sfu`: Go/Pion source for HS256 signaling token checks, publisher/subscriber SDP offer-answer, RTP packet forwarding without transcoding, bearer-protected health and signed readiness emission.
+- `services/degame-relay`: Go RelayCredentialPort and ephemeral coturn-compatible TURN REST credentials. It is not a TURN packet-forwarding daemon.
+
+### Verification evidence and limits
+- **T1 source:** files were committed to main and selected source files were read back from GitHub. Final exact-HEAD read-back is recorded separately in the run report.
+- **Standalone Node contract harness:** 8/8 HMAC/HTTP tests passed on Node v22.16.0 using a local copy of the committed verifier/test logic. The repository's `npm run test:live-attestation` command was NOT run because the repository checkout/dependencies are not present in the execution container.
+- **Go:** Go 1.23.2 is installed. `go test` / `go build` NOT RUN because the repository working tree is not mounted locally and outbound GitHub/module network access is unavailable.
+- **Docker:** NOT INSTALLED.
+- **Chromium:** installed, but no deployed/local SFU and no WebRTC runner was available; browser media tests NOT RUN.
+- **Deno:** NOT INSTALLED; Edge Function runtime/serve tests NOT RUN.
+- **P2 authenticated lifecycle:** all six P2 runtime checks remain NOT TESTED/BLOCKED; no isolated authenticated Studio identity/database fixture was available.
+- **Production PostgreSQL:** no mutation performed. Previous read-only verification established that the session, signaling-token and attestation-nonce tables and RPC exist, with attestation RPC EXECUTE denied to anon/authenticated and allowed to service_role. This does not prove HTTP/runtime behavior.
+
+### Release gate
+**NO-GO — keep public LIVE blocked.** Required before reconsideration:
+1. Isolated Supabase/PostgreSQL test environment and authenticated Studio test identity for P2 lifecycle and entitlement tests.
+2. Local repository checkout with Go module dependency access for compile/tests; Docker plus a TURN daemon for relay integration.
+3. WebRTC-capable browser runner for publisher/subscriber media forwarding, ICE, reconnect, teardown and negative authorization tests.
+4. Approved server-side configuration of `DEGAME_SFU_ATTESTATION_SECRET`, `DEGAME_LIVE_SIGNALING_HMAC_SECRET`, health/API tokens and service URLs; no secrets committed.
+5. Deploy the Edge Function and media services only through a separately approved release operation, then verify live attestation and packet forwarding.
+6. Founder confirmation that the public DeGame site loads.
+
+### Commit sequence
+Starting from `332a83e5c81f5d6d3f59b610aa14f5cc098718e`, implementation and governance commits were made sequentially on `main`; exact SHAs are listed in the accompanying execution report. Latest state-document commit: `[pending]`.
