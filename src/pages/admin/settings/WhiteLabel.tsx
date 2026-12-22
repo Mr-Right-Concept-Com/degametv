@@ -338,8 +338,8 @@ export default function WhiteLabel() {
                 </div>
                 <div className="space-y-2">
                   <Label>Dedicated Release Domain Root</Label>
-                  <Input value={domains.releaseDomain} onChange={e => setDomains({ ...domains, releaseDomain: e.target.value.toLowerCase().trim() })} placeholder="degametv.com" />
-                  <p className="text-sm text-muted-foreground">Each title receives its own hostname, for example title.degametv.com. Configure wildcard DNS and TLS at your hosting provider.</p>
+                  <Input value={domains.releaseDomain} onChange={e => setDomains({ ...domains, releaseDomain: e.target.value.toLowerCase().trim() })} placeholder="example.com" />
+                  <p className="text-sm text-muted-foreground">Each title can use a hostname from your configured domain registry. DNS and TLS are managed through the selected infrastructure providers.</p>
                 </div>
                 <div className="rounded-lg border border-border p-3">
                   <Label>SSL Certificate Provisioning</Label>
