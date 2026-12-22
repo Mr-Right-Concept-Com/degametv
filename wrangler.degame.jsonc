@@ -1,22 +1,19 @@
 {
-  // Separate DeGame Workers target. No resources are provisioned by this file.
-  // Bindings must be created explicitly in the Mr Concept Com account with
-  // names prefixed de game- (degame-*). Never point at AEELATO resources.
+  // DeGame-only Worker target. Provider bindings are explicit and replaceable.
+  // No AEELATO resources are referenced by this configuration.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "degame-api",
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-22",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": false,
-  // Configure SUPABASE_PUBLISHABLE_KEY as a Worker secret before enabling
-  // the opt-in /internal/db-check route with DEGAME_DB_DIAGNOSTICS_ENABLED=true.
+  // Temporary non-production smoke-test endpoint. Do not bind a production
+  // hostname until application routes and release gates are complete.
+  "workers_dev": true,
   "vars": {
     "DEGAME_RUNTIME": "cloudflare-workers",
-    "DEGAME_PUBLIC_ORIGIN": "https://degame.tv",
     "SUPABASE_URL": "https://dxijsbbdtwtbwdaajiyn.supabase.co",
     "SUPABASE_JWT_ISSUER": "https://dxijsbbdtwtbwdaajiyn.supabase.co/auth/v1",
-    "DEGAME_MEDIA_PROVIDER_BINDING": "configured-in-provider-fabric",
-    "DEGAME_STORAGE_PROVIDER_BINDING": "configured-in-provider-fabric"
+    "DEGAME_DB_DIAGNOSTICS_ENABLED": "false"
   },
   "hyperdrive": [
     {
@@ -30,7 +27,5 @@
       "bucket_name": "degame-objects"
     }
   ],
-  "observability": {
-    "enabled": true
-  }
+  "observability": { "enabled": true }
 }
