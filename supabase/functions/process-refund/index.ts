@@ -1,4 +1,5 @@
-import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadHistoricalPaymentProvider } from "../_shared/payments/registry.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { buildPaymentRefundRequest, parsePaymentRefundResponse } from "../_shared/payment-refund-adapter.ts";
@@ -84,14 +85,10 @@ Deno.serve(async(req)=>{
   }
   if(order.provider_mode==="test"&&!allowTestPaymentProviders)return json({error:"Test-mode refunds are restricted to isolated test environments."},403);
   if(order.provider_mode!=="live"&&order.provider_mode!=="test")return json({error:"The original payment provider mode is invalid."},409);
-  const bindingResult=await admin.from("service_provider_bindings").select("base_url,endpoints,settings,is_live").eq("capability","payments").eq("provider_key",order.provider).maybeSingle();
-  const {data:secretRows,error:secretError}=await admin.rpc("get_service_provider_admin_secret",{p_capability:"payments",p_provider_key:order.provider});
-  const secret=Array.isArray(secretRows)?secretRows[0]:null;
-  const credential=order.provider_mode==="live"?secret?.live_credential:secret?.test_credential;
-  const binding=bindingResult.data;
+  const binding=await loadHistoricalPaymentProvider(admin,order.provider,order.provider_mode as "test"|"live");
+  const credential=binding?.credential;
   const refundPath=binding?.endpoints?.refund;
-  if(bindingResult.error||secretError||!binding?.base_url||!credential||typeof refundPath!=="string"||!refundPath.startsWith("/")||refundPath.startsWith("//"))return json({error:"The original provider has no retained refund adapter or Vault credential. No ticket access was changed."},503);
-  if(!providerMatchesRuntimeMode(binding.is_live,order.provider_mode==="test"&&allowTestPaymentProviders))return json({error:"The original payment order mode does not match the configured provider binding. No refund was sent and ticket access was not changed."},409);
+  if(!binding||!binding.base_url||!credential||typeof refundPath!=="string"||!refundPath.startsWith("/")||refundPath.startsWith("//"))return json({error:"The original provider has no retained refund adapter or Vault credential for this payment mode. No ticket access was changed."},503);
 
   const {data:existing}=await admin.from("payment_refunds").select("id,status,provider_refund_id").eq("payment_reference",order.provider_reference).in("status",["pending","provider_confirmed","succeeded"]).maybeSingle();
   if(existing?.status==="succeeded")return json({success:true,alreadyRefunded:true,refundId:existing.id});
@@ -114,9 +111,7 @@ Deno.serve(async(req)=>{
 
   const transactionId=order.provider_transaction_id||order.provider_reference;
   const amountMajor=contributionOrder?Number(contribution?.amount_major??(Number(order.amount_minor)/100)):liveOrder?Number(order.amount_major??(Number(order.amount_minor)/100)):Number(ticket?.price??liveTicket?.price??(Number(order.amount_minor)/100));
-  const providerSettings=binding.settings&&typeof binding.settings==="object"&&!Array.isArray(binding.settings)
-   ? binding.settings as Record<string,unknown>
-   : {};
+  const providerSettings=binding.settings;
   let refundRequest:ReturnType<typeof buildPaymentRefundRequest>;
   try {
    refundRequest=buildPaymentRefundRequest({
