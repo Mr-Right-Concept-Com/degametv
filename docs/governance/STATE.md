@@ -2523,3 +2523,9 @@ Starting from `332a83e5c81f5d6d3f59b610aa14f5cc098718e`, implementation and gove
 - **SFU Go:** NOT RUN. Go 1.23.2 is installed, but Pion WebRTC v4.0.13 is not cached and outbound module access is unavailable. No compilation claim.
 - **Environment:** Docker absent; Chromium present; Deno absent. Chromium alone is not a WebRTC runtime acceptance result.
 - **Latest implementation source correction:** SFU response-body handling import restored in commit `23675a0147afbf2b5eba079a869ad6817bc1e5b2`.
+
+
+### Final attestation hardening — 2026-12-22
+- Added an absolute `exp <= verifier_now + 60s` bound in addition to `exp - iat <= 60s`; test suite now also covers future-issued claims whose expiry exceeds the verifier's 60-second window.
+- Commits: verifier `5d86e9452564e27b0759b9b759f5c6af71f1f34c`; contract test `1d2528f219bd8bcc344bbaa991d93b21bfc2e95c`.
+- Standalone Node harness rerun: **8/8 PASS** after the expiry-bound hardening.
