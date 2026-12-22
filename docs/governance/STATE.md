@@ -2529,3 +2529,20 @@ Starting from `332a83e5c81f5d6d3f59b610aa14f5cc098718e`, implementation and gove
 - Added an absolute `exp <= verifier_now + 60s` bound in addition to `exp - iat <= 60s`; test suite now also covers future-issued claims whose expiry exceeds the verifier's 60-second window.
 - Commits: verifier `5d86e9452564e27b0759b9b759f5c6af71f1f34c`; contract test `1d2528f219bd8bcc344bbaa991d93b21bfc2e95c`.
 - Standalone Node harness rerun: **8/8 PASS** after the expiry-bound hardening.
+
+## DEG-AUTH-001 — public email callback regression checkpoint (2026-12-22)
+
+**Status: PARTIALLY IMPLEMENTED / NOT VERIFIED.** The latest main source commits are:
+- `b7472c97214044367fd27d89810a60694cf53bba` — explicit public callback-origin resolver.
+- `48df77159bac37dbc89f574eeda72d42331d699c` — focused callback resolver tests.
+- `0a56dcf4ff57bdac471e9adfe9094f40d53002d8` — signup/resend/password-recovery callback wiring.
+- `6575290b2fd58889f65a8fa1cba38fa3111fd6b8` — shared default signup callback wiring.
+
+The reported redirect defect was confirmed in source: signup, resend and password recovery constructed Supabase redirect URLs from `window.location.origin`, which can be an access-protected deployment preview host. The new resolver requires `VITE_AUTH_CALLBACK_ORIGIN` on deployed hosts and permits origin inference only on localhost. It validates absolute origin-only URLs and requires HTTPS remotely.
+
+**Evidence:** exact-commit GitHub read-back completed for all four files. T2 focused tests/lint/typecheck/build NOT RUN because no repository checkout/dependencies are mounted. T4 signup/verification/recovery browser journeys NOT TESTED. T5 hosted callback runtime BLOCKED. PG/T3 not applicable; no database/Auth configuration was touched.
+
+**Required external configuration before this fix is operational:** set `VITE_AUTH_CALLBACK_ORIGIN` to the public DeGame origin in the authorized deployment environment and add that origin to the existing Supabase Auth redirect allowlist. The canonical domain is not certified in this session; do not assume it is live or change production settings. Current deployed signup/resend/recovery may now fail closed until the environment variable is supplied. This is intentional to prevent another protected-preview email link.
+
+**No deployment, Supabase setting change, email send, production data mutation, workflow dispatch, branch or PR was performed.** Stop-line: do not begin a dependent authentication slice until T2/T4/T5 disposition and required public-origin configuration are addressed.
+
