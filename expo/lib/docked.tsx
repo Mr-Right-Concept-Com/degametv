@@ -1,5 +1,5 @@
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { createContext, forwardRef, type ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, forwardRef, type ComponentRef, type ReactNode, useContext, useEffect, useState } from "react";
 import { Animated, type LayoutChangeEvent, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,19 +18,20 @@ export function DockUnderBar({ largeTitle = false, children }: { largeTitle?: bo
   return <DockContext.Provider value={value}>{children}</DockContext.Provider>;
 }
 
+type DockedHeaderHandle = ComponentRef<typeof Animated.View> & { setNextHeaderY?: (y: number) => void };
 type Props = { nextHeaderLayoutY?: number; onLayout: (e: LayoutChangeEvent) => void; scrollAnimatedValue: Animated.Value; children?: ReactNode };
 
 /**
  * `StickyHeaderComponent` for a ScrollView: React Native's own sticky header, docked under the bar instead of at the
  * scroll view's top. It rides the native-driven scroll value, so it moves in the scroll's own frame and never wobbles.
  */
-export const DockedHeader = forwardRef<any, Props>(function DockedHeader({ nextHeaderLayoutY, onLayout, scrollAnimatedValue, children }, ref) {
+export const DockedHeader = forwardRef<DockedHeaderHandle, Props>(function DockedHeader({ nextHeaderLayoutY, onLayout, scrollAnimatedValue, children }, ref) {
   const { dockAt, rest } = useContext(DockContext);
   const [layout, setLayout] = useState<{ y: number; h: number } | null>(null);
   // ScrollView reports the next sticky row's y through this ref method, not through the prop.
   const [nextY, setNextY] = useState(nextHeaderLayoutY);
   useEffect(() => setNextY(nextHeaderLayoutY), [nextHeaderLayoutY]);
-  const attach = (node: any) => {
+  const attach = (node: DockedHeaderHandle | null) => {
     if (node) node.setNextHeaderY = setNextY;
     if (typeof ref === "function") ref(node);
     else if (ref) ref.current = node;
