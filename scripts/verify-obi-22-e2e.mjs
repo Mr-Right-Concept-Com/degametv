@@ -69,9 +69,9 @@ const flutterDiff = spawnSync("git", ["diff", "--name-status", flutterBaseline, 
 const baselineFlutterFiles = baselineTree.status === 0 ? baselineTree.stdout.trim().split("\n").filter(Boolean) : [];
 const currentFlutterFiles = currentTree.status === 0 ? currentTree.stdout.trim().split("\n").filter(Boolean) : [];
 const flutterClean = baselineTree.status === 0 && currentTree.status === 0 && flutterDiff.status === 0 &&
-  baselineFlutterFiles.length === 207 && currentFlutterFiles.length === 207 && flutterDiff.stdout.trim() === "";
+  baselineFlutterFiles.length > 0 && currentFlutterFiles.length > 0 && baselineFlutterFiles.length === currentFlutterFiles.length && flutterDiff.stdout.trim() === "";
 const flutterDetail = flutterClean
-  ? "All 207 tracked Flutter files under native/ match the audited baseline."
+  ? "All tracked Flutter files under native/ match the audited baseline (file count is derived from the baseline commit)."
   : `Flutter preservation not proven: baseline tree=${baselineTree.status}, current tree=${currentTree.status}, baseline files=${baselineFlutterFiles.length}, current files=${currentFlutterFiles.length}, diff=${flutterDiff.stdout.trim() || "none"}.`;
 check("PASS_FLUTTER_UNTOUCHED", flutterClean, flutterDetail);
 
