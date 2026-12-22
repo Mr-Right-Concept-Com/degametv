@@ -2,6 +2,17 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createServiceClient } from "../_shared/supabase.ts";
 import { createSfuAttestationHandler } from "../_shared/live-sfu-attestation.ts";
 
+type AttestationDb = {
+  from: (table: string) => {
+    select: (columns: string) => {
+      eq: (column: string, value: string) => {
+        maybeSingle: () => Promise<{ data: Record<string, unknown> | null; error: unknown }>;
+      };
+    };
+  };
+  rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+};
+
 const url = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const secret = Deno.env.get("DEGAME_SFU_ATTESTATION_SECRET") ?? "";
@@ -12,7 +23,7 @@ if (import.meta.main) {
     Deno.exit(1);
   }
 
-  const database = createServiceClient(url, serviceRoleKey);
+  const database = createServiceClient(url, serviceRoleKey) as unknown as AttestationDb;
   const handler = createSfuAttestationHandler({
     secret,
     loadSessionRoom: async (sessionId) => {
