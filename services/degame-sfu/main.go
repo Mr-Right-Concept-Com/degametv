@@ -39,6 +39,7 @@ type sfuRoom struct {
 }
 
 type service struct {
+	api               *webrtc.API
 	signalingSecret  []byte
 	healthToken      string
 	nodeID           string
@@ -56,7 +57,12 @@ type sessionRequest struct {
 }
 
 func main() {
+	settingEngine := webrtc.SettingEngine{}
+	if err := settingEngine.SetEphemeralUDPPortRange(10000, 10100); err != nil {
+		log.Fatal("invalid SFU UDP port range: ", err)
+	}
 	s := &service{
+		api: webrtc.NewAPI(webrtc.WithSettingEngine(settingEngine)),
 		signalingSecret:   []byte(os.Getenv("DEGAME_LIVE_SIGNALING_HMAC_SECRET")),
 		healthToken:       os.Getenv("DEGAME_SFU_HEALTH_TOKEN"),
 		nodeID:            os.Getenv("DEGAME_SFU_NODE_ID"),
@@ -107,7 +113,7 @@ func (s *service) publish(w http.ResponseWriter, r *http.Request) {
 	if !ok { return }
 	if input.SessionID != claims.SessionID || input.RoomID != claims.RoomID { writeError(w, http.StatusForbidden, "token_scope_mismatch"); return }
 	room := s.getRoom(input.SessionID, input.RoomID)
-	pc, err := webrtc.NewPeerConnection(webrtc.Configuration{})
+	pc, err := s.api.NewPeerConnection(webrtc.Configuration{})
 	if err != nil { writeError(w, http.StatusServiceUnavailable, "webrtc_unavailable"); return }
 	room.mu.Lock()
 	if room.publisher != nil { room.mu.Unlock(); _ = pc.Close(); writeError(w, http.StatusConflict, "publisher_already_connected"); return }
@@ -139,10 +145,20 @@ func (s *service) publish(w http.ResponseWriter, r *http.Request) {
 		}
 	})
 	pc.OnConnectionStateChange(func(state webrtc.PeerConnectionState) {
-		if state == webrtc.PeerConnectionStateFailed || state == webrtc.PeerConnectionStateClosed {
+		if state == webrtc.PeerConnectionStateDisconnected || state == webrtc.PeerConnectionStateFailed || state == webrtc.PeerConnectionStateClosed {
 			room.mu.Lock()
-			if room.publisher == pc { room.publisher = nil }
+			var subscribers []*webrtc.PeerConnection
+			if room.publisher == pc {
+				room.publisher = nil
+				room.tracks = nil
+				for subscriber := range room.subscribers {
+					subscribers = append(subscribers, subscriber)
+					delete(room.subscribers, subscriber)
+				}
+			}
 			room.mu.Unlock()
+			for _, subscriber := range subscribers { _ = subscriber.Close() }
+			s.cleanupRoom(room)
 		}
 	})
 	answer, err := exchangeOffer(pc, input.Offer)
@@ -175,8 +191,11 @@ func (s *service) subscribe(w http.ResponseWriter, r *http.Request) {
 	room.subscribers[pc] = struct{}{}
 	room.mu.Unlock()
 	pc.OnConnectionStateChange(func(state webrtc.PeerConnectionState) {
-		if state == webrtc.PeerConnectionStateClosed || state == webrtc.PeerConnectionStateFailed {
-			room.mu.Lock(); delete(room.subscribers, pc); room.mu.Unlock()
+		if state == webrtc.PeerConnectionStateDisconnected || state == webrtc.PeerConnectionStateClosed || state == webrtc.PeerConnectionStateFailed {
+			room.mu.Lock()
+			delete(room.subscribers, pc)
+			room.mu.Unlock()
+			s.cleanupRoom(room)
 		}
 	})
 	writeJSON(w, http.StatusOK, map[string]string{"type": answer.Type.String(), "sdp": answer.SDP})
@@ -206,6 +225,17 @@ func verifySignalingJWT(token string, secret []byte) (tokenClaims, error) {
 	if claims.Subject == "" || claims.JTI == "" || claims.RoomID == "" || claims.SessionID == "" || claims.Role == "" || claims.Expires <= time.Now().Unix() { return tokenClaims{}, errors.New("missing or expired JWT claims") }
 	if claims.Role != "publisher" && claims.Role != "subscriber" { return tokenClaims{}, errors.New("unsupported participant role") }
 	return claims, nil
+}
+
+func (s *service) cleanupRoom(room *sfuRoom) {
+	room.mu.RLock()
+	empty := room.publisher == nil && len(room.subscribers) == 0 && len(room.tracks) == 0
+	room.mu.RUnlock()
+	if !empty { return }
+	key := room.sessionID + ":" + room.roomID
+	s.mu.Lock()
+	if s.rooms[key] == room { delete(s.rooms, key) }
+	s.mu.Unlock()
 }
 
 func (s *service) getRoom(sessionID, roomID string) *sfuRoom {
