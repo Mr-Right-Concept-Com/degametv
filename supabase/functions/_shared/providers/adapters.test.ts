@@ -27,7 +27,7 @@ const operations=[
  (c:ServiceProviderRuntimeConfig)=>executeCdnOperation(c,"purge",{}),
  (c:ServiceProviderRuntimeConfig)=>requestDrmLicense(c,{entitlementAuthorized:true}),
  (c:ServiceProviderRuntimeConfig)=>sendSms(c,{},"idempotency"),
- (c:ServiceProviderRuntimeConfig)=>sendPush(c,{}),
+ (c:ServiceProviderRuntimeConfig)=>sendPush(c,{},"idempotency"),
  (c:ServiceProviderRuntimeConfig)=>locateIp(c,"203.0.113.1"),
  (c:ServiceProviderRuntimeConfig)=>ingestAnalyticsEvent(c,{event:"test"}),
 ];
