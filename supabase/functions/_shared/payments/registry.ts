@@ -49,3 +49,38 @@ export async function loadPaymentProviderRegistry(
   } satisfies RuntimeProviderConfig];
  }).sort((a,b)=>Number(b.is_default)-Number(a.is_default)||a.priority-b.priority||a.provider_key.localeCompare(b.provider_key));
 }
+
+
+/** Loads the retained Vault credentials for an existing payment rail.
+ * Unlike loadPaymentProviderRegistry, this deliberately does not filter on
+ * enabled or health_status: historical verification must survive DRAINING,
+ * DISABLED and unhealthy states. Removed bindings and missing secrets fail closed.
+ */
+export async function loadHistoricalPaymentProvider(
+ db:TypedSupabaseClient,
+ providerKey:string,
+ mode:"test"|"live",
+):Promise<RuntimeProviderConfig|null>{
+ const [{data:binding,error:bindingError},{data:secretRows,error:secretError}]=await Promise.all([
+  db.from("service_provider_bindings")
+   .select("id,provider_key,enabled,is_live,priority,is_default,supported_currencies,supported_regions,health_status,base_url,endpoints,settings")
+   .eq("capability","payments").eq("provider_key",providerKey).is("removed_at",null).maybeSingle(),
+  db.rpc("get_service_provider_admin_secret",{p_capability:"payments",p_provider_key:providerKey}),
+ ]);
+ if(bindingError||secretError||!binding||!Array.isArray(secretRows)||!secretRows.length)return null;
+ if(binding.is_live!==(mode==="live"))return null;
+ const secrets=secretRows[0] as Record<string,unknown>;
+ const credential=mode==="live"?secrets.live_credential:secrets.test_credential;
+ const webhookSecret=mode==="live"?secrets.live_webhook_secret:secrets.test_webhook_secret;
+ if(typeof credential!=="string"||!credential||typeof webhookSecret!=="string"||!webhookSecret)return null;
+ const settings=isRecord(binding.settings)?binding.settings:{};
+ const endpoints=isRecord(binding.endpoints)?binding.endpoints:{};
+ return {
+  id:String(binding.id),provider_key:providerKey,enabled:binding.enabled===true,is_live:binding.is_live===true,
+  priority:Number.isInteger(binding.priority)?Number(binding.priority):10000,
+  is_default:binding.is_default===true,supported_currencies:Array.isArray(binding.supported_currencies)?binding.supported_currencies.filter((v):v is string=>typeof v==="string"):[],
+  supported_regions:Array.isArray(binding.supported_regions)?binding.supported_regions.filter((v):v is string=>typeof v==="string"):[],
+  health_status:String(binding.health_status??"unknown"),base_url:String(binding.base_url??""),
+  endpoints,settings,credential,webhook_secret:webhookSecret,
+ };
+}
