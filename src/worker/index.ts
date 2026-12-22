@@ -11,7 +11,7 @@ export interface DeGameWorkerEnv {
   SUPABASE_URL: string;
   SUPABASE_JWT_ISSUER: string;
   DEGAME_HYPERDRIVE?: { connectionString: string };
-  DEG​AME_OBJECTS?: unknown;
+  DEGAME_OBJECTS?: unknown;
 }
 
 export default {
