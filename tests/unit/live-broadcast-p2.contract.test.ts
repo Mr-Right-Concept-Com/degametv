@@ -13,7 +13,7 @@ const studio = readFileSync("src/components/studio/LiveSessionWorkspace.tsx", "u
 test("database lifecycle guard defines legal edges and rejects illegal jumps", () => {
   assert.match(migration, /guard_live_broadcast_session_transition/);
   assert.match(migration, /Illegal DeGame Live transition/);
-  assert.match(migration, /TG_OP='INSERT'/);
+  assert.match(migration, /tg_op\s*=\s*'INSERT'/i);
   assert.match(migration, /Broadcast sessions must be created as unattested DRAFT records/);
   assert.match(migration, /old\.lifecycle_state='DRAFT' and new\.lifecycle_state in \('SCHEDULED','TESTING','CANCELLED'\)/);
   assert.match(migration, /old\.lifecycle_state='LIVE_OPEN' and new\.lifecycle_state in \('LIVE_GATED','ENDING'\)/);
