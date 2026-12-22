@@ -8,6 +8,8 @@
   "compatibility_date": "2026-12-22",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  // Configure SUPABASE_PUBLISHABLE_KEY as a Worker secret before enabling
+  // the opt-in /internal/db-check route with DEGAME_DB_DIAGNOSTICS_ENABLED=true.
   "vars": {
     "DEGAME_RUNTIME": "cloudflare-workers",
     "DEGAME_PUBLIC_ORIGIN": "https://degame.tv",

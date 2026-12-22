@@ -31,7 +31,7 @@ export interface PgTransaction {
 }
 
 export interface PgConnection extends PgTransaction {
-  release(): void;
+  release(): void | Promise<void>;
 }
 
 export interface PgPool {
@@ -61,60 +61,4 @@ export class PostgresDataAccess implements DataAccessPort {
     }
   }
 
-  async withUserTransaction<T>(
-    bearerToken: string,
-    operation: (transaction: PgTransaction, identity: VerifiedSupabaseIdentity) => Promise<T>,
-  ): Promise<T> {
-    if (!bearerToken || bearerToken.trim().length === 0) {
-      throw new Error("A Supabase bearer token is required");
-    }
-
-    // Validate signature, issuer, audience, expiry and subject before DB access.
-    const identity = await this.verifier.verifyBearerToken(bearerToken);
-    if (!identity.subject || identity.role !== "authenticated") {
-      throw new Error("An authenticated Supabase identity is required");
-    }
-
-    const connection = await this.pool.connect();
-    let transactionOpen = false;
-    try {
-      await connection.query("BEGIN");
-      transactionOpen = true;
-
-      // Role identifier is constructor-validated, quoted, and never user input.
-      await connection.query(`SET LOCAL ROLE "${this.authenticatedRole}"`);
-
-      // Supabase/PostgREST RLS policies commonly read request.jwt.claims.
-      // Set the full verified claim set, not a client-supplied subset.
-      await connection.query(
-        "SELECT set_config('request.jwt.claims', $1, true)",
-        [JSON.stringify(identity.claims)],
-      );
-      // Keep legacy individual claim readers coherent where present.
-      await connection.query(
-        "SELECT set_config('request.jwt.claim.sub', $1, true)",
-        [identity.subject],
-      );
-      await connection.query(
-        "SELECT set_config('request.jwt.claim.role', $1, true)",
-        [identity.role],
-      );
-
-      const result = await operation(connection, identity);
-      await connection.query("COMMIT");
-      transactionOpen = false;
-      return result;
-    } catch (error) {
-      if (transactionOpen) {
-        try {
-          await connection.query("ROLLBACK");
-        } catch {
-          // Preserve the original operation error; connection is still released.
-        }
-      }
-      throw error;
-    } finally {
-      connection.release();
-    }
-  }
-}
+  async withUserTransa...[truncated]
