@@ -42,8 +42,20 @@ else if (spawnSync("deno", ["--version"], { encoding: "utf8" }).status === 0) {
   for (const path of denoTests) run("Deno " + relative(root, path), "deno", ["test", "--allow-all", path]);
 } else skip("Deno tests", "Deno executable is not installed.");
 
+// The repository's TypeScript unit files use node:test (not Vitest imports).
+// Execute every discovered Node test file with the installed tsx loader instead
+// of silently skipping the suite because Vitest is not a declared dependency.
+const nodeTests = [
+  ...walk(join(root, "src", "server")),
+  ...walk(join(root, "tests")),
+  ...walk(join(root, "supabase", "functions", "_shared")),
+].filter((path) => path.endsWith(".test.ts") || path.endsWith(".test.mjs"))
+ .filter((path) => !path.includes(join("supabase", "functions")) || path.includes(join("supabase", "functions", "_shared")));
+if (nodeTests.length) {
+  run("Node TypeScript unit tests", "npx", ["tsx", "--test", ...nodeTests.map(path => relative(root, path))]);
+} else skip("Node TypeScript unit tests", "No Node test-runner files were discovered.");
 if (bin("vitest")) run("Vitest suite", join(root, "node_modules", ".bin", "vitest"), ["run"]);
-else skip("Vitest suite", "Vitest is not installed/configured in this repository.");
+else skip("Vitest-native suite", "No Vitest dependency is declared; repository TypeScript unit tests are executed above with node:test/tsx.");
 
 if (hasScript("test:e2e")) run("Playwright E2E", "npm", ["run", "test:e2e"]);
 else skip("Playwright E2E", "No test:e2e script is configured.");
