@@ -257,7 +257,9 @@ func decodeSessionRequest(w http.ResponseWriter, r *http.Request) (sessionReques
 }
 
 func secureBearer(r *http.Request, token string) bool {
-	provided := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	header := r.Header.Get("Authorization")
+	if !strings.HasPrefix(header, "Bearer ") { return false }
+	provided := strings.TrimPrefix(header, "Bearer ")
 	return token != "" && hmac.Equal([]byte(provided), []byte(token))
 }
 
