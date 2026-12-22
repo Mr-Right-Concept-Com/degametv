@@ -77,7 +77,7 @@ export function routePaymentProvider(
   const currency = input.currency.toUpperCase();
   const region = input.region.toUpperCase();
   const candidates = providers
-    .filter((provider) => provider.enabled && provider.health_status === "healthy")
+    .filter((provider) => acceptsNewProviderOperations(provider.lifecycle_state, provider.enabled) && provider.health_status === "healthy")
     .filter((provider) => provider.is_live === (input.mode === "live"))
     .filter((provider) => provider.credential.length > 0 && Boolean(provider.base_url))
     .filter((provider) => provider.supported_currencies.includes(currency))
@@ -86,4 +86,33 @@ export function routePaymentProvider(
     .filter((candidate): candidate is { provider: RuntimeProviderConfig; adapter: PaymentProviderAdapter } => Boolean(candidate.adapter))
     .sort((a, b) => Number(b.provider.is_default) - Number(a.provider.is_default) || a.provider.priority - b.provider.priority || a.provider.provider_key.localeCompare(b.provider.provider_key));
   return candidates[0] ?? null;
+}
+
+
+/** DeGame-owned identifiers remain canonical; gateway references are metadata. */
+export type ProviderTransactionMapping = {
+  id: string;
+  domainOrderId: string;
+  paymentIntentId: string;
+  providerKey: string;
+  providerTransactionReference: string | null;
+  providerCheckoutReference: string | null;
+  rawStatus: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Historical lookup intentionally does not apply new-operation lifecycle,
+ * health, currency, region or mode filters. It is for authenticated webhook,
+ * refund and reconciliation paths only.
+ */
+export function resolveHistoricalPaymentProvider(
+  providers: RuntimeProviderConfig[],
+  adapters: Map<string, PaymentProviderAdapter>,
+  providerKey: string,
+): { provider: RuntimeProviderConfig; adapter: PaymentProviderAdapter } | null {
+  const provider = providers.find(candidate => candidate.provider_key === providerKey);
+  if (!provider) return null;
+  const adapter = adapters.get(providerKey);
+  return adapter ? { provider, adapter } : null;
 }
