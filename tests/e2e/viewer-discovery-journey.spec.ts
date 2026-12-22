@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("viewer discovery journey", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/functions/v1/runtime-config", route => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ features: [{ key: "cinema.catalogue", enabled: true }], geo: { countryCode: null, source: "test" }, locale: "en", language: "en", timezone: "UTC", currency: "NGN", baseCurrency: "NGN", currencySymbol: "NGN", countryCurrency: null, countries: [], releases: [], generatedAt: new Date().toISOString(), cohortId: "e2e-cinema-discovery" }),
+    }));
+  });
   test("viewer can search, filter, sort and navigate the published catalogue", async ({ page }) => {
     await page.goto("/cinema");
     await expect(page.getByRole("heading", { name: "Stories worth gathering for." })).toBeVisible();
