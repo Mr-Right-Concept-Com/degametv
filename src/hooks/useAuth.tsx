@@ -1,6 +1,7 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
 
 interface AuthContextType {
   user: User | null;
@@ -56,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signUp = async (email: string, password: string, fullName?: string, emailRedirectTo?: string) => {
-    const redirectUrl = emailRedirectTo ?? `${window.location.origin}/`;
+    const redirectUrl = emailRedirectTo ?? buildAuthCallbackUrl("/auth", "/start", import.meta.env.VITE_AUTH_CALLBACK_ORIGIN, window.location.origin);
     const { error } = await supabase.auth.signUp({
       email,
       password,
