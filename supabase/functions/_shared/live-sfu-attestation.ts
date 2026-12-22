@@ -101,12 +101,13 @@ export function createSfuAttestationHandler(dependencies: AttestationDependencie
     try {
       const sessionId = claims && typeof claims === "object" ? (claims as Record<string, unknown>).session_id : undefined;
       if (typeof sessionId !== "string" || !UUID.test(sessionId)) throw new Error("Malformed claims.");
+      const now = (dependencies.now ?? (() => Date.now() / 1000))();
+      const verified = await verifySfuAttestation(claims, signature, dependencies.secret, now);
       const roomId = await dependencies.loadSessionRoom(sessionId);
       if (!roomId) return Response.json({ error: "Session not found" }, { status: 404 });
-      const verified = await verifySfuAttestation(
-        claims, signature, dependencies.secret, (dependencies.now ?? (() => Date.now() / 1000))(), 
-        { sessionId, roomId },
-      );
+      if (verified.session_id !== sessionId || verified.room_id !== roomId) {
+        throw new Error("Attestation room/session binding mismatch.");
+      }
       const result = await dependencies.attest(verified);
       return Response.json({ ok: true, result }, { status: 200 });
     } catch (error) {
