@@ -72,7 +72,7 @@ test("rejects a signed claim bound to the wrong session", async () => {
 test("rejects invalid HMAC signatures", async () => {
   const value = claims();
   const signature = await signSfuAttestation(value, secret);
-  await assert.rejects(() => verifySfuAttestation(value, signature.slice(0, -2) + "aa", secret, now), /signature/i);
+  await assert.rejects(() => verifySfuAttestation(value, (signature[0] === "A" ? "B" : "A") + signature.slice(1), secret, now), /signature/i);
 });
 
 test("rejects malformed claims and out-of-bounds future clock skew", async () => {
