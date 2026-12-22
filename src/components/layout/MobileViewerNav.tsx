@@ -6,7 +6,7 @@ const items = [
   { label: "Home", href: "/", icon: House, match: (path: string) => path === "/" },
   { label: "Discover", href: "/cinema", icon: Compass, match: (path: string) => path === "/cinema" || path.startsWith("/movie/") || path.startsWith("/content/") || path.startsWith("/live/watch/") },
   { label: "Schedule", href: "/cinema?view=schedule", icon: CalendarDays, match: (path: string, search: string) => path === "/cinema" && new URLSearchParams(search).get("view") === "schedule" },
-  { label: "Tickets", href: "/tickets", icon: Ticket, match: (path: string) => path === "/tickets" || path.startsWith("/buy/") },
+  { label: "Tickets", href: "/dashboard?tab=tickets", icon: Ticket, match: (path: string, search: string) => (path === "/dashboard" && new URLSearchParams(search).get("tab") === "tickets") || path.startsWith("/buy/") },
   { label: "You", href: "/dashboard", icon: UserRound, match: (path: string) => path === "/dashboard" || path.startsWith("/support") },
 ];
 
