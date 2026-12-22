@@ -39,12 +39,22 @@ export function RuntimeConfigProvider({children}:{children:ReactNode}){
  const [loading,setLoading]=useState(true);
  const mountedRef = useRef(false);
  const requestIdRef = useRef(0);
+ const lastRefreshAtRef = useRef(0);
+ const hasConfigRef = useRef(Boolean(config));
+ hasConfigRef.current = Boolean(config);
  const refresh=useCallback(async()=>{
+  const now = Date.now();
+  if (now - lastRefreshAtRef.current < 15_000) return;
+  lastRefreshAtRef.current = now;
   const requestId = ++requestIdRef.current;
-  if (mountedRef.current) setLoading(true);
+  // A background refresh must never replace a usable page with a loading screen.
+  if (mountedRef.current && !hasConfigRef.current) setLoading(true);
   try {
    const r = await invokeFn<RuntimeConfig>("runtime-config",{visitorId:user?.id??visitorId()});
-   if (mountedRef.current && requestId === requestIdRef.current && r.ok && r.data) setConfig(r.data);
+   if (mountedRef.current && requestId === requestIdRef.current && r.ok && r.data) {
+    setConfig(r.data);
+    hasConfigRef.current = true;
+   }
   } catch {
    // Preserve the last known configuration when local storage or browser APIs fail.
   } finally {
@@ -54,8 +64,12 @@ export function RuntimeConfigProvider({children}:{children:ReactNode}){
  useEffect(()=>{
   mountedRef.current = true;
   void refresh();
-  const timer=window.setInterval(()=>void refresh(),30000);
-  const onFocus=()=>void refresh();
+  // Runtime flags change infrequently; polling every 30 seconds caused feature-gated
+  // routes to repeatedly unmount and remount during normal navigation.
+  const timer=window.setInterval(()=>void refresh(),5*60_000);
+  const onFocus=()=>{
+   if (Date.now() - lastRefreshAtRef.current >= 2*60_000) void refresh();
+  };
   window.addEventListener("focus",onFocus);
   return()=>{
    mountedRef.current = false;
