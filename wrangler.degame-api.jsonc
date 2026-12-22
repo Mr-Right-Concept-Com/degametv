@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "degame-api",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "degametv.com/api/*", "zone_name": "degametv.com" },
+    { "pattern": "www.degametv.com/api/*", "zone_name": "degametv.com" }
+  ],
+  "vars": {
+    "DEGAME_RUNTIME": "cloudflare-workers",
+    "SUPABASE_URL": "https://dxijsbbdtwtbwdaajiyn.supabase.co",
+    "SUPABASE_JWT_ISSUER": "https://dxijsbbdtwtbwdaajiyn.supabase.co/auth/v1",
+    "DEGAME_DB_DIAGNOSTICS_ENABLED": "false"
+  },
+  "hyperdrive": [
+    { "binding": "DEGAME_HYPERDRIVE", "id": "c091a19fb21f4815a28cbbb351c10cb2" }
+  ],
+  "r2_buckets": [
+    { "binding": "DEGAME_OBJECTS", "bucket_name": "degame-objects" }
+  ]
+}
