@@ -120,3 +120,9 @@ verify_jwt = true
 
 [functions.review-page-verification]
 verify_jwt = true
+
+# The SFU control plane authenticates requests with its own HMAC-SHA256 signature.
+# JWT gateway verification is disabled; the handler rejects unsigned/browser requests
+# and uses the service-role key only inside the function after signature verification.
+[functions.live-sfu-attestation]
+verify_jwt = false
