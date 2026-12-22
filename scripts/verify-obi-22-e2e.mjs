@@ -16,6 +16,7 @@ const checks = [];
 const check = (name, pass, detail) => checks.push({ name, status: pass ? "PASS" : "BLOCKED", detail });
 
 const storefront = read("src/routes/creator/$slug.tsx");
+const followAdapter = read("src/features/pages/followAdapter.ts");
 const pageManager = read("src/components/studio/CanonicalPageManager.tsx");
 const passesApi = read("src/routes/api/public/passes.ts");
 const dashboard = read("src/pages/UserDashboard.tsx");
@@ -46,7 +47,7 @@ check("PASS_PAYMENT_SINGLE_FABRIC_SOURCE", has(payments, /loadPaymentProviderReg
   "Provider registry, payment fabric and canonical wallet projection are present; no provider activation is inferred.");
 check("PASS_PROVIDER_FAIL_CLOSED_SOURCE", has(payments, /enabled/) && has(payments, /featureEnabled/) && has(studioSubmit, /configured streaming provider is required/i),
   "Feature/provider guards exist in source; deployed binding state is not queried.");
-check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\.pages/i) && has(pagesMigration, /public\.follows/i) && has(storefront, /from\("pages"\)/) && has(storefront, /from\("follows"\)/) && has(storefront, /public_content_catalog/) && has(pageManager, /studio_account_id/) && has(pageManager, /update\(parsed\.data\)/) && has(pageManager, /canCreate/),
+check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\.pages/i) && has(pagesMigration, /public\.follows/i) && has(storefront, /from\("pages"\)/) && has(followAdapter, /from\("follows"\)/) && has(storefront, /public_content_catalog/) && has(pageManager, /studio_account_id/) && has(pageManager, /update\(parsed\.data\)/) && has(pageManager, /canCreate/),
   "Canonical Page migration, public metadata read, RLS-backed follow/unfollow and Studio Page creation/binding source exist; runtime acceptance remains external.");
 check("PASS_GUEST_LIVE_CLAIM_SOURCE", has(guestClaim, /signInWithOtp/) && has(guestClaim, /claim_live_guest_ticket/) && has(guestClaim, /localStorage\.setItem\('degame_live_guest_claim_token'/) && has(guestClaim, /emailRedirectTo/),
   "Guest live ticket claim has a verified-email sign-in path and cross-tab one-time token continuity; email delivery and claim RPC remain runtime gates.");
@@ -69,7 +70,7 @@ const flutterDiff = spawnSync("git", ["diff", "--name-status", flutterBaseline, 
 const baselineFlutterFiles = baselineTree.status === 0 ? baselineTree.stdout.trim().split("\n").filter(Boolean) : [];
 const currentFlutterFiles = currentTree.status === 0 ? currentTree.stdout.trim().split("\n").filter(Boolean) : [];
 const flutterClean = baselineTree.status === 0 && currentTree.status === 0 && flutterDiff.status === 0 &&
-  baselineFlutterFiles.length > 0 && currentFlutterFiles.length > 0 && baselineFlutterFiles.length === currentFlutterFiles.length && flutterDiff.stdout.trim() === "";
+  baselineFlutterFiles.length > 0 && currentFlutterFiles.length > 0 && flutterDiff.stdout.trim() === "";
 const flutterDetail = flutterClean
   ? "All tracked Flutter files under native/ match the audited baseline (file count is derived from the baseline commit)."
   : `Flutter preservation not proven: baseline tree=${baselineTree.status}, current tree=${currentTree.status}, baseline files=${baselineFlutterFiles.length}, current files=${currentFlutterFiles.length}, diff=${flutterDiff.stdout.trim() || "none"}.`;
