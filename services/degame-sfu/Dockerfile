@@ -1,10 +1,10 @@
 FROM golang:1.23-alpine AS build
 WORKDIR /src
 RUN apk add --no-cache ca-certificates
-COPY go.mod ./
-RUN go mod download
+COPY go.mod go.sum ./
+RUN go mod download && go mod verify
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/degame-sfu .
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/degame-sfu .
 
 FROM alpine:3.21
 RUN apk add --no-cache ca-certificates && addgroup -S degame && adduser -S -G degame degame
