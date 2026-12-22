@@ -293,7 +293,7 @@ export default function Index() {
           </Badge>
 
           {loading ? (
-            <div className="py-12"><Loader2 className="w-8 h-8 animate-spin text-primary-foreground mx-auto" /></div>
+            <div className="py-12"><Loader2 className="w-8 h-8 animate-spin text-foreground mx-auto" /></div>
           ) : loadError ? (
             <div className="max-w-xl py-8" role="alert">
               <h1 className="mb-3 text-3xl font-extrabold text-white sm:text-4xl">Featured experiences are unavailable.</h1>
@@ -319,8 +319,8 @@ export default function Index() {
                   { val: countdown.secs, label: 's' },
                 ].map((unit, i) => (
                   <span key={i} className="flex items-baseline gap-0.5">
-                    <span className="text-xl sm:text-2xl md:text-3xl font-bold text-primary-foreground tabular-nums">{unit.val}</span>
-                    <span className="text-[10px] sm:text-xs text-primary-foreground/85 font-medium">{unit.label}</span>
+                    <span className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground tabular-nums">{unit.val}</span>
+                    <span className="text-[10px] sm:text-xs text-foreground/85 font-medium">{unit.label}</span>
                   </span>
                 ))}
               </div>
@@ -351,9 +351,9 @@ export default function Index() {
             </>
           ) : (
             <div className="py-8">
-              <Film className="w-16 h-16 text-primary-foreground/50 mx-auto mb-4" />
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-primary-foreground mb-3">Coming Soon</h1>
-              <p className="text-primary-foreground/90">No upcoming premieres scheduled yet. Check back soon!</p>
+              <Film className="w-16 h-16 text-foreground/50 mx-auto mb-4" />
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-3">Coming Soon</h1>
+              <p className="text-foreground/90">No upcoming premieres scheduled yet. Check back soon!</p>
             </div>
           )}
         </div>
