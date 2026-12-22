@@ -2919,3 +2919,10 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - Docker absent; Chromium installed; Deno absent. No browser WebRTC, Edge Function or live service runtime tests.
 - Additional commits after the initial sequence: `23675a0147afbf2b5eba079a869ad6817bc1e5b2` (SFU io import); `139f4535416e4b024888a2c2b8e0159a500fe7b9` (state verification addendum); `00a7ee5a27f45c67678a8b76aba95a84288a5576` (queue verification addendum); this ledger addendum is the current evidence update.
 - **Latest prior source SHA:** `23675a0147afbf2b5eba079a869ad6817bc1e5b2`. Final HEAD will be read back after this governance commit.
+
+
+### Final source/readiness addendum — 2026-12-22
+- Additional source commits: `fbf0bd8741247e370cd8451a12ec44b67b87b940` (typed Supabase control-plane adapter without stale generated DB types); `5d86e9452564e27b0759b9b759f5c6af71f1f34c` (absolute 60s expiry bound); `1d2528f219bd8bcc344bbaa991d93b21bfc2e95c` (future-expiry regression case).
+- Additional evidence/governance commits: `4023de489439702b497fd64a724215b6f06ac1c5` (NAV_MAP); `23675a0147afbf2b5eba079a869ad6817bc1e5b2` (SFU import fix); `139f4535416e4b024888a2c2b8e0159a500fe7b9` (STATE verification addendum); `00a7ee5a27f45c67678a8b76aba95a84288a5576` (QUEUE verification addendum); `e51415b7c741adb9687849da2c749ee36d878685` (LEDGER addendum); `eba6a996ea71a33eeed943773798a9e61c1d01a8` (STATE final attestation); `d6a6b18c54b3bb4d3ee9f6f1cd9db3d983f22970` (QUEUE final attestation).
+- The final Node contract harness rerun after the absolute expiry check passed 8/8. The relay's exact source blobs passed local Go tests and build as recorded above.
+- Final canonical `main` HEAD is the commit produced by this ledger update; all implementation files were read back at the then-current exact HEAD in the final T1 pass.
