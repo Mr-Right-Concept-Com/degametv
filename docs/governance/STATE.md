@@ -2515,3 +2515,11 @@ The community reconnect source slice is wired but does not certify RLS, moderati
 
 ### Commit sequence
 Starting from `332a83e5c81f5d6d3f59b610aa14f5cc098718e`, implementation and governance commits were made sequentially on `main`; exact SHAs are listed in the accompanying execution report. Latest state-document commit: `9c49581d8aee3ee45244156d8c398a658095593f`.
+
+
+### Verification refinement — 2026-12-22
+- **Relay Go T1/T2 local:** exact GitHub-read-back blobs for `services/degame-relay/main.go`, `main_test.go` and `go.mod` were materialized into a temporary local module; their Git blob hashes matched the committed blobs. `go test ./...` PASS and `go build ./...` PASS on Go 1.23.2.
+- **HMAC:** standalone Node v22.16.0 contract harness PASS 8/8. The canonical repository npm script remains NOT RUN because the repository checkout and installed project dependencies are unavailable.
+- **SFU Go:** NOT RUN. Go 1.23.2 is installed, but Pion WebRTC v4.0.13 is not cached and outbound module access is unavailable. No compilation claim.
+- **Environment:** Docker absent; Chromium present; Deno absent. Chromium alone is not a WebRTC runtime acceptance result.
+- **Latest implementation source correction:** SFU response-body handling import restored in commit `23675a0147afbf2b5eba079a869ad6817bc1e5b2`.
