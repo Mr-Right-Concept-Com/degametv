@@ -218,3 +218,15 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 - [ ] P6 implement recorder/transcoder and verified playable replay/VOD.
 - [ ] P7 integrate guests, moderation, scheduling, notifications and canonical ledger.
 - [ ] P8 deploy dedicated media nodes and run concurrent publisher/viewer/eviction/load tests.
+
+
+## DEG-LIVE-P3 — HMAC attestation, SFU and relay source implementation (2026-12-22)
+
+- **Status:** PARTIALLY_COMPLETED — canonical source committed; service runtime and P2 lifecycle verification remain NOT TESTED.
+- **Implemented source:** HMAC-SHA256 SFU attestation verifier and control-plane Edge Function; strict claim schema, 10s future / 60s past issuance skew, expiry and <=60s TTL, room/session binding, timing-safe signature comparison; service-role RPC invoked only after verification; DB RPC's unique nonce insert is the atomic replay guard.
+- **Contract tests added:** expired token, >60s TTL, nonce replay, room mismatch, session mismatch, invalid signature, malformed claims, clock skew, HTTP 401 missing signature and 403 invalid signature.
+- **SFU source:** Go/Pion WebRTC publisher and subscriber offer/answer endpoints, HS256 signaling JWT checks, RTP forwarding without transcoding, authenticated health endpoint and signed readiness emission.
+- **Relay source:** Go RelayCredentialPort and ephemeral TURN REST HMAC credential issuer. This is a credential service only; no STUN/TURN packet daemon is included.
+- **Public LIVE:** NO-GO. Existing fail-closed live creation guard remains in place.
+- **Not tested:** repository package test command, Go build/test, Edge Function runtime, real WebRTC browser media, TURN daemon interoperability, T1–T5/PG end-to-end and P2 authenticated Studio lifecycle.
+- **Next gates:** isolated Supabase/PostgreSQL + authenticated Studio fixture; working repository checkout with Go module access; Docker/TURN daemon and WebRTC browser runner; deploy/control-plane secret provisioning only after explicit approval; founder confirms public site loads.
