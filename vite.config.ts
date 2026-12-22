@@ -27,11 +27,24 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     nitro({
+      // Keep the existing portable Nitro/TanStack Start architecture, but emit
+      // a Cloudflare Workers module instead of a Node/Vercel server bundle.
+      preset: "cloudflare_module",
       baseURL: "/",
-      // Portable Node server artifact: dist/server/index.mjs + dist/public.
       output: { dir: "dist" },
       routeRules: {
         "/": { prerender: true },
+      },
+      cloudflare: {
+        wrangler: {
+          name: "degame-site",
+          compatibility_date: "2026-12-22",
+          routes: [
+            { pattern: "degametv.com/*", zone_name: "degametv.com" },
+            { pattern: "www.degametv.com/*", zone_name: "degametv.com" },
+          ],
+          observability: { enabled: true },
+        },
       },
     }),
     tanstackStart({
