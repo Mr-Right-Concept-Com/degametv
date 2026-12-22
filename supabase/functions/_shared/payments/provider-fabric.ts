@@ -1,6 +1,8 @@
 /** DeGame's canonical, provider-neutral payment contract.
  * Domain handlers own order/entitlement state; adapters only speak provider protocols.
  */
+import { acceptsNewProviderOperations, type ProviderLifecycleState } from "../service-provider-fabric.ts";
+
 export type PaymentMode = "test" | "live";
 export type PaymentHealth = { ok: boolean; mode: "test" | "live" | "unconfigured"; message: string };
 export type CanonicalPaymentOrder = {
@@ -44,6 +46,8 @@ export type RuntimeProviderConfig = {
   id: string;
   provider_key: string;
   enabled: boolean;
+  /** Optional until the database lifecycle column is introduced. */
+  lifecycle_state?: ProviderLifecycleState | null;
   is_live: boolean;
   priority: number;
   is_default: boolean;
