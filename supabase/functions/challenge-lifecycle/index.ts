@@ -5,8 +5,14 @@ Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error:"Method not allowed." });
   try {
-  // Defer npm module loading and schema construction until request time. A dependency
-  // resolution or module-init failure must not prevent the Edge worker from booting.
+  // Reject unauthenticated requests before loading application dependencies.
+  // This keeps the security boundary deterministic even if an optional npm
+  // dependency cannot be resolved in the Edge runtime.
+  const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization=req.headers.get("Authorization");
+  if (!url || !anon || !service || !authorization?.startsWith("Bearer ")) return reply(401,{error:"Authentication required."});
+
+  // Load dependencies only after the request has crossed the basic transport
+  // boundary. Import failures remain explicit 503s and are logged below.
   const [{ createClient }, { z }] = await Promise.all([
     import("npm:@supabase/supabase-js@2"),
     import("npm:zod@3"),
@@ -31,8 +37,6 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000), disposition:z.enum(["return_confirmed","delivery_cancelled","digital_access_revoked"]).optional(), operationalReference:z.string().trim().min(3).max(240).optional() }).strict()
 ]);
 
-  const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization=req.headers.get("Authorization");
-  if (!url || !anon || !service || !authorization?.startsWith("Bearer ")) return reply(401,{error:"Authentication required."});
   const caller=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user},error:authError}=await caller.auth.getUser();
   if(authError||!user) return reply(401,{error:"Your session is invalid."});
