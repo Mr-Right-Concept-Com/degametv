@@ -81,7 +81,7 @@ export interface ListMyPassesOutput {
     expiresAt: string | null;
   }[];
 }
-/** The signed-in viewer's paid passes, newest first. */
+/** The signed-in viewer's canonical screening and live passes, newest first. */
 export function listMyPasses(): Promise<ListMyPassesOutput> {
   return api.get<ListMyPassesOutput>(`/api/public/passes`).then((data) => _knownEnums(data, {"props":{"passes":{"items":{"props":{"status":{"enum":["active","upcoming","expired","refunded","revoked"]}}}}}}) as ListMyPassesOutput);
 }
