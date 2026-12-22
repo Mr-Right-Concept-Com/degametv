@@ -31,6 +31,7 @@ export function Navbar() {
     { label: 'Schedule', href: '/cinema?view=schedule' },
     { label: 'Originals', href: '/cinema#catalogue' },
     { label: 'Creators', href: '/producers' },
+    { label: 'Demos', href: '/demos' },
   ];
 
   const isAdmin = isSuperAdmin || isPlatformAdmin;
