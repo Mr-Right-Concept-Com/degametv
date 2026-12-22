@@ -1,8 +1,9 @@
 import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
-import type { Database, Json } from "../_shared/database.types.ts";
-import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
+import type { Database } from "../_shared/database.types.ts";
+import { loadPaymentProviderRegistry, paymentProviderAdapters } from "../_shared/payments/registry.ts";
+import { routePaymentProvider, type RuntimeProviderConfig } from "../_shared/payments/provider-fabric.ts";
 import { z } from "npm:zod@3.25.76";
 
 const allowTestPaymentProviders = allowsTestPaymentProviders({
@@ -51,9 +52,7 @@ async function convertAmount(baseUrl: string, serviceKey: string, amount: number
   return Number(result.converted);
 }
 
-type PaymentProvider={id:string;capability:string;credential:string;endpoints:Json;is_live:boolean;provider_key:string;settings:Json;webhook_secret:string;base_url:string};
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
-const isPaymentProvider=(value:unknown):value is PaymentProvider=>isRecord(value)&&typeof value.provider_key==="string"&&providerMatchesRuntimeMode(value.is_live, allowTestPaymentProviders)&&typeof value.credential==="string"&&isRecord(value.settings)&&isRecord(value.endpoints)&&typeof value.base_url==="string";
 const randomCode = (bytes: number) => {
   const data = crypto.getRandomValues(new Uint8Array(bytes));
   return Array.from(data, b => b.toString(16).padStart(2, "0")).join("");
@@ -117,16 +116,27 @@ if (import.meta.main) serve(async (req: Request) => {
       }
     }
 
-    let config: PaymentProvider | null = null;
-    let checkoutEndpoint = "";
+    let config: RuntimeProviderConfig | null = null;
+    let selectedAdapter: (typeof paymentProviderAdapters extends Map<string, infer A> ? A : never) | null = null;
     if (method !== "personal_wallet") {
-      const { data: configs, error: configError } = await admin.rpc("get_service_provider_runtime_config", { p_capability: "payments" });
-      if (configError || !Array.isArray(configs) || !configs.length) return json(503, { success: false, error: "No payment provider is available for this runtime environment." });
-      config = configs.find((provider) => isPaymentProvider(provider) && provider.provider_key === method) ?? null;
-      if (!config) return json(503, { success: false, error: "The selected payment provider is not active for this runtime environment or its Vault credentials are incomplete." });
-      const providerEndpoints = isRecord(config.endpoints) ? config.endpoints : {};
-      if (!config.credential || typeof providerEndpoints.checkout_initialize !== "string" || !providerEndpoints.checkout_initialize.startsWith("/") || providerEndpoints.checkout_initialize.startsWith("//") || typeof providerEndpoints.payment_verify !== "string" || !providerEndpoints.payment_verify.startsWith("/") || providerEndpoints.payment_verify.startsWith("//") || typeof providerEndpoints.refund !== "string" || !providerEndpoints.refund.startsWith("/") || providerEndpoints.refund.startsWith("//")) return json(503, { success: false, error: "The active payment adapter is missing its checkout contract." });
-      checkoutEndpoint = providerEndpoints.checkout_initialize;
+      const providers = await loadPaymentProviderRegistry(admin, {
+        runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
+        allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
+        runtimeUrl: url,
+        canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL") ?? null,
+      });
+      const routed = routePaymentProvider(
+        providers.filter(provider => provider.provider_key === method),
+        paymentProviderAdapters,
+        {
+          currency,
+          region: countryCode ?? (effectiveLocation === "nigeria" ? "NG" : ""),
+          mode: allowTestPaymentProviders ? "test" : "live",
+        },
+      );
+      if (!routed) return json(503, { success: false, error: "The selected payment provider is not eligible, healthy, or configured for this runtime, currency, and region." });
+      config = routed.provider;
+      selectedAdapter = routed.adapter;
     }
 
     const { data: screening, error: screeningError } = await admin.from("screenings")
@@ -207,7 +217,6 @@ if (import.meta.main) serve(async (req: Request) => {
         screeningTitle: screening.title, amount: convertedMajor, currency, balanceMinor: walletPurchase.balance_minor });
     }
     if (!config) return json(503, { success: false, error: "The selected payment provider is unavailable." });
-    const providerSettings = isRecord(config.settings) ? config.settings : {};
     const reference = "DTV_" + crypto.randomUUID().replaceAll("-", "");
     const ticketCode = randomCode(8).toUpperCase();
     const watchCode = randomCode(20);
@@ -219,51 +228,34 @@ if (import.meta.main) serve(async (req: Request) => {
     });
     if (orderError || !ticketId) return json(503, { success: false, error: "A secure ticket order could not be created. No charge was made." });
 
-    const checkoutUrl = new URL(checkoutEndpoint, config.base_url);
-    if (checkoutUrl.origin !== new URL(config.base_url).origin) {
-      await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Checkout endpoint host mismatch."}).eq("capability","payments").eq("provider_key",config.provider_key);
-      throw new Error("invalid_payment_endpoint");
-    }
     const callback = new URL("/buy/" + encodeURIComponent(screening.slug), siteOrigin).toString();
-    const metadata = { screening_id: screening.id, ticket_id: ticketId, platform: "degame_tv", reference };
-    const checkoutRequest = buildPaymentCheckoutRequest({
-      providerKey: config.provider_key,
-      credential: config.credential,
-      settings: providerSettings,
-    }, {
-      email,
-      amountMinor,
-      amountMajor: convertedMajor,
-      currency,
-      reference,
-      callbackUrl: callback,
-      metadata,
-      productName: screening.title,
-    });
-    const response = await fetch(checkoutUrl, {
-      method: "POST",
-      headers: checkoutRequest.headers,
-      body: checkoutRequest.body,
-      signal: AbortSignal.timeout(15000),
-    });
-    const result = await response.json().catch(() => null);
-    const { checkoutUrl: providerCheckoutUrl, checkoutId: providerCheckoutId } =
-      parsePaymentCheckoutResponse(checkoutRequest.adapter, response.ok, result, reference);
-    if (!response.ok || !providerCheckoutUrl) {
-      await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Checkout initialization failed."}).eq("capability","payments").eq("provider_key",config.provider_key);
+    try {
+      if (!config || !selectedAdapter) throw new Error("PAYMENT_ADAPTER_UNAVAILABLE");
+      const initialized = await selectedAdapter.initializeCheckout({
+        id: String(ticketId),
+        reference,
+        amountMinor,
+        currency,
+        email,
+        callbackUrl: callback,
+        metadata: { screening_id: screening.id, ticket_id: ticketId, platform: "degame_tv", reference, product_name: screening.title },
+      }, config);
+      if (!initialized.redirectUrl) throw new Error("PAYMENT_CHECKOUT_URL_MISSING");
+      const returnedCheckout = new URL(initialized.redirectUrl);
+      if (returnedCheckout.protocol !== "https:") throw new Error("PAYMENT_CHECKOUT_URL_NOT_HTTPS");
+      await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:new Date().toISOString(),health_error:null}).eq("capability","payments").eq("provider_key",config.provider_key);
+      await admin.from("guest_payment_orders").update({
+        checkout_url: returnedCheckout.toString(),
+        provider_checkout_id: typeof initialized.providerMetadata.provider_checkout_id === "string" ? initialized.providerMetadata.provider_checkout_id : initialized.reference,
+        app_origin: siteOrigin,
+      }).eq("provider_reference", reference);
+      return json(200, { success: true, authorizationUrl: returnedCheckout.toString(), reference, screeningTitle: screening.title, amount: convertedMajor, currency, provider: config.provider_key });
+    } catch {
+      if (config) await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Checkout initialization failed."}).eq("capability","payments").eq("provider_key",config.provider_key);
       await admin.from("guest_payment_orders").update({ status: "failed" }).eq("provider_reference", reference);
       await admin.from("screening_tickets").update({ payment_status: "failed" }).eq("id", ticketId);
       return json(502, { success: false, error: "The payment provider could not start checkout. You have not been charged." });
     }
-    const returnedCheckout = new URL(providerCheckoutUrl);
-    if (returnedCheckout.protocol !== "https:") throw new Error("invalid_checkout_url");
-    const allowedCheckoutOrigins = Array.isArray(providerSettings.allowed_checkout_origins) ? providerSettings.allowed_checkout_origins : [];
-    if (!allowedCheckoutOrigins.includes(returnedCheckout.origin)) {
-      await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Provider returned an untrusted checkout URL."}).eq("capability","payments").eq("provider_key",config.provider_key);
-      throw new Error("untrusted_checkout_origin");
-    }
-    await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:new Date().toISOString(),health_error:null}).eq("capability","payments").eq("provider_key",config.provider_key);
-    await admin.from("guest_payment_orders").update({ checkout_url: returnedCheckout.toString(), provider_checkout_id: providerCheckoutId, app_origin: siteOrigin }).eq("provider_reference", reference);
     return json(200, { success: true, authorizationUrl: returnedCheckout.toString(), reference, screeningTitle: screening.title, amount: convertedMajor, currency, provider: config.provider_key });
   } catch {
     return json(500, { success: false, error: "Checkout could not be started. Please retry or contact support." });
