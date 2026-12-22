@@ -237,3 +237,6 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 - HMAC suite logic: standalone Node v22.16.0 harness PASS 8/8; repository npm script remains NOT RUN.
 - SFU Go compile: NOT RUN because Pion v4.0.13 is not cached and module network access is unavailable. Docker absent; Chromium present; Deno absent.
 - This improves source-level evidence only; does not close P2 authenticated runtime, SFU WebRTC forwarding, TURN packet relay, or production release gates.
+
+
+- Final attestation hardening commits: verifier `5d86e9452564e27b0759b9b759f5c6af71f1f34c`; future-expiry contract case `1d2528f219bd8bcc344bbaa991d93b21bfc2e95c`. Standalone Node harness rerun: 8/8 PASS. Runtime release gates remain open.
