@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -16,7 +17,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pion/rtp"
 	"github.com/pion/webrtc/v4"
 )
 
@@ -241,9 +241,9 @@ func (s *service) emitReadiness(sessionID, roomID string) error {
 
 func randomUUID() string {
 	var b [16]byte
-	if _, err := io.ReadFull(strings.NewReader(fmt.Sprintf("%032x", time.Now().UnixNano())), b[:]); err != nil {
-		// A timestamp-derived fallback is only a uniqueness hint; cryptographic nonce quality is required below.
-	}
+	if _, err := rand.Read(b[:]); err != nil { return "" }
+	b[6] = (b[6] & 0x0f) | 0x40
+	b[8] = (b[8] & 0x3f) | 0x80
 	return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
