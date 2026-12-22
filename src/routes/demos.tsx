@@ -160,7 +160,7 @@ export function DemoCenter() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { title: "Discover & watch", description: "Browse the catalogue and open a content detail page.", href: "/cinema", icon: Compass },
-              { title: "Tickets & admission", description: "Inspect event pricing, checkout and your ticket wallet.", href: "/tickets", icon: Ticket },
+              { title: "Tickets & admission", description: "Inspect event pricing, checkout and your ticket wallet.", href: "/dashboard?tab=tickets", icon: Ticket },
               { title: "Creator Pages", description: "Visit a public creator or studio storefront.", href: "/creator/demo-ada-creator", icon: Users },
               { title: "Create & publish", description: "Enter the unified Studio creation workflow.", href: "/studio/create", icon: Clapperboard },
               { title: "Broadcast live", description: "Open the live production workspace and device preflight.", href: "/studio/live", icon: Radio },
