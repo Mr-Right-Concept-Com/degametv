@@ -1,0 +1,66 @@
+name: degame-live
+
+services:
+  degame-sfu:
+    build:
+      context: ./degame-sfu
+      dockerfile: Dockerfile
+    image: degame-sfu:local
+    restart: unless-stopped
+    env_file:
+      - ./.env.live
+    environment:
+      DEG​​AME_SFU_ADDR: ":8080"
+      DEG​​AME_SFU_ATTESTATION_URL: ${DEGAME_SFU_ATTESTATION_URL:?Set DEG​​AME_SFU_ATTESTATION_URL in services/.env.live}
+    ports:
+      - "8080:8080/tcp"
+      - "10000-10100:10000-10100/udp"
+    depends_on:
+      coturn:
+        condition: service_started
+    networks:
+      - live-media
+
+  degame-relay:
+    build:
+      context: ./degame-relay
+      dockerfile: Dockerfile
+    image: degame-relay:local
+    restart: unless-stopped
+    env_file:
+      - ./.env.live
+    environment:
+      DEG​​AME_TURN_SHARED_SECRET: ${TURN_SHARED_SECRET:?Set TURN_SHARED_SECRET in services/.env.live}
+      DEG​​AME_RELAY_ADDR: ":8081"
+    ports:
+      - "8081:8081/tcp"
+    depends_on:
+      coturn:
+        condition: service_started
+    networks:
+      - live-media
+
+  coturn:
+    image: coturn/coturn:4.6.3
+    restart: unless-stopped
+    command:
+      - "-n"
+      - "--log-file=stdout"
+      - "--realm=${TURN_REALM:-degame.local}"
+      - "--use-auth-secret"
+      - "--static-auth-secret=${TURN_SHARED_SECRET:?Set TURN_SHARED_SECRET in services/.env.live}"
+      - "--fingerprint"
+      - "--listening-port=3478"
+      - "--min-port=49160"
+      - "--max-port=49200"
+      - "--no-cli"
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      - "49160-49200:49160-49200/udp"
+    networks:
+      - live-media
+
+networks:
+  live-media:
+    driver: bridge
