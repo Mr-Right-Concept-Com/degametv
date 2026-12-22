@@ -129,9 +129,9 @@ test("callback failure rolls back and always releases the connection", async () 
     (error) => error === failure,
   );
 
-  assert.equal(connection.calls.at(-2)?.kind, "query");
-  assert.deepEqual(connection.calls.at(-2), { kind: "query", text: "ROLLBACK" });
-  assert.deepEqual(connection.calls.at(-1), { kind: "release" });
+  assert.equal(connection.calls[connection.calls.length - 2]?.kind, "query");
+  assert.deepEqual(connection.calls[connection.calls.length - 2], { kind: "query", text: "ROLLBACK" });
+  assert.deepEqual(connection.calls[connection.calls.length - 1], { kind: "release" });
   assert.equal(connection.calls.some((call) => call.kind === "query" && call.text === "COMMIT"), false);
 });
 
