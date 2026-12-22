@@ -51,8 +51,15 @@ else skip("Playwright E2E", "No test:e2e script is configured.");
 if (spawnSync("supabase", ["--version"], { encoding: "utf8" }).status === 0) {
   run("Supabase migration lint", "supabase", ["db", "lint", "--local"]);
   const sqlTests = walk(join(root, "supabase", "tests")).filter((path) => path.endsWith(".sql"));
-  if (sqlTests.length) run("Supabase pgTAP", "supabase", ["test", "db"]);
-  else skip("Supabase pgTAP", "No SQL test files discovered under supabase/tests.");
+  // Supabase test db expects pgTAP output. Contract/behavior SQL files without
+  // an explicit plan and finish() are not pgTAP suites and must not be passed.
+  const tapTests = sqlTests.filter((path) => {
+    const source = readFileSync(path, "utf8");
+    return /\\b(?:plan|no_plan)\\s*\\(/i.test(source) && /\\bfinish\\s*\\(/i.test(source);
+  });
+  if (tapTests.length) {
+    run("Supabase pgTAP", "supabase", ["test", "db", ...tapTests]);
+  } else skip("Supabase pgTAP", "No pgTAP files with plan/no_plan and finish() were discovered under supabase/tests.");
 } else {
   skip("Supabase migration lint", "Supabase CLI is not installed or local stack is unavailable.");
   skip("Supabase pgTAP", "Supabase CLI is not installed or local stack is unavailable.");
