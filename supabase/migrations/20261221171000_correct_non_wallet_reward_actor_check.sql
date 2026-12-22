@@ -27,7 +27,7 @@ BEGIN
  IF r.status<>'fulfilled' THEN RAISE EXCEPTION 'fulfilled_reward_required_for_reversal' USING ERRCODE='22023'; END IF;
  UPDATE public.challenge_rewards SET status='reversed',
   fulfillment_note=concat_ws(E'\n',nullif(fulfillment_note,''),'Reversal: '||btrim(p_reason)),
-  updated_at=now() WHERE id=r.id RETURNING * INTO r;
+  WHERE id=r.id RETURNING * INTO r;
  INSERT INTO public.challenge_audit_events(challenge_id,actor_user_id,entity_type,entity_id,action,event_data)
  VALUES(r.challenge_id,p_actor_id,'reward',r.id,'reward.non_wallet_reversed',
   jsonb_build_object('reward_type',r.reward_type,'disposition',p_disposition,'reference',btrim(p_reference),'reason',btrim(p_reason)));
