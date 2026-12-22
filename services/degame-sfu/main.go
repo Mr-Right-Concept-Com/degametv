@@ -85,7 +85,18 @@ func envOr(key, fallback string) string {
 func (s *service) health(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet { writeError(w, http.StatusMethodNotAllowed, "method_not_allowed"); return }
 	if !secureBearer(r, s.healthToken) { writeError(w, http.StatusUnauthorized, "authentication_required"); return }
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "service": "degame-sfu", "node_id": s.nodeID})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok": true,
+		"ready": true,
+		"service": "degame-sfu",
+		"node_id": s.nodeID,
+		"attestation": map[string]any{
+			"algorithm": "HMAC-SHA256",
+			"endpoint_configured": s.controlPlaneURL != "",
+			"claim_contract": []string{"node_id", "room_id", "session_id", "iat", "exp", "nonce"},
+			"max_ttl_seconds": 60,
+		},
+	})
 }
 
 func (s *service) publish(w http.ResponseWriter, r *http.Request) {
