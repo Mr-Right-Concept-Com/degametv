@@ -48,9 +48,7 @@ else if (spawnSync("deno", ["--version"], { encoding: "utf8" }).status === 0) {
 const nodeTests = [
   ...walk(join(root, "src", "server")),
   ...walk(join(root, "tests")),
-  ...walk(join(root, "supabase", "functions", "_shared")),
-].filter((path) => path.endsWith(".test.ts") || path.endsWith(".test.mjs"))
- .filter((path) => !path.includes(join("supabase", "functions")) || path.includes(join("supabase", "functions", "_shared")));
+].filter((path) => path.endsWith(".test.ts") || path.endsWith(".test.mjs"));
 if (nodeTests.length) {
   run("Node TypeScript unit tests", "npx", ["tsx", "--test", ...nodeTests.map(path => relative(root, path))]);
 } else skip("Node TypeScript unit tests", "No Node test-runner files were discovered.");
