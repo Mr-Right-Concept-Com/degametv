@@ -21,10 +21,13 @@ export function effectiveProviderState(
   lifecycleState: ProviderLifecycleState | null | undefined,
   legacyEnabled: boolean,
 ): ProviderLifecycleState {
+  if (lifecycleState === null || lifecycleState === undefined) {
+    return legacyEnabled ? "ENABLED" : "DISABLED";
+  }
   if (lifecycleState === "ENABLED" || lifecycleState === "DRAINING" || lifecycleState === "DISABLED") {
     return lifecycleState;
   }
-  return legacyEnabled ? "ENABLED" : "DISABLED";
+  return "DISABLED";
 }
 
 /** Only ENABLED providers may receive newly-created work. */
