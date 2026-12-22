@@ -42,10 +42,8 @@ export default defineConfig(() => ({
         wrangler: {
           name: "degame-site",
           compatibility_date: "2026-12-22",
-          routes: [
-            { pattern: "degametv.com/*", zone_name: "degametv.com" },
-            { pattern: "www.degametv.com/*", zone_name: "degametv.com" },
-          ],
+          workers_dev: true,
+          preview_urls: false,
           observability: { enabled: true },
         },
       },
