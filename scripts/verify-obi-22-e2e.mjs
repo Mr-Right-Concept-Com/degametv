@@ -20,7 +20,7 @@ const pageManager = read("src/components/studio/CanonicalPageManager.tsx");
 const passesApi = read("src/routes/api/public/passes.ts");
 const dashboard = read("src/pages/UserDashboard.tsx");
 const guestClaim = read("src/pages/LiveGuestClaim.tsx");
-const grantMigration = read("supabase/migrations/20261221100000_harden_page_and_entitlement_grants.sql");
+const grantMigration = read("supabase/migrations/20261221004815_harden_page_and_entitlement_grants.sql");
 const contracts = read("src/domains/creator-platform/contracts.ts");
 const community = read("src/services/screeningCommunity.ts");
 const liveCommunity = read("src/components/events/LiveCommunityPanel.tsx");
@@ -46,13 +46,13 @@ check("PASS_PAYMENT_SINGLE_FABRIC_SOURCE", has(payments, /loadPaymentProviderReg
   "Provider registry, payment fabric and canonical wallet projection are present; no provider activation is inferred.");
 check("PASS_PROVIDER_FAIL_CLOSED_SOURCE", has(payments, /enabled/) && has(payments, /featureEnabled/) && has(studioSubmit, /configured streaming provider is required/i),
   "Feature/provider guards exist in source; deployed binding state is not queried.");
-check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\\.pages/i) && has(pagesMigration, /public\\.follows/i) && has(storefront, /from\\("pages"\\)/) && has(storefront, /from\\("follows"\\)/) && has(storefront, /public_content_catalog/) && has(pageManager, /studio_account_id/) && has(pageManager, /update\\(parsed\\.data\\)/) && has(pageManager, /canCreate/),
+check("PASS_CANONICAL_PAGE_SOURCE", Boolean(pagesMigration) && has(pagesMigration, /CREATE TABLE IF NOT EXISTS public\.pages/i) && has(pagesMigration, /public\.follows/i) && has(storefront, /from\("pages"\)/) && has(storefront, /from\("follows"\)/) && has(storefront, /public_content_catalog/) && has(pageManager, /studio_account_id/) && has(pageManager, /update\(parsed\.data\)/) && has(pageManager, /canCreate/),
   "Canonical Page migration, public metadata read, RLS-backed follow/unfollow and Studio Page creation/binding source exist; runtime acceptance remains external.");
 check("PASS_GUEST_LIVE_CLAIM_SOURCE", has(guestClaim, /signInWithOtp/) && has(guestClaim, /claim_live_guest_ticket/) && has(guestClaim, /localStorage\.setItem\('degame_live_guest_claim_token'/) && has(guestClaim, /emailRedirectTo/),
   "Guest live ticket claim has a verified-email sign-in path and cross-tab one-time token continuity; email delivery and claim RPC remain runtime gates.");
-check("PASS_VIEWER_ENTITLEMENT_SOURCE", has(passesApi, /user_ticket_entitlements/) && has(dashboard, /from\\('user_ticket_entitlements'\\)/) && has(dashboard, /source_type === 'live'/),
+check("PASS_VIEWER_ENTITLEMENT_SOURCE", has(passesApi, /user_ticket_entitlements/) && has(dashboard, /from\('user_ticket_entitlements'\)/) && has(dashboard, /source_type === 'live'/),
   "My Seats API and dashboard consume the canonical screening/live entitlement projection; authenticated runtime acceptance remains external.");
-check("PASS_PAGE_GRANT_LEAST_PRIVILEGE_SOURCE", has(grantMigration, /REVOKE ALL PRIVILEGES ON TABLE public\\.pages FROM anon, authenticated/i) && has(grantMigration, /GRANT SELECT, INSERT, DELETE ON TABLE public\\.follows TO authenticated/i) && has(grantMigration, /user_ticket_entitlements FROM anon, authenticated/i) && has(grantMigration, /REVOKE EXECUTE ON FUNCTION public\\.has_active_page_role\\(uuid,text\\[\\]\\) FROM anon/i) && has(grantMigration, /pages_public_read_anon/i),
+check("PASS_PAGE_GRANT_LEAST_PRIVILEGE_SOURCE", has(grantMigration, /REVOKE ALL PRIVILEGES ON TABLE public\.pages FROM anon, authenticated/i) && has(grantMigration, /GRANT SELECT, INSERT, DELETE ON TABLE public\.follows TO authenticated/i) && has(grantMigration, /user_ticket_entitlements FROM anon, authenticated/i) && has(grantMigration, /REVOKE EXECUTE ON FUNCTION public\\.has_active_page_role\\(uuid,text\\[\\]\\) FROM anon/i) && has(grantMigration, /pages_public_read_anon/i),
   "A forward migration narrows client grants on Pages, membership, follows and the read-only entitlement view; migration is source-only until approved staging application.");
 check("PASS_EXPO_OTA_CONFIG_SOURCE", has(expo, /DEGAME_OTA_ENABLED/) && has(expo, /DEGAME_UPDATES_URL/) && has(expo, /checkAutomatically/),
   "OTA uses DeGame-owned injected configuration and remains disabled unless explicitly enabled.");
