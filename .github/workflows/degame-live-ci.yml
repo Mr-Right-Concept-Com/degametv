@@ -73,7 +73,7 @@ jobs:
         with:
           go-version: "1.23.x"
           cache: false
-      - name: Resolve Pion dependency graph and generate verified checksums
+      - name: Resolve Pion dependency graph and generate verified checksums before tests
         working-directory: services/degame-sfu
         run: go mod tidy
       - name: Run SFU tests
