@@ -24,26 +24,22 @@ concurrency:
 
 jobs:
   control-plane-tests:
-    name: Control plane, P2 contracts and TypeScript
+    name: Control plane, P2 contracts, TypeScript and Deno
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22.22.0"
           cache: npm
-      - run: npm ci
+      # @vite-pwa/tanstack's optional Nitro peer range rejects the repo's
+      # pinned Nitro prerelease under npm's strict peer resolver.
+      - name: Install locked Node dependencies
+        run: npm ci --legacy-peer-deps
       - run: npm run test:live-attestation
       - run: npm run test:live-p2
       - run: npm run typecheck
-
-  deno-edge-check:
-    name: Deno Edge Function check and tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
@@ -61,6 +57,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
+          cache: false
       - working-directory: services/degame-relay
         run: go test -v ./...
       - working-directory: services/degame-relay
@@ -75,9 +72,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
-      - name: Download Pion and transitive modules
+          cache: false
+      - name: Resolve and verify Pion module checksums
         working-directory: services/degame-sfu
-        run: go mod download
+        run: go mod tidy
       - name: Run SFU tests
         working-directory: services/degame-sfu
         run: go test -v ./...
