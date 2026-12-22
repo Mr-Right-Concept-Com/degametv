@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from "@/lib/routing/router-compat";
 import { StudioLayout } from '@/components/studio/StudioLayout';
 import { LiveDevicePreflight } from '@/components/studio/LiveDevicePreflight';
+import { LiveSessionWorkspace } from '@/components/studio/LiveSessionWorkspace';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
