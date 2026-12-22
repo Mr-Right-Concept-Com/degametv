@@ -27,6 +27,7 @@ type Input = z.infer<typeof actions>;
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error:"Method not allowed." });
+  try {
   const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization=req.headers.get("Authorization");
   if (!url || !anon || !service || !authorization?.startsWith("Bearer ")) return reply(401,{error:"Authentication required."});
   const caller=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
@@ -52,7 +53,6 @@ Deno.serve(async req => {
     if(error) throw error;
     return data===true;
   };
-  try {
     if(input.action==="list_mine") {
       const {data,error}=await db.from("challenges").select("id,title,slug,status,challenge_type,starts_at,ends_at,created_at").eq("organizer_user_id",user.id).order("created_at",{ascending:false}).limit(50);
       if(error)throw error;
