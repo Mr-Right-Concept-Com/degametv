@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
 import type { Database } from "../_shared/database.types.ts";
 import { loadPaymentProviderRegistry, paymentProviderAdapters } from "../_shared/payments/registry.ts";
-import { routePaymentProvider, type RuntimeProviderConfig } from "../_shared/payments/provider-fabric.ts";
+import { routePaymentProvider, type PaymentProviderAdapter, type RuntimeProviderConfig } from "../_shared/payments/provider-fabric.ts";
 import { z } from "npm:zod@3.25.76";
 
 const allowTestPaymentProviders = allowsTestPaymentProviders({
@@ -117,7 +117,7 @@ if (import.meta.main) serve(async (req: Request) => {
     }
 
     let config: RuntimeProviderConfig | null = null;
-    let selectedAdapter: (typeof paymentProviderAdapters extends Map<string, infer A> ? A : never) | null = null;
+    let selectedAdapter: PaymentProviderAdapter | null = null;
     if (method !== "personal_wallet") {
       const providers = await loadPaymentProviderRegistry(admin, {
         runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
@@ -256,7 +256,6 @@ if (import.meta.main) serve(async (req: Request) => {
       await admin.from("screening_tickets").update({ payment_status: "failed" }).eq("id", ticketId);
       return json(502, { success: false, error: "The payment provider could not start checkout. You have not been charged." });
     }
-    return json(200, { success: true, authorizationUrl: returnedCheckout.toString(), reference, screeningTitle: screening.title, amount: convertedMajor, currency, provider: config.provider_key });
   } catch {
     return json(500, { success: false, error: "Checkout could not be started. Please retry or contact support." });
   }
