@@ -948,3 +948,13 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 | Relay tests/module | `services/degame-relay/go.mod`, `services/degame-relay/main_test.go` | Go module and credential tests. Not compiled. |
 
 **Transport boundary:** browser media packets are intended to flow directly to dedicated SFU/TURN media nodes. Supabase is only the control-plane attestation/auth metadata path; Vercel is not in the media transport path. Public LIVE remains blocked until real service deployment and browser-to-browser media verification.
+
+## 2026-12-22 — Auth callback origin safety (source-only)
+
+- Signup, verification resend and password-recovery callback URLs are constructed by `src/lib/auth-redirect.ts`.
+- Deployed callback origin is supplied through `VITE_AUTH_CALLBACK_ORIGIN`; localhost-only fallback uses the current local origin. The helper rejects malformed/non-origin URLs and remote HTTP.
+- Call sites: `src/pages/Auth.tsx`, `src/hooks/useAuth.tsx`.
+- Contract tests: `tests/unit/auth-redirect.test.ts`.
+- Supabase remains the sole canonical DeGame identity/auth system. AeeID is not part of DeGame.
+- **Status:** source committed and exact-file read-back complete; environment configuration, Supabase redirect allowlist, authenticated browser journey and hosted runtime are NOT TESTED/BLOCKED. No Auth/database/provider/deployment mutation.
+
