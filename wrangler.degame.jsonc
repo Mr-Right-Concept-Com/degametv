@@ -1,0 +1,34 @@
+{
+  // Separate DeGame Workers target. No resources are provisioned by this file.
+  // Bindings must be created explicitly in the Mr Concept Com account with
+  // names prefixed de game- (degame-*). Never point at AEELATO resources.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "degame-api",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "vars": {
+    "DEGAME_RUNTIME": "cloudflare-workers",
+    "DEGAME_PUBLIC_ORIGIN": "https://degame.tv",
+    "SUPABASE_URL": "https://dxijsbbdtwtbwdaajiyn.supabase.co",
+    "SUPABASE_JWT_ISSUER": "https://dxijsbbdtwtbwdaajiyn.supabase.co/auth/v1",
+    "DEGAME_MEDIA_PROVIDER_BINDING": "configured-in-provider-fabric",
+    "DEGAME_STORAGE_PROVIDER_BINDING": "configured-in-provider-fabric"
+  },
+  "hyperdrive": [
+    {
+      "binding": "DEGAME_HYPERDRIVE",
+      "id": "REPLACE_WITH_DEGAME_HYPERDRIVE_CONFIG_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "DEGAME_OBJECTS",
+      "bucket_name": "degame-objects"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
