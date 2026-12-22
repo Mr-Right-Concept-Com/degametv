@@ -28,6 +28,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --legacy-peer-deps
 
+      - name: JWT verifier unit tests
+        run: npx tsx --test src/server/platform/jwt-verifier.test.ts
+
       - name: PostgreSQL data-access unit tests
         run: npx tsx --test src/server/platform/postgres-data-access.test.ts
 
