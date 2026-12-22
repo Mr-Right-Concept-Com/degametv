@@ -72,7 +72,7 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
     async fetch(request: Request, env: DeGameWorkerEnv): Promise<Response> {
       const url = new URL(request.url);
       const path = url.pathname.replace(/\/+$/, "") || "/";
-      if (path === "/healthz" || path === "/api/healthz" || path === "/api/health") return json({
+      if (path === "/healthz") return json({
         service: "degame-api", runtime: env.DEGAME_RUNTIME, status: "ready", publicLive: "NO-GO",
         databaseConfigured: Boolean(env.DEGAME_HYPERDRIVE?.connectionString),
       });
