@@ -14,6 +14,26 @@ export const SERVICE_PROVIDER_CAPABILITIES = [
 export type ServiceProviderCapability = typeof SERVICE_PROVIDER_CAPABILITIES[number];
 export type ServiceProviderMode = "test" | "live";
 export type ServiceProviderHealth = "unknown" | "healthy" | "unhealthy";
+export type ProviderLifecycleState = "ENABLED" | "DRAINING" | "DISABLED";
+
+/** Legacy rows without lifecycle_state retain the meaning of enabled. */
+export function effectiveProviderState(
+  lifecycleState: ProviderLifecycleState | null | undefined,
+  legacyEnabled: boolean,
+): ProviderLifecycleState {
+  if (lifecycleState === "ENABLED" || lifecycleState === "DRAINING" || lifecycleState === "DISABLED") {
+    return lifecycleState;
+  }
+  return legacyEnabled ? "ENABLED" : "DISABLED";
+}
+
+/** Only ENABLED providers may receive newly-created work. */
+export function acceptsNewProviderOperations(
+  lifecycleState: ProviderLifecycleState | null | undefined,
+  legacyEnabled: boolean,
+): boolean {
+  return effectiveProviderState(lifecycleState, legacyEnabled) === "ENABLED";
+}
 
 export type ServiceProviderRuntimeConfig = {
   id: string;
@@ -67,7 +87,7 @@ export function resolveServiceProviderCandidates(
 ): ServiceProviderRuntimeConfig[] {
   return providers
     .filter(provider => provider.capability === input.capability)
-    .filter(provider => provider.enabled && provider.is_live === (input.mode === "live"))
+    .filter(provider => acceptsNewProviderOperations(provider.lifecycle_state, provider.enabled) && provider.is_live === (input.mode === "live"))
     .filter(provider => provider.credential.trim().length > 0 && Boolean(provider.base_url))
     .filter(provider => input.requireHealth === false || provider.health_status === "healthy")
     .filter(provider => supportsOptionalDimension(provider.settings, "supported_regions", input.region))
@@ -76,6 +96,20 @@ export function resolveServiceProviderCandidates(
       Number(b.settings.is_default === true) - Number(a.settings.is_default === true)
       || a.priority - b.priority
       || a.provider_key.localeCompare(b.provider_key));
+}
+
+/** Resolve an existing binding for historical webhooks/refunds/reconciliation.
+ * Deliberately ignores lifecycle state, health, mode and new-operation eligibility.
+ * Callers must still authenticate the event and enforce domain-level ownership.
+ */
+export function findHistoricalServiceProvider(
+  providers: ServiceProviderRuntimeConfig[],
+  capability: ServiceProviderCapability,
+  providerKey: string,
+): ServiceProviderRuntimeConfig | null {
+  return providers.find(provider =>
+    provider.capability === capability && provider.provider_key === providerKey
+  ) ?? null;
 }
 
 /** Resolve the first compatible provider with a registered capability adapter. */
