@@ -932,3 +932,19 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - **Media services (architecture scaffold only):** `services/degame-sfu`, `services/degame-relay`, `services/degame-transcoder`, `services/degame-recorder`.
 - **P0 regression:** `supabase/functions/_shared/live-stream-stop-lookup.test.ts` verifies the restored `media-provider-control` request-ID lookup and creator ownership filters.
 - **Architecture evidence:** `docs/architecture/DEGAME-LIVE-P0-AUDIT.md` and `docs/architecture/DEGAME-LIVE-MEDIA-PLANE.md`.
+
+
+## First-party DeGame Live media control surfaces — source inventory (2026-12-22)
+
+| Surface | Source path | Contract / status |
+|---|---|---|
+| SFU attestation verifier | `supabase/functions/_shared/live-sfu-attestation.ts` | HMAC-SHA256 claim verifier, strict claim validation, timing-safe signature comparison and room/session binding. Source only; test/runtime gates remain. |
+| SFU attestation tests | `supabase/functions/_shared/live-sfu-attestation.test.ts` | Unit/contract suite; package script `test:live-attestation`. |
+| SFU attestation Edge Function | `supabase/functions/live-sfu-attestation/index.ts` | Loads session-room binding, invokes service-role-only `live_attest_sfu_ready` only after HMAC verification. Not deployed. |
+| Edge gateway config | `supabase/config.toml` | `verify_jwt=false` for this function because dedicated HMAC signature is its authentication boundary; no public CORS allowance. |
+| SFU service | `services/degame-sfu/main.go` | Go/Pion SDP offer-answer, HS256 signaling token validation, publisher ingest and RTP forwarding skeleton, authenticated health, signed readiness. Build/runtime NOT TESTED. |
+| SFU tests/module | `services/degame-sfu/go.mod`, `services/degame-sfu/main_test.go` | Go module and signaling JWT contract tests. Not compiled. |
+| Relay credential service | `services/degame-relay/main.go` | RelayCredentialPort with ephemeral coturn-compatible HMAC TURN credentials; no TURN packet daemon. Build/runtime NOT TESTED. |
+| Relay tests/module | `services/degame-relay/go.mod`, `services/degame-relay/main_test.go` | Go module and credential tests. Not compiled. |
+
+**Transport boundary:** browser media packets are intended to flow directly to dedicated SFU/TURN media nodes. Supabase is only the control-plane attestation/auth metadata path; Vercel is not in the media transport path. Public LIVE remains blocked until real service deployment and browser-to-browser media verification.
