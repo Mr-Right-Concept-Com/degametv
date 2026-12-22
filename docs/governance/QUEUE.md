@@ -240,3 +240,12 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 
 
 - Final attestation hardening commits: verifier `5d86e9452564e27b0759b9b759f5c6af71f1f34c`; future-expiry contract case `1d2528f219bd8bcc344bbaa991d93b21bfc2e95c`. Standalone Node harness rerun: 8/8 PASS. Runtime release gates remain open.
+
+### DEG-AUTH-001 — canonical Supabase email callback origin
+- **Priority:** P0.
+- **Status:** PARTIALLY IMPLEMENTED; verification/configuration OPEN.
+- **Implemented source:** explicit `VITE_AUTH_CALLBACK_ORIGIN` resolver; signup, verification resend and password-recovery use it; unit tests added. Source commits: `b7472c9`, `48df771`, `0a56dcf`, `6575290`.
+- **Acceptance still required:** configure the public origin in the authorized deployed environment; allowlist the exact origin in existing Supabase Auth; execute focused tests, lint, typecheck and build; run authenticated signup → email verification → `/start`, resend, expired-link recovery, sign-in return destination and password recovery on a reachable public origin; exact-SHA read-back after configuration.
+- **Safety:** no Supabase project replacement, AeeID, Auth setting mutation, email send, deployment, DNS change or production data mutation. No production config changes are authorized by this source slice.
+- **Next action:** acquire an approved public runtime/configuration path and complete T2/T4/T5. Do not advance dependent auth work before evidence disposition.
+
