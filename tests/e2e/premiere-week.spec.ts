@@ -66,6 +66,8 @@ test('confirmed checkout keeps receipt delivery pending until the email provider
 });
 
 test('live-room recovery points to the canonical My Tickets tab', async ({ page }) => {
+  await page.route('**/functions/v1/runtime-config', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ features: [{ key: 'cinema.live_playback', enabled: true }], geo: { countryCode: null, source: 'test' }, locale: 'en', language: 'en', timezone: 'UTC', currency: 'NGN', baseCurrency: 'NGN', currencySymbol: '₦', countryCurrency: null, countries: [], releases: [], generatedAt: new Date().toISOString(), cohortId: 'e2e-live-room' }) }));
+  await page.route('**/functions/v1/authorize-live-playback', route => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'PASS_REQUIRED', error: 'A valid event pass is required.' }) }));
   await page.goto('/live/watch/00000000-0000-4000-8000-000000000103');
   await expect(page.getByRole('link', { name: 'Return to My Tickets' })).toHaveAttribute('href', '/dashboard?tab=tickets');
 });
