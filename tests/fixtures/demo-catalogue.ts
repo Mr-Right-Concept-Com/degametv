@@ -33,6 +33,10 @@ export function demoScreenings(now = Date.now()) {
 }
 
 export async function installDemoCatalogue(page: Page) {
+  await page.route("**/functions/v1/runtime-config", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ features: [{ key: "cinema.catalogue", enabled: true }, { key: "cinema.ticketing", enabled: true }], geo: { countryCode: null, source: "test" }, locale: "en", language: "en", timezone: "UTC", currency: "NGN", baseCurrency: "NGN", currencySymbol: "NGN", countryCurrency: null, countries: [], releases: [], generatedAt: new Date().toISOString(), cohortId: "e2e-demo-catalogue" }),
+  }));
   await page.route("**/rest/v1/public_screenings_catalog**", async (route) => {
     const url = new URL(route.request().url());
     const slug = url.searchParams.get("slug")?.replace(/^eq\./, "");
