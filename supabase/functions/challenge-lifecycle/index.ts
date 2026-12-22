@@ -11,8 +11,6 @@ Deno.serve(async req => {
     import("npm:@supabase/supabase-js@2"),
     import("npm:zod@3"),
   ]);
-const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
-const reply = (status: number, body: Record<string, unknown>) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const uuid = z.string().uuid();
 const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("list_mine") }).strict(),
@@ -32,7 +30,6 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("fulfill_reward"), challengeId:uuid, rewardId:uuid, fulfillmentReference:z.string().trim().max(240).optional(), fulfillmentNote:z.string().trim().max(2000).optional() }).strict(),
   z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000), disposition:z.enum(["return_confirmed","delivery_cancelled","digital_access_revoked"]).optional(), operationalReference:z.string().trim().min(3).max(240).optional() }).strict()
 ]);
-type Input = z.infer<typeof actions>;
 
   const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization=req.headers.get("Authorization");
   if (!url || !anon || !service || !authorization?.startsWith("Bearer ")) return reply(401,{error:"Authentication required."});
@@ -41,7 +38,7 @@ type Input = z.infer<typeof actions>;
   if(authError||!user) return reply(401,{error:"Your session is invalid."});
   const parsed=actions.safeParse(await req.json().catch(()=>null));
   if(!parsed.success) return reply(400,{error:"Invalid challenge request.",issues:parsed.error.flatten()});
-  const input:Input=parsed.data, db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+  const input=parsed.data, db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const audit=async(challengeId:string,entityType:string,entityId:string|null,action:string,eventData:Record<string,unknown>={})=>{
     const {error}=await db.from("challenge_audit_events").insert({challenge_id:challengeId,actor_user_id:user.id,entity_type:entityType,entity_id:entityId,action,event_data:eventData});
     if(error) throw error;
