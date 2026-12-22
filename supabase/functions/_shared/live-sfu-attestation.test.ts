@@ -78,6 +78,8 @@ test("rejects invalid HMAC signatures", async () => {
 test("rejects malformed claims and out-of-bounds future clock skew", async () => {
   const value = claims({ iat: now + 11 });
   await assert.rejects(async () => verifySfuAttestation(value, await signSfuAttestation(value, secret), secret, now), /clock skew/i);
+  const futureExpiry = claims({ iat: now + 10, exp: now + 70 });
+  await assert.rejects(async () => verifySfuAttestation(futureExpiry, await signSfuAttestation(futureExpiry, secret), secret, now), /TTL/i);
   await assert.rejects(async () => verifySfuAttestation({ ...claims(), unexpected: true }, await signSfuAttestation(claims(), secret), secret, now), /Malformed/i);
 });
 
