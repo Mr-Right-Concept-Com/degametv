@@ -18,7 +18,7 @@ class MockConnection implements PgConnection {
     text: string,
     values?: readonly unknown[],
   ): Promise<PgQueryResult<Row>> {
-    this.calls.push({ kind: "query", text, values });
+    this.calls.push(values === undefined ? { kind: "query", text } : { kind: "query", text, values });
     return { rows: [] as Row[], rowCount: 0 };
   }
   release(): void {
