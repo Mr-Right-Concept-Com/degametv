@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -37,8 +38,11 @@ func TestVerifySignalingJWTRejectsBadSignatureAndExpiry(t *testing.T) {
 	secret := []byte("test-signaling-secret-with-at-least-thirty-two")
 	claims := tokenClaims{Subject:"studio-user",Role:"publisher",RoomID:"room-1",SessionID:"session-1",Expires:time.Now().Add(time.Minute).Unix(),JTI:"jti-123"}
 	token := makeTestJWT(t, secret, claims)
-	parts := []byte(token); parts[len(parts)-1] ^= 1
-	if _, err := verifySignalingJWT(string(parts), secret); err == nil { t.Fatal("expected invalid signature rejection") }
+	parts := strings.Split(token, ".")
+	signature := []byte(parts[2])
+	if signature[0] == 'A' { signature[0] = 'B' } else { signature[0] = 'A' }
+	parts[2] = string(signature)
+	if _, err := verifySignalingJWT(strings.Join(parts, "."), secret); err == nil { t.Fatal("expected invalid signature rejection") }
 	claims.Expires = time.Now().Add(-time.Second).Unix()
 	if _, err := verifySignalingJWT(makeTestJWT(t, secret, claims), secret); err == nil { t.Fatal("expected expired token rejection") }
 }
