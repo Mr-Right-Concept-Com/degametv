@@ -100,7 +100,9 @@ func (s *relayService) credentials(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *relayService) authorized(r *http.Request) bool {
-	provided := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	header := r.Header.Get("Authorization")
+	if !strings.HasPrefix(header, "Bearer ") { return false }
+	provided := strings.TrimPrefix(header, "Bearer ")
 	return hmac.Equal([]byte(provided), []byte(s.apiToken))
 }
 
