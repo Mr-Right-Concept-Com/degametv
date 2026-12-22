@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/pion/webrtc/v4"
 )
 
 func makeTestJWT(t *testing.T, secret []byte, claims tokenClaims) string {
