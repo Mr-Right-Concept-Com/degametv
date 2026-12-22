@@ -48,8 +48,8 @@ import { Route as BuySlugRouteImport } from './routes/buy/$slug'
 import { Route as CinemaIndexRouteImport } from './routes/cinema/index'
 import { Route as CinemaIdRouteImport } from './routes/cinema/$id'
 import { Route as ContentIdRouteImport } from './routes/content/$id'
-import { Route as CreatorOnboardingRouteImport } from './routes/creator/onboarding'
 import { Route as CreatorSlugRouteImport } from './routes/creator/$slug'
+import { Route as CreatorOnboardingRouteImport } from './routes/creator/onboarding'
 import { Route as EventInviteIndexRouteImport } from './routes/event-invite/index'
 import { Route as EventInviteAcceptRouteImport } from './routes/event-invite/accept'
 import { Route as InvitedScreeningIdRouteImport } from './routes/invited/$screeningId'
@@ -63,13 +63,13 @@ import { Route as StudioCreateRouteImport } from './routes/studio/create'
 import { Route as StudioEarningsRouteImport } from './routes/studio/earnings'
 import { Route as StudioFanBlastRouteImport } from './routes/studio/fan-blast'
 import { Route as StudioLiveRouteRouteImport } from './routes/studio/live/route'
+import { Route as StudioMembershipRouteImport } from './routes/studio/membership'
 import { Route as StudioMoviesRouteImport } from './routes/studio/movies'
 import { Route as StudioPageRouteImport } from './routes/studio/page'
 import { Route as StudioProfileRouteImport } from './routes/studio/profile'
 import { Route as StudioScreeningsRouteImport } from './routes/studio/screenings'
 import { Route as StudioSubmitRouteImport } from './routes/studio/submit'
 import { Route as StudioTeamRouteImport } from './routes/studio/team'
-import { Route as StudioMembershipRouteImport } from './routes/studio/membership'
 import { Route as SupportIndexRouteImport } from './routes/support/index'
 import { Route as SupportAgentRouteImport } from './routes/support/agent'
 import { Route as WatchWatchCodeRouteImport } from './routes/watch/$watchCode'
@@ -81,6 +81,7 @@ import { Route as AdminSettingsPaymentGatewaysRouteImport } from './routes/admin
 import { Route as AdminSettingsVerificationRouteImport } from './routes/admin/settings/verification'
 import { Route as AdminSupportIndexRouteImport } from './routes/admin/support/index'
 import { Route as AdminSupportKnowledgebaseRouteImport } from './routes/admin/support/knowledgebase'
+import { Route as ApiLiveSessionsRouteImport } from './routes/api/live/sessions'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicPassesRouteImport } from './routes/api/public/passes'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -91,12 +92,11 @@ import { Route as StudioAnalyticsIndexRouteImport } from './routes/studio/analyt
 import { Route as StudioAnalyticsScreeningIdRouteImport } from './routes/studio/analytics/$screeningId'
 import { Route as StudioLiveIndexRouteImport } from './routes/studio/live/index'
 import { Route as StudioLiveManageRouteImport } from './routes/studio/live/manage'
-import { Route as ApiPublicEventsIdRouteImport } from './routes/api/public/events.$id'
-import { Route as ApiLiveSessionsRouteImport } from './routes/api/live/sessions'
 import { Route as ApiLiveSessionsIdRouteImport } from './routes/api/live/sessions.$id'
-import { Route as ApiLiveSessionsIdTransitionRouteImport } from './routes/api/live/sessions.$id.transition'
-import { Route as ApiLiveSessionsIdSignalTokenRouteImport } from './routes/api/live/sessions.$id.signal-token'
+import { Route as ApiPublicEventsIdRouteImport } from './routes/api/public/events.$id'
 import { Route as ApiLiveSessionsIdHealthRouteImport } from './routes/api/live/sessions.$id.health'
+import { Route as ApiLiveSessionsIdSignalTokenRouteImport } from './routes/api/live/sessions.$id.signal-token'
+import { Route as ApiLiveSessionsIdTransitionRouteImport } from './routes/api/live/sessions.$id.transition'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -294,14 +294,14 @@ const ContentIdRoute = ContentIdRouteImport.update({
   path: '/content/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CreatorOnboardingRoute = CreatorOnboardingRouteImport.update({
-  id: '/creator/onboarding',
-  path: '/creator/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CreatorSlugRoute = CreatorSlugRouteImport.update({
   id: '/creator/$slug',
   path: '/creator/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreatorOnboardingRoute = CreatorOnboardingRouteImport.update({
+  id: '/creator/onboarding',
+  path: '/creator/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventInviteIndexRoute = EventInviteIndexRouteImport.update({
@@ -369,6 +369,11 @@ const StudioLiveRouteRoute = StudioLiveRouteRouteImport.update({
   path: '/live',
   getParentRoute: () => StudioRouteRoute,
 } as any)
+const StudioMembershipRoute = StudioMembershipRouteImport.update({
+  id: '/membership',
+  path: '/membership',
+  getParentRoute: () => StudioRouteRoute,
+} as any)
 const StudioMoviesRoute = StudioMoviesRouteImport.update({
   id: '/movies',
   path: '/movies',
@@ -397,11 +402,6 @@ const StudioSubmitRoute = StudioSubmitRouteImport.update({
 const StudioTeamRoute = StudioTeamRouteImport.update({
   id: '/team',
   path: '/team',
-  getParentRoute: () => StudioRouteRoute,
-} as any)
-const StudioMembershipRoute = StudioMembershipRouteImport.update({
-  id: '/membership',
-  path: '/membership',
   getParentRoute: () => StudioRouteRoute,
 } as any)
 const SupportIndexRoute = SupportIndexRouteImport.update({
@@ -463,6 +463,11 @@ const AdminSupportKnowledgebaseRoute =
     path: '/knowledgebase',
     getParentRoute: () => AdminSupportRouteRoute,
   } as any)
+const ApiLiveSessionsRoute = ApiLiveSessionsRouteImport.update({
+  id: '/api/live/sessions',
+  path: '/api/live/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   id: '/api/public/account',
   path: '/api/public/account',
@@ -514,16 +519,33 @@ const StudioLiveManageRoute = StudioLiveManageRouteImport.update({
   path: '/manage',
   getParentRoute: () => StudioLiveRouteRoute,
 } as any)
+const ApiLiveSessionsIdRoute = ApiLiveSessionsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiLiveSessionsRoute,
+} as any)
 const ApiPublicEventsIdRoute = ApiPublicEventsIdRouteImport.update({
   id: '/api/public/events/$id',
   path: '/api/public/events/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiLiveSessionsRoute = ApiLiveSessionsRouteImport.update({ id: '/api/live/sessions', path: '/api/live/sessions', getParentRoute: () => rootRouteImport } as any)
-const ApiLiveSessionsIdRoute = ApiLiveSessionsIdRouteImport.update({ id: '/api/live/sessions/$id', path: '/api/live/sessions/$id', getParentRoute: () => rootRouteImport } as any)
-const ApiLiveSessionsIdTransitionRoute = ApiLiveSessionsIdTransitionRouteImport.update({ id: '/api/live/sessions/$id/transition', path: '/api/live/sessions/$id/transition', getParentRoute: () => rootRouteImport } as any)
-const ApiLiveSessionsIdSignalTokenRoute = ApiLiveSessionsIdSignalTokenRouteImport.update({ id: '/api/live/sessions/$id/signal-token', path: '/api/live/sessions/$id/signal-token', getParentRoute: () => rootRouteImport } as any)
-const ApiLiveSessionsIdHealthRoute = ApiLiveSessionsIdHealthRouteImport.update({ id: '/api/live/sessions/$id/health', path: '/api/live/sessions/$id/health', getParentRoute: () => rootRouteImport } as any)
+const ApiLiveSessionsIdHealthRoute = ApiLiveSessionsIdHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
+  getParentRoute: () => ApiLiveSessionsIdRoute,
+} as any)
+const ApiLiveSessionsIdSignalTokenRoute =
+  ApiLiveSessionsIdSignalTokenRouteImport.update({
+    id: '/signal-token',
+    path: '/signal-token',
+    getParentRoute: () => ApiLiveSessionsIdRoute,
+  } as any)
+const ApiLiveSessionsIdTransitionRoute =
+  ApiLiveSessionsIdTransitionRouteImport.update({
+    id: '/transition',
+    path: '/transition',
+    getParentRoute: () => ApiLiveSessionsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -565,8 +587,8 @@ export interface FileRoutesByFullPath {
   '/buy/$slug': typeof BuySlugRoute
   '/cinema/$id': typeof CinemaIdRoute
   '/content/$id': typeof ContentIdRoute
-  '/creator/onboarding': typeof CreatorOnboardingRoute
   '/creator/$slug': typeof CreatorSlugRoute
+  '/creator/onboarding': typeof CreatorOnboardingRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -575,13 +597,13 @@ export interface FileRoutesByFullPath {
   '/studio/create': typeof StudioCreateRoute
   '/studio/earnings': typeof StudioEarningsRoute
   '/studio/fan-blast': typeof StudioFanBlastRoute
+  '/studio/membership': typeof StudioMembershipRoute
   '/studio/movies': typeof StudioMoviesRoute
   '/studio/page': typeof StudioPageRoute
   '/studio/profile': typeof StudioProfileRoute
   '/studio/screenings': typeof StudioScreeningsRoute
   '/studio/submit': typeof StudioSubmitRoute
   '/studio/team': typeof StudioTeamRoute
-  '/studio/membership': typeof StudioMembershipRoute
   '/support/agent': typeof SupportAgentRoute
   '/watch/$watchCode': typeof WatchWatchCodeRoute
   '/admin/': typeof AdminIndexRoute
@@ -596,6 +618,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/live/sessions': typeof ApiLiveSessionsRouteWithChildren
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/passes': typeof ApiPublicPassesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -608,12 +631,11 @@ export interface FileRoutesByFullPath {
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
   '/studio/live/': typeof StudioLiveIndexRoute
+  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRouteWithChildren
   '/api/public/events/$id': typeof ApiPublicEventsIdRoute
-  '/api/live/sessions': typeof ApiLiveSessionsRoute
-  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRoute
-  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
-  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
   '/api/live/sessions/$id/health': typeof ApiLiveSessionsIdHealthRoute
+  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
+  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -645,6 +667,7 @@ export interface FileRoutesByTo {
   '/buy/$slug': typeof BuySlugRoute
   '/cinema/$id': typeof CinemaIdRoute
   '/content/$id': typeof ContentIdRoute
+  '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
@@ -654,6 +677,7 @@ export interface FileRoutesByTo {
   '/studio/create': typeof StudioCreateRoute
   '/studio/earnings': typeof StudioEarningsRoute
   '/studio/fan-blast': typeof StudioFanBlastRoute
+  '/studio/membership': typeof StudioMembershipRoute
   '/studio/movies': typeof StudioMoviesRoute
   '/studio/page': typeof StudioPageRoute
   '/studio/profile': typeof StudioProfileRoute
@@ -674,6 +698,7 @@ export interface FileRoutesByTo {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/live/sessions': typeof ApiLiveSessionsRouteWithChildren
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/passes': typeof ApiPublicPassesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -686,12 +711,11 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportIndexRoute
   '/studio/analytics': typeof StudioAnalyticsIndexRoute
   '/studio/live': typeof StudioLiveIndexRoute
+  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRouteWithChildren
   '/api/public/events/$id': typeof ApiPublicEventsIdRoute
-  '/api/live/sessions': typeof ApiLiveSessionsRoute
-  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRoute
-  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
-  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
   '/api/live/sessions/$id/health': typeof ApiLiveSessionsIdHealthRoute
+  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
+  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -734,6 +758,7 @@ export interface FileRoutesById {
   '/buy/$slug': typeof BuySlugRoute
   '/cinema/$id': typeof CinemaIdRoute
   '/content/$id': typeof ContentIdRoute
+  '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
@@ -743,6 +768,7 @@ export interface FileRoutesById {
   '/studio/create': typeof StudioCreateRoute
   '/studio/earnings': typeof StudioEarningsRoute
   '/studio/fan-blast': typeof StudioFanBlastRoute
+  '/studio/membership': typeof StudioMembershipRoute
   '/studio/movies': typeof StudioMoviesRoute
   '/studio/page': typeof StudioPageRoute
   '/studio/profile': typeof StudioProfileRoute
@@ -763,6 +789,7 @@ export interface FileRoutesById {
   '/admin/settings/payment-gateways': typeof AdminSettingsPaymentGatewaysRoute
   '/admin/settings/verification': typeof AdminSettingsVerificationRoute
   '/admin/support/knowledgebase': typeof AdminSupportKnowledgebaseRoute
+  '/api/live/sessions': typeof ApiLiveSessionsRouteWithChildren
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/passes': typeof ApiPublicPassesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -775,12 +802,11 @@ export interface FileRoutesById {
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
   '/studio/live/': typeof StudioLiveIndexRoute
+  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRouteWithChildren
   '/api/public/events/$id': typeof ApiPublicEventsIdRoute
-  '/api/live/sessions': typeof ApiLiveSessionsRoute
-  '/api/live/sessions/$id': typeof ApiLiveSessionsIdRoute
-  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
-  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
   '/api/live/sessions/$id/health': typeof ApiLiveSessionsIdHealthRoute
+  '/api/live/sessions/$id/signal-token': typeof ApiLiveSessionsIdSignalTokenRoute
+  '/api/live/sessions/$id/transition': typeof ApiLiveSessionsIdTransitionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -824,6 +850,7 @@ export interface FileRouteTypes {
     | '/buy/$slug'
     | '/cinema/$id'
     | '/content/$id'
+    | '/creator/$slug'
     | '/creator/onboarding'
     | '/event-invite/accept'
     | '/invited/$screeningId'
@@ -833,13 +860,13 @@ export interface FileRouteTypes {
     | '/studio/create'
     | '/studio/earnings'
     | '/studio/fan-blast'
+    | '/studio/membership'
     | '/studio/movies'
     | '/studio/page'
     | '/studio/profile'
     | '/studio/screenings'
     | '/studio/submit'
     | '/studio/team'
-    | '/studio/membership'
     | '/support/agent'
     | '/watch/$watchCode'
     | '/admin/'
@@ -854,6 +881,7 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/live/sessions'
     | '/api/public/account'
     | '/api/public/passes'
     | '/api/public/version'
@@ -866,12 +894,11 @@ export interface FileRouteTypes {
     | '/admin/support/'
     | '/studio/analytics/'
     | '/studio/live/'
-    | '/api/public/events/$id'
-    | '/api/live/sessions'
     | '/api/live/sessions/$id'
-    | '/api/live/sessions/$id/transition'
-    | '/api/live/sessions/$id/signal-token'
+    | '/api/public/events/$id'
     | '/api/live/sessions/$id/health'
+    | '/api/live/sessions/$id/signal-token'
+    | '/api/live/sessions/$id/transition'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -903,6 +930,7 @@ export interface FileRouteTypes {
     | '/buy/$slug'
     | '/cinema/$id'
     | '/content/$id'
+    | '/creator/$slug'
     | '/creator/onboarding'
     | '/event-invite/accept'
     | '/invited/$screeningId'
@@ -912,13 +940,13 @@ export interface FileRouteTypes {
     | '/studio/create'
     | '/studio/earnings'
     | '/studio/fan-blast'
+    | '/studio/membership'
     | '/studio/movies'
     | '/studio/page'
     | '/studio/profile'
     | '/studio/screenings'
     | '/studio/submit'
     | '/studio/team'
-    | '/studio/membership'
     | '/support/agent'
     | '/watch/$watchCode'
     | '/admin'
@@ -933,6 +961,7 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/live/sessions'
     | '/api/public/account'
     | '/api/public/passes'
     | '/api/public/version'
@@ -945,12 +974,11 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/studio/analytics'
     | '/studio/live'
-    | '/api/public/events/$id'
-    | '/api/live/sessions'
     | '/api/live/sessions/$id'
-    | '/api/live/sessions/$id/transition'
-    | '/api/live/sessions/$id/signal-token'
+    | '/api/public/events/$id'
     | '/api/live/sessions/$id/health'
+    | '/api/live/sessions/$id/signal-token'
+    | '/api/live/sessions/$id/transition'
   id:
     | '__root__'
     | '/'
@@ -992,6 +1020,7 @@ export interface FileRouteTypes {
     | '/buy/$slug'
     | '/cinema/$id'
     | '/content/$id'
+    | '/creator/$slug'
     | '/creator/onboarding'
     | '/event-invite/accept'
     | '/invited/$screeningId'
@@ -1001,13 +1030,13 @@ export interface FileRouteTypes {
     | '/studio/create'
     | '/studio/earnings'
     | '/studio/fan-blast'
+    | '/studio/membership'
     | '/studio/movies'
     | '/studio/page'
     | '/studio/profile'
     | '/studio/screenings'
     | '/studio/submit'
     | '/studio/team'
-    | '/studio/membership'
     | '/support/agent'
     | '/watch/$watchCode'
     | '/admin/'
@@ -1022,6 +1051,7 @@ export interface FileRouteTypes {
     | '/admin/settings/payment-gateways'
     | '/admin/settings/verification'
     | '/admin/support/knowledgebase'
+    | '/api/live/sessions'
     | '/api/public/account'
     | '/api/public/passes'
     | '/api/public/version'
@@ -1034,7 +1064,11 @@ export interface FileRouteTypes {
     | '/admin/support/'
     | '/studio/analytics/'
     | '/studio/live/'
+    | '/api/live/sessions/$id'
     | '/api/public/events/$id'
+    | '/api/live/sessions/$id/health'
+    | '/api/live/sessions/$id/signal-token'
+    | '/api/live/sessions/$id/transition'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1061,23 +1095,19 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   BuySlugRoute: typeof BuySlugRoute
   ContentIdRoute: typeof ContentIdRoute
-  CreatorOnboardingRoute: typeof CreatorOnboardingRoute
   CreatorSlugRoute: typeof CreatorSlugRoute
+  CreatorOnboardingRoute: typeof CreatorOnboardingRoute
   InvitedScreeningIdRoute: typeof InvitedScreeningIdRoute
   MovieSlugRoute: typeof MovieSlugRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   WatchWatchCodeRoute: typeof WatchWatchCodeRoute
+  ApiLiveSessionsRoute: typeof ApiLiveSessionsRouteWithChildren
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicPassesRoute: typeof ApiPublicPassesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRoute
   ApiPublicWhatsOnRoute: typeof ApiPublicWhatsOnRoute
   ApiPublicEventsIdRoute: typeof ApiPublicEventsIdRoute
-  ApiLiveSessionsRoute: typeof ApiLiveSessionsRoute
-  ApiLiveSessionsIdRoute: typeof ApiLiveSessionsIdRoute
-  ApiLiveSessionsIdTransitionRoute: typeof ApiLiveSessionsIdTransitionRoute
-  ApiLiveSessionsIdSignalTokenRoute: typeof ApiLiveSessionsIdSignalTokenRoute
-  ApiLiveSessionsIdHealthRoute: typeof ApiLiveSessionsIdHealthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1355,6 +1385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/creator/$slug': {
+      id: '/creator/$slug'
+      path: '/creator/$slug'
+      fullPath: '/creator/$slug'
+      preLoaderRoute: typeof CreatorSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/creator/onboarding': {
       id: '/creator/onboarding'
       path: '/creator/onboarding'
@@ -1453,6 +1490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioLiveRouteRouteImport
       parentRoute: typeof StudioRouteRoute
     }
+    '/studio/membership': {
+      id: '/studio/membership'
+      path: '/membership'
+      fullPath: '/studio/membership'
+      preLoaderRoute: typeof StudioMembershipRouteImport
+      parentRoute: typeof StudioRouteRoute
+    }
     '/studio/movies': {
       id: '/studio/movies'
       path: '/movies'
@@ -1493,13 +1537,6 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/studio/team'
       preLoaderRoute: typeof StudioTeamRouteImport
-      parentRoute: typeof StudioRouteRoute
-    }
-    '/studio/membership': {
-      id: '/studio/membership'
-      path: '/membership'
-      fullPath: '/studio/membership'
-      preLoaderRoute: typeof StudioMembershipRouteImport
       parentRoute: typeof StudioRouteRoute
     }
     '/support/': {
@@ -1579,6 +1616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportKnowledgebaseRouteImport
       parentRoute: typeof AdminSupportRouteRoute
     }
+    '/api/live/sessions': {
+      id: '/api/live/sessions'
+      path: '/api/live/sessions'
+      fullPath: '/api/live/sessions'
+      preLoaderRoute: typeof ApiLiveSessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/account': {
       id: '/api/public/account'
       path: '/api/public/account'
@@ -1649,6 +1693,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioLiveManageRouteImport
       parentRoute: typeof StudioLiveRouteRoute
     }
+    '/api/live/sessions/$id': {
+      id: '/api/live/sessions/$id'
+      path: '/$id'
+      fullPath: '/api/live/sessions/$id'
+      preLoaderRoute: typeof ApiLiveSessionsIdRouteImport
+      parentRoute: typeof ApiLiveSessionsRoute
+    }
     '/api/public/events/$id': {
       id: '/api/public/events/$id'
       path: '/api/public/events/$id'
@@ -1656,40 +1707,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEventsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/live/sessions': {
-      id: '/api/live/sessions'
-      path: '/api/live/sessions'
-      fullPath: '/api/live/sessions'
-      preLoaderRoute: typeof ApiLiveSessionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/live/sessions/$id': {
-      id: '/api/live/sessions/$id'
-      path: '/api/live/sessions/$id'
-      fullPath: '/api/live/sessions/$id'
-      preLoaderRoute: typeof ApiLiveSessionsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/live/sessions/$id/transition': {
-      id: '/api/live/sessions/$id/transition'
-      path: '/api/live/sessions/$id/transition'
-      fullPath: '/api/live/sessions/$id/transition'
-      preLoaderRoute: typeof ApiLiveSessionsIdTransitionRouteImport
-      parentRoute: typeof rootRouteImport
+    '/api/live/sessions/$id/health': {
+      id: '/api/live/sessions/$id/health'
+      path: '/health'
+      fullPath: '/api/live/sessions/$id/health'
+      preLoaderRoute: typeof ApiLiveSessionsIdHealthRouteImport
+      parentRoute: typeof ApiLiveSessionsIdRoute
     }
     '/api/live/sessions/$id/signal-token': {
       id: '/api/live/sessions/$id/signal-token'
-      path: '/api/live/sessions/$id/signal-token'
+      path: '/signal-token'
       fullPath: '/api/live/sessions/$id/signal-token'
       preLoaderRoute: typeof ApiLiveSessionsIdSignalTokenRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiLiveSessionsIdRoute
     }
-    '/api/live/sessions/$id/health': {
-      id: '/api/live/sessions/$id/health'
-      path: '/api/live/sessions/$id/health'
-      fullPath: '/api/live/sessions/$id/health'
-      preLoaderRoute: typeof ApiLiveSessionsIdHealthRouteImport
-      parentRoute: typeof rootRouteImport
+    '/api/live/sessions/$id/transition': {
+      id: '/api/live/sessions/$id/transition'
+      path: '/transition'
+      fullPath: '/api/live/sessions/$id/transition'
+      preLoaderRoute: typeof ApiLiveSessionsIdTransitionRouteImport
+      parentRoute: typeof ApiLiveSessionsIdRoute
     }
   }
 }
@@ -1842,13 +1879,13 @@ interface StudioRouteRouteChildren {
   StudioCreateRoute: typeof StudioCreateRoute
   StudioEarningsRoute: typeof StudioEarningsRoute
   StudioFanBlastRoute: typeof StudioFanBlastRoute
+  StudioMembershipRoute: typeof StudioMembershipRoute
   StudioMoviesRoute: typeof StudioMoviesRoute
   StudioPageRoute: typeof StudioPageRoute
   StudioProfileRoute: typeof StudioProfileRoute
   StudioScreeningsRoute: typeof StudioScreeningsRoute
   StudioSubmitRoute: typeof StudioSubmitRoute
   StudioTeamRoute: typeof StudioTeamRoute
-  StudioMembershipRoute: typeof StudioMembershipRoute
   StudioIndexRoute: typeof StudioIndexRoute
 }
 
@@ -1858,13 +1895,13 @@ const StudioRouteRouteChildren: StudioRouteRouteChildren = {
   StudioCreateRoute: StudioCreateRoute,
   StudioEarningsRoute: StudioEarningsRoute,
   StudioFanBlastRoute: StudioFanBlastRoute,
+  StudioMembershipRoute: StudioMembershipRoute,
   StudioMoviesRoute: StudioMoviesRoute,
   StudioPageRoute: StudioPageRoute,
   StudioProfileRoute: StudioProfileRoute,
   StudioScreeningsRoute: StudioScreeningsRoute,
   StudioSubmitRoute: StudioSubmitRoute,
   StudioTeamRoute: StudioTeamRoute,
-  StudioMembershipRoute: StudioMembershipRoute,
   StudioIndexRoute: StudioIndexRoute,
 }
 
@@ -1884,6 +1921,33 @@ const SupportRouteRouteChildren: SupportRouteRouteChildren = {
 
 const SupportRouteRouteWithChildren = SupportRouteRoute._addFileChildren(
   SupportRouteRouteChildren,
+)
+
+interface ApiLiveSessionsIdRouteChildren {
+  ApiLiveSessionsIdHealthRoute: typeof ApiLiveSessionsIdHealthRoute
+  ApiLiveSessionsIdSignalTokenRoute: typeof ApiLiveSessionsIdSignalTokenRoute
+  ApiLiveSessionsIdTransitionRoute: typeof ApiLiveSessionsIdTransitionRoute
+}
+
+const ApiLiveSessionsIdRouteChildren: ApiLiveSessionsIdRouteChildren = {
+  ApiLiveSessionsIdHealthRoute: ApiLiveSessionsIdHealthRoute,
+  ApiLiveSessionsIdSignalTokenRoute: ApiLiveSessionsIdSignalTokenRoute,
+  ApiLiveSessionsIdTransitionRoute: ApiLiveSessionsIdTransitionRoute,
+}
+
+const ApiLiveSessionsIdRouteWithChildren =
+  ApiLiveSessionsIdRoute._addFileChildren(ApiLiveSessionsIdRouteChildren)
+
+interface ApiLiveSessionsRouteChildren {
+  ApiLiveSessionsIdRoute: typeof ApiLiveSessionsIdRouteWithChildren
+}
+
+const ApiLiveSessionsRouteChildren: ApiLiveSessionsRouteChildren = {
+  ApiLiveSessionsIdRoute: ApiLiveSessionsIdRouteWithChildren,
+}
+
+const ApiLiveSessionsRouteWithChildren = ApiLiveSessionsRoute._addFileChildren(
+  ApiLiveSessionsRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
@@ -1910,23 +1974,19 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   BuySlugRoute: BuySlugRoute,
   ContentIdRoute: ContentIdRoute,
-  CreatorOnboardingRoute: CreatorOnboardingRoute,
   CreatorSlugRoute: CreatorSlugRoute,
+  CreatorOnboardingRoute: CreatorOnboardingRoute,
   InvitedScreeningIdRoute: InvitedScreeningIdRoute,
   MovieSlugRoute: MovieSlugRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   WatchWatchCodeRoute: WatchWatchCodeRoute,
+  ApiLiveSessionsRoute: ApiLiveSessionsRouteWithChildren,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicPassesRoute: ApiPublicPassesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRoute,
   ApiPublicWhatsOnRoute: ApiPublicWhatsOnRoute,
   ApiPublicEventsIdRoute: ApiPublicEventsIdRoute,
-  ApiLiveSessionsRoute: ApiLiveSessionsRoute,
-  ApiLiveSessionsIdRoute: ApiLiveSessionsIdRoute,
-  ApiLiveSessionsIdTransitionRoute: ApiLiveSessionsIdTransitionRoute,
-  ApiLiveSessionsIdSignalTokenRoute: ApiLiveSessionsIdSignalTokenRoute,
-  ApiLiveSessionsIdHealthRoute: ApiLiveSessionsIdHealthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
