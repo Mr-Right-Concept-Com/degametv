@@ -65,6 +65,9 @@ type relayService struct {
 
 func main() {
 	secret := os.Getenv("DEGAME_TURN_SHARED_SECRET")
+	if secret == "" {
+		secret = os.Getenv("TURN_SHARED_SECRET")
+	}
 	apiToken := os.Getenv("DEGAME_RELAY_API_TOKEN")
 	rawURLs := strings.Split(os.Getenv("DEGAME_TURN_URLS"), ",")
 	urls := make([]string, 0, len(rawURLs))
