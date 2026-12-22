@@ -40,6 +40,8 @@ export type ServiceProviderRuntimeConfig = {
   capability: ServiceProviderCapability;
   provider_key: string;
   enabled: boolean;
+  /** Optional until the database lifecycle column is introduced. */
+  lifecycle_state?: ProviderLifecycleState | null;
   is_live: boolean;
   priority: number;
   health_status: ServiceProviderHealth;
