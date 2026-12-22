@@ -44,3 +44,12 @@ The Compose file maps the configured Pion UDP range (10000–10100), the SFU API
 ## Verification
 
 Run `go test -v ./...` and `go build ./...` from this directory, or dispatch `.github/workflows/degame-live-ci.yml`. No claim of compilation, Docker startup, deployment or real browser media forwarding is made until those checks have actually run.
+
+
+## CI dependency-lock capture
+
+The GitHub Actions workflow supports a maintainer-only checksum capture run. On GitHub, open **Actions → DeGame Live CI → Run workflow**, select `main`, set **Generate SFU go.sum artifact** to `true`, and run it. Download the `degame-sfu-go-sum` artifact from that run, place the generated `go.sum` beside this module's `go.mod`, and commit the exact generated file to `main`. Do not hand-edit or synthesize checksum entries.
+
+For ordinary runs, the SFU job downloads dependencies, verifies downloaded module checksums, and runs tests/build with `-mod=readonly`. The workflow also validates Compose and builds both media Docker images without pushing them.
+
+**Current signaling status:** the authenticated WebSocket protocol at `/ws/signal` is not implemented yet. The existing `/v1/publish` and `/v1/subscribe` HTTP SDP endpoints remain in this revision; do not represent them as ICE-trickling WebSocket signaling. Public LIVE remains NO-GO.
