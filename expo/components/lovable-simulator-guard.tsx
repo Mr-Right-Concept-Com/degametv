@@ -36,9 +36,11 @@ function reportUnhandledRejection(id: number, rejection: unknown) {
     message = Error.prototype.toString.call(rejection);
   } else {
     try {
-      message = (require("pretty-format") as { format: (value: unknown) => string }).format(
-        rejection,
-      );
+      try {
+        message = JSON.stringify(rejection) ?? String(rejection);
+      } catch {
+        message = String(rejection);
+      }
     } catch {
       message = typeof rejection === "string" ? rejection : JSON.stringify(rejection);
     }
