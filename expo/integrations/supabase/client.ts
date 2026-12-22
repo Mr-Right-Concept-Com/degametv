@@ -43,7 +43,7 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
   const version = headerSafe(appVersion());
   const apiVersion = headerSafe(API_VERSION);
   // Static dot access, the one form Metro inlines at build time.
-  const buildKind = process.env.EXPO_PUBLIC_DEGAME_BUILD_KIND || process.env.EXPO_PUBLIC_LOVABLE_BUILD_KIND;
+  const buildKind = process.env.EXPO_PUBLIC_LOVABLE_BUILD_KIND;
   return (input, init) => {
     const headers = new Headers(
       typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined,

@@ -215,6 +215,512 @@ export type Database = {
           },
         ]
       }
+      challenge_audit_events: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          challenge_id: string
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          event_data: NonNullable<Json>
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          challenge_id: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          event_data?: NonNullable<Json>
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          challenge_id?: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          event_data?: NonNullable<Json>
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_audit_events_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_disputes: {
+        Row: {
+          challenge_id: string
+          created_at: string
+          entry_id: string
+          evidence: NonNullable<Json>
+          id: string
+          raised_by: string
+          reason: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          created_at?: string
+          entry_id: string
+          evidence?: NonNullable<Json>
+          id?: string
+          raised_by: string
+          reason: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string
+          entry_id?: string
+          evidence?: NonNullable<Json>
+          id?: string
+          raised_by?: string
+          reason?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_disputes_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_disputes_entry_id_challenge_id_fkey"
+            columns: ["entry_id", "challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_entries"
+            referencedColumns: ["id", "challenge_id"]
+          },
+        ]
+      }
+      challenge_entries: {
+        Row: {
+          challenge_id: string
+          entered_at: string
+          entrant_user_id: string
+          id: string
+          status: string
+          team_page_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          entered_at?: string
+          entrant_user_id: string
+          id?: string
+          status?: string
+          team_page_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          challenge_id?: string
+          entered_at?: string
+          entrant_user_id?: string
+          id?: string
+          status?: string
+          team_page_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_entries_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_entries_team_page_id_fkey"
+            columns: ["team_page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_entries_team_page_id_fkey"
+            columns: ["team_page_id"]
+            isOneToOne: false
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["creator_page_id"]
+          },
+          {
+            foreignKeyName: "challenge_entries_team_page_id_fkey"
+            columns: ["team_page_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["organizer_page_id"]
+          },
+        ]
+      }
+      challenge_judges: {
+        Row: {
+          challenge_id: string
+          created_at: string
+          id: string
+          invited_by: string
+          judge_user_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          created_at?: string
+          id?: string
+          invited_by: string
+          judge_user_id: string
+          status?: string
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string
+          id?: string
+          invited_by?: string
+          judge_user_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_judges_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_results: {
+        Row: {
+          aggregate_score: number
+          challenge_id: string
+          created_at: string
+          decision: string
+          entry_id: string
+          id: string
+          published_at: string | null
+          rank: number
+        }
+        ComputedFields: never
+        Insert: {
+          aggregate_score: number
+          challenge_id: string
+          created_at?: string
+          decision: string
+          entry_id: string
+          id?: string
+          published_at?: string | null
+          rank: number
+        }
+        Update: {
+          aggregate_score?: number
+          challenge_id?: string
+          created_at?: string
+          decision?: string
+          entry_id?: string
+          id?: string
+          published_at?: string | null
+          rank?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_results_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_results_entry_id_challenge_id_fkey"
+            columns: ["entry_id", "challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_entries"
+            referencedColumns: ["id", "challenge_id"]
+          },
+        ]
+      }
+      challenge_rewards: {
+        Row: {
+          amount_minor: number | null
+          challenge_id: string
+          created_at: string
+          currency: string | null
+          description: string
+          entry_id: string
+          fulfilled_at: string | null
+          fulfilled_by: string | null
+          fulfillment_note: string | null
+          fulfillment_reference: string | null
+          id: string
+          personal_wallet_ledger_id: string | null
+          points: number | null
+          reward_type: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor?: number | null
+          challenge_id: string
+          created_at?: string
+          currency?: string | null
+          description?: string
+          entry_id: string
+          fulfilled_at?: string | null
+          fulfilled_by?: string | null
+          fulfillment_note?: string | null
+          fulfillment_reference?: string | null
+          id?: string
+          personal_wallet_ledger_id?: string | null
+          points?: number | null
+          reward_type: string
+          status?: string
+        }
+        Update: {
+          amount_minor?: number | null
+          challenge_id?: string
+          created_at?: string
+          currency?: string | null
+          description?: string
+          entry_id?: string
+          fulfilled_at?: string | null
+          fulfilled_by?: string | null
+          fulfillment_note?: string | null
+          fulfillment_reference?: string | null
+          id?: string
+          personal_wallet_ledger_id?: string | null
+          points?: number | null
+          reward_type?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_rewards_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_rewards_entry_id_challenge_id_fkey"
+            columns: ["entry_id", "challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_entries"
+            referencedColumns: ["id", "challenge_id"]
+          },
+          {
+            foreignKeyName: "challenge_rewards_personal_wallet_ledger_id_fkey"
+            columns: ["personal_wallet_ledger_id"]
+            isOneToOne: false
+            referencedRelation: "personal_wallet_ledger"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_scores: {
+        Row: {
+          feedback: string
+          id: string
+          judge_user_id: string
+          rubric: NonNullable<Json>
+          score: number
+          scored_at: string
+          submission_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feedback?: string
+          id?: string
+          judge_user_id: string
+          rubric?: NonNullable<Json>
+          score: number
+          scored_at?: string
+          submission_id: string
+        }
+        Update: {
+          feedback?: string
+          id?: string
+          judge_user_id?: string
+          rubric?: NonNullable<Json>
+          score?: number
+          scored_at?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_scores_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_submissions: {
+        Row: {
+          challenge_id: string
+          content_id: string | null
+          description: string
+          entry_id: string
+          id: string
+          status: string
+          submission_url: string | null
+          submitted_at: string
+          submitter_user_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          content_id?: string | null
+          description?: string
+          entry_id: string
+          id?: string
+          status?: string
+          submission_url?: string | null
+          submitted_at?: string
+          submitter_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          challenge_id?: string
+          content_id?: string | null
+          description?: string
+          entry_id?: string
+          id?: string
+          status?: string
+          submission_url?: string | null
+          submitted_at?: string
+          submitter_user_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_submissions_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_submissions_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_submissions_entry_id_challenge_id_fkey"
+            columns: ["entry_id", "challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_entries"
+            referencedColumns: ["id", "challenge_id"]
+          },
+        ]
+      }
+      challenges: {
+        Row: {
+          challenge_type: string
+          created_at: string
+          currency: string | null
+          description: string
+          ends_at: string | null
+          entry_limit: number | null
+          id: string
+          judging_ends_at: string | null
+          organizer_user_id: string
+          page_id: string | null
+          rules: NonNullable<Json>
+          slug: string
+          starts_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_type: string
+          created_at?: string
+          currency?: string | null
+          description?: string
+          ends_at?: string | null
+          entry_limit?: number | null
+          id?: string
+          judging_ends_at?: string | null
+          organizer_user_id: string
+          page_id?: string | null
+          rules?: NonNullable<Json>
+          slug: string
+          starts_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          challenge_type?: string
+          created_at?: string
+          currency?: string | null
+          description?: string
+          ends_at?: string | null
+          entry_limit?: number | null
+          id?: string
+          judging_ends_at?: string | null
+          organizer_user_id?: string
+          page_id?: string | null
+          rules?: NonNullable<Json>
+          slug?: string
+          starts_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenges_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenges_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["creator_page_id"]
+          },
+          {
+            foreignKeyName: "challenges_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["organizer_page_id"]
+          },
+        ]
+      }
       channels: {
         Row: {
           banner_url: string | null
@@ -806,46 +1312,6 @@ export type Database = {
           },
         ]
       }
-      email_provider_configs: {
-        Row: {
-          from_email: string
-          from_name: string
-          is_enabled: boolean
-          is_live: boolean
-          live_secret_ref: string | null
-          provider: string
-          reply_to: string | null
-          test_secret_ref: string | null
-          updated_at: string
-          updated_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          from_email: string
-          from_name: string
-          is_enabled?: boolean
-          is_live?: boolean
-          live_secret_ref?: string | null
-          provider: string
-          reply_to?: string | null
-          test_secret_ref?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          from_email?: string
-          from_name?: string
-          is_enabled?: boolean
-          is_live?: boolean
-          live_secret_ref?: string | null
-          provider?: string
-          reply_to?: string | null
-          test_secret_ref?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
-      }
       event_access_invites: {
         Row: {
           accepted_at: string | null
@@ -1320,6 +1786,45 @@ export type Database = {
           },
         ]
       }
+      event_split_rules: {
+        Row: {
+          beneficiary_id: string
+          beneficiary_kind: string
+          created_at: string
+          event_id: string
+          id: string
+          priority: number
+          split_bps: number
+        }
+        ComputedFields: never
+        Insert: {
+          beneficiary_id: string
+          beneficiary_kind: string
+          created_at?: string
+          event_id: string
+          id?: string
+          priority?: number
+          split_bps: number
+        }
+        Update: {
+          beneficiary_id?: string
+          beneficiary_kind?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          priority?: number
+          split_bps?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_split_rules_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_waitlist: {
         Row: {
           created_at: string
@@ -1352,6 +1857,89 @@ export type Database = {
             foreignKeyName: "event_waitlist_screening_id_fkey"
             columns: ["screening_id"]
             isOneToOne: false
+            referencedRelation: "screenings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          concurrency_policy: string
+          created_at: string
+          description: string | null
+          event_mode: Database["public"]["Enums"]["event_mode"]
+          gate_switched_at: string | null
+          geo_policy: NonNullable<Json>
+          id: string
+          legacy_live_stream_id: string | null
+          legacy_screening_id: string | null
+          max_concurrent_streams: number
+          playback_manifest: NonNullable<Json>
+          scheduled_at: string | null
+          slug: string | null
+          status: Database["public"]["Enums"]["event_lifecycle_status"]
+          title: string
+          updated_at: string
+          vod_ready_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          concurrency_policy?: string
+          created_at?: string
+          description?: string | null
+          event_mode?: Database["public"]["Enums"]["event_mode"]
+          gate_switched_at?: string | null
+          geo_policy?: NonNullable<Json>
+          id?: string
+          legacy_live_stream_id?: string | null
+          legacy_screening_id?: string | null
+          max_concurrent_streams?: number
+          playback_manifest?: NonNullable<Json>
+          scheduled_at?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["event_lifecycle_status"]
+          title: string
+          updated_at?: string
+          vod_ready_at?: string | null
+        }
+        Update: {
+          concurrency_policy?: string
+          created_at?: string
+          description?: string | null
+          event_mode?: Database["public"]["Enums"]["event_mode"]
+          gate_switched_at?: string | null
+          geo_policy?: NonNullable<Json>
+          id?: string
+          legacy_live_stream_id?: string | null
+          legacy_screening_id?: string | null
+          max_concurrent_streams?: number
+          playback_manifest?: NonNullable<Json>
+          scheduled_at?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["event_lifecycle_status"]
+          title?: string
+          updated_at?: string
+          vod_ready_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_legacy_live_stream_id_fkey"
+            columns: ["legacy_live_stream_id"]
+            isOneToOne: true
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_legacy_screening_id_fkey"
+            columns: ["legacy_screening_id"]
+            isOneToOne: true
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_legacy_screening_id_fkey"
+            columns: ["legacy_screening_id"]
+            isOneToOne: true
             referencedRelation: "screenings"
             referencedColumns: ["id"]
           },
@@ -1549,6 +2137,53 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      follows: {
+        Row: {
+          created_at: string
+          creator_user_id: string | null
+          follower_user_id: string
+          id: string
+          page_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator_user_id?: string | null
+          follower_user_id: string
+          id?: string
+          page_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          creator_user_id?: string | null
+          follower_user_id?: string
+          id?: string
+          page_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follows_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follows_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["creator_page_id"]
+          },
+          {
+            foreignKeyName: "follows_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["organizer_page_id"]
           },
         ]
       }
@@ -1827,6 +2462,223 @@ export type Database = {
         }
         Relationships: []
       }
+      ledger_accounts: {
+        Row: {
+          account_code: string
+          account_kind: string
+          created_at: string
+          currency: string
+          event_id: string | null
+          id: string
+          owner_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_code: string
+          account_kind: string
+          created_at?: string
+          currency: string
+          event_id?: string | null
+          id?: string
+          owner_id?: string | null
+        }
+        Update: {
+          account_code?: string
+          account_kind?: string
+          created_at?: string
+          currency?: string
+          event_id?: string | null
+          id?: string
+          owner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_accounts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ledger_entries: {
+        Row: {
+          created_at: string
+          currency: string
+          description: string | null
+          entry_kind: string
+          id: string
+          idempotency_key: string
+          payment_intent_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency: string
+          description?: string | null
+          entry_kind: string
+          id?: string
+          idempotency_key: string
+          payment_intent_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          description?: string | null
+          entry_kind?: string
+          id?: string
+          idempotency_key?: string
+          payment_intent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_payment_intent_id_fkey"
+            columns: ["payment_intent_id"]
+            isOneToOne: false
+            referencedRelation: "payment_intents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ledger_postings: {
+        Row: {
+          account_id: string
+          amount_minor: number
+          created_at: string
+          entry_id: string
+          id: string
+          side: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          amount_minor: number
+          created_at?: string
+          entry_id: string
+          id?: string
+          side: string
+        }
+        Update: {
+          account_id?: string
+          amount_minor?: number
+          created_at?: string
+          entry_id?: string
+          id?: string
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_postings_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "ledger_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ledger_postings_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "ledger_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_broadcast_sessions: {
+        Row: {
+          created_at: string
+          created_by: string
+          creator_id: string
+          description: string | null
+          ended_at: string | null
+          gate_switched_at: string | null
+          health_snapshot: NonNullable<Json>
+          id: string
+          lifecycle_state: string
+          live_stream_id: string | null
+          room_id: string
+          screening_id: string | null
+          session_mode: string
+          sfu_node_id: string | null
+          sfu_ready_at: string | null
+          started_at: string | null
+          studio_account_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          creator_id: string
+          description?: string | null
+          ended_at?: string | null
+          gate_switched_at?: string | null
+          health_snapshot?: NonNullable<Json>
+          id?: string
+          lifecycle_state?: string
+          live_stream_id?: string | null
+          room_id?: string
+          screening_id?: string | null
+          session_mode: string
+          sfu_node_id?: string | null
+          sfu_ready_at?: string | null
+          started_at?: string | null
+          studio_account_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          creator_id?: string
+          description?: string | null
+          ended_at?: string | null
+          gate_switched_at?: string | null
+          health_snapshot?: NonNullable<Json>
+          id?: string
+          lifecycle_state?: string
+          live_stream_id?: string | null
+          room_id?: string
+          screening_id?: string | null
+          session_mode?: string
+          sfu_node_id?: string | null
+          sfu_ready_at?: string | null
+          started_at?: string | null
+          studio_account_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_broadcast_sessions_live_stream_id_fkey"
+            columns: ["live_stream_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_broadcast_sessions_screening_id_fkey"
+            columns: ["screening_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_broadcast_sessions_screening_id_fkey"
+            columns: ["screening_id"]
+            isOneToOne: false
+            referencedRelation: "screenings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_broadcast_sessions_studio_account_id_fkey"
+            columns: ["studio_account_id"]
+            isOneToOne: false
+            referencedRelation: "studio_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_payment_orders: {
         Row: {
           amount_major: number | null
@@ -1997,6 +2849,87 @@ export type Database = {
             columns: ["screening_id"]
             isOneToOne: false
             referencedRelation: "screenings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_sfu_attestation_nonces: {
+        Row: {
+          created_at: string
+          expires_at: string
+          node_id: string
+          nonce: string
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          node_id: string
+          nonce: string
+          session_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          node_id?: string
+          nonce?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_sfu_attestation_nonces_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "live_broadcast_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_signaling_tokens: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          participant_role: string
+          revoked_at: string | null
+          room_id: string
+          session_id: string
+          subject_id: string
+          token_jti: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          participant_role: string
+          revoked_at?: string | null
+          room_id: string
+          session_id: string
+          subject_id: string
+          token_jti: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          participant_role?: string
+          revoked_at?: string | null
+          room_id?: string
+          session_id?: string
+          subject_id?: string
+          token_jti?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_signaling_tokens_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "live_broadcast_sessions"
             referencedColumns: ["id"]
           },
         ]
@@ -2179,6 +3112,8 @@ export type Database = {
       }
       loyalty_points: {
         Row: {
+          challenge_reward_id: string | null
+          challenge_reward_reversal_id: string | null
           created_at: string
           id: string
           points: number
@@ -2188,6 +3123,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          challenge_reward_id?: string | null
+          challenge_reward_reversal_id?: string | null
           created_at?: string
           id?: string
           points: number
@@ -2196,6 +3133,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          challenge_reward_id?: string | null
+          challenge_reward_reversal_id?: string | null
           created_at?: string
           id?: string
           points?: number
@@ -2204,6 +3143,20 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "loyalty_points_challenge_reward_id_fkey"
+            columns: ["challenge_reward_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_rewards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_points_challenge_reward_reversal_id_fkey"
+            columns: ["challenge_reward_reversal_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_rewards"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "loyalty_points_ticket_id_fkey"
             columns: ["ticket_id"]
@@ -2397,92 +3350,471 @@ export type Database = {
           },
         ]
       }
-      payment_gateways: {
+      page_invitations: {
         Row: {
+          accepted_at: string | null
           created_at: string
-          gateway_name: string
+          expires_at: string
           id: string
-          is_enabled: boolean | null
-          is_live: boolean | null
-          live_public_key: string | null
-          live_secret_key: string | null
-          settings: Json | null
-          tenant_id: string
-          test_public_key: string | null
-          test_secret_key: string | null
-          updated_at: string
-          webhook_secret: string | null
+          invited_by: string
+          invitee_user_id: string
+          page_id: string
+          revoked_at: string | null
+          role: string
+          status: string
         }
         ComputedFields: never
         Insert: {
+          accepted_at?: string | null
           created_at?: string
-          gateway_name: string
+          expires_at?: string
           id?: string
-          is_enabled?: boolean | null
-          is_live?: boolean | null
-          live_public_key?: string | null
-          live_secret_key?: string | null
-          settings?: Json | null
-          tenant_id: string
-          test_public_key?: string | null
-          test_secret_key?: string | null
-          updated_at?: string
-          webhook_secret?: string | null
+          invited_by: string
+          invitee_user_id: string
+          page_id: string
+          revoked_at?: string | null
+          role: string
+          status?: string
         }
         Update: {
+          accepted_at?: string | null
           created_at?: string
-          gateway_name?: string
+          expires_at?: string
           id?: string
-          is_enabled?: boolean | null
-          is_live?: boolean | null
-          live_public_key?: string | null
-          live_secret_key?: string | null
-          settings?: Json | null
-          tenant_id?: string
-          test_public_key?: string | null
-          test_secret_key?: string | null
+          invited_by?: string
+          invitee_user_id?: string
+          page_id?: string
+          revoked_at?: string | null
+          role?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_invitations_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_invitations_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["creator_page_id"]
+          },
+          {
+            foreignKeyName: "page_invitations_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["organizer_page_id"]
+          },
+        ]
+      }
+      page_members: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          id: string
+          page_id: string
+          revoked_at: string | null
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          page_id: string
+          revoked_at?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          page_id?: string
+          revoked_at?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_members_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_members_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["creator_page_id"]
+          },
+          {
+            foreignKeyName: "page_members_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["organizer_page_id"]
+          },
+        ]
+      }
+      page_storefronts: {
+        Row: {
+          business_verification_id: string | null
+          contact_email: string | null
+          created_at: string
+          is_published: boolean
+          legal_seller_name: string | null
+          page_id: string
+          return_policy: string | null
+          terms_of_sale: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_verification_id?: string | null
+          contact_email?: string | null
+          created_at?: string
+          is_published?: boolean
+          legal_seller_name?: string | null
+          page_id: string
+          return_policy?: string | null
+          terms_of_sale?: string | null
           updated_at?: string
-          webhook_secret?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          business_verification_id?: string | null
+          contact_email?: string | null
+          created_at?: string
+          is_published?: boolean
+          legal_seller_name?: string | null
+          page_id?: string
+          return_policy?: string | null
+          terms_of_sale?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_storefronts_business_verification_id_fkey"
+            columns: ["business_verification_id"]
+            isOneToOne: false
+            referencedRelation: "business_verifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_storefronts_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: true
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_storefronts_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: true
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["creator_page_id"]
+          },
+          {
+            foreignKeyName: "page_storefronts_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: true
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["organizer_page_id"]
+          },
+        ]
+      }
+      page_verification_requests: {
+        Row: {
+          business_verification_id: string
+          created_at: string
+          id: string
+          page_id: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewer_id: string | null
+          status: string
+          submitted_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_verification_id: string
+          created_at?: string
+          id?: string
+          page_id: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          status?: string
+          submitted_by: string
+        }
+        Update: {
+          business_verification_id?: string
+          created_at?: string
+          id?: string
+          page_id?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          status?: string
+          submitted_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_verification_requests_business_verification_id_fkey"
+            columns: ["business_verification_id"]
+            isOneToOne: false
+            referencedRelation: "business_verifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_verification_requests_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_verification_requests_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_content_catalog"
+            referencedColumns: ["creator_page_id"]
+          },
+          {
+            foreignKeyName: "page_verification_requests_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["organizer_page_id"]
+          },
+        ]
+      }
+      pages: {
+        Row: {
+          archived_at: string | null
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          display_name: string
+          handle: string
+          id: string
+          logo_url: string | null
+          owner_user_id: string
+          page_type: string
+          studio_account_id: string | null
+          updated_at: string
+          verification: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          display_name: string
+          handle: string
+          id?: string
+          logo_url?: string | null
+          owner_user_id: string
+          page_type: string
+          studio_account_id?: string | null
+          updated_at?: string
+          verification?: string
+          visibility?: string
+        }
+        Update: {
+          archived_at?: string | null
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          display_name?: string
+          handle?: string
+          id?: string
+          logo_url?: string | null
+          owner_user_id?: string
+          page_type?: string
+          studio_account_id?: string | null
+          updated_at?: string
+          verification?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pages_studio_account_id_fkey"
+            columns: ["studio_account_id"]
+            isOneToOne: true
+            referencedRelation: "studio_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_intents: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          currency: string
+          event_id: string | null
+          id: string
+          idempotency_key: string
+          provider_key: string | null
+          provider_reference: string | null
+          settled_at: string | null
+          source_id: string
+          source_kind: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          currency: string
+          event_id?: string | null
+          id?: string
+          idempotency_key: string
+          provider_key?: string | null
+          provider_reference?: string | null
+          settled_at?: string | null
+          source_id: string
+          source_kind: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          currency?: string
+          event_id?: string | null
+          id?: string
+          idempotency_key?: string
+          provider_key?: string | null
+          provider_reference?: string | null
+          settled_at?: string | null
+          source_id?: string
+          source_kind?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_intents_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_provider_public_catalog: {
+        Row: {
+          display_name: string
+          enabled: boolean
+          priority: number
+          provider_key: string
+          supported_currencies: string[]
+          supported_regions: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name: string
+          enabled?: boolean
+          priority?: number
+          provider_key: string
+          supported_currencies?: string[]
+          supported_regions?: string[]
+          updated_at?: string
+        }
+        Update: {
+          display_name?: string
+          enabled?: boolean
+          priority?: number
+          provider_key?: string
+          supported_currencies?: string[]
+          supported_regions?: string[]
+          updated_at?: string
         }
         Relationships: []
       }
-      payment_provider_configs: {
+      payment_reconciliation_jobs: {
         Row: {
-          is_enabled: boolean
-          is_live: boolean
-          live_public_key: string | null
-          live_secret_ref: string | null
-          provider: string
-          test_public_key: string | null
-          test_secret_ref: string | null
+          attempts: number
+          available_at: string
+          completed_at: string | null
+          created_at: string
+          expected_amount_minor: number
+          expected_currency: string
+          id: string
+          last_error_at: string | null
+          last_error_code: string | null
+          lease_expires_at: string | null
+          lease_token: string | null
+          max_attempts: number
+          payment_mode: string
+          payment_reference: string
+          provider_key: string
+          provider_status: string | null
+          provider_transaction_id: string | null
+          reason: string
+          status: string
           updated_at: string
-          updated_by: string | null
-          webhook_secret_ref: string | null
         }
         ComputedFields: never
         Insert: {
-          is_enabled?: boolean
-          is_live?: boolean
-          live_public_key?: string | null
-          live_secret_ref?: string | null
-          provider: string
-          test_public_key?: string | null
-          test_secret_ref?: string | null
+          attempts?: number
+          available_at?: string
+          completed_at?: string | null
+          created_at?: string
+          expected_amount_minor: number
+          expected_currency: string
+          id?: string
+          last_error_at?: string | null
+          last_error_code?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          max_attempts?: number
+          payment_mode: string
+          payment_reference: string
+          provider_key: string
+          provider_status?: string | null
+          provider_transaction_id?: string | null
+          reason: string
+          status?: string
           updated_at?: string
-          updated_by?: string | null
-          webhook_secret_ref?: string | null
         }
         Update: {
-          is_enabled?: boolean
-          is_live?: boolean
-          live_public_key?: string | null
-          live_secret_ref?: string | null
-          provider?: string
-          test_public_key?: string | null
-          test_secret_ref?: string | null
+          attempts?: number
+          available_at?: string
+          completed_at?: string | null
+          created_at?: string
+          expected_amount_minor?: number
+          expected_currency?: string
+          id?: string
+          last_error_at?: string | null
+          last_error_code?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          max_attempts?: number
+          payment_mode?: string
+          payment_reference?: string
+          provider_key?: string
+          provider_status?: string | null
+          provider_transaction_id?: string | null
+          reason?: string
+          status?: string
           updated_at?: string
-          updated_by?: string | null
-          webhook_secret_ref?: string | null
         }
         Relationships: []
       }
@@ -2589,6 +3921,52 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_webhook_events: {
+        Row: {
+          attempt_count: number
+          event_key: string
+          event_type: string
+          id: string
+          last_error_code: string | null
+          lease_expires_at: string
+          payload_sha256: string
+          payment_reference: string
+          processed_at: string | null
+          provider_key: string
+          received_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          event_key: string
+          event_type: string
+          id?: string
+          last_error_code?: string | null
+          lease_expires_at?: string
+          payload_sha256: string
+          payment_reference: string
+          processed_at?: string | null
+          provider_key: string
+          received_at?: string
+          status?: string
+        }
+        Update: {
+          attempt_count?: number
+          event_key?: string
+          event_type?: string
+          id?: string
+          last_error_code?: string | null
+          lease_expires_at?: string
+          payload_sha256?: string
+          payment_reference?: string
+          processed_at?: string | null
+          provider_key?: string
+          received_at?: string
+          status?: string
+        }
+        Relationships: []
       }
       payments: {
         Row: {
@@ -2803,6 +4181,7 @@ export type Database = {
         Row: {
           brand_config: NonNullable<Json>
           brand_key: string
+          id: string
           is_public: boolean
           updated_at: string
           updated_by: string | null
@@ -2812,6 +4191,7 @@ export type Database = {
         Insert: {
           brand_config: NonNullable<Json>
           brand_key: string
+          id?: string
           is_public?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -2820,10 +4200,36 @@ export type Database = {
         Update: {
           brand_config?: NonNullable<Json>
           brand_key?: string
+          id?: string
           is_public?: boolean
           updated_at?: string
           updated_by?: string | null
           version?: number
+        }
+        Relationships: []
+      }
+      platform_capabilities: {
+        Row: {
+          capability_key: string
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          capability_key: string
+          created_at?: string
+          description: string
+          id?: string
+          is_active?: boolean
+        }
+        Update: {
+          capability_key?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
         }
         Relationships: []
       }
@@ -3034,6 +4440,39 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_role_capabilities: {
+        Row: {
+          capability_id: string
+          created_at: string
+          granted_by: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          capability_id: string
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          capability_id?: string
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_role_capabilities_capability_id_fkey"
+            columns: ["capability_id"]
+            isOneToOne: false
+            referencedRelation: "platform_capabilities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_security_alerts: {
         Row: {
           actor_id: string | null
@@ -3122,6 +4561,55 @@ export type Database = {
           setting_key?: string
           setting_value?: NonNullable<Json>
           updated_at?: string
+        }
+        Relationships: []
+      }
+      platform_test_environments: {
+        Row: {
+          created_at: string
+          git_ref: string
+          id: string
+          is_active: boolean
+          name: string
+          oidc_audience: string
+          repository: string
+          secret_refs: NonNullable<Json>
+          supabase_url: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+          workflow_ref: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          git_ref: string
+          id?: string
+          is_active?: boolean
+          name: string
+          oidc_audience: string
+          repository: string
+          secret_refs?: NonNullable<Json>
+          supabase_url: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+          workflow_ref: string
+        }
+        Update: {
+          created_at?: string
+          git_ref?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          oidc_audience?: string
+          repository?: string
+          secret_refs?: NonNullable<Json>
+          supabase_url?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+          workflow_ref?: string
         }
         Relationships: []
       }
@@ -3320,6 +4808,131 @@ export type Database = {
           },
           {
             foreignKeyName: "promo_codes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_delivery_attempts: {
+        Row: {
+          attempts: number
+          created_at: string
+          device_id: string
+          id: string
+          idempotency_key: string
+          last_error: string | null
+          outbox_id: string
+          provider_key: string | null
+          provider_message_id: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          device_id: string
+          id?: string
+          idempotency_key: string
+          last_error?: string | null
+          outbox_id: string
+          provider_key?: string | null
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          device_id?: string
+          id?: string
+          idempotency_key?: string
+          last_error?: string | null
+          outbox_id?: string
+          provider_key?: string | null
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_delivery_attempts_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "user_push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_delivery_attempts_outbox_id_fkey"
+            columns: ["outbox_id"]
+            isOneToOne: false
+            referencedRelation: "push_delivery_outbox"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_delivery_outbox: {
+        Row: {
+          attempts: number
+          available_at: string
+          created_at: string
+          event_notification_id: string
+          id: string
+          idempotency_key: string
+          last_error: string | null
+          payload: NonNullable<Json>
+          recipient_user_id: string
+          sent_at: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          event_notification_id: string
+          id?: string
+          idempotency_key: string
+          last_error?: string | null
+          payload: NonNullable<Json>
+          recipient_user_id: string
+          sent_at?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          event_notification_id?: string
+          id?: string
+          idempotency_key?: string
+          last_error?: string | null
+          payload?: NonNullable<Json>
+          recipient_user_id?: string
+          sent_at?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_delivery_outbox_event_notification_id_fkey"
+            columns: ["event_notification_id"]
+            isOneToOne: false
+            referencedRelation: "event_notification_outbox"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_delivery_outbox_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -3883,6 +5496,13 @@ export type Database = {
             foreignKeyName: "screening_seat_reservations_seat_id_fkey"
             columns: ["seat_id"]
             isOneToOne: false
+            referencedRelation: "public_screening_seats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "screening_seat_reservations_seat_id_fkey"
+            columns: ["seat_id"]
+            isOneToOne: false
             referencedRelation: "screening_seats"
             referencedColumns: ["id"]
           },
@@ -4316,14 +5936,17 @@ export type Database = {
         Row: {
           base_url: string | null
           capability: string
+          config_public: NonNullable<Json>
           created_at: string
           credential_secret_ref: string | null
+          display_name: string | null
           enabled: boolean
           endpoints: NonNullable<Json>
           health_checked_at: string | null
           health_error: string | null
           health_status: string
           id: string
+          is_default: boolean
           is_live: boolean
           live_credential_secret_ref: string | null
           live_webhook_secret_ref: string | null
@@ -4331,6 +5954,8 @@ export type Database = {
           provider_key: string
           removed_at: string | null
           settings: NonNullable<Json>
+          supported_currencies: string[]
+          supported_regions: string[]
           test_credential_secret_ref: string | null
           test_webhook_secret_ref: string | null
           updated_at: string
@@ -4341,14 +5966,17 @@ export type Database = {
         Insert: {
           base_url?: string | null
           capability: string
+          config_public?: NonNullable<Json>
           created_at?: string
           credential_secret_ref?: string | null
+          display_name?: string | null
           enabled?: boolean
           endpoints?: NonNullable<Json>
           health_checked_at?: string | null
           health_error?: string | null
           health_status?: string
           id?: string
+          is_default?: boolean
           is_live?: boolean
           live_credential_secret_ref?: string | null
           live_webhook_secret_ref?: string | null
@@ -4356,6 +5984,8 @@ export type Database = {
           provider_key: string
           removed_at?: string | null
           settings?: NonNullable<Json>
+          supported_currencies?: string[]
+          supported_regions?: string[]
           test_credential_secret_ref?: string | null
           test_webhook_secret_ref?: string | null
           updated_at?: string
@@ -4365,14 +5995,17 @@ export type Database = {
         Update: {
           base_url?: string | null
           capability?: string
+          config_public?: NonNullable<Json>
           created_at?: string
           credential_secret_ref?: string | null
+          display_name?: string | null
           enabled?: boolean
           endpoints?: NonNullable<Json>
           health_checked_at?: string | null
           health_error?: string | null
           health_status?: string
           id?: string
+          is_default?: boolean
           is_live?: boolean
           live_credential_secret_ref?: string | null
           live_webhook_secret_ref?: string | null
@@ -4380,6 +6013,8 @@ export type Database = {
           provider_key?: string
           removed_at?: string | null
           settings?: NonNullable<Json>
+          supported_currencies?: string[]
+          supported_regions?: string[]
           test_credential_secret_ref?: string | null
           test_webhook_secret_ref?: string | null
           updated_at?: string
@@ -5183,6 +6818,57 @@ export type Database = {
         }
         Relationships: []
       }
+      ticket_tiers: {
+        Row: {
+          amount_minor: number
+          capacity: number | null
+          created_at: string
+          currency: string
+          event_id: string
+          id: string
+          metadata: NonNullable<Json>
+          name: string
+          sales_end_at: string | null
+          sales_start_at: string | null
+          tier_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          capacity?: number | null
+          created_at?: string
+          currency: string
+          event_id: string
+          id?: string
+          metadata?: NonNullable<Json>
+          name: string
+          sales_end_at?: string | null
+          sales_start_at?: string | null
+          tier_key: string
+        }
+        Update: {
+          amount_minor?: number
+          capacity?: number | null
+          created_at?: string
+          currency?: string
+          event_id?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          name?: string
+          sales_end_at?: string | null
+          sales_start_at?: string | null
+          tier_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_tiers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tickets: {
         Row: {
           active_session_expires_at: string | null
@@ -5317,6 +7003,49 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_push_devices: {
+        Row: {
+          created_at: string
+          device_id: string
+          enabled: boolean
+          id: string
+          last_seen_at: string
+          platform: string
+          revoked_at: string | null
+          token: string
+          token_hash: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          enabled?: boolean
+          id?: string
+          last_seen_at?: string
+          platform: string
+          revoked_at?: string | null
+          token: string
+          token_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          enabled?: boolean
+          id?: string
+          last_seen_at?: string
+          platform?: string
+          revoked_at?: string | null
+          token?: string
+          token_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
@@ -5796,9 +7525,39 @@ export type Database = {
       }
     }
     Views: {
+      public_active_payment_providers: {
+        Row: {
+          display_name: string | null
+          priority: number | null
+          provider_key: string | null
+          supported_currencies: string[] | null
+          supported_regions: string[] | null
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string | null
+          priority?: number | null
+          provider_key?: string | null
+          supported_currencies?: string[] | null
+          supported_regions?: string[] | null
+        }
+        Update: {
+          display_name?: string | null
+          priority?: number | null
+          provider_key?: string | null
+          supported_currencies?: string[] | null
+          supported_regions?: string[] | null
+        }
+        Relationships: []
+      }
       public_content_catalog: {
         Row: {
           created_at: string | null
+          creator_display_name: string | null
+          creator_logo_url: string | null
+          creator_page_handle: string | null
+          creator_page_id: string | null
+          creator_user_id: string | null
           description: string | null
           duration: number | null
           genres: string[] | null
@@ -5810,31 +7569,39 @@ export type Database = {
           type: Database["public"]["Enums"]["content_type"] | null
         }
         ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          duration?: number | null
-          genres?: string[] | null
-          id?: string | null
-          poster_url?: string | null
-          release_date?: string | null
-          title?: string | null
-          trailer_url?: string | null
-          type?: Database["public"]["Enums"]["content_type"] | null
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          duration?: number | null
-          genres?: string[] | null
-          id?: string | null
-          poster_url?: string | null
-          release_date?: string | null
-          title?: string | null
-          trailer_url?: string | null
-          type?: Database["public"]["Enums"]["content_type"] | null
-        }
         Relationships: []
+      }
+      public_screening_seats: {
+        Row: {
+          availability_status: string | null
+          id: string | null
+          is_available: boolean | null
+          is_enabled: boolean | null
+          position_x: number | null
+          position_y: number | null
+          price_tier: string | null
+          row_label: string | null
+          screening_id: string | null
+          seat_label: string | null
+          section: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "screening_seats_screening_id_fkey"
+            columns: ["screening_id"]
+            isOneToOne: false
+            referencedRelation: "public_screenings_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "screening_seats_screening_id_fkey"
+            columns: ["screening_id"]
+            isOneToOne: false
+            referencedRelation: "screenings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       public_screenings_catalog: {
         Row: {
@@ -5869,6 +7636,11 @@ export type Database = {
           live_replay_ready_at: string | null
           live_started_at: string | null
           location_pricing: Json | null
+          organizer_display_name: string | null
+          organizer_logo_url: string | null
+          organizer_page_handle: string | null
+          organizer_page_id: string | null
+          organizer_user_id: string | null
           poster_url: string | null
           presale_enabled: boolean | null
           refund_policy: string | null
@@ -5891,112 +7663,6 @@ export type Database = {
           updated_at: string | null
         }
         ComputedFields: never
-        Insert: {
-          access_model?: string | null
-          age_rating?: string | null
-          allowed_countries?: string[] | null
-          banner_url?: string | null
-          base_currency?: string | null
-          base_price?: number | null
-          blocked_countries?: string[] | null
-          cancelled_at?: string | null
-          cast_crew?: Json | null
-          content_id?: string | null
-          created_at?: string | null
-          description?: string | null
-          duration?: number | null
-          early_bird_capacity?: number | null
-          early_bird_currency?: string | null
-          early_bird_ends_at?: string | null
-          early_bird_price?: number | null
-          event_timezone?: string | null
-          event_type?: string | null
-          event_visibility?: string | null
-          gallery_images?: string[] | null
-          id?: string | null
-          invite_only?: boolean | null
-          lifecycle?: string | null
-          live_ended_at?: string | null
-          live_price_ngn?: number | null
-          live_price_usd?: number | null
-          live_recording_status?: string | null
-          live_replay_ready_at?: string | null
-          live_started_at?: string | null
-          location_pricing?: Json | null
-          poster_url?: string | null
-          presale_enabled?: boolean | null
-          refund_policy?: string | null
-          release_access_at?: string | null
-          release_date?: string | null
-          replay_access_hours?: number | null
-          replay_access_model?: string | null
-          replay_base_price?: number | null
-          replay_price_ngn?: number | null
-          replay_price_usd?: number | null
-          review_count?: number | null
-          sales_close_at?: string | null
-          sales_open_at?: string | null
-          screening_date?: string | null
-          slug?: string | null
-          star_rating?: number | null
-          status?: string | null
-          title?: string | null
-          trailer_url?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          access_model?: string | null
-          age_rating?: string | null
-          allowed_countries?: string[] | null
-          banner_url?: string | null
-          base_currency?: string | null
-          base_price?: number | null
-          blocked_countries?: string[] | null
-          cancelled_at?: string | null
-          cast_crew?: Json | null
-          content_id?: string | null
-          created_at?: string | null
-          description?: string | null
-          duration?: number | null
-          early_bird_capacity?: number | null
-          early_bird_currency?: string | null
-          early_bird_ends_at?: string | null
-          early_bird_price?: number | null
-          event_timezone?: string | null
-          event_type?: string | null
-          event_visibility?: string | null
-          gallery_images?: string[] | null
-          id?: string | null
-          invite_only?: boolean | null
-          lifecycle?: string | null
-          live_ended_at?: string | null
-          live_price_ngn?: number | null
-          live_price_usd?: number | null
-          live_recording_status?: string | null
-          live_replay_ready_at?: string | null
-          live_started_at?: string | null
-          location_pricing?: Json | null
-          poster_url?: string | null
-          presale_enabled?: boolean | null
-          refund_policy?: string | null
-          release_access_at?: string | null
-          release_date?: string | null
-          replay_access_hours?: number | null
-          replay_access_model?: string | null
-          replay_base_price?: number | null
-          replay_price_ngn?: number | null
-          replay_price_usd?: number | null
-          review_count?: number | null
-          sales_close_at?: string | null
-          sales_open_at?: string | null
-          screening_date?: string | null
-          slug?: string | null
-          star_rating?: number | null
-          status?: string | null
-          title?: string | null
-          trailer_url?: string | null
-          updated_at?: string | null
-        }
         Relationships: []
       }
       user_ticket_entitlements: {
@@ -6024,6 +7690,10 @@ export type Database = {
       }
     }
     Functions: {
+      accept_page_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: Json
+      }
       accept_studio_invitation: {
         Args: { p_email: string; p_invitation_id: string; p_user_id: string }
         Returns: Json
@@ -6121,6 +7791,18 @@ export type Database = {
           user_count: number
         }[]
       }
+      admin_set_payment_provider_routing: {
+        Args: {
+          p_config_public: Json
+          p_display_name: string
+          p_is_default?: boolean
+          p_priority: number
+          p_provider_key: string
+          p_supported_currencies: string[]
+          p_supported_regions: string[]
+        }
+        Returns: Json
+      }
       admin_set_tenant_status: {
         Args: { p_is_active: boolean; p_tenant_id: string }
         Returns: boolean
@@ -6184,6 +7866,10 @@ export type Database = {
           session_id: string
           ticket_id: string
         }[]
+      }
+      cancel_my_subscription: {
+        Args: { p_subscription_id: string }
+        Returns: Json
       }
       cast_screening_poll_vote: {
         Args: { p_option_id: string; p_poll_id: string }
@@ -6262,6 +7948,44 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      claim_payment_reconciliation_jobs: {
+        Args: { p_lease_seconds?: number; p_limit?: number }
+        Returns: Json
+      }
+      claim_payment_webhook_event: {
+        Args: {
+          p_event_key: string
+          p_event_type: string
+          p_payload_sha256: string
+          p_payment_reference: string
+          p_provider_key: string
+        }
+        Returns: Json
+      }
+      claim_push_delivery_outbox: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempts: number
+          available_at: string
+          created_at: string
+          event_notification_id: string
+          id: string
+          idempotency_key: string
+          last_error: string | null
+          payload: NonNullable<Json>
+          recipient_user_id: string
+          sent_at: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "push_delivery_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       complete_event_contribution: {
         Args: {
           p_amount_minor: number
@@ -6300,8 +8024,35 @@ export type Database = {
             }
             Returns: Json
           }
+      complete_payment_reconciliation_job: {
+        Args: {
+          p_job_id: string
+          p_lease_token: string
+          p_outcome: string
+          p_provider_status: string
+          p_provider_transaction_id: string
+        }
+        Returns: boolean
+      }
       complete_payment_refund: {
         Args: { p_provider_refund_id: string; p_refund_id: string }
+        Returns: Json
+      }
+      complete_payment_webhook_event: {
+        Args: {
+          p_event_key: string
+          p_payload_sha256: string
+          p_provider_key: string
+        }
+        Returns: boolean
+      }
+      complete_withdrawal_payout: {
+        Args: {
+          p_processor_id: string
+          p_provider_key: string
+          p_provider_reference: string
+          p_request_id: string
+        }
         Returns: Json
       }
       confirm_event_delivery: {
@@ -6373,6 +8124,20 @@ export type Database = {
         }
         Returns: string
       }
+      create_page_invitation: {
+        Args: { p_invitee_user_id: string; p_page_id: string; p_role: string }
+        Returns: Json
+      }
+      create_platform_branding: {
+        Args: {
+          p_actor_id: string
+          p_brand_config: Json
+          p_brand_key: string
+          p_is_public: boolean
+          p_reason: string
+        }
+        Returns: Json
+      }
       create_support_chat: { Args: Record<PropertyKey, never>; Returns: Json }
       credit_personal_wallet_topup: {
         Args: {
@@ -6383,13 +8148,76 @@ export type Database = {
         }
         Returns: Json
       }
+      delete_platform_branding: {
+        Args: {
+          p_actor_id: string
+          p_brand_key: string
+          p_expected_version: number
+          p_reason: string
+        }
+        Returns: Json
+      }
       enqueue_event_cancellation_notifications: {
         Args: { p_screening_id: string }
         Returns: number
       }
+      enqueue_payment_reconciliation_job: {
+        Args: {
+          p_expected_amount_minor: number
+          p_expected_currency: string
+          p_payment_mode: string
+          p_payment_reference: string
+          p_provider_key: string
+          p_reason: string
+        }
+        Returns: string
+      }
       escalate_breached_support_tickets: {
         Args: { p_limit?: number }
         Returns: number
+      }
+      fail_payment_reconciliation_job: {
+        Args: {
+          p_error_code: string
+          p_job_id: string
+          p_lease_token: string
+          p_retry_after_seconds?: number
+        }
+        Returns: string
+      }
+      fail_payment_webhook_event: {
+        Args: {
+          p_error_code?: string
+          p_event_key: string
+          p_payload_sha256: string
+          p_provider_key: string
+        }
+        Returns: boolean
+      }
+      fail_withdrawal_payout: {
+        Args: {
+          p_failure_reason: string
+          p_processor_id: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
+      fn_settle_payment_intent_split: {
+        Args: { p_idempotency_key: string; p_payment_intent_id: string }
+        Returns: string
+      }
+      fulfill_challenge_non_wallet_reward: {
+        Args: {
+          p_fulfilled_by: string
+          p_fulfillment_note?: string
+          p_fulfillment_reference?: string
+          p_reward_id: string
+        }
+        Returns: Json
+      }
+      fulfill_challenge_wallet_reward: {
+        Args: { p_reward_id: string }
+        Returns: Json
       }
       get_business_verification_material: {
         Args: { p_verification_id: string }
@@ -6592,6 +8420,14 @@ export type Database = {
           webhook_secret: string
         }[]
       }
+      get_platform_ci_environment: {
+        Args: {
+          p_git_ref: string
+          p_repository: string
+          p_workflow_ref: string
+        }
+        Returns: Json
+      }
       get_platform_release_assignment: {
         Args: { p_release_key: string; p_subject_id: string }
         Returns: {
@@ -6636,6 +8472,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      has_active_page_role: {
+        Args: { p_page_id: string; p_roles: string[] }
+        Returns: boolean
+      }
+      has_platform_capability: {
+        Args: { p_actor_id: string; p_capability_key: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -6651,8 +8495,112 @@ export type Database = {
       is_approved_creator: { Args: { p_user_id: string }; Returns: boolean }
       is_filmmaker: { Args: { _user_id: string }; Returns: boolean }
       is_kyc_verified: { Args: { _user_id: string }; Returns: boolean }
+      is_screening_seat_available: {
+        Args: { p_screening_id: string; p_seat_id: string }
+        Returns: boolean
+      }
       is_studio_member: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      list_my_page_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      list_page_team: { Args: { p_page_id: string }; Returns: Json }
+      live_attest_sfu_ready: {
+        Args: {
+          p_expires: string
+          p_node_id: string
+          p_nonce: string
+          p_room_id: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      live_audit_signaling_token: {
+        Args: {
+          p_expires: string
+          p_jti: string
+          p_role: string
+          p_room_id: string
+          p_session_id: string
+          p_subject_id: string
+        }
+        Returns: undefined
+      }
+      live_authorize_signaling: {
+        Args: { p_participant_role: string; p_session_id: string }
+        Returns: Json
+      }
+      live_create_broadcast_session: {
+        Args: {
+          p_description: string
+          p_screening_id?: string
+          p_session_mode: string
+          p_title: string
+        }
+        Returns: Json
+      }
+      live_creator_approved: { Args: { p_studio: string }; Returns: boolean }
+      live_get_broadcast_session: {
+        Args: { p_session_id: string }
+        Returns: Json
+      }
+      live_operator: {
+        Args: { p_actor: string; p_session: string }
+        Returns: boolean
+      }
+      live_record_broadcast_health: {
+        Args: { p_session_id: string; p_snapshot: Json }
+        Returns: Json
+      }
+      live_studio_role: {
+        Args: { p_actor: string; p_studio: string }
+        Returns: string
+      }
+      live_transition_broadcast_session: {
+        Args: { p_next_state: string; p_session_id: string }
+        Returns: Json
+      }
+      manage_page_member: {
+        Args: {
+          p_action: string
+          p_member_user_id: string
+          p_page_id: string
+          p_role?: string
+        }
+        Returns: Json
+      }
+      manage_platform_test_environment: {
+        Args: {
+          p_actor_id: string
+          p_environment_id: string
+          p_expected_version: number
+          p_git_ref: string
+          p_name: string
+          p_oidc_audience: string
+          p_repository: string
+          p_secrets: Json
+          p_supabase_url: string
+          p_workflow_ref: string
+        }
+        Returns: Json
+      }
+      platform_secret_adapter_resolve: {
+        Args: { p_ref: Json }
+        Returns: string
+      }
+      platform_secret_adapter_store: {
+        Args: { p_name: string; p_secret: string }
+        Returns: Json
+      }
+      platform_secret_adapter_update: {
+        Args: { p_name: string; p_ref: Json; p_secret: string }
+        Returns: undefined
+      }
+      publish_challenge_results: {
+        Args: { p_challenge_id: string }
+        Returns: Json
+      }
       publish_creator_content: { Args: { p_content_id: string }; Returns: Json }
       purchase_personal_wallet_live_ticket: {
         Args: {
@@ -6750,6 +8698,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      release_screening_seat_hold: {
+        Args: { p_reservation_id: string }
+        Returns: Json
+      }
       reopen_support_ticket: { Args: { p_ticket_id: string }; Returns: Json }
       request_wallet_withdrawal: {
         Args: {
@@ -6801,6 +8753,24 @@ export type Database = {
           screening_id: string
         }[]
       }
+      reverse_challenge_loyalty_reward: {
+        Args: { p_reason: string; p_reward_id: string }
+        Returns: Json
+      }
+      reverse_challenge_non_wallet_reward: {
+        Args: {
+          p_actor_id: string
+          p_disposition: string
+          p_reason: string
+          p_reference: string
+          p_reward_id: string
+        }
+        Returns: Json
+      }
+      reverse_challenge_wallet_reward: {
+        Args: { p_reason: string; p_reward_id: string }
+        Returns: Json
+      }
       review_creator_submission: {
         Args: {
           p_admin_note: string
@@ -6819,9 +8789,22 @@ export type Database = {
         }
         Returns: Json
       }
+      review_page_verification_request: {
+        Args: {
+          p_decision: string
+          p_note?: string
+          p_request_id: string
+          p_reviewer_id: string
+        }
+        Returns: Json
+      }
       review_studio_account: {
         Args: { p_account_id: string; p_decision: string; p_reason: string }
         Returns: Json
+      }
+      revoke_page_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: boolean
       }
       rotate_service_provider_secret: {
         Args: {
@@ -6897,6 +8880,10 @@ export type Database = {
           tier: string
         }[]
       }
+      submit_page_verification_request: {
+        Args: { p_business_verification_id: string; p_page_id: string }
+        Returns: Json
+      }
       support_add_business_minutes: {
         Args: { p_minutes: number; p_start: string }
         Returns: string
@@ -6929,6 +8916,17 @@ export type Database = {
           p_expected_version: number
           p_is_public: boolean
           p_reason: string
+        }
+        Returns: Json
+      }
+      upsert_page_storefront: {
+        Args: {
+          p_business_verification_id: string
+          p_contact_email: string
+          p_is_published: boolean
+          p_page_id: string
+          p_return_policy: string
+          p_terms_of_sale: string
         }
         Returns: Json
       }
@@ -7027,6 +9025,16 @@ export type Database = {
         | "REJECTED"
         | "SUSPENDED"
         | "APPEAL_PENDING"
+      event_lifecycle_status:
+        | "DRAFT"
+        | "SCHEDULED"
+        | "PRE_SHOW_LOBBY"
+        | "LIVE_OPEN"
+        | "LIVE_GATED"
+        | "ENDED"
+        | "VOD_READY"
+        | "ARCHIVED"
+      event_mode: "FREE_LIVE" | "TICKETED_PPV" | "HYBRID_GATED" | "VOD_DROP"
       media_processing_status:
         | "INITIALIZED"
         | "UPLOADING"
@@ -7267,6 +9275,17 @@ export const Constants = {
         "SUSPENDED",
         "APPEAL_PENDING",
       ],
+      event_lifecycle_status: [
+        "DRAFT",
+        "SCHEDULED",
+        "PRE_SHOW_LOBBY",
+        "LIVE_OPEN",
+        "LIVE_GATED",
+        "ENDED",
+        "VOD_READY",
+        "ARCHIVED",
+      ],
+      event_mode: ["FREE_LIVE", "TICKETED_PPV", "HYBRID_GATED", "VOD_DROP"],
       media_processing_status: [
         "INITIALIZED",
         "UPLOADING",
