@@ -24,7 +24,7 @@ const claims = (overrides: Partial<SfuAttestationClaims> = {}): SfuAttestationCl
 
 test("rejects expired attestations", async () => {
   const value = claims({ iat: now - 90, exp: now - 1 });
-  await assert.rejects(() => verifySfuAttestation(value, awaitSignature(value), secret, now), /expired|clock skew/i);
+  await assert.rejects(async () => verifySfuAttestation(value, await awaitSignature(value), secret, now), /expired|clock skew/i);
 });
 
 async function awaitSignature(value: SfuAttestationClaims) {
