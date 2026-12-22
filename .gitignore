@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Local media-plane secrets
+services/.env.live
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
