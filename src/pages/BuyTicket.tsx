@@ -66,6 +66,8 @@ const publicScreeningSchema=z.object({
 }).passthrough();
 export default function BuyTicket() {
   const { slug } = useParams<{ slug: string }>();
+  // Demo slugs are deterministic acceptance fixtures, never payment or ticket evidence.
+  const isDemoCheckout = typeof slug === 'string' && slug.startsWith('demo-');
   const [step, setStep] = useState<'location' | 'email' | 'payment' | 'confirmation'>('location');
   const [location, setLocation] = useState<'nigeria' | 'international'>('international');
   const [countryCode, setCountryCode] = useState<string | null>(null);
@@ -572,6 +574,14 @@ export default function BuyTicket() {
           <Button variant="ghost" size="sm" className="mb-4 rounded-full text-xs" asChild>
             <Link to="/cinema"><ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back</Link>
           </Button>
+
+          {isDemoCheckout && (
+            <section aria-label="Demo checkout notice" className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-center">
+              <Badge variant="outline" className="border-amber-600 text-amber-700">[DEMO] Demonstration only</Badge>
+              <p className="mt-2 text-sm font-medium">This is a demo checkout preview.</p>
+              <p className="mt-1 text-xs text-muted-foreground">No payment will be settled and no ticket will be issued by this demonstration.</p>
+            </section>
+          )}
 
           {/* Movie Header */}
           <div className="mb-6 text-center">
