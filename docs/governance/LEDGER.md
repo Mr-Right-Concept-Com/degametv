@@ -2934,3 +2934,21 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - Clean install: `npm install` failed ERESOLVE (`@vite-pwa/tanstack@0.0.4` peerOptional `nitro@^3.0.0-0` vs pinned `nitro@3.0.261211-rc`). Fix: npm `overrides` maps that peer to the root `$nitro`; no `--force`/`--legacy-peer-deps`.
 - [RUNTIME-LOCAL] Playwright at localhost:8080: home hero heading computed colour `rgb(245, 245, 245)`; `/auth` renders; wrong-credential sign-in reaches Supabase Auth (HTTP 400) and shows the rejection. [STATIC-VERIFIED] build log `build OK` (2026-12-22T07:04:48Z); `npm install --package-lock-only` and `npm ci --dry-run` exit 0; `bun install --frozen-lockfile --dry-run` exit 0.
 - [UNVERIFIED] Successful sign-in with a real account (sandbox cannot mint sessions for the user-managed Supabase project; no test user created, per the no-auth-mutation mandate). Hosted preview host not inspected (behind Lovable login). No migration, database, `native/` or `services/` change.
+
+### DEG-AUTH-001 — public Supabase email callback origin safety (2026-12-22)
+
+- **Status:** PARTIALLY IMPLEMENTED; T2/T4/T5 BLOCKED/NOT TESTED.
+- **Starting source HEAD:** `cd1b645565f9d6501cbb10f2a70760ddbc492892`.
+- **Source commits on main (single-file commits):**
+  - `b7472c97214044367fd27d89810a60694cf53bba` — added `src/lib/auth-redirect.ts`, requiring an explicit public callback origin on deployed hosts and allowing current-origin fallback only for localhost development.
+  - `48df77159bac37dbc89f574eeda72d42331d699c` — added `tests/unit/auth-redirect.test.ts` for local fallback, explicit public origin, missing deployment configuration, invalid origin shape, HTTPS requirement and internal return destination.
+  - `0a56dcf4ff57bdac471e9adfe9094f40d53002d8` — signup, resend verification and password-recovery links now use the shared callback URL builder.
+  - `6575290b2fd58889f65a8fa1cba38fa3111fd6b8` — the auth hook's default signup redirect uses the same resolver.
+- **T1 source read-back:** all four changed files were fetched from their exact commit refs; expected helper references and callback environment variable were present. Auth callback construction no longer infers a deployed callback URL from `window.location.origin`.
+- **T2:** NOT RUN — this GitHub-connected session has no mounted repository checkout/dependency install/runtime in which to execute lint, typecheck, focused tests or build. No GitHub Actions workflow was dispatched; commits use `[skip ci]`.
+- **T3/PG:** NOT APPLICABLE to this source-only slice. No database schema, migration, Auth settings, user record or production setting was changed.
+- **T4:** NOT TESTED — committed Node/tsx unit tests have not been executed; no signup, verification, resend or recovery browser journey was run.
+- **T5:** BLOCKED — no authorized running web runtime or public callback domain verification is available in this session.
+- **Configuration dependency:** deployed environments must set `VITE_AUTH_CALLBACK_ORIGIN` to the externally reachable public DeGame web origin and allow that exact redirect in the existing Supabase Auth URL configuration. No environment or Supabase setting was changed here. Until configured and verified, deployed signup/resend/recovery intentionally fail with a configuration error instead of issuing an email link to an inferred deployment-preview origin.
+- **Security boundary:** the supplied one-time verification token was not reused. No production Auth mutation, email resend, customer data mutation, deployment or domain change occurred.
+
