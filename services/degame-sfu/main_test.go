@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"net/http/httptest"
 	"testing"
 	"time"
 )
@@ -38,4 +39,35 @@ func TestVerifySignalingJWTRejectsBadSignatureAndExpiry(t *testing.T) {
 	if _, err := verifySignalingJWT(string(parts), secret); err == nil { t.Fatal("expected invalid signature rejection") }
 	claims.Expires = time.Now().Add(-time.Second).Unix()
 	if _, err := verifySignalingJWT(makeTestJWT(t, secret, claims), secret); err == nil { t.Fatal("expected expired token rejection") }
+}
+
+func TestCleanupRoomRemovesEmptyRoom(t *testing.T) {
+	room := &sfuRoom{sessionID: "session-1", roomID: "room-1", subscribers: make(map[*webrtc.PeerConnection]struct{})}
+	service := &service{rooms: map[string]*sfuRoom{"session-1:room-1": room}}
+	service.cleanupRoom(room)
+	if _, exists := service.rooms["session-1:room-1"]; exists {
+		t.Fatal("expected empty room to be removed")
+	}
+}
+
+func TestHealthReportsAttestationReadinessContract(t *testing.T) {
+	service := &service{healthToken: "health-token-for-test", nodeID: "sfu-test-node", controlPlaneURL: "https://control.example.invalid"}
+	request := httptest.NewRequest("GET", "/healthz", nil)
+	request.Header.Set("Authorization", "Bearer health-token-for-test")
+	response := httptest.NewRecorder()
+	service.health(response, request)
+	if response.Code != 200 {
+		t.Fatalf("expected 200, got %d", response.Code)
+	}
+	var body map[string]any
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body["ready"] != true || body["node_id"] != "sfu-test-node" {
+		t.Fatalf("unexpected readiness body: %#v", body)
+	}
+	attestation, ok := body["attestation"].(map[string]any)
+	if !ok || attestation["algorithm"] != "HMAC-SHA256" || attestation["endpoint_configured"] != true {
+		t.Fatalf("attestation contract missing from health response: %#v", body)
+	}
 }
