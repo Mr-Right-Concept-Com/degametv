@@ -17,6 +17,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CinemaRouteRouteImport } from './routes/cinema/route'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DemosRouteImport } from './routes/demos'
 import { Route as EventInviteRouteRouteImport } from './routes/event-invite/route'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FilmmakerRouteImport } from './routes/filmmaker'
@@ -136,6 +137,11 @@ const ContactRoute = ContactRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemosRoute = DemosRouteImport.update({
+  id: '/demos',
+  path: '/demos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventInviteRouteRoute = EventInviteRouteRouteImport.update({
@@ -560,6 +566,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/demos': typeof DemosRoute
+  '/demos': typeof DemosRoute
+  '/demos': typeof DemosRoute
   '/faq': typeof FaqRoute
   '/filmmaker': typeof FilmmakerRoute
   '/privacy': typeof PrivacyRoute
@@ -823,6 +832,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/dashboard'
+    | '/demos'
+    | '/demos'
+    | '/demos'
     | '/faq'
     | '/filmmaker'
     | '/privacy'
@@ -1084,6 +1096,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
+  DemosRoute: typeof DemosRoute
   FaqRoute: typeof FaqRoute
   FilmmakerRoute: typeof FilmmakerRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1166,6 +1179,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demos': {
+      id: '/demos'
+      path: '/demos'
+      fullPath: '/demos'
+      preLoaderRoute: typeof DemosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/event-invite': {
@@ -1963,6 +1983,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
+  DemosRoute: DemosRoute,
   FaqRoute: FaqRoute,
   FilmmakerRoute: FilmmakerRoute,
   PrivacyRoute: PrivacyRoute,
