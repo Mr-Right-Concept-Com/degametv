@@ -196,7 +196,7 @@ end $$;
  
 -- DB-level transition guard: applies even to privileged writers; public state requires an SFU-side readiness attestation.
 create or replace function public.guard_live_broadcast_session_transition()
-returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
 declare v_role text;
 begin
  if tg_op='INSERT' then
@@ -233,7 +233,7 @@ begin
  end if;
  new.updated_at:=now();
  return new;
-end $;
+end $$;
 drop trigger if exists live_broadcast_session_transition_guard on public.live_broadcast_sessions;
 create trigger live_broadcast_session_transition_guard before insert or update on public.live_broadcast_sessions
 for each row execute function public.guard_live_broadcast_session_transition();
@@ -242,3 +242,51 @@ revoke all on function public.guard_live_broadcast_session_transition() from pub
 revoke all on function public.live_studio_role(uuid,uuid),public.live_creator_approved(uuid),public.live_operator(uuid,uuid) from public,anon;
 revoke all on function public.live_create_broadcast_session(text,text,text,uuid),public.live_get_broadcast_session(uuid),public.live_transition_broadcast_session(uuid,text),public.live_authorize_signaling(uuid,text),public.live_audit_signaling_token(uuid,uuid,text,uuid,uuid,timestamptz),public.live_record_broadcast_health(uuid,jsonb) from public,anon;
 grant execute on function public.live_create_broadcast_session(text,text,text,uuid),public.live_get_broadcast_session(uuid),public.live_transition_broadcast_session(uuid,text),public.live_authorize_signaling(uuid,text),public.live_audit_signaling_token(uuid,uuid,text,uuid,uuid,timestamptz),public.live_record_broadcast_health(uuid,jsonb) to authenticated;
+
+-- Server-only SFU attestation replay guard. No browser role has table or function access.
+create table if not exists public.live_sfu_attestation_nonces(
+ nonce uuid primary key,
+ node_id text not null check(length(btrim(node_id)) between 1 and 128),
+ session_id uuid not null references public.live_broadcast_sessions(id) on delete cascade,
+ created_at timestamptz not null default now(),
+ expires_at timestamptz not null
+);
+create index if not exists live_sfu_attestation_nonces_expiry_idx on public.live_sfu_attestation_nonces(expires_at);
+alter table public.live_sfu_attestation_nonces enable row level security;
+revoke all on public.live_sfu_attestation_nonces from public,anon,authenticated;
+revoke all on public.live_sfu_attestation_nonces from service_role;
+grant select,insert,delete on public.live_sfu_attestation_nonces to service_role;
+
+-- SFU control plane verifies DEGAME_SFU_ATTESTATION_SECRET HMAC before this
+-- service-role-only RPC; nonce uniqueness prevents replay.
+create or replace function public.live_attest_sfu_ready(
+ p_session_id uuid,p_room_id uuid,p_node_id text,p_nonce uuid,p_expires timestamptz
+) returns jsonb
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare v public.live_broadcast_sessions%rowtype; v_claim_role text;
+begin
+ v_claim_role:=coalesce(auth.jwt()->>'role',current_setting('request.jwt.claim.role',true),'');
+ if v_claim_role<>'service_role' then
+  raise exception 'Service role required for SFU attestation' using errcode='42501';
+ end if;
+ if p_session_id is null or p_room_id is null or p_nonce is null
+   or p_node_id is null or length(btrim(p_node_id)) not between 1 and 128 then
+  raise exception 'Invalid SFU attestation claims' using errcode='22023';
+ end if;
+ if p_expires<=now() or p_expires>now()+interval '60 seconds' then
+  raise exception 'SFU attestation must expire within 60 seconds' using errcode='22023';
+ end if;
+ insert into public.live_sfu_attestation_nonces(nonce,node_id,session_id,expires_at)
+ values(p_nonce,p_node_id,p_session_id,p_expires);
+ select * into v from public.live_broadcast_sessions
+ where id=p_session_id and room_id=p_room_id for update;
+ if not found then raise exception 'SFU room/session binding mismatch' using errcode='42501'; end if;
+ if v.lifecycle_state<>'WAITING_FOR_SFU' then
+  raise exception 'Session must be WAITING_FOR_SFU before attestation' using errcode='55000';
+ end if;
+ update public.live_broadcast_sessions set sfu_node_id=p_node_id,sfu_ready_at=now(),updated_at=now()
+ where id=p_session_id returning * into v;
+ return jsonb_build_object('session_id',v.id,'room_id',v.room_id,'sfu_node_id',v.sfu_node_id,'sfu_ready_at',v.sfu_ready_at);
+end $$;
+revoke all on function public.live_attest_sfu_ready(uuid,uuid,text,uuid,timestamptz) from public,anon,authenticated;
+grant execute on function public.live_attest_sfu_ready(uuid,uuid,text,uuid,timestamptz) to service_role;
