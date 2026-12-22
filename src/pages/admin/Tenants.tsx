@@ -62,7 +62,7 @@ export default function TenantsPage() {
      {loading?<TableRow><TableCell colSpan={7} className="py-12 text-center text-muted-foreground"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin"/>Loading tenant inventory…</TableCell></TableRow>
       :filtered.length===0?<TableRow><TableCell colSpan={7} className="py-12 text-center text-muted-foreground"><Building2 className="mx-auto mb-2 h-6 w-6"/>{tenants.length===0?'No tenant records have been provisioned yet.':'No tenants match this search.'}</TableCell></TableRow>
       :filtered.map(t=><TableRow key={t.id}>
-       <TableCell><p className="font-medium">{t.name}</p><p className="text-xs text-muted-foreground">{t.custom_domain||t.slug+'.degametv.com'}</p></TableCell>
+       <TableCell><p className="font-medium">{t.name}</p><p className="text-xs text-muted-foreground">{t.custom_domain||'Not configured'}</p></TableCell>
        <TableCell><Badge variant="outline">{t.tenant_type.replaceAll('_',' ')}</Badge></TableCell>
        <TableCell><Badge variant={t.is_active?'default':'destructive'}>{t.is_active?'Active':'Suspended'}</Badge></TableCell>
        <TableCell className="text-right">{Number(t.user_count||0).toLocaleString()}</TableCell>
