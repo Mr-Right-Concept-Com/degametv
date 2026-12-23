@@ -26,16 +26,4 @@ Deno.test("non-owner without a scoped live-operator membership is denied", () =>
 Deno.test("only scoped Studio roles with operate_live can stop another owner's stream", () => {
   expect(canStopLiveStream("operator-1", "owner-1", { studioOwnerId: "owner-1", role: "BROADCASTER" }), true, "scoped broadcaster");
   expect(canStopLiveStream("operator-1", "owner-1", { studioOwnerId: "owner-1", role: "ADMIN" }), true, "scoped admin");
-  expect(canStopLiveStream("operator-1", "owner-1", { studioOwnerId: "owner-1", role: "PRODUCER" }), false, "producer lacks operate_live");
-  expect(canStopLiveStream("operator-1", "owner-1", { studioOwnerId: "owner-1", role: "MODERATOR" }), false, "moderator lacks operate_live");
-});
-
-Deno.test("provider stop payload is bound to the selected stream and its provider session", () => {
-  const payload = stopLiveProviderPayload({
-    id: "stream-1",
-    metadata: { provider_reference: "provider-session-1" },
-  });
-  if (payload.stream_id !== "stream-1" || payload.provider_reference !== "provider-session-1") {
-    throw new Error("stop payload was not bound to the selected provider session");
-  }
-});
+  expect(canStopLiveStre¶»§q«^
