@@ -30,7 +30,7 @@ export function Navbar() {
     { label: 'Live', href: '/live' },
     { label: 'Schedule', href: '/cinema?view=schedule' },
     { label: 'Originals', href: '/cinema#catalogue' },
-    { label: 'Creators', href: '/producers' },
+    { label: 'Creators', href: '/creators' },
     { label: 'Demos', href: '/demos' },
   ];
 
