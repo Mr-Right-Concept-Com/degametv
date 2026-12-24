@@ -12,6 +12,7 @@ import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
 import { LiveGiftOverlay } from '@/components/events/LiveGiftOverlay';
 import { LiveCommunityPanel } from '@/components/events/LiveCommunityPanel';
+import { LiveReactionBar } from '@/components/events/LiveReactionBar';
 import { resolveLiveStreamScreening } from '@/services/screeningCommunity';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -221,7 +222,8 @@ export default function LiveWatch() {
         <Button type="button" size="sm" variant="outline" onClick={toggleAudio}><span className="sr-only">{muted ? 'Unmute playback' : 'Mute playback'}</span>{muted ? <VolumeX className="h-4 w-4"/> : <Volume2 className="h-4 w-4"/>}<span className="ml-2">{muted ? 'Unmute' : 'Mute'}</span></Button>
         <Button type="button" size="sm" variant="outline" disabled title="Clipping is unavailable because no DVR/clip capability is currently configured for this stream."><Scissors className="mr-2 h-4 w-4"/>Clip unavailable</Button>
         <Button type="button" size="sm" variant="outline" onClick={() => { setError(''); setLoading(true); setRetryCount(count => count + 1); }}><RefreshCw className="mr-2 h-4 w-4"/>Recover playback</Button>
-        <p className="basis-full text-xs text-muted-foreground">Chat, polls and seating use the screening community linked to this broadcast.</p>
+        {communityScreeningId && <LiveReactionBar screeningId={communityScreeningId} />}
+        <p className="basis-full text-xs text-muted-foreground">Chat, polls, reactions and seating use the screening community linked to this broadcast.</p>
       </section>}
       {!error && !loading && streamId && <div className="space-y-4">
         {communityScreeningId ? <LiveCommunityPanel screeningId={communityScreeningId} host={communityHost}/> : <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">This stream is not linked to a screening record. Chat, polls and seat inventory are unavailable for this broadcast.</p>}
