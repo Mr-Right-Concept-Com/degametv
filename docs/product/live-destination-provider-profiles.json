@@ -28,7 +28,6 @@
         "destination_ingest_url_path": "data.0.stream.url",
         "destination_status_path": "data.0.stream.is_live",
         "destination_live_status_values": ["true"],
-        "destination_ended_status_values": ["false"],
         "destination_operation_methods": {
           "create_destination": "GET",
           "destination_health": "GET",
