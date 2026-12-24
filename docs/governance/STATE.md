@@ -2604,3 +2604,11 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - Exact GitHub read-back confirmed the route import, MainLayout wrapper and balanced internal `Link` elements. The mailto contact remains an external link.
 - Source commit: `8883349362a3ce507760865898cfa2af04528d6e`; source read-back confirmed.
 - T2/T4/T5 remain blocked/not tested as stated in the current overlay.
+
+## GitHub-native verification path — 2026-12-24
+
+- **Observed main HEAD before this state refresh:** `aa6bbd16bd3a46e28d821ee997b3464bc58bced7`.
+- Added `.github/workflows/degame-source-verification.yml` to run locked npm install, ESLint, TypeScript, targeted live/provider contract tests, production build and Cloudflare Worker SSR smoke on main pushes or manual dispatch. It performs no deployment and receives only dummy public Supabase configuration for build/smoke.
+- Extended `scripts/tanstack-start-smoke.mjs` to check `/live`, `/creators` and `/creator/ssr-smoke`.
+- GitHub API returned no workflow run for commit `1e566d68c83583b97fe00c4ca27456635b8cb831` at inspection time; combined commit status exposed only Vercel success, not test results. Therefore this pipeline is committed but NOT EXECUTED/VERIFIED in evidence.
+- **T2 remains BLOCKED** until an actual GitHub Actions run reports every required gate successful. No Vercel sandbox is needed for the intended verification path, but the runner's availability is not yet proven.
