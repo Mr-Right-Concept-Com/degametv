@@ -13,7 +13,7 @@ const provider = {
     stop_destination: "/v1/broadcasts/stop",
     destination_status: "/v1/broadcasts/status",
   },
-  settings: { destination_id_path: "data.broadcast.id", destination_status_path: "data.status", destination_message_path: "message" },
+  settings: { destination_id_path: "data.broadcast.id", destination_status_path: "data.status", destination_message_path: "message", destination_stream_key_path: "data.stream_key", destination_ingest_url: "rtmps://ingest.provider.example/live" },
 };
 const baseRequest = { operation: "create_destination" as const, accessToken: "creator-oauth-token", idempotencyKey: "request-key-0123456789", streamId: "stream-1", title: "Live event" };
 
@@ -22,7 +22,7 @@ test("creator destination calls use the user's OAuth token, configured endpoint 
   const result = await executeCreatorDestinationOperation(provider, baseRequest, async (input, init) => {
     url = String(input); authorization = new Headers(init?.headers).get("Authorization") ?? "";
     key = new Headers(init?.headers).get("Idempotency-Key") ?? ""; body = String(init?.body ?? "");
-    return new Response(JSON.stringify({ data: { broadcast: { id: "destination-123" }, status: "created" } }), { status: 201 });
+    return new Response(JSON.stringify({ data: { broadcast: { id: "destination-123" }, status: "created", stream_key: "private-stream-key" } }), { status: 201 });
   });
   assert.equal(url, "https://api.provider.example/v1/broadcasts");
   assert.equal(authorization, "Bearer creator-oauth-token");
