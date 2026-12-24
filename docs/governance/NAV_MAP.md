@@ -1012,3 +1012,13 @@ The primary Navbar Creators entry now points to `/creators`; the `/producers` pa
 - `supabase/functions/dispatch-email/index.ts`: passes the resolved provider settings to response normalization, then persists the normalized message reference through the existing `email_delivery_messages` upsert.
 - `supabase/functions/_shared/email-delivery-adapter.test.ts`: adds nested message-ID, blank ID, fallback ID, unsafe path, prototype-sensitive path and inherited-property regressions.
 - **Evidence:** source commits `62f3fe56be21f23cd1c1293d5eeeec240d5c3c74`, `82336718b1366fdcfaf5d8f155c772cfa402516f`, `4946ab32e29260db44f054b5c6be849cece2e451`; exact-main source assertions 8/8 PASS; extracted exact-source helper behavior 11/11 PASS. Repository TypeScript suite, authenticated provider runtime, webhook receipt and real delivery remain NOT TESTED.
+## OBI-02-PREF-001 — account-backed first-session preferences
+
+| Surface | Canonical path | Contract |
+|---|---|---|
+| First-session onboarding | `src/pages/Start.tsx` | Reads completed account preferences before local drafts; saves through authenticated account-preference function; local storage remains a draft/resume aid. |
+| Shared preference validation | `src/lib/account-preferences.ts` | Zod schema for display name, handle preference, allowlisted interests, notification choice booleans and completion state; completed account data wins over stale local draft. |
+| Account persistence API | `supabase/functions/update-account-preferences/index.ts` | Validates Supabase Auth bearer token; service-side upsert of existing `profiles` row by unique `user_id`; merges `degame_preferences` into Auth user metadata; returns explicit success/partial failure. |
+| Regression tests | `tests/unit/account-preferences.test.ts` | Invalid interest/notification input, account-vs-local precedence, draft resume and defaults. Committed; not executed. |
+
+**Database contract:** existing `profiles.user_id` unique, `display_name` and `full_name`; RLS enabled; authenticated role has SELECT but no UPDATE grant. No grants/schema changed; server-side service-role write is scoped to the user ID derived from validated Auth token. **Status:** source implementation only. Function deployment, authenticated T4, runtime T5 and cross-device read-back remain NOT TESTED. Contact-change verification, enforceable privacy settings and notification delivery enforcement are separate open work.
