@@ -97,7 +97,7 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
           let hostname: string;
           try { hostname = normalizeHostname(url.searchParams.get("hostname") ?? url.hostname); }
           catch { throw new HttpError(400, "A valid hostname is required"); }
-          const result = await authenticated(request, env, createDataAccess, tx =>
+          const result = await createDataAccess(env).withPublicTransaction(tx =>
             rows(tx, "select * from public.resolve_release_domain($1)", [hostname]));
           return json(result[0] ?? null);
         }
@@ -168,7 +168,7 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
           return json(result);
         }
         if (path === "/api/discovery/events" && request.method === "GET") {
-          const result = await authenticated(request, env, createDataAccess, tx =>
+          const result = await createDataAccess(env).withPublicTransaction(tx =>
             rows(tx, `select ${EVENT_SELECT} from public.events order by scheduled_at desc nulls last limit 100`));
           return json(result);
         }
