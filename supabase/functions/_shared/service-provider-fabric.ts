@@ -24,7 +24,12 @@ export function effectiveProviderState(
   if (lifecycleState === null || lifecycleState === undefined) {
     return legacyEnabled ? "ENABLED" : "DISABLED";
   }
-  if (lifecycleState === "ENABLED" || lifecycleState === "DRAINING" || lifecycleState === "DISABLED") {
+  if (lifecycleState === "ENABLED") {
+    // The legacy enabled flag remains a fail-closed veto during lifecycle
+    // column rollout; inconsistent rows must never receive new operations.
+    return legacyEnabled ? "ENABLED" : "DISABLED";
+  }
+  if (lifecycleState === "DRAINING" || lifecycleState === "DISABLED") {
     return lifecycleState;
   }
   return "DISABLED";
