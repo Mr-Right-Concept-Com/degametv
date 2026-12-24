@@ -3102,3 +3102,15 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **T3/PG:** NOT APPLICABLE; no DB contract changed.
 - **T4/T5:** authenticated function execution, provider sandbox acceptance, webhook reconciliation and real user-visible receipt tracking NOT TESTED. No live email sent.
 - **Disposition:** source-level generic acknowledgement and message-ID normalization are implemented; slice remains PARTIALLY_IMPLEMENTED until repository test and real provider/runtime evidence are available. Production sending remains gated.
+## OBI-02-PREF-001 — account-backed first-session preferences
+
+- **Status:** PARTIALLY_IMPLEMENTED; source-level wiring complete; deployed/authenticated journey not verified.
+- **Single-file source commits:** `a86b8386030f32f200121bb933b507addf86d20f` (`src/lib/account-preferences.ts`); `624d8bcf85bb1e36dbe8498312d4881abc912167` (`tests/unit/account-preferences.test.ts`); `0e3f99db19a738327c8e2fec3b6b97187d5df692` (`supabase/functions/update-account-preferences/index.ts` initial); `fdf8ebb825762cafaca2447242f182174be0aeef` (`src/pages/Start.tsx` wiring); `214e8f969af2432138d13724f9de089ecafd00a8` (profile upsert correction).
+- **Exact blobs at `214e8f969af2432138d13724f9de089ecafd00a8`:** account preference contract `714f5a5546e482a3aca73f08ee8f54c8f89d4e66`; tests `e36fb95ed163d1669d0646d786e8470292b8f0e1`; Start page `d423a1cc412c6b6652f8baf761975f4295333b4c`; Edge Function `fe975e9aa4311c60776a816a8b8ccea709c6bb07`.
+- **T1:** exact-source read-back; 11 source assertions PASS covering schema validation, completed account preference precedence, tests present, account/local read merge, authenticated API invocation, no client-side profile update, caller token verification, user-scoped profile upsert, Auth metadata merge and strict request body.
+- **T3/PG:** canonical `profiles` table schema read-only inspected. It contains unique `user_id`, `display_name`, `full_name`; RLS is enabled. Direct grants readback returned authenticated SELECT only, no authenticated UPDATE grant. Edge Function uses service-role write only after `auth.getUser(token)` and constrains the row to that user's ID. No DDL/DML or grants changed.
+- **T2:** committed `tests/unit/account-preferences.test.ts` NOT EXECUTED; lint/typecheck/build NOT RUN.
+- **T4/T5:** no authenticated function invocation, auth metadata/profile read-back, browser refresh/cross-device test or runtime test; Edge Function is not deployed.
+- **Data policy:** display name is written to the existing profile; interests and notification-choice values are stored in Auth user metadata. These are user-editable preferences, not authorization inputs. Notification delivery is not yet gated by these preferences; contact-change and enforceable profile privacy controls are not implemented by this slice.
+- **Safety:** no production DDL, grant changes, user record mutation, email, provider activation or deployment. Source is committed only.
+- **Approval gate:** function deployment and authenticated end-to-end verification are required to close the slice.
