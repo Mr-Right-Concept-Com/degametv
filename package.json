@@ -24,7 +24,8 @@
     "test:live-p4": "tsx --test tests/unit/live-signaling-p4.test.ts tests/unit/live-telemetry-p5.test.ts tests/unit/live-private-invites-p4.contract.test.ts",
     "test:provider-fabric": "tsx --test supabase/functions/_shared/service-provider-fabric.test.ts supabase/functions/_shared/email-delivery-adapter.test.ts supabase/functions/_shared/providers/runtime.test.ts supabase/functions/_shared/provider-webhook.test.ts supabase/functions/_shared/provider-event-handlers.test.ts supabase/functions/_shared/email-suppression.test.ts",
     "test:provider-webhook": "tsx --test supabase/functions/_shared/provider-webhook.test.ts",
-    "test:live-stop": "tsx --test supabase/functions/_shared/live-stream-stop-lookup.test.ts"
+    "test:live-stop": "tsx --test supabase/functions/_shared/live-stream-stop-lookup.test.ts",
+    "test:live-destinations": "tsx --test supabase/functions/_shared/live-destination-oauth.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
