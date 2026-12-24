@@ -35,10 +35,11 @@ const providerConfig = (settings: Record<string, unknown>): OAuthProviderConfig 
 const headersForIdentity = (settings: Record<string, unknown>) => {
   const result: Record<string, string> = { Accept: "application/json" };
   const configured = settings.oauth_identity_headers;
+  const clientId = typeof settings.oauth_client_id === "string" ? settings.oauth_client_id : "";
   if (configured && typeof configured === "object" && !Array.isArray(configured)) {
     for (const [key, value] of Object.entries(configured as Record<string, unknown>)) {
       if (!/^[A-Za-z0-9-]{1,64}$/.test(key) || typeof value !== "string" || /[\r\n]/.test(value)) throw new Error("LIVE_DESTINATION_IDENTITY_HEADERS_INVALID");
-      result[key] = value;
+      result[key] = value.replaceAll("{{oauth_client_id}}", clientId);
     }
   }
   return result;
