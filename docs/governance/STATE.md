@@ -2711,3 +2711,18 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **Queue:** no dependency cursor advancement. The outbound email slice is PARTIALLY_IMPLEMENTED and blocks dependent email rollout until repository tests and isolated provider-sandbox evidence pass.
 - **Safety:** no production DDL/DML, migration, auth, provider, payment, customer communication or deployment action.
 - **Next eligible work:** finish the committed email test evidence and provider-sandbox verification, then continue the ordered Obi/Studio/Elorae backlog with evidence-backed stop-line dispositions.
+## DEG-RUN-20261225-BATCH-05 — outbound provider tracking continuation
+
+**Outcome: 1 in-progress product slice advanced; source-level behavior verified; 0 fully VERIFIED; 1 PARTIALLY_IMPLEMENTED.**
+
+- **Implementation:** extended the existing provider-neutral email adapter so generic providers can declare `message_id_path` in their Admin-managed settings. Nested provider response IDs now normalize into the existing delivery tracking record. Acceptance and message-ID paths use a shared own-property-only reader; prototype-sensitive path segments and inherited properties are rejected.
+- **Source commits:** `62f3fe56be21f23cd1c1293d5eeeec240d5c3c74` (adapter), `82336718b1366fdcfaf5d8f155c772cfa402516f` (regression tests), `4946ab32e29260db44f054b5c6be849cece2e451` (dispatch).
+- **Governance commits:** QUEUE `979e51c5a977e8e7037e713fc9196b55c58dc2de`; NAV_MAP `85bf7c683b1af99746b597a71eebe8dede306423`; LEDGER `c03098ac19b38a7b41800c3e3bd10212c6a7bf96`; STATE appended separately.
+- **T1:** exact-main source read-back and eight source-contract assertions PASS.
+- **Focused behavior:** 11/11 PASS by extracting and executing the exact committed helper function bodies in the self-contained V8 verifier. This supplements, but does not replace, the repository's Node/TypeScript test suite.
+- **T2:** `npx tsx --test supabase/functions/_shared/email-delivery-adapter.test.ts`, provider-fabric suite, lint, typecheck and production build NOT RUN.
+- **T3/PG:** NOT APPLICABLE; no database/schema change.
+- **T4/T5:** authenticated dispatch, real provider sandbox, webhook/receipt tracking and deployed runtime NOT TESTED. No provider enabled and no email sent.
+- **Safety:** no Vault secrets read/changed, no DB mutation, no customer communication, no payment action and no deployment.
+- **Disposition:** source implementation is complete for explicit provider acknowledgement and generic message-ID normalization, but acceptance remains PARTIALLY_IMPLEMENTED until repository suite and real provider/runtime evidence pass. The production outbound gate remains closed.
+- **Next:** continue only independent Obi queue slices; email-dependent rollout remains held behind this slice's outstanding T2/T4/T5 evidence.
