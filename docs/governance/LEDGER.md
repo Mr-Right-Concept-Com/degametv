@@ -2986,3 +2986,11 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **Sample review:** all 7 anon SECURITY DEFINER functions and four authenticated admin/Page functions were inspected; sample bodies contain explicit visibility or caller/role checks. The full 70 authenticated function set and object-level grant/RLS review remain open.
 - **Safety:** no SQL DDL, grants, policies, extension moves, Auth settings, data, credentials or provider changes. No broad policies were added to silence linter counts.
 - **Release effect:** T3/PG remains PARTIAL; this review adds release gates. Public LIVE NO-GO and Paystack disabled.
+
+## DEG-CREATOR-DISCOVERY-002 — Persistent creator storefront navigation
+
+- **Status:** SOURCE_COMMITTED + GITHUB READ-BACK; T2/T4/T5 NOT VERIFIED.
+- **File:** `src/routes/creator/$slug.tsx`.
+- **Commits:** `e295ff935f5b22c2a92e3ac6935e20ec787f9acc`, `3b71269c602fdc9efe8f6b0acd9e9747cf174031`, `8883349362a3ce507760865898cfa2af04528d6e`.
+- **Change:** Creator storefront now uses the persistent `MainLayout`; internal sign-in and published-content links use router SPA navigation. External mailto contact remains a normal link.
+- **Read-back:** exact GitHub blob SHA `4ab8d8aced89ea4e78171f687b2d879a74432c2d`; internal `Link` elements and balanced closing tags confirmed. No local typecheck/build or browser runtime was available.
