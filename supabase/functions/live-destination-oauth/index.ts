@@ -107,6 +107,24 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body || typeof body.action !== "string") return json({ error: "Invalid request." }, 400);
 
+  if (body.action === "catalog") {
+    const [providers, connections] = await Promise.all([
+      service.from("service_provider_bindings").select("provider_key,settings").eq("capability", "live_destinations").eq("enabled", true).is("removed_at", null),
+      caller.rpc("list_my_live_destination_connections"),
+    ]);
+    if (providers.error || connections.error) return json({ error: "Destination catalogue unavailable." }, 503);
+    const available = (providers.data ?? []).filter(row => {
+      const settings = row.settings as Record<string, unknown>;
+      return safeUrl(settings.oauth_authorization_url) && safeUrl(settings.oauth_token_url)
+        && safeUrl(settings.oauth_redirect_uri) && safeUrl(settings.oauth_identity_url);
+    }).map(row => {
+      const settings = row.settings as Record<string, unknown>;
+      return { providerKey: row.provider_key, label: typeof settings.display_name === "string" ? settings.display_name : row.provider_key,
+        connectionMode: typeof settings.connection_mode === "string" ? settings.connection_mode : "oauth2" };
+    });
+    return json({ providers: available, connections: connections.data ?? [] });
+  }
+
   if (body.action === "start") {
     if (typeof body.providerKey !== "string" || !/^[a-z][a-z0-9_-]{1,63}$/.test(body.providerKey)) return json({ error: "Invalid destination provider." }, 400);
     const { data: binding, error } = await service.from("service_provider_bindings").select("settings")
