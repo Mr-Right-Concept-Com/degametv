@@ -297,3 +297,14 @@ Execution constraints: main only, no branches/PRs/clones/sandboxes, one file per
 - Added a mobile (375×812), tablet (768×1024) and desktop (1440×900) horizontal-overflow assertion across every route entry in tests/e2e/17-screen-and-creation-flow.spec.ts.
 - Source commit: f05b67c96e4469882f4f31b69c62a7be6797fbad; changed file read back from main at blob ce0f9772a6d1f5c44c8acdba8d93432a38538048.
 - Status: IMPLEMENTED IN SOURCE / NOT EXECUTED. This is responsive overflow coverage, not a visual-regression baseline or proof of individual screen interactions. T2/T4/T5 remain blocked until run in the established executable environment. Do not mark any of the 17 screens complete from this test addition alone.
+
+
+## External live-platform capability workstream — 2026-12-25
+
+Accepted research contract: [Kick and Twitch Capability Reconciliation](../product/KICK_TWITCH_CAPABILITY_RECONCILIATION.md). This extends the existing Obi 22-step journey queue; it does not replace or reorder the 22-step sequence. Insert and execute the detailed dependency-ordered items DG-LIVE-EXT-01 through DG-LIVE-EXT-11 in that contract. Current status for all eleven items: **NOT STARTED / NOT VERIFIED** until an exact-main source audit establishes whether existing source satisfies a criterion. Do not infer implementation from existing adapter manifests or UI presence.
+
+Execution order: source/route/schema/provider audit → canonical Page and discovery → first-party Live/Studio manager → unified moderation/RBAC → rights-safe VOD/clip pipeline → creator growth/analytics → OAuth destination connections → verified simulcast → external events/notifications → truthful marketing/education pages → integrated certification. Existing Obi queue prerequisites, migration reconciliation and security/runtime blockers retain precedence wherever they overlap.
+
+The scope includes the consolidated creator Page, Live directory and room, Studio stream manager, clips and VODs, moderation, analytics/education, destination integrations, simulcast, webhook/EventSub event ingestion and DeGame marketing pages. It must reuse canonical Page/catalogue/media/ticket/entitlement/wallet/ledger/notification/RBAC/provider contracts. No separate Kick/Twitch identity, wallet, creator graph, content catalogue or marketing microsites.
+
+GitHub Actions execution is authorized by the founder as the replacement for local checkout/runtime. Keep workflows manual-only and narrowly scoped to avoid unexpected Actions-minute consumption. No workflow has been dispatched or run for this workstream; do not mark T2/T4/T5 passed until runner evidence is captured. If the connected GitHub action surface cannot dispatch or inspect a workflow run, record that as a tooling blocker rather than claiming execution.
