@@ -27,7 +27,7 @@ export function Navbar() {
 
   const navLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Live', href: '/cinema?type=live' },
+    { label: 'Live', href: '/live' },
     { label: 'Schedule', href: '/cinema?view=schedule' },
     { label: 'Originals', href: '/cinema#catalogue' },
     { label: 'Creators', href: '/producers' },
