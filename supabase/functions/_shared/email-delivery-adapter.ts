@@ -87,6 +87,13 @@ export function buildEmailDeliveryRequest(
 
   const authHeader = typeof settings.credential_header === "string" ? settings.credential_header : "Authorization";
   const authPrefix = typeof settings.credential_prefix === "string" ? settings.credential_prefix : "Bearer ";
+  // Provider settings are admin-configured but still untrusted input at the
+  // HTTP boundary. Reject header injection rather than passing malformed
+  // names, CR/LF prefixes, or empty credentials to fetch().
+  if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(authHeader)
+    || /[\r\n]/.test(authPrefix)
+    || !credential.trim()
+    || /[\r\n]/.test(credential)) return null;
   return {
     adapter,
     headers: {
