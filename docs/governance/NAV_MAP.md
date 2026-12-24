@@ -958,3 +958,21 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 - Supabase remains the sole canonical DeGame identity/auth system. AeeID is not part of DeGame.
 - **Status:** source committed and exact-file read-back complete; environment configuration, Supabase redirect allowlist, authenticated browser journey and hosted runtime are NOT TESTED/BLOCKED. No Auth/database/provider/deployment mutation.
 
+## 2026-12-24 implementation delta — Elorae clean-room / Live / global creator positioning
+
+**Observed source state:** direct GitHub writes to `main`; exact current HEAD is recorded in the latest STATE/LEDGER entry. This is source topology, not route/runtime certification.
+
+| Surface | Canonical path | Current source disposition |
+|---|---|---|
+| Live discovery page | `src/pages/LiveDiscover.tsx` | Added. Reads published `public_screenings_catalog` records, separates currently-live from upcoming live event types, has search/loading/error/empty/retry states and links to canonical event details. |
+| Live route | `src/routes/live/index.tsx` | Replaced cinema redirect with lazy-loaded LiveDiscover route. |
+| Navigation | `src/components/layout/Navbar.tsx`, `src/pages/Index.tsx` | Primary Live navigation and homepage live rail open `/live`. |
+| Live reactions | `src/components/video/LiveReactions.tsx`, `src/pages/LiveWatch.tsx` | Existing overlay reused. Inserts authenticated `user_id` to satisfy RLS; reads committed reaction rows through bounded polling because inspected Supabase Realtime publication excludes the live community tables. |
+| Existing live chat/polls/seats | `src/components/events/LiveCommunityPanel.tsx`, `src/services/screeningCommunity.ts` | Existing DeGame canonical screening community remains authoritative; no Elorae chat/poll tables imported. |
+| Creator/Pages | `src/routes/creator/$slug.tsx`, `src/features/pages/followAdapter.ts`, `pages`, `page_members`, `follows` | Reuse canonical Page/follow/public content model. Elorae CreatorSpace is a capability reference, not a second creator identity. |
+| Global positioning | `src/routes/__root.tsx`, `src/pages/Cinema.tsx`, `src/pages/Producers.tsx`, `public/manifest.webmanifest` | Root metadata, catalogue and creator language, and PWA identity broadened beyond region- or film-only positioning. |
+| Clean-room reconciliation | `docs/architecture/ELORAE_CAPABILITY_RECONCILIATION.md` | Source snapshot, capability mapping, exclusions, KICK/Twitch boundary and verification gaps documented. |
+
+**External destination boundary:** KICK/Twitch are optional per-user OAuth destinations. DeGame Auth remains the only identity. Provider credentials/tokens remain server-side; adapter capability and authorization must be verified before destination selection. No operational OAuth or simulcast implementation is claimed by this source pass.
+
+**Open proof:** final complete source read-back/diff, T2 static checks, T4 authenticated/denied-path tests, T5 runtime and exact PostgreSQL behavioral tests. Clips remain blocked on real DVR/media extraction, rights, processing and publication. Do not treat this map as a completion claim.
