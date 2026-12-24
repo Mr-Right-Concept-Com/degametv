@@ -63,3 +63,17 @@ test("refresh and revoke use server-only credentials and fail closed", async () 
   assert.deepEqual(calls, [config.token_url, config.revoke_url]);
   await assert.rejects(() => revokeOAuthToken({ ...config, revoke_url: undefined }, { token: "x", clientSecret: "y" }, fetcher), /OAUTH_REVOCATION_NOT_CONFIGURED/);
 });
+
+
+test("client_secret_basic form-encodes both credentials before Basic authentication", async () => {
+  let authorization = "";
+  const basicConfig = { ...config, token_auth_method: "client_secret_basic" as const, client_id: "client+id:with space" };
+  await exchangeOAuthCode(basicConfig, { code: "code", verifier: createOAuthVerifier(), clientSecret: "secret+value:with space" }, async (_url, init) => {
+    authorization = new Headers(init?.headers).get("Authorization") ?? "";
+    return new Response(JSON.stringify({ access_token: "access", token_type: "Bearer" }), { status: 200 });
+  });
+  const decoded = atob(authorization.replace(/^Basic /, ""));
+  const [client, secret] = decoded.split(":");
+  assert.equal(client, "client%2Bid%3Awith+space");
+  assert.equal(secret, "secret%2Bvalue%3Awith+space");
+});
