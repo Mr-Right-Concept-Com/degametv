@@ -26,4 +26,48 @@ export const Route = createRootRoute({
       { property: "og:title", content: "DeGame â€” Virtual Cinema" },
       { property: "og:description", content: "Experience exclusive African cinema premieres from anywhere in the world." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&h=630&fit=c¶»§q«^
+      { property: "og:image", content: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&h=630&fit=crop" },
+      { property: "og:site_name", content: "DeGame" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "DeGame â€” Virtual Cinema" },
+      { name: "twitter:description", content: "Experience exclusive African cinema premieres from anywhere in the world." },
+      { name: "twitter:image", content: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&h=630&fit=crop" },
+    ],
+    links: [
+      { rel: "icon", type: "image/svg+xml", href: "/brand/degametv-icon.svg" },
+      { rel: "apple-touch-icon", href: "/brand/degametv-icon.svg" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" },
+    ],
+  }),
+  component: RootComponent,
+});
+
+function RootComponent() {
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const isStudio = pathname === "/studio" || pathname.startsWith("/studio/");
+  const isStandalone = ["/auth", "/sign-in", "/sign-up", "/reset-password", "/admin", "/checkout", "/payment/return"].some(path => pathname === path || pathname.startsWith(path + "/"));
+  return (
+    <RootDocument>
+      <AppProviders>
+        <ReleaseDomainRouter />
+        {isStudio || isStandalone ? <Outlet /> : <MainLayout persistent><Outlet /></MainLayout>}
+      </AppProviders>
+    </RootDocument>
+  );
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className="dark">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}

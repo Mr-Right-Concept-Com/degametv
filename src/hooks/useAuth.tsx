@@ -8,7 +8,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, fullName?: string, emailRedirectTo?: string, legalAcceptance?: { acceptedAt: string; termsPath: string; privacyPath: string }) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, fullName?: string, emailRedirectTo?: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -34,4 +34,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void supabase.auth.getSession()
       .then(({ data: { session: currentSession } }) => {
         if (!mounted || authEventReceived) return;
-        setSession(¶»§q«^
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!mounted || authEventReceived) return;
+        setSession(null);
+        setUser(null);
+        setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const signIn = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error };
+  };
+
+  const signUp = async (email: string, password: string, fullName?: string, emailRedirectTo?: string) => {
+    const redirectUrl = emailRedirectTo ?? buildAuthCallbackUrl("/auth", "/start", import.meta.env.VITE_AUTH_CALLBACK_ORIGIN, window.location.origin);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectUrl,
+        data: { full_name: fullName }
+      }
+    });
+    return { error };
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, session, loading, signIn, signUp, signOut }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}
