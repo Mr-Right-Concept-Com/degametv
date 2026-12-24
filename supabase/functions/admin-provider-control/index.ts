@@ -71,7 +71,7 @@ Deno.serve(async req => {
     .eq("user_id",user.id).eq("role","super_admin").maybeSingle();
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
   const p=parsed.data;
-  if (p.capability === "live_relay" && (p.action === "remove" || (p.action === "configure" && (!p.enabled || !p.live)))) {
+  if (p.action !== "list" && p.capability === "live_relay" && (p.action === "remove" || (p.action === "configure" && (!p.enabled || !p.live)))) {
     const active = await admin.from("live_destination_session_targets").select("id", { count: "exact", head: true })
       .eq("relay_provider_key", p.providerKey).not("relay_id", "is", null);
     if (active.error) return json({ error: "Could not verify active relay usage; provider change is blocked." }, 503);
