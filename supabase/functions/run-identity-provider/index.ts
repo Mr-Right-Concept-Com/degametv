@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});
@@ -21,8 +23,15 @@ Deno.serve(async req=>{
  const {data:record,error:recordError}=await db.from("identity_verifications").select("*").eq("id",verificationId).eq("user_id",user.id).maybeSingle();
  if(recordError||!record)return json({error:"Identity application not found."},404);
  if(record.status!=="pending"&&record.status!=="processing")return json({status:record.status},409);
- const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"identity"});
- if(providerError||!Array.isArray(providers)||!providers.length)return json({status:"pending",providerConfigured:false,message:"Your application is safely queued for manual review."});
+ const allowTestProviders=allowsTestPaymentProviders({
+  runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl:url,
+  canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+ });
+ const {data:providerRows,error:providerError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"identity"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+ const providers=!providerError&&Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"identity",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ if(!providers.length)return json({status:"pending",providerConfigured:false,message:"Your application is safely queued for manual review."});
  const provider=providers[0];
  if(!provider.credential||!provider.endpoints?.identity_verify||!provider.endpoints?.liveness_verify)return json({status:"pending",providerConfigured:false,message:"Identity provider contract is incomplete; manual review remains available."});
  try{
