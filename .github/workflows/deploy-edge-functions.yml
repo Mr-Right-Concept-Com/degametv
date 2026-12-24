@@ -1,13 +1,17 @@
-name: Deploy changed Edge Functions
+name: Manually deploy reviewed Edge Functions
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "supabase/functions/**"
-      - "supabase/config.toml"
-      - ".github/workflows/deploy-edge-functions.yml"
   workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: "Explicitly authorize deployment of reviewed Edge Functions to the configured Supabase project."
+        required: true
+        type: boolean
+        default: false
+      base_sha:
+        description: "Optional base commit SHA; leave empty to deploy all functions changed since repository creation."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -18,7 +22,8 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy changed Supabase Edge Functions
+    name: Deploy reviewed Supabase Edge Functions
+    if: ${{ inputs.confirm_production_deploy == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -54,7 +59,7 @@ jobs:
         id: changed
         shell: bash
         run: |
-          BASE="${{ github.event.before }}"
+          BASE="${{ inputs.base_sha || github.event.before }}"
           HEAD="${{ github.sha }}"
           if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
             BASE="$(git rev-list --max-parents=0 "$HEAD" | tail -n 1)"
