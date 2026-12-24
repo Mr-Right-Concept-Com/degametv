@@ -29,6 +29,9 @@ export type DestinationUserResult = {
   externalDestinationId?: string;
   status?: string;
   message?: string;
+  /** Server-only fields. Callers must persist these in Vault and never return them to a browser. */
+  ingestUrl?: string;
+  streamKey?: string;
 };
 
 const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
@@ -111,5 +114,7 @@ export async function executeCreatorDestinationOperation(
     ...(typeof id === "string" || typeof id === "number" ? { externalDestinationId: String(id) } : {}),
     ...(typeof status === "string" ? { status: status.slice(0, 80) } : {}),
     ...(typeof message === "string" ? { message: message.slice(0, 500) } : {}),
+    ...(typeof readPath(data, provider.settings.destination_ingest_url_path) === "string" ? { ingestUrl: readPath(data, provider.settings.destination_ingest_url_path) as string } : {}),
+    ...(typeof readPath(data, provider.settings.destination_stream_key_path) === "string" ? { streamKey: readPath(data, provider.settings.destination_stream_key_path) as string } : {}),
   };
 }
