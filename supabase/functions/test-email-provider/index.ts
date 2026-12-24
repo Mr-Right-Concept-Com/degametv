@@ -4,12 +4,23 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
 });
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
+const secureEqual = (a: string, b: string) => {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json(405, { error: "Method not allowed." });
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !service || req.headers.get("Authorization") !== "Bearer " + service) return json(403, { error: "Forbidden." });
+  if (!url || !service) return json(503, { error: "Email provider health check unavailable." });
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const supplied = req.headers.get("x-internal-worker-token") ?? "";
+  const { data: expected } = await admin.rpc("get_event_notification_worker_secret");
+  const authorized = req.headers.get("Authorization") === "Bearer " + service ||
+    (typeof expected === "string" && supplied.length >= 32 && secureEqual(supplied, expected));
+  if (!authorized) return json(403, { error: "Forbidden." });
   const requestBody = await req.json().catch(() => null);
   const providerKey = isRecord(requestBody) && typeof requestBody.providerKey === "string" && /^[a-z][a-z0-9_-]{1,63}$/.test(requestBody.providerKey)
     ? requestBody.providerKey : null;
