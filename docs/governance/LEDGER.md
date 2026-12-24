@@ -2994,3 +2994,13 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **Commits:** `e295ff935f5b22c2a92e3ac6935e20ec787f9acc`, `3b71269c602fdc9efe8f6b0acd9e9747cf174031`, `8883349362a3ce507760865898cfa2af04528d6e`.
 - **Change:** Creator storefront now uses the persistent `MainLayout`; internal sign-in and published-content links use router SPA navigation. External mailto contact remains a normal link.
 - **Read-back:** exact GitHub blob SHA `4ab8d8aced89ea4e78171f687b2d879a74432c2d`; internal `Link` elements and balanced closing tags confirmed. No local typecheck/build or browser runtime was available.
+
+## DEG-CI-001 — GitHub-native source verification pipeline
+
+- **Status:** WORKFLOW COMMITTED; EXECUTION NOT OBSERVED.
+- **Files:** `.github/workflows/degame-source-verification.yml`, `scripts/tanstack-start-smoke.mjs`.
+- **Commit:** `1e566d68c83583b97fe00c4ca27456635b8cb831`.
+- **Pipeline:** `npm ci`, ESLint, TypeScript, live contract/P2/SFU-attestation/P4/stop tests, provider-fabric/webhook tests, production build and Cloudflare Worker SSR smoke. No deployment step. Uses dummy public Supabase values only; no service-role, production auth, provider, payment or Vault secrets.
+- **Route smoke additions:** `/live`, `/creators`, `/creator/ssr-smoke`.
+- **Execution evidence:** `fetch_commit_workflow_runs` returned no workflow runs for the commit at inspection time. Combined status returned only Vercel success, not CI test results.
+- **Disposition:** T2 remains BLOCKED. Do not claim tests/build/SSR passed until a real Actions run is visible and all gates pass.
