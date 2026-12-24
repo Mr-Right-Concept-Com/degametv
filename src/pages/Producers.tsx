@@ -5,23 +5,23 @@ import { Globe, Ticket, Tv2, BarChart3, ShieldCheck, Bell, Check } from 'lucide-
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 const pillars = [
-  { icon: Globe, title: 'Global Access', desc: 'Reach fans worldwide with seamless geo-controls. Premiere everywhere — or only where you want.' },
-  { icon: Ticket, title: 'eTicketing', desc: 'Global payments, instant Watch Now links, refunds & abuse prevention all handled.' },
-  { icon: Tv2, title: 'Quality Streaming', desc: 'High-throughput CDN with adaptive bitrate. Smooth playback on any device, any bandwidth.' },
-  { icon: BarChart3, title: 'Analytics', desc: 'Top cities, average view time, revenue breakdowns — KPIs you can depend on.' },
-  { icon: ShieldCheck, title: 'Security', desc: 'Tokenized signed playback, download blocking, stream caps. Your films stay yours.' },
-  { icon: Bell, title: 'Engagement', desc: 'Automated 24h and 1h reminders, promo codes, comments — keep your audience hyped.' },
+  { icon: Globe, title: 'Global Reach', desc: 'Build an audience across regions with configurable discovery, access and territory controls.' },
+  { icon: Ticket, title: 'Flexible Access', desc: 'Connect ticketed events, memberships and paid content through DeGame’s canonical commerce and access workflows.' },
+  { icon: Tv2, title: 'Live & On-demand', desc: 'Bring live experiences, premieres, replays and on-demand content into one creator-led destination.' },
+  { icon: BarChart3, title: 'Creator Insights', desc: 'Understand audience activity and earnings through platform-derived analytics with clear provenance.' },
+  { icon: ShieldCheck, title: 'Rights & Security', desc: 'Protect content with server-authorized playback, rights declarations and access controls.' },
+  { icon: Bell, title: 'Community & Engagement', desc: 'Bring followers, event chat, polls, reactions and notifications together around your work.' },
 ];
 
 const advantages = [
-  'No contracts or minimum commitments',
-  'No monthly billing or credit card required',
-  'No bandwidth-based fees regardless of viewership',
-  'Full white-labeled premiere subdomains',
+  'One DeGame identity across viewing and creator workflows',
+  'Creator and business Pages with team-aware roles',
+  'Live and on-demand experiences with ticketed access',
+  'Optional external destinations through connected provider integrations',
 ];
 
 export default function Producers() {
-  usePageTitle('For Producers — Premiere Your Film Globally');
+  usePageTitle('For Creators — Build Your Audience on DeGame');
 
   return (
     <MainLayout>
@@ -30,19 +30,19 @@ export default function Producers() {
         <div className="absolute inset-0 -z-20 bg-[url(https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1800&auto=format&fit=crop)] bg-cover bg-center opacity-20" /><div className="absolute inset-0 -z-10 bg-gradient-to-br from-background via-background/95 to-primary/20" />
         <div className="container relative mx-auto px-5 py-20 sm:py-28">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-3">For Producers</p>
+            <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-3">For Creators & Organisations</p>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-tight mb-5">
-              Premiere your films virtually <span className="text-primary">and globally.</span>
+              Build your audience. <span className="text-primary">Bring your experiences to life.</span>
             </h1>
             <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-2xl">
-              Reach a worldwide audience with a full virtual cinema experience — ticketing, streaming, analytics, security, and engagement, all in one platform.
+              Create a home for your work, host live experiences, publish content and build community — in one connected platform.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full">
-                <Link to="/apply-filmmaker">Submit Your Film</Link>
+                <Link to="/creator/onboarding">Start with DeGame Studio</Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="rounded-full">
-                <Link to="/dashboard">My Dashboard</Link>
+                <Link to="/live">Explore Live</Link>
               </Button>
             </div>
           </div>
@@ -53,7 +53,7 @@ export default function Producers() {
       <section className="container mx-auto px-5 py-16">
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2 text-center">We've got you covered</h2>
         <p className="text-sm text-muted-foreground text-center mb-10 max-w-xl mx-auto">
-          Everything you need to host a successful virtual premiere — built in.
+          Connected tools for creators, organisers and teams — in one place.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {pillars.map((p) => (
@@ -71,8 +71,8 @@ export default function Producers() {
       {/* Advantages */}
       <section className="container mx-auto px-5 py-16">
         <div className="max-w-3xl mx-auto bg-gradient-to-br from-card to-primary/10 border border-border/70 rounded-[2rem] p-8 sm:p-12 text-center shadow-lg">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">The DeGameTV Advantage</h2>
-          <p className="text-sm text-muted-foreground mb-8">No surprises. Just a partner that helps your film succeed.</p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">The DeGame Advantage</h2>
+          <p className="text-sm text-muted-foreground mb-8">One connected identity and audience foundation for everything you create.</p>
           <ul className="space-y-3 max-w-md mx-auto text-left">
             {advantages.map((a) => (
               <li key={a} className="flex items-start gap-3">
