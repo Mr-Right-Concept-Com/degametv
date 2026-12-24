@@ -131,7 +131,7 @@ function PremiereWeekStrip({ screenings, loading, error, onRetry }: { screenings
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center sm:px-8">
             <Calendar className="mx-auto mb-3 h-7 w-7 text-primary/70" />
             <p className="font-semibold text-white">No premieres scheduled for the next seven days.</p>
-            <p className="mt-1 text-sm text-white/55">Explore the cinema for other available titles and upcoming dates.</p>
+            <p className="mt-1 text-sm text-white/55">Explore live experiences, creator channels and upcoming premieres.</p>
             <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-white underline underline-offset-4 hover:text-white/90">
               Explore DeGame <ArrowRight className="h-4 w-4" />
             </Link>
@@ -368,7 +368,7 @@ export default function Index() {
           <div className="flex items-end justify-between mb-6 sm:mb-8">
             <div>
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">Coming Up</h2>
-              <p className="text-muted-foreground text-sm mt-0.5 sm:mt-1">Your next nights at the cinema</p>
+              <p className="text-muted-foreground text-sm mt-0.5 sm:mt-1">Your next experiences</p>
             </div>
             <Button variant="ghost" size="sm" className="rounded-full text-primary font-semibold gap-1 text-xs sm:text-sm hidden sm:flex" asChild>
               <Link to="/cinema">View all <ArrowRight className="w-3.5 h-3.5" /></Link>
@@ -420,7 +420,7 @@ export default function Index() {
           )}
 
           <Button variant="ghost" size="sm" className="rounded-full text-primary font-semibold gap-1 text-xs mt-4 w-full sm:hidden tap-scale" asChild>
-            <Link to="/cinema">View all screenings <ArrowRight className="w-3.5 h-3.5" /></Link>
+            <Link to="/cinema">Explore all experiences <ArrowRight className="w-3.5 h-3.5" /></Link>
           </Button>
         </div>
       </section>
@@ -432,7 +432,7 @@ export default function Index() {
           <div className="grid grid-cols-3 gap-4 sm:gap-8">
             {[
               { icon: Ticket, title: 'Buy ticket', desc: 'Grab your ticket in seconds.', step: '1' },
-              { icon: Clock, title: 'Join showtime', desc: 'Access the virtual cinema.', step: '2' },
+              { icon: Clock, title: 'Join showtime', desc: 'Enter your event room.', step: '2' },
               { icon: Play, title: 'Enjoy', desc: 'Watch during your ticket’s access window.', step: '3' },
             ].map((item, i) => (
               <div key={item.step} className="text-center animate-fade-in" style={{ animationDelay: `${i * 100}ms` }}>
