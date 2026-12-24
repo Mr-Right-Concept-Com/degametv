@@ -2585,3 +2585,13 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **Observed main HEAD before this state refresh:** `c7df76d40fe16cf262c044e3b084b12dfff8d360`.
 - Latest authoritative status overlay: [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-24.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-24.md).
 - The overlay supersedes the 2026-12-20 current-state claims without rewriting historical evidence. T1–T5 + PG remain incomplete as recorded there.
+
+## Supabase advisor snapshot — 2026-12-24
+
+- **Observed main HEAD before this state refresh:** `120a56c3ea67ddd0ff82a539aa21ac2adca0a8a0`.
+- Read-only advisor review: [2026-12-24 Supabase Advisor Review](../audits/2026-12-24-supabase-advisor-review.md), linked from the current source-of-truth overlay.
+- Security counts: 28 RLS-enabled/no-policy INFO; 1 extension-in-public WARN; 27 anon and 89 authenticated GraphQL-visible objects; 7 anon and 70 authenticated SECURITY DEFINER functions; leaked-password protection disabled.
+- Performance counts: 93 unindexed foreign keys; 14 RLS initplan warnings; 76 unused indexes; 90 multiple-permissive-policy warnings. Health advisor returned no lints.
+- All 7 anon SECURITY DEFINER function bodies and four representative authenticated admin/Page functions were read. The reviewed samples contained explicit public visibility or caller/role checks. The remaining authenticated SECURITY DEFINER functions and complete grants/RLS/GraphQL exposure matrix remain open.
+- These findings are not proof that every object is vulnerable; service-role-only tables and intentionally public discovery objects must be assessed by their actual grants and RLS. No broad policies were added and no database changes were made.
+- T3/PG remains READ-ONLY PARTIAL; this is an additional release gate. Public LIVE remains NO-GO and Paystack remains disabled.
