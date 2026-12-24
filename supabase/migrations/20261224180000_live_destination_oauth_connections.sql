@@ -168,7 +168,6 @@ AS $$
   FROM public.service_provider_bindings b
   JOIN vault.decrypted_secrets d ON d.id=b.credential_secret_ref
   WHERE b.capability='live_destinations' AND b.provider_key=p_provider_key
-    AND b.enabled AND b.removed_at IS NULL
   LIMIT 1;
 $$;
 
