@@ -1,0 +1,51 @@
+# Elorae Capability Extraction and DeGame Clean-Room Reconciliation
+
+**Source snapshot:** `Mr-Right-Concept-Com/elorae-livestream-ai@794968feed0d617edb8db8f5beaffd4bf6e1fccb`  
+**Destination:** `Mr-Right-Concept-Com/degametv`, canonical `main`  
+**Disposition:** Capability-level extraction and adaptation. DeGame has no runtime dependency on Elorae source, APIs, database, credentials, hosting or deployments.
+
+## 1. Extraction rules
+
+Elorae is treated as a source product and capability reference, not a second platform to embed. Reuse behavior and proven interface patterns only after reconciling them with DeGame's canonical identity, catalogue, Pages, live lifecycle, ticketing, payment, entitlement, wallet/ledger, media and provider contracts. Do not import Elorae migrations, Supabase project configuration, auth context, database types, provider credentials, domain names, generated assets or external deployment assumptions.
+
+Source inventory at the pinned snapshot: 253 tree entries; React/Vite frontend; 19 page modules; 23 SQL migrations; 7 Edge Functions; 3 Playwright E2E specifications. The source tree is not a runtime dependency and must remain independently deployable.
+
+## 2. Capability mapping
+
+| Elorae capability/source | DeGame canonical destination | Reconciliation |
+|---|---|---|
+| Stream discovery, `useStreams`, `DiscoverPage` | `public_screenings_catalog`, `/live`, `/cinema` | Live directory now reads the canonical public catalogue; it separates live from upcoming live events and does not query private stream credentials. |
+| Stream player, `StreamPage`, `VideoPlayer` | `/live/watch/$streamId`, `LiveWatch`, protected playback grant | Reuse DeGame's ticket/entitlement-authorized HLS path. Never expose raw ingest keys or private playback URLs. |
+| Chat and moderation, `useChat`, `StreamChatSettings` | `screening_chat_messages`, `LiveCommunityPanel`, `screeningCommunity` | Reuse ticket/host RLS and moderation controls. Do not create an Elorae `chats` table or relax access for convenience. |
+| Polls, `PollWidget` | `screening_polls`, `screening_poll_options`, `screening_poll_votes` | Reuse host-only creation, canonical vote RPC and ticket/host visibility. Do not copy client-side vote counting as an authorization mechanism. |
+| Reactions, `useStreamFeatures` | `live_reactions`, `LiveReactions` | Canonical live-room overlay now inserts the authenticated user's ID, matching the live RLS policy; animation is driven by committed rows. |
+| Creator spaces, `useCreatorSpace`, `CreatorSpacePage` | `pages`, `page_members`, `follows`, `public_content_catalog`, `/creator/$slug` | Use canonical Page identity, team roles, verification and public catalogue. No duplicate creator profile or follower graph. |
+| Follows, `useFollow` | `follows`, `src/features/pages/followAdapter.ts` | Preserve Page/creator follow target semantics and existing RLS. Follow notifications remain an integration/verification task. |
+| Communities, `useCommunities` | Pages and Page memberships; screening community for event rooms | Use Page as the durable creator/business community identity. Do not create a second community membership system without a domain decision. |
+| Clips, `useClips` | Canonical content/media ingestion, rights, processing jobs and catalogue | Not imported as a table or fake asset feed. Clip creation is blocked until the actual source-time/DVR, media extraction, rights, processing and publication contract is wired. |
+| Multistream, `useMultistream`, `MultistreamPicker` | Provider Fabric + `SimulcastRelayPort` | Use capability-discovered, per-account connected destinations. No hardcoded platform picker or claim that a relay is active without provider confirmation. |
+| Notifications, `useNotifications` | Existing notification and push outbox/attempt system | Preserve one notification identity, preferences and delivery ledger. |
+| Studio jobs and analytics | Existing Studio, event lifecycle, wallet ledger and analytics contracts | Reuse server-derived metrics and financial records; no client-generated earnings or fabricated audience metrics. |
+| AI avatar/content, `ai-avatar-content` | Existing provider-neutral AI capability and media pipeline | Exclude generated templates, random titles/counts, stock/Picsum thumbnails and hardcoded model/gateway calls. Only verified provider outputs may be published as AI-generated. |
+| Avatar marketplace/economy | No direct import | Excluded pending ownership, licensing, securities/consumer, revenue-share, custody and immutable-ledger review. |
+| Payments/tips, `useSendTip`, `payment-webhook` | Canonical checkout, payment verification, wallet, immutable ledger and settlement | Do not copy direct client-side completed transactions or unverified webhook fulfillment. |
+
+## 3. KICK and Twitch integration boundary
+
+KICK and Twitch are optional external destinations, not identity providers for DeGame and not prerequisites for DeGame Live. The DeGame account remains the sole user identity. A creator may connect an external destination through an explicit OAuth consent flow; tokens and refresh credentials remain server-side in the existing Vault/provider-secret model. Destination adapters normalize capabilities, status, webhook/event data and errors. External audience and revenue metrics remain separately labelled from DeGame-native metrics.
+
+The relay path must use the existing DeGame broadcast session and a provider capability contract. A destination is selectable only when the configured adapter advertises the required capability, the creator's connection is valid, required scopes/terms are satisfied, and the destination has passed a real health/authorization test. Never hardcode destination IDs, endpoints, scopes, OAuth credentials or model/provider names in product logic. Never claim multistream is active merely because a creator selected a destination.
+
+## 4. Implemented in this extraction pass
+
+- Added a first-party live discovery page backed by the canonical public screening catalogue.
+- Replaced the `/live` redirect with the live discovery route and linked primary navigation to it.
+- Restricted the upcoming directory to actual live-event records; film screenings are not mislabeled as upcoming live streams.
+- Reused the existing live-room reaction overlay and corrected its insert contract to supply the authenticated user ID required by live-reaction RLS.
+- Broadened root and catalogue wording beyond a region-specific, film-only proposition.
+
+## 5. Explicitly not certified
+
+No local typecheck, lint, unit suite, production build, browser E2E or runtime session was available through the current GitHub API/Supabase-only execution path. The Vercel sandbox was unavailable due to its usage cap. GitHub source writes and read-backs are not a substitute for T2 static, T4 functional or T5 runtime evidence. Supabase checks performed in this pass were read-only schema, policy, grant and catalogue inspections. No production DDL, migration, user, wallet, payment, provider or media mutation was performed.
+
+Remaining implementation gates: real OAuth connection lifecycle and provider adapter for each external destination; provider-confirmed simulcast; actual media clip extraction/processing; creator follow/notification E2E; live chat/poll/reaction auth and moderation E2E; full Elorae feature-by-feature regression; static/build/runtime verification. Production live and payments remain governed by existing NO-GO locks.
