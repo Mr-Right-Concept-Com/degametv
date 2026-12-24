@@ -18,6 +18,7 @@ export type DestinationUserRequest = {
   accessToken: string;
   idempotencyKey: string;
   externalDestinationId?: string;
+  externalAccountId?: string;
   streamId?: string;
   title?: string;
   description?: string;
@@ -53,9 +54,15 @@ const readPath = (value: unknown, path: unknown): unknown => {
   return path.split(".").reduce<unknown>((current, key) =>
     current && typeof current === "object" ? (current as Record<string, unknown>)[key] : undefined, value);
 };
-const methodFor = (operation: DestinationUserOperation) =>
-  operation === "destination_health" || operation === "destination_status" ? "GET"
+const methodFor = (provider: DestinationProviderDefinition, operation: DestinationUserOperation) => {
+  const configured = provider.settings.destination_operation_methods;
+  const method = configured && typeof configured === "object" && !Array.isArray(configured)
+    ? (configured as Record<string, unknown>)[operation] : undefined;
+  if (method === undefined) return operation === "destination_health" || operation === "destination_status" ? "GET"
     : operation === "delete_destination" || operation === "stop_destination" ? "DELETE" : "POST";
+  if (typeof method !== "string" || !/^(GET|POST|PUT|PATCH|DELETE)$/i.test(method)) throw new Error("DESTINATION_METHOD_INVALID");
+  return method.toUpperCase();
+};
 
 export async function executeCreatorDestinationOperation(
   provider: DestinationProviderDefinition,
@@ -69,7 +76,7 @@ export async function executeCreatorDestinationOperation(
   if (["delete_destination", "start_destination", "stop_destination", "destination_status"].includes(request.operation)
     && !request.externalDestinationId?.trim()) throw new Error("DESTINATION_ID_REQUIRED");
   const url = endpoint(provider, request.operation);
-  const method = methodFor(request.operation);
+  const method = methodFor(provider, request.operation);
   const scheme = provider.settings.oauth_resource_auth_scheme ?? "Bearer";
   if (typeof scheme !== "string" || !/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(scheme)) throw new Error("DESTINATION_AUTH_SCHEME_INVALID");
   const headers: Record<string, string> = {
@@ -86,13 +93,23 @@ export async function executeCreatorDestinationOperation(
     }
   }
   const payload = {
-    ...(request.externalDestinationId ? { destination_id: request.externalDestinationId } : {}),
+    ...(request.externalDestinationId ? { externalDestinationId: request.externalDestinationId } : {}),
+    ...(request.externalAccountId ? { externalAccountId: request.externalAccountId } : {}),
     ...(request.streamId ? { stream_id: request.streamId } : {}),
     ...(request.title ? { title: request.title.slice(0, 180) } : {}),
     ...(request.description ? { description: request.description.slice(0, 2000) } : {}),
     ...(request.visibility ? { visibility: request.visibility } : {}),
   };
-  if (method !== "GET") headers["Content-Type"] = "application/json";
+  if (method === "GET") {
+    const mapping = provider.settings.destination_query_mapping;
+    if (mapping && typeof mapping === "object" && !Array.isArray(mapping)) {
+      for (const [source, parameter] of Object.entries(mapping as Record<string, unknown>)) {
+        const value = (payload as Record<string, unknown>)[source];
+        if (typeof parameter !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(parameter)) throw new Error("DESTINATION_QUERY_MAPPING_INVALID");
+        if (typeof value === "string" && value) url.searchParams.set(parameter, value);
+      }
+    }
+  } else headers["Content-Type"] = "application/json";
   const response = await fetcher(url.toString(), {
     method, headers, redirect: "error",
     ...(method === "GET" ? {} : { body: JSON.stringify(payload) }),
@@ -114,7 +131,7 @@ export async function executeCreatorDestinationOperation(
     ...(typeof id === "string" || typeof id === "number" ? { externalDestinationId: String(id) } : {}),
     ...(typeof status === "string" ? { status: status.slice(0, 80) } : {}),
     ...(typeof message === "string" ? { message: message.slice(0, 500) } : {}),
-    ...(typeof readPath(data, provider.settings.destination_ingest_url_path) === "string" ? { ingestUrl: readPath(data, provider.settings.destination_ingest_url_path) as string } : {}),
+    ...(typeof readPath(data, provider.settings.destination_ingest_url_path) === "string" ? { ingestUrl: readPath(data, provider.settings.destination_ingest_url_path) as string } : typeof provider.settings.destination_ingest_url === "string" ? { ingestUrl: provider.settings.destination_ingest_url } : {}),
     ...(typeof readPath(data, provider.settings.destination_stream_key_path) === "string" ? { streamKey: readPath(data, provider.settings.destination_stream_key_path) as string } : {}),
   };
 }
