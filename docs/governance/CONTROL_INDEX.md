@@ -169,3 +169,8 @@ This clarification takes precedence over any wording in ADR-022, ADR-021, the ma
 ## Founder finalization mandate — 2026-12-25
 
 The active closeout scope, ordered execution sequence, main-only/no-clone constraints, T1–T5 + PG evidence rules, GitHub Actions budget rule and chapter-closure checklist are consolidated in [DeGame Finalization Mandate — 2026-12-25](./FINALIZATION_MANDATE_2026-12-25.md). This mandate supplements the Constitution, accepted ADRs and ADR-017; it does not waive production safety controls. Read it before advancing the closeout queue. The source-verification workflow is manual-dispatch only and is reserved for the final production-certification checkpoint.
+
+
+## Kick and Twitch capability reconciliation — 2026-12-25
+
+The accepted capability research and build requirements are recorded in [KICK_TWITCH_CAPABILITY_RECONCILIATION.md](../product/KICK_TWITCH_CAPABILITY_RECONCILIATION.md). Read it after the Master Product Specification, competitor benchmark, domain contracts and provider-fabric contract, and before executing the related queue items. It is a product/architecture input, not proof of implementation, provider approval or runtime readiness. The ordered work is tracked under DG-LIVE-EXT-01 through DG-LIVE-EXT-11 in QUEUE.md. Kick/Twitch remain optional external destinations; DeGame Auth, Pages, media, entitlements, wallet/ledger and provider fabric remain canonical.
