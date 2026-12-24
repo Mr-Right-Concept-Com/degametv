@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
         endpoints: binding.endpoints as Record<string, unknown>, settings: binding.settings as Record<string, unknown>,
       }, {
         operation: operation as DestinationUserOperation, accessToken: connection.access_token,
-        idempotencyKey: "degame:" + session.id + ":" + body.connectionId + ":" + operation + ":" + String(body.requestId ?? "initial"),
+        idempotencyKey: "degame:" + session.id + ":" + body.connectionId + ":" + operation,
         ...(target ? { externalDestinationId: target.external_destination_id } : {}),
         ...(operation === "create_destination" ? { streamId: session.id, title: session.title, description: session.description ?? "" } : {}),
       });
