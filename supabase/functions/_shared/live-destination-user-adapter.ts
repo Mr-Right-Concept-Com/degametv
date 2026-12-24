@@ -85,11 +85,12 @@ export async function executeCreatorDestinationOperation(
     "Idempotency-Key": request.idempotencyKey,
   };
   const configuredHeaders = provider.settings.destination_headers;
+  const clientId = typeof provider.settings.oauth_client_id === "string" ? provider.settings.oauth_client_id : "";
   if (configuredHeaders && typeof configuredHeaders === "object" && !Array.isArray(configuredHeaders)) {
     for (const [key, value] of Object.entries(configuredHeaders as Record<string, unknown>)) {
       if (!headerName.test(key) || /^(authorization|cookie|host|content-length)$/i.test(key)
         || typeof value !== "string" || /[\r\n]/.test(value)) throw new Error("DESTINATION_HEADERS_INVALID");
-      headers[key] = value;
+      headers[key] = value.replaceAll("{{oauth_client_id}}", clientId);
     }
   }
   const canonicalPayload: Record<string, string> = {
@@ -132,7 +133,9 @@ export async function executeCreatorDestinationOperation(
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) throw new Error("DESTINATION_PROVIDER_REQUEST_FAILED");
   const data = responseObject(body);
-  const id = readPath(data, provider.settings.destination_id_path);
+  const mappedId = readPath(data, provider.settings.destination_id_path);
+  const id = typeof mappedId === "string" || typeof mappedId === "number" ? mappedId
+    : provider.settings.destination_id_source === "external_account" ? request.externalAccountId : undefined;
   const status = readPath(data, provider.settings.destination_status_path);
   const message = readPath(data, provider.settings.destination_message_path);
   if (request.operation === "create_destination" && (typeof id !== "string" && typeof id !== "number")) {
@@ -142,7 +145,7 @@ export async function executeCreatorDestinationOperation(
     ok: true,
     providerKey: provider.provider_key,
     ...(typeof id === "string" || typeof id === "number" ? { externalDestinationId: String(id) } : {}),
-    ...(typeof status === "string" ? { status: status.slice(0, 80) } : {}),
+    ...(typeof status === "string" || typeof status === "boolean" || typeof status === "number" ? { status: String(status).slice(0, 80) } : {}),
     ...(typeof message === "string" ? { message: message.slice(0, 500) } : {}),
     ...(typeof readPath(data, provider.settings.destination_ingest_url_path) === "string" ? { ingestUrl: readPath(data, provider.settings.destination_ingest_url_path) as string } : typeof provider.settings.destination_ingest_url === "string" ? { ingestUrl: provider.settings.destination_ingest_url } : {}),
     ...(typeof readPath(data, provider.settings.destination_stream_key_path) === "string" ? { streamKey: readPath(data, provider.settings.destination_stream_key_path) as string } : {}),
