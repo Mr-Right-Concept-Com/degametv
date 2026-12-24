@@ -47,7 +47,8 @@ export function buildOAuthAuthorizationUrl(config: OAuthProviderConfig, input: {
 }): string {
   const url = safeHttpsUrl(config.authorization_url);
   const redirect = safeHttpsUrl(config.redirect_uri);
-  if (safeHttpsUrl(config.token_url).origin !== new URL(config.token_url).origin || !config.client_id.trim()) throw new Error("OAUTH_CONFIG_INVALID");
+  safeHttpsUrl(config.token_url);
+  if (!config.client_id.trim() || !Array.isArray(config.scopes) || config.scopes.some(scope => typeof scope !== "string" || !scope.trim())) throw new Error("OAUTH_CONFIG_INVALID");
   if (!/^[A-Za-z0-9_-]{32,128}$/.test(input.state) || !/^[A-Za-z0-9_-]{43,128}$/.test(input.codeChallenge)) throw new Error("OAUTH_REQUEST_INVALID");
   url.searchParams.set("response_type", "code");
   url.searchParams.set("client_id", config.client_id);
@@ -77,7 +78,7 @@ async function oauthPost(config: OAuthProviderConfig, body: URLSearchParams, cli
   const endpoint = safeHttpsUrl(config.token_url);
   const headers: Record<string,string> = { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" };
   if (config.token_auth_method === "client_secret_basic") {
-    headers.Authorization = "Basic " + btoa(encodeURIComponent(config.client_id) + ":" + encodeURIComponent(clientSecret));
+    headers.Authorization = "Basic " + btoa(new URLSearchParams([["value", config.client_id]]).toString().slice(6) + ":" + new URLSearchParams([["value", clientSecret]]).toString().slice(6));
   } else {
     body.set("client_id", config.client_id);
     body.set("client_secret", clientSecret);
