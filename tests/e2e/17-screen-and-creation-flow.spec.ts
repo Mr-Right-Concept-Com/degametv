@@ -41,6 +41,41 @@ test("17-screen route matrix renders or applies its intended access boundary wit
   expect(errors, errors.join("\\n")).toEqual([]);
 });
 
+test("17-screen routes remain horizontally contained at mobile, tablet and desktop widths", async ({ page }) => {
+  const viewports = [
+    { name: "mobile", width: 375, height: 812 },
+    { name: "tablet", width: 768, height: 1024 },
+    { name: "desktop", width: 1440, height: 900 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+    for (const item of screenRoutes) {
+      await page.goto(item.route, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("body")).toBeVisible();
+      await page.evaluate(
+        () => new Promise<void>(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+      );
+
+      const dimensions = await page.evaluate(() => ({
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: Math.max(
+          document.documentElement.scrollWidth,
+          document.body.scrollWidth,
+        ),
+      }));
+
+      expect(
+        dimensions.documentWidth,
+        `screen ${item.screen} route ${item.route} overflows at ${viewport.name} width ${viewport.width}: ${JSON.stringify(dimensions)}`,
+      ).toBeLessThanOrEqual(dimensions.viewportWidth + 1);
+    }
+  }
+});
+
 test("canonical Create workspace keeps content and live-event creation in one route", async ({ page }) => {
   test.skip(!creatorEmail || !creatorPassword, "A dedicated approved creator test identity is required.");
 
