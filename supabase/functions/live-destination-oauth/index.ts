@@ -117,8 +117,8 @@ Deno.serve(async (req) => {
       service.from("service_provider_bindings").select("provider_key,settings").eq("capability", "live_destinations").eq("enabled", true).is("removed_at", null),
       caller.rpc("list_my_live_destination_connections"),
       caller.rpc("list_my_live_destination_session_targets", { p_session_id: null }),
-      service.from("live_broadcast_sessions").select("id,title,lifecycle_state").eq("created_by", user.id)
-        .in("lifecycle_state", ["WAITING_FOR_ENCODER", "ENCODER_CONNECTED", "LIVE"]).order("created_at", { ascending: false }).limit(20),
+      service.from("live_broadcast_sessions").select("id,title,lifecycle_state").or(`created_by.eq.${user.id},creator_id.eq.${user.id}`)
+        .in("lifecycle_state", ["TESTING", "WAITING_FOR_SFU", "LIVE_OPEN", "LIVE_GATED"]).order("created_at", { ascending: false }).limit(20),
     ]);
     if (providers.error || connections.error || targets.error || sessions.error) return json({ error: "Destination catalogue unavailable." }, 503);
     const available = (providers.data ?? []).filter(row => {
@@ -160,8 +160,9 @@ Deno.serve(async (req) => {
       || typeof body.sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.sessionId)
       || typeof operation !== "string" || !allowed.includes(operation)) return json({ error: "Invalid destination operation." }, 400);
     const { data: session } = await service.from("live_broadcast_sessions")
-      .select("id,title,description,lifecycle_state,created_by").eq("id", body.sessionId).eq("created_by", user.id).maybeSingle();
-    if (!session || !["WAITING_FOR_ENCODER", "ENCODER_CONNECTED", "LIVE"].includes(String(session.lifecycle_state))) {
+      .select("id,title,description,lifecycle_state,created_by,creator_id").eq("id", body.sessionId)
+      .or(`created_by.eq.${user.id},creator_id.eq.${user.id}`).maybeSingle();
+    if (!session || !["TESTING", "WAITING_FOR_SFU", "LIVE_OPEN", "LIVE_GATED"].includes(String(session.lifecycle_state))) {
       return json({ error: "A creator-owned active live session is required." }, 403);
     }
     const secrets = await service.rpc("get_live_destination_connection_secrets", { p_connection_id: body.connectionId, p_user_id: user.id });
