@@ -42,6 +42,8 @@ export interface DataAccessPort {
     bearerToken: string,
     operation: (transaction: PgTransaction, identity: VerifiedSupabaseIdentity) => Promise<T>,
   ): Promise<T>;
+  /** Public reads run as the fixed anon role and remain subject to grants and RLS. */
+  withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T>;
 }
 
 /**
@@ -57,6 +59,34 @@ export class PostgresDataAccess implements DataAccessPort {
   ) {
     if (!/^[a-z_][a-z0-9_]*$/.test(authenticatedRole)) {
       throw new Error("Invalid configured PostgreSQL role identifier");    }
+  }
+
+  async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+    const connection = await this.pool.connect();
+    let transactionOpen = false;
+    try {
+      await connection.query("BEGIN");
+      transactionOpen = true;
+      // Public reads deliberately assume only the reviewed, non-BYPASSRLS anon role.
+      await connection.query('SET LOCAL ROLE "anon"');
+      await connection.query(
+        "SELECT set_config('request.jwt.claims', $1, true)",
+        [JSON.stringify({ role: "anon" })],
+      );
+      await connection.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [""]);
+      await connection.query("SELECT set_config('request.jwt.claim.role', $1, true)", ["anon"]);
+      const result = await operation(connection);
+      await connection.query("COMMIT");
+      transactionOpen = false;
+      return result;
+    } catch (error) {
+      if (transactionOpen) {
+        try { await connection.query("ROLLBACK"); } catch { /* preserve original error */ }
+      }
+      throw error;
+    } finally {
+      await connection.release();
+    }
   }
 
   async withUserTransaction<T>(
