@@ -40,7 +40,7 @@ try {
       throw new Error(`Nitro server exited before becoming ready (code ${child.exitCode}).\n${serverOutputTail()}`);
     }
     try {
-      const response = await fetch(origin);
+      const response = await fetch(origin, { signal: AbortSignal.timeout(1000) });
       if (response.ok) {
         ready = true;
         break;
