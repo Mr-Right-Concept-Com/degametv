@@ -213,3 +213,93 @@ REVOKE ALL ON FUNCTION public.disconnect_live_destination_connection(uuid,uuid) 
 GRANT EXECUTE ON FUNCTION public.get_live_destination_provider_secrets(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_live_destination_connection_secrets(uuid,uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.disconnect_live_destination_connection(uuid,uuid) TO service_role;
+
+
+-- Per-session destination resources are not live until a media relay and the platform
+-- both confirm the stream. This table records only provider-provisioned resources.
+CREATE TABLE IF NOT EXISTS public.live_destination_session_targets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  session_id uuid NOT NULL REFERENCES public.live_broadcast_sessions(id) ON DELETE CASCADE,
+  connection_id uuid NOT NULL REFERENCES public.live_destination_connections(id) ON DELETE CASCADE,
+  provider_key text NOT NULL CHECK (provider_key ~ '^[a-z][a-z0-9_-]{1,63}$'),
+  external_destination_id text NOT NULL,
+  provider_status text,
+  target_status text NOT NULL DEFAULT 'provisioned'
+    CHECK (target_status IN ('provisioned','relay_pending','relaying','live','ended','error')),
+  last_verified_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE(session_id,connection_id)
+);
+CREATE INDEX IF NOT EXISTS live_destination_session_targets_owner_idx
+  ON public.live_destination_session_targets(user_id,session_id,target_status);
+ALTER TABLE public.live_destination_session_targets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.live_destination_session_targets FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON public.live_destination_session_targets FROM PUBLIC,anon,authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.live_destination_session_targets TO service_role;
+
+CREATE OR REPLACE FUNCTION public.save_live_destination_session_target(
+  p_user_id uuid,p_session_id uuid,p_connection_id uuid,p_provider_key text,
+  p_external_destination_id text,p_provider_status text
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public','pg_temp'
+AS $$
+DECLARE v_id uuid;
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  IF p_user_id IS NULL OR p_session_id IS NULL OR p_connection_id IS NULL
+    OR p_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$' OR nullif(trim(p_external_destination_id),'') IS NULL THEN
+    RAISE EXCEPTION 'invalid_destination_target' USING errcode='22023';
+  END IF;
+  INSERT INTO public.live_destination_session_targets(
+    user_id,session_id,connection_id,provider_key,external_destination_id,provider_status,last_verified_at
+  ) VALUES(p_user_id,p_session_id,p_connection_id,p_provider_key,p_external_destination_id,p_provider_status,now())
+  ON CONFLICT(session_id,connection_id) DO UPDATE SET
+    external_destination_id=excluded.external_destination_id,provider_status=excluded.provider_status,
+    target_status='provisioned',last_verified_at=now(),updated_at=now()
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.list_my_live_destination_session_targets(p_session_id uuid DEFAULT NULL)
+RETURNS TABLE(
+  id uuid,session_id uuid,connection_id uuid,provider_key text,external_destination_id text,
+  provider_status text,target_status text,last_verified_at timestamptz,created_at timestamptz
+)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path TO 'public','pg_temp'
+AS $$
+  SELECT t.id,t.session_id,t.connection_id,t.provider_key,t.external_destination_id,
+    t.provider_status,t.target_status,t.last_verified_at,t.created_at
+  FROM public.live_destination_session_targets t
+  WHERE t.user_id=auth.uid() AND (p_session_id IS NULL OR t.session_id=p_session_id)
+  ORDER BY t.created_at DESC;
+$$;
+
+CREATE OR REPLACE FUNCTION public.update_live_destination_session_target(
+  p_target_id uuid,p_user_id uuid,p_target_status text,p_provider_status text
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public','pg_temp'
+AS $$
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  IF p_target_status NOT IN ('provisioned','relay_pending','relaying','live','ended','error') THEN
+    RAISE EXCEPTION 'invalid_destination_target_status' USING errcode='22023';
+  END IF;
+  UPDATE public.live_destination_session_targets SET target_status=p_target_status,
+    provider_status=p_provider_status,last_verified_at=now(),updated_at=now()
+  WHERE id=p_target_id AND user_id=p_user_id;
+  RETURN FOUND;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.list_my_live_destination_session_targets(uuid) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.update_live_destination_session_target(uuid,uuid,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.list_my_live_destination_session_targets(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.update_live_destination_session_target(uuid,uuid,text,text) TO service_role;
