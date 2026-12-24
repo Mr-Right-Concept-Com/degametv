@@ -2,8 +2,8 @@
 
 **Status:** ACTIVE CURRENT-STATE OVERLAY — 2026-12-24  
 **Repository:** `Mr-Right-Concept-Com/degametv` · **Branch:** `main`  
-**Observed main HEAD before this overlay commit:** `3ca533da9bba8f30630e64252b71bfbed703dbec`  
-**Latest source implementation commit:** `503972b884581e79751cd29f069f86c3e438c035`  
+**Observed main HEAD before this overlay refresh:** `8883349362a3ce507760865898cfa2af04528d6e`  
+**Latest source implementation commit:** `8883349362a3ce507760865898cfa2af04528d6e`  
 **Product:** DeGame · **Primary origin setting:** `https://degame.tv`  
 **Production certification:** NOT GRANTED · **Public LIVE:** NO-GO · **Paystack:** disabled
 
@@ -35,7 +35,8 @@ Latest code source commit: `503972b884581e79751cd29f069f86c3e438c035`.
 - `/live`: first-party live discovery page at `src/pages/LiveDiscover.tsx`; canonical route `src/routes/live/index.tsx`; navigation and homepage live rail now point to `/live`. It reads published `public_screenings_catalog`, separates live from upcoming live-type records, provides search/loading/error/empty/retry states and links cards to the canonical `/movie/$slug` event landing. It does not query or expose private stream ingest/playback credentials.
 - Live room reactions: existing `src/components/video/LiveReactions.tsx` reused and corrected to insert the authenticated user's ID, as required by the live-reaction RLS policy. It polls committed rows because the inspected Supabase Realtime publication does not include the live community tables.
 - Existing `LiveCommunityPanel` and `screeningCommunity` remain canonical for screening chat, host moderation, polls and seat reservations.
-- `/creators`: real public directory at `src/pages/CreatorDirectory.tsx` and `src/routes/creators/index.tsx`; Navbar points to it. It reads canonical public Page records, searches and links to `/creator/$slug`. It does not create fake creator profiles.
+- Creator storefront: `src/routes/creator/$slug.tsx` now preserves the persistent app shell and uses SPA navigation for internal links.
+- `/creators`: real public directory at `src/pages/CreatorDirectory.tsx` and `src/routes/creators/index.tsx`; Navbar points to it. It reads canonical public Page records, searches and links to `/creator/$slug`. The creator storefront now uses the persistent `MainLayout` and SPA links for sign-in/content navigation rather than a detached header/full-page reloads. It does not create fake creator profiles.
 - Global product language: root metadata, PWA manifest, home, cinema, event lifecycle and creator landing wording now describe global entertainment, live experiences, creators and communities. Creator landing no longer uses a film-submission CTA.
 - Existing creator storefront `/creator/$slug`, Page follow graph `follows`, Page team `page_members`, and published content catalogue remain the single source of truth.
 
