@@ -3092,3 +3092,13 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **T5:** NOT TESTED; no deployed/runtime delivery observation.
 - **Safety:** no secret values read, no provider binding enabled, no Vault mutation, no customer communication, no DB mutation and no deployment.
 - **Next:** execute the committed repository test and full local checks; verify configured generic-provider response paths and one isolated provider-sandbox delivery with tracking/webhook reconciliation before unlocking outbound production sending.
+### DEG-EMAIL-ACK-001 continuation — generic response-ID tracking
+
+- **Additional source commits:** `62f3fe56be21f23cd1c1293d5eeeec240d5c3c74` (adapter), `82336718b1366fdcfaf5d8f155c772cfa402516f` (tests), `4946ab32e29260db44f054b5c6be849cece2e451` (dispatch).
+- **Exact blobs:** adapter `f8d31925ace9f0ad8c862eb481d4cfa2dbe7db8f`; tests `9fd26a211b5e628fa43f7e795218d525e6cdf64e`; dispatch `804dbaa0ceb74452b369aa2ef999f0acba4624f6`.
+- **T1:** exact-main read-back at `4946ab32e29260db44f054b5c6be849cece2e451`; eight source assertions PASS. Dispatch passes provider settings into generic response normalization and persists the normalized provider message ID through the existing tracking table.
+- **Behavior evidence:** 11/11 cases PASS by executing the extracted committed helper bodies in the self-contained V8 verifier: provider-specific acceptance, generic exact response contract, unsafe/inherited path rejection, nested generic message ID normalization, unsafe ID path rejection and blank-ID rejection.
+- **T2:** committed Node/TypeScript regression file remains NOT EXECUTED by the repository runner; lint/typecheck/build NOT RUN. The V8 source-function probe is focused behavioral evidence, not a substitute for the repository test command.
+- **T3/PG:** NOT APPLICABLE; no DB contract changed.
+- **T4/T5:** authenticated function execution, provider sandbox acceptance, webhook reconciliation and real user-visible receipt tracking NOT TESTED. No live email sent.
+- **Disposition:** source-level generic acknowledgement and message-ID normalization are implemented; slice remains PARTIALLY_IMPLEMENTED until repository test and real provider/runtime evidence are available. Production sending remains gated.
