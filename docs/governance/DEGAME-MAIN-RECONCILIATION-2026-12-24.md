@@ -40,3 +40,11 @@ The Resend webhook is registered and enabled for the verified mail domain. Its s
 **Live email sending remains gated:** the previously stored Resend credential failed its API health probe (HTTP 400). A new domain-restricted `sending_access` key has been created, but the secret-transfer safeguard prevents ChatGPT from inserting that one-time token into Vault directly. The key must be pasted into the existing Admin → Settings → Email → Resend **Live API Credential** field and saved. Then run the provider health check; the binding must report healthy before it is enabled. No customer email was sent during this rollout.
 
 Production payment activation and public LIVE remain disabled under the existing release guardrails. Existing, unrelated Supabase advisor findings (including older GraphQL exposure and SECURITY DEFINER warnings) were not changed by this provider migration.
+
+## Public route and runtime-domain hardening
+
+The API worker now executes the public domain resolver and public event discovery under a transaction-local `anon` role. The dedicated Hyperdrive login has explicit, non-inherited membership in `anon`; the public event table grant remains constrained by its existing RLS policies. The discovery projection excludes private playback manifests. Authenticated profile routes remain protected.
+
+Production migration `20261224144327` records the least-privilege role and event-read grants. The deployed API worker was built from current `main` and promoted to 100% traffic. Live checks returned HTTP 200 for the homepage, domain resolution and public event discovery; an unauthenticated private profile request remained HTTP 401.
+
+The frontend no longer requires a build-time `VITE_AUTH_CALLBACK_ORIGIN` for ordinary deployments. It derives the callback origin from the active browser origin by default, with an explicit override retained for deployments that intentionally use a separate canonical host. DNS/TLS and Supabase Auth redirect allowlists still need to authorize any newly introduced domain.
