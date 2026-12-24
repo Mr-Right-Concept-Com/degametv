@@ -14,6 +14,11 @@ on:
       - "services/docker-compose.live.yml"
       - "services/.env.live.example"
       - "supabase/functions/live-sfu-attestation/**"
+      - "supabase/functions/live-destination-oauth/**"
+      - "supabase/functions/_shared/live-destination-*.ts"
+      - "supabase/functions/_shared/live-destination-*.test.ts"
+      - "supabase/functions/admin-provider-control/**"
+      - "supabase/migrations/20261224180000_live_destination_oauth_connections.sql"
       - "supabase/functions/_shared/live-sfu-attestation*"
       - "src/lib/live/**"
       - "src/routes/api/live/**"
@@ -49,7 +54,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Edge Function and shared contract tests
-        run: deno check supabase/functions/live-sfu-attestation/index.ts supabase/functions/_shared/live-sfu-attestation.test.ts
+        run: deno check supabase/functions/live-sfu-attestation/index.ts supabase/functions/_shared/live-sfu-attestation.test.ts supabase/functions/live-destination-oauth/index.ts supabase/functions/_shared/live-destination-oauth.ts supabase/functions/_shared/live-destination-user-adapter.ts
       - name: Run attestation contract tests under Deno
         run: deno test supabase/functions/_shared/live-sfu-attestation.test.ts
 
