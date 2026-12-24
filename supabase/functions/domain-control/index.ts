@@ -80,8 +80,8 @@ Deno.serve(async req=>{
  const rawBody=await req.text();let body:unknown;try{body=JSON.parse(rawBody);}catch{return json(400,{error:"Request body must be valid JSON."});}const input=Body.safeParse(body);if(!input.success)return json(400,{error:"Invalid domain request.",issues:input.error.flatten()});
  const db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}}),p=input.data;
  if(p.action==="ssl_sync"){
-  const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"domain_ssl"});
-  const provider=Array.isArray(providers)?providers.find((v:{provider_key?:string})=>v.provider_key===p.providerKey):null;
+  const {data:providers,error:providerError}=await db.rpc("get_service_provider_webhook_config" as never,{p_capability:"domain_ssl",p_provider_key:p.providerKey} as never) as unknown as {data:Array<{provider_key:string;settings:Record<string,unknown>;webhook_secret:string|null}>|null;error:unknown};
+  const provider=Array.isArray(providers)?providers[0]:null;
   if(providerError||!provider?.webhook_secret)return json(401,{error:"No matching SSL provider webhook binding is configured."});
   const settings=(provider.settings&&typeof provider.settings==="object"?provider.settings:{}) as Record<string,unknown>;
   const signatureHeader=typeof settings.webhook_signature_header==="string"?settings.webhook_signature_header:"x-domain-signature";
