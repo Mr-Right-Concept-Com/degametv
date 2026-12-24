@@ -332,3 +332,13 @@ GitHub Actions execution is authorized by the founder as the replacement for loc
 - **T2/T4/T5:** repository `tsx --test` command NOT RUN; test file is committed but not executed. Real authenticated dispatch, provider sandbox delivery, webhook receipt and user-visible receipt tracking remain NOT TESTED. **T3/PG:** not applicable to this source-only slice; no schema contract changed.
 - **Safety:** no Vault values read, no provider enabled, no email sent, no database mutation and no deployment.
 - **Stop-line:** do not advance to a dependent email-delivery slice until the repository test suite and the real provider-sandbox delivery path have evidence. The outbound capability remains gated, not production-enabled.
+
+### DEG-EMAIL-ACK-001 continuation — configurable generic provider message tracking
+
+- **Additional source commits:** adapter `62f3fe56be21f23cd1c1293d5eeeec240d5c3c74`; regression tests `82336718b1366fdcfaf5d8f155c772cfa402516f`; dispatch wiring `4946ab32e29260db44f054b5c6be849cece2e451`.
+- **Additional behavior:** generic providers may configure `settings.message_id_path` to identify a nested provider message reference. The normalized ID now flows into the existing `email_delivery_messages` tracking upsert. No second tracking table or provider registry was created.
+- **Security:** acceptance and message-ID paths share a safe own-property-only reader. Empty/invalid paths, prototype-sensitive segments (`__proto__`, `prototype`, `constructor`) and inherited object properties are rejected.
+- **Exact-main evidence:** latest source HEAD `4946ab32e29260db44f054b5c6be849cece2e451`; exact-source assertions PASS 8/8 for safe path traversal, sensitive segments, generic acceptance/message-ID configuration, nested-ID regression, inherited-path regression, dispatch settings wiring and existing tracking persistence.
+- **Executed committed helper behavior:** 11/11 PASS using the exact committed helper function bodies extracted from the exact-main TypeScript source and run in the self-contained V8 verifier. The earlier 12/12 behavior probe also passed before this extension.
+- **T2/T4/T5 unchanged:** the full repository TypeScript `tsx --test` suite, lint, typecheck and production build remain NOT RUN; authenticated Edge Function, real provider sandbox, webhook and live tracking remain NOT TESTED. No real email was sent and no provider was activated.
+- **Disposition remains PARTIALLY_IMPLEMENTED.** This completes generic response-ID normalization at source level; it does not unlock production outbound sending. Continue only independent slices while this slice's repository/runtime evidence remains outstanding.
