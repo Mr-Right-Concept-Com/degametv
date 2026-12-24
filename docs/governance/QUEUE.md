@@ -273,3 +273,20 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 - **Clips, full multistream, external OAuth/token refresh/webhooks, complete moderation/rate limits, follow notification lifecycle and creator publishing parity:** OPEN. Elorae's fake AI metrics/media, unverified direct-tip completion and unverified webhook payment behavior are explicitly excluded.
 
 Do not promote this pass to VERIFIED or production-ready until T1–T5 + PG evidence is complete. Public LIVE remains NO-GO and Paystack remains disabled.
+
+
+## Founder finalization closeout workstream — ACTIVE / NOT CERTIFIED
+
+Authoritative scope and acceptance checklist: [FINALIZATION_MANDATE_2026-12-25.md](./FINALIZATION_MANDATE_2026-12-25.md).
+
+| Workstream | Required outcome | Current disposition |
+|---|---|---|
+| 17-screen UI/UX | All screen interactions, responsive breakpoints, visual/accessibility states and role boundaries | NOT VERIFIED; current matrix is primarily route smoke plus limited creation-tab assertions |
+| Elorae parity | Clips, notifications, follows, community, chat, polls, reactions, moderation, reconnect and role denials | PARTIAL / NOT E2E VERIFIED |
+| Unified creation | Authenticated content/live flow through draft, media READY, rights, release/access, publish and management | SOURCE CONTRACT DOCUMENTED; FULL JOURNEY NOT VERIFIED |
+| Creator OAuth/integrations | PKCE/state, per-user connections, Vault token refs, refresh, health, disconnect/revoke and real destination behavior | SOURCE/PENDING MIGRATION AND EXTERNAL APP/RELAY GATES; NOT RUNTIME VERIFIED |
+| Outbound email/provider fabric | Real delivery and failure/retry; Admin Vault provider add/test/swap/disable without rebuild | PARTIAL; real provider readiness/delivery NOT VERIFIED |
+| Security/database | Full RLS/grants/FORCE RLS, function, secret, tenant-isolation, migration and operational review | READ-ONLY PARTIAL; no production writes authorized |
+| Release | T1–T5 + PG evidence, final manual certification, same-commit Cloudflare deploy and post-deploy smoke | BLOCKED / NO-GO |
+
+Execution constraints: main only, no branches/PRs/clones/sandboxes, one file per commit with exact-main read-back. GitHub Actions must not run for routine development; deGame source verification is manual-dispatch only and reserved for final production certification. Do not apply migrations, enable payments/Public LIVE, activate providers or deploy unverified changes.
