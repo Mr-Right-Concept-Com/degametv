@@ -224,6 +224,8 @@ CREATE TABLE IF NOT EXISTS public.live_destination_session_targets (
   connection_id uuid NOT NULL REFERENCES public.live_destination_connections(id) ON DELETE CASCADE,
   provider_key text NOT NULL CHECK (provider_key ~ '^[a-z][a-z0-9_-]{1,63}$'),
   external_destination_id text NOT NULL,
+  ingest_url_secret_ref uuid,
+  stream_key_secret_ref uuid,
   provider_status text,
   target_status text NOT NULL DEFAULT 'provisioned'
     CHECK (target_status IN ('provisioned','relay_pending','relaying','live','ended','error')),
@@ -241,25 +243,46 @@ GRANT SELECT,INSERT,UPDATE,DELETE ON public.live_destination_session_targets TO 
 
 CREATE OR REPLACE FUNCTION public.save_live_destination_session_target(
   p_user_id uuid,p_session_id uuid,p_connection_id uuid,p_provider_key text,
-  p_external_destination_id text,p_provider_status text
+  p_external_destination_id text,p_provider_status text,
+  p_ingest_url text DEFAULT NULL,p_stream_key text DEFAULT NULL
 ) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER
-SET search_path TO 'public','pg_temp'
+SET search_path TO 'public','vault','pg_temp'
 AS $$
-DECLARE v_id uuid;
+DECLARE v_id uuid; v_ingest_ref uuid; v_key_ref uuid; v_old_ingest uuid; v_old_key uuid;
 BEGIN
   IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
   IF p_user_id IS NULL OR p_session_id IS NULL OR p_connection_id IS NULL
-    OR p_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$' OR nullif(trim(p_external_destination_id),'') IS NULL THEN
+    OR p_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$' OR nullif(trim(p_external_destination_id),'') IS NULL
+    OR (p_ingest_url IS NOT NULL AND (length(p_ingest_url)>2048 OR p_ingest_url !~ '^rtmps?://|^https://'))
+    OR (p_stream_key IS NOT NULL AND (length(p_stream_key)>4096 OR p_stream_key ~ '[\r\n]')) THEN
     RAISE EXCEPTION 'invalid_destination_target' USING errcode='22023';
   END IF;
-  INSERT INTO public.live_destination_session_targets(
-    user_id,session_id,connection_id,provider_key,external_destination_id,provider_status,last_verified_at
-  ) VALUES(p_user_id,p_session_id,p_connection_id,p_provider_key,p_external_destination_id,p_provider_status,now())
-  ON CONFLICT(session_id,connection_id) DO UPDATE SET
-    external_destination_id=excluded.external_destination_id,provider_status=excluded.provider_status,
-    target_status='provisioned',last_verified_at=now(),updated_at=now()
-  RETURNING id INTO v_id;
+  SELECT id,ingest_url_secret_ref,stream_key_secret_ref INTO v_id,v_old_ingest,v_old_key
+    FROM public.live_destination_session_targets
+    WHERE session_id=p_session_id AND connection_id=p_connection_id FOR UPDATE;
+  IF nullif(trim(p_ingest_url),'') IS NOT NULL THEN
+    v_ingest_ref:=vault.create_secret(p_ingest_url,'degame-live-ingest-'||p_provider_key||'-'||p_session_id,'External live destination ingest URL',null);
+  END IF;
+  IF nullif(trim(p_stream_key),'') IS NOT NULL THEN
+    v_key_ref:=vault.create_secret(p_stream_key,'degame-live-stream-key-'||p_provider_key||'-'||p_session_id,'External live destination stream key',null);
+  END IF;
+  IF v_id IS NULL THEN
+    INSERT INTO public.live_destination_session_targets(
+      user_id,session_id,connection_id,provider_key,external_destination_id,
+      ingest_url_secret_ref,stream_key_secret_ref,provider_status,last_verified_at
+    ) VALUES(p_user_id,p_session_id,p_connection_id,p_provider_key,p_external_destination_id,
+      v_ingest_ref,v_key_ref,p_provider_status,now())
+    RETURNING id INTO v_id;
+  ELSE
+    UPDATE public.live_destination_session_targets SET
+      external_destination_id=p_external_destination_id,ingest_url_secret_ref=v_ingest_ref,
+      stream_key_secret_ref=v_key_ref,provider_status=p_provider_status,
+      target_status='provisioned',last_verified_at=now(),updated_at=now()
+    WHERE id=v_id;
+  END IF;
+  IF v_old_ingest IS NOT NULL THEN PERFORM vault.update_secret(v_old_ingest,'retired-'||gen_random_uuid()::text,null,'Retired ingest URL',null); END IF;
+  IF v_old_key IS NOT NULL THEN PERFORM vault.update_secret(v_old_key,'retired-'||gen_random_uuid()::text,null,'Retired stream key',null); END IF;
   RETURN v_id;
 END;
 $$;
@@ -283,23 +306,50 @@ CREATE OR REPLACE FUNCTION public.update_live_destination_session_target(
   p_target_id uuid,p_user_id uuid,p_target_status text,p_provider_status text
 ) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER
-SET search_path TO 'public','pg_temp'
+SET search_path TO 'public','vault','pg_temp'
 AS $$
+DECLARE v_ingest uuid; v_key uuid;
 BEGIN
   IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
   IF p_target_status NOT IN ('provisioned','relay_pending','relaying','live','ended','error') THEN
     RAISE EXCEPTION 'invalid_destination_target_status' USING errcode='22023';
   END IF;
+  SELECT ingest_url_secret_ref,stream_key_secret_ref INTO v_ingest,v_key
+    FROM public.live_destination_session_targets WHERE id=p_target_id AND user_id=p_user_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN false; END IF;
+  IF p_target_status='ended' THEN
+    IF v_ingest IS NOT NULL THEN PERFORM vault.update_secret(v_ingest,'retired-'||gen_random_uuid()::text,null,'Retired ingest URL',null); END IF;
+    IF v_key IS NOT NULL THEN PERFORM vault.update_secret(v_key,'retired-'||gen_random_uuid()::text,null,'Retired stream key',null); END IF;
+  END IF;
   UPDATE public.live_destination_session_targets SET target_status=p_target_status,
-    provider_status=p_provider_status,last_verified_at=now(),updated_at=now()
+    provider_status=p_provider_status,last_verified_at=now(),updated_at=now(),
+    ingest_url_secret_ref=CASE WHEN p_target_status='ended' THEN NULL ELSE ingest_url_secret_ref END,
+    stream_key_secret_ref=CASE WHEN p_target_status='ended' THEN NULL ELSE stream_key_secret_ref END
   WHERE id=p_target_id AND user_id=p_user_id;
   RETURN FOUND;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text) FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION public.get_live_destination_session_target_secrets(p_target_id uuid)
+RETURNS TABLE(ingest_url text,stream_key text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  RETURN QUERY SELECT i.decrypted_secret,k.decrypted_secret
+  FROM public.live_destination_session_targets t
+  LEFT JOIN vault.decrypted_secrets i ON i.id=t.ingest_url_secret_ref
+  LEFT JOIN vault.decrypted_secrets k ON k.id=t.stream_key_secret_ref
+  WHERE t.id=p_target_id AND t.target_status IN ('provisioned','relay_pending','relaying','live');
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text,text,text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.list_my_live_destination_session_targets(uuid) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.update_live_destination_session_target(uuid,uuid,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.list_my_live_destination_session_targets(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.update_live_destination_session_target(uuid,uuid,text,text) TO service_role;
+REVOKE ALL ON FUNCTION public.get_live_destination_session_target_secrets(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.get_live_destination_session_target_secrets(uuid) TO service_role;
