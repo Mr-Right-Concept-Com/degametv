@@ -1,10 +1,10 @@
 /**
  * Resolve the public web origin used by Supabase email callbacks.
  *
- * Production/preview deployments must inject VITE_AUTH_CALLBACK_ORIGIN with
- * the externally reachable DeGame web origin. Never infer an email callback
- * from a deployment hostname: preview deployments may be access-protected.
- * Local development may use its own origin.
+ * The active application origin is the default, so a domain change does not
+ * require a frontend rebuild. An explicit configured origin remains available
+ * for deployments that intentionally send callbacks to a separate canonical
+ * application host; Supabase Auth must still allow the chosen redirect origin.
  */
 export function resolveAuthCallbackOrigin(
   configuredOrigin: string | undefined,
@@ -19,19 +19,13 @@ export function resolveAuthCallbackOrigin(
     current.hostname === "127.0.0.1" ||
     current.hostname === "[::1]";
 
-  const candidate = configured || (isLocalDevelopment ? current.origin : "");
-
-  if (!candidate) {
-    throw new Error(
-      "Email verification is not configured for this deployment. Set VITE_AUTH_CALLBACK_ORIGIN to the public DeGame web origin.",
-    );
-  }
+  const candidate = configured || current.origin;
 
   let parsed: URL;
   try {
     parsed = new URL(candidate);
   } catch {
-    throw new Error("VITE_AUTH_CALLBACK_ORIGIN must be a valid absolute URL.");
+    throw new Error("The configured authentication callback origin must be a valid absolute URL.");
   }
 
   if (
@@ -43,7 +37,7 @@ export function resolveAuthCallbackOrigin(
     parsed.hash.length > 0
   ) {
     throw new Error(
-      "VITE_AUTH_CALLBACK_ORIGIN must contain only the public application origin.",
+      "The configured authentication callback must contain only the public application origin.",
     );
   }
 
