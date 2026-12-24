@@ -113,7 +113,7 @@ Deno.serve(async req => {
     }
     if(p.capability==="live_relay"){
       const activeStatuses=p.settings.relay_active_status_values;
-      if(!endpoint("start_relay")||!endpoint("stop_relay")||!endpoint("relay_status")||typeof p.settings.relay_id_path!=="string"||!p.settings.relay_id_path.trim()||typeof p.settings.relay_status_path!=="string"||!p.settings.relay_status_path.trim()||!Array.isArray(activeStatuses)||activeStatuses.length===0||activeStatuses.some((v:unknown)=>typeof v!=="string"||!v.trim()))return json({error:"Simulcast relay providers require start_relay, stop_relay and relay_status operations, response field paths, and explicit active status values."},400);
+      if(!endpoint("start_relay")||!endpoint("stop_relay")||!endpoint("relay_status")||typeof p.settings.relay_id_path!=="string"||!p.settings.relay_id_path.trim()||typeof p.settings.relay_status_path!=="string"||!p.settings.relay_status_path.trim()||!Array.isArray(activeStatuses)||activeStatuses.length===0||activeStatuses.some((v:unknown)=>typeof v!=="string"||!v.trim())||!Array.isArray(p.settings.relay_stopped_status_values)||p.settings.relay_stopped_status_values.length===0||p.settings.relay_stopped_status_values.some((v:unknown)=>typeof v!=="string"||!v.trim()))return json({error:"Simulcast relay providers require start_relay, stop_relay and relay_status operations, response field paths, and explicit active and stopped status values."},400);
     }
     if(p.capability==="identity"&&!endpoint("verify"))return json({error:"Identity adapters require a verify endpoint."},400);
     if(p.capability==="bank_verification"&&!endpoint("verify"))return json({error:"Bank verification adapters require a verify endpoint."},400);
