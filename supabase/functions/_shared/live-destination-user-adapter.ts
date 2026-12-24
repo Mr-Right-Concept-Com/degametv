@@ -115,7 +115,11 @@ export async function executeCreatorDestinationOperation(
     payload[field] = value;
   }
   if (method === "GET") {
-    const mapping = provider.settings.destination_query_mapping;
+    const configuredMappings = provider.settings.destination_query_mapping;
+    const operationMapping = configuredMappings && typeof configuredMappings === "object" && !Array.isArray(configuredMappings)
+      ? (configuredMappings as Record<string, unknown>)[request.operation] : undefined;
+    const mapping = operationMapping && typeof operationMapping === "object" && !Array.isArray(operationMapping)
+      ? operationMapping : configuredMappings;
     if (mapping && typeof mapping === "object" && !Array.isArray(mapping)) {
       for (const [source, parameter] of Object.entries(mapping as Record<string, unknown>)) {
         const value = canonicalPayload[source];
