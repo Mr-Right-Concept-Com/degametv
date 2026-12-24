@@ -178,6 +178,7 @@ Deno.serve(async (req) => {
     const { data: target } = await service.from("live_destination_session_targets").select("id,external_destination_id")
       .eq("user_id", user.id).eq("session_id", session.id).eq("connection_id", body.connectionId).maybeSingle();
     if (operation !== "create_destination" && !target) return json({ error: "This session has no provisioned destination for the selected account." }, 404);
+    if (operation === "delete_destination" && target?.relay_id) return json({ error: "Stop the active simulcast relay before removing this destination." }, 409);
     if (operation === "delete_destination" && typeof (binding.endpoints as Record<string, unknown>).delete_destination !== "string") {
       const retired = await service.rpc("update_live_destination_session_target", {
         p_target_id: target!.id, p_user_id: user.id, p_target_status: "ended", p_provider_status: "removed_locally",
@@ -233,7 +234,8 @@ Deno.serve(async (req) => {
         const settings = binding.settings as Record<string, unknown>;
         const liveValues = Array.isArray(settings.destination_live_status_values) ? settings.destination_live_status_values : [];
         const endedValues = Array.isArray(settings.destination_ended_status_values) ? settings.destination_ended_status_values : [];
-        const targetStatus = typeof result.status === "string" && liveValues.includes(result.status) ? "live"
+        const targetStatus = target.relay_id ? (typeof result.status === "string" && liveValues.includes(result.status) ? "live" : "relaying")
+          : typeof result.status === "string" && liveValues.includes(result.status) ? "live"
           : typeof result.status === "string" && endedValues.includes(result.status) ? "ended" : "provisioned";
         await service.rpc("update_live_destination_session_target", {
           p_target_id: target.id, p_user_id: user.id, p_target_status: targetStatus, p_provider_status: result.status ?? null,
