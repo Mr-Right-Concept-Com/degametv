@@ -39,14 +39,61 @@ The existing `live_destinations` provider capability is configured in Admin → 
 
 Never put a client secret, access token, refresh token, stream key, or private credential in `settings`, browser storage, logs, or client-visible responses. Use the Vault credential field for the OAuth app secret and the per-creator connection Vault references for OAuth tokens.
 
+## Verified provider configuration profiles
+
+These are registry configuration profiles, not hardcoded runtime provider branches. Admin must still enter the real app client ID/secret, register the callback URI, enable the required scopes, and test against a creator-owned account before enabling a provider.
+
+### KICK
+
+The official KICK OpenAPI specification documents the user authorization URL, token URL, channel and user endpoints, the `streamkey:read` scope, and the channel stream URL/key response fields.
+
+- OAuth authorization: `https://id.kick.com/oauth/authorize`
+- Token endpoint: `https://id.kick.com/oauth/token`
+- Revoke endpoint: `https://id.kick.com/oauth/revoke`
+- Identity endpoint: `https://api.kick.com/public/v1/users`
+- Identity mapping: `data.0.user_id` and `data.0.name`
+- Identity scope: `user:read`
+- Destination/health/status endpoint: `GET /public/v1/channels`
+- Destination ID mapping: `data.0.broadcaster_user_id`
+- Ingest URL mapping: `data.0.stream.url`
+- Stream key mapping: `data.0.stream.key`
+- Provider status mapping: `data.0.stream.is_live` (`true` / `false`)
+- Stream-key scope: `streamkey:read`; channel metadata read uses `channel:read`
+- This endpoint is GET-based and returns the authenticated broadcaster's channel when no query is supplied. No platform-side delete/stop operation is assumed; DeGame removes the target locally and retires the stored ingest credentials.
+
+### Twitch
+
+The official Twitch API documents Get Users, Get Stream Key, Get Streams and token revocation. Get Stream Key requires the `channel:read:stream_key` user scope and a `Client-Id` header matching the OAuth client.
+
+- OAuth authorization: `https://id.twitch.tv/oauth2/authorize`
+- Token endpoint: `https://id.twitch.tv/oauth2/token`
+- Revoke endpoint: `https://id.twitch.tv/oauth2/revoke`
+- Identity endpoint: `https://api.twitch.tv/helix/users`
+- Identity mapping: `data.0.id` and `data.0.display_name`
+- Identity header: `Client-Id: {{oauth_client_id}}`
+- Required stream-key scope: `channel:read:stream_key`
+- Destination key endpoint: `GET /helix/streams/key`, query mapping `externalAccountId → broadcaster_id`
+- Stream-key mapping: `data.0.stream_key`
+- Destination ID source: `external_account`
+- Ingest URL: `rtmps://live.twitch.tv/app`
+- Provider status endpoint: `GET /helix/streams`, query mapping `externalAccountId → user_id`
+- Provider status mapping: `data.0.type`; live value: `live`
+- Destination headers: `Client-Id: {{oauth_client_id}}`
+- Twitch token revocation requires `client_id` and `token`, not the OAuth client secret; configure `oauth_revoke_auth_method=none`.
+
+The adapter supports per-operation HTTP method and query-parameter mappings so the same creator-token adapter can call these different API contracts without hardcoded provider branches.
+
 ## Simulcast truth contract
 
 A selected destination is not a live destination. DeGame may display **Connected** only after OAuth identity is resolved and credentials are stored. It may display **Provisioned** only after the destination API confirms a destination/ingest resource. It may display **Relaying** only after the media relay returns a durable relay ID and health checks pass. It may display **Live** only after the destination platform or its trusted event callback confirms the broadcast is live. Any missing evidence must be displayed as pending, unavailable, or failed.
 
 ## Official platform documentation
 
+- KICK OpenAPI specification: https://api.kick.com/swagger/doc.yaml
 - KICK developer documentation: https://docs.kick.com/
-- Twitch API and OAuth: https://dev.twitch.tv/docs/api/ and https://dev.twitch.tv/docs/authentication/
+- Twitch Get Stream Key and Get Streams: https://dev.twitch.tv/docs/api/reference/streams
+- Twitch OAuth token revocation: https://dev.twitch.tv/docs/authentication/revoke-tokens/
+- Twitch scopes: https://dev.twitch.tv/docs/authentication/scopes/
 - YouTube Live Streaming API: https://developers.google.com/youtube/data/live/getting-started
 - Meta Page Live Videos: https://developers.facebook.com/docs/graph-api/reference/page/live_videos/
 - LinkedIn Live Events API: https://learn.microsoft.com/en-us/linkedin/consumer/integrations/live-video/
