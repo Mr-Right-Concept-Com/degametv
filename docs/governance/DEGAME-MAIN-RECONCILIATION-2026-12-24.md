@@ -48,3 +48,11 @@ The API worker now executes the public domain resolver and public event discover
 Production migration `20261224144327` records the least-privilege role and event-read grants. The deployed API worker was built from current `main` and promoted to 100% traffic. Live checks returned HTTP 200 for the homepage, domain resolution and public event discovery; an unauthenticated private profile request remained HTTP 401.
 
 The frontend no longer requires a build-time `VITE_AUTH_CALLBACK_ORIGIN` for ordinary deployments. It derives the callback origin from the active browser origin by default, with an explicit override retained for deployments that intentionally use a separate canonical host. DNS/TLS and Supabase Auth redirect allowlists still need to authorize any newly introduced domain.
+
+## Provider portability contract and remaining boundary
+
+Provider credentials, webhook secrets, base URLs, endpoint maps, priority, health state and live/test mode are runtime configuration held through the provider registry and Vault-backed secret references. Rotating a key or changing an endpoint for an existing supported adapter does not require a frontend or Worker rebuild. The generic HTTP provider runtime supports providers that conform to its configured REST/JSON operation contract.
+
+This does **not** mean every proprietary vendor protocol is already interchangeable. Capability-specific adapter contracts and some adapter selection remain code-owned; a vendor with a materially different authentication flow, payload format, callback signature or media/payment protocol needs a one-time adapter implementation and tests. Once implemented, its credentials and supported endpoint/configuration values remain Admin/Vault-managed. No API key is stored in source code.
+
+The Resend live provider is intentionally still disabled: the production binding has no live credential reference and the last health check returned HTTP 400 for the old credential. The restricted replacement key must be saved through Admin → Settings → Email → Resend → Live API Credential, then health-checked before enabling live sends. No real recipient email was sent during this rollout.
