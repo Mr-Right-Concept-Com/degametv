@@ -115,6 +115,43 @@ export function parseEmailDeliveryResponse(
   return { providerMessageId: typeof id === "string" ? id : null };
 }
 
+
+/** Accept only an adapter-specific, explicit provider acknowledgement.
+ * Generic providers must configure an exact response path/value; an arbitrary
+ * HTTP 2xx JSON object is not evidence that a message was accepted.
+ */
+export function isEmailDeliveryAccepted(
+  adapter: EmailDeliveryAdapterKey,
+  payload: unknown,
+  settings: Record<string, unknown>,
+  httpStatus: number,
+): boolean {
+  if (httpStatus < 200 || httpStatus >= 300) return false;
+  if (!isRecord(payload)) return adapter === "sendgrid" && httpStatus === 202;
+
+  if (payload.error || payload.success === false || payload.accepted === false) return false;
+
+  if (adapter === "sendgrid") {
+    return httpStatus === 202 || payload.success === true || payload.accepted === true;
+  }
+  if (adapter === "resend") {
+    return typeof payload.id === "string" && payload.id.trim().length > 0;
+  }
+  if (adapter === "postmark") {
+    return payload.ErrorCode === 0 && typeof payload.MessageID === "string" && payload.MessageID.trim().length > 0;
+  }
+
+  const path = typeof settings.acceptance_path === "string" ? settings.acceptance_path.trim() : "";
+  if (!path || path.startsWith(".") || path.endsWith(".") || path.split(".").some(part => !/^[A-Za-z0-9_-]+$/.test(part))) return false;
+  const actual = path.split(".").reduce<unknown>((value, key) =>
+    isRecord(value) ? value[key] : undefined, payload);
+  const expected = Object.prototype.hasOwnProperty.call(settings, "acceptance_value")
+    ? settings.acceptance_value
+    : true;
+  return (typeof actual === "string" || typeof actual === "number" || typeof actual === "boolean")
+    && actual === expected;
+}
+
 export function isEmailDeliveryAdapterKey(value: unknown): value is EmailDeliveryAdapterKey {
   return typeof value === "string" && ["sendgrid", "postmark", "resend", "generic"].includes(value.trim().toLowerCase());
 }
