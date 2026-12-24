@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@/lib/routing/router-compat";
-import { Film, LayoutDashboard, DollarSign, ExternalLink, BarChart3, Megaphone, Users, PlusCircle, CalendarDays, UserRound, Radio, Building2, CreditCard } from 'lucide-react';
+import { Film, LayoutDashboard, DollarSign, ExternalLink, BarChart3, Megaphone, Users, PlusCircle, CalendarDays, UserRound, Radio, Building2, CreditCard, Share2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useBranding } from '@/components/branding/BrandingProvider';
 
@@ -11,6 +11,7 @@ const navItems = [
   { label: 'My Catalogue', href: '/studio/movies', icon: Film },
   { label: 'Events & Screenings', href: '/studio/screenings', icon: CalendarDays },
   { label: 'Live Control Room', href: '/studio/live/manage', icon: Radio },
+  { label: 'Live Destinations', href: '/studio/live/destinations', icon: Share2 },
   { label: 'Team & Promotion', href: '/studio/team', icon: Users },
   { label: 'Fan Blast', href: '/studio/fan-blast', icon: Megaphone },
   { label: 'Analytics', href: '/studio/analytics', icon: BarChart3 },
