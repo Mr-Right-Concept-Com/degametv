@@ -151,7 +151,7 @@ export async function executeCreatorDestinationOperation(
     if (!["rtmp:", "rtmps:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.hash) throw new Error("DESTINATION_INGEST_URL_INVALID");
     ingestUrl = rawIngestUrl;
   }
-  if (typeof rawStreamKey === "string" && (rawStreamKey.length > 4096 || /[\\r\\n]/.test(rawStreamKey))) throw new Error("DESTINATION_STREAM_KEY_INVALID");
+  if (typeof rawStreamKey === "string" && (rawStreamKey.length > 4096 || /[\r\n]/.test(rawStreamKey))) throw new Error("DESTINATION_STREAM_KEY_INVALID");
   if (request.operation === "create_destination" && ((typeof id !== "string" && typeof id !== "number") || !ingestUrl || typeof rawStreamKey !== "string" || !rawStreamKey.trim())) {
     throw new Error("DESTINATION_PROVIDER_RESPONSE_INCOMPLETE");
   }
