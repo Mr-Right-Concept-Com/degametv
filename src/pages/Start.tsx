@@ -8,10 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  ACCOUNT_INTERESTS,
+  DEFAULT_ACCOUNT_PREFERENCES,
+  mergeAccountPreferences,
+  parseAccountPreferences,
+  type AccountPreferences,
+} from "@/lib/account-preferences";
 
-type Preferences = { displayName: string; handle: string; interests: string[]; notifications: { product: boolean; creator: boolean; event: boolean }; completed: boolean };
-const INTERESTS = ["Films & series", "Live entertainment", "Music", "Sports & gaming", "Faith & community", "Premieres & events", "Short-form video", "Education & talk"];
-const DEFAULTS: Preferences = { displayName: "", handle: "", interests: [], notifications: { product: true, creator: true, event: true }, completed: false };
+type Preferences = AccountPreferences;
+const INTERESTS = ACCOUNT_INTERESTS;
+const DEFAULTS: Preferences = DEFAULT_ACCOUNT_PREFERENCES;
 const PATHS = [
   { title: "Watch", description: "Discover films, premieres and live experiences. Follow creators and keep your tickets together.", detail: "Viewer", icon: Compass, href: "/cinema", action: "Explore cinema" },
   { title: "Make films", description: "Develop films and series, submit projects and build your creative catalogue.", detail: "Creator", icon: Clapperboard, href: "/creator/onboarding?path=filmmaker", action: "Start creating" },
@@ -36,20 +43,20 @@ export default function Start() {
     setLoaded(false);
     try {
       const saved = localStorage.getItem(storageKey(user?.id));
-      const parsed = saved ? JSON.parse(saved) as Partial<Preferences> : {};
-      setPrefs({
-        ...DEFAULTS,
+      const localPreferences = saved ? parseAccountPreferences(JSON.parse(saved)) : null;
+      const accountPreferences = parseAccountPreferences(user?.user_metadata?.degame_preferences);
+      const parsed = mergeAccountPreferences(accountPreferences, localPreferences);
+      const next = {
         ...parsed,
-        displayName: parsed.displayName ?? String(user?.user_metadata?.full_name ?? ""),
-        interests: Array.isArray(parsed.interests) ? parsed.interests.filter((v): v is string => typeof v === "string" && INTERESTS.includes(v)) : [],
-        notifications: { ...DEFAULTS.notifications, ...(parsed.notifications ?? {}) },
-      });
-      setStep(parsed.completed ? 2 : parsed.displayName || parsed.interests?.length ? 1 : 0);
+        displayName: parsed.displayName || String(user?.user_metadata?.full_name ?? ""),
+      };
+      setPrefs(next);
+      setStep(next.completed ? 2 : next.displayName || next.interests.length ? 1 : 0);
     } catch {
       setPrefs({ ...DEFAULTS, displayName: String(user?.user_metadata?.full_name ?? "") });
       setStep(0);
     } finally { setLoaded(true); }
-  }, [user?.id]);
+  }, [user?.id, user?.user_metadata?.degame_preferences, user?.user_metadata?.full_name]);
 
   const persist = (next: Preferences) => {
     setPrefs(next);
@@ -61,19 +68,36 @@ export default function Start() {
     persist({ ...prefs, interests });
   };
   const saveProfile = async () => {
-    if (!prefs.displayName.trim()) { setNotice("Add a display name to continue."); setStep(0); return; }
+    const displayName = prefs.displayName.trim();
+    if (!displayName) { setNotice("Add a display name to continue."); setStep(0); return; }
     setSaving(true); setNotice("");
-    const next = { ...prefs, completed: true };
+    const next = { ...prefs, displayName, handle: prefs.handle.trim(), completed: true };
     try {
       localStorage.setItem(storageKey(user?.id), JSON.stringify(next));
       if (user?.id) {
-        const { error } = await supabase.from("profiles").update({ display_name: prefs.displayName.trim(), full_name: prefs.displayName.trim() }).eq("id", user.id);
-        if (error) throw error;
+        const { error: preferencesError } = await supabase.auth.updateUser({
+          data: { degame_preferences: next },
+        });
+        if (preferencesError) throw preferencesError;
+
+        const { data: profile, error: profileError } = await supabase.from("profiles")
+          .update({ display_name: displayName, full_name: displayName })
+          .eq("user_id", user.id)
+          .select("user_id")
+          .maybeSingle();
+        if (profileError || !profile) {
+          setPrefs(next);
+          setStep(2);
+          setNotice("Your interests and notification choices were saved to your account, but your profile name could not be synced. You can update it from My account.");
+          return;
+        }
       }
       setPrefs(next); setStep(2);
-      setNotice(user?.id ? "Your profile name was synced. Interests and notification choices are saved on this device until their account-preference contract is available." : "Your choices are saved on this device. Sign in to sync your profile name.");
+      setNotice(user?.id
+        ? "Your profile and discovery preferences are saved to your DeGame account. Notification delivery remains subject to the channels and subscriptions enabled for your account."
+        : "Your choices are saved on this device. Sign in to sync them across your DeGame account.");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Profile sync failed. Your local progress is preserved.");
+      setNotice(error instanceof Error ? error.message : "Your preferences could not be synced. Your local progress is preserved.");
     } finally { setSaving(false); }
   };
 
@@ -106,7 +130,7 @@ export default function Start() {
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{INTERESTS.map(item => <button type="button" key={item} aria-pressed={prefs.interests.includes(item)} onClick={() => toggleInterest(item)} className={`flex items-center justify-between rounded-xl border p-3 text-left text-sm ${prefs.interests.includes(item) ? "border-primary bg-primary/10" : "hover:border-primary/50"}`}>{item}{prefs.interests.includes(item) && <Check className="h-4 w-4 text-primary" />}</button>)}</div>
             <div className="rounded-xl border p-4"><div className="mb-3 flex items-center gap-2"><Bell className="h-4 w-4" /><h3 className="font-medium">Notification preferences</h3></div>
               {([{ key: "product", label: "Product and account updates" }, { key: "creator", label: "Updates from creators I follow" }, { key: "event", label: "Events, premieres and ticket reminders" }] as const).map(item => <label key={item.key} className="flex items-center gap-3 py-2 text-sm"><input type="checkbox" checked={prefs.notifications[item.key]} onChange={e => persist({ ...prefs, notifications: { ...prefs.notifications, [item.key]: e.target.checked } })} />{item.label}</label>)}
-              <p className="mt-2 text-xs text-muted-foreground">These choices are stored locally for now; no push or email subscription is created by this screen.</p>
+              <p className="mt-2 text-xs text-muted-foreground">These choices are saved to your DeGame account when you are signed in. They do not independently subscribe you to push or email delivery.</p>
             </div>
             <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setStep(0)}>Back</Button><Button onClick={() => void saveProfile()} disabled={saving}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Save and continue</Button></div>
           </div>}
