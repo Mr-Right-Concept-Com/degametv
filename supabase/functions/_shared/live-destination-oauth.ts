@@ -17,7 +17,7 @@ export type OAuthTokenSet = {
   token_type: string;
   expires_in?: number;
   refresh_token?: string;
-  scope?: string;
+  scope?: string | string[];
   id_token?: string;
 };
 const safeHttpsUrl = (raw: string): URL => {
@@ -65,12 +65,14 @@ function parseTokenSet(value: unknown): OAuthTokenSet {
   const row = value as Record<string, unknown>;
   if (typeof row.access_token !== "string" || !row.access_token.trim() || typeof row.token_type !== "string" || !row.token_type.trim()) throw new Error("OAUTH_TOKEN_RESPONSE_INVALID");
   if (row.expires_in !== undefined && (typeof row.expires_in !== "number" || !Number.isFinite(row.expires_in) || row.expires_in <= 0)) throw new Error("OAUTH_TOKEN_RESPONSE_INVALID");
-  for (const key of ["refresh_token", "scope", "id_token"] as const) if (row[key] !== undefined && typeof row[key] !== "string") throw new Error("OAUTH_TOKEN_RESPONSE_INVALID");
+  if (row.refresh_token !== undefined && typeof row.refresh_token !== "string") throw new Error("OAUTH_TOKEN_RESPONSE_INVALID");
+  if (row.scope !== undefined && typeof row.scope !== "string" && !(Array.isArray(row.scope) && row.scope.every(item => typeof item === "string"))) throw new Error("OAUTH_TOKEN_RESPONSE_INVALID");
+  if (row.id_token !== undefined && typeof row.id_token !== "string") throw new Error("OAUTH_TOKEN_RESPONSE_INVALID");
   return {
     access_token: row.access_token, token_type: row.token_type,
     ...(typeof row.expires_in === "number" ? { expires_in: row.expires_in } : {}),
     ...(typeof row.refresh_token === "string" ? { refresh_token: row.refresh_token } : {}),
-    ...(typeof row.scope === "string" ? { scope: row.scope } : {}),
+    ...(typeof row.scope === "string" || Array.isArray(row.scope) ? { scope: row.scope as string | string[] } : {}),
     ...(typeof row.id_token === "string" ? { id_token: row.id_token } : {}),
   };
 }
