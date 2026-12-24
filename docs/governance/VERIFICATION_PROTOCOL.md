@@ -176,3 +176,12 @@ This clarification takes precedence over any wording in ADR-022, ADR-021, the ma
 - Do not trigger it for each small commit. Dispatch once against the final candidate after the changed migration baseline and code are ready. Do not rerun unless a code/config change or an independently reproducible test failure justifies it.
 - This policy does not lower thresholds or turn skipped checks into PASS. No release certification without a successful exact-commit run.
 - Edge Function deploy workflow remains push/path-scoped; group all related Edge Function edits in one commit to avoid sequential deployment churn.
+
+
+## 8. Founder execution and workflow budget rule — 2026-12-25
+
+- Continue using the established T1, T2, T3, T4, T5 and PG layers above; do not collapse them into a single workflow or treat Actions as a substitute.
+- Do not dispatch GitHub Actions for routine implementation, intermediate validation or exploratory debugging. Run .github/workflows/degame-source-verification.yml only once the exact release candidate is ready for the final production-certification checkpoint, then review every gate and artifact. It is manual-dispatch only.
+- Do not add push-triggered or broad recurring workflows without a separate documented cost/trigger review. Keep CI minutes and infrastructure usage controlled.
+- GitHub API read/write and Supabase SQL access do not constitute local source execution, browser testing or runtime evidence. When no executable checkout/runtime is available, mark the applicable T2/T4/T5 gates BLOCKED or UNVERIFIED and continue only with safe, bounded source/control reconciliation.
+- Finalization scope and closure checklist are governed by [FINALIZATION_MANDATE_2026-12-25.md](./FINALIZATION_MANDATE_2026-12-25.md).
