@@ -3004,3 +3004,14 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **Route smoke additions:** `/live`, `/creators`, `/creator/ssr-smoke`.
 - **Execution evidence:** `fetch_commit_workflow_runs` returned no workflow runs for the commit at inspection time. Combined status returned only Vercel success, not CI test results.
 - **Disposition:** T2 remains BLOCKED. Do not claim tests/build/SSR passed until a real Actions run is visible and all gates pass.
+
+
+## DEG-FINALIZE-001 — Founder finalization scope and workflow budget control
+- **Status:** CONTROL DOCUMENTED; implementation and release NOT VERIFIED.
+- **Mandate:** docs/governance/FINALIZATION_MANDATE_2026-12-25.md.
+- **Workflow trigger control:** .github/workflows/degame-source-verification.yml changed to manual-dispatch only; commit 42cacf542842b5c4735d8c239c2417456ebed8da; exact-main read-back confirmed. Do not run until final production-certification checkpoint.
+- **Mandate commit:** 9ca63e7d18ac6b99298a800a8024dd4455bfd647; exact-main read-back confirmed.
+- **Scope:** 17-screen interaction/responsive/visual E2E; Elorae capability E2E; unified content/live creation through publication; creator OAuth/integrations; outbound email and provider fabric; runtime provider interchange through Admin Vault without rebuild; architecture/control reconciliation; security and production readiness; exact-main Cloudflare deployment after certification.
+- **Execution rules:** main only; no branches/PRs/fresh clones/new sandboxes; one-file commits and read-back; no routine GitHub Actions runs; preserve production migration, payment, provider and deployment locks.
+- **Baseline:** latest source implementation commit observed before these control changes was ac373f8c5c510d676d388325d463d02d97c75a73. Current read-only Supabase snapshot: 124 public tables, all RLS enabled, 18 FORCE RLS, 180 public policies, 336 migration records. These counts are inventory, not acceptance evidence.
+- **Limit:** only workflow-trigger configuration and control documents changed in this ledger entry. No app code, production schema/data, migration history, provider credential, payment state or deployment changed. Local T2, browser T4 and runtime T5 remain blocked by unavailable existing executable checkout/sandbox. T3/PG remains read-only partial.
