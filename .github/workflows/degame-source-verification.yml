@@ -96,7 +96,6 @@ jobs:
 
       - name: Cloudflare Worker SSR and route smoke
         id: worker_smoke
-        if: steps.build.outcome == 'success'
         continue-on-error: true
         run: npm run test:start:smoke
 
