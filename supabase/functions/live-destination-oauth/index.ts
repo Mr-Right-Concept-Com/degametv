@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       const saved = await service.rpc("save_live_destination_connection", {
         p_user_id: stateRow.user_id, p_provider_key: stateRow.provider_key, p_external_account_id: String(externalId),
         p_external_account_name: typeof externalName === "string" ? externalName.slice(0, 256) : null,
-        p_scopes: typeof tokens.scope === "string" ? tokens.scope.split(/\s+/).filter(Boolean) : config.scopes,
+        p_scopes: Array.isArray(tokens.scope) ? tokens.scope : typeof tokens.scope === "string" ? tokens.scope.split(/\s+/).filter(Boolean) : config.scopes,
         p_access_token: tokens.access_token, p_refresh_token: tokens.refresh_token ?? null, p_token_type: tokens.token_type,
         p_expires_at: typeof tokens.expires_in === "number" ? new Date(Date.now() + tokens.expires_in * 1000).toISOString() : null,
       });
