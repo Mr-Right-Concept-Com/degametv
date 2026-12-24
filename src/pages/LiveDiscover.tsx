@@ -168,7 +168,7 @@ export default function LiveDiscover() {
                 const live = isLive(event);
                 const image = event.banner_url || event.poster_url;
                 return (
-                  <Link key={event.id} to="/cinema/$id" params={{ id: event.id }} className="group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Link key={event.id} to="/movie/$slug" params={{ slug: event.slug }} className="group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <div className="relative aspect-video overflow-hidden bg-muted">
                       {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <div className="grid h-full place-items-center text-muted-foreground"><Radio className="h-8 w-8" /></div>}
                       <div className="absolute left-3 top-3">
