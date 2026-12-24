@@ -24,7 +24,7 @@ Deno.serve(async request => {
   const capability = segments[routeIndex + 1];
   const providerKey = segments[routeIndex + 2];
   if (!(SERVICE_PROVIDER_CAPABILITIES as readonly string[]).includes(capability) ||
-    capability === "payments" || capability === "live_streaming" || capability === "media_transcoder" || !/^[a-z][a-z0-9_-]{1,63}$/.test(providerKey)) {
+    capability === "payments" || capability === "live_streaming" || capability === "media_transcoder" || capability === "domain_ssl" || !/^[a-z][a-z0-9_-]{1,63}$/.test(providerKey)) {
     return json(404, { error: "Not found" });
   }
 
