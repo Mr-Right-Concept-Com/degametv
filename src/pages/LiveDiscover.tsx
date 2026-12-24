@@ -35,6 +35,13 @@ function isLive(event: LiveEvent) {
     || (event.lifecycle ?? "").toLowerCase() === "live";
 }
 
+function isUpcomingLive(event: LiveEvent) {
+  const lifecycle = (event.lifecycle ?? "").toLowerCase();
+  return (event.event_type ?? "").toLowerCase() === "live"
+    && !isLive(event)
+    && !["ended", "cancelled", "archived", "replay_available", "published_vod"].includes(lifecycle);
+}
+
 function formatDate(value: string | null | undefined) {
   if (!value) return "Time to be announced";
   const date = new Date(value);
@@ -88,13 +95,13 @@ export default function LiveDiscover() {
   const visibleEvents = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return events
-      .filter((event) => view === "live" ? isLive(event) : !isLive(event))
+      .filter((event) => view === "live" ? isLive(event) : isUpcomingLive(event))
       .filter((event) => !query || [event.title, event.description ?? "", event.organizer_display_name ?? ""]
         .join(" ").toLocaleLowerCase().includes(query));
   }, [events, search, view]);
 
   const liveCount = events.filter(isLive).length;
-  const upcomingCount = events.filter((event) => !isLive(event)).length;
+  const upcomingCount = events.filter(isUpcomingLive).length;
 
   return (
     <MainLayout>
