@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { buildEmailDeliveryRequest, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
+import { buildEmailDeliveryRequest, isEmailDeliveryAccepted, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { emailSuppressionHash } from "../_shared/email-suppression.ts";
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
             const raw=await response.text();
             let result:Record<string,unknown>|null=null;
             try{result=raw?JSON.parse(raw) as Record<string,unknown>:null;}catch{result=null;}
-            if(response.ok&&result?.success!==false&&result?.accepted!==false&&!result?.error){
+            if(isEmailDeliveryAccepted(deliveryRequest.adapter,result,providerSettings,response.status)){
               providerAccepted=true;
               const normalized=parseEmailDeliveryResponse(deliveryRequest.adapter,result);
               providerMessageId=normalized.providerMessageId;
