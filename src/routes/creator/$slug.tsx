@@ -213,8 +213,8 @@ function CreatorStorefrontRoute() {
 
             {pageData && <div className="mt-8 grid gap-4 sm:grid-cols-2" aria-label="Page sections">
               <section className="rounded-xl border p-4"><h2 className="font-medium">About</h2><p className="mt-1 text-sm text-muted-foreground">{pageData.description || "This Page has not added a description yet."}</p></section>
-              {storefront && <section className="rounded-xl border p-4 sm:col-span-2" aria-label="Verified seller disclosures">
-                <h2 className="font-medium">Verified seller</h2>
+              {storefront && <section className="rounded-xl border p-4 sm:col-span-2" aria-label="Seller disclosures">
+                <h2 className="font-medium">Seller information</h2>
                 <p className="mt-2 text-sm font-semibold">{storefront.legal_seller_name}</p>
                 {storefront.contact_email && <p className="mt-1 text-sm"><a className="underline" href={"mailto:" + storefront.contact_email}>{storefront.contact_email}</a></p>}
                 {storefront.return_policy && <div className="mt-4"><h3 className="text-sm font-medium">Returns and cancellations</h3><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{storefront.return_policy}</p></div>}
