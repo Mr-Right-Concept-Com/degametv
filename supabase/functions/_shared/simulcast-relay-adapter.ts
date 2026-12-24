@@ -58,7 +58,13 @@ export async function executeSimulcastRelayOperation(
   } else if (!input.relayId?.trim()) throw new Error("LIVE_RELAY_ID_REQUIRED");
 
   const url = endpointFor(provider, input.operation);
-  const method = input.operation === "relay_status" ? "GET" : input.operation === "stop_relay" ? "DELETE" : "POST";
+  const configuredMethods = provider.settings.relay_operation_methods;
+  const configuredMethod = configuredMethods && typeof configuredMethods === "object" && !Array.isArray(configuredMethods)
+    ? (configuredMethods as Record<string, unknown>)[input.operation] : undefined;
+  const method = configuredMethod === undefined
+    ? input.operation === "relay_status" ? "GET" : input.operation === "stop_relay" ? "DELETE" : "POST"
+    : typeof configuredMethod === "string" && /^(GET|POST|PUT|PATCH|DELETE)$/i.test(configuredMethod)
+      ? configuredMethod.toUpperCase() : (() => { throw new Error("LIVE_RELAY_METHOD_INVALID"); })();
   const body = input.operation === "start_relay" ? JSON.stringify({
     session_id: input.sessionId,
     source: { type: "hls", url: input.sourceUrl },
@@ -71,7 +77,7 @@ export async function executeSimulcastRelayOperation(
     },
     mode: input.mode ?? "FULL_MIRROR",
   }) : input.operation === "stop_relay" ? JSON.stringify({ relay_id: input.relayId }) : undefined;
-  if (input.operation === "relay_status") url.searchParams.set("relay_id", input.relayId!);
+  if (method === "GET") url.searchParams.set("relay_id", input.relayId ?? "");
   const response = await fetcher(url.toString(), {
     method,
     headers: {
@@ -80,7 +86,7 @@ export async function executeSimulcastRelayOperation(
       "Idempotency-Key": input.idempotencyKey,
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
-    ...(body ? { body } : {}),
+    ...(method === "GET" || !body ? {} : { body }),
     redirect: "error",
     signal: AbortSignal.timeout(15000),
   }).catch(() => null);
