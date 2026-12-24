@@ -63,12 +63,13 @@ Deno.serve(async (req) => {
   };
 
   const { error: profileError, data: profile } = await admin.from("profiles")
-    .update({
+    .upsert({
+      user_id: user.id,
+      email: user.email ?? null,
       display_name: preferences.displayName,
       full_name: preferences.displayName,
       updated_at: new Date().toISOString(),
-    })
-    .eq("user_id", user.id)
+    }, { onConflict: "user_id" })
     .select("user_id")
     .maybeSingle();
 
