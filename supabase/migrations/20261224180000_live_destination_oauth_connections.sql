@@ -1,0 +1,158 @@
+-- Secure per-creator OAuth connection state and token references for external live destinations.
+-- Commit-only: do not apply to production until the migration ledger and rollout approval are reconciled.
+-- Raw OAuth tokens and PKCE verifiers are stored only in Supabase Vault; browser roles have no table access.
+
+CREATE TABLE IF NOT EXISTS public.live_destination_oauth_states (
+  state_hash text PRIMARY KEY CHECK (state_hash ~ '^[a-f0-9]{64}$'),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  provider_key text NOT NULL CHECK (provider_key ~ '^[a-z][a-z0-9_-]{1,63}$'),
+  verifier_secret_ref uuid NOT NULL,
+  redirect_uri text NOT NULL CHECK (redirect_uri ~ '^https://'),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL DEFAULT (now() + interval '10 minutes'),
+  consumed_at timestamptz,
+  CHECK (expires_at > created_at)
+);
+
+CREATE INDEX IF NOT EXISTS live_destination_oauth_states_expiry_idx
+  ON public.live_destination_oauth_states(expires_at) WHERE consumed_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS public.live_destination_connections (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  provider_key text NOT NULL CHECK (provider_key ~ '^[a-z][a-z0-9_-]{1,63}$'),
+  external_account_id text NOT NULL CHECK (length(external_account_id) BETWEEN 1 AND 256),
+  external_account_name text,
+  granted_scopes text[] NOT NULL DEFAULT '{}',
+  access_token_secret_ref uuid,
+  refresh_token_secret_ref uuid,
+  token_type text NOT NULL DEFAULT 'Bearer',
+  token_expires_at timestamptz,
+  connection_status text NOT NULL DEFAULT 'connected'
+    CHECK (connection_status IN ('connected','expired','revoked','error')),
+  connected_at timestamptz NOT NULL DEFAULT now(),
+  last_verified_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, provider_key, external_account_id)
+);
+
+CREATE INDEX IF NOT EXISTS live_destination_connections_owner_idx
+  ON public.live_destination_connections(user_id, connection_status, provider_key);
+
+ALTER TABLE public.live_destination_oauth_states ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.live_destination_oauth_states FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.live_destination_connections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.live_destination_connections FORCE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.live_destination_oauth_states FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.live_destination_connections FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.live_destination_oauth_states TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.live_destination_connections TO service_role;
+
+CREATE OR REPLACE FUNCTION public.create_live_destination_oauth_state(
+  p_state_hash text, p_user_id uuid, p_provider_key text, p_verifier text, p_redirect_uri text
+) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+DECLARE v_ref uuid;
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  IF p_state_hash !~ '^[a-f0-9]{64}$' OR p_user_id IS NULL
+    OR p_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$'
+    OR p_verifier !~ '^[A-Za-z0-9._~-]{43,128}$'
+    OR p_redirect_uri !~ '^https://' THEN
+    RAISE EXCEPTION 'invalid_oauth_state' USING errcode='22023';
+  END IF;
+  v_ref := vault.create_secret(p_verifier, 'degame-live-oauth-verifier-'||p_state_hash, 'One-time PKCE verifier', null);
+  INSERT INTO public.live_destination_oauth_states(state_hash,user_id,provider_key,verifier_secret_ref,redirect_uri)
+  VALUES(p_state_hash,p_user_id,p_provider_key,v_ref,p_redirect_uri);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.consume_live_destination_oauth_state(p_state_hash text)
+RETURNS TABLE(user_id uuid, provider_key text, verifier text, redirect_uri text)
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+DECLARE v_state public.live_destination_oauth_states%ROWTYPE;
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  UPDATE public.live_destination_oauth_states s
+    SET consumed_at=now()
+    WHERE s.state_hash=p_state_hash AND s.consumed_at IS NULL AND s.expires_at>now()
+    RETURNING s.* INTO v_state;
+  IF NOT FOUND THEN RAISE EXCEPTION 'oauth_state_invalid_or_consumed' USING errcode='22023'; END IF;
+  RETURN QUERY SELECT v_state.user_id,v_state.provider_key,d.decrypted_secret,v_state.redirect_uri
+    FROM vault.decrypted_secrets d WHERE d.id=v_state.verifier_secret_ref;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.save_live_destination_connection(
+  p_user_id uuid, p_provider_key text, p_external_account_id text, p_external_account_name text,
+  p_scopes text[], p_access_token text, p_refresh_token text, p_token_type text, p_expires_at timestamptz
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+DECLARE v_id uuid; v_access_ref uuid; v_refresh_ref uuid; v_old_access uuid; v_old_refresh uuid;
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  IF p_user_id IS NULL OR p_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$'
+    OR nullif(trim(p_external_account_id),'') IS NULL OR nullif(trim(p_access_token),'') IS NULL
+    OR coalesce(array_length(p_scopes,1),0)>100 THEN
+    RAISE EXCEPTION 'invalid_live_destination_connection' USING errcode='22023';
+  END IF;
+  SELECT id,access_token_secret_ref,refresh_token_secret_ref INTO v_id,v_old_access,v_old_refresh
+    FROM public.live_destination_connections
+    WHERE user_id=p_user_id AND provider_key=p_provider_key AND external_account_id=p_external_account_id
+    FOR UPDATE;
+  v_access_ref := vault.create_secret(p_access_token,'degame-live-access-'||p_provider_key||'-'||p_user_id,'Creator live destination access token',null);
+  IF nullif(trim(p_refresh_token),'') IS NOT NULL THEN
+    v_refresh_ref := vault.create_secret(p_refresh_token,'degame-live-refresh-'||p_provider_key||'-'||p_user_id,'Creator live destination refresh token',null);
+  END IF;
+  IF v_id IS NULL THEN
+    INSERT INTO public.live_destination_connections(
+      user_id,provider_key,external_account_id,external_account_name,granted_scopes,
+      access_token_secret_ref,refresh_token_secret_ref,token_type,token_expires_at,last_verified_at
+    ) VALUES(p_user_id,p_provider_key,p_external_account_id,p_external_account_name,coalesce(p_scopes,'{}'),
+      v_access_ref,v_refresh_ref,coalesce(nullif(p_token_type,''),'Bearer'),p_expires_at,now())
+    RETURNING id INTO v_id;
+  ELSE
+    UPDATE public.live_destination_connections SET external_account_name=p_external_account_name,
+      granted_scopes=coalesce(p_scopes,'{}'),access_token_secret_ref=v_access_ref,
+      refresh_token_secret_ref=v_refresh_ref,token_type=coalesce(nullif(p_token_type,''),'Bearer'),
+      token_expires_at=p_expires_at,connection_status='connected',last_verified_at=now(),updated_at=now()
+      WHERE id=v_id;
+  END IF;
+  -- Retire superseded token values in Vault; never leave old live credentials usable.
+  IF v_old_access IS NOT NULL THEN PERFORM vault.update_secret(v_old_access,'retired-'||gen_random_uuid()::text,null,'Retired credential',null); END IF;
+  IF v_old_refresh IS NOT NULL THEN PERFORM vault.update_secret(v_old_refresh,'retired-'||gen_random_uuid()::text,null,'Retired credential',null); END IF;
+  RETURN v_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.list_my_live_destination_connections()
+RETURNS TABLE(
+  id uuid, provider_key text, external_account_id text, external_account_name text,
+  granted_scopes text[], token_expires_at timestamptz, connection_status text,
+  connected_at timestamptz, last_verified_at timestamptz
+)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path TO 'public','pg_temp'
+AS $$
+  SELECT c.id,c.provider_key,c.external_account_id,c.external_account_name,c.granted_scopes,
+    c.token_expires_at,c.connection_status,c.connected_at,c.last_verified_at
+  FROM public.live_destination_connections c
+  WHERE c.user_id=auth.uid()
+  ORDER BY c.provider_key,c.connected_at DESC;
+$$;
+
+REVOKE ALL ON FUNCTION public.create_live_destination_oauth_state(text,uuid,text,text,text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.consume_live_destination_oauth_state(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.save_live_destination_connection(uuid,text,text,text,text[],text,text,text,timestamptz) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.list_my_live_destination_connections() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_live_destination_oauth_state(text,uuid,text,text,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.consume_live_destination_oauth_state(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.save_live_destination_connection(uuid,text,text,text,text[],text,text,text,timestamptz) TO service_role;
+GRANT EXECUTE ON FUNCTION public.list_my_live_destination_connections() TO authenticated;
