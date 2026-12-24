@@ -164,3 +164,8 @@ This clarification takes precedence over any wording in ADR-022, ADR-021, the ma
 ## Current connected database advisor evidence
 
 - [Supabase Advisor Review — 2026-12-24](../audits/2026-12-24-supabase-advisor-review.md): read-only security, performance and health snapshot, with sampled SECURITY DEFINER review and remaining remediation gates.
+
+
+## Founder finalization mandate — 2026-12-25
+
+The active closeout scope, ordered execution sequence, main-only/no-clone constraints, T1–T5 + PG evidence rules, GitHub Actions budget rule and chapter-closure checklist are consolidated in [DeGame Finalization Mandate — 2026-12-25](./FINALIZATION_MANDATE_2026-12-25.md). This mandate supplements the Constitution, accepted ADRs and ADR-017; it does not waive production safety controls. Read it before advancing the closeout queue. The source-verification workflow is manual-dispatch only and is reserved for the final production-certification checkpoint.
