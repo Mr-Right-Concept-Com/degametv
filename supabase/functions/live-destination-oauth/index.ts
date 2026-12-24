@@ -105,6 +105,8 @@ Deno.serve(async (req) => {
   const caller = createClient(url, anon, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: { user }, error: authError } = await caller.auth.getUser();
   if (authError || !user) return json({ error: "Authentication required." }, 401);
+  const { data: creatorRole } = await service.from("user_roles").select("user_id").eq("user_id", user.id).in("role", ["creator", "super_admin"]).maybeSingle();
+  if (!creatorRole) return json({ error: "Creator account access is required." }, 403);
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body || typeof body.action !== "string") return json({ error: "Invalid request." }, 400);
 
