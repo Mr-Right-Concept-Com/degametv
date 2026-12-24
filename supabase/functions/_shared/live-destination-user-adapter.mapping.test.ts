@@ -10,7 +10,7 @@ test("provider configuration can map OAuth account identity into a GET-based str
     endpoints: { create_destination: "/v1/channels/stream-key" },
     settings: {
       destination_operation_methods: { create_destination: "GET" },
-      destination_query_mapping: { externalAccountId: "broadcaster_id" },
+      destination_query_mapping: { create_destination: { externalAccountId: "broadcaster_id" } },
       destination_id_path: "data.channel_id",
       destination_status_path: "data.status",
       destination_stream_key_path: "data.stream_key",
