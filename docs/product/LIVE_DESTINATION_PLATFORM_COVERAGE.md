@@ -49,7 +49,7 @@ The official KICK OpenAPI specification documents the user authorization URL, to
 
 - OAuth authorization: `https://id.kick.com/oauth/authorize`
 - Token endpoint: `https://id.kick.com/oauth/token`
-- Revoke endpoint: `https://id.kick.com/oauth/revoke`
+- Revoke endpoint: `https://id.kick.com/oauth/revoke` (Basic auth with client ID and client secret)
 - Identity endpoint: `https://api.kick.com/public/v1/users`
 - Identity mapping: `data.0.user_id` and `data.0.name`
 - Identity scope: `user:read`
