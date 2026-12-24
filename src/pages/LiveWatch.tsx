@@ -12,7 +12,7 @@ import { EventContribution } from '@/components/events/EventContribution';
 import { EventContributionFeed } from '@/components/events/EventContributionFeed';
 import { LiveGiftOverlay } from '@/components/events/LiveGiftOverlay';
 import { LiveCommunityPanel } from '@/components/events/LiveCommunityPanel';
-import { LiveReactionBar } from '@/components/events/LiveReactionBar';
+import { LiveReactions } from '@/components/video/LiveReactions';
 import { resolveLiveStreamScreening } from '@/services/screeningCommunity';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -212,6 +212,7 @@ export default function LiveWatch() {
       {error ? <Card><CardContent className="p-8 text-center space-y-3"><AlertCircle className="mx-auto h-10 w-10 text-destructive"/><p className="font-medium">{error}</p><div className="flex flex-wrap justify-center gap-2"><Button onClick={() => { setError(''); setLoading(true); setRetryCount(count => count + 1); }}>Retry secure playback</Button><Button variant="outline" asChild><Link to="/dashboard?tab=tickets">Return to My Tickets</Link></Button></div></CardContent></Card> :
         <div className="overflow-hidden rounded-2xl bg-black aspect-video relative">
           <video ref={videoRef} controls playsInline autoPlay muted={muted} onVolumeChange={(event) => setMuted(event.currentTarget.muted)} className="h-full w-full" />
+          {mode === "live" && communityScreeningId && <LiveReactions screeningId={communityScreeningId} canSend={Boolean(user?.id)} />}
           {mode === "live" && streamId && <LiveGiftOverlay streamId={streamId} />}
           {mode === "live" && streamId && <EventContribution liveStreamId={streamId} currency={currency} overlay />}
           {loading && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black text-white"><Loader2 className="h-8 w-8 animate-spin"/><span className="text-sm">Checking ticket and authorizing playback…</span></div>}
@@ -222,7 +223,6 @@ export default function LiveWatch() {
         <Button type="button" size="sm" variant="outline" onClick={toggleAudio}><span className="sr-only">{muted ? 'Unmute playback' : 'Mute playback'}</span>{muted ? <VolumeX className="h-4 w-4"/> : <Volume2 className="h-4 w-4"/>}<span className="ml-2">{muted ? 'Unmute' : 'Mute'}</span></Button>
         <Button type="button" size="sm" variant="outline" disabled title="Clipping is unavailable because no DVR/clip capability is currently configured for this stream."><Scissors className="mr-2 h-4 w-4"/>Clip unavailable</Button>
         <Button type="button" size="sm" variant="outline" onClick={() => { setError(''); setLoading(true); setRetryCount(count => count + 1); }}><RefreshCw className="mr-2 h-4 w-4"/>Recover playback</Button>
-        {communityScreeningId && <LiveReactionBar screeningId={communityScreeningId} />}
         <p className="basis-full text-xs text-muted-foreground">Chat, polls, reactions and seating use the screening community linked to this broadcast.</p>
       </section>}
       {!error && !loading && streamId && <div className="space-y-4">
