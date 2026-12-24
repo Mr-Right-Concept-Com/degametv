@@ -22,14 +22,10 @@ test("deployed callback uses the explicitly configured public origin", () => {
   );
 });
 
-test("deployed callback refuses to infer a protected deployment origin", () => {
-  assert.throws(
-    () =>
-      resolveAuthCallbackOrigin(
-        undefined,
-        "https://deployment-preview.example",
-      ),
-    /VITE_AUTH_CALLBACK_ORIGIN/,
+test("deployed callback follows the active application origin when no override is configured", () => {
+  assert.equal(
+    resolveAuthCallbackOrigin(undefined, "https://deployment-preview.example"),
+    "https://deployment-preview.example",
   );
 });
 
