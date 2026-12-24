@@ -2,6 +2,8 @@ import { createServiceClient, type TypedSupabaseClient } from "../_shared/supaba
 import {z} from "npm:zod@3";
 import { isJsonObject, toJson } from "../_shared/json.ts";
 import { createObjectStorageAdapter, type ObjectStorageAdapter } from "../_shared/s3-compatible-storage-adapter.ts";
+import { resolveServiceProviderCandidates, type ServiceProviderCapability, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type,x-media-worker-secret,x-media-transcoder-callback-secret","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 type Binding={id:string;provider_key:string;base_url:string|null;endpoints:Record<string,string>;settings:Record<string,unknown>;credential:string;webhook_secret:string|null;};
@@ -9,6 +11,18 @@ async function binding(db:TypedSupabaseClient,capability:string):Promise<Binding
  const {data,error}=await db.rpc("get_service_provider_runtime_config",{p_capability:capability});
  if(error||!Array.isArray(data)||!data.length)throw new Error("No enabled "+capability+" provider binding is configured.");
  return data[0] as Binding;
+}
+async function routedBinding(db:TypedSupabaseClient,capability:string):Promise<Binding>{
+ const {data,error}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:capability} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+ const allowTestProviders=allowsTestPaymentProviders({
+  runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl:Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+ });
+ const providers=!error&&Array.isArray(data)?resolveServiceProviderCandidates(data,{capability:capability as ServiceProviderCapability,mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ if(!providers.length)throw new Error("No healthy "+capability+" provider binding is configured.");
+ return providers[0] as Binding;
 }
 
 const Scan=z.object({clean:z.boolean(),engine:z.string().min(1),signatureVersion:z.string().optional(),sha256:z.string().regex(/^[a-f0-9]{64}$/i),findings:z.array(z.string()).default([])});
@@ -35,7 +49,7 @@ Deno.serve(async req=>{
   if((count??0)===0)return json(200,{success:true,status:"idle",claimed:0,results:[]});
  }
  let storage:ObjectStorageAdapter;
- try{storage=createObjectStorageAdapter(await binding(db,"media_storage"));}catch(e){return json(503,{error:e instanceof Error?e.message:"Storage provider unavailable.",code:"MEDIA_STORAGE_PROVIDER_UNAVAILABLE"});}
+ try{storage=createObjectStorageAdapter(await (body?.action==="transcode_callback"?binding(db,"media_storage"):routedBinding(db,"media_storage")));}catch(e){return json(503,{error:e instanceof Error?e.message:"Storage provider unavailable.",code:"MEDIA_STORAGE_PROVIDER_UNAVAILABLE"});}
  if(body?.action==="transcode_callback"){
   const parsed=Callback.safeParse(body);if(!parsed.success)return json(400,{error:"Invalid transcoder callback."});const p=parsed.data;
   const {data:job,error}=await db.from("media_processing_jobs").select("id,upload_session_id,content_id,status,attempts,max_attempts,clean_master_path,quarantine_path").eq("id",p.jobId).maybeSingle();
@@ -75,7 +89,7 @@ Deno.serve(async req=>{
   return json(200,{success:true,status:"READY"});
  }
  let scanner:Binding,transcoder:Binding;
- try{[scanner,transcoder]=await Promise.all([binding(db,"media_scanner"),binding(db,"media_transcoder")]);if(!scanner.base_url||!transcoder.base_url)throw new Error("Scanner and transcoder endpoints must have a configured base URL.");}catch(e){return json(503,{error:e instanceof Error?e.message:"Scanner and transcoder must both be configured. Quarantine is fail-closed."});}
+ try{[scanner,transcoder]=await Promise.all([routedBinding(db,"media_scanner"),routedBinding(db,"media_transcoder")]);if(!scanner.base_url||!transcoder.base_url)throw new Error("Scanner and transcoder endpoints must have a configured base URL.");}catch(e){return json(503,{error:e instanceof Error?e.message:"Scanner and transcoder must both be configured. Quarantine is fail-closed."});}
  const worker=typeof body.workerId==="string"&&/^[a-zA-Z0-9._:-]{3,100}$/.test(body.workerId)?body.workerId:"media-worker-"+crypto.randomUUID();
  const {data:jobs,error:claimError}=await db.rpc("claim_media_processing_jobs",{p_worker:worker,p_limit:Math.min(Math.max(Number(body.limit)||3,1),10)});
  if(claimError)return json(503,{error:"Durable media jobs could not be claimed."});
