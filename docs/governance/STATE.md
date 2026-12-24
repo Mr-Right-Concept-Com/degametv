@@ -2625,3 +2625,12 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - The inspected 17-screen test contains a route/status smoke matrix and a credential-gated basic create-tab test; it does not establish all screen interactions, responsive/visual acceptance, full publication, or Elorae parity.
 - Status remains ACTIVE / PARTIALLY IMPLEMENTED / NOT PRODUCTION-CERTIFIED. T1 exact-main read-back is available for the above control writes; T2, T4 and T5 are blocked without executable runtime. T3/PG is read-only partial. Do not claim a completed chapter.
 - Next action: re-establish the existing persistent checkout without creating a replacement, then reconcile source, control documents and live DB migration/schema before the first implementation slice.
+
+
+### 2026-12-25 — First implementation slice: responsive 17-screen E2E source coverage
+
+- Added a Playwright test that checks horizontal overflow for all current route entries at mobile 375×812, tablet 768×1024 and desktop 1440×900 viewports.
+- Exact source commit: f05b67c96e4469882f4f31b69c62a7be6797fbad. File: tests/e2e/17-screen-and-creation-flow.spec.ts. Exact-main read-back blob: ce0f9772a6d1f5c44c8acdba8d93432a38538048.
+- T1: PASS for the changed file's exact-main read-back only. T2: NOT RUN. T4: NOT RUN. T5: BLOCKED (no executable runtime). No GitHub Actions workflow was dispatched.
+- Scope limit: horizontal-overflow assertions are a narrow responsive smoke check, not visual regression, accessibility certification, screen-by-screen interaction coverage or authenticated creation E2E. Test may still reveal existing overflow when it is executed.
+- Next: execute this slice in the existing checkout; fix and verify any overflow before moving to the next slice. No production DB or provider change was made.
