@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { defaultCorsHeaders } from "../_shared/cors.ts";
 import {
   buildOAuthAuthorizationUrl, createOAuthChallenge, createOAuthState, createOAuthVerifier,
-  exchangeOAuthCode, revokeOAuthToken, type OAuthProviderConfig,
+  exchangeOAuthCode, refreshOAuthToken, revokeOAuthToken, type OAuthProviderConfig,
 } from "../_shared/live-destination-oauth.ts";
 import { readPath } from "../_shared/providers/runtime.ts";
 import { executeCreatorDestinationOperation, type DestinationUserOperation } from "../_shared/live-destination-user-adapter.ts";
@@ -185,11 +185,32 @@ Deno.serve(async (req) => {
       return json({ result: { ok: true, providerKey: connection.provider_key, status: "removed_locally", message: "The platform has no delete API; DeGame removed this destination from the session and retired its stored ingest credentials." } });
     }
     try {
+      let accessToken = connection.access_token as string;
+      const tokenExpiresAt = typeof connection.token_expires_at === "string" ? Date.parse(connection.token_expires_at) : NaN;
+      if (Number.isFinite(tokenExpiresAt) && tokenExpiresAt <= Date.now() + 60_000) {
+        if (typeof connection.refresh_token !== "string" || !connection.refresh_token) throw new Error("LIVE_DESTINATION_TOKEN_EXPIRED");
+        const settings = binding.settings as Record<string, unknown>;
+        const config = providerConfig(settings);
+        const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: connection.provider_key });
+        const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
+        if (typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
+        const refreshed = await refreshOAuthToken(config, { refreshToken: connection.refresh_token, clientSecret });
+        const saved = await service.rpc("save_live_destination_connection", {
+          p_user_id: user.id, p_provider_key: connection.provider_key, p_external_account_id: connection.external_account_id,
+          p_external_account_name: null, p_scopes: Array.isArray(refreshed.scope) ? refreshed.scope
+            : typeof refreshed.scope === "string" ? refreshed.scope.split(/\\s+/).filter(Boolean) : config.scopes,
+          p_access_token: refreshed.access_token, p_refresh_token: refreshed.refresh_token ?? connection.refresh_token,
+          p_token_type: refreshed.token_type,
+          p_expires_at: typeof refreshed.expires_in === "number" ? new Date(Date.now() + refreshed.expires_in * 1000).toISOString() : null,
+        });
+        if (saved.error) throw new Error("LIVE_DESTINATION_TOKEN_REFRESH_SAVE_FAILED");
+        accessToken = refreshed.access_token;
+      }
       const result = await executeCreatorDestinationOperation({
         provider_key: binding.provider_key, base_url: binding.base_url,
         endpoints: binding.endpoints as Record<string, unknown>, settings: binding.settings as Record<string, unknown>,
       }, {
-        operation: operation as DestinationUserOperation, accessToken: connection.access_token,
+        operation: operation as DestinationUserOperation, accessToken,
         idempotencyKey: "degame:" + session.id + ":" + body.connectionId + ":" + operation,
         externalAccountId: connection.external_account_id,
         ...(target ? { externalDestinationId: target.external_destination_id } : {}),
@@ -242,7 +263,7 @@ Deno.serve(async (req) => {
           if (typeof resolved !== "string" || !resolved) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
           clientSecret = resolved;
         }
-        await revokeOAuthToken(config, { token: typeof row.refresh_token === "string" && row.refresh_token ? row.refresh_token : row.access_token, clientSecret });
+        await revokeOAuthToken(config, { token: row.access_token, clientSecret });
         providerRevoked = true;
       }
       const disconnected = await service.rpc("disconnect_live_destination_connection", { p_connection_id: body.connectionId, p_user_id: user.id });
