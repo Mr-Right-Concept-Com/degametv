@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { sendPush } from "../_shared/providers/push.ts";
-import type { ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-internal-worker-token","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -12,6 +13,12 @@ const isProvider=(v:unknown):v is ServiceProviderRuntimeConfig=>{
   typeof x.base_url==="string"&&typeof x.credential==="string"&&typeof x.priority==="number"&&
   typeof x.is_live==="boolean"&&!!x.endpoints&&typeof x.endpoints==="object"&&!!x.settings&&typeof x.settings==="object";
 };
+const allowTestProviders = allowsTestPaymentProviders({
+ runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+ allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+ runtimeUrl: Deno.env.get("SUPABASE_URL"),
+ canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
 const retryAt=(attempts:number)=>new Date(Date.now()+Math.min(360,Math.pow(2,Math.min(attempts,8)))*60_000).toISOString();
 const errorCode=(error:unknown)=>error&&typeof error==="object"&&"code" in error&&typeof (error as {code:unknown}).code==="string"
  ?(error as {code:string}).code.slice(0,100):"push_provider_unavailable";
@@ -34,8 +41,9 @@ Deno.serve(async(req:Request)=>{
  if(claimError)return json(503,{error:"Push delivery queue could not be claimed."});
  if(!items?.length)return json(200,{success:true,claimed:0,sent:0,failed:0,skipped:0});
 
- const {data:providerRows,error:providerError}=await admin.rpc("get_service_provider_runtime_config",{p_capability:"push"});
- const providers=Array.isArray(providerRows)?providerRows.filter(isProvider).sort((a,b)=>a.priority-b.priority):[];
+ const {data:providerRows,error:providerError}=await admin.rpc("get_service_provider_routing_config" as never,{p_capability:"push"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+ const routedProviders=!providerError&&Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"push",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const providers=routedProviders.filter(isProvider);
  let sent=0,failed=0,skipped=0;
  for(const item of items){
   const parent=await admin.from("event_notification_outbox").select("status").eq("id",item.event_notification_id).maybeSingle();
