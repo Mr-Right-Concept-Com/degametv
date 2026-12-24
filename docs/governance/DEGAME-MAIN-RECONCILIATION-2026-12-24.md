@@ -27,3 +27,16 @@ The creator-owned live-stop lookup was extracted into a pure helper and integrat
 ## Result
 
 No stale branch-wide merge, force push, or destructive file replacement was performed. Current main remains the source of truth; the local backup tag and stash remain available for any later item-by-item review.
+
+
+## Production provider-event rollout
+
+The forward-only provider-event migration was applied to the live Supabase project. It creates the email delivery ledger and suppression tables, a Vault-generated HMAC key and service-role-only accessor, enriches routing metadata, and schedules the provider-event dispatcher every minute. The new tables are RLS-enabled and FORCE RLS; client roles have no table grants.
+
+The generic webhook dispatcher is deployed and the cron worker is active. A signed Svix-format email event was sent through the live `provider-webhook` endpoint, accepted, claimed, dispatched and recorded; the synthetic test event was then deleted. The dispatcher handles email delivery/suppression, push delivery, identity and bank-verification evidence, and sanitized analytics events. Payment, live-streaming, domain-SSL and transcoder callbacks remain on their dedicated routes.
+
+The Resend webhook is registered and enabled for the verified mail domain. Its signing secret is stored in Supabase Vault and both test/live webhook references are configured. The sender identity and health-probe contract are configured as `hello@mail.degametv.com`.
+
+**Live email sending remains gated:** the previously stored Resend credential failed its API health probe (HTTP 400). A new domain-restricted `sending_access` key has been created, but the secret-transfer safeguard prevents ChatGPT from inserting that one-time token into Vault directly. The key must be pasted into the existing Admin → Settings → Email → Resend **Live API Credential** field and saved. Then run the provider health check; the binding must report healthy before it is enabled. No customer email was sent during this rollout.
+
+Production payment activation and public LIVE remain disabled under the existing release guardrails. Existing, unrelated Supabase advisor findings (including older GraphQL exposure and SECURITY DEFINER warnings) were not changed by this provider migration.
