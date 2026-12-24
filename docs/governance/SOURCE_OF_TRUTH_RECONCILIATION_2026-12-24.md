@@ -2,8 +2,8 @@
 
 **Status:** ACTIVE CURRENT-STATE OVERLAY — 2026-12-24  
 **Repository:** `Mr-Right-Concept-Com/degametv` · **Branch:** `main`  
-**Observed main HEAD before this overlay refresh:** `8883349362a3ce507760865898cfa2af04528d6e`  
-**Latest source implementation commit:** `8883349362a3ce507760865898cfa2af04528d6e`  
+**Observed main HEAD before this overlay refresh:** `1e566d68c83583b97fe00c4ca27456635b8cb831`  
+**Latest source implementation commit:** `1e566d68c83583b97fe00c4ca27456635b8cb831`  
 **Product:** DeGame · **Primary origin setting:** `https://degame.tv`  
 **Production certification:** NOT GRANTED · **Public LIVE:** NO-GO · **Paystack:** disabled
 
@@ -38,6 +38,7 @@ Latest code source commit: `503972b884581e79751cd29f069f86c3e438c035`.
 - Creator storefront: `src/routes/creator/$slug.tsx` now preserves the persistent app shell and uses SPA navigation for internal links.
 - `/creators`: real public directory at `src/pages/CreatorDirectory.tsx` and `src/routes/creators/index.tsx`; Navbar points to it. It reads canonical public Page records, searches and links to `/creator/$slug`. The creator storefront now uses the persistent `MainLayout` and SPA links for sign-in/content navigation rather than a detached header/full-page reloads. It does not create fake creator profiles.
 - Global product language: root metadata, PWA manifest, home, cinema, event lifecycle and creator landing wording now describe global entertainment, live experiences, creators and communities. Creator landing no longer uses a film-submission CTA.
+- Added `.github/workflows/degame-source-verification.yml` as a GitHub-native, non-deploying verification pipeline: locked npm install, lint, typecheck, live/provider contract suites, production build and Cloudflare Worker SSR smoke. `scripts/tanstack-start-smoke.mjs` now includes `/live`, `/creators` and `/creator/ssr-smoke`. No production secrets are supplied; only dummy public Supabase values are used for build/smoke.
 - Existing creator storefront `/creator/$slug`, Page follow graph `follows`, Page team `page_members`, and published content catalogue remain the single source of truth.
 
 ## 4. Direct read-only Supabase evidence
@@ -72,7 +73,7 @@ Full finding counts and sample function-body review: [Supabase Advisor Review](.
 | Gate | Status | Evidence / limitation |
 |---|---|---|
 | T1 — source/repository | PARTIAL | Changed source paths were read back through GitHub API at their exact blob SHAs. Full local diff/static inspection remains unavailable. |
-| T2 — static/release | BLOCKED | No local execution runtime is attached. Typecheck, lint, tests, production build, accessibility and dependency/security checks were NOT run for this pass. |
+| T2 — static/release | BLOCKED | GitHub-native verification workflow was committed, but GitHub API returned no workflow run for its push commit at inspection time; combined status contained only Vercel success. Typecheck, lint, tests, production build and Worker smoke remain NOT VERIFIED. |
 | T3 / PG — PostgreSQL | READ-ONLY PARTIAL | Focused schema, grants, RLS/policies, publication, catalogue and Page counts read directly from the canonical Supabase project. No behavioral impersonation tests or writes. |
 | T4 — functional | NOT TESTED | No authenticated browser/API, failure, denial, cross-tenant or provider workflow was executed. |
 | T5 — runtime | BLOCKED | Vercel sandbox remains unavailable; GitHub API and Supabase access do not execute the frontend, Worker or Edge Functions. |
