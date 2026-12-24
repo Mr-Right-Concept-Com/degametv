@@ -79,4 +79,59 @@ verify_jwt = false
 [functions.test-media-provider]
 verify_jwt = false
 
-# Public catalo¶»§q«^
+# Public catalogue endpoint: exposes only enabled method metadata, never provider credentials.
+[functions.list-payment-methods]
+verify_jwt = false
+
+# The handler validates the caller token with Auth getUser() itself before reading ticket entitlements.
+[functions.authorize-live-playback]
+verify_jwt = false
+
+# These handlers validate the supplied viewer JWT with Auth getUser() before privileged reads.
+[functions.creator-analytics]
+verify_jwt = false
+
+[functions.admin-analytics-overview]
+verify_jwt = false
+
+# Payment status is a public, unguessable-reference callback for guest checkout; the handler validates references and provider settlement itself.
+[functions.payment-status]
+verify_jwt = false
+
+# Authenticated live-room resolver: the handler validates the bearer session
+# with Supabase Auth getUser() before any privileged lookup. Gateway JWT
+# verification is disabled because the local gateway rejects the Auth-issued
+# session token format; this does not permit anonymous access to the handler.
+[functions.resolve-live-stream-screening]
+verify_jwt = false
+
+# Internal reconciliation worker accepts only the service-role bearer token.
+[functions.payment-reconciliation-worker]
+verify_jwt = false
+
+[functions.manage-withdrawal-request]
+verify_jwt = true
+
+[functions.cancel-subscription]
+verify_jwt = true
+
+[functions.page-invitations]
+verify_jwt = true
+
+[functions.review-page-verification]
+verify_jwt = true
+
+# The SFU control plane authenticates requests with its own HMAC-SHA256 signature.
+# JWT gateway verification is disabled; the handler rejects unsigned/browser requests
+# and uses the service-role key only inside the function after signature verification.
+[functions.live-sfu-attestation]
+verify_jwt = false
+
+# Generic provider webhooks authenticate using per-provider Vault secrets and
+# configured signature contracts inside the handler. Payments remain dedicated.
+[functions.provider-webhook]
+verify_jwt = false
+
+# Provider event processing is invoked by the internal pg_cron worker token.
+[functions.dispatch-provider-webhooks]
+verify_jwt = false

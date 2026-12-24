@@ -34,4 +34,11 @@ export function pushEventStatus(eventType: string): "delivered" | "failed" | "se
   return null;
 }
 
-export function safeProviderEventMetadata(data: Record<string, unknown>): Record<string, string | number | bo¶»§q«^
+export function safeProviderEventMetadata(data: Record<string, unknown>): Record<string, string | number | boolean> {
+  const result: Record<string, string | number | boolean> = {};
+  for (const key of ["status", "type", "bounce_type", "reason_code", "resource_type", "country", "currency", "duration_ms"]) {
+    const value = data[key];
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") result[key] = value;
+  }
+  return result;
+}

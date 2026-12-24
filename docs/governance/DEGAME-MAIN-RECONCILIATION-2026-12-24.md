@@ -11,4 +11,19 @@ The checkout was then synchronized to the current remote `main`. The recovered c
 The following functional work is already represented in current `main` by newer or equivalent commits and current source:
 
 - **Authentication and callback safety:** the public callback-origin resolver, signup/recovery callback routing, safe internal return-path validation, and creator-route auth boundary are present. Relevant main history includes `b7472c97`, `48df7715`, `6575290b`, `0a56dcf4`, `c2f4cd41`, `c477fcb3`, and `26dac00e`.
-- **Creator onboarding and access:** resumable first-session onboarding, creator onboarding route protection, creator Page/storefront routes, and cached creator access across Studio navigation are present. Relevant history includes `2cc474d2`, `1eef0750`, `26dac00e`, `5b640070`, `0f6d3a3¶»§q«^
+- **Creator onboarding and access:** resumable first-session onboarding, creator onboarding route protection, creator Page/storefront routes, and cached creator access across Studio navigation are present. Relevant history includes `2cc474d2`, `1eef0750`, `26dac00e`, `5b640070`, `0f6d3a37`, `25a8afd3`, and `7fe63e68`.
+- **Verification:** identity/business provider routing, KYC submission/review functions, Page verification queues and review endpoints, and verification-gate corrections are present. Relevant history includes `19f61538`, `929bc175`, `299d236c`, `39b7d9ed`, `6da08de8`, `78bfe088`, and `d3d5efea`.
+- **Route stability and generated route registration:** stable cached route data, refresh/focus behavior, creator route types, demo route registration, and current generated route tree are present. Relevant history includes `518aa2f4`, `e30e9315`, `1ea18cfc`, `519b7ed5`, `5a120a69`, and `d6a63436`.
+- **Checkout restoration:** the current `BuyTicket.tsx` uses the nullable-default seat-reservation RPC contract without passing null optional arguments. The local checkout correction is therefore already reflected.
+- **Live device preflight:** current `LiveDevicePreflight.tsx` includes camera/microphone setup and a private screen-preview action. Current `src/lib/live/ports.ts` includes the full capability contract set, including the signaling-token port; it is more complete than the older stashed copy.
+- **Challenge lifecycle and media control:** current main keeps the authentication boundary before deferred imports and includes the newer provider-routing, creator-ownership and lifecycle safeguards. The older stashed copies were recovered from corrupted source and were not allowed to replace the current implementations.
+- **Expo/native and migration tooling:** current main retains typed React Native refs and worklet globals and the canonical schema-comparison implementation. Older stashed variants used weaker typing or stale/broken source and were not replayed.
+- **Governance records:** current main's governance ledger/state/queue already contain later evidence; older stashed copies were not used to overwrite them.
+
+## Newly reconciled unique item
+
+The creator-owned live-stop lookup was extracted into a pure helper and integrated into `media-provider-control`. It requires exactly one stream or screening selector and carries the authenticated creator ID into both query paths. Three tests cover exact selection, ownership scoping, and invalid/ambiguous input.
+
+## Result
+
+No stale branch-wide merge, force push, or destructive file replacement was performed. Current main remains the source of truth; the local backup tag and stash remain available for any later item-by-item review.

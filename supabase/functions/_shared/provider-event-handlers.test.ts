@@ -26,4 +26,5 @@ test("push events map to delivery states without guessing unknown outcomes", () 
 test("provider event metadata allowlists fields and excludes recipient PII", () => {
   assert.deepEqual(safeProviderEventMetadata({
     status: "delivered", country: "NG", email: "person@example.com", to: ["person@example.com"],
-  }), { ¶»§q«^
+  }), { status: "delivered", country: "NG" });
+});
