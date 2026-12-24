@@ -225,7 +225,7 @@ function CreatorStorefrontRoute() {
                 {contentState === "loading" ? <p role="status" className="mt-2 text-sm text-muted-foreground">Loading published titles…</p>
                   : contentState === "unavailable" ? <p role="alert" className="mt-2 text-sm text-muted-foreground">Published titles could not be loaded. Page identity and follow state remain available.</p>
                   : publishedContent.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No published titles are available on this Page yet.</p>
-                  : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{publishedContent.map((item) => <Link key={item.id} to="/content/$id" params={{ id: item.id }} className="group overflow-hidden rounded-xl border transition-colors hover:border-primary/50">
+                  : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{publishedContent.map((item) => <Link key={item.id} to={`/content/${encodeURIComponent(item.id)}`} className="group overflow-hidden rounded-xl border transition-colors hover:border-primary/50">
                     {item.poster_url ? <img src={item.poster_url} alt="" loading="lazy" className="aspect-video w-full object-cover" /> : <div className="aspect-video bg-muted" aria-hidden="true" />}
                     <div className="p-3"><p className="font-medium group-hover:text-primary">{item.title}</p><p className="mt-1 text-xs capitalize text-muted-foreground">{item.type?.replaceAll("_", " ") ?? "Published content"}{item.duration ? " · " + item.duration + " min" : ""}</p>{item.description && <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{item.description}</p>}</div>
                   </Link>)}</div>}
