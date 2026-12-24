@@ -39,6 +39,7 @@ The relay path must use the existing DeGame broadcast session and a provider cap
 ## 4. Implemented in this extraction pass
 
 - Added a first-party live discovery page backed by the canonical public screening catalogue.
+- Added a public creator directory backed by the canonical `pages` table and its existing anonymous SELECT grant/RLS policy; directory cards link to the existing creator storefront route.
 - Replaced the `/live` redirect with the live discovery route and linked primary navigation to it.
 - Restricted the upcoming directory to actual live-event records; film screenings are not mislabeled as upcoming live streams.
 - Reused the existing live-room reaction overlay and corrected its insert contract to supply the authenticated user ID required by live-reaction RLS.
