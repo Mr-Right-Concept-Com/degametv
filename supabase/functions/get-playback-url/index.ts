@@ -1,7 +1,7 @@
 import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { executeCdnOperation } from "../_shared/providers/cdn.ts";
 import { requestDrmLicense } from "../_shared/providers/drm.ts";
-import type { ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
 
@@ -98,8 +98,9 @@ if(import.meta.main)serve(async(req:Request)=>{
    if(Date.now()>end)return json(403,{success:false,error:"Your viewing window has ended."});
   }
 
-  const {data:delivery,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"video_delivery"});
-  if(providerError||!Array.isArray(delivery)||!delivery.length)
+  const {data:deliveryRows,error:providerError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"video_delivery"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+  const delivery=!providerError&&Array.isArray(deliveryRows)?resolveServiceProviderCandidates(deliveryRows,{capability:"video_delivery",mode:allowTestPaymentProviders?"test":"live",requireHealth:true}):[];
+  if(providerError||!delivery.length)
    return json(503,{success:false,code:"PLAYBACK_PROVIDER_NOT_CONFIGURED",error:"Secure playback is not configured. Your ticket remains valid."});
   const sessionTokenHash=await sha256(sessionId);
   let provider:PlaybackProvider|null=null;
@@ -179,8 +180,8 @@ if(import.meta.main)serve(async(req:Request)=>{
   const drmEnabled=drmRequired||protection.enabled===true||protection.drm_enabled===true;
   const cdnRequired=protection.cdn_required===true||metadata.cdn_required===true;
 
-  const {data:cdnRows,error:cdnError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"cdn"});
-  const cdnCandidates=Array.isArray(cdnRows)?cdnRows.filter((row:unknown):row is ServiceProviderRuntimeConfig=>isRuntimeProvider(row,"cdn")):[];
+  const {data:cdnRows,error:cdnError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"cdn"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+  const cdnCandidates=!cdnError&&Array.isArray(cdnRows)?resolveServiceProviderCandidates(cdnRows,{capability:"cdn",mode:allowTestPaymentProviders?"test":"live",requireHealth:true}).filter((row:unknown):row is ServiceProviderRuntimeConfig=>isRuntimeProvider(row,"cdn")):[];
   if(cdnCandidates.length){
    let signed=false;
    for(const candidate of cdnCandidates){
@@ -211,8 +212,8 @@ if(import.meta.main)serve(async(req:Request)=>{
   }
 
   if(drmEnabled){
-   const {data:drmRows,error:drmError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"drm"});
-   const drmCandidates=Array.isArray(drmRows)?drmRows.filter((row:unknown):row is ServiceProviderRuntimeConfig=>isRuntimeProvider(row,"drm")):[];
+   const {data:drmRows,error:drmError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"drm"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+   const drmCandidates=!drmError&&Array.isArray(drmRows)?resolveServiceProviderCandidates(drmRows,{capability:"drm",mode:allowTestPaymentProviders?"test":"live",requireHealth:true}).filter((row:unknown):row is ServiceProviderRuntimeConfig=>isRuntimeProvider(row,"drm")):[];
    if(!drmCandidates.length&&drmRequired)return json(503,{success:false,code:"PLAYBACK_DRM_NOT_CONFIGURED",error:"This title requires a configured DRM license provider."});
    for(const candidate of drmCandidates){
     try{
