@@ -292,13 +292,13 @@ $$;
 CREATE OR REPLACE FUNCTION public.list_my_live_destination_session_targets(p_session_id uuid DEFAULT NULL)
 RETURNS TABLE(
   id uuid,session_id uuid,connection_id uuid,provider_key text,external_destination_id text,
-  provider_status text,target_status text,last_verified_at timestamptz,created_at timestamptz
+  provider_status text,target_status text,relay_id text,relay_provider_key text,last_verified_at timestamptz,created_at timestamptz
 )
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path TO 'public','pg_temp'
 AS $$
   SELECT t.id,t.session_id,t.connection_id,t.provider_key,t.external_destination_id,
-    t.provider_status,t.target_status,t.last_verified_at,t.created_at
+    t.provider_status,t.target_status,t.relay_id,t.relay_provider_key,t.last_verified_at,t.created_at
   FROM public.live_destination_session_targets t
   WHERE t.user_id=auth.uid() AND (p_session_id IS NULL OR t.session_id=p_session_id)
   ORDER BY t.created_at DESC;
@@ -366,7 +366,6 @@ AS $$
   FROM public.service_provider_bindings b
   JOIN vault.decrypted_secrets d ON d.id=b.credential_secret_ref
   WHERE b.capability='live_relay' AND b.provider_key=p_provider_key
-    AND b.enabled AND b.removed_at IS NULL
   LIMIT 1;
 $$;
 
