@@ -77,3 +77,10 @@ test("client_secret_basic form-encodes both credentials before Basic authenticat
   assert.equal(client, "client%2Bid%3Awith+space");
   assert.equal(secret, "secret%2Bvalue%3Awith+space");
 });
+
+
+test("provider token responses may express granted scopes as an array", async () => {
+  const tokens = await exchangeOAuthCode(config, { code: "authorization-code", verifier: createOAuthVerifier(), clientSecret: "secret" }, async () =>
+    new Response(JSON.stringify({ access_token: "access", token_type: "Bearer", scope: ["channel:read", "channel:manage"] }), { status: 200 }));
+  assert.deepEqual(tokens.scope, ["channel:read", "channel:manage"]);
+});
