@@ -16,10 +16,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "DeGame — Virtual Cinema" },
-      { name: "description", content: "Experience exclusive African cinema premieres from anywhere in the world." },
+      { title: "DeGame — Entertainment, Live & Creator Experiences" },
+      { name: "description", content: "Discover live experiences, films, series and creator communities. Watch, connect and create in one destination." },
       { name: "author", content: "DeGame" },
-      { name: "keywords", content: "Nollywood, African movies, Nigerian films, streaming, virtual cinema, African series, live events, premieres" },
+      { name: "keywords", content: "entertainment, live streaming, films, series, creators, communities, events, premieres, memberships" },
       { name: "theme-color", content: "#090909" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
