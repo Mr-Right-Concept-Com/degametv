@@ -41,10 +41,19 @@ export function requireOperation(config: ServiceProviderRuntimeConfig, operation
   const url = new URL(op.path, origin);
   if (url.origin !== origin.origin) throw new ProviderAdapterError(503,"PROVIDER_NOT_CONFIGURED");
   const scheme = typeof op.auth_scheme === "string" ? op.auth_scheme : "";
+  const contentType = typeof op.content_type === "string" ? op.content_type : "application/json";
+  // Registry settings are administrator-controlled, but still cross an HTTP
+  // boundary. Never let malformed metadata or a bad Vault value become a
+  // request header, and fail before any provider network call is attempted.
+  const headerToken = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+  if ((scheme && !headerToken.test(scheme)) || /[\r\n]/.test(config.credential)
+    || !contentType.trim() || contentType.length > 128 || /[\r\n]/.test(contentType)) {
+    throw new ProviderAdapterError(503,"PROVIDER_NOT_CONFIGURED");
+  }
   const headers: Record<string,string> = {
     [op.auth_header]: scheme ? scheme + " " + config.credential : config.credential,
     "Accept":"application/json",
-    "Content-Type":typeof op.content_type === "string" ? op.content_type : "application/json",
+    "Content-Type":contentType,
   };
   return {url,method:op.method.toUpperCase(),headers};
 }
@@ -52,7 +61,10 @@ export async function invokeProvider(config: ServiceProviderRuntimeConfig, call:
   const operation = requireOperation(config,call.operation);
   if (call.idempotencyKey) {
     const header = config.settings.idempotency_header;
-    if (typeof header !== "string" || !/^[A-Za-z0-9-]+$/.test(header)) throw new ProviderAdapterError(503,"PROVIDER_NOT_CONFIGURED");
+    if (typeof header !== "string" || !/^[A-Za-z0-9-]+$/.test(header)
+      || call.idempotencyKey.length > 128 || /[\r\n]/.test(call.idempotencyKey)) {
+      throw new ProviderAdapterError(503,"PROVIDER_NOT_CONFIGURED");
+    }
     operation.headers[header] = call.idempotencyKey;
   }
   const response = await fetch(operation.url,{
