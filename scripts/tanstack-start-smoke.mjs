@@ -62,7 +62,7 @@ try {
     "/tickets", "/dashboard", "/support", "/support/agent", "/filmmaker",
     "/studio", "/studio/page", "/studio/create", "/studio/movies", "/studio/submit",
     "/studio/screenings", "/studio/earnings", "/studio/analytics",
-    "/studio/analytics/ssr-smoke", "/studio/live", "/studio/live/manage",
+    "/studio/analytics/ssr-smoke", "/studio/live", "/studio/live/manage", "/studio/live/destinations", "/studio/live/targets",
     "/studio/team", "/studio/profile", "/studio/fan-blast",
     "/admin", "/admin/users", "/admin/screenings", "/admin/tickets",
     "/admin/promo-codes", "/admin/sales", "/admin/payouts", "/admin/gifts",
@@ -74,7 +74,7 @@ try {
   ];
 
   for (const path of routeSmokePaths) {
-    const response = await fetch(new URL(path, origin));
+    const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(8000) });
     const body = await response.text();
     if (!response.ok) {
       throw new Error(`SSR route ${path} returned ${response.status}: ${body.slice(0, 240)}`);
@@ -90,7 +90,7 @@ try {
   }
 
   for (const path of ["/sw.js", "/manifest.webmanifest"]) {
-    const response = await fetch(new URL(path, origin));
+    const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error(`PWA asset ${path} returned ${response.status}.`);
   }
 
