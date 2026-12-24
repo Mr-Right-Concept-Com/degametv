@@ -114,14 +114,16 @@ Deno.serve(async (req) => {
   if (!body || typeof body.action !== "string") return json({ error: "Invalid request." }, 400);
 
   if (body.action === "catalog") {
-    const [providers, connections, targets, sessions] = await Promise.all([
+    const [providers, connections, targets, sessions, relayProviders] = await Promise.all([
       service.from("service_provider_bindings").select("provider_key,settings").eq("capability", "live_destinations").eq("enabled", true).is("removed_at", null),
       caller.rpc("list_my_live_destination_connections"),
       caller.rpc("list_my_live_destination_session_targets", { p_session_id: null }),
       service.from("live_broadcast_sessions").select("id,title,lifecycle_state").or(`created_by.eq.${user.id},creator_id.eq.${user.id}`)
         .in("lifecycle_state", ["TESTING", "WAITING_FOR_SFU", "LIVE_OPEN", "LIVE_GATED"]).order("created_at", { ascending: false }).limit(20),
+      service.from("service_provider_bindings").select("provider_key").eq("capability", "live_relay").eq("enabled", true)
+        .eq("is_live", true).eq("health_status", "healthy").is("removed_at", null).limit(1),
     ]);
-    if (providers.error || connections.error || targets.error || sessions.error) return json({ error: "Destination catalogue unavailable." }, 503);
+    if (providers.error || connections.error || targets.error || sessions.error || relayProviders.error) return json({ error: "Destination catalogue unavailable." }, 503);
     const available = (providers.data ?? []).filter(row => {
       const settings = row.settings as Record<string, unknown>;
       return safeUrl(settings.oauth_authorization_url) && safeUrl(settings.oauth_token_url)
@@ -131,7 +133,7 @@ Deno.serve(async (req) => {
       return { providerKey: row.provider_key, label: typeof settings.display_name === "string" ? settings.display_name : row.provider_key,
         connectionMode: typeof settings.connection_mode === "string" ? settings.connection_mode : "oauth2" };
     });
-    return json({ providers: available, connections: connections.data ?? [], targets: targets.data ?? [], sessions: sessions.data ?? [] });
+    return json({ providers: available, connections: connections.data ?? [], targets: targets.data ?? [], sessions: sessions.data ?? [], relayReady: (relayProviders.data ?? []).length > 0 });
   }
 
   if (body.action === "start") {
