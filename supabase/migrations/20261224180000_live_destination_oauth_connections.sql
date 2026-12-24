@@ -172,14 +172,14 @@ AS $$
 $$;
 
 CREATE OR REPLACE FUNCTION public.get_live_destination_connection_secrets(p_connection_id uuid,p_user_id uuid)
-RETURNS TABLE(provider_key text,external_account_id text,access_token text,refresh_token text)
+RETURNS TABLE(provider_key text,external_account_id text,access_token text,refresh_token text,token_expires_at timestamptz)
 LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path TO 'public','vault','pg_temp'
 AS $$
 BEGIN
   IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
   RETURN QUERY
-  SELECT c.provider_key,c.external_account_id,a.decrypted_secret,r.decrypted_secret
+  SELECT c.provider_key,c.external_account_id,a.decrypted_secret,r.decrypted_secret,c.token_expires_at
   FROM public.live_destination_connections c
   LEFT JOIN vault.decrypted_secrets a ON a.id=c.access_token_secret_ref
   LEFT JOIN vault.decrypted_secrets r ON r.id=c.refresh_token_secret_ref
