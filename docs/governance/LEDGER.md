@@ -2976,3 +2976,13 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **T1:** GitHub exact-commit read-back of all three changed files succeeded.
 - **T2/T4/T5:** NOT RUN/BLOCKED — no local static/build/test environment, authenticated browser or runtime.
 - **Limit:** source implementation only; no production certification or claims about actual follow, content publishing or notification journeys.
+
+## DEG-SEC-AUDIT-2026-12-24 — Supabase security/performance advisor review
+
+- **Status:** READ-ONLY AUDIT RECORDED; remediation NOT APPLIED.
+- **Artifact:** `docs/audits/2026-12-24-supabase-advisor-review.md`.
+- **Security findings:** 28 RLS-enabled/no-policy INFO; 1 extension-in-public WARN; 27 anon and 89 authenticated GraphQL-visible objects; 7 anon and 70 authenticated SECURITY DEFINER functions; leaked-password protection disabled.
+- **Performance findings:** 93 unindexed FKs; 14 RLS initplan warnings; 76 unused indexes; 90 multiple-permissive-policy warnings. Health advisor returned no lints.
+- **Sample review:** all 7 anon SECURITY DEFINER functions and four authenticated admin/Page functions were inspected; sample bodies contain explicit visibility or caller/role checks. The full 70 authenticated function set and object-level grant/RLS review remain open.
+- **Safety:** no SQL DDL, grants, policies, extension moves, Auth settings, data, credentials or provider changes. No broad policies were added to silence linter counts.
+- **Release effect:** T3/PG remains PARTIAL; this review adds release gates. Public LIVE NO-GO and Paystack disabled.
