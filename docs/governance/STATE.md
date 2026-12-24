@@ -2694,3 +2694,20 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **Exact failure cause:** Vercel refuses to resume the established sandbox because the connected Hobby team's usage limit is exceeded (402 until stated reset); the current environment has no local checkout/runtime; and GitHub integration has no workflow-dispatch operation. Source-only speculative edits would violate ADR-017/024 exact-source and independent verification requirements. This run is FAILED, not a successful audit.
 - **Safety:** no new clone, branch, PR, sandbox, workflow run, deployment, production DDL/DML, auth mutation, provider activation, payment action or customer communication.
 - **Next action:** restore the existing Vercel sandbox entitlement/usage or reconnect an approved persistent execution runtime; alternatively expose the authorized Actions runner/dispatch operation only if governance permits it. Then resume the existing queue in order and verify every slice before advancing.
+
+## DEG-RUN-20261225-BATCH-04 — outbound email acknowledgement implementation
+
+**Outcome: 1 product slice implemented; 0 fully VERIFIED; 1 PARTIALLY_IMPLEMENTED. Stop-line retained.**
+
+- **Main source commits:** adapter `fffcc2e0908c81b29996e1fc9e5ac79611247ee4`; contract tests `3a5bf89caee6c3b81da014d53000e099437ed27c`; dispatch wiring `0d85959f6b660478512c1015dbee38026c70457a`.
+- **Governance commits:** QUEUE `6c0818e0c47af97fdccfba2fd9586dee98188a8e`; NAV_MAP `e549de0add30001a62729bd214ef32262c0bd461`; LEDGER `61a46e5681fda323c2f9e3f90190acf82a6147c8`; this STATE update is committed separately.
+- **Implementation:** outbound email now requires a provider-specific positive acknowledgement. Resend requires a message ID, Postmark requires a zero error code and message ID, SendGrid requires its explicit accepted response contract, and generic vendors require an Admin-configured response path/value. `dispatch-email` no longer treats arbitrary HTTP 2xx JSON as accepted.
+- **T1:** exact SHA read-back passed for all three changed source files at `0d85959f6b660478512c1015dbee38026c70457a`. Eight source-contract assertions PASS.
+- **Independent contract probe:** 12/12 positive/negative behavior cases PASS in the self-contained V8 runner. This does not substitute for running the committed TypeScript tests.
+- **T2:** repository TypeScript test, lint, typecheck and build NOT RUN. Regression tests added but not executed.
+- **T3/PG:** NOT APPLICABLE; no database contract or schema changed.
+- **T4/T5:** authenticated Edge Function, provider sandbox delivery, webhook/tracking reconciliation and runtime journey NOT TESTED. No live email sent.
+- **Provider state:** existing Admin Provider Registry/Vault architecture retained. No provider activated, no credential read or changed, no production delivery gate opened.
+- **Queue:** no dependency cursor advancement. The outbound email slice is PARTIALLY_IMPLEMENTED and blocks dependent email rollout until repository tests and isolated provider-sandbox evidence pass.
+- **Safety:** no production DDL/DML, migration, auth, provider, payment, customer communication or deployment action.
+- **Next eligible work:** finish the committed email test evidence and provider-sandbox verification, then continue the ordered Obi/Studio/Elorae backlog with evidence-backed stop-line dispositions.
