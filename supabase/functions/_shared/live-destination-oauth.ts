@@ -78,7 +78,9 @@ async function oauthPost(config: OAuthProviderConfig, body: URLSearchParams, cli
   const endpoint = safeHttpsUrl(config.token_url);
   const headers: Record<string,string> = { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" };
   if (config.token_auth_method === "client_secret_basic") {
-    headers.Authorization = "Basic " + btoa(new URLSearchParams([["value", config.client_id]]).toString().slice(6) + ":" + new URLSearchParams([["value", clientSecret]]).toString().slice(6));
+    // RFC 6749 §2.3.1: form-encode each credential before joining with a colon.
+    const formEncode = (value: string) => new URLSearchParams([["credential", value]]).toString().slice("credential=".length);
+    headers.Authorization = "Basic " + btoa(formEncode(config.client_id) + ":" + formEncode(clientSecret));
   } else {
     body.set("client_id", config.client_id);
     body.set("client_secret", clientSecret);
