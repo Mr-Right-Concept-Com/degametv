@@ -2,7 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { getFxQuote } from "../_shared/providers/fx.ts";
 import { ProviderAdapterError } from "../_shared/providers/runtime.ts";
-import type { ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 
 
 const cors = {
@@ -20,6 +21,12 @@ const schema = z.object({
   currency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional(),
 }).strict();
 const respond = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: cors });
+const allowTestProviders = allowsTestPaymentProviders({
+  runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl: Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
 
 function currencyDigits(currency: string): number {
   try { return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2; }
@@ -100,31 +107,24 @@ Deno.serve(async (req) => {
     const cache: "hit" | "miss" = cached ? "hit" : "miss";
 
     if (!cached) {
-      const { data: runtimeRows, error: runtimeError } = await db.rpc("get_service_provider_runtime_config", {
+      const { data: runtimeRows, error: runtimeError } = await db.rpc("get_service_provider_routing_config" as never, {
         p_capability: "fx_rates",
-      });
+      } as never) as unknown as { data: ServiceProviderRuntimeConfig[] | null; error: unknown };
       if (runtimeError) return respond({ error: "Vault-backed FX provider configuration is unavailable.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
-      if (!runtimeRows?.length) {
-        return respond({ error: "No healthy, configured FX provider is available.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
+      const routedProviders = Array.isArray(runtimeRows) ? resolveServiceProviderCandidates(runtimeRows, {
+        capability: "fx_rates",
+        mode: allowTestProviders ? "test" : "live",
+        region: countryCode,
+        currency: to,
+        requireHealth: true,
+      }) : [];
+      if (!routedProviders.length) {
+        return respond({ error: "No healthy, configured FX provider is available for this region and currency.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
       }
 
       const failures: string[] = [];
-      for (const row of runtimeRows) {
+      for (const config of routedProviders) {
         try {
-          const config: ServiceProviderRuntimeConfig = {
-            id: row.id,
-            capability: "fx_rates",
-            provider_key: row.provider_key,
-            enabled: true,
-            is_live: row.is_live,
-            priority: 0,
-            health_status: "healthy",
-            base_url: row.base_url,
-            endpoints: row.endpoints ?? {},
-            settings: row.settings ?? {},
-            credential: row.credential ?? "",
-            webhook_secret: row.webhook_secret,
-          };
           const quote = await getFxQuote(config, from, to);
           if (quote.base.toUpperCase() !== from || quote.quote.toUpperCase() !== to) {
             throw new ProviderAdapterError(502, "PROVIDER_RESPONSE_INVALID");
