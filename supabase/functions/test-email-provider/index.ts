@@ -56,6 +56,14 @@ Deno.serve(async (req: Request) => {
       .eq("id", provider.id);
     return json(503, { error: "Resend health probe failed." });
   }
+  if (!response.ok) {
+    await admin.from("service_provider_bindings").update({
+      health_status: "unhealthy",
+      health_checked_at: new Date().toISOString(),
+      health_error: "resend_api_http_" + response.status,
+    }).eq("id", provider.id);
+    return json(503, { error: "Email provider rejected the health probe or credential.", httpStatus: response.status });
+  }
   const payload = await response.json().catch(() => null);
   const successPath = typeof provider.settings?.health_success_path === "string" ? provider.settings.health_success_path : "data";
   const domainPath = typeof provider.settings?.health_domain_path === "string" ? provider.settings.health_domain_path : "name";
