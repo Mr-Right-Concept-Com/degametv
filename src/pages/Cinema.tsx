@@ -123,8 +123,8 @@ function CinemaContent() {
       <PromoBanner placement="cinema" />
       <div className="container mx-auto px-4 py-7 sm:px-5 sm:py-12">
         <div className="mb-7 rounded-[2rem] border border-border/60 bg-gradient-to-br from-card via-card to-primary/10 p-6 shadow-sm sm:mb-10 sm:p-10">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[.2em] text-primary">Explore DeGame</p><h1 className="mb-2 text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">Stories worth gathering for.</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">Discover African films, original series, ticketed premieres and live experiences — all in one virtual cinema.</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[.2em] text-primary">Explore DeGame</p><h1 className="mb-2 text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">A world of entertainment, all in one place.</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">Explore films, series, live experiences, creator channels and communities. Watch what you love, discover what’s next, and connect with the people behind it.</p>
         </div>
 
         <div className="mb-5 flex flex-wrap gap-2" aria-label="Browse cinema">
