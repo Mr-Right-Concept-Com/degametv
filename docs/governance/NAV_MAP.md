@@ -976,3 +976,12 @@ All ten slices have exact-source read-back. T2/T4/T5 were not run; T3/PG was rea
 **External destination boundary:** KICK/Twitch are optional per-user OAuth destinations. DeGame Auth remains the only identity. Provider credentials/tokens remain server-side; adapter capability and authorization must be verified before destination selection. No operational OAuth or simulcast implementation is claimed by this source pass.
 
 **Open proof:** final complete source read-back/diff, T2 static checks, T4 authenticated/denied-path tests, T5 runtime and exact PostgreSQL behavioral tests. Clips remain blocked on real DVR/media extraction, rights, processing and publication. Do not treat this map as a completion claim.
+
+### Creator discovery extension — 2026-12-24
+
+| Route | Component / data contract | Status |
+|---|---|---|
+| `/creators` | `src/pages/CreatorDirectory.tsx`; reads public, non-archived, non-suspended rows from canonical `pages`; search and creator onboarding CTA; links to `/creator/$slug`. | Source implemented; direct DB read-only confirms public Pages grant/RLS and 2 current public records. Runtime and E2E NOT TESTED. |
+| `/creator/$slug` | Existing canonical Page storefront; follows use `follows` + `src/features/pages/followAdapter.ts`; published content uses `public_content_catalog`. | Reused; no duplicate Elorae creator/follow schema. Full follow/content/notification E2E remains open. |
+
+The primary Navbar Creators entry now points to `/creators`; the `/producers` page remains the creator/business information and onboarding landing page. No film-submission CTA remains on that landing page.
