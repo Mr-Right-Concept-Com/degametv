@@ -145,3 +145,8 @@ Never use “Twitch parity”, “Kick parity”, “Netflix parity” or “Spi
 - Sponsored/promoted placements must be labelled.
 - Avoid gambling-like engagement mechanics unless explicitly reviewed and approved.
 - Maintain a periodic benchmark review as part of product strategy and release planning.
+
+
+## Expanded Kick and Twitch benchmark — 2026-12-25
+
+The detailed, current capability extraction and DeGame-specific acceptance mapping now lives in [KICK_TWITCH_CAPABILITY_RECONCILIATION.md](./KICK_TWITCH_CAPABILITY_RECONCILIATION.md). That document supersedes any implication that this high-level benchmark alone is a complete integration specification. It covers channel/page anatomy, live discovery and schedules, creator control rooms, chat/moderation, VODs/clips, analytics, monetization patterns, OAuth/API/EventSub/webhooks, multistream boundaries and marketing/education surfaces. Treat all third-party capabilities as reference patterns subject to current API, policy, region, eligibility and terms checks; do not claim parity or copy competitor branding. Implementation remains governed by QUEUE.md and the T1–T5 + PG protocol.
