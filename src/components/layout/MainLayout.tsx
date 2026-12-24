@@ -35,4 +35,12 @@ export function MainLayout({ children, showFooter = true, persistent = false, ch
       <div className={chromeVisible && showFooter ? "contents" : "hidden"} aria-hidden={!chromeVisible || !showFooter}>
         <Footer />
       </div>
-      <div className={chromeVisible ? "contents" : "hidden"} aria-hidde¶»§q«^
+      <div className={chromeVisible ? "contents" : "hidden"} aria-hidden={!chromeVisible}>
+        <AuthenticatedAIConcierge />
+        <MobileViewerNav />
+        <div className="h-16 shrink-0 md:hidden" aria-hidden="true" />
+      </div>
+    </div>
+    </PersistentMainShellContext.Provider>
+  );
+}
