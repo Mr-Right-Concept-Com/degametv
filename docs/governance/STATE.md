@@ -2612,3 +2612,16 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - Extended `scripts/tanstack-start-smoke.mjs` to check `/live`, `/creators` and `/creator/ssr-smoke`.
 - GitHub API returned no workflow run for commit `1e566d68c83583b97fe00c4ca27456635b8cb831` at inspection time; combined commit status exposed only Vercel success, not test results. Therefore this pipeline is committed but NOT EXECUTED/VERIFIED in evidence.
 - **T2 remains BLOCKED** until an actual GitHub Actions run reports every required gate successful. No Vercel sandbox is needed for the intended verification path, but the runner's availability is not yet proven.
+
+
+## 2026-12-25 — Founder finalization mandate and current access checkpoint
+
+- Finalization authority: [FINALIZATION_MANDATE_2026-12-25.md](./FINALIZATION_MANDATE_2026-12-25.md). The requested closure scope explicitly includes all 17-screen interaction/responsive/visual E2E, complete Elorae journeys, unified creation through publication, creator OAuth, outbound email/provider integrations, runtime-interchangeable Admin Vault, architecture/control reconciliation, security/production readiness and same-commit Cloudflare deployment.
+- Latest observed source HEAD before the mandate: ac373f8c5c510d676d388325d463d02d97c75a73. A workflow-control commit and mandate/control commits follow it; each must be treated as documentation/control changes, not product verification.
+- GitHub Actions workflow .github/workflows/degame-source-verification.yml was changed to manual-dispatch only at 42cacf542842b5c4735d8c239c2417456ebed8da and read back. It must not be dispatched during routine development; reserve it for the final certification checkpoint.
+- Finalization mandate added at 9ca63e7d18ac6b99298a800a8024dd4455bfd647 and read back. This establishes scope and does not certify implementation.
+- GitHub API and canonical Supabase MCP access are available. Existing Vercel sandbox is unavailable due to usage cap. No fresh clone/sandbox is authorized. GitHub API edits cannot run local T1/T2 tests, browser T4 or runtime T5.
+- Latest direct read-only Supabase inventory observed: 124 public base tables; 124 RLS-enabled; 18 FORCE RLS; 180 public policies; 336 migration records. Inventory only; full security/migration reconciliation remains open. No production DDL, migration, credentials, provider, payment or customer data mutation was performed.
+- The inspected 17-screen test contains a route/status smoke matrix and a credential-gated basic create-tab test; it does not establish all screen interactions, responsive/visual acceptance, full publication, or Elorae parity.
+- Status remains ACTIVE / PARTIALLY IMPLEMENTED / NOT PRODUCTION-CERTIFIED. T1 exact-main read-back is available for the above control writes; T2, T4 and T5 are blocked without executable runtime. T3/PG is read-only partial. Do not claim a completed chapter.
+- Next action: re-establish the existing persistent checkout without creating a replacement, then reconcile source, control documents and live DB migration/schema before the first implementation slice.
