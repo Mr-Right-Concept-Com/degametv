@@ -78,12 +78,12 @@ export function LifecycleBanner(p: Props) {
   const wrap = 'container mx-auto px-4 my-6 rounded-2xl border border-border bg-card p-5 flex flex-col md:flex-row md:items-center gap-4 justify-between';
 
   if (p.lifecycle === 'live') return (
-    <section className={wrap} aria-label="Live now">
+    <section className={wrap} aria-label="Live experience now">
       <div className="flex items-center gap-3">
         <Badge className="bg-destructive text-destructive-foreground animate-pulse"><Radio className="w-3 h-3 mr-1" />LIVE</Badge>
-        <p className="font-semibold">Premiering now — buy and check in instantly.</p>
+        <p className="font-semibold">Live now — secure your access and join.</p>
       </div>
-      <Button asChild size="lg" className="rounded-full"><Link to={`/buy/${p.slug}`}>Buy ticket & enter</Link></Button>
+      <Button asChild size="lg" className="rounded-full"><Link to={`/buy/${p.slug}`}>Get access & enter</Link></Button>
     </section>
   );
 
@@ -91,20 +91,20 @@ export function LifecycleBanner(p: Props) {
     <section className={wrap} aria-label="Replay available">
       <div>
         <Badge variant="secondary" className="mb-1"><PlayCircle className="w-3 h-3 mr-1" />REPLAY</Badge>
-        <p className="font-semibold">Watch on demand · {p.replayAccessHours || 48}h access from first play</p>
+        <p className="font-semibold">Replay available · {p.replayAccessHours || 48}h access from first play</p>
         <p className="text-sm text-muted-foreground">₦{Number(p.replayPriceNgn || 0).toLocaleString()} Nigeria · ${p.replayPriceUsd || 0} International</p>
       </div>
-      <Button asChild size="lg" className="rounded-full"><Link to={`/buy/${p.slug}`}>Rent replay</Link></Button>
+      <Button asChild size="lg" className="rounded-full"><Link to={`/buy/${p.slug}`}>Get replay access</Link></Button>
     </section>
   );
 
   if (p.lifecycle === 'archived' || p.lifecycle === 'cancelled') return (
-    <section className={wrap} aria-label="Event ended">
+    <section className={wrap} aria-label="Experience ended">
       <div className="flex items-center gap-3">
         {p.lifecycle === 'cancelled' ? <XCircle className="w-6 h-6 text-destructive" /> : <Archive className="w-6 h-6 text-muted-foreground" />}
         <div>
-          <p className="font-semibold">{p.lifecycle === 'cancelled' ? 'This event was cancelled. Check your ticket or order for the latest refund status.' : 'This premiere has ended.'}</p>
-          <p className="text-sm text-muted-foreground">Join the list to hear about re-runs.</p>
+          <p className="font-semibold">{p.lifecycle === 'cancelled' ? 'This event was cancelled. Check your ticket or order for the latest refund status.' : 'This experience has ended.'}</p>
+          <p className="text-sm text-muted-foreground">Join the list to hear about future sessions.</p>
         </div>
       </div>
       {waitlist('Notify me')}
@@ -112,9 +112,9 @@ export function LifecycleBanner(p: Props) {
   );
 
   return (
-    <section className={wrap} aria-label="Upcoming premiere">
+    <section className={wrap} aria-label="Upcoming experience">
       <div>
-        <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Premieres in</p>
+        <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Starts in</p>
         {cd && !cd.done ? (
           <div className="flex gap-3 font-mono text-2xl font-bold" role="timer">
             {[['d', cd.d], ['h', cd.h], ['m', cd.m], ['s', cd.s]].map(([k, v]) => <span key={k as string}>{String(v).padStart(2, '0')}<span className="text-xs text-muted-foreground ml-0.5">{k}</span></span>)}
