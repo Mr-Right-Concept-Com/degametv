@@ -110,7 +110,7 @@ export default function CreatorDirectory() {
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visiblePages.map((page) => (
-                <Link key={page.id} to="/creator/$slug" params={{ slug: page.handle }} className="group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Link key={page.id} to={`/creator/${encodeURIComponent(page.handle)}`} className="group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="relative h-28 overflow-hidden bg-muted">
                     {page.cover_url ? <img src={page.cover_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="h-full bg-gradient-to-r from-muted via-muted/60 to-primary/10" />}
                     <div className="absolute -bottom-7 left-4 grid h-16 w-16 place-items-center overflow-hidden rounded-2xl border-4 border-card bg-background text-xl font-semibold">
