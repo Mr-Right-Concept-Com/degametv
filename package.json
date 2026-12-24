@@ -22,7 +22,7 @@
     "test:live-p2": "tsx --test tests/unit/live-broadcast-p2.contract.test.ts",
     "test:live-attestation": "tsx --test supabase/functions/_shared/live-sfu-attestation.test.ts",
     "test:live-p4": "tsx --test tests/unit/live-signaling-p4.test.ts tests/unit/live-telemetry-p5.test.ts tests/unit/live-private-invites-p4.contract.test.ts",
-    "test:provider-fabric": "tsx --test supabase/functions/_shared/service-provider-fabric.test.ts supabase/functions/_shared/email-delivery-adapter.test.ts"
+    "test:provider-fabric": "tsx --test supabase/functions/_shared/service-provider-fabric.test.ts supabase/functions/_shared/email-delivery-adapter.test.ts supabase/functions/_shared/providers/runtime.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -78,3 +78,47 @@
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "pg": "8.16.3"
+  },
+  "overrides": {
+    "@vite-pwa/tanstack": {
+      "nitro": "$nitro"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.32.0",
+    "@lovable.dev/vite-plugin-dev-server-bridge": "^1.0.2",
+    "@lovable.dev/vite-plugin-hmr-gate": "^1.8.3",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/typography": "^0.5.16",
+    "@types/node": "^22.16.5",
+    "@types/react": "^18.3.23",
+    "@types/react-dom": "^18.3.7",
+    "@vite-pwa/tanstack": "0.0.4",
+    "@vite-pwa/workbox-swkit": "^8.0.15",
+    "@vitejs/plugin-react-swc": "^4.3.3",
+    "autoprefixer": "^10.4.21",
+    "axe-core": "^4.12.1",
+    "eslint": "^9.32.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^15.15.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "nitro": "3.0.261211-rc",
+    "playwright": "^1.61.1",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.38.0",
+    "vite": "^8.4.4",
+    "@types/pg": "8.23.1"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "packageManager": "npm@10.9.4",
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@swc/core@1.16.32": true
+  }
+}
