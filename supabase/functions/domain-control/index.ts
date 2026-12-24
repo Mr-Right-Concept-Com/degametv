@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type, x-domain-control-secret","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const Slug=z.string().trim().toLowerCase().regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/).refine(v=>!["api","admin","studio","watch","app","cdn","auth","www","mail","support","status","checkout","billing"].includes(v));
@@ -12,15 +14,21 @@ const Body=z.discriminatedUnion("action",[
  z.object({action:z.literal("admin_suspend"),domainId:z.string().uuid(),reason:z.string().trim().min(5).max(1000)}).strict(),
  z.object({action:z.literal("ssl_sync"),providerKey:z.string().min(2).max(80),domainId:z.string().uuid(),state:z.enum(["PROVISIONING_SSL","ACTIVE","FAILED","SUSPENDED"]),certificateExpiresAt:z.string().datetime().optional(),error:z.string().max(500).optional()}).strict(),
 ]);
+const allowTestProviders=allowsTestPaymentProviders({
+ runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+ allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+ runtimeUrl:Deno.env.get("SUPABASE_URL"),
+ canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+});
 const hash=async(v:string)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex=(v:ArrayBuffer)=>[...new Uint8Array(v)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const providerUrl=(base:string,path:string)=>{if(!path.startsWith("/")||path.startsWith("//"))throw new Error("domain_provider_endpoint_invalid");const u=new URL(path,base);if(u.origin!==new URL(base).origin)throw new Error("domain_provider_endpoint_invalid");return u.toString();};
 const DnsResponse=z.object({answers:z.array(z.object({type:z.string().optional(),data:z.string()}))});
 const dns=async(db:ReturnType<typeof createClient>,name:string,type:"TXT"|"CNAME"|"A"):Promise<string[]>=>{
- const {data:bindings,error}=await db.rpc("get_service_provider_runtime_config",{p_capability:"dns_resolution"});
+ const {data:bindings,error}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"dns_resolution"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
  if(error)throw new Error("dns_provider_unavailable");
- const providers=Array.isArray(bindings)?bindings:[];
- const provider=providers.find((item:{base_url?:string;endpoints?:Record<string,unknown>})=>typeof item.base_url==="string"&&typeof item.endpoints?.resolve==="string");
+ const providers=Array.isArray(bindings)?resolveServiceProviderCandidates(bindings,{capability:"dns_resolution",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const provider=providers.find(item=>typeof item.base_url==="string"&&typeof item.endpoints?.resolve==="string");
  if(!provider)throw new Error("dns_provider_unavailable");
  const settings=(provider.settings&&typeof provider.settings==="object"?provider.settings:{}) as Record<string,unknown>;
  const credential=typeof provider.credential==="string"?provider.credential:null;
@@ -156,8 +164,9 @@ Deno.serve(async req=>{
    return json(409,{success:false,verified:false,txtVerified:tokenVerified,routeVerified});
   }
   await db.from("release_domains").update({verification_status:"VERIFYING",last_verification_at:new Date().toISOString(),verified_at:new Date().toISOString(),verification_error:null,updated_at:new Date().toISOString()}).eq("id",domain.id);
-  const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"domain_ssl"});
-  const provider=Array.isArray(providers)?providers[0]:null;
+  const {data:providerRows,error:providerError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"domain_ssl"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+  const sslProviders=!providerError&&Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"domain_ssl",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+  const provider=sslProviders[0];
   if(providerError||!provider?.credential||!provider?.base_url||!provider.endpoints?.add_domain){await db.from("release_domains").update({verification_error:"DNS is verified, but no complete domain_ssl provider binding is configured.",updated_at:new Date().toISOString()}).eq("id",domain.id);return json(503,{error:"DNS is verified, but no complete domain_ssl provider binding is configured. Domain remains non-active."});}
   await db.from("release_domains").update({verification_status:"PROVISIONING_SSL",ssl_status:"provisioning",last_verification_at:new Date().toISOString(),verified_at:new Date().toISOString(),verification_error:null,updated_at:new Date().toISOString()}).eq("id",domain.id);
   const sslSettings=(provider.settings&&typeof provider.settings==="object"?provider.settings:{}) as Record<string,unknown>;
