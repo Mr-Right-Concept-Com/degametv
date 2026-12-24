@@ -156,3 +156,61 @@ GRANT EXECUTE ON FUNCTION public.create_live_destination_oauth_state(text,uuid,t
 GRANT EXECUTE ON FUNCTION public.consume_live_destination_oauth_state(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.save_live_destination_connection(uuid,text,text,text,text[],text,text,text,timestamptz) TO service_role;
 GRANT EXECUTE ON FUNCTION public.list_my_live_destination_connections() TO authenticated;
+
+
+-- Service-role-only secret access used by the OAuth Edge Function.
+CREATE OR REPLACE FUNCTION public.get_live_destination_provider_secrets(p_provider_key text)
+RETURNS TABLE(client_secret text)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+  SELECT d.decrypted_secret
+  FROM public.service_provider_bindings b
+  JOIN vault.decrypted_secrets d ON d.id=b.credential_secret_ref
+  WHERE b.capability='live_destinations' AND b.provider_key=p_provider_key
+    AND b.enabled AND b.removed_at IS NULL
+  LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.get_live_destination_connection_secrets(p_connection_id uuid,p_user_id uuid)
+RETURNS TABLE(provider_key text,access_token text,refresh_token text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  RETURN QUERY
+  SELECT c.provider_key,a.decrypted_secret,r.decrypted_secret
+  FROM public.live_destination_connections c
+  LEFT JOIN vault.decrypted_secrets a ON a.id=c.access_token_secret_ref
+  LEFT JOIN vault.decrypted_secrets r ON r.id=c.refresh_token_secret_ref
+  WHERE c.id=p_connection_id AND c.user_id=p_user_id AND c.connection_status='connected';
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.disconnect_live_destination_connection(p_connection_id uuid,p_user_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+DECLARE v_access uuid; v_refresh uuid;
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  SELECT access_token_secret_ref,refresh_token_secret_ref INTO v_access,v_refresh
+    FROM public.live_destination_connections
+    WHERE id=p_connection_id AND user_id=p_user_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN false; END IF;
+  IF v_access IS NOT NULL THEN PERFORM vault.update_secret(v_access,'revoked-'||gen_random_uuid()::text,null,'Revoked live destination token',null); END IF;
+  IF v_refresh IS NOT NULL THEN PERFORM vault.update_secret(v_refresh,'revoked-'||gen_random_uuid()::text,null,'Revoked live destination refresh token',null); END IF;
+  UPDATE public.live_destination_connections SET access_token_secret_ref=NULL,refresh_token_secret_ref=NULL,
+    connection_status='revoked',updated_at=now() WHERE id=p_connection_id AND user_id=p_user_id;
+  RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.get_live_destination_provider_secrets(text) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.get_live_destination_connection_secrets(uuid,uuid) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.disconnect_live_destination_connection(uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.get_live_destination_provider_secrets(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.get_live_destination_connection_secrets(uuid,uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.disconnect_live_destination_connection(uuid,uuid) TO service_role;
