@@ -258,7 +258,7 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 - Engagement: the existing `LiveReactions` overlay now supplies the authenticated `user_id` required by RLS and polls committed rows because `live_reactions` is not in the current Supabase Realtime publication. Existing canonical `LiveCommunityPanel` continues to own screening chat, host moderation, polls and seat reservations.
 - Creator and community mapping: Elorae creator spaces/follows/communities map to DeGame `pages`, `page_members`, `follows`, `public_content_catalog` and screening-community contracts. No duplicate identity, creator, follow or community tables were introduced.
 - Global language: root metadata, PWA manifest, cinema discovery copy, event lifecycle copy, homepage copy and creator landing copy now position DeGame for global entertainment, live, creators and communities. The legacy film-submission CTA was replaced with creator onboarding.
-- Relevant direct-main commits include `7b384e2`, `05d0ba9`, `b8d5886`, `05b83c8`, `4eb0e1d`, `e853602`, `0fde95f`, `2e42fac`, `69c2fcc`, `d274e3e`, `54c40a6`, `4734b21`, `a7fec59`, `ab40998`, `4d3c46e`, `c0c48eb`, `ae6652c`, `f44a7c3`, `1a0c5c3`, `a77fbbb`, `503972b`, and `5aae698` (full SHAs are in Git history).
+- Relevant direct-main commits include `7b384e2`, `05d0ba9`, `b8d5886`, `05b83c8`, `4eb0e1d`, `e853602`, `0fde95f`, `2e42fac`, `69c2fcc`, `d274e3e`, `54c40a6`, `4734b21`, `a7fec59`, `ab40998`, `4d3c46e`, `c0c48eb`, `ae6652c`, `f44a7c3`, `1a0c5c3`, `a77fbbb`, `503972b`, `5aae698`, `355a374`, `c966937`, `fbda40a`, and `34ba365` (full SHAs are in Git history).
 
 ### Evidence disposition
 
