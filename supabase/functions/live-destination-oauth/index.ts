@@ -6,6 +6,7 @@ import {
 } from "../_shared/live-destination-oauth.ts";
 import { readPath } from "../_shared/providers/runtime.ts";
 import { executeCreatorDestinationOperation, type DestinationUserOperation } from "../_shared/live-destination-user-adapter.ts";
+import { executeSimulcastRelayOperation, type RelayOperation } from "../_shared/simulcast-relay-adapter.ts";
 
 const cors = { ...defaultCorsHeaders, "Content-Type": "application/json" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
@@ -241,6 +242,96 @@ Deno.serve(async (req) => {
       return json({ result: { ok: true, providerKey: result.providerKey, externalDestinationId: result.externalDestinationId, status: result.status, message: result.message } });
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : "Destination operation failed." }, 502);
+    }
+  }
+
+  if (body.action === "start-relay" || body.action === "stop-relay" || body.action === "relay-status") {
+    const action = body.action;
+    if (typeof body.targetId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.targetId)
+      || typeof body.sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.sessionId)) return json({ error: "Invalid simulcast target." }, 400);
+    const { data: session } = await service.from("live_broadcast_sessions")
+      .select("id,live_stream_id,lifecycle_state,created_by,creator_id").eq("id", body.sessionId)
+      .or(`created_by.eq.${user.id},creator_id.eq.${user.id}`).maybeSingle();
+    if (!session) return json({ error: "Creator-owned live session not found." }, 404);
+    const { data: target } = await service.from("live_destination_session_targets")
+      .select("id,session_id,connection_id,provider_key,external_destination_id,target_status,relay_id,relay_provider_key")
+      .eq("id", body.targetId).eq("user_id", user.id).eq("session_id", session.id).maybeSingle();
+    if (!target) return json({ error: "Destination target not found." }, 404);
+    const isStart = action === "start-relay";
+    if (isStart && (!["LIVE_OPEN", "LIVE_GATED"].includes(String(session.lifecycle_state)) || !session.live_stream_id)) {
+      return json({ error: "Simulcast can start only for an active live session with a linked media stream." }, 409);
+    }
+    if (isStart && target.target_status !== "provisioned") return json({ error: "Destination must be provisioned and not already relaying." }, 409);
+    if (!isStart && (typeof target.relay_id !== "string" || typeof target.relay_provider_key !== "string")) {
+      return json({ error: "No active relay is recorded for this destination." }, 404);
+    }
+    let relayBindingQuery = service.from("service_provider_bindings")
+      .select("provider_key,enabled,is_live,health_status,base_url,endpoints,settings,removed_at")
+      .eq("capability", "live_relay");
+    if (isStart) relayBindingQuery = relayBindingQuery.eq("enabled", true).eq("is_live", true).is("removed_at", null)
+      .eq("health_status", "healthy").order("priority", { ascending: true }).limit(1);
+    else relayBindingQuery = relayBindingQuery.eq("provider_key", target.relay_provider_key);
+    const { data: relayBinding } = await relayBindingQuery.maybeSingle();
+    if (!relayBinding || typeof relayBinding.base_url !== "string") return json({ error: "A healthy live simulcast relay provider is not configured." }, 503);
+    const relaySecretResult = await service.rpc("get_live_relay_provider_secrets", { p_provider_key: relayBinding.provider_key });
+    const relayCredential = Array.isArray(relaySecretResult.data) ? relaySecretResult.data[0]?.relay_credential : null;
+    if (relaySecretResult.error || typeof relayCredential !== "string" || !relayCredential) return json({ error: "Relay provider Vault credential is unavailable." }, 503);
+    const relayProvider = {
+      provider_key: relayBinding.provider_key, capability: "live_relay", enabled: relayBinding.enabled,
+      is_live: relayBinding.is_live, base_url: relayBinding.base_url,
+      endpoints: relayBinding.endpoints as Record<string, unknown>, settings: relayBinding.settings as Record<string, unknown>,
+      credential: relayCredential,
+    };
+    try {
+      if (isStart) {
+        const { data: stream } = await service.from("live_streams").select("id,playback_url,lifecycle_status")
+          .eq("id", session.live_stream_id).maybeSingle();
+        if (!stream || stream.lifecycle_status !== "LIVE" || typeof stream.playback_url !== "string") {
+          return json({ error: "The DeGame media source is not confirmed live or has no playback source." }, 409);
+        }
+        const targetSecrets = await service.rpc("get_live_destination_session_target_secrets", { p_target_id: target.id });
+        const secrets = Array.isArray(targetSecrets.data) ? targetSecrets.data[0] : null;
+        if (targetSecrets.error || !secrets || typeof secrets.ingest_url !== "string" || typeof secrets.stream_key !== "string") {
+          return json({ error: "Destination ingest credentials are unavailable in Vault." }, 503);
+        }
+        const mode = body.mode === "TEASER_CUTOFF" ? "TEASER_CUTOFF" : "FULL_MIRROR";
+        const relay = await executeSimulcastRelayOperation(relayProvider, {
+          operation: "start_relay", sessionId: session.id, sourceUrl: stream.playback_url,
+          destination: { targetId: target.id, providerKey: target.provider_key, externalDestinationId: target.external_destination_id,
+            ingestUrl: secrets.ingest_url, streamKey: secrets.stream_key },
+          mode, idempotencyKey: "degame-relay:" + session.id + ":" + target.id,
+        });
+        const saved = await service.rpc("set_live_destination_relay_state", {
+          p_target_id: target.id, p_user_id: user.id, p_relay_id: relay.relayId,
+          p_relay_provider_key: relay.providerKey, p_target_status: "relaying", p_provider_status: relay.status,
+        });
+        if (saved.error || saved.data !== true) {
+          await executeSimulcastRelayOperation(relayProvider, { operation: "stop_relay", sessionId: session.id,
+            relayId: relay.relayId, idempotencyKey: "degame-relay-compensate:" + target.id }).catch(() => null);
+          throw new Error("LIVE_RELAY_STATE_PERSIST_FAILED");
+        }
+        return json({ relay: { relayId: relay.relayId, status: relay.status, providerKey: relay.providerKey } });
+      }
+      const operation: RelayOperation = action === "stop-relay" ? "stop_relay" : "relay_status";
+      const relay = await executeSimulcastRelayOperation(relayProvider, {
+        operation, sessionId: session.id, relayId: target.relay_id,
+        idempotencyKey: "degame-relay:" + session.id + ":" + target.id + ":" + operation,
+      });
+      const settings = relayBinding.settings as Record<string, unknown>;
+      const active = Array.isArray(settings.relay_active_status_values) ? settings.relay_active_status_values : [];
+      const stopped = Array.isArray(settings.relay_stopped_status_values) ? settings.relay_stopped_status_values : [];
+      const nextState = action === "stop-relay" || stopped.includes(relay.status) ? "provisioned"
+        : active.includes(relay.status) ? "relaying" : "error";
+      const saved = await service.rpc("set_live_destination_relay_state", {
+        p_target_id: target.id, p_user_id: user.id,
+        p_relay_id: nextState === "relaying" ? relay.relayId : null,
+        p_relay_provider_key: nextState === "relaying" ? relay.providerKey : null,
+        p_target_status: nextState, p_provider_status: relay.status,
+      });
+      if (saved.error || saved.data !== true) throw new Error("LIVE_RELAY_STATE_PERSIST_FAILED");
+      return json({ relay: { relayId: relay.relayId, status: relay.status, providerKey: relay.providerKey, targetStatus: nextState } });
+    } catch (error) {
+      return json({ error: error instanceof Error ? error.message : "Simulcast relay operation failed." }, 502);
     }
   }
 
