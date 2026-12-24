@@ -98,7 +98,7 @@ Deno.serve(async req => {
     if(p.capability==="domain_ssl"&&!endpoint("add_domain"))return json({error:"SSL adapters require a relative add_domain endpoint."},400);
     if(p.capability==="fx_rates"&&!endpoint("rates"))return json({error:"FX adapters require a relative rates endpoint."},400);
     if(p.capability==="live_streaming"&&(!endpoint("create_live")||!endpoint("stop_live")))return json({error:"Live streaming adapters require create_live and stop_live endpoints."},400);
-    if(p.capability==="live_destinations","live_relay"){
+    if(p.capability==="live_destinations"){
       const oauthUrl=(key:string)=>typeof p.settings[key]==="string"&&(()=>{try{const u=new URL(p.settings[key] as string);return u.protocol==="https:"&&!u.username&&!u.password&&!u.hash;}catch{return false;}})();
       const scopes=p.settings.oauth_scopes;
       const ingestUrlConfigured = typeof p.settings.destination_ingest_url_path === "string" && !!p.settings.destination_ingest_url_path.trim()
