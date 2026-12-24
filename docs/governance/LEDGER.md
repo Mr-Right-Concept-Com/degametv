@@ -3015,3 +3015,13 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **Execution rules:** main only; no branches/PRs/fresh clones/new sandboxes; one-file commits and read-back; no routine GitHub Actions runs; preserve production migration, payment, provider and deployment locks.
 - **Baseline:** latest source implementation commit observed before these control changes was ac373f8c5c510d676d388325d463d02d97c75a73. Current read-only Supabase snapshot: 124 public tables, all RLS enabled, 18 FORCE RLS, 180 public policies, 336 migration records. These counts are inventory, not acceptance evidence.
 - **Limit:** only workflow-trigger configuration and control documents changed in this ledger entry. No app code, production schema/data, migration history, provider credential, payment state or deployment changed. Local T2, browser T4 and runtime T5 remain blocked by unavailable existing executable checkout/sandbox. T3/PG remains read-only partial.
+
+
+## DEG-UI-E2E-RESP-001 — Responsive overflow assertions for 17-screen routes
+- **Status:** SOURCE IMPLEMENTED; EXECUTION NOT TESTED.
+- **Commit:** f05b67c96e4469882f4f31b69c62a7be6797fbad.
+- **File/blob:** tests/e2e/17-screen-and-creation-flow.spec.ts / ce0f9772a6d1f5c44c8acdba8d93432a38538048.
+- **Change:** add Playwright horizontal-overflow assertions for all existing route entries at mobile 375×812, tablet 768×1024 and desktop 1440×900.
+- **T1:** exact-main source read-back confirmed.
+- **T2/T4:** NOT RUN. **T5:** BLOCKED because the existing executable runtime is unavailable. No GitHub Actions dispatch.
+- **Limit:** does not provide screenshot comparison, accessibility proof, per-screen interaction completion, authenticated workflow proof or runtime acceptance. No database/provider/production mutation.
