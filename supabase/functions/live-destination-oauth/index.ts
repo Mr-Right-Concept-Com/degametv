@@ -5,6 +5,7 @@ import {
   exchangeOAuthCode, revokeOAuthToken, type OAuthProviderConfig,
 } from "../_shared/live-destination-oauth.ts";
 import { readPath } from "../_shared/providers/runtime.ts";
+import { executeCreatorDestinationOperation, type DestinationUserOperation } from "../_shared/live-destination-user-adapter.ts";
 
 const cors = { ...defaultCorsHeaders, "Content-Type": "application/json" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
@@ -108,11 +109,12 @@ Deno.serve(async (req) => {
   if (!body || typeof body.action !== "string") return json({ error: "Invalid request." }, 400);
 
   if (body.action === "catalog") {
-    const [providers, connections] = await Promise.all([
+    const [providers, connections, targets] = await Promise.all([
       service.from("service_provider_bindings").select("provider_key,settings").eq("capability", "live_destinations").eq("enabled", true).is("removed_at", null),
       caller.rpc("list_my_live_destination_connections"),
+      caller.rpc("list_my_live_destination_session_targets", { p_session_id: null }),
     ]);
-    if (providers.error || connections.error) return json({ error: "Destination catalogue unavailable." }, 503);
+    if (providers.error || connections.error || targets.error) return json({ error: "Destination catalogue unavailable." }, 503);
     const available = (providers.data ?? []).filter(row => {
       const settings = row.settings as Record<string, unknown>;
       return safeUrl(settings.oauth_authorization_url) && safeUrl(settings.oauth_token_url)
@@ -122,7 +124,7 @@ Deno.serve(async (req) => {
       return { providerKey: row.provider_key, label: typeof settings.display_name === "string" ? settings.display_name : row.provider_key,
         connectionMode: typeof settings.connection_mode === "string" ? settings.connection_mode : "oauth2" };
     });
-    return json({ providers: available, connections: connections.data ?? [] });
+    return json({ providers: available, connections: connections.data ?? [], targets: targets.data ?? [] });
   }
 
   if (body.action === "start") {
@@ -143,6 +145,67 @@ Deno.serve(async (req) => {
       if (persisted.error) throw new Error("LIVE_DESTINATION_STATE_PERSIST_FAILED");
       return json({ authorizationUrl: buildOAuthAuthorizationUrl(config, { state, codeChallenge: challenge }) });
     } catch (error) { return json({ error: error instanceof Error ? error.message : "Destination authorization could not start." }, 503); }
+  }
+
+  if (body.action === "destination-operation") {
+    const operation = body.operation;
+    const allowed = ["create_destination", "delete_destination", "destination_health", "destination_status"];
+    if (typeof body.connectionId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.connectionId)
+      || typeof body.sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.sessionId)
+      || typeof operation !== "string" || !allowed.includes(operation)) return json({ error: "Invalid destination operation." }, 400);
+    const { data: session } = await service.from("live_broadcast_sessions")
+      .select("id,title,description,lifecycle_state,created_by").eq("id", body.sessionId).eq("created_by", user.id).maybeSingle();
+    if (!session || !["WAITING_FOR_ENCODER", "ENCODER_CONNECTED", "LIVE"].includes(String(session.lifecycle_state))) {
+      return json({ error: "A creator-owned active live session is required." }, 403);
+    }
+    const secrets = await service.rpc("get_live_destination_connection_secrets", { p_connection_id: body.connectionId, p_user_id: user.id });
+    const connection = Array.isArray(secrets.data) ? secrets.data[0] : null;
+    if (secrets.error || !connection || typeof connection.provider_key !== "string" || typeof connection.access_token !== "string") {
+      return json({ error: "Connected destination account not found." }, 404);
+    }
+    const { data: binding } = await service.from("service_provider_bindings")
+      .select("provider_key,base_url,endpoints,settings,enabled,removed_at").eq("capability", "live_destinations")
+      .eq("provider_key", connection.provider_key).eq("enabled", true).is("removed_at", null).maybeSingle();
+    if (!binding || typeof binding.base_url !== "string") return json({ error: "Destination provider is not enabled." }, 503);
+    const { data: target } = await service.from("live_destination_session_targets").select("id,external_destination_id")
+      .eq("user_id", user.id).eq("session_id", session.id).eq("connection_id", body.connectionId).maybeSingle();
+    if (operation !== "create_destination" && !target) return json({ error: "This session has no provisioned destination for the selected account." }, 404);
+    try {
+      const result = await executeCreatorDestinationOperation({
+        provider_key: binding.provider_key, base_url: binding.base_url,
+        endpoints: binding.endpoints as Record<string, unknown>, settings: binding.settings as Record<string, unknown>,
+      }, {
+        operation: operation as DestinationUserOperation, accessToken: connection.access_token,
+        idempotencyKey: "degame:" + session.id + ":" + body.connectionId + ":" + operation + ":" + String(body.requestId ?? "initial"),
+        ...(target ? { externalDestinationId: target.external_destination_id } : {}),
+        ...(operation === "create_destination" ? { streamId: session.id, title: session.title, description: session.description ?? "" } : {}),
+      });
+      if (operation === "create_destination") {
+        if (!result.externalDestinationId) throw new Error("DESTINATION_PROVIDER_RESPONSE_INCOMPLETE");
+        const saved = await service.rpc("save_live_destination_session_target", {
+          p_user_id: user.id, p_session_id: session.id, p_connection_id: body.connectionId,
+          p_provider_key: connection.provider_key, p_external_destination_id: result.externalDestinationId,
+          p_provider_status: result.status ?? null,
+        });
+        if (saved.error) throw new Error("DESTINATION_TARGET_SAVE_FAILED");
+      } else if (operation === "delete_destination" && target) {
+        await service.rpc("update_live_destination_session_target", {
+          p_target_id: target.id, p_user_id: user.id, p_target_status: "ended", p_provider_status: result.status ?? "deleted",
+        });
+      } else if (operation === "destination_status" && target) {
+        const settings = binding.settings as Record<string, unknown>;
+        const liveValues = Array.isArray(settings.destination_live_status_values) ? settings.destination_live_status_values : [];
+        const endedValues = Array.isArray(settings.destination_ended_status_values) ? settings.destination_ended_status_values : [];
+        const targetStatus = typeof result.status === "string" && liveValues.includes(result.status) ? "live"
+          : typeof result.status === "string" && endedValues.includes(result.status) ? "ended" : "provisioned";
+        await service.rpc("update_live_destination_session_target", {
+          p_target_id: target.id, p_user_id: user.id, p_target_status: targetStatus, p_provider_status: result.status ?? null,
+        });
+      }
+      return json({ result });
+    } catch (error) {
+      return json({ error: error instanceof Error ? error.message : "Destination operation failed." }, 502);
+    }
   }
 
   if (body.action === "disconnect") {
