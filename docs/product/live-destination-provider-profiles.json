@@ -15,7 +15,7 @@
         "oauth_authorization_url": "https://id.kick.com/oauth/authorize",
         "oauth_token_url": "https://id.kick.com/oauth/token",
         "oauth_revoke_url": "https://id.kick.com/oauth/revoke",
-        "oauth_revoke_auth_method": "client_secret_post",
+        "oauth_revoke_auth_method": "client_secret_basic",
         "oauth_redirect_uri": "SET_TO_YOUR_SUPABASE_FUNCTION_CALLBACK_URL",
         "oauth_client_id": "SET_IN_ADMIN",
         "oauth_token_auth_method": "client_secret_post",
