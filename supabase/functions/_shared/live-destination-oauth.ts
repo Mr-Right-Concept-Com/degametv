@@ -11,6 +11,7 @@ export type OAuthProviderConfig = {
   redirect_uri: string;
   scopes: string[];
   token_auth_method: "client_secret_post" | "client_secret_basic";
+  revoke_auth_method?: "client_secret_post" | "client_secret_basic" | "none";
 };
 export type OAuthTokenSet = {
   access_token: string;
@@ -111,15 +112,21 @@ export async function refreshOAuthToken(config: OAuthProviderConfig, input: {
   return oauthPost(config, new URLSearchParams({ grant_type: "refresh_token", refresh_token: input.refreshToken }), input.clientSecret, fetcher);
 }
 export async function revokeOAuthToken(config: OAuthProviderConfig, input: {
-  token: string; clientSecret: string;
+  token: string; clientSecret?: string;
 }, fetcher: typeof fetch = fetch): Promise<void> {
   if (!config.revoke_url) throw new Error("OAUTH_REVOCATION_NOT_CONFIGURED");
   const endpoint = safeHttpsUrl(config.revoke_url);
-  if (!input.token.trim() || !input.clientSecret.trim()) throw new Error("OAUTH_REQUEST_INVALID");
+  const method = config.revoke_auth_method ?? "client_secret_post";
+  if (!input.token.trim() || (method !== "none" && !input.clientSecret?.trim())) throw new Error("OAUTH_REQUEST_INVALID");
+  const body = new URLSearchParams({ token: input.token, client_id: config.client_id });
+  const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" };
+  if (method === "client_secret_post") body.set("client_secret", input.clientSecret!);
+  if (method === "client_secret_basic") {
+    const formEncode = (value: string) => new URLSearchParams([["credential", value]]).toString().slice("credential=".length);
+    headers.Authorization = "Basic " + btoa(formEncode(config.client_id) + ":" + formEncode(input.clientSecret!));
+  }
   const response = await fetcher(endpoint.toString(), {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-    body: new URLSearchParams({ token: input.token, client_id: config.client_id, client_secret: input.clientSecret }),
-    redirect: "error", signal: AbortSignal.timeout(12000),
+    method: "POST", headers, body, redirect: "error", signal: AbortSignal.timeout(12000),
   }).catch(() => null);
   if (!response || !response.ok) throw new Error("OAUTH_REVOCATION_FAILED");
 }
