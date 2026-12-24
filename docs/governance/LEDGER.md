@@ -2965,3 +2965,14 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **T4:** NOT TESTED — no authenticated browser/API interaction or denied-path test executed.
 - **T5:** BLOCKED — existing Vercel sandbox unavailable; no other authorized app runtime attached.
 - **Outcome:** live discovery and existing reaction UI are source-integrated; chat/polls/seat reservation/Page/follow reuse canonical DeGame systems. KICK/Twitch OAuth, token refresh, destination webhooks, provider-confirmed simulcast, clips, full creator content parity and end-to-end engagement remain open. Elorae fake AI/media metrics and unverified payment/webhook patterns were excluded. Public LIVE remains NO-GO; Paystack remains disabled.
+
+## DEG-CREATOR-DISCOVERY-001 — Canonical public creator directory
+
+- **Status:** PARTIALLY_IMPLEMENTED; T1 source read-back completed; T2 blocked; T3/PG read-only partial; T4 not tested; T5 blocked.
+- **Files:** `src/pages/CreatorDirectory.tsx`, `src/routes/creators/index.tsx`, `src/components/layout/Navbar.tsx`.
+- **Commits:** `1a0c5c3c57a60cf5219306ec2c47755b80ca0cca`, `a77fbbb3d8dd9bdcc647530274077342bae38bb9`, `503972b884581e79751cd29f069f86c3e438c035`.
+- **Source contract:** public Pages only (`visibility='public'`, `archived_at IS NULL`, not suspended); uses existing `pages` RLS and anon SELECT grant; links to canonical `/creator/$slug` storefronts. Search, loading/error/empty states and creator onboarding entry included. No duplicate creator identity, profile or follow graph.
+- **PG read-back:** `pages` anon SELECT grant present; public visibility policy present; 2 public non-archived Page records. Read-only only.
+- **T1:** GitHub exact-commit read-back of all three changed files succeeded.
+- **T2/T4/T5:** NOT RUN/BLOCKED — no local static/build/test environment, authenticated browser or runtime.
+- **Limit:** source implementation only; no production certification or claims about actual follow, content publishing or notification journeys.
