@@ -93,6 +93,7 @@ import { Route as StudioAnalyticsIndexRouteImport } from './routes/studio/analyt
 import { Route as StudioAnalyticsScreeningIdRouteImport } from './routes/studio/analytics/$screeningId'
 import { Route as StudioLiveIndexRouteImport } from './routes/studio/live/index'
 import { Route as StudioLiveManageRouteImport } from './routes/studio/live/manage'
+import { Route as StudioLiveDestinationsRouteImport } from './routes/studio/live/destinations'
 import { Route as ApiLiveSessionsIdRouteImport } from './routes/api/live/sessions.$id'
 import { Route as ApiPublicEventsIdRouteImport } from './routes/api/public/events.$id'
 import { Route as ApiLiveSessionsIdHealthRouteImport } from './routes/api/live/sessions.$id.health'
@@ -374,6 +375,11 @@ const StudioLiveRouteRoute = StudioLiveRouteRouteImport.update({
   id: '/live',
   path: '/live',
   getParentRoute: () => StudioRouteRoute,
+} as any)
+const StudioLiveDestinationsRoute = StudioLiveDestinationsRouteImport.update({
+  id: '/destinations',
+  path: '/destinations',
+  getParentRoute: () => StudioLiveRouteRoute,
 } as any)
 const StudioMembershipRoute = StudioMembershipRouteImport.update({
   id: '/membership',
@@ -1882,11 +1888,13 @@ const StudioAnalyticsRouteRouteWithChildren =
 interface StudioLiveRouteRouteChildren {
   StudioLiveManageRoute: typeof StudioLiveManageRoute
   StudioLiveIndexRoute: typeof StudioLiveIndexRoute
+  StudioLiveDestinationsRoute: typeof StudioLiveDestinationsRoute
 }
 
 const StudioLiveRouteRouteChildren: StudioLiveRouteRouteChildren = {
   StudioLiveManageRoute: StudioLiveManageRoute,
   StudioLiveIndexRoute: StudioLiveIndexRoute,
+  StudioLiveDestinationsRoute: StudioLiveDestinationsRoute,
 }
 
 const StudioLiveRouteRouteWithChildren = StudioLiveRouteRoute._addFileChildren(
