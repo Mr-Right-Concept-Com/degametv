@@ -49,7 +49,7 @@ function LiveNowSection({ screenings, loading, error, onRetry }: { screenings: S
             <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.2em] text-white/80">Happening now</p>
             <h2 id="live-now-heading" className="text-xl font-bold tracking-tight text-white sm:text-2xl">Live Now</h2>
           </div>
-          <Link to="/cinema?type=live" className="inline-flex items-center gap-1 text-xs font-semibold text-white/90 hover:text-white">Explore live events <ArrowRight className="h-3.5 w-3.5" /></Link>
+          <Link to="/live" className="inline-flex items-center gap-1 text-xs font-semibold text-white/90 hover:text-white">Explore live events <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
         {loading ? (
           <div className="flex items-center gap-2 py-5 text-sm text-white/55"><Loader2 className="h-4 w-4 animate-spin" />Checking live events…</div>
