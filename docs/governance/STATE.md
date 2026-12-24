@@ -13,7 +13,7 @@
 
 ## Current authoritative update — 2026-12-20
 
-- Current source-of-truth overlay: [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md).
+- Current source-of-truth overlay: [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-24.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-24.md).
 - Complete joined inventory: [DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md](../product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md).
 - Observed `main` HEAD: `a8319d61e1325bf60b0403a35f55f6ddf1bca516`.
 - 19 December 11-slice batch is closed; workflow `50532192030` passed route generation, import inventory, lockfile/clean install, build, TypeScript, Nitro SSR/PWA smoke and authenticated-navigation E2E. Feature-specific T4/T5 remains open.
@@ -2578,3 +2578,10 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **T4:** NOT TESTED — no authenticated browser/API test.
 - **T5:** BLOCKED — no authorized runtime. The creator directory and live route have not been executed.
 - **Current outcome:** PARTIALLY_COMPLETED. KICK/Twitch OAuth, destination credential lifecycle, provider-confirmed simulcast, clip extraction and full E2E remain open. Public LIVE remains NO-GO; Paystack remains disabled.
+
+
+## Governance overlay refresh — 2026-12-24
+
+- **Observed main HEAD before this state refresh:** `c7df76d40fe16cf262c044e3b084b12dfff8d360`.
+- Latest authoritative status overlay: [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-24.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-24.md).
+- The overlay supersedes the 2026-12-20 current-state claims without rewriting historical evidence. T1–T5 + PG remain incomplete as recorded there.
