@@ -3078,3 +3078,17 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **Queue:** more than five substantive items remain in the ordered queue; no QUEUE REFILL. No product source, schema, route, API, provider or NAV_MAP changes.
 - **Exact failure:** the established Vercel sandbox cannot resume due to plan usage limit (402), no executable project checkout is available, and the GitHub integration exposes no workflow-dispatch operation. Zero slices is a failure, not success. Source-only edits cannot satisfy ADR-017/024.
 - **Safety:** no clone, branch, PR, sandbox, workflow, deploy, DDL/DML, migration, auth/provider/payment action or customer communication.
+
+## DEG-EMAIL-ACK-001 — fail-closed outbound email acknowledgement
+
+- **Status:** PARTIALLY_IMPLEMENTED; no production-send enablement.
+- **Source commits (single-file):** `fffcc2e0908c81b29996e1fc9e5ac79611247ee4` (`supabase/functions/_shared/email-delivery-adapter.ts`); `3a5bf89caee6c3b81da014d53000e099437ed27c` (`supabase/functions/_shared/email-delivery-adapter.test.ts`); `0d85959f6b660478512c1015dbee38026c70457a` (`supabase/functions/dispatch-email/index.ts`).
+- **Exact blobs:** adapter `b7b505b231db86a525aed8ef2a92c0b3e49b2a20`; tests `005c2af24111b9d58dc6857f767b64c6505926d5`; dispatch `9f78a0689236a634848f665e8584bf0923285a86`.
+- **T1:** PASS for exact-commit read-back at `0d85959f6b660478512c1015dbee38026c70457a`. Eight independent source-contract assertions passed: helper export, Resend acknowledgement, Postmark acknowledgement, SendGrid 202 behavior, generic exact configured acknowledgement, negative/positive regression tests, dispatch wiring and response-ID normalization.
+- **Independent behavior probe:** 12/12 PASS for Resend/Postmark/SendGrid positive and negative cases, generic nested exact-value acceptance, mismatch, missing contract, unsafe prototype path, error payload and non-2xx rejection. This is a standalone V8 contract probe, not execution of the repository TypeScript test file.
+- **T2:** repository command `npx tsx --test supabase/functions/_shared/email-delivery-adapter.test.ts` NOT RUN; lint/typecheck/build NOT RUN. Added regression tests are committed but not executed.
+- **T3/PG:** NOT APPLICABLE; no SQL, schema, migration, grant, RLS or database contract changed.
+- **T4:** NOT TESTED against authenticated Edge Function or real provider sandbox. No real email was sent.
+- **T5:** NOT TESTED; no deployed/runtime delivery observation.
+- **Safety:** no secret values read, no provider binding enabled, no Vault mutation, no customer communication, no DB mutation and no deployment.
+- **Next:** execute the committed repository test and full local checks; verify configured generic-provider response paths and one isolated provider-sandbox delivery with tracking/webhook reconciliation before unlocking outbound production sending.
