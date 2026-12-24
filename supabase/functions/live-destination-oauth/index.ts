@@ -109,12 +109,14 @@ Deno.serve(async (req) => {
   if (!body || typeof body.action !== "string") return json({ error: "Invalid request." }, 400);
 
   if (body.action === "catalog") {
-    const [providers, connections, targets] = await Promise.all([
+    const [providers, connections, targets, sessions] = await Promise.all([
       service.from("service_provider_bindings").select("provider_key,settings").eq("capability", "live_destinations").eq("enabled", true).is("removed_at", null),
       caller.rpc("list_my_live_destination_connections"),
       caller.rpc("list_my_live_destination_session_targets", { p_session_id: null }),
+      service.from("live_broadcast_sessions").select("id,title,lifecycle_state").eq("created_by", user.id)
+        .in("lifecycle_state", ["WAITING_FOR_ENCODER", "ENCODER_CONNECTED", "LIVE"]).order("created_at", { ascending: false }).limit(20),
     ]);
-    if (providers.error || connections.error || targets.error) return json({ error: "Destination catalogue unavailable." }, 503);
+    if (providers.error || connections.error || targets.error || sessions.error) return json({ error: "Destination catalogue unavailable." }, 503);
     const available = (providers.data ?? []).filter(row => {
       const settings = row.settings as Record<string, unknown>;
       return safeUrl(settings.oauth_authorization_url) && safeUrl(settings.oauth_token_url)
@@ -124,7 +126,7 @@ Deno.serve(async (req) => {
       return { providerKey: row.provider_key, label: typeof settings.display_name === "string" ? settings.display_name : row.provider_key,
         connectionMode: typeof settings.connection_mode === "string" ? settings.connection_mode : "oauth2" };
     });
-    return json({ providers: available, connections: connections.data ?? [], targets: targets.data ?? [] });
+    return json({ providers: available, connections: connections.data ?? [], targets: targets.data ?? [], sessions: sessions.data ?? [] });
   }
 
   if (body.action === "start") {
