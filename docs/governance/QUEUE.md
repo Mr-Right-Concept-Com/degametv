@@ -249,3 +249,25 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 - **Safety:** no Supabase project replacement, AeeID, Auth setting mutation, email send, deployment, DNS change or production data mutation. No production config changes are authorized by this source slice.
 - **Next action:** acquire an approved public runtime/configuration path and complete T2/T4/T5. Do not advance dependent auth work before evidence disposition.
 
+## Current Elorae / live / global-platform implementation pass — 2026-12-24
+
+**Status:** PARTIALLY_COMPLETED; source committed directly to `main`. No branch or PR created.
+
+- Pinned Elorae source snapshot: `794968feed0d617edb8db8f5beaffd4bf6e1fccb`. Capability-level clean-room mapping is recorded in `docs/architecture/ELORAE_CAPABILITY_RECONCILIATION.md`. DeGame has no runtime dependency on Elorae.
+- Live discovery: `src/pages/LiveDiscover.tsx` + `src/routes/live/index.tsx`; the primary navigation and homepage live rail now open `/live`. The directory reads the canonical `public_screenings_catalog`, distinguishes live from upcoming live events and does not expose private ingest/playback credentials.
+- Engagement: the existing `LiveReactions` overlay now supplies the authenticated `user_id` required by RLS and polls committed rows because `live_reactions` is not in the current Supabase Realtime publication. Existing canonical `LiveCommunityPanel` continues to own screening chat, host moderation, polls and seat reservations.
+- Creator and community mapping: Elorae creator spaces/follows/communities map to DeGame `pages`, `page_members`, `follows`, `public_content_catalog` and screening-community contracts. No duplicate identity, creator, follow or community tables were introduced.
+- Global language: root metadata, PWA manifest, cinema discovery copy and creator landing copy now position DeGame for global entertainment, live, creators and communities. The legacy film-submission CTA was replaced with creator onboarding.
+- Relevant direct-main commits include `7b384e2`, `05d0ba9`, `b8d5886`, `05b83c8`, `4eb0e1d`, `e853602`, `0fde95f`, `2e42fac`, `69c2fcc`, `d274e3e`, `54c40a6`, `4734b21`, `a7fec59`, `ab40998`, and `4d3c46e` (full SHAs are in Git history).
+
+### Evidence disposition
+
+- **T1 source:** PARTIAL — changed paths were read back from GitHub after writes; final complete changed-path read-back and diff review remains to be recorded.
+- **T2 static/release:** BLOCKED — GitHub API/Supabase are available; no local execution runtime is available. Typecheck, lint, focused tests, build, accessibility and dependency/security checks have NOT been run for this pass.
+- **T3 / PG:** READ-ONLY PARTIAL — canonical project `dxijsbbdtwtbwdaajiyn` is ACTIVE_HEALTHY. Confirmed `live_reactions` RLS is enabled; authenticated has SELECT/INSERT grants; SELECT policy is authenticated read and INSERT policy binds `user_id = auth.uid()`. The inspected Realtime publication contains none of the live chat/poll/reaction tables. The public catalogue currently reports 2 published live-type upcoming events and 8 film-type upcoming records. No DDL, migration, data, wallet, payment or provider mutation was performed.
+- **T4 functional:** NOT TESTED — no authenticated browser/API interaction was executed.
+- **T5 runtime:** BLOCKED — Vercel sandbox remains unavailable; GitHub source operations do not execute the app.
+- **KICK/Twitch:** NOT IMPLEMENTED as operational integrations. They remain optional per-user OAuth destinations behind provider capability adapters; no hardcoded destination list, credentials or claims of active simulcast. External metrics must remain distinct from DeGame-native metrics.
+- **Clips, full multistream, external OAuth/token refresh/webhooks, complete moderation/rate limits, follow notification lifecycle and creator publishing parity:** OPEN. Elorae's fake AI metrics/media, unverified direct-tip completion and unverified webhook payment behavior are explicitly excluded.
+
+Do not promote this pass to VERIFIED or production-ready until T1–T5 + PG evidence is complete. Public LIVE remains NO-GO and Paystack remains disabled.
