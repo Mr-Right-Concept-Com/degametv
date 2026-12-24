@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 type VerificationProvider={provider_key:string;credential:string;base_url:string;endpoints:Record<string,unknown>};
@@ -23,9 +25,22 @@ Deno.serve(async req=>{
  const {data:current,error:currentError}=await db.from("business_verifications").select("status").eq("id",id).maybeSingle();
  if(currentError||!current)return json({error:"Business verification application not found."},404);
  if(current.status!=="pending"&&current.status!=="processing")return json({status:current.status},409);
- const {data:businessProviders}=await db.rpc("get_service_provider_runtime_config",{p_capability:"identity"});
- const {data:bankProviders}=await db.rpc("get_service_provider_runtime_config",{p_capability:"bank_verification"});
- if(!Array.isArray(businessProviders)||!businessProviders.length||!Array.isArray(bankProviders)||!bankProviders.length)
+ const allowTestProviders=allowsTestPaymentProviders({
+  runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl:url,
+  canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+ });
+ const [{data:businessRows,error:businessProviderError},{data:bankRows,error:bankProviderError}]=await Promise.all([
+  db.rpc("get_service_provider_routing_config" as never,{p_capability:"identity"} as never),
+  db.rpc("get_service_provider_routing_config" as never,{p_capability:"bank_verification"} as never),
+ ]) as unknown as [
+  {data:ServiceProviderRuntimeConfig[]|null;error:unknown},
+  {data:ServiceProviderRuntimeConfig[]|null;error:unknown}
+ ];
+ const businessProviders=!businessProviderError&&Array.isArray(businessRows)?resolveServiceProviderCandidates(businessRows,{capability:"identity",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const bankProviders=!bankProviderError&&Array.isArray(bankRows)?resolveServiceProviderCandidates(bankRows,{capability:"bank_verification",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ if(!businessProviders.length||!bankProviders.length)
    return json({status:"pending",providerConfigured:false,message:"Business and bank checks remain queued for manual review."});
  const businessProviderValue:unknown=businessProviders[0],bankProviderValue:unknown=bankProviders[0];
  const businessProvider=isVerificationProvider(businessProviderValue)?businessProviderValue:null;
