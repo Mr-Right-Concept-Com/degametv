@@ -1,0 +1,101 @@
+{
+  "profiles": [
+    {
+      "provider_key": "kick",
+      "capability": "live_destinations",
+      "base_url": "https://api.kick.com",
+      "endpoints": {
+        "create_destination": "/public/v1/channels",
+        "destination_health": "/public/v1/channels",
+        "destination_status": "/public/v1/channels"
+      },
+      "settings": {
+        "display_name": "KICK",
+        "connection_mode": "oauth2",
+        "oauth_authorization_url": "https://id.kick.com/oauth/authorize",
+        "oauth_token_url": "https://id.kick.com/oauth/token",
+        "oauth_revoke_url": "https://id.kick.com/oauth/revoke",
+        "oauth_revoke_auth_method": "client_secret_post",
+        "oauth_redirect_uri": "SET_TO_YOUR_SUPABASE_FUNCTION_CALLBACK_URL",
+        "oauth_client_id": "SET_IN_ADMIN",
+        "oauth_token_auth_method": "client_secret_post",
+        "oauth_scopes": ["user:read", "channel:read", "streamkey:read"],
+        "oauth_identity_url": "https://api.kick.com/public/v1/users",
+        "oauth_identity_id_path": "data.0.user_id",
+        "oauth_identity_name_path": "data.0.name",
+        "destination_id_path": "data.0.broadcaster_user_id",
+        "destination_stream_key_path": "data.0.stream.key",
+        "destination_ingest_url_path": "data.0.stream.url",
+        "destination_status_path": "data.0.stream.is_live",
+        "destination_live_status_values": ["true"],
+        "destination_ended_status_values": ["false"],
+        "destination_operation_methods": {
+          "create_destination": "GET",
+          "destination_health": "GET",
+          "destination_status": "GET"
+        }
+      },
+      "credential_instruction": "Paste the KICK OAuth app client secret into the provider's Vault credential field. Never put it in settings."
+    },
+    {
+      "provider_key": "twitch",
+      "capability": "live_destinations",
+      "base_url": "https://api.twitch.tv",
+      "endpoints": {
+        "create_destination": "/helix/streams/key",
+        "destination_health": "/helix/streams",
+        "destination_status": "/helix/streams"
+      },
+      "settings": {
+        "display_name": "Twitch",
+        "connection_mode": "oauth2",
+        "oauth_authorization_url": "https://id.twitch.tv/oauth2/authorize",
+        "oauth_token_url": "https://id.twitch.tv/oauth2/token",
+        "oauth_revoke_url": "https://id.twitch.tv/oauth2/revoke",
+        "oauth_revoke_auth_method": "none",
+        "oauth_redirect_uri": "SET_TO_YOUR_SUPABASE_FUNCTION_CALLBACK_URL",
+        "oauth_client_id": "SET_IN_ADMIN",
+        "oauth_token_auth_method": "client_secret_post",
+        "oauth_scopes": ["channel:read:stream_key"],
+        "oauth_identity_url": "https://api.twitch.tv/helix/users",
+        "oauth_identity_id_path": "data.0.id",
+        "oauth_identity_name_path": "data.0.display_name",
+        "oauth_identity_headers": {
+          "Client-Id": "{{oauth_client_id}}"
+        },
+        "destination_id_source": "external_account",
+        "destination_stream_key_path": "data.0.stream_key",
+        "destination_ingest_url": "rtmps://live.twitch.tv/app",
+        "destination_status_path": "data.0.type",
+        "destination_live_status_values": ["live"],
+        "destination_operation_methods": {
+          "create_destination": "GET",
+          "destination_health": "GET",
+          "destination_status": "GET"
+        },
+        "destination_query_mapping": {
+          "create_destination": {
+            "externalAccountId": "broadcaster_id"
+          },
+          "destination_health": {
+            "externalAccountId": "user_id"
+          },
+          "destination_status": {
+            "externalAccountId": "user_id"
+          }
+        },
+        "destination_headers": {
+          "Client-Id": "{{oauth_client_id}}"
+        }
+      },
+      "credential_instruction": "Paste the Twitch OAuth app client secret into the provider's Vault credential field. Twitch token revocation uses client_id and token; do not send the client secret to the revoke endpoint."
+    }
+  ],
+  "deployment_notes": [
+    "Replace SET_TO_YOUR_SUPABASE_FUNCTION_CALLBACK_URL with the exact registered HTTPS URL for the live-destination-oauth Edge Function.",
+    "Set oauth_client_id from the registered platform application.",
+    "Store each platform app client secret only through Admin Provider Registry's Vault credential field.",
+    "Set the provider binding enabled only after OAuth consent, identity lookup, stream-key retrieval and health/status tests pass.",
+    "Do not enable simulcast until a deployed relay adapter is configured and verified."
+  ]
+}
