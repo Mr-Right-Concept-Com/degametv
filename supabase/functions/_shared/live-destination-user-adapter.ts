@@ -117,7 +117,7 @@ export async function executeCreatorDestinationOperation(
     const mapping = provider.settings.destination_query_mapping;
     if (mapping && typeof mapping === "object" && !Array.isArray(mapping)) {
       for (const [source, parameter] of Object.entries(mapping as Record<string, unknown>)) {
-        const value = (payload as Record<string, unknown>)[source];
+        const value = canonicalPayload[source];
         if (typeof parameter !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(parameter)) throw new Error("DESTINATION_QUERY_MAPPING_INVALID");
         if (typeof value === "string" && value) url.searchParams.set(parameter, value);
       }
