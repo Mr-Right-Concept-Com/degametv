@@ -2660,3 +2660,18 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **Exact failure cause:** the connected environment offers GitHub Contents API and Supabase read-only/SQL inspection but no local checkout/runtime. GitHub Actions dispatch is not exposed, while the only certification workflow is reserved for the final candidate. Consequently no commands could be executed against the source and no product code/database change could be verified. Zero product slices is a FAILURE, not completion.
 - **Safety:** no production DDL/DML, migrations, auth mutation, provider activation, payments, customer communication, deployment or branch/PR/sandbox creation.
 - **Next action:** provide the established executable checkout/runtime or a permitted Actions dispatch mechanism that does not violate the final-certification workflow policy. Resume the existing queue only after exact-source T1 and required T2/T3/T4/T5/PG evidence can be gathered.
+
+
+## DEG-RUN-20261225-UNBLOCK-02 — renewed execution attempt
+
+- **Outcome:** FAILED IMPLEMENTATION RUN / BLOCKED; 0 product slices implemented, 0 verified.
+- **Master Prompt:** fetched again from current `main` and read completely: 222 lines, 27,789 characters, blob `16f2fedbd78ddfe57567249ae6de9059a740c656`.
+- **Repository:** `Mr-Right-Concept-Com/degametv`, `main`; latest observed HEAD before this tracking commit was `4168dc3ccefae485bae3e001cc5be16ab1cc9d14`. GitHub Contents API read access works, but no checkout, working-tree state or executable Node/npm runtime is exposed.
+- **Actions unblock attempt:** connected GitHub tools expose workflow-run inspection and failed-job reruns, but no workflow dispatch or run-creation action. Queries for both `push` and `workflow_dispatch` at exact HEAD `4168dc3ccefae485bae3e001cc5be16ab1cc9d14` returned no runs. Existing `.github/workflows/degame-source-verification.yml` is manual-only and reserved for final certification; it was not triggered.
+- **CI:** exact-HEAD combined status reports Vercel failure at the build-rate-limit target; supplementary only.
+- **Queue:** more than five substantive unfinished journeys remain; QUEUE REFILL is not required. No filler items added.
+- **Database:** prior read-only canonical inventory: PostgreSQL 17.6; 124 public base tables, RLS 124/124, FORCE RLS 18, 180 policies, 195 public functions, 51 non-internal triggers, 336 migration records. No DDL/DML, migration, auth or provider mutation in this run. Inventory is not security certification.
+- **Verification:** T1 documentation/metadata read-back partial only; T2 lint/typecheck/tests/build NOT RUN; T3/PG inventory-only and full grants/policies/migration/behavior review not run; T4 NOT TESTED; T5 BLOCKED (no executable runtime).
+- **Exact failure cause:** no approved persistent checkout/runtime and no connected workflow-dispatch operation; no exact-HEAD run exists to rerun. Creating a new Vercel sandbox is prohibited and is not the founder-approved Actions replacement. Source-only edits would violate ADR-017 evidence gates.
+- **Safety:** no product source commit, deployment, branch/PR, sandbox, workflow run, production DDL/DML, auth mutation, provider activation or payment action.
+- **Next:** expose approved Actions dispatch/runner capability or restore the established persistent runtime; resume the ordered queue with T1–T5 + PG.
