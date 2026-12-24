@@ -75,21 +75,13 @@ export default function Start() {
     try {
       localStorage.setItem(storageKey(user?.id), JSON.stringify(next));
       if (user?.id) {
-        const { error: preferencesError } = await supabase.auth.updateUser({
-          data: { degame_preferences: next },
-        });
-        if (preferencesError) throw preferencesError;
-
-        const { data: profile, error: profileError } = await supabase.from("profiles")
-          .update({ display_name: displayName, full_name: displayName })
-          .eq("user_id", user.id)
-          .select("user_id")
-          .maybeSingle();
-        if (profileError || !profile) {
-          setPrefs(next);
-          setStep(2);
-          setNotice("Your interests and notification choices were saved to your account, but your profile name could not be synced. You can update it from My account.");
-          return;
+        const { data, error } = await supabase.functions.invoke("update-account-preferences", { body: next });
+        if (error) throw error;
+        if (!data || typeof data !== "object" || !("success" in data) || data.success !== true) {
+          const message = data && typeof data === "object" && "error" in data && typeof data.error === "string"
+            ? data.error
+            : "Account preferences were not confirmed as saved.";
+          throw new Error(message);
         }
       }
       setPrefs(next); setStep(2);
