@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildEmailDeliveryRequest,
   isEmailDeliveryAdapterKey,
+  isEmailDeliveryAccepted,
   parseEmailDeliveryResponse,
   resolveEmailDeliveryAdapter,
 } from "./email-delivery-adapter.ts";
@@ -98,4 +99,31 @@ test("delivery response IDs normalize across provider response shapes", () => {
 test("adapter key validation is case-insensitive but rejects unregistered adapters", () => {
   assert.equal(isEmailDeliveryAdapterKey("RESEND"), true);
   assert.equal(isEmailDeliveryAdapterKey("mailgun"), false);
+});
+
+test("delivery acknowledgement is adapter-specific and fail-closed", () => {
+  assert.equal(isEmailDeliveryAccepted("resend", { id: "re_123" }, {}, 200), true);
+  assert.equal(isEmailDeliveryAccepted("resend", { success: true }, {}, 200), false);
+  assert.equal(isEmailDeliveryAccepted("postmark", { ErrorCode: 0, MessageID: "pm_123" }, {}, 200), true);
+  assert.equal(isEmailDeliveryAccepted("postmark", { ErrorCode: 10, MessageID: "pm_123" }, {}, 200), false);
+  assert.equal(isEmailDeliveryAccepted("sendgrid", null, {}, 202), true);
+  assert.equal(isEmailDeliveryAccepted("sendgrid", {}, {}, 200), false);
+  assert.equal(isEmailDeliveryAccepted("generic", { result: { state: "queued" } }, {
+    acceptance_path: "result.state",
+    acceptance_value: "queued",
+  }, 200), true);
+  assert.equal(isEmailDeliveryAccepted("generic", { result: { state: "rejected" } }, {
+    acceptance_path: "result.state",
+    acceptance_value: "queued",
+  }, 200), false);
+  assert.equal(isEmailDeliveryAccepted("generic", { ok: true }, {}, 200), false);
+  assert.equal(isEmailDeliveryAccepted("generic", { ok: true }, {
+    acceptance_path: "__proto__.polluted",
+  }, 200), false);
+  assert.equal(isEmailDeliveryAccepted("generic", { ok: true, error: "rejected" }, {
+    acceptance_path: "ok",
+  }, 200), false);
+  assert.equal(isEmailDeliveryAccepted("generic", { ok: true }, {
+    acceptance_path: "ok",
+  }, 503), false);
 });
