@@ -735,3 +735,14 @@ Current-main preflight completed successfully after the shared ProtectedCreatorR
 - The navigation E2E does not certify the specific Screen 2/3/12/14/15 product journeys. Content error/not-found, ticket checkout/payment return, identity switching, team roles/invitations, wallet payout/refund, screen-reader and live encoder E2E remain open.
 - No DB schema, migration, production-data write, provider activation, payment/refund execution or Edge Function deployment occurred.
 - Batch closed at 11 slices; no further product slice started.
+
+
+
+## 2026-12-24 — Unified creation and 17-screen E2E control
+
+- Added the authoritative [Creation Flow Unification control](./CREATION_FLOW_UNIFICATION.md). It defines one Create workspace for content and live events, shared metadata/media/rights/release gates, and canonical hand-off to Studio, screenings and live control.
+- Added `tests/e2e/17-screen-and-creation-flow.spec.ts`: route matrix coverage for the 17-screen map, browser crash checks, and a credential-gated authenticated Create-mode journey that switches between **Create content** and **Go live** without leaving the canonical route.
+- Added `npm run test:e2e:17` and a post-build Playwright Chromium step to DeGame Source Verification. The authenticated creation test is skipped unless dedicated approved creator credentials are supplied; a skip is not a pass.
+- This is test coverage added to the repository, not evidence that the browser run has passed. T3 visual comparison, all authenticated role journeys, complete creation submission, upload-to-READY, event lifecycle and payment/entitlement E2E remain open until a successful run and required fixtures are attached.
+- The multipart account-isolation source was corrected after the 2026-12-24 CI run exposed literal escaped newline characters; the creator destination adapter's stream-key newline validation was also corrected so ordinary key characters are not rejected. Both require a fresh passing source verification run.
+- No production schema, migration, payment, broadcast, provider credentials or deployment was changed. Public LIVE remains NO-GO.
