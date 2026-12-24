@@ -3051,3 +3051,16 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **T1:** repository metadata and documentation read-back partial; no product source changes to verify. **T2:** NOT RUN. **T3/PG:** read-only inventory partial; full schema/grant/policy/hash/behavior review incomplete. **T4:** NOT TESTED. **T5:** BLOCKED.
 - **Commit:** this ledger record is committed separately with the run ID prefix; no product implementation commit is claimed.
 - **Next:** restore executable checkout/runtime or expose compliant Actions runner dispatch; resume the ordered queue. No production mutation, provider activation, payments, LIVE enablement or deployment.
+
+
+### DEG-RUN-20261225-UNBLOCK-02 — renewed execution attempt
+- **Outcome:** BLOCKED / FAILED IMPLEMENTATION RUN; 0 product slices implemented or verified.
+- Complete Master Prompt re-read: 222 lines, 27,789 characters; blob `16f2fedbd78ddfe57567249ae6de9059a740c656`.
+- Exact main HEAD inspected before this ledger commit: `4168dc3ccefae485bae3e001cc5be16ab1cc9d14`. GitHub Actions run queries for both `push` and `workflow_dispatch` at that SHA returned no runs. Available GitHub tools expose run inspection and failed-job reruns only; no workflow-dispatch operation is exposed. Existing manual-only `degame-source-verification.yml` is reserved for final certification and was not triggered.
+- Exact-HEAD combined status includes Vercel build-rate-limit failure; supplementary status only.
+- More than five substantive unfinished journeys remain in the ordered queue; no refill or filler items required.
+- Canonical DB read-only inventory remains PostgreSQL 17.6, 124 public tables, RLS 124/124, FORCE RLS 18, 180 policies, 195 public functions, 51 public triggers, 336 migration records. No database mutation.
+- T1: documentation/metadata read-back partial. T2: NOT RUN. T3/PG: inventory-only; full policy/grant/migration/behavior verification not run. T4: NOT TESTED. T5: BLOCKED (no executable runtime).
+- Exact blocker: no approved persistent checkout/runtime and no connected workflow-dispatch operation; no exact-HEAD run exists to rerun. Creating a new Vercel sandbox is prohibited and not the founder-approved Actions replacement. Source-only edits cannot satisfy ADR-017.
+- No product commits, deployment, branch/PR, sandbox, workflow run, production DDL/DML, auth mutation, provider activation or payment action.
+- Next: expose approved Actions dispatch/runner capability or restore established persistent runtime; resume queue in order with T1–T5 + PG.
