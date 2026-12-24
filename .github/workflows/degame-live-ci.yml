@@ -54,7 +54,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Edge Function and shared contract tests
-        run: deno check supabase/functions/live-sfu-attestation/index.ts supabase/functions/_shared/live-sfu-attestation.test.ts supabase/functions/live-destination-oauth/index.ts supabase/functions/_shared/live-destination-oauth.ts supabase/functions/_shared/live-destination-user-adapter.ts supabase/functions/admin-provider-control/index.ts
+        run: deno check supabase/functions/live-sfu-attestation/index.ts supabase/functions/_shared/live-sfu-attestation.test.ts supabase/functions/live-destination-oauth/index.ts supabase/functions/_shared/live-destination-oauth.ts supabase/functions/_shared/live-destination-user-adapter.ts supabase/functions/_shared/simulcast-relay-adapter.ts supabase/functions/admin-provider-control/index.ts
       - name: Run attestation contract tests under Deno
         run: deno test supabase/functions/_shared/live-sfu-attestation.test.ts
 
