@@ -85,7 +85,7 @@ export default function Producers() {
           </ul>
           <div className="mt-8">
             <Button asChild size="lg" className="rounded-full">
-              <Link to="/apply-filmmaker">Get Started — Free</Link>
+              <Link to="/creator/onboarding">Start Creator Onboarding</Link>
             </Button>
           </div>
         </div>
