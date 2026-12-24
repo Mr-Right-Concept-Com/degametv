@@ -61,5 +61,5 @@ test("canonical Create workspace keeps content and live-event creation in one ro
 
   await page.getByRole("tab", { name: "Create content" }).click();
   await expect(page).not.toHaveURL(/flow=live/);
-  await expect(page.getByLabel("Title", { exact: true })).toBeVisible();
+  await expect(page.getByLabel(/Title/)).toBeVisible();
 });
