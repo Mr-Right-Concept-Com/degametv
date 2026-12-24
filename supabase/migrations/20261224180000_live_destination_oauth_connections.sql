@@ -119,8 +119,8 @@ BEGIN
       v_access_ref,v_refresh_ref,coalesce(nullif(p_token_type,''),'Bearer'),p_expires_at,now())
     RETURNING id INTO v_id;
   ELSE
-    UPDATE public.live_destination_connections SET external_account_name=p_external_account_name,
-      granted_scopes=coalesce(p_scopes,'{}'),access_token_secret_ref=v_access_ref,
+    UPDATE public.live_destination_connections SET external_account_name=coalesce(p_external_account_name,external_account_name),
+      granted_scopes=coalesce(p_scopes,granted_scopes),access_token_secret_ref=v_access_ref,
       refresh_token_secret_ref=v_refresh_ref,token_type=coalesce(nullif(p_token_type,''),'Bearer'),
       token_expires_at=p_expires_at,connection_status='connected',last_verified_at=now(),updated_at=now()
       WHERE id=v_id;
