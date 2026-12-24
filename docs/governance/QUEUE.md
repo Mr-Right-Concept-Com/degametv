@@ -290,3 +290,10 @@ Authoritative scope and acceptance checklist: [FINALIZATION_MANDATE_2026-12-25.m
 | Release | T1–T5 + PG evidence, final manual certification, same-commit Cloudflare deploy and post-deploy smoke | BLOCKED / NO-GO |
 
 Execution constraints: main only, no branches/PRs/clones/sandboxes, one file per commit with exact-main read-back. GitHub Actions must not run for routine development; deGame source verification is manual-dispatch only and reserved for final production certification. Do not apply migrations, enable payments/Public LIVE, activate providers or deploy unverified changes.
+
+
+### Responsive route-matrix source slice — 2026-12-25
+
+- Added a mobile (375×812), tablet (768×1024) and desktop (1440×900) horizontal-overflow assertion across every route entry in tests/e2e/17-screen-and-creation-flow.spec.ts.
+- Source commit: f05b67c96e4469882f4f31b69c62a7be6797fbad; changed file read back from main at blob ce0f9772a6d1f5c44c8acdba8d93432a38538048.
+- Status: IMPLEMENTED IN SOURCE / NOT EXECUTED. This is responsive overflow coverage, not a visual-regression baseline or proof of individual screen interactions. T2/T4/T5 remain blocked until run in the established executable environment. Do not mark any of the 17 screens complete from this test addition alone.
