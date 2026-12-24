@@ -2726,3 +2726,18 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **Safety:** no Vault secrets read/changed, no DB mutation, no customer communication, no payment action and no deployment.
 - **Disposition:** source implementation is complete for explicit provider acknowledgement and generic message-ID normalization, but acceptance remains PARTIALLY_IMPLEMENTED until repository suite and real provider/runtime evidence pass. The production outbound gate remains closed.
 - **Next:** continue only independent Obi queue slices; email-dependent rollout remains held behind this slice's outstanding T2/T4/T5 evidence.
+## DEG-RUN-20261225-BATCH-06 — OBI account preference persistence
+
+**Outcome: 1 new product slice implemented; 0 fully VERIFIED; 1 PARTIALLY_IMPLEMENTED.**
+
+- **Slice:** `OBI-02-PREF-001` — signed-in first-session preferences now have a canonical account persistence path. Interests, handle preference, display name and notification choice booleans are validated; completed account preferences take precedence over stale local state; local storage remains a draft/resume fallback.
+- **Source commits:** contract `a86b8386030f32f200121bb933b507addf86d20f`; tests `624d8bcf85bb1e36dbe8498312d4881abc912167`; authenticated Edge Function `0e3f99db19a738327c8e2fec3b6b97187d5df692` (profile upsert correction `214e8f969af2432138d13724f9de089ecafd00a8`); onboarding wiring `fdf8ebb825762cafaca2447242f182174be0aeef`.
+- **Tracking commits:** QUEUE `4de5314fa996ce9f319c7b8e391aeb2b2b6aee81`; NAV_MAP `7905cab8c1db9dfb3fde8d70fff7509956b417cf`; LEDGER `68936af2101e664982161fdc4228e4e27efdb0c5`; this STATE entry committed separately.
+- **T1:** exact-main read-back at source HEAD `214e8f969af2432138d13724f9de089ecafd00a8`; 11 source-contract assertions PASS.
+- **T3/PG:** read-only live `profiles` schema/grant inspection: existing unique `user_id`, `display_name`, `full_name`; RLS enabled; authenticated role SELECT-only/no UPDATE. No schema/grant/data mutation. The new server-side function authenticates the caller and scopes profile upsert to the Auth user ID.
+- **T2:** regression tests committed but NOT EXECUTED; lint/typecheck/build NOT RUN.
+- **T4/T5:** Edge Function not deployed; authenticated API call, profile/Auth metadata read-back, refresh/cross-device behavior and browser runtime NOT TESTED.
+- **Scope:** preferences are stored but notification delivery is not yet enforced by these values; contact-change verification and enforceable privacy controls remain OPEN.
+- **Approval gate:** deployment and real authenticated verification are required before acceptance. No function deployment or production mutation occurred.
+- **Previous slice:** `DEG-EMAIL-ACK-001` remains PARTIALLY_IMPLEMENTED with source behavior 11/11 PASS, but repository test suite and provider runtime delivery remain NOT TESTED; outbound sending remains gated.
+- **Safety:** no production schema/data mutation, credentials, provider activation, email send, payment action or deployment.
