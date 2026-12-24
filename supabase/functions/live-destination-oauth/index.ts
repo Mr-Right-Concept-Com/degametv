@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
         const saved = await service.rpc("save_live_destination_session_target", {
           p_user_id: user.id, p_session_id: session.id, p_connection_id: body.connectionId,
           p_provider_key: connection.provider_key, p_external_destination_id: result.externalDestinationId,
-          p_provider_status: result.status ?? null,
+          p_provider_status: result.status ?? null, p_ingest_url: result.ingestUrl ?? null, p_stream_key: result.streamKey ?? null,
         });
         if (saved.error) throw new Error("DESTINATION_TARGET_SAVE_FAILED");
       } else if (operation === "delete_destination" && target) {
@@ -204,7 +204,7 @@ Deno.serve(async (req) => {
           p_target_id: target.id, p_user_id: user.id, p_target_status: targetStatus, p_provider_status: result.status ?? null,
         });
       }
-      return json({ result });
+      return json({ result: { ok: true, providerKey: result.providerKey, externalDestinationId: result.externalDestinationId, status: result.status, message: result.message } });
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : "Destination operation failed." }, 502);
     }
