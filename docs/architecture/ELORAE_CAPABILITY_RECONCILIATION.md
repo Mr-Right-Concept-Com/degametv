@@ -56,3 +56,18 @@ The relay path must use the existing DeGame broadcast session and a provider cap
 No local typecheck, lint, unit suite, production build, browser E2E or runtime session was available through the current GitHub API/Supabase-only execution path. The Vercel sandbox was unavailable due to its usage cap. GitHub source writes and read-backs are not a substitute for T2 static, T4 functional or T5 runtime evidence. Supabase checks performed in this pass were read-only schema, policy, grant and catalogue inspections. No production DDL, migration, user, wallet, payment, provider or media mutation was performed.
 
 Remaining implementation gates: execute and verify the new OAuth migration through the reconciled migration ledger; configure and verify each platform's app credentials, scopes, identity response mapping and approved API access; configure and verify the KICK/Twitch app registrations and additional platform approvals; deploy/configure a real relay service implementing the `live_relay` contract; apply and verify the migration; run live source-to-destination E2E tests; actual media clip extraction/processing; creator follow/notification E2E; live chat/poll/reaction auth and moderation E2E; full Elorae feature-by-feature regression; static/build/runtime verification. The OAuth source is not yet certified at runtime. Production live and payments remain governed by existing NO-GO locks.
+
+
+
+## 6. Unified creation and capability journey control
+
+The canonical creator workflow is now specified in [Creation Flow Unification](../product/CREATION_FLOW_UNIFICATION.md). Elorae's stream-first creation experience is reconciled into DeGame's single `/studio/create` destination rather than adding a separate Go Live product silo:
+
+- Content creation and live-event creation share one workspace shell and URL-backed intent tabs.
+- They converge on canonical creator identity, draft submission, media ingest, rights declaration, event/release planning and confirmation.
+- Live-specific encoder provisioning happens after the event record exists and only through the configured provider capability.
+- Destination OAuth and simulcast relay remain optional integrations; they do not replace DeGame identity or native live delivery.
+- Community, chat, polls, reactions and moderation remain event-room capabilities connected to the same screening and authorization lifecycle.
+- Clip extraction, full AI Studio, notifications/follow parity and the remaining Elorae journeys are not marked complete merely because a destination screen or adapter exists.
+
+The repository now includes a 17-screen Playwright route matrix and a credential-gated unified creation journey at `tests/e2e/17-screen-and-creation-flow.spec.ts`, with a focused source-verification workflow step. This is test implementation, not a passing E2E result. Full authenticated Elorae parity remains open until the relevant creator/viewer/moderator/admin fixtures and real media/live provider dependencies are available and the tests pass.
