@@ -29,6 +29,7 @@ const providerConfig = (settings: Record<string, unknown>): OAuthProviderConfig 
     scopes: settings.oauth_scopes.filter((scope): scope is string => typeof scope === "string"),
     token_auth_method: settings.oauth_token_auth_method as OAuthProviderConfig["token_auth_method"],
     ...(safeUrl(settings.oauth_revoke_url) ? { revoke_url: settings.oauth_revoke_url } : {}),
+    ...(settings.oauth_revoke_auth_method === "none" || settings.oauth_revoke_auth_method === "client_secret_basic" || settings.oauth_revoke_auth_method === "client_secret_post" ? { revoke_auth_method: settings.oauth_revoke_auth_method } : {}),
   };
 };
 const headersForIdentity = (settings: Record<string, unknown>) => {
@@ -232,9 +233,13 @@ Deno.serve(async (req) => {
       let providerRevoked = false;
       if (safeUrl(settings.oauth_revoke_url)) {
         const config = providerConfig(settings);
-        const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: row.provider_key });
-        const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
-        if (typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
+        let clientSecret: string | undefined;
+        if (config.revoke_auth_method !== "none") {
+          const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: row.provider_key });
+          const resolved = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
+          if (typeof resolved !== "string" || !resolved) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
+          clientSecret = resolved;
+        }
         await revokeOAuthToken(config, { token: typeof row.refresh_token === "string" && row.refresh_token ? row.refresh_token : row.access_token, clientSecret });
         providerRevoked = true;
       }
