@@ -51,6 +51,7 @@ import { Route as CinemaIdRouteImport } from './routes/cinema/$id'
 import { Route as ContentIdRouteImport } from './routes/content/$id'
 import { Route as CreatorSlugRouteImport } from './routes/creator/$slug'
 import { Route as CreatorOnboardingRouteImport } from './routes/creator/onboarding'
+import { Route as CreatorsIndexRouteImport } from './routes/creators/index'
 import { Route as EventInviteIndexRouteImport } from './routes/event-invite/index'
 import { Route as EventInviteAcceptRouteImport } from './routes/event-invite/accept'
 import { Route as InvitedScreeningIdRouteImport } from './routes/invited/$screeningId'
@@ -309,6 +310,11 @@ const CreatorSlugRoute = CreatorSlugRouteImport.update({
 const CreatorOnboardingRoute = CreatorOnboardingRouteImport.update({
   id: '/creator/onboarding',
   path: '/creator/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreatorsIndexRoute = CreatorsIndexRouteImport.update({
+  id: '/creators/',
+  path: '/creators/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventInviteIndexRoute = EventInviteIndexRouteImport.update({
@@ -602,6 +608,7 @@ export interface FileRoutesByFullPath {
   '/content/$id': typeof ContentIdRoute
   '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
+  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -640,6 +647,7 @@ export interface FileRoutesByFullPath {
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
+  '/studio/live/destinations': typeof StudioLiveDestinationsRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
@@ -1116,6 +1124,7 @@ export interface RootRouteChildren {
   ContentIdRoute: typeof ContentIdRoute
   CreatorSlugRoute: typeof CreatorSlugRoute
   CreatorOnboardingRoute: typeof CreatorOnboardingRoute
+  CreatorsIndexRoute: typeof CreatorsIndexRoute
   InvitedScreeningIdRoute: typeof InvitedScreeningIdRoute
   MovieSlugRoute: typeof MovieSlugRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
@@ -1425,6 +1434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreatorOnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/creators/': {
+      id: '/creators/'
+      path: '/creators/'
+      fullPath: '/creators/'
+      preLoaderRoute: typeof CreatorsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/event-invite/': {
       id: '/event-invite/'
       path: '/'
@@ -1719,6 +1735,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioLiveManageRouteImport
       parentRoute: typeof StudioLiveRouteRoute
     }
+    '/studio/live/destinations': {
+      id: '/studio/live/destinations'
+      path: '/destinations'
+      fullPath: '/studio/live/destinations'
+      preLoaderRoute: typeof StudioLiveDestinationsRouteImport
+      parentRoute: typeof StudioLiveRouteRoute
+    }
     '/api/live/sessions/$id': {
       id: '/api/live/sessions/$id'
       path: '/$id'
@@ -2005,6 +2028,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContentIdRoute: ContentIdRoute,
   CreatorSlugRoute: CreatorSlugRoute,
   CreatorOnboardingRoute: CreatorOnboardingRoute,
+  CreatorsIndexRoute: CreatorsIndexRoute,
   InvitedScreeningIdRoute: InvitedScreeningIdRoute,
   MovieSlugRoute: MovieSlugRoute,
   PaymentReturnRoute: PaymentReturnRoute,
