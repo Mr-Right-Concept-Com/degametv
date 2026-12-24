@@ -2563,3 +2563,18 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **T5:** BLOCKED — Vercel sandbox unavailable and no other authorized execution runtime connected.
 - KICK/Twitch are not yet operationally integrated. They remain optional external destinations using DeGame identity and future per-user OAuth/provider adapters; no fake connection status or multistream claim. Clips remain open until real source-time/DVR and media extraction/rights/processing are available.
 - Public LIVE remains NO-GO; Paystack remains disabled. This source pass is PARTIALLY_COMPLETED, not VERIFIED or production-ready.
+
+## Creator discovery and global experience update — 2026-12-24
+
+- **Observed main HEAD before this state update:** `355a374936d0f69ce59aaf649df81e937daf5093`.
+- Added `/creators` using `src/pages/CreatorDirectory.tsx` and `src/routes/creators/index.tsx`. Navbar Creators now routes to the directory; cards use canonical `/creator/$slug` Page storefronts. Read-only Supabase inspection confirmed anon SELECT grant, public visibility RLS and 2 public, non-archived Page records.
+- Live directory cards now route to `/movie/$slug` canonical event landings; `/cinema/$id` was read back and confirmed to be a redirect alias, so it is not used as the destination.
+- Event lifecycle, homepage, creator landing, root metadata, PWA and cinema copy are format-neutral/global. Creator CTA uses onboarding; no film-submission link remains on the creator landing page.
+- Live reactions use authenticated user identity and bounded polling of committed rows because the current Realtime publication does not include `live_reactions`.
+- Exact GitHub read-backs completed for the changed source paths: live discovery/page route, Navbar, homepage, Cinema, creator landing, root route, PWA manifest, LifecycleBanner, LiveReactions, LiveWatch, CreatorDirectory and its route. The read-back SHAs are recorded in Git history; this is T1 source confirmation, not a substitute for local static or runtime checks.
+- **T1:** PARTIAL — exact source read-backs completed; full diff review and static analysis remain.
+- **T2:** BLOCKED — typecheck, lint, tests, build, accessibility and security/dependency checks not run; no local execution environment is connected.
+- **T3 / PG:** READ-ONLY PARTIAL — live_reactions policy/grants/publication and pages anon grant/RLS/count were inspected directly. No production DDL or data mutation.
+- **T4:** NOT TESTED — no authenticated browser/API test.
+- **T5:** BLOCKED — no authorized runtime. The creator directory and live route have not been executed.
+- **Current outcome:** PARTIALLY_COMPLETED. KICK/Twitch OAuth, destination credential lifecycle, provider-confirmed simulcast, clip extraction and full E2E remain open. Public LIVE remains NO-GO; Paystack remains disabled.
