@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { followPage, getPageFollowState, unfollowPage } from "@/features/pages/followAdapter";
@@ -180,13 +181,8 @@ function CreatorStorefrontRoute() {
         : "Unverified Page";
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-          <a href="/" className="text-lg font-bold tracking-tight">DeGame</a>
-          <Button asChild variant="outline"><a href={"/auth?next=" + encodeURIComponent("/creator/" + slug)}>Sign in</a></Button>
-        </div>
-      </header>
+    <MainLayout>
+      <main className="min-h-screen bg-background text-foreground">
       <section aria-labelledby="storefront-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-20">
         <div className="overflow-hidden rounded-3xl border bg-card">
           {pageData?.cover_url
@@ -238,6 +234,7 @@ function CreatorStorefrontRoute() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+    </MainLayout>
   );
 }
