@@ -2634,3 +2634,13 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - T1: PASS for the changed file's exact-main read-back only. T2: NOT RUN. T4: NOT RUN. T5: BLOCKED (no executable runtime). No GitHub Actions workflow was dispatched.
 - Scope limit: horizontal-overflow assertions are a narrow responsive smoke check, not visual regression, accessibility certification, screen-by-screen interaction coverage or authenticated creation E2E. Test may still reveal existing overflow when it is executed.
 - Next: execute this slice in the existing checkout; fix and verify any overflow before moving to the next slice. No production DB or provider change was made.
+
+
+## Kick and Twitch capability research — 2026-12-25
+
+- Accepted product/architecture research: [KICK_TWITCH_CAPABILITY_RECONCILIATION.md](../product/KICK_TWITCH_CAPABILITY_RECONCILIATION.md); covers Kick channel pages, live/VOD/clips, moderation, OAuth/API/webhooks and Twitch Creator Dashboard, Helix, EventSub, clips, roles and creator growth.
+- The capability map is reconciled to DeGame's canonical Page, catalogue, Live, Studio, media/clip pipeline, community/moderation, analytics, notification outbox, wallet/ledger and provider fabric. No parallel product systems are approved.
+- Queue items DG-LIVE-EXT-01 through DG-LIVE-EXT-11 are now ordered in QUEUE.md and detailed in the research contract. All remain NOT STARTED / NOT VERIFIED pending source audit; existing partial source must be evidenced before it can satisfy an item.
+- External platform integrations remain optional and disabled until consent, exact scopes, Vault-backed tokens, webhook/EventSub validation, idempotency, provider sandbox operation and explicit Admin approval are proven. No OAuth app, provider binding, credential, DB schema, migration or production setting was changed.
+- GitHub Actions is the approved execution replacement for the local checkout. Manual-only workflow policy remains; no workflow was dispatched or run for this research. T2/T4/T5 remain NOT RUN for this workstream.
+- No production deployment, payment activation, customer communication or production DB mutation is authorized by this update.
