@@ -1,7 +1,7 @@
 {
-  "name": "Platform",
-  "short_name": "Platform",
-  "description": "Your experience. Your platform.",
+  "name": "DeGame",
+  "short_name": "DeGame",
+  "description": "Live experiences, films, series and creator communities in one connected destination.",
   "theme_color": "#090909",
   "background_color": "#090909",
   "display": "standalone",
