@@ -151,12 +151,12 @@ Deno.serve(async (req) => {
     const row = Array.isArray(secrets.data) ? secrets.data[0] : null;
     if (secrets.error || !row || typeof row.provider_key !== "string" || typeof row.access_token !== "string") return json({ error: "Connection not found or already disconnected." }, 404);
     const { data: binding } = await service.from("service_provider_bindings").select("settings")
-      .eq("capability", "live_destinations").eq("provider_key", row.provider_key).eq("enabled", true).maybeSingle();
+      .eq("capability", "live_destinations").eq("provider_key", row.provider_key).maybeSingle();
     const settings = (binding?.settings ?? {}) as Record<string, unknown>;
     try {
-      const config = providerConfig(settings);
       let providerRevoked = false;
-      if (config.revoke_url) {
+      if (safeUrl(settings.oauth_revoke_url)) {
+        const config = providerConfig(settings);
         const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: row.provider_key });
         const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
         if (typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
