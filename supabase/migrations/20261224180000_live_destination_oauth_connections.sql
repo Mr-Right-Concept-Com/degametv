@@ -385,8 +385,8 @@ BEGIN
     RAISE EXCEPTION 'relay_identity_required' USING errcode='22023';
   END IF;
   UPDATE public.live_destination_session_targets SET
-    relay_id=CASE WHEN p_target_status IN ('relaying','live') THEN p_relay_id ELSE NULL END,
-    relay_provider_key=CASE WHEN p_target_status IN ('relaying','live') THEN p_relay_provider_key ELSE NULL END,
+    relay_id=CASE WHEN p_target_status IN ('relaying','live') THEN p_relay_id WHEN p_target_status IN ('provisioned','ended') THEN NULL ELSE relay_id END,
+    relay_provider_key=CASE WHEN p_target_status IN ('relaying','live') THEN p_relay_provider_key WHEN p_target_status IN ('provisioned','ended') THEN NULL ELSE relay_provider_key END,
     target_status=p_target_status,provider_status=p_provider_status,last_verified_at=now(),updated_at=now()
   WHERE id=p_target_id AND user_id=p_user_id;
   RETURN FOUND;
