@@ -3025,3 +3025,14 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - **T1:** exact-main source read-back confirmed.
 - **T2/T4:** NOT RUN. **T5:** BLOCKED because the existing executable runtime is unavailable. No GitHub Actions dispatch.
 - **Limit:** does not provide screenshot comparison, accessibility proof, per-screen interaction completion, authenticated workflow proof or runtime acceptance. No database/provider/production mutation.
+
+
+## DG-LIVE-EXT-RESEARCH — Kick and Twitch capability reconciliation
+- **Date:** 2026-12-25
+- **Status:** RESEARCH AND CONTROL DOCUMENTATION COMMITTED; IMPLEMENTATION NOT STARTED/NOT VERIFIED.
+- **Artifact:** `docs/product/KICK_TWITCH_CAPABILITY_RECONCILIATION.md`
+- **Commit:** `96fb76d6a3bec10336dcf1763cf12aa84c11fc95` (initial research artifact; subsequent governance synchronization commits are recorded by Git history).
+- **Scope:** Kick channel page, live/VOD/clips, moderation, public API/OAuth/webhooks; Twitch Helix, OAuth/EventSub, clips, Creator Dashboard, roles and monetization/growth patterns; mapping into existing DeGame canonical domains and marketing/education surfaces.
+- **Queue:** DG-LIVE-EXT-01 through DG-LIVE-EXT-11 added as a dependency-ordered workstream subordinate to the Obi 22-step queue.
+- **Verification:** Research/source references documented. No code, schema, migration, provider binding, credential, deployment or workflow changed/run. T2/T4/T5 NOT RUN. No parity or production-readiness claim.
+- **Safety:** External providers remain optional and inactive pending exact scopes, consent, Vault handling, signature/challenge verification, replay protection, idempotency, sandbox evidence and Admin approval.
