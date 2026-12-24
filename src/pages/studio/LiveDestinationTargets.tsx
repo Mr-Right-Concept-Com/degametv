@@ -34,13 +34,14 @@ export default function LiveDestinationTargets() {
     if (!sessionId) { toast.error("Create or select an active live session first."); return; }
     const key = connectionId + ":" + operation;
     setBusy(key);
-    const result = await invokeFn<{ result: { status?: string; externalDestinationId?: string } }>("live-destination-oauth", {
+    const result = await invokeFn<{ result: { status?: string; externalDestinationId?: string; message?: string } }>("live-destination-oauth", {
       action: "destination-operation", operation, connectionId, sessionId,
     });
     if (!result.ok) toast.error(result.error ?? "The platform did not confirm the destination operation.");
     else {
       const status = result.data?.result?.status;
-      toast.success(operation === "create_destination" ? "The platform confirmed destination provisioning." :
+      if (operation === "delete_destination" && status === "removed_locally") toast.warning(result.data?.result?.message ?? "Destination removed locally; platform-side resources may remain.");
+      else toast.success(operation === "create_destination" ? "The platform confirmed destination provisioning." :
         operation === "delete_destination" ? "The platform confirmed destination deletion." :
         `Platform status checked${status ? ": " + status : "."}`);
       await load();
