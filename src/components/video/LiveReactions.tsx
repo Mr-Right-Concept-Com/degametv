@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 
 interface Reaction { id: string; emoji: string; x: number }
 interface Props { screeningId: string; canSend?: boolean }
@@ -7,6 +8,7 @@ interface Props { screeningId: string; canSend?: boolean }
 const EMOJIS = ['❤️', '🔥', '😂', '😮', '👏', '🎬'];
 
 export function LiveReactions({ screeningId, canSend = true }: Props) {
+  const { user } = useAuth();
   const [floating, setFloating] = useState<Reaction[]>([]);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
@@ -33,14 +35,14 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
 
   const send = async (emoji: string) => {
     const channel = channelRef.current;
-    if (!EMOJIS.includes(emoji) || !channel) return;
+    if (!user?.id || !canSend || !EMOJIS.includes(emoji) || !channel) return;
 
     try {
       // Persist first: database RLS is the authorization boundary. Never broadcast a
       // reaction that the caller was not permitted to create.
       const { error } = await supabase
         .from('live_reactions')
-        .insert({ screening_id: screeningId, emoji });
+        .insert({ screening_id: screeningId, user_id: user.id, emoji });
       if (error) {
         console.warn('Live reaction was not accepted by the community policy.');
         return;
@@ -66,7 +68,7 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
           </div>
         ))}
       </div>
-      {canSend && (
+      {canSend && user?.id && (
         <div className="absolute right-3 bottom-20 sm:bottom-24 flex flex-col gap-2 z-30">
           {EMOJIS.map(e => (
             <button
