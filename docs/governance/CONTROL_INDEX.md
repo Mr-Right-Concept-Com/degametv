@@ -8,7 +8,7 @@
 
 ## Mandatory current-status authority
 
-**Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-18](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-20.md).
+**Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-24](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-24.md).
 
 That overlay records the current audited HEAD, reconciles newer Expo commits with older queue entries, distinguishes source changes from verified journeys, sets the current execution cursor, preserves database/provider/hosting safety, and explicitly supersedes stale status statements in older snapshots. It is the authoritative current status until a newer dated overlay is committed.
 
