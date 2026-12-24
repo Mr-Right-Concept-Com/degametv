@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
     }
     const secrets = await service.rpc("get_live_destination_connection_secrets", { p_connection_id: body.connectionId, p_user_id: user.id });
     const connection = Array.isArray(secrets.data) ? secrets.data[0] : null;
-    if (secrets.error || !connection || typeof connection.provider_key !== "string" || typeof connection.access_token !== "string") {
+    if (secrets.error || !connection || typeof connection.provider_key !== "string" || typeof connection.external_account_id !== "string" || typeof connection.access_token !== "string") {
       return json({ error: "Connected destination account not found." }, 404);
     }
     const { data: binding } = await service.from("service_provider_bindings")
@@ -179,6 +179,7 @@ Deno.serve(async (req) => {
       }, {
         operation: operation as DestinationUserOperation, accessToken: connection.access_token,
         idempotencyKey: "degame:" + session.id + ":" + body.connectionId + ":" + operation,
+        externalAccountId: connection.external_account_id,
         ...(target ? { externalDestinationId: target.external_destination_id } : {}),
         ...(operation === "create_destination" ? { streamId: session.id, title: session.title, description: session.description ?? "" } : {}),
       });
