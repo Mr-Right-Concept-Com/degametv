@@ -691,6 +691,7 @@ export interface FileRoutesByTo {
   '/content/$id': typeof ContentIdRoute
   '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
+  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -729,6 +730,7 @@ export interface FileRoutesByTo {
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
+  '/studio/live/destinations': typeof StudioLiveDestinationsRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
   '/admin/support': typeof AdminSupportIndexRoute
   '/studio/analytics': typeof StudioAnalyticsIndexRoute
@@ -783,6 +785,7 @@ export interface FileRoutesById {
   '/content/$id': typeof ContentIdRoute
   '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
+  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -821,6 +824,7 @@ export interface FileRoutesById {
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
+  '/studio/live/destinations': typeof StudioLiveDestinationsRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
@@ -876,6 +880,7 @@ export interface FileRouteTypes {
     | '/content/$id'
     | '/creator/$slug'
     | '/creator/onboarding'
+    | '/creators/'
     | '/event-invite/accept'
     | '/invited/$screeningId'
     | '/live/claim'
@@ -914,6 +919,7 @@ export interface FileRouteTypes {
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
     | '/studio/live/manage'
+    | '/studio/live/destinations'
     | '/admin/settings/'
     | '/admin/support/'
     | '/studio/analytics/'
