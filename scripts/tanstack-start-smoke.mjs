@@ -54,7 +54,7 @@ try {
   if (!ready) throw new Error("Nitro server did not become ready within 15 seconds.");
 
   const routeSmokePaths = [
-    "/", "/cinema", "/cinema/ssr-smoke", "/movie/ssr-smoke", "/content/ssr-smoke",
+    "/", "/cinema", "/cinema/ssr-smoke", "/movie/ssr-smoke", "/content/ssr-smoke", "/live", "/creators", "/creator/ssr-smoke",
     "/auth", "/start", "/creator/onboarding", "/production", "/reset-password",
     "/refund-policy", "/terms", "/privacy", "/faq", "/contact", "/producers",
     "/apply-filmmaker", "/buy/ssr-smoke", "/watch/ssr-smoke", "/live/watch/ssr-smoke",
