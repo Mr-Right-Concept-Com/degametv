@@ -53,6 +53,19 @@ Project `dxijsbbdtwtbwdaajiyn` was queried read-only. Focused evidence:
 - Vault schema and `vault.create_secret` / `vault.update_secret` functions exist. Their existence alone does not provide a creator OAuth lifecycle.
 - No database schema, data, migration history, credentials, provider settings, payments, wallet or financial state was changed.
 
+
+
+## 4A. Supabase advisor review — read-only, 2026-12-24 19:09
+
+Full finding counts and sample function-body review: [Supabase Advisor Review](../audits/2026-12-24-supabase-advisor-review.md).
+
+- Security: 28 RLS-enabled/no-policy findings (INFO), 1 `pg_net` extension-in-public warning, 27 anon GraphQL-visible objects, 89 authenticated GraphQL-visible objects, 7 anon-executable SECURITY DEFINER functions, 70 authenticated-executable SECURITY DEFINER functions, and leaked-password protection disabled.
+- Performance: 93 unindexed foreign keys (INFO), 14 RLS initplan warnings, 76 unused indexes (INFO), 90 multiple-permissive-policy warnings.
+- Health advisors returned no lints at observation time.
+- Sample review of all 7 anon SECURITY DEFINER functions and 4 authenticated admin/Page functions found explicit public visibility or authorization checks in the inspected bodies. This is not blanket approval: the remaining 70 authenticated SECURITY DEFINER functions and all grants/RLS/GraphQL exposures still require a full review.
+- Some no-policy findings are intentionally server-only; `service_provider_bindings` and `service_provider_secret_versions` were confirmed not client-readable. Do not add permissive policies to clear linter counts.
+- No production change was made. Advisor findings add to the T3/PG release blockers.
+
 ## 5. Verification disposition (ADR-017)
 
 | Gate | Status | Evidence / limitation |
