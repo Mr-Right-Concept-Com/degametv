@@ -125,7 +125,7 @@ jobs:
             "live-p4" "$LIVE_P4" \
             "provider-fabric" "$PROVIDER_FABRIC" \
             "provider-webhook" "$PROVIDER_WEBHOOK" \
-            "live-stop" "$LIVE_STOP" \\
+            "live-stop" "$LIVE_STOP" \
             "live-destinations" "$LIVE_DESTINATIONS" \
             "build" "$BUILD" \
             "worker-smoke" "$WORKER_SMOKE"
