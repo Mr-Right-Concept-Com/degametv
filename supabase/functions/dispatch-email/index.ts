@@ -1,7 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { buildEmailDeliveryRequest, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
-import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -35,8 +36,16 @@ Deno.serve(async (req) => {
   if (!parsed.success) return json({ error: "Email dispatch request is invalid." }, 400);
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: configs, error: configError } = await admin.rpc("get_service_provider_runtime_config", { p_capability: "email" });
-  const providers = Array.isArray(configs) ? configs : [];
+  const { data: configs, error: configError } = await admin.rpc("get_service_provider_routing_config" as never, {
+    p_capability: "email",
+  } as never) as unknown as { data: ServiceProviderRuntimeConfig[] | null; error: { message?: string } | null };
+  const providers = !configError && Array.isArray(configs)
+    ? resolveServiceProviderCandidates(configs, {
+      capability: "email",
+      mode: allowTestProviders ? "test" : "live",
+      requireHealth: true,
+    })
+    : [];
   if (configError || !providers.length) return json({ error: "No enabled Vault-backed email provider is available.", code: "EMAIL_PROVIDER_UNAVAILABLE" }, 503);
 
   const results: Array<{ index:number; success:boolean; provider?:string; providerMessageId?:string|null; error?:string }> = new Array(parsed.data.messages.length);
@@ -48,7 +57,7 @@ Deno.serve(async (req) => {
       const message = parsed.data.messages[index];
       let delivered = false, uncertain = false, lastError = "provider_unavailable";
       for (const config of providers) {
-        if (!config?.credential || typeof config.base_url !== "string" || !providerMatchesRuntimeMode(config.is_live, allowTestProviders)) continue;
+        if (!config?.credential || typeof config.base_url !== "string") continue;
         const endpoint = config.endpoints?.send_email;
         if (typeof endpoint !== "string" || !endpoint.startsWith("/") || endpoint.startsWith("//")) continue;
         let sendUrl:URL;

@@ -126,3 +126,8 @@ verify_jwt = true
 # and uses the service-role key only inside the function after signature verification.
 [functions.live-sfu-attestation]
 verify_jwt = false
+
+# Generic provider webhooks authenticate using per-provider Vault secrets and
+# configured signature contracts inside the handler. Payments remain dedicated.
+[functions.provider-webhook]
+verify_jwt = false
