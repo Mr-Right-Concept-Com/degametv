@@ -84,6 +84,11 @@ jobs:
         continue-on-error: true
         run: npm run test:live-stop
 
+      - name: Live destination OAuth contract tests
+        id: live_destinations
+        continue-on-error: true
+        run: npm run test:live-destinations
+
       - name: Production build
         id: build
         continue-on-error: true
@@ -107,6 +112,7 @@ jobs:
           PROVIDER_FABRIC: ${{ steps.provider_fabric.outcome }}
           PROVIDER_WEBHOOK: ${{ steps.provider_webhook.outcome }}
           LIVE_STOP: ${{ steps.live_stop.outcome }}
+          LIVE_DESTINATIONS: ${{ steps.live_destinations.outcome }}
           BUILD: ${{ steps.build.outcome }}
           WORKER_SMOKE: ${{ steps.worker_smoke.outcome }}
         run: |
@@ -119,13 +125,14 @@ jobs:
             "live-p4" "$LIVE_P4" \
             "provider-fabric" "$PROVIDER_FABRIC" \
             "provider-webhook" "$PROVIDER_WEBHOOK" \
-            "live-stop" "$LIVE_STOP" \
+            "live-stop" "$LIVE_STOP" \\
+            "live-destinations" "$LIVE_DESTINATIONS" \
             "build" "$BUILD" \
             "worker-smoke" "$WORKER_SMOKE"
 
           for outcome in "$LINT" "$TYPECHECK" "$LIVE_CONTRACTS" "$LIVE_P2" \
             "$LIVE_ATTESTATION" "$LIVE_P4" "$PROVIDER_FABRIC" \
-            "$PROVIDER_WEBHOOK" "$LIVE_STOP" "$BUILD" "$WORKER_SMOKE"; do
+            "$PROVIDER_WEBHOOK" "$LIVE_STOP" "$LIVE_DESTINATIONS" "$BUILD" "$WORKER_SMOKE"; do
             if [ "$outcome" != "success" ]; then
               echo "One or more required source verification gates did not pass."
               exit 1
