@@ -160,3 +160,7 @@ This clarification takes precedence over any wording in ADR-022, ADR-021, the ma
 ## Founder-mandated continuous full-stack engineering DNA — ADR-024
 
 [ADR-024 — DeGame Continuous Full-Stack Engineering DNA Until Launch](./ADR-024-CONTINUOUS-FULL-STACK-ENGINEERING-DNA.md) is accepted and binding until the founder declares DeGame launched or supersedes it. Every feature must be built as a coordinated vertical full-stack slice, continuously reconciling UI/routes, typed APIs, backend/domain services, schema/migrations, RLS/RBAC, events/providers, notifications, mobile clients and real user journeys. It mandates bounded root-cause repair, responsive accessible Premiere Night UX, provider-neutral adapters with credentials/activation separately gated, and ADR-017 T1–T5 + PG evidence. It applies to DeGame's repository only; the connected Lovable project must remain untouched and is not a dependency. This ADR does not bypass ADR-017/021/022/023, migration-history blockers, production approvals or one-file-per-commit discipline.
+
+## Current connected database advisor evidence
+
+- [Supabase Advisor Review — 2026-12-24](../audits/2026-12-24-supabase-advisor-review.md): read-only security, performance and health snapshot, with sampled SECURITY DEFINER review and remaining remediation gates.
