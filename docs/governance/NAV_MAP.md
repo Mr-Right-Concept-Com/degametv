@@ -995,3 +995,14 @@ The primary Navbar Creators entry now points to `/creators`; the `/producers` pa
 - **Verification mapping:** T1 documentation/repository metadata read-back partial; T2 commands NOT RUN; T3/PG inventory-only partial; T4 NOT TESTED; T5 BLOCKED due no executable runtime. GitHub/Vercel statuses remain supplementary.
 - **Implementation result:** zero product slices; no new routes, APIs, components, services, provider adapters, DB objects or tests. The run is BLOCKED/FAILED, not a topology update or acceptance claim.
 - **Next topology work:** resume the current ordered queue once an executable runner/checkout is available; update this map only when actual source/schema/runtime changes are verified.
+
+## Outbound email acknowledgement contract — DEG-EMAIL-ACK-001
+
+| Surface | Canonical path | Contract / disposition |
+|---|---|---|
+| Admin email configuration | `src/pages/admin/settings/EmailSettings.tsx` → `ProviderRegistryPanel` | Existing central email capability configuration and Vault-backed provider lifecycle; no parallel registry introduced. |
+| Adapter | `supabase/functions/_shared/email-delivery-adapter.ts` | Provider-specific acknowledgement: Resend message ID; Postmark zero error code plus message ID; SendGrid HTTP 202 empty response or explicit positive body flag. Generic providers must configure `acceptance_path` and exact `acceptance_value`. |
+| Dispatch | `supabase/functions/dispatch-email/index.ts` | Calls `isEmailDeliveryAccepted` before reporting provider acceptance; an arbitrary 2xx object is not success. Existing suppression checks, server-side Vault credential resolution and uncertainty fail-closed behavior remain. |
+| Contract tests | `supabase/functions/_shared/email-delivery-adapter.test.ts` | Positive/negative provider acknowledgement, generic configured response path, malformed path, provider error and non-2xx cases added. Tests committed but not executed. |
+
+**Evidence:** exact-source read-back at `0d85959f6b660478512c1015dbee38026c70457a`; eight source assertions PASS; standalone behavior probe 12/12 PASS. TypeScript suite, authenticated dispatch, provider sandbox, webhook receipt and runtime delivery remain NOT TESTED. No DB object or provider binding changed; no live email was sent. This slice is PARTIALLY_IMPLEMENTED, not a production-send enablement.
