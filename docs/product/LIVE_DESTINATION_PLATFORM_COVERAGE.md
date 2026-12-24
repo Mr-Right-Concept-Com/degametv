@@ -83,6 +83,20 @@ The official Twitch API documents Get Users, Get Stream Key, Get Streams and tok
 
 The adapter supports per-operation HTTP method and query-parameter mappings so the same creator-token adapter can call these different API contracts without hardcoded provider branches.
 
+## Relay provider configuration
+
+The Admin Provider Registry now has a separate `live_relay` capability. This is deliberately distinct from each social destination's `live_destinations` binding:
+
+- Required relative HTTPS API operations: `start_relay`, `stop_relay`, `relay_status`.
+- Required settings: `relay_id_path`, `relay_status_path`, `relay_active_status_values`, `relay_stopped_status_values`.
+- Optional `relay_operation_methods` selects GET/POST/PUT/PATCH/DELETE per operation; defaults are POST start, DELETE stop and GET status.
+- The relay API credential is entered through Admin Provider Registry and stored in Vault.
+- The DeGame server passes the live HLS source URL and the selected destination's RTMP(S) ingest URL/stream key from Vault to the configured relay provider over HTTPS. Those credentials are never returned to the browser.
+- The relay provider must return a relay ID and a configured active status before DeGame marks a target as Relaying. Stop is accepted only after an explicitly configured stopped status is returned.
+- The current implementation expects the configured relay provider to pull the DeGame live playback HLS source and push to the destination RTMP(S) output. The relay provider must support that contract and must not log destination stream keys or source URLs.
+
+No relay provider has been configured or deployed by this source change. Until an administrator adds and health-checks a real relay service, the Studio Start Simulcast control remains disabled.
+
 ## Simulcast truth contract
 
 A selected destination is not a live destination. DeGame may display **Connected** only after OAuth identity is resolved and credentials are stored. It may display **Provisioned** only after the destination API confirms a destination/ingest resource. It may display **Relaying** only after the media relay returns a durable relay ID and health checks pass. It may display **Live** only after the destination platform or its trusted event callback confirms the broadcast is live. Any missing evidence must be displayed as pending, unavailable, or failed.
