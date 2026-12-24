@@ -10,7 +10,7 @@ ALTER TABLE public.service_provider_bindings
   ADD CONSTRAINT service_provider_bindings_capability_check
   CHECK (capability = ANY (ARRAY[
     'payments','identity','bank_verification','video_delivery','email','live_streaming',
-    'live_destinations','fx_rates','storage','cdn','drm','sms','push','geolocation',
+    'live_destinations','live_relay','fx_rates','storage','cdn','drm','sms','push','geolocation',
     'analytics','ai_text','ai_moderation','ai_embeddings','dns_resolution','domain_ssl',
     'media_storage','media_scanner','media_transcoder'
   ]::text[]));
@@ -24,7 +24,7 @@ AS $function$
 declare v_actor uuid:=auth.uid();v_version integer;v_ref uuid;
 begin
  if v_actor is null or not public.has_role(v_actor,'super_admin'::public.app_role) then raise exception 'forbidden' using errcode='42501';end if;
- if p_capability not in ('payments','identity','bank_verification','video_delivery','email','live_streaming','live_destinations','fx_rates','storage','cdn','drm','sms','push','geolocation','analytics','ai_text','ai_moderation','ai_embeddings','dns_resolution','domain_ssl','media_storage','media_scanner','media_transcoder')
+ if p_capability not in ('payments','identity','bank_verification','video_delivery','email','live_streaming','live_destinations','live_relay','fx_rates','storage','cdn','drm','sms','push','geolocation','analytics','ai_text','ai_moderation','ai_embeddings','dns_resolution','domain_ssl','media_storage','media_scanner','media_transcoder')
    or p_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$'
    or p_secret_kind not in ('test_credential','live_credential','test_webhook','live_webhook')
    or p_secret is null or length(p_secret)<8 then raise exception 'invalid_provider_secret_rotation' using errcode='22023';end if;
@@ -58,7 +58,7 @@ AS $function$
 declare v_actor uuid:=auth.uid();v_id uuid;v_test_credential uuid;v_live_credential uuid;v_test_webhook uuid;v_live_webhook uuid;v_legacy_credential uuid;v_legacy_webhook uuid;
 begin
  if v_actor is null or not public.has_role(v_actor,'super_admin'::public.app_role) then raise exception 'forbidden' using errcode='42501';end if;
- if p_capability not in ('payments','identity','bank_verification','video_delivery','email','live_streaming','live_destinations','fx_rates','storage','cdn','drm','sms','push','geolocation','analytics','ai_text','ai_moderation','ai_embeddings','dns_resolution','domain_ssl','media_storage','media_scanner','media_transcoder') then raise exception 'invalid_capability';end if;
+ if p_capability not in ('payments','identity','bank_verification','video_delivery','email','live_streaming','live_destinations','live_relay','fx_rates','storage','cdn','drm','sms','push','geolocation','analytics','ai_text','ai_moderation','ai_embeddings','dns_resolution','domain_ssl','media_storage','media_scanner','media_transcoder') then raise exception 'invalid_capability';end if;
  if p_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$' then raise exception 'invalid_provider_key';end if;
  if jsonb_typeof(coalesce(p_endpoints,'{}'::jsonb))<>'object' or jsonb_typeof(coalesce(p_settings,'{}'::jsonb))<>'object' then raise exception 'invalid_provider_configuration';end if;
  if p_base_url is not null and (p_base_url !~ '^https://' or p_base_url ~* '^https://[^/]*@') then raise exception 'provider_base_url_must_be_https';end if;
