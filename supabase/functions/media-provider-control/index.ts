@@ -2,6 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import type { TypedSupabaseClient } from "../_shared/supabase.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { z } from "npm:zod@3";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("create_upload"),fileName:z.string().trim().min(1).max(240),contentType:z.string().min(1).max(120),sizeBytes:z.number().int().positive().max(20*1024*1024*1024),contentId:z.string().uuid().optional()}),
  z.object({action:z.literal("create_live"),screeningId:z.string().uuid(),title:z.string().trim().min(2).max(180),description:z.string().max(2000).optional(),scheduledStart:z.string().datetime({offset:true}).optional(),recordingEnabled:z.boolean().default(true),idempotencyKey:z.string().uuid()}),
@@ -50,11 +52,20 @@ Deno.serve(async req=>{
  const p=parsed.data;
  if(p.action==="create_live"&&!await featureEnabled(db,"creator.live",user.id))return json({error:"Live creation is currently unavailable for this release cohort."},403);
  if(p.action==="create_live")return json({error:"The first-party DeGame Live media plane is not yet deployed. External live-provider provisioning is disabled."},503);
- const capability=p.action==="create_live"||p.action==="stop_live"?"live_streaming":"video_delivery";
- const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:capability});
- if(providerError||!Array.isArray(providers))return json({error:"Media provider registry is unavailable."},503);
+ const allowTestProviders=allowsTestPaymentProviders({
+  runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl:url,
+  canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+ });
  let provider:MediaProvider|null=null;
- const providerCandidates:unknown[]=providers;
+ let providerCandidates:unknown[]=[];
+ if(p.action==="create_upload"){
+  const {data:providerRows,error:providerError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"video_delivery"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+  const routedProviders=!providerError&&Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"video_delivery",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+  if(providerError||!routedProviders.length)return json({error:"No healthy video delivery provider is configured."},503);
+  providerCandidates=routedProviders;
+ }
  const operation=p.action==="create_upload"?"upload_create":p.action==="create_live"?"live_create":"live_stop";
  try{
   if(p.action==="stop_live"){
