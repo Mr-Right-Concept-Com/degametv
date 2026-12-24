@@ -99,6 +99,17 @@ jobs:
         continue-on-error: true
         run: npm run test:start:smoke
 
+      - name: Install Chromium for 17-screen browser journeys
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npx playwright install --with-deps chromium
+
+      - name: 17-screen route and unified creation E2E
+        id: screen_e2e
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npm run test:e2e:17
+
       - name: Enforce all verification outcomes
         if: always()
         env:
@@ -114,6 +125,7 @@ jobs:
           LIVE_DESTINATIONS: ${{ steps.live_destinations.outcome }}
           BUILD: ${{ steps.build.outcome }}
           WORKER_SMOKE: ${{ steps.worker_smoke.outcome }}
+          SCREEN_E2E: ${{ steps.screen_e2e.outcome }}
         run: |
           printf '%-22s %s\n' \
             "lint" "$LINT" \
@@ -127,11 +139,12 @@ jobs:
             "live-stop" "$LIVE_STOP" \
             "live-destinations" "$LIVE_DESTINATIONS" \
             "build" "$BUILD" \
-            "worker-smoke" "$WORKER_SMOKE"
+            "worker-smoke" "$WORKER_SMOKE" \\
+            "17-screen-e2e" "$SCREEN_E2E"
 
           for outcome in "$LINT" "$TYPECHECK" "$LIVE_CONTRACTS" "$LIVE_P2" \
             "$LIVE_ATTESTATION" "$LIVE_P4" "$PROVIDER_FABRIC" \
-            "$PROVIDER_WEBHOOK" "$LIVE_STOP" "$LIVE_DESTINATIONS" "$BUILD" "$WORKER_SMOKE"; do
+            "$PROVIDER_WEBHOOK" "$LIVE_STOP" "$LIVE_DESTINATIONS" "$BUILD" "$WORKER_SMOKE" "$SCREEN_E2E"; do
             if [ "$outcome" != "success" ]; then
               echo "One or more required source verification gates did not pass."
               exit 1
