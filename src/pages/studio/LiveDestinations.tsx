@@ -50,9 +50,9 @@ export default function LiveDestinations() {
   const disconnect = async (connection: DestinationConnection) => {
     if (!window.confirm(`Disconnect ${connection.external_account_name || connection.provider_key}? External publishing to this account will stop.`)) return;
     setBusy(connection.id);
-    const result = await invokeFn<{ disconnected: boolean }>("live-destination-oauth", { action: "disconnect", connectionId: connection.id });
+    const result = await invokeFn<{ disconnected: boolean; warning?: string }>("live-destination-oauth", { action: "disconnect", connectionId: connection.id });
     if (!result.ok) toast.error(result.error ?? "Could not disconnect destination.");
-    else { toast.success("Destination disconnected and credentials retired."); await load(); }
+    else { if (result.data?.warning) toast.warning(result.data.warning); else toast.success("Destination disconnected and credentials retired."); await load(); }
     setBusy(null);
   };
 
@@ -71,7 +71,7 @@ export default function LiveDestinations() {
             : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {catalog.providers.map(provider => <div key={provider.providerKey} className="flex flex-col justify-between gap-4 rounded-xl border p-4">
                 <div className="space-y-2"><div className="flex items-center justify-between gap-2"><h3 className="font-medium">{provider.label}</h3><Badge variant={connectedByProvider.has(provider.providerKey) ? "default" : "secondary"}>{connectedByProvider.has(provider.providerKey) ? "Connected" : "Not connected"}</Badge></div><p className="text-xs text-muted-foreground">{provider.connectionMode === "oauth2" ? "Secure OAuth authorization" : "Administrator-managed connection"}</p></div>
-                <Button size="sm" onClick={() => void connect(provider.providerKey)} disabled={busy !== null || connectedByProvider.has(provider.providerKey)}><Link2 className="mr-2 h-4 w-4" />{connectedByProvider.has(provider.providerKey) ? "Account connected" : "Connect account"}</Button>
+                <Button size="sm" onClick={() => void connect(provider.providerKey)} disabled={busy !== null}><Link2 className="mr-2 h-4 w-4" />{connectedByProvider.has(provider.providerKey) ? "Connect another account" : "Connect account"}</Button>
               </div>)}
             </div>}
         </CardContent>
