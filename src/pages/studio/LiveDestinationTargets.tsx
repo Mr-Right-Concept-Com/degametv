@@ -10,12 +10,12 @@ import { Activity, Radio, RefreshCw, Trash2, UploadCloud } from "lucide-react";
 
 type Connection = { id: string; provider_key: string; external_account_id: string; external_account_name: string | null; connection_status: string };
 type Session = { id: string; title: string; lifecycle_state: string };
-type Target = { id: string; session_id: string; connection_id: string; provider_key: string; external_destination_id: string; provider_status: string | null; target_status: string; last_verified_at: string | null };
-type Catalog = { providers: Array<{ providerKey: string; label: string; connectionMode: string }>; connections: Connection[]; sessions: Session[]; targets: Target[] };
+type Target = { id: string; session_id: string; connection_id: string; provider_key: string; external_destination_id: string; provider_status: string | null; target_status: string; relay_id: string | null; relay_provider_key: string | null; last_verified_at: string | null };
+type Catalog = { providers: Array<{ providerKey: string; label: string; connectionMode: string }>; connections: Connection[]; sessions: Session[]; targets: Target[]; relayReady: boolean };
 
 export default function LiveDestinationTargets() {
   usePageTitle("Live Destination Setup — Studio");
-  const [data, setData] = useState<Catalog>({ providers: [], connections: [], sessions: [], targets: [] });
+  const [data, setData] = useState<Catalog>({ providers: [], connections: [], sessions: [], targets: [], relayReady: false });
   const [sessionId, setSessionId] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,8 +49,25 @@ export default function LiveDestinationTargets() {
     setBusy(null);
   };
 
+  const relayOperate = async (target: Target, action: "start-relay" | "stop-relay" | "relay-status") => {
+    setBusy(target.id + ":" + action);
+    const result = await invokeFn<{ relay: { relayId: string; status: string; providerKey: string; targetStatus?: string } }>("live-destination-oauth", {
+      action, targetId: target.id, sessionId,
+      ...(action === "start-relay" ? { mode: "FULL_MIRROR" as const } : {}),
+    });
+    if (!result.ok) toast.error(result.error ?? "The relay provider did not confirm the operation.");
+    else {
+      toast.success(action === "start-relay" ? "Simulcast relay confirmed by the configured relay provider."
+        : action === "stop-relay" ? "Relay stop confirmed by the configured relay provider."
+        : `Relay status confirmed: ${result.data?.relay.status ?? "unknown"}`);
+      await load();
+    }
+    setBusy(null);
+  };
+
   const selectedSession = data.sessions.find(row => row.id === sessionId);
   const activeTargets = data.targets.filter(row => row.session_id === sessionId && row.target_status !== "ended");
+  const sessionIsLive = selectedSession?.lifecycle_state === "LIVE_OPEN" || selectedSession?.lifecycle_state === "LIVE_GATED";
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-xl font-semibold">Destination setup</h2><p className="text-sm text-muted-foreground">Provision and verify platform destinations for a creator-owned live session.</p></div>
@@ -82,11 +99,17 @@ export default function LiveDestinationTargets() {
           const account = data.connections.find(row => row.id === target.connection_id);
           return <div key={target.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
             <div className="min-w-0"><p className="font-medium">{account?.external_account_name || target.provider_key}</p><p className="text-xs text-muted-foreground">Platform destination: {target.external_destination_id}</p><div className="mt-2 flex flex-wrap gap-2"><Badge variant="secondary">{target.target_status}</Badge>{target.provider_status && <Badge variant="outline">Provider: {target.provider_status}</Badge>}</div></div>
-            <div className="flex gap-2"><Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void operate(target.connection_id, "destination_status")}><Activity className="mr-1 h-4 w-4" />Check</Button><Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => void operate(target.connection_id, "delete_destination")}><Trash2 className="mr-1 h-4 w-4" />Remove</Button></div>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void operate(target.connection_id, "destination_status")}><Activity className="mr-1 h-4 w-4" />Check platform</Button>
+              {target.relay_id
+                ? <><Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void relayOperate(target, "relay-status")}><Activity className="mr-1 h-4 w-4" />Check relay</Button><Button size="sm" variant="destructive" disabled={busy !== null} onClick={() => void relayOperate(target, "stop-relay")}><Radio className="mr-1 h-4 w-4" />Stop relay</Button></>
+                : <Button size="sm" disabled={busy !== null || !data.relayReady || !sessionIsLive || target.target_status !== "provisioned"} onClick={() => void relayOperate(target, "start-relay")}><Radio className="mr-1 h-4 w-4" />Start simulcast</Button>}
+              <Button size="sm" variant="destructive" disabled={busy !== null || !!target.relay_id} onClick={() => void operate(target.connection_id, "delete_destination")}><Trash2 className="mr-1 h-4 w-4" />Remove</Button>
+            </div>
           </div>;
         })}
       </CardContent>
     </Card>
-    <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">Provisioned is not Relaying or Live. Simulcast activation remains disabled until a deployed media relay accepts the DeGame source, returns a relay ID, and passes destination-side health/status confirmation.</p>
+    <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">{data.relayReady ? "Simulcast can start only while the DeGame media source is confirmed live. The configured relay service must return a relay ID and an explicitly configured active status. Destination platform Live status is verified separately." : "No healthy live simulcast relay provider is configured. Add one under Admin → Provider Registry → Simulcast relay; DeGame will not claim simulcast is active without relay and destination confirmation."}</p>
   </div>;
 }
