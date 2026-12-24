@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
       .select("provider_key,base_url,endpoints,settings,enabled,removed_at").eq("capability", "live_destinations")
       .eq("provider_key", connection.provider_key).eq("enabled", true).is("removed_at", null).maybeSingle();
     if (!binding || typeof binding.base_url !== "string") return json({ error: "Destination provider is not enabled." }, 503);
-    const { data: target } = await service.from("live_destination_session_targets").select("id,external_destination_id")
+    const { data: target } = await service.from("live_destination_session_targets").select("id,external_destination_id,relay_id")
       .eq("user_id", user.id).eq("session_id", session.id).eq("connection_id", body.connectionId).maybeSingle();
     if (operation !== "create_destination" && !target) return json({ error: "This session has no provisioned destination for the selected account." }, 404);
     if (operation === "delete_destination" && target?.relay_id) return json({ error: "Stop the active simulcast relay before removing this destination." }, 409);
