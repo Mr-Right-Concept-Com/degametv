@@ -228,7 +228,7 @@ function CreatorStorefrontRoute() {
                   : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{publishedContent.map((item) => <Link key={item.id} to="/content/$id" params={{ id: item.id }} className="group overflow-hidden rounded-xl border transition-colors hover:border-primary/50">
                     {item.poster_url ? <img src={item.poster_url} alt="" loading="lazy" className="aspect-video w-full object-cover" /> : <div className="aspect-video bg-muted" aria-hidden="true" />}
                     <div className="p-3"><p className="font-medium group-hover:text-primary">{item.title}</p><p className="mt-1 text-xs capitalize text-muted-foreground">{item.type?.replaceAll("_", " ") ?? "Published content"}{item.duration ? " · " + item.duration + " min" : ""}</p>{item.description && <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{item.description}</p>}</div>
-                  </a>)}</div>}
+                  </Link>)}</div>}
               </section>
               <section className="rounded-xl border p-4"><h2 className="font-medium">Community</h2><p className="mt-1 text-sm text-muted-foreground">Follow this Page to keep it in your DeGame audience list.</p></section>
             </div>}
