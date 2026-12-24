@@ -25,7 +25,7 @@
     "test:provider-fabric": "tsx --test supabase/functions/_shared/service-provider-fabric.test.ts supabase/functions/_shared/email-delivery-adapter.test.ts supabase/functions/_shared/providers/runtime.test.ts supabase/functions/_shared/provider-webhook.test.ts supabase/functions/_shared/provider-event-handlers.test.ts supabase/functions/_shared/email-suppression.test.ts",
     "test:provider-webhook": "tsx --test supabase/functions/_shared/provider-webhook.test.ts",
     "test:live-stop": "tsx --test supabase/functions/_shared/live-stream-stop-lookup.test.ts",
-    "test:live-destinations": "tsx --test supabase/functions/_shared/live-destination-oauth.test.ts supabase/functions/_shared/live-destination-adapter.test.ts supabase/functions/_shared/live-destination-user-adapter.test.ts supabase/functions/_shared/live-destination-user-adapter.secret.test.ts tests/unit/live-destination-connection.contract.test.ts"
+    "test:live-destinations": "tsx --test supabase/functions/_shared/live-destination-oauth.test.ts supabase/functions/_shared/live-destination-adapter.test.ts supabase/functions/_shared/live-destination-user-adapter.test.ts supabase/functions/_shared/live-destination-user-adapter.secret.test.ts supabase/functions/_shared/live-destination-user-adapter.mapping.test.ts tests/unit/live-destination-connection.contract.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
