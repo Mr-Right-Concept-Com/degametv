@@ -1,0 +1,151 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { defaultCorsHeaders } from "../_shared/cors.ts";
+import {
+  buildOAuthAuthorizationUrl, createOAuthChallenge, createOAuthState, createOAuthVerifier,
+  exchangeOAuthCode, revokeOAuthToken, type OAuthProviderConfig,
+} from "../_shared/live-destination-oauth.ts";
+import { readPath } from "../_shared/providers/runtime.ts";
+
+const cors = { ...defaultCorsHeaders, "Content-Type": "application/json" };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
+const safeUrl = (value: unknown): value is string => {
+  if (typeof value !== "string") return false;
+  try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password && !url.hash; }
+  catch { return false; }
+};
+const sha256 = async (value: string) => {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  return [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+};
+const providerConfig = (settings: Record<string, unknown>): OAuthProviderConfig => {
+  if (!safeUrl(settings.oauth_authorization_url) || !safeUrl(settings.oauth_token_url)
+    || !safeUrl(settings.oauth_redirect_uri) || typeof settings.oauth_client_id !== "string"
+    || !Array.isArray(settings.oauth_scopes) || settings.oauth_scopes.length === 0
+    || !["client_secret_post", "client_secret_basic"].includes(String(settings.oauth_token_auth_method))) throw new Error("LIVE_DESTINATION_OAUTH_NOT_CONFIGURED");
+  return {
+    authorization_url: settings.oauth_authorization_url, token_url: settings.oauth_token_url,
+    redirect_uri: settings.oauth_redirect_uri, client_id: settings.oauth_client_id,
+    scopes: settings.oauth_scopes.filter((scope): scope is string => typeof scope === "string"),
+    token_auth_method: settings.oauth_token_auth_method as OAuthProviderConfig["token_auth_method"],
+    ...(safeUrl(settings.oauth_revoke_url) ? { revoke_url: settings.oauth_revoke_url } : {}),
+  };
+};
+const headersForIdentity = (settings: Record<string, unknown>) => {
+  const result: Record<string, string> = { Accept: "application/json" };
+  const configured = settings.oauth_identity_headers;
+  if (configured && typeof configured === "object" && !Array.isArray(configured)) {
+    for (const [key, value] of Object.entries(configured as Record<string, unknown>)) {
+      if (!/^[A-Za-z0-9-]{1,64}$/.test(key) || typeof value !== "string" || /[\r\n]/.test(value)) throw new Error("LIVE_DESTINATION_IDENTITY_HEADERS_INVALID");
+      result[key] = value;
+    }
+  }
+  return result;
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY"), serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anon || !serviceKey) return json({ error: "Live destination OAuth is unavailable." }, 503);
+  const service = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  if (req.method === "GET") {
+    const incoming = new URL(req.url), state = incoming.searchParams.get("state") ?? "", code = incoming.searchParams.get("code") ?? "";
+    if (!state || !code || incoming.searchParams.has("error")) return json({ error: "External authorization was cancelled or invalid." }, 400);
+    const consumed = await service.rpc("consume_live_destination_oauth_state", { p_state_hash: await sha256(state) });
+    const stateRow = Array.isArray(consumed.data) ? consumed.data[0] : null;
+    if (consumed.error || !stateRow || typeof stateRow.user_id !== "string" || typeof stateRow.provider_key !== "string"
+      || typeof stateRow.verifier !== "string" || typeof stateRow.redirect_uri !== "string") return json({ error: "OAuth state expired or already used." }, 400);
+    const { data: binding, error: bindingError } = await service.from("service_provider_bindings").select("settings")
+      .eq("capability", "live_destinations").eq("provider_key", stateRow.provider_key).eq("enabled", true).is("removed_at", null).maybeSingle();
+    if (bindingError || !binding) return json({ error: "Destination provider is no longer available." }, 503);
+    const settings = binding.settings as Record<string, unknown>;
+    try {
+      const config = providerConfig(settings);
+      if (config.redirect_uri !== stateRow.redirect_uri || !safeUrl(settings.oauth_identity_url)
+        || typeof settings.oauth_identity_id_path !== "string" || !settings.oauth_identity_id_path.trim()) throw new Error("LIVE_DESTINATION_IDENTITY_NOT_CONFIGURED");
+      const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: stateRow.provider_key });
+      const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
+      if (secretResult.error || typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
+      const tokens = await exchangeOAuthCode(config, { code, verifier: stateRow.verifier, clientSecret });
+      const identityResponse = await fetch(settings.oauth_identity_url, {
+        method: "GET", headers: { ...headersForIdentity(settings), Authorization: "Bearer " + tokens.access_token },
+        redirect: "error", signal: AbortSignal.timeout(12000),
+      });
+      const identity: unknown = await identityResponse.json().catch(() => null);
+      if (!identityResponse.ok) throw new Error("LIVE_DESTINATION_IDENTITY_LOOKUP_FAILED");
+      const externalId = readPath(identity, settings.oauth_identity_id_path);
+      const externalName = typeof settings.oauth_identity_name_path === "string" ? readPath(identity, settings.oauth_identity_name_path) : null;
+      if (typeof externalId !== "string" && typeof externalId !== "number") throw new Error("LIVE_DESTINATION_IDENTITY_RESPONSE_INVALID");
+      const saved = await service.rpc("save_live_destination_connection", {
+        p_user_id: stateRow.user_id, p_provider_key: stateRow.provider_key, p_external_account_id: String(externalId),
+        p_external_account_name: typeof externalName === "string" ? externalName.slice(0, 256) : null,
+        p_scopes: typeof tokens.scope === "string" ? tokens.scope.split(/\s+/).filter(Boolean) : config.scopes,
+        p_access_token: tokens.access_token, p_refresh_token: tokens.refresh_token ?? null, p_token_type: tokens.token_type,
+        p_expires_at: typeof tokens.expires_in === "number" ? new Date(Date.now() + tokens.expires_in * 1000).toISOString() : null,
+      });
+      if (saved.error) throw new Error("LIVE_DESTINATION_CONNECTION_SAVE_FAILED");
+      if (typeof settings.oauth_success_redirect_url === "string" && safeUrl(settings.oauth_success_redirect_url)) {
+        const target = new URL(settings.oauth_success_redirect_url); target.searchParams.set("destination", stateRow.provider_key); target.searchParams.set("connected", "1");
+        return Response.redirect(target.toString(), 303);
+      }
+      return json({ connected: true, provider: stateRow.provider_key });
+    } catch (error) {
+      if (typeof settings.oauth_error_redirect_url === "string" && safeUrl(settings.oauth_error_redirect_url)) {
+        const target = new URL(settings.oauth_error_redirect_url); target.searchParams.set("destination", stateRow.provider_key); target.searchParams.set("connected", "0");
+        return Response.redirect(target.toString(), 303);
+      }
+      return json({ error: error instanceof Error ? error.message : "Destination connection failed." }, 400);
+    }
+  }
+
+  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const authorization = req.headers.get("Authorization");
+  if (!authorization?.startsWith("Bearer ")) return json({ error: "Authentication required." }, 401);
+  const caller = createClient(url, anon, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: { user }, error: authError } = await caller.auth.getUser();
+  if (authError || !user) return json({ error: "Authentication required." }, 401);
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body || typeof body.action !== "string") return json({ error: "Invalid request." }, 400);
+
+  if (body.action === "start") {
+    if (typeof body.providerKey !== "string" || !/^[a-z][a-z0-9_-]{1,63}$/.test(body.providerKey)) return json({ error: "Invalid destination provider." }, 400);
+    const { data: binding, error } = await service.from("service_provider_bindings").select("settings")
+      .eq("capability", "live_destinations").eq("provider_key", body.providerKey).eq("enabled", true).is("removed_at", null).maybeSingle();
+    if (error || !binding) return json({ error: "This destination is not configured by the platform administrator." }, 404);
+    try {
+      const settings = binding.settings as Record<string, unknown>, config = providerConfig(settings);
+      if (!safeUrl(settings.oauth_identity_url) || typeof settings.oauth_identity_id_path !== "string" || !settings.oauth_identity_id_path.trim()) throw new Error("LIVE_DESTINATION_IDENTITY_NOT_CONFIGURED");
+      const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: body.providerKey });
+      const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
+      if (secretResult.error || typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
+      const state = createOAuthState(), verifier = createOAuthVerifier(), challenge = await createOAuthChallenge(verifier);
+      const persisted = await service.rpc("create_live_destination_oauth_state", {
+        p_state_hash: await sha256(state), p_user_id: user.id, p_provider_key: body.providerKey, p_verifier: verifier, p_redirect_uri: config.redirect_uri,
+      });
+      if (persisted.error) throw new Error("LIVE_DESTINATION_STATE_PERSIST_FAILED");
+      return json({ authorizationUrl: buildOAuthAuthorizationUrl(config, { state, codeChallenge: challenge }) });
+    } catch (error) { return json({ error: error instanceof Error ? error.message : "Destination authorization could not start." }, 503); }
+  }
+
+  if (body.action === "disconnect") {
+    if (typeof body.connectionId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.connectionId)) return json({ error: "Invalid connection." }, 400);
+    const secrets = await service.rpc("get_live_destination_connection_secrets", { p_connection_id: body.connectionId, p_user_id: user.id });
+    const row = Array.isArray(secrets.data) ? secrets.data[0] : null;
+    if (secrets.error || !row || typeof row.provider_key !== "string" || typeof row.access_token !== "string") return json({ error: "Connection not found or already disconnected." }, 404);
+    const { data: binding } = await service.from("service_provider_bindings").select("settings")
+      .eq("capability", "live_destinations").eq("provider_key", row.provider_key).eq("enabled", true).maybeSingle();
+    const settings = (binding?.settings ?? {}) as Record<string, unknown>;
+    try {
+      const config = providerConfig(settings);
+      if (!config.revoke_url) return json({ error: "Provider revocation is not configured; connection was left unchanged." }, 409);
+      const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: row.provider_key });
+      const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
+      if (typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
+      await revokeOAuthToken(config, { token: typeof row.refresh_token === "string" && row.refresh_token ? row.refresh_token : row.access_token, clientSecret });
+      const disconnected = await service.rpc("disconnect_live_destination_connection", { p_connection_id: body.connectionId, p_user_id: user.id });
+      if (disconnected.error || disconnected.data !== true) throw new Error("LIVE_DESTINATION_DISCONNECT_FAILED");
+      return json({ disconnected: true });
+    } catch (error) { return json({ error: error instanceof Error ? error.message : "Destination disconnect failed." }, 502); }
+  }
+  return json({ error: "Unsupported action." }, 400);
+});
