@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
             try{result=raw?JSON.parse(raw) as Record<string,unknown>:null;}catch{result=null;}
             if(isEmailDeliveryAccepted(deliveryRequest.adapter,result,providerSettings,response.status)){
               providerAccepted=true;
-              const normalized=parseEmailDeliveryResponse(deliveryRequest.adapter,result);
+              const normalized=parseEmailDeliveryResponse(deliveryRequest.adapter,result,providerSettings);
               providerMessageId=normalized.providerMessageId;
               await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:new Date().toISOString(),health_error:null})
                 .eq("capability","email").eq("provider_key",config.provider_key);
