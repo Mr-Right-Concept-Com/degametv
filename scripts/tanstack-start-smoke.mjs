@@ -2,7 +2,13 @@ import { spawn } from "node:child_process";
 
 const port = Number(process.env.SMOKE_PORT ?? 4173);
 const origin = `http://127.0.0.1:${port}`;
-const child = spawn(process.execPath, ["dist/server/index.mjs"], {
+// TanStack Start is built for the Cloudflare Worker runtime. Starting its
+// server bundle directly with Node fails on cloudflare: imports; smoke it
+// through Wrangler's local Worker runtime, matching the preview command.
+const child = spawn("npx", [
+  "wrangler", "dev", "--config", "dist/server/wrangler.json",
+  "--ip", "127.0.0.1", "--port", String(port),
+], {
   env: {
     ...process.env,
     HOST: "127.0.0.1",
@@ -11,16 +17,27 @@ const child = spawn(process.execPath, ["dist/server/index.mjs"], {
     VITE_SUPABASE_PUBLISHABLE_KEY: process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "smoke-test-publishable-key",
     VITE_SUPABASE_PROJECT_ID: process.env.VITE_SUPABASE_PROJECT_ID ?? "smoke-test",
   },
-  stdio: "ignore",
+  stdio: ["ignore", "pipe", "pipe"],
 });
+const serverOutput = [];
+const captureServerOutput = (stream) => stream.on("data", (chunk) => {
+  serverOutput.push(chunk.toString());
+  while (serverOutput.join("").length > 8000) serverOutput.shift();
+});
+captureServerOutput(child.stdout);
+captureServerOutput(child.stderr);
+let spawnError = null;
+child.on("error", (error) => { spawnError = error; });
+const serverOutputTail = () => serverOutput.join("").slice(-8000).trim();
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 try {
   let ready = false;
   for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (spawnError) throw new Error(`Nitro server failed to spawn: ${spawnError.message}`);
     if (child.exitCode !== null) {
-      throw new Error(`Nitro server exited before becoming ready (code ${child.exitCode}).`);
+      throw new Error(`Nitro server exited before becoming ready (code ${child.exitCode}).\n${serverOutputTail()}`);
     }
     try {
       const response = await fetch(origin);
