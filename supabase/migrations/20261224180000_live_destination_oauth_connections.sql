@@ -226,6 +226,8 @@ CREATE TABLE IF NOT EXISTS public.live_destination_session_targets (
   external_destination_id text NOT NULL,
   ingest_url_secret_ref uuid,
   stream_key_secret_ref uuid,
+  relay_id text,
+  relay_provider_key text,
   provider_status text,
   target_status text NOT NULL DEFAULT 'provisioned'
     CHECK (target_status IN ('provisioned','relay_pending','relaying','live','ended','error')),
@@ -353,3 +355,46 @@ GRANT EXECUTE ON FUNCTION public.list_my_live_destination_session_targets(uuid) 
 GRANT EXECUTE ON FUNCTION public.update_live_destination_session_target(uuid,uuid,text,text) TO service_role;
 REVOKE ALL ON FUNCTION public.get_live_destination_session_target_secrets(uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.get_live_destination_session_target_secrets(uuid) TO service_role;
+
+
+CREATE OR REPLACE FUNCTION public.get_live_relay_provider_secrets(p_provider_key text)
+RETURNS TABLE(relay_credential text)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path TO 'public','vault','pg_temp'
+AS $$
+  SELECT d.decrypted_secret
+  FROM public.service_provider_bindings b
+  JOIN vault.decrypted_secrets d ON d.id=b.credential_secret_ref
+  WHERE b.capability='live_relay' AND b.provider_key=p_provider_key
+    AND b.enabled AND b.removed_at IS NULL
+  LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.set_live_destination_relay_state(
+  p_target_id uuid,p_user_id uuid,p_relay_id text,p_relay_provider_key text,
+  p_target_status text,p_provider_status text
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public','pg_temp'
+AS $$
+BEGIN
+  IF auth.role() <> 'service_role' THEN RAISE EXCEPTION 'service_role_required' USING errcode='42501'; END IF;
+  IF p_target_status NOT IN ('provisioned','relaying','live','error','ended') THEN
+    RAISE EXCEPTION 'invalid_destination_relay_status' USING errcode='22023';
+  END IF;
+  IF p_target_status IN ('relaying','live') AND (nullif(trim(p_relay_id),'') IS NULL OR p_relay_provider_key !~ '^[a-z][a-z0-9_-]{1,63}$') THEN
+    RAISE EXCEPTION 'relay_identity_required' USING errcode='22023';
+  END IF;
+  UPDATE public.live_destination_session_targets SET
+    relay_id=CASE WHEN p_target_status IN ('relaying','live') THEN p_relay_id ELSE NULL END,
+    relay_provider_key=CASE WHEN p_target_status IN ('relaying','live') THEN p_relay_provider_key ELSE NULL END,
+    target_status=p_target_status,provider_status=p_provider_status,last_verified_at=now(),updated_at=now()
+  WHERE id=p_target_id AND user_id=p_user_id;
+  RETURN FOUND;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.get_live_relay_provider_secrets(text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.get_live_relay_provider_secrets(text) TO service_role;
+REVOKE ALL ON FUNCTION public.set_live_destination_relay_state(uuid,uuid,text,text,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.set_live_destination_relay_state(uuid,uuid,text,text,text,text) TO service_role;
