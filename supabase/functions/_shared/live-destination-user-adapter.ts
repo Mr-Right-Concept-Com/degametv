@@ -92,14 +92,27 @@ export async function executeCreatorDestinationOperation(
       headers[key] = value;
     }
   }
-  const payload = {
+  const canonicalPayload: Record<string, string> = {
     ...(request.externalDestinationId ? { externalDestinationId: request.externalDestinationId } : {}),
     ...(request.externalAccountId ? { externalAccountId: request.externalAccountId } : {}),
-    ...(request.streamId ? { stream_id: request.streamId } : {}),
+    ...(request.streamId ? { streamId: request.streamId } : {}),
     ...(request.title ? { title: request.title.slice(0, 180) } : {}),
     ...(request.description ? { description: request.description.slice(0, 2000) } : {}),
     ...(request.visibility ? { visibility: request.visibility } : {}),
   };
+  const defaultFields: Record<string, string> = {
+    externalDestinationId: "external_destination_id", externalAccountId: "external_account_id",
+    streamId: "stream_id", title: "title", description: "description", visibility: "visibility",
+  };
+  const configuredMapping = provider.settings.destination_request_mapping;
+  const payload: Record<string, string> = {};
+  for (const [key, value] of Object.entries(canonicalPayload)) {
+    const configuredField = configuredMapping && typeof configuredMapping === "object" && !Array.isArray(configuredMapping)
+      ? (configuredMapping as Record<string, unknown>)[key] : undefined;
+    const field = configuredField === undefined ? defaultFields[key] : configuredField;
+    if (typeof field !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(field)) throw new Error("DESTINATION_REQUEST_MAPPING_INVALID");
+    payload[field] = value;
+  }
   if (method === "GET") {
     const mapping = provider.settings.destination_query_mapping;
     if (mapping && typeof mapping === "object" && !Array.isArray(mapping)) {
