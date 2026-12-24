@@ -1,0 +1,133 @@
+name: DeGame Source Verification
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: degame-source-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Static, contract and Worker smoke gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      CI: "true"
+      VITE_SUPABASE_URL: https://smoke-test.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: smoke-test-publishable-key
+      VITE_SUPABASE_PROJECT_ID: smoke-test
+
+    steps:
+      - name: Checkout main commit
+        uses: actions/checkout@v4
+
+      - name: Set up supported Node and npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Align npm with repository package manager
+        run: npm install --global npm@10.9.4
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: ESLint
+        id: lint
+        continue-on-error: true
+        run: npm run lint
+
+      - name: TypeScript
+        id: typecheck
+        continue-on-error: true
+        run: npm run typecheck
+
+      - name: Live contract tests
+        id: live_contracts
+        continue-on-error: true
+        run: npm run test:live-contracts
+
+      - name: Live broadcast contract tests
+        id: live_p2
+        continue-on-error: true
+        run: npm run test:live-p2
+
+      - name: Live SFU attestation tests
+        id: live_attestation
+        continue-on-error: true
+        run: npm run test:live-attestation
+
+      - name: Live signaling and invite tests
+        id: live_p4
+        continue-on-error: true
+        run: npm run test:live-p4
+
+      - name: Provider fabric tests
+        id: provider_fabric
+        continue-on-error: true
+        run: npm run test:provider-fabric
+
+      - name: Provider webhook tests
+        id: provider_webhook
+        continue-on-error: true
+        run: npm run test:provider-webhook
+
+      - name: Live stop contract tests
+        id: live_stop
+        continue-on-error: true
+        run: npm run test:live-stop
+
+      - name: Production build
+        id: build
+        continue-on-error: true
+        run: npm run build
+
+      - name: Cloudflare Worker SSR and route smoke
+        id: worker_smoke
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npm run test:start:smoke
+
+      - name: Enforce all verification outcomes
+        if: always()
+        env:
+          LINT: ${{ steps.lint.outcome }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          LIVE_CONTRACTS: ${{ steps.live_contracts.outcome }}
+          LIVE_P2: ${{ steps.live_p2.outcome }}
+          LIVE_ATTESTATION: ${{ steps.live_attestation.outcome }}
+          LIVE_P4: ${{ steps.live_p4.outcome }}
+          PROVIDER_FABRIC: ${{ steps.provider_fabric.outcome }}
+          PROVIDER_WEBHOOK: ${{ steps.provider_webhook.outcome }}
+          LIVE_STOP: ${{ steps.live_stop.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          WORKER_SMOKE: ${{ steps.worker_smoke.outcome }}
+        run: |
+          printf '%-22s %s\n' \
+            "lint" "$LINT" \
+            "typecheck" "$TYPECHECK" \
+            "live-contracts" "$LIVE_CONTRACTS" \
+            "live-p2" "$LIVE_P2" \
+            "live-attestation" "$LIVE_ATTESTATION" \
+            "live-p4" "$LIVE_P4" \
+            "provider-fabric" "$PROVIDER_FABRIC" \
+            "provider-webhook" "$PROVIDER_WEBHOOK" \
+            "live-stop" "$LIVE_STOP" \
+            "build" "$BUILD" \
+            "worker-smoke" "$WORKER_SMOKE"
+
+          for outcome in "$LINT" "$TYPECHECK" "$LIVE_CONTRACTS" "$LIVE_P2" \
+            "$LIVE_ATTESTATION" "$LIVE_P4" "$PROVIDER_FABRIC" \
+            "$PROVIDER_WEBHOOK" "$LIVE_STOP" "$BUILD" "$WORKER_SMOKE"; do
+            if [ "$outcome" != "success" ]; then
+              echo "One or more required source verification gates did not pass."
+              exit 1
+            fi
+          done
