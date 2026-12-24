@@ -1,0 +1,115 @@
+/**
+ * Per-creator OAuth destination API adapter.
+ * Unlike the platform registry credential, this adapter uses the creator's
+ * Vault-resolved OAuth token. Platform URLs, headers and response mappings
+ * are administrator configuration, never frontend constants.
+ */
+export type DestinationUserOperation =
+  | "create_destination" | "delete_destination" | "destination_health"
+  | "start_destination" | "stop_destination" | "destination_status";
+export type DestinationProviderDefinition = {
+  provider_key: string;
+  base_url: string;
+  endpoints: Record<string, unknown>;
+  settings: Record<string, unknown>;
+};
+export type DestinationUserRequest = {
+  operation: DestinationUserOperation;
+  accessToken: string;
+  idempotencyKey: string;
+  externalDestinationId?: string;
+  streamId?: string;
+  title?: string;
+  description?: string;
+  visibility?: "public" | "unlisted" | "private";
+};
+export type DestinationUserResult = {
+  ok: true;
+  providerKey: string;
+  externalDestinationId?: string;
+  status?: string;
+  message?: string;
+};
+
+const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const endpoint = (provider: DestinationProviderDefinition, operation: DestinationUserOperation): URL => {
+  const path = provider.endpoints[operation];
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) throw new Error("DESTINATION_OPERATION_NOT_CONFIGURED");
+  const base = new URL(provider.base_url);
+  if (base.protocol !== "https:" || base.username || base.password) throw new Error("DESTINATION_PROVIDER_URL_INVALID");
+  const url = new URL(path, base);
+  if (url.origin !== base.origin) throw new Error("DESTINATION_PROVIDER_URL_INVALID");
+  return url;
+};
+const responseObject = (value: unknown): Record<string, unknown> => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("DESTINATION_RESPONSE_INVALID");
+  return value as Record<string, unknown>;
+};
+const readPath = (value: unknown, path: unknown): unknown => {
+  if (typeof path !== "string" || !path.trim()) return undefined;
+  return path.split(".").reduce<unknown>((current, key) =>
+    current && typeof current === "object" ? (current as Record<string, unknown>)[key] : undefined, value);
+};
+const methodFor = (operation: DestinationUserOperation) =>
+  operation === "destination_health" || operation === "destination_status" ? "GET"
+    : operation === "delete_destination" || operation === "stop_destination" ? "DELETE" : "POST";
+
+export async function executeCreatorDestinationOperation(
+  provider: DestinationProviderDefinition,
+  request: DestinationUserRequest,
+  fetcher: typeof fetch = fetch,
+): Promise<DestinationUserResult> {
+  if (!provider.provider_key || !request.accessToken.trim() || !/^[A-Za-z0-9._:-]{16,160}$/.test(request.idempotencyKey)) {
+    throw new Error("DESTINATION_REQUEST_INVALID");
+  }
+  if (request.operation === "create_destination" && (!request.streamId?.trim() || !request.title?.trim())) throw new Error("DESTINATION_CREATE_INPUT_INVALID");
+  if (["delete_destination", "start_destination", "stop_destination", "destination_status"].includes(request.operation)
+    && !request.externalDestinationId?.trim()) throw new Error("DESTINATION_ID_REQUIRED");
+  const url = endpoint(provider, request.operation);
+  const method = methodFor(request.operation);
+  const scheme = provider.settings.oauth_resource_auth_scheme ?? "Bearer";
+  if (typeof scheme !== "string" || !/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(scheme)) throw new Error("DESTINATION_AUTH_SCHEME_INVALID");
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    Authorization: scheme + " " + request.accessToken,
+    "Idempotency-Key": request.idempotencyKey,
+  };
+  const configuredHeaders = provider.settings.destination_headers;
+  if (configuredHeaders && typeof configuredHeaders === "object" && !Array.isArray(configuredHeaders)) {
+    for (const [key, value] of Object.entries(configuredHeaders as Record<string, unknown>)) {
+      if (!headerName.test(key) || /^(authorization|cookie|host|content-length)$/i.test(key)
+        || typeof value !== "string" || /[\r\n]/.test(value)) throw new Error("DESTINATION_HEADERS_INVALID");
+      headers[key] = value;
+    }
+  }
+  const payload = {
+    ...(request.externalDestinationId ? { destination_id: request.externalDestinationId } : {}),
+    ...(request.streamId ? { stream_id: request.streamId } : {}),
+    ...(request.title ? { title: request.title.slice(0, 180) } : {}),
+    ...(request.description ? { description: request.description.slice(0, 2000) } : {}),
+    ...(request.visibility ? { visibility: request.visibility } : {}),
+  };
+  if (method !== "GET") headers["Content-Type"] = "application/json";
+  const response = await fetcher(url.toString(), {
+    method, headers, redirect: "error",
+    ...(method === "GET" ? {} : { body: JSON.stringify(payload) }),
+    signal: AbortSignal.timeout(15000),
+  }).catch(() => null);
+  if (!response) throw new Error("DESTINATION_PROVIDER_UNAVAILABLE");
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) throw new Error("DESTINATION_PROVIDER_REQUEST_FAILED");
+  const data = responseObject(body);
+  const id = readPath(data, provider.settings.destination_id_path);
+  const status = readPath(data, provider.settings.destination_status_path);
+  const message = readPath(data, provider.settings.destination_message_path);
+  if (request.operation === "create_destination" && (typeof id !== "string" && typeof id !== "number")) {
+    throw new Error("DESTINATION_PROVIDER_RESPONSE_INCOMPLETE");
+  }
+  return {
+    ok: true,
+    providerKey: provider.provider_key,
+    ...(typeof id === "string" || typeof id === "number" ? { externalDestinationId: String(id) } : {}),
+    ...(typeof status === "string" ? { status: status.slice(0, 80) } : {}),
+    ...(typeof message === "string" ? { message: message.slice(0, 500) } : {}),
+  };
+}
