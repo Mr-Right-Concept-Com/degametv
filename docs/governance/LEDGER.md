@@ -3064,3 +3064,17 @@ The SFU is a publisher/subscriber SDP+RTP forwarding skeleton, not a certified p
 - Exact blocker: no approved persistent checkout/runtime and no connected workflow-dispatch operation; no exact-HEAD run exists to rerun. Creating a new Vercel sandbox is prohibited and not the founder-approved Actions replacement. Source-only edits cannot satisfy ADR-017.
 - No product commits, deployment, branch/PR, sandbox, workflow run, production DDL/DML, auth mutation, provider activation or payment action.
 - Next: expose approved Actions dispatch/runner capability or restore established persistent runtime; resume queue in order with T1–T5 + PG.
+
+
+### DEG-RUN-20261225-PREFLIGHT-03 — Master Prompt execution attempt
+- **Outcome:** BLOCKED / FAILED IMPLEMENTATION RUN; 0 product slices implemented or verified.
+- **Master Prompt:** complete 222-line read; blob `16f2fedbd78ddfe57567249ae6de9059a740c656`. Governance read includes root agent instructions, Control Index, source-of-truth overlay, Finalization Mandate, queue, ADR-017 verification requirements and ADR-021/022/024.
+- **Main baseline:** `de197d903c548bd70321d4596c075ba3d5a3f6d8`; branch writable/unprotected per repository metadata. GitHub Contents API works; no local checkout or working-tree diff available.
+- **Runtime recovery:** attempted resume of existing named sandbox `degame-p0-run-20261222`; Vercel returned HTTP 402 `payment_required`, Hobby usage limit exceeded until stated reset 2027-01-01T00:00:00Z. No new sandbox created; no Vercel CLI installed for fallback.
+- **Actions:** manual-only `degame-source-verification.yml`; no exact-HEAD `push` or `workflow_dispatch` run. Connected GitHub actions provide inspection/rerun only, not dispatch. No workflow run triggered.
+- **T1/T2:** documentation and metadata read-back partial; lint, typecheck, tests, build and install/lockfile checks NOT RUN. Declared npm 10.9.4 / Node >=22.22.0. Container's Node 22.16.0 and lack of checkout make it unsuitable as project runtime.
+- **T3/PG:** direct read-only PostgreSQL 17.6.1.054 inventory: 124 public base tables; RLS 124/124; FORCE RLS 18; 180 policies; 195 public functions; 51 non-internal public triggers; 336 migration records. Full security/migration hash and behavioral checks remain incomplete. No DB mutation.
+- **T4:** NOT TESTED. **T5:** BLOCKED by Vercel 402 and absence of another authorized runtime.
+- **Queue:** more than five substantive items remain in the ordered queue; no QUEUE REFILL. No product source, schema, route, API, provider or NAV_MAP changes.
+- **Exact failure:** the established Vercel sandbox cannot resume due to plan usage limit (402), no executable project checkout is available, and the GitHub integration exposes no workflow-dispatch operation. Zero slices is a failure, not success. Source-only edits cannot satisfy ADR-017/024.
+- **Safety:** no clone, branch, PR, sandbox, workflow, deploy, DDL/DML, migration, auth/provider/payment action or customer communication.
