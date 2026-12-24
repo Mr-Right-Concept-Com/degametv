@@ -12,6 +12,7 @@ const navItems = [
   { label: 'Events & Screenings', href: '/studio/screenings', icon: CalendarDays },
   { label: 'Live Control Room', href: '/studio/live/manage', icon: Radio },
   { label: 'Live Destinations', href: '/studio/live/destinations', icon: Share2 },
+  { label: 'Destination Setup', href: '/studio/live/targets', icon: Radio },
   { label: 'Team & Promotion', href: '/studio/team', icon: Users },
   { label: 'Fan Blast', href: '/studio/fan-blast', icon: Megaphone },
   { label: 'Analytics', href: '/studio/analytics', icon: BarChart3 },
