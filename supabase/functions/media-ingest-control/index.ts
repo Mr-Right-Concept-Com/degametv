@@ -1,5 +1,7 @@
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { z } from "npm:zod@3";
+import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
+import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 import { isJsonObject, toJson } from "../_shared/json.ts";
 import {
   createObjectStorageAdapter,
@@ -11,9 +13,16 @@ const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"au
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 type Provider={id:string;provider_key:string;base_url:string|null;endpoints:Record<string,string>;settings:Record<string,unknown>;credential:string;};
 async function getStorage(db:TypedSupabaseClient):Promise<ObjectStorageAdapter>{
- const {data,error}=await db.rpc("get_service_provider_runtime_config",{p_capability:"media_storage"});
- if(error||!Array.isArray(data)||!data.length)throw new Error("No enabled media_storage provider binding is configured.");
- return createObjectStorageAdapter(data[0] as Provider);
+ const {data,error}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"media_storage"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+ const allowTestProviders=allowsTestPaymentProviders({
+  runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
+  allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  runtimeUrl:Deno.env.get("SUPABASE_URL"),
+  canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
+ });
+ const providers=!error&&Array.isArray(data)?resolveServiceProviderCandidates(data,{capability:"media_storage",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ if(!providers.length)throw new Error("No healthy media_storage provider binding is configured.");
+ return createObjectStorageAdapter(providers[0] as Provider);
 }
 type StoredPart=StoredMultipartPart;
 const Common={sessionId:z.string().uuid()};
