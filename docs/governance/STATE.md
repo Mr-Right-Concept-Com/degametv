@@ -6,9 +6,9 @@
 **State:** BASELINE INVENTORIED; ELORAE CAPABILITY EXTRACTION AND LIVE/CREATOR CONSOLIDATION PARTIALLY IMPLEMENTED; MIGRATION HISTORY AND FULL ROUTE/DEVICE ACCEPTANCE OPEN; PRODUCTION NOT CERTIFIED.  
 **Updated:** 2026-12-24  
 **Audited source baseline:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516`  
-**Latest frontend source commit:** `1c033bab215dadd46ddabfc502a6486a81907341`  
-**Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
-**Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY; direct read-only inventory 2026-12-20)
+**Latest frontend source commit:** `8883349362a3ce507760865898cfa2af04528d6e`  
+**Latest brand source commit:** `a7fec591c8979a79e7a88d36ecb7e48c84d4a381`  
+**Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY; focused read-only inspection + advisor snapshot 2026-12-24)
 
 
 ## Current authoritative update — 2026-12-20
@@ -2595,3 +2595,12 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - All 7 anon SECURITY DEFINER function bodies and four representative authenticated admin/Page functions were read. The reviewed samples contained explicit public visibility or caller/role checks. The remaining authenticated SECURITY DEFINER functions and complete grants/RLS/GraphQL exposure matrix remain open.
 - These findings are not proof that every object is vulnerable; service-role-only tables and intentionally public discovery objects must be assessed by their actual grants and RLS. No broad policies were added and no database changes were made.
 - T3/PG remains READ-ONLY PARTIAL; this is an additional release gate. Public LIVE remains NO-GO and Paystack remains disabled.
+
+
+## Creator storefront shell reconciliation — 2026-12-24
+
+- **Observed main HEAD before this state refresh:** `d17f9f22491f97dc6fdd95c5f5222d731706439a`.
+- Existing `/creator/$slug` storefront now uses the persistent `MainLayout`; internal sign-in and published-content navigation use TanStack SPA links instead of a detached header/full-page reload.
+- Exact GitHub read-back confirmed the route import, MainLayout wrapper and balanced internal `Link` elements. The mailto contact remains an external link.
+- Source commit: `8883349362a3ce507760865898cfa2af04528d6e`; source read-back confirmed.
+- T2/T4/T5 remain blocked/not tested as stated in the current overlay.
