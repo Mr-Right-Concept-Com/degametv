@@ -76,7 +76,7 @@ export async function executeSimulcastRelayOperation(
       stream_key: input.destination!.streamKey,
     },
     mode: input.mode ?? "FULL_MIRROR",
-  }) : input.operation === "stop_relay" ? JSON.stringify({ relay_id: input.relayId }) : undefined;
+  }) : JSON.stringify({ relay_id: input.relayId });
   if (method === "GET") url.searchParams.set("relay_id", input.relayId ?? "");
   const response = await fetcher(url.toString(), {
     method,
