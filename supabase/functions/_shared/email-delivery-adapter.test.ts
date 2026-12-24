@@ -94,6 +94,18 @@ test("delivery response IDs normalize across provider response shapes", () => {
   assert.deepEqual(parseEmailDeliveryResponse("postmark", { MessageID: "pm_123" }), { providerMessageId: "pm_123" });
   assert.deepEqual(parseEmailDeliveryResponse("sendgrid", { message_id: "sg_123" }), { providerMessageId: "sg_123" });
   assert.deepEqual(parseEmailDeliveryResponse("generic", null), { providerMessageId: null });
+  assert.deepEqual(parseEmailDeliveryResponse("generic", {
+    result: { message: { reference: "vendor-message-42" } },
+  }, { message_id_path: "result.message.reference" }), { providerMessageId: "vendor-message-42" });
+  assert.deepEqual(parseEmailDeliveryResponse("generic", {
+    result: { message: { reference: "   " } },
+  }, { message_id_path: "result.message.reference" }), { providerMessageId: null });
+  assert.deepEqual(parseEmailDeliveryResponse("generic", {
+    id: "fallback-id",
+  }, { message_id_path: "result.message.reference" }), { providerMessageId: "fallback-id" });
+  assert.deepEqual(parseEmailDeliveryResponse("generic", {
+    id: "fallback-id",
+  }, { message_id_path: "__proto__.polluted" }), { providerMessageId: "fallback-id" });
 });
 
 test("adapter key validation is case-insensitive but rejects unregistered adapters", () => {
@@ -119,6 +131,12 @@ test("delivery acknowledgement is adapter-specific and fail-closed", () => {
   assert.equal(isEmailDeliveryAccepted("generic", { ok: true }, {}, 200), false);
   assert.equal(isEmailDeliveryAccepted("generic", { ok: true }, {
     acceptance_path: "__proto__.polluted",
+  }, 200), false);
+  assert.equal(isEmailDeliveryAccepted("generic", { ok: true }, {
+    acceptance_path: "constructor.name",
+  }, 200), false);
+  assert.equal(isEmailDeliveryAccepted("generic", Object.create({ ok: true }), {
+    acceptance_path: "ok",
   }, 200), false);
   assert.equal(isEmailDeliveryAccepted("generic", { ok: true, error: "rejected" }, {
     acceptance_path: "ok",
