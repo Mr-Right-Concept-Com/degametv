@@ -32,6 +32,12 @@ function accessWith(row: { database_role: string; user_id: string | null }): Dat
       };
       return operation(transaction, identity());
     },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      const transaction: PgTransaction = {
+        async query<Row>() { return { rows: [row as Row], rowCount: 1 }; },
+      };
+      return operation(transaction);
+    },
   };
 }
 
@@ -103,16 +109,17 @@ test("Slice A profile endpoints require a verified bearer token and do not call 
   assert.equal(called, false);
 });
 
-test("Slice A discovery executes through the authenticated transaction and projects no playback manifest", async () => {
+test("Slice A public event discovery uses the anon transaction and projects no playback manifest", async () => {
   const statements: string[] = [];
   const access: DataAccessPort = {
-    async withUserTransaction<T>(_token: string, operation: (transaction: PgTransaction, identity: VerifiedSupabaseIdentity) => Promise<T>): Promise<T> {
+    async withUserTransaction<T>(): Promise<T> { throw new Error("public event discovery must not require auth"); },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
       const tx: PgTransaction = { async query<Row>(sql: string) { statements.push(sql); return { rows: [] as Row[], rowCount: 0 }; } };
-      return operation(tx, identity());
+      return operation(tx);
     },
   };
   const worker = createDeGameWorker(() => access);
-  const response = await worker.fetch(new Request("https://worker.example/api/discovery/events", { headers: { authorization: "Bearer verified-token" } }), env);
+  const response = await worker.fetch(new Request("https://worker.example/api/discovery/events"), env);
   assert.equal(response.status, 200);
   assert.match(statements[0], /select id,legacy_screening_id/);
   assert.doesNotMatch(statements[0], /playback_manifest/);
@@ -126,6 +133,7 @@ test("Slice A profile updates are allowlisted and never write KYC or role fields
       const tx: PgTransaction = { async query<Row>(sql: string, params: readonly unknown[] = []) { statement = sql; values = params; return { rows: [] as Row[], rowCount: 0 }; } };
       return operation(tx, identity());
     },
+    async withPublicTransaction<T>(): Promise<T> { throw new Error("profile update must remain authenticated"); },
   };
   const worker = createDeGameWorker(() => access);
   const response = await worker.fetch(new Request("https://worker.example/api/me/profile", {
@@ -136,4 +144,33 @@ test("Slice A profile updates are allowlisted and never write KYC or role fields
   assert.match(statement, /"display_name" = \$1/);
   assert.doesNotMatch(statement, /kyc_status|set[^]*?"user_id"/);
   assert.deepEqual(values, ["Right", "user-123"]);
+});
+
+test("domain resolution is a public RLS-bound read and does not require a bearer token", async () => {
+  const domain = { content_id: "content-1", content_slug: "premiere", content_title: "Premiere", content_type: "film", screening_id: null, domain_branding: {} };
+  const worker = createDeGameWorker(() => ({
+    async withUserTransaction<T>(): Promise<T> { throw new Error("public domain resolution must not require auth"); },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      return operation({ async query<Row>() { return { rows: [domain as Row], rowCount: 1 }; } });
+    },
+  }));
+  const response = await worker.fetch(new Request("https://worker.example/api/domains/resolve?hostname=degametv.com"), env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json() as Record<string, unknown>).content_slug, "premiere");
+});
+
+test("public event discovery uses the anon transaction and excludes private playback manifests", async () => {
+  let sql = "";
+  const event = { id: "event-1", title: "Public event", status: "SCHEDULED" };
+  const worker = createDeGameWorker(() => ({
+    async withUserTransaction<T>(): Promise<T> { throw new Error("public event discovery must not require auth"); },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      return operation({ async query<Row>(text: string) { sql = text; return { rows: [event as Row], rowCount: 1 }; } });
+    },
+  }));
+  const response = await worker.fetch(new Request("https://worker.example/api/discovery/events"), env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json() as Array<Record<string, unknown>>)[0]?.title, "Public event");
+  assert.match(sql, /from public\.events/);
+  assert.doesNotMatch(sql, /playback_manifest/i);
 });
