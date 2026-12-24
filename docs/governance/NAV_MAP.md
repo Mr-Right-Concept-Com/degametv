@@ -1006,3 +1006,9 @@ The primary Navbar Creators entry now points to `/creators`; the `/producers` pa
 | Contract tests | `supabase/functions/_shared/email-delivery-adapter.test.ts` | Positive/negative provider acknowledgement, generic configured response path, malformed path, provider error and non-2xx cases added. Tests committed but not executed. |
 
 **Evidence:** exact-source read-back at `0d85959f6b660478512c1015dbee38026c70457a`; eight source assertions PASS; standalone behavior probe 12/12 PASS. TypeScript suite, authenticated dispatch, provider sandbox, webhook receipt and runtime delivery remain NOT TESTED. No DB object or provider binding changed; no live email was sent. This slice is PARTIALLY_IMPLEMENTED, not a production-send enablement.
+### Generic provider acknowledgement and receipt tracking continuation
+
+- `supabase/functions/_shared/email-delivery-adapter.ts`: generic providers may configure `settings.acceptance_path` + `settings.acceptance_value` for explicit acceptance and `settings.message_id_path` for a nested message reference. Both use the shared own-property-only safe path reader; prototype-sensitive segments and inherited properties are rejected.
+- `supabase/functions/dispatch-email/index.ts`: passes the resolved provider settings to response normalization, then persists the normalized message reference through the existing `email_delivery_messages` upsert.
+- `supabase/functions/_shared/email-delivery-adapter.test.ts`: adds nested message-ID, blank ID, fallback ID, unsafe path, prototype-sensitive path and inherited-property regressions.
+- **Evidence:** source commits `62f3fe56be21f23cd1c1293d5eeeec240d5c3c74`, `82336718b1366fdcfaf5d8f155c772cfa402516f`, `4946ab32e29260db44f054b5c6be849cece2e451`; exact-main source assertions 8/8 PASS; extracted exact-source helper behavior 11/11 PASS. Repository TypeScript suite, authenticated provider runtime, webhook receipt and real delivery remain NOT TESTED.
