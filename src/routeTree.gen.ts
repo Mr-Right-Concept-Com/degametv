@@ -95,6 +95,7 @@ import { Route as StudioAnalyticsScreeningIdRouteImport } from './routes/studio/
 import { Route as StudioLiveIndexRouteImport } from './routes/studio/live/index'
 import { Route as StudioLiveManageRouteImport } from './routes/studio/live/manage'
 import { Route as StudioLiveDestinationsRouteImport } from './routes/studio/live/destinations'
+import { Route as StudioLiveTargetsRouteImport } from './routes/studio/live/targets'
 import { Route as ApiLiveSessionsIdRouteImport } from './routes/api/live/sessions.$id'
 import { Route as ApiPublicEventsIdRouteImport } from './routes/api/public/events.$id'
 import { Route as ApiLiveSessionsIdHealthRouteImport } from './routes/api/live/sessions.$id.health'
@@ -387,6 +388,11 @@ const StudioLiveDestinationsRoute = StudioLiveDestinationsRouteImport.update({
   path: '/destinations',
   getParentRoute: () => StudioLiveRouteRoute,
 } as any)
+const StudioLiveTargetsRoute = StudioLiveTargetsRouteImport.update({
+  id: '/targets',
+  path: '/targets',
+  getParentRoute: () => StudioLiveRouteRoute,
+} as any)
 const StudioMembershipRoute = StudioMembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
@@ -648,6 +654,7 @@ export interface FileRoutesByFullPath {
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/destinations': typeof StudioLiveDestinationsRoute
+  '/studio/live/targets': typeof StudioLiveTargetsRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
@@ -731,6 +738,7 @@ export interface FileRoutesByTo {
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/destinations': typeof StudioLiveDestinationsRoute
+  '/studio/live/targets': typeof StudioLiveTargetsRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
   '/admin/support': typeof AdminSupportIndexRoute
   '/studio/analytics': typeof StudioAnalyticsIndexRoute
@@ -825,6 +833,7 @@ export interface FileRoutesById {
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
   '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/destinations': typeof StudioLiveDestinationsRoute
+  '/studio/live/targets': typeof StudioLiveTargetsRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/support/': typeof AdminSupportIndexRoute
   '/studio/analytics/': typeof StudioAnalyticsIndexRoute
@@ -921,6 +930,7 @@ export interface FileRouteTypes {
     | '/studio/analytics/$screeningId'
     | '/studio/live/manage'
     | '/studio/live/destinations'
+    | '/studio/live/targets'
     | '/studio/live/destinations'
     | '/admin/settings/'
     | '/admin/support/'
@@ -1750,6 +1760,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioLiveDestinationsRouteImport
       parentRoute: typeof StudioLiveRouteRoute
     }
+    '/studio/live/targets': {
+      id: '/studio/live/targets'
+      path: '/targets'
+      fullPath: '/studio/live/targets'
+      preLoaderRoute: typeof StudioLiveTargetsRouteImport
+      parentRoute: typeof StudioLiveRouteRoute
+    }
     '/api/live/sessions/$id': {
       id: '/api/live/sessions/$id'
       path: '/$id'
@@ -1920,12 +1937,14 @@ interface StudioLiveRouteRouteChildren {
   StudioLiveManageRoute: typeof StudioLiveManageRoute
   StudioLiveIndexRoute: typeof StudioLiveIndexRoute
   StudioLiveDestinationsRoute: typeof StudioLiveDestinationsRoute
+  StudioLiveTargetsRoute: typeof StudioLiveTargetsRoute
 }
 
 const StudioLiveRouteRouteChildren: StudioLiveRouteRouteChildren = {
   StudioLiveManageRoute: StudioLiveManageRoute,
   StudioLiveIndexRoute: StudioLiveIndexRoute,
   StudioLiveDestinationsRoute: StudioLiveDestinationsRoute,
+  StudioLiveTargetsRoute: StudioLiveTargetsRoute,
 }
 
 const StudioLiveRouteRouteWithChildren = StudioLiveRouteRoute._addFileChildren(
