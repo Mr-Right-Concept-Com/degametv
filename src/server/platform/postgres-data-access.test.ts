@@ -163,3 +163,26 @@ test("sequential identities on a reused pooled connection get fresh transaction-
   assert.equal(releases.length, 2);
   assert.equal(connection.calls.some((call) => call.kind === "query" && call.text === "ROLLBACK"), false);
 });
+
+test("public transaction uses only the fixed anon role without accepting a bearer identity", async () => {
+  const connection = new MockConnection();
+  const pool = new MockPool(connection);
+  let verifierCalls = 0;
+  const access = new PostgresDataAccess(pool, verifierFor(async () => {
+    verifierCalls += 1;
+    throw new Error("public reads must not verify a user token");
+  }));
+  const result = await access.withPublicTransaction(async tx => {
+    await tx.query("select 1");
+    return "public-result";
+  });
+  assert.equal(result, "public-result");
+  assert.equal(verifierCalls, 0);
+  assert.equal(pool.connectCalls, 1);
+  const statements = connection.calls.filter((call): call is Extract<Call, {kind:"query"}> => call.kind === "query").map(call => call.text);
+  assert.deepEqual(statements.slice(0, 2), ["BEGIN", 'SET LOCAL ROLE "anon"']);
+  assert.ok(statements.some(statement => statement.includes("request.jwt.claims")));
+  assert.ok(statements.some(statement => statement.includes("request.jwt.claim.role")));
+  assert.equal(statements.at(-1), "COMMIT");
+  assert.equal(connection.calls.at(-1)?.kind, "release");
+});
