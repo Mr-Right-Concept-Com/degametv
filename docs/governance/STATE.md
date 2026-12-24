@@ -1,10 +1,10 @@
 # DeGame Development State
 
 **Product:** DeGame  
-**Primary domain:** `degame.tv` (intended; not yet attached to Vercel)  
+**Primary domain:** `degame.tv` (intended; DNS/TLS/reachability and production routing not certified)  
 **Experience:** The Premiere Night  
-**State:** CURRENT BASELINE INVENTORIED; MIGRATION HISTORY AND FULL ROUTE/DEVICE ACCEPTANCE OPEN; STAGE 2 VIEWER JOURNEY ACTIVE; PRODUCTION NOT CERTIFIED.  
-**Updated:** 2026-12-20  
+**State:** BASELINE INVENTORIED; ELORAE CAPABILITY EXTRACTION AND LIVE/CREATOR CONSOLIDATION PARTIALLY IMPLEMENTED; MIGRATION HISTORY AND FULL ROUTE/DEVICE ACCEPTANCE OPEN; PRODUCTION NOT CERTIFIED.  
+**Updated:** 2026-12-24  
 **Audited source baseline:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516`  
 **Latest frontend source commit:** `1c033bab215dadd46ddabfc502a6486a81907341`  
 **Latest brand source commit:** `c38b675734c41d07ff50f1c156740297b0449ac3`  
@@ -2546,3 +2546,20 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 
 **No deployment, Supabase setting change, email send, production data mutation, workflow dispatch, branch or PR was performed.** Stop-line: do not begin a dependent authentication slice until T2/T4/T5 disposition and required public-origin configuration are addressed.
 
+
+
+## Current implementation update — 2026-12-24 (GitHub API + read-only Supabase)
+
+- **Observed main HEAD at this state update:** `3b4861d5d83d20c615253bdaa02429f9cd0f3489`.
+- Elorae source snapshot `794968feed0d617edb8db8f5beaffd4bf6e1fccb` was reconciled capability-by-capability. The clean-room mapping is `docs/architecture/ELORAE_CAPABILITY_RECONCILIATION.md`. DeGame does not call Elorae APIs or depend on its database, auth, credentials, hosting or deployments.
+- Added a canonical live discovery page at `/live`, routed primary navigation and the homepage live rail to it, and scoped the upcoming view to live event records from `public_screenings_catalog`.
+- Reused DeGame's existing screening chat/poll/seat and Page/follow systems. Corrected live reaction inserts to include the authenticated user ID required by the live RLS policy; reactions now poll committed rows because the live community tables are not in the current Supabase Realtime publication.
+- Updated root metadata, PWA name/description, cinema discovery wording and the creator landing page to a global entertainment/live/creator proposition. Replaced the film-submission CTA with creator onboarding.
+- No database DDL, migrations, user data, financial data, payments, provider activation, credential writes or deployment occurred.
+- **T1:** PARTIAL — selected changed files were read back through GitHub; final full read-back and diff audit remains.
+- **T2:** BLOCKED — no local runtime; typecheck, lint, tests, build, accessibility and security checks not run for these changes.
+- **T3 / PG:** READ-ONLY PARTIAL — canonical Supabase project `dxijsbbdtwtbwdaajiyn` ACTIVE_HEALTHY. `live_reactions` has RLS enabled, authenticated SELECT/INSERT grants, own-user insert policy, authenticated read policy. Current Supabase Realtime publication has none of the inspected live community tables. Public catalogue contains 2 published live-type upcoming events and 8 film-type upcoming records. No production mutation.
+- **T4:** NOT TESTED — no authenticated browser/API test.
+- **T5:** BLOCKED — Vercel sandbox unavailable and no other authorized execution runtime connected.
+- KICK/Twitch are not yet operationally integrated. They remain optional external destinations using DeGame identity and future per-user OAuth/provider adapters; no fake connection status or multistream claim. Clips remain open until real source-time/DVR and media extraction/rights/processing are available.
+- Public LIVE remains NO-GO; Paystack remains disabled. This source pass is PARTIALLY_COMPLETED, not VERIFIED or production-ready.
