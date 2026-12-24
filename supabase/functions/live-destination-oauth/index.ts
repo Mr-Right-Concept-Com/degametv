@@ -155,14 +155,17 @@ Deno.serve(async (req) => {
     const settings = (binding?.settings ?? {}) as Record<string, unknown>;
     try {
       const config = providerConfig(settings);
-      if (!config.revoke_url) return json({ error: "Provider revocation is not configured; connection was left unchanged." }, 409);
-      const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: row.provider_key });
-      const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
-      if (typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
-      await revokeOAuthToken(config, { token: typeof row.refresh_token === "string" && row.refresh_token ? row.refresh_token : row.access_token, clientSecret });
+      let providerRevoked = false;
+      if (config.revoke_url) {
+        const secretResult = await service.rpc("get_live_destination_provider_secrets", { p_provider_key: row.provider_key });
+        const clientSecret = Array.isArray(secretResult.data) ? secretResult.data[0]?.client_secret : null;
+        if (typeof clientSecret !== "string" || !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
+        await revokeOAuthToken(config, { token: typeof row.refresh_token === "string" && row.refresh_token ? row.refresh_token : row.access_token, clientSecret });
+        providerRevoked = true;
+      }
       const disconnected = await service.rpc("disconnect_live_destination_connection", { p_connection_id: body.connectionId, p_user_id: user.id });
       if (disconnected.error || disconnected.data !== true) throw new Error("LIVE_DESTINATION_DISCONNECT_FAILED");
-      return json({ disconnected: true });
+      return json({ disconnected: true, providerRevoked, ...(providerRevoked ? {} : { warning: "DeGame credentials were retired locally. This platform has no configured revocation endpoint; also remove DeGame from the platform's connected-app settings." }) });
     } catch (error) { return json({ error: error instanceof Error ? error.message : "Destination disconnect failed." }, 502); }
   }
   return json({ error: "Unsupported action." }, 400);
