@@ -71,6 +71,12 @@ Deno.serve(async req => {
     .eq("user_id",user.id).eq("role","super_admin").maybeSingle();
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
   const p=parsed.data;
+  if (p.capability === "live_relay" && (p.action === "remove" || (p.action === "configure" && (!p.enabled || !p.live)))) {
+    const active = await admin.from("live_destination_session_targets").select("id", { count: "exact", head: true })
+      .eq("relay_provider_key", p.providerKey).not("relay_id", "is", null);
+    if (active.error) return json({ error: "Could not verify active relay usage; provider change is blocked." }, 503);
+    if ((active.count ?? 0) > 0) return json({ error: "Stop all active simulcast relays before disabling or removing this provider." }, 409);
+  }
   if(p.action==="configure"&&p.enabled){
     const endpoint=(key:string)=>typeof p.endpoints[key]==="string"&&(p.endpoints[key] as string).startsWith("/")&&!(p.endpoints[key] as string).startsWith("//");
     const adapter=String(p.settings.adapter??p.providerKey).toLowerCase();
