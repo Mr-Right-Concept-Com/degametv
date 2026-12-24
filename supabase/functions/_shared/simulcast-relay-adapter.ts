@@ -96,7 +96,6 @@ export async function executeSimulcastRelayOperation(
   if (input.operation === "start_relay" && !stringList(provider.settings.relay_active_status_values).includes(status)) {
     throw new Error("LIVE_RELAY_START_NOT_CONFIRMED");
   }
-  if (input.operation === "stop_relay" && provider.settings.relay_stopped_status_values !== undefined
-    && !stringList(provider.settings.relay_stopped_status_values).includes(status)) throw new Error("LIVE_RELAY_STOP_NOT_CONFIRMED");
+  if (input.operation === "stop_relay" && !stringList(provider.settings.relay_stopped_status_values).includes(status)) throw new Error("LIVE_RELAY_STOP_NOT_CONFIRMED");
   return { ok: true, relayId, status, providerKey: provider.provider_key };
 }
