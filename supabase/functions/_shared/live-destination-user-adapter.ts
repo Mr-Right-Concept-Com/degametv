@@ -142,6 +142,16 @@ export async function executeCreatorDestinationOperation(
     : provider.settings.destination_id_source === "external_account" ? request.externalAccountId : undefined;
   const status = readPath(data, provider.settings.destination_status_path);
   const message = readPath(data, provider.settings.destination_message_path);
+  const rawIngestUrl = readPath(data, provider.settings.destination_ingest_url_path) ?? provider.settings.destination_ingest_url;
+  const rawStreamKey = readPath(data, provider.settings.destination_stream_key_path);
+  let ingestUrl: string | undefined;
+  if (typeof rawIngestUrl === "string") {
+    let parsed: URL;
+    try { parsed = new URL(rawIngestUrl); } catch { throw new Error("DESTINATION_INGEST_URL_INVALID"); }
+    if (!["rtmp:", "rtmps:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.hash) throw new Error("DESTINATION_INGEST_URL_INVALID");
+    ingestUrl = rawIngestUrl;
+  }
+  if (typeof rawStreamKey === "string" && (rawStreamKey.length > 4096 || /[\\r\\n]/.test(rawStreamKey))) throw new Error("DESTINATION_STREAM_KEY_INVALID");
   if (request.operation === "create_destination" && (typeof id !== "string" && typeof id !== "number")) {
     throw new Error("DESTINATION_PROVIDER_RESPONSE_INCOMPLETE");
   }
@@ -151,7 +161,7 @@ export async function executeCreatorDestinationOperation(
     ...(typeof id === "string" || typeof id === "number" ? { externalDestinationId: String(id) } : {}),
     ...(typeof status === "string" || typeof status === "boolean" || typeof status === "number" ? { status: String(status).slice(0, 80) } : {}),
     ...(typeof message === "string" ? { message: message.slice(0, 500) } : {}),
-    ...(typeof readPath(data, provider.settings.destination_ingest_url_path) === "string" ? { ingestUrl: readPath(data, provider.settings.destination_ingest_url_path) as string } : typeof provider.settings.destination_ingest_url === "string" ? { ingestUrl: provider.settings.destination_ingest_url } : {}),
-    ...(typeof readPath(data, provider.settings.destination_stream_key_path) === "string" ? { streamKey: readPath(data, provider.settings.destination_stream_key_path) as string } : {}),
+    ...(ingestUrl ? { ingestUrl } : {}),
+    ...(typeof rawStreamKey === "string" && rawStreamKey ? { streamKey: rawStreamKey } : {}),
   };
 }
