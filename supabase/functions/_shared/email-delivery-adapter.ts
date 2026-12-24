@@ -21,6 +21,22 @@ export type EmailDeliveryResult = {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
+/** Read an administrator-configured response field without traversing prototypes. */
+function readConfiguredResponseValue(payload: unknown, configuredPath: unknown): unknown {
+  if (typeof configuredPath !== "string") return undefined;
+  const path = configuredPath.trim();
+  const parts = path.split(".");
+  if (!path || path.startsWith(".") || path.endsWith(".")
+    || parts.some(part => !/^[A-Za-z0-9_-]+$/.test(part)
+      || ["__proto__", "prototype", "constructor"].includes(part.toLowerCase()))) return undefined;
+  let current: unknown = payload;
+  for (const part of parts) {
+    if (!isRecord(current) || !Object.prototype.hasOwnProperty.call(current, part)) return undefined;
+    current = current[part];
+  }
+  return current;
+}
+
 export function resolveEmailDeliveryAdapter(
   providerKey: string,
   settings: Record<string, unknown>,
@@ -107,12 +123,16 @@ export function buildEmailDeliveryRequest(
 
 /** Normalize delivery response identifiers without leaking provider response shapes to domain workflows. */
 export function parseEmailDeliveryResponse(
-  _adapter: EmailDeliveryAdapterKey,
+  adapter: EmailDeliveryAdapterKey,
   payload: unknown,
+  settings: Record<string, unknown> = {},
 ): EmailDeliveryResult {
   if (!isRecord(payload)) return { providerMessageId: null };
-  const id = payload.id ?? payload.message_id ?? payload.MessageID;
-  return { providerMessageId: typeof id === "string" ? id : null };
+  const configuredId = adapter === "generic"
+    ? readConfiguredResponseValue(payload, settings.message_id_path)
+    : undefined;
+  const id = configuredId ?? payload.id ?? payload.message_id ?? payload.MessageID;
+  return { providerMessageId: typeof id === "string" && id.trim().length > 0 ? id : null };
 }
 
 
@@ -141,10 +161,7 @@ export function isEmailDeliveryAccepted(
     return payload.ErrorCode === 0 && typeof payload.MessageID === "string" && payload.MessageID.trim().length > 0;
   }
 
-  const path = typeof settings.acceptance_path === "string" ? settings.acceptance_path.trim() : "";
-  if (!path || path.startsWith(".") || path.endsWith(".") || path.split(".").some(part => !/^[A-Za-z0-9_-]+$/.test(part))) return false;
-  const actual = path.split(".").reduce<unknown>((value, key) =>
-    isRecord(value) ? value[key] : undefined, payload);
+  const actual = readConfiguredResponseValue(payload, settings.acceptance_path);
   const expected = Object.prototype.hasOwnProperty.call(settings, "acceptance_value")
     ? settings.acceptance_value
     : true;
