@@ -174,6 +174,13 @@ Deno.serve(async (req) => {
     const { data: target } = await service.from("live_destination_session_targets").select("id,external_destination_id")
       .eq("user_id", user.id).eq("session_id", session.id).eq("connection_id", body.connectionId).maybeSingle();
     if (operation !== "create_destination" && !target) return json({ error: "This session has no provisioned destination for the selected account." }, 404);
+    if (operation === "delete_destination" && typeof (binding.endpoints as Record<string, unknown>).delete_destination !== "string") {
+      const retired = await service.rpc("update_live_destination_session_target", {
+        p_target_id: target!.id, p_user_id: user.id, p_target_status: "ended", p_provider_status: "removed_locally",
+      });
+      if (retired.error || retired.data !== true) return json({ error: "Could not retire local destination credentials." }, 502);
+      return json({ result: { ok: true, providerKey: connection.provider_key, status: "removed_locally", message: "The platform has no delete API; DeGame removed this destination from the session and retired its stored ingest credentials." } });
+    }
     try {
       const result = await executeCreatorDestinationOperation({
         provider_key: binding.provider_key, base_url: binding.base_url,
