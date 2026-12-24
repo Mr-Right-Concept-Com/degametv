@@ -10,46 +10,73 @@ const EMOJIS = ['❤️', '🔥', '😂', '😮', '👏', '🎬'];
 export function LiveReactions({ screeningId, canSend = true }: Props) {
   const { user } = useAuth();
   const [floating, setFloating] = useState<Reaction[]>([]);
-  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const seenIdsRef = useRef<Set<string>>(new Set());
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   useEffect(() => {
-    const timers = timersRef.current;
-    const channel = supabase.channel(`reactions:${screeningId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'live_reactions', filter: `screening_id=eq.${screeningId}` }, (payload) => {
-        const row = payload.new as { id?: unknown; emoji?: unknown };
-        const r: Reaction = {
-          id: typeof row.id === 'string' ? row.id : '',
-          emoji: typeof row.emoji === 'string' && EMOJIS.includes(row.emoji) ? row.emoji : '',
-          x: Math.random() * 80 + 10,
-        };
-        if (!r.id || !r.emoji) return;
-        setFloating(prev => prev.some(item => item.id === r.id) ? prev : [...prev, r]);
-        const timer=setTimeout(() => {setFloating(prev => prev.filter(p => p.id !== r.id));timersRef.current.delete(r.id);},3000);
-        timersRef.current.set(r.id,timer);
-      })
-      .subscribe();
-    channelRef.current = channel;
-    return () => { void supabase.removeChannel(channel); timers.forEach(timer=>clearTimeout(timer)); timers.clear(); channelRef.current=null; };
-  }, [screeningId]);
+    let active = true;
+    let initialSnapshotLoaded = false;
+    seenIdsRef.current.clear();
 
-  const send = async (emoji: string) => {
-    const channel = channelRef.current;
-    if (!user?.id || !canSend || !EMOJIS.includes(emoji) || !channel) return;
-
-    try {
-      // Persist first: database RLS is the authorization boundary. Never broadcast a
-      // reaction that the caller was not permitted to create.
-      const { error } = await supabase
+    const poll = async () => {
+      const { data, error } = await supabase
         .from('live_reactions')
-        .insert({ screening_id: screeningId, user_id: user.id, emoji });
-      if (error) {
-        console.warn('Live reaction was not accepted by the community policy.');
+        .select('id,emoji')
+        .eq('screening_id', screeningId)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (!active || error || !data) return;
+
+      const rows = data.filter((row): row is { id: string; emoji: string } =>
+        typeof row.id === 'string' && typeof row.emoji === 'string' && EMOJIS.includes(row.emoji)
+      );
+
+      if (!initialSnapshotLoaded) {
+        rows.forEach(row => seenIdsRef.current.add(row.id));
+        initialSnapshotLoaded = true;
         return;
       }
 
-      // The committed row is the only source for the animation. Do not accept
-      // client-authored broadcasts, which can be forged without passing table RLS.
+      const fresh = rows.filter(row => {
+        if (seenIdsRef.current.has(row.id)) return false;
+        seenIdsRef.current.add(row.id);
+        return true;
+      });
+
+      if (!fresh.length) return;
+      setFloating(previous => [
+        ...previous,
+        ...fresh.map(row => ({ id: row.id, emoji: row.emoji, x: Math.random() * 80 + 10 })),
+      ]);
+
+      fresh.forEach(row => {
+        const timer = setTimeout(() => {
+          if (active) setFloating(previous => previous.filter(item => item.id !== row.id));
+          timersRef.current.delete(row.id);
+        }, 3000);
+        timersRef.current.set(row.id, timer);
+      });
+    };
+
+    void poll();
+    const interval = window.setInterval(() => void poll(), 3000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      timersRef.current.forEach(timer => clearTimeout(timer));
+      timersRef.current.clear();
+      seenIdsRef.current.clear();
+    };
+  }, [screeningId]);
+
+  const send = async (emoji: string) => {
+    if (!user?.id || !canSend || !EMOJIS.includes(emoji)) return;
+    try {
+      const { error } = await supabase
+        .from('live_reactions')
+        .insert({ screening_id: screeningId, user_id: user.id, emoji });
+      if (error) console.warn('Live reaction was not accepted by the community policy.');
+      // The next read of the committed row drives the animation; client-authored broadcasts are not trusted.
     } catch {
       console.warn('Live reaction could not be submitted.');
     }
@@ -57,28 +84,28 @@ export function LiveReactions({ screeningId, canSend = true }: Props) {
 
   return (
     <>
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
-        {floating.map(r => (
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-20" aria-live="polite">
+        {floating.map(reaction => (
           <div
-            key={r.id}
+            key={reaction.id}
             className="absolute text-3xl sm:text-4xl animate-[float_3s_ease-out_forwards]"
-            style={{ left: `${r.x}%`, bottom: '10%' }}
+            style={{ left: `${reaction.x}%`, bottom: '10%' }}
           >
-            {r.emoji}
+            {reaction.emoji}
           </div>
         ))}
       </div>
       {canSend && user?.id && (
         <div className="absolute right-3 bottom-20 sm:bottom-24 flex flex-col gap-2 z-30">
-          {EMOJIS.map(e => (
+          {EMOJIS.map(emoji => (
             <button
-              key={e}
+              key={emoji}
               type="button"
-              aria-label={`Send ${e} reaction`}
-              onClick={() => void send(e)}
+              aria-label={`Send ${emoji} reaction`}
+              onClick={() => void send(emoji)}
               className="w-10 h-10 rounded-full bg-black/50 backdrop-blur-sm hover:bg-black/70 text-xl transition-transform active:scale-90"
             >
-              {e}
+              {emoji}
             </button>
           ))}
         </div>
