@@ -377,3 +377,14 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 
 - Main now contains the capability-neutral email test-mode helper, but Supabase `dispatch-email` version 391 has not been updated and does not include that helper.
 - Before any rollout, deploy the exact-main function bundle with its shared dependency only after committed tests and isolated provider acceptance pass; then read back the deployed version and compare the complete bundle.
+
+
+### DEG-AUTH-002 — Supabase token-hash email confirmation compatibility
+- **Status:** IMPLEMENTED IN SOURCE; repository tests and live signup remain NOT TESTED.
+- **Change:** Auth callback now explicitly verifies Supabase `token_hash` + allowlisted OTP `type` links with `supabase.auth.verifyOtp`, while retaining the existing PKCE `code` and implicit access-token callback paths.
+- **Files:** `src/lib/auth-redirect.ts`, `src/pages/Auth.tsx`, `tests/unit/auth-redirect.test.ts`.
+- **Commits:** `b6480ee5c1485d313bc81f8369cb7e5152b554ef`, `cc811aee7c38c829d18b02e208393555954a3d6f`, `261a65ce31465386eb48ab29dbb9ae5b6312aa7d`.
+- **T1:** exact-main read-back completed; parser contract source assertions added. Focused Node test, lint, typecheck and build NOT RUN.
+- **T3/PG:** not applicable; no database contract changed.
+- **T4/T5:** actual signup, email delivery, link click, callback exchange and onboarding journey NOT TESTED. Auth provider configuration and reserved test identity are not available through the connected tool actions; no production signup or email was initiated.
+- **Next:** confirm the configured Supabase Auth email template format and callback allowlist, then execute signup → confirmation → /start using an approved test identity and inspect delivery logs.
