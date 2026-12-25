@@ -328,9 +328,9 @@ Deno.serve(async req => {
   if(error)return json({error:"Provider change was rejected.",code:error.message},400);
   if(p.action==="configure"){
     await admin.from("service_provider_bindings").update({
-      health_status:p.enabled?(healthNeedsSendProbe?"unknown":"healthy"):"unknown",
+      health_status:p.enabled?(healthNeedsSendProbe&&!p.live?"unknown":"healthy"):"unknown",
       health_checked_at:p.enabled?new Date().toISOString():null,
-      health_error:healthNeedsSendProbe?"Resend sending-only credential confirmed; run a controlled test send to establish delivery health.":null
+      health_error:healthNeedsSendProbe&&!p.live?"Resend sending-only credential confirmed; run a controlled test send to establish delivery health.":null
     }).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
   }
   return json({success:true,result:data});
