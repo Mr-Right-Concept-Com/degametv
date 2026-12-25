@@ -1049,3 +1049,8 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Both routes resolve the selected provider, sender and Vault credential from the existing `service_provider_bindings` registry; no provider-specific frontend path or second SMTP configuration is introduced.
 - Auth token-hash confirmation now has deliberate user-click verification at `/auth`; recovery has deliberate verification at `/reset-password`.
 - The Auth hook is deployed, but the hosted Auth Hook setting and `DEGAME_AUTH_EMAIL_HOOK_SECRET` Edge Function secret are not configured. Email provider binding is not healthy. This is a target architecture with source/deployment parity, NOT yet a live operational path.
+
+
+#### Auth email callback details
+- Token-hash OTP action allowlist includes signup, invite, magic link, recovery, email change, email and reauthentication.
+- Signup/invite/magic-link/email-change/reauthentication callbacks enter `/auth` and require a deliberate click to verify; recovery enters `/reset-password` and requires a deliberate click before password update. The self-service resend action is signup-only.
