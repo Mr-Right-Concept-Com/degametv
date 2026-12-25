@@ -3154,3 +3154,11 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Exact-main read-back: helper blob `c78a3c92040c57af76c4598d21ce1ca3d2937ab6`; Auth page blob `624c21aaa0c7e0dedd3dae756643e94d6838f0da`; test blob `a170cd823e3c053a2f3e6a47045e3b3bb65c822f`.
 - Commits: `b6480ee5c1485d313bc81f8369cb7e5152b554ef`, `cc811aee7c38c829d18b02e208393555954a3d6f`, `261a65ce31465386eb48ab29dbb9ae5b6312aa7d`.
 - T1 source read-back PASS; repository test execution, lint, typecheck and build NOT RUN. T3/PG not applicable. T4/T5 actual signup/email/callback/onboarding NOT TESTED. No live Auth settings, users, email credentials or production data were mutated.
+
+
+### DEG-AUTH-002 — source-extracted parser probe and email runtime recheck
+- Extracted the committed `parseAuthEmailOtpCallback` implementation from exact-main source and ran a self-contained behavior probe: 7/7 PASS (signup, missing token, unsupported type, empty token, oversized token, recovery and invite). This is not the repository Node test runner or a browser/Auth runtime test.
+- Read-only Supabase Auth logs show a successful existing password login (HTTP 200) on 2026-12-24; no signup, confirmation or SMTP event was found in the inspected log window. This does not certify signup delivery.
+- Resend recheck: `mail.degametv.com` verified and sending-enabled; webhook remains enabled with delivery, bounce, complaint, failure, suppression, open and click events; Resend still reports no sent emails.
+- Supabase provider binding remains disabled/non-live/unhealthy, no live Vault credential reference, test credential reference present, health error `resend_api_http_400`. No credential or binding was changed.
+- Supabase `dispatch-email` is now ACTIVE version 392. Exact deployed read-back matches main `dispatch-email/index.ts` byte-for-byte and includes `service-provider-mode.js` byte-for-byte. This resolves the prior dispatch bundle-parity observation only; it does not prove a successful provider send.
