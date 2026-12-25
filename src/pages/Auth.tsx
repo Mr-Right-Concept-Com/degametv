@@ -71,7 +71,7 @@ export default function Auth() {
       if (callback) {
         setPendingOtpCallback(callback);
         setCallbackMessage("Your secure email link is ready. Continue below to verify it.");
-        setCallbackNeedsResend(callback.type === "signup" || callback.type === "invite");
+        setCallbackNeedsResend(callback.type === "signup");
       }
     } else if (params.has("code") || window.location.hash.includes("access_token")) {
       void supabase.auth.getSession().then(({ data, error }) => {
