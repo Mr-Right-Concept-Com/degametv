@@ -2801,3 +2801,28 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Deployed `auth-email-hook` ACTIVE v4; exact-main parity PASS for entrypoint and shared template helper. Token-hash parser probe PASS 8/8.
 - Last provider state remains gated from the prior successful read: disabled/non-live/unhealthy, test health HTTP 400, no live Vault credential ref. Latest SQL read timed out and no DB changes were made.
 - Auth Hook configuration and signing secret are still absent. Signup, resend, recovery, invite, email-change, provider delivery and webhook reconciliation remain NOT TESTED. Do not describe email as live/working yet.
+
+
+## 2026-12-25 — DEG-EMAIL-SOVEREIGN-001
+
+**Status: PARTIALLY_IMPLEMENTED — production activation remains gated.**
+
+Completed source and database work:
+- Added additive schema for `email_brand_themes`, `email_templates`, `email_template_versions`, `email_event_assignments` and privacy-preserving `email_delivery_attempts`; RLS is enabled and admin policies restrict management to `super_admin`. Published versions are read/insert only.
+- Seeded six DeGame-owned templates and assignments. Migrated the original six Resend HTML/text designs into DeGame rows as published version 2; retained the existing DeGame layout and neutralized template variables.
+- Added shared safe renderer (escaped substitutions, conditionals, theme support, plain-text fallback). Auth Hook now maps Auth actions to the same event registry and dispatch renders templates before calling the selected provider.
+- Added five-tab Admin → Email Management surface for template CRUD/duplicate/archive, publishing/version restore, brand theme, event assignments, provider Vault controls, isolated test send and delivery monitoring/reconciliation.
+- Added outbound attempt ledger with hashed recipient, template/event metadata, rendered subject and content hashes; signed provider webhook processing updates attempt statuses. Health check responses now expose HTTP status and safe diagnostic text.
+- Added Resend sender identity `mail.degame.tv` without modifying the verified `mail.degametv.com` domain or existing webhook.
+
+Deployed ACTIVE: `dispatch-email` v411, `auth-email-hook` v11, `email-admin-management` v5, `dispatch-provider-webhooks` v32 and `admin-provider-control` v492. Exact-main source parity was checked for each deployed entrypoint and relevant shared files.
+
+Remaining gates:
+1. Configure hosted Supabase Auth Send Email Hook URL and set `DEGAME_AUTH_EMAIL_HOOK_SECRET` to the exact matching Standard Webhooks signing secret.
+2. Replace the unhealthy Resend Vault test credential from Admin → Email Management → Email Provider Settings; pass HTTP 200 health check before enabling the test binding.
+3. Execute signup/verification, password recovery, invite, receipt, test-send and webhook reconciliation journeys. Do not enable live until all pass.
+4. Add DNS records for `mail.degame.tv` and wait for Resend verification before switching sender identity.
+5. Run repository Deno tests, frontend lint/typecheck/build and authenticated browser journeys. These were not run in this session.
+
+No email was sent and no live provider binding was enabled. SMTP/SES adapters and replay of historical attempts are not implemented; do not represent them as available. Historical retry remains withheld because the attempt ledger intentionally stores only a recipient hash and no raw recipient or one-time Auth token.
+See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values and DNS records.
