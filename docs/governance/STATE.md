@@ -2741,3 +2741,9 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 - **Approval gate:** deployment and real authenticated verification are required before acceptance. No function deployment or production mutation occurred.
 - **Previous slice:** `DEG-EMAIL-ACK-001` remains PARTIALLY_IMPLEMENTED with source behavior 11/11 PASS, but repository test suite and provider runtime delivery remain NOT TESTED; outbound sending remains gated.
 - **Safety:** no production schema/data mutation, credentials, provider activation, email send, payment action or deployment.
+
+## 2026-12-25 — OBI-02-PREF-001 deployment-state correction
+
+Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwdaajiyn` returned `update-account-preferences` as **ACTIVE, version 1, verify_jwt=false**, entrypoint `supabase/functions/update-account-preferences/index.ts`. The handler itself validates the Supabase Auth bearer token with `admin.auth.getUser(token)`; gateway `verify_jwt=false` does not remove this application-level authentication check. This corrects prior ledger statements that the function was not deployed. The inventory does not establish deployed artifact/source parity or prove authenticated success/denial, profile/Auth metadata read-back, browser refresh or cross-device persistence.
+
+**Disposition:** deployment OBSERVED ACTIVE; T4 authenticated journey and T5 runtime behavior remain NOT TESTED. Do not redeploy solely to clear this item. Next required evidence is a positive and negative authenticated test using an authorized existing production test identity, followed by independent profile and Auth metadata read-back. No user record, schema, grant, secret or provider was changed in this inventory. Keep missing/invalid bearer tokens fail-closed.
