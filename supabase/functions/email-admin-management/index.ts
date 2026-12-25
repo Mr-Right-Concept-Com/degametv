@@ -1,6 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { allowsTestServiceProviders } from "../_shared/service-provider-mode.js";
+import { buildEmailDeliveryRequest, isEmailDeliveryAccepted, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
+import { renderEmailTemplate } from "../_shared/email-renderer.ts";
+import { emailSuppressionHash } from "../_shared/email-suppression.ts";
+import { isSafeProviderBaseUrl } from "../_shared/provider-health-adapter.ts";
 const Body=z.discriminatedUnion("action",[z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/)}).strict(),z.object({action:z.literal("reconcile")}).strict()]);
 const corsHeaders={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:corsHeaders});
@@ -27,17 +30,70 @@ Deno.serve(async req=>{
   if(!response.ok||!result)return json(502,{error:"Webhook reconciliation failed."});
   return json(200,{success:result.success===true,claimed:result.claimed??0,processed:result.processed??0,failed:result.failed??0});
  }
- const testMode=allowsTestServiceProviders({runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_SERVICE_PROVIDERS"),runtimeUrl:url,canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL")});
- if(!testMode)return json(409,{error:"Isolated test-provider mode is not enabled. No message was sent."});
  const {data:assignment,error:aError}=await admin.from("email_event_assignments").select("template_id,is_enabled").eq("event_key",parsed.data.eventKey).maybeSingle();
  if(aError||!assignment?.is_enabled)return json(409,{error:"Email event is not enabled."});
  const {data:template,error:tError}=await admin.from("email_templates").select("variables_schema").eq("id",assignment.template_id).eq("status","published").maybeSingle();
  if(tError||!template)return json(409,{error:"Published email template is unavailable."});
  const schema=template.variables_schema&&typeof template.variables_schema==="object"?template.variables_schema as Record<string,unknown>:{};
  const variables=Object.fromEntries(Object.entries(schema).map(([key,value])=>[key,value&&typeof value==="object"&&"sample" in value?(value as {sample:unknown}).sample:"Preview"]));
- const response=await fetch(new URL("/functions/v1/dispatch-email",url),{method:"POST",headers:{Authorization:"Bearer "+service,apikey:service,"Content-Type":"application/json"},body:JSON.stringify({messages:[{to:parsed.data.to,eventKey:parsed.data.eventKey,variables,idempotencyKey:"admin-test-"+crypto.randomUUID()}]}),redirect:"manual",signal:AbortSignal.timeout(25000)}).catch(()=>null);
- if(!response)return json(503,{error:"Test provider outcome is unavailable."});
- const payload=await response.json().catch(()=>null);
- if(!response.ok||!payload||payload.success!==true)return json(502,{error:"Test provider did not accept the message.",providerResult:payload});
- return json(200,{success:true,mode:"test",eventKey:parsed.data.eventKey});
+ let rendered;
+ try{rendered=await renderEmailTemplate(admin,parsed.data.eventKey,variables);}catch{return json(409,{error:"The assigned DeGame template could not be rendered."});}
+ const {data:suppressionKey,error:suppressionKeyError}=await admin.rpc("get_email_suppression_hmac_key");
+ if(suppressionKeyError||typeof suppressionKey!=="string"||suppressionKey.length<32)return json(503,{error:"Email suppression safeguards are unavailable."});
+ const recipientHash=await emailSuppressionHash(parsed.data.to,suppressionKey);
+ const {data:suppression,error:suppressionError}=await admin.from("email_delivery_suppressions").select("email_hash").eq("email_hash",recipientHash).maybeSingle();
+ if(suppressionError)return json(503,{error:"Recipient suppression status could not be checked."});
+ if(suppression)return json(409,{error:"This test recipient is on the email suppression list."});
+ const {data:bindings,error:bindingError}=await admin.from("service_provider_bindings").select("id,provider_key,base_url,endpoints,settings,is_live,priority").eq("capability","email").eq("is_live",false).is("removed_at",null).order("priority",{ascending:true});
+ if(bindingError)return json(503,{error:"Test email provider configuration could not be loaded."});
+ let selected:{binding:Record<string,any>;credential:string;request:ReturnType<typeof buildEmailDeliveryRequest>}|null=null;
+ for(const binding of bindings??[]){
+  const {data:secretRows,error:secretError}=await admin.rpc("get_service_provider_admin_secret",{p_capability:"email",p_provider_key:binding.provider_key});
+  const secret=Array.isArray(secretRows)?secretRows[0]:null;
+  const credential=secret?.test_credential;
+  if(secretError||typeof credential!=="string"||!credential.trim()||typeof binding.base_url!=="string"||!isSafeProviderBaseUrl(binding.base_url))continue;
+  const settings=binding.settings&&typeof binding.settings==="object"?binding.settings as Record<string,unknown>:{};
+  const fromEmail=typeof rendered.senderEmail==="string"&&rendered.senderEmail.trim()?rendered.senderEmail:String(settings.from_email??"");
+  const fromName=typeof rendered.senderDisplayName==="string"&&rendered.senderDisplayName.trim()?rendered.senderDisplayName:String(settings.from_name??"degame");
+  const replyTo=typeof rendered.replyTo==="string"&&rendered.replyTo.trim()?rendered.replyTo:typeof settings.reply_to==="string"?settings.reply_to:null;
+  const request=buildEmailDeliveryRequest(binding.provider_key,settings,credential,fromName,fromEmail,replyTo,{to:parsed.data.to,subject:rendered.subject,html:rendered.html,text:rendered.text,idempotencyKey:"degame-admin-test-"+crypto.randomUUID()});
+  if(!request)continue;
+  selected={binding,credential,request};break;
+ }
+ if(!selected)return json(409,{error:"No test-mode email provider has a saved Vault credential and valid sender configuration. Live credentials are never used for test sends."});
+ const {binding,request}=selected;
+ const endpoint=binding.endpoints&&typeof binding.endpoints==="object"?(binding.endpoints as Record<string,unknown>).send_email:null;
+ if(typeof endpoint!=="string"||!endpoint.startsWith("/")||endpoint.startsWith("//"))return json(409,{error:"The selected test provider has no valid send_email endpoint."});
+ const base=new URL(binding.base_url as string),sendUrl=new URL(endpoint,base);
+ if(sendUrl.origin!==base.origin||sendUrl.protocol!=="https:")return json(409,{error:"The selected provider send endpoint is not a safe HTTPS URL."});
+ const idempotencyKey="degame-admin-test-"+crypto.randomUUID();
+ const digest=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,"0")).join("");
+ const {data:attempt,error:attemptError}=await admin.from("email_delivery_attempts").insert({
+  event_key:parsed.data.eventKey,template_id:rendered.templateId,template_slug:rendered.templateSlug,
+  provider_binding_id:binding.id,provider_key:binding.provider_key,recipient_hash:recipientHash,idempotency_key:idempotencyKey,
+  status:"queued",rendered_subject:rendered.subject,html_sha256:await digest(rendered.html),text_sha256:await digest(rendered.text??""),
+ }).select("id").single();
+ if(attemptError||!attempt?.id)return json(503,{error:"Test email attempt could not be recorded."});
+ const headers={...request.headers,...(request.adapter==="resend"?{"Idempotency-Key":idempotencyKey}:{})};
+ const response=await fetch(sendUrl,{method:"POST",headers,body:request.body,redirect:"manual",signal:AbortSignal.timeout(20000)}).catch(()=>null);
+ if(!response){
+  await admin.from("email_delivery_attempts").update({status:"failed",error_code:"provider_outcome_unknown",updated_at:new Date().toISOString()}).eq("id",attempt.id);
+  return json(502,{error:"Test provider outcome is unknown. Check the provider dashboard before retrying."});
+ }
+ const providerPayload=await response.json().catch(()=>null);
+ const accepted=isEmailDeliveryAccepted(request.adapter,providerPayload,binding.settings??{},response.status);
+ const normalized=parseEmailDeliveryResponse(request.adapter,providerPayload,binding.settings??{});
+ const checkedAt=new Date().toISOString();
+ if(!accepted){
+  await admin.from("email_delivery_attempts").update({status:"failed",error_code:"provider_http_"+response.status,updated_at:checkedAt}).eq("id",attempt.id);
+  await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:checkedAt,health_error:"test_send_http_"+response.status}).eq("id",binding.id);
+  return json(502,{error:"Test provider rejected the rendered message (HTTP "+response.status+").",httpStatus:response.status});
+ }
+ await admin.from("email_delivery_attempts").update({status:"accepted",provider_message_id:normalized.providerMessageId,updated_at:checkedAt}).eq("id",attempt.id);
+ if(normalized.providerMessageId){
+  await admin.from("email_delivery_messages").insert({provider_binding_id:binding.id,provider_key:binding.provider_key,provider_message_id:normalized.providerMessageId,recipient_hash:recipientHash,idempotency_key:idempotencyKey,status:"accepted",last_event_type:"email.sent",last_event_at:checkedAt,sent_at:checkedAt,updated_at:checkedAt});
+ }
+ await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:checkedAt,health_error:null}).eq("id",binding.id);
+ return json(200,{success:true,mode:"test",provider:binding.provider_key,providerMessageId:normalized.providerMessageId,eventKey:parsed.data.eventKey});
+
 });
