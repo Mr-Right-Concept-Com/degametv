@@ -3137,3 +3137,10 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - **T4/T5:** no authenticated admin-provider test, provider API-key acceptance, isolated delivery to Resend's test recipient, webhook receipt/reconciliation, or deployed user-visible email journey executed. The connected Resend send operation requires a user-supplied sender and recipient; neither was supplied for this run. No customer email was sent.
 - **Safety/status:** no provider enabled, no live credential added, no webhook rotated, no production send, no deployment. DEG-EMAIL-ACK-001 remains PARTIALLY_IMPLEMENTED; production outbound sending remains gated.
 - **Next exact unblock:** use a valid domain-scoped Resend sending credential in the canonical live Vault slot, execute the provider test through the authenticated admin control plane with a safe test recipient, verify provider message ID and webhook-to-delivery status reconciliation, then run the committed repository tests and full applicable checks. Do not enable production routing until these pass.
+
+
+### Deployment read-back correction — 2026-12-25
+
+- Supabase reports deployed `dispatch-email` version 391. Its deployed file bundle contains the payment-specific mode helper and does not contain `service-provider-mode.js`; it does not match the latest `main` source.
+- The capability-neutral source change is therefore **committed but not deployed**. Do not assume the production function uses it. No deployment was attempted because committed repository tests and the required provider acceptance checks have not passed.
+- The next deployment bundle must include the exact-main `dispatch-email/index.ts` and its new `_shared/service-provider-mode.js` dependency, plus the exact current shared dependencies. Verify the deployed bundle read-back after deployment.
