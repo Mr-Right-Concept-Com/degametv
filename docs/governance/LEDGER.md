@@ -3180,3 +3180,9 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Commits: `c3eeacaaecd62f84259e70cc4b5f24d5746bb1a3`, `6b105ba2cd81bedb25b7d50c7d6028c2e73fa0a9`, `5d3d1f0c902256029389cc2656b5cf2a5cd26975`, `54d17ca7a6bebc20e31236f875982463df79fffb`, `4859f4253ed97d210418b0eae16dbffaa677b226`, `46b2b5a42752286e588ba5215985b8b7951aaab2`.
 - Deployed hook v3 includes both `index.ts` and shared template helper. Exact deployed-main parity confirmed for both files. Function remains fail-closed until hook secret and Auth hook setting are installed.
 - Deno tests are committed but not executed in this session; frontend tests/lint/typecheck/build also not executed. No end-to-end email test or production send.
+
+
+#### DEG-EMAIL-UNIFY-001 latest verification snapshot
+- Current `auth-email-hook` deployment read-back: ACTIVE v4, `verify_jwt=false`; exact deployed-main byte parity PASS for `functions/auth-email-hook/index.ts` and `functions/_shared/auth-email-template.ts`.
+- Source-extracted callback parser behavior probe: 8/8 PASS (signup, missing, unsupported, empty, oversized, recovery, invite, reauthentication). Auth and recovery callback UI contains deliberate user-click verification controls. This is not a repository test or live browser journey.
+- Latest Supabase provider-binding SQL follow-up timed out; last known successful state remains disabled/non-live/unhealthy, test credential health HTTP 400, no live Vault credential ref. Auth Send Email Hook project setting and `DEGAME_AUTH_EMAIL_HOOK_SECRET` are not configured through the connected tools. No live signup or email delivery test; no DB mutations or customer email sends.
