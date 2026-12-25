@@ -1,9 +1,9 @@
-import { createContext, ReactNode, useContext, useState } from 'react';
-import { StudioSidebar } from './StudioSidebar';
-import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { Menu } from 'lucide-react';
+import { createContext, ReactNode, useContext, useState } from "react";
+import { StudioSidebar } from "./StudioSidebar";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Menu } from "lucide-react";
 
 export const PersistentStudioShellContext = createContext(false);
 
@@ -23,39 +23,34 @@ export function StudioLayout({ children, title, description, actions, persistent
 
   return (
     <PersistentStudioShellContext.Provider value={true}>
-    <div className="min-h-screen bg-background safe-top safe-bottom">
-      <div className="hidden md:block">
-        <StudioSidebar />
-      </div>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="p-0 w-64">
-          <StudioSidebar onNavigate={() => setOpen(false)} />
-        </SheetContent>
-      </Sheet>
-
-      <div className="md:pl-64">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/90 px-3 backdrop-blur-xl md:h-16 md:px-6">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" aria-label="Open menu" className="md:hidden" onClick={() => setOpen(true)}>
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            </Button>
-            <div>
-              {title && <h1 className="text-base md:text-lg font-bold text-foreground">{title}</h1>}
-              {description && <p className="text-xs text-muted-foreground hidden sm:block">{description}</p>}
+      <div className="min-h-dvh bg-background safe-top">
+        <div className="hidden md:block"><StudioSidebar /></div>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent side="left" className="h-dvh w-64 overflow-hidden p-0">
+            <StudioSidebar onNavigate={() => setOpen(false)} />
+          </SheetContent>
+        </Sheet>
+        <div className="min-h-dvh min-w-0 md:pl-64">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/90 px-3 backdrop-blur-xl md:h-16 md:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <Button variant="ghost" size="icon" aria-label="Open menu" className="shrink-0 md:hidden" onClick={() => setOpen(true)}>
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </Button>
+              <div className="min-w-0">
+                {title && <h1 className="truncate text-base font-bold text-foreground md:text-lg">{title}</h1>}
+                {description && <p className="hidden truncate text-xs text-muted-foreground sm:block">{description}</p>}
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            {actions}
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-xs font-bold text-primary">
-                {user?.email?.charAt(0).toUpperCase()}
-              </span>
+            <div className="flex shrink-0 items-center gap-3">
+              {actions}
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+                <span className="text-xs font-bold text-primary">{user?.email?.charAt(0).toUpperCase() ?? "D"}</span>
+              </div>
             </div>
-          </div>
-        </header>
-        <main className="min-w-0 p-3 sm:p-4 md:p-6 lg:p-8">{children}</main>
+          </header>
+          <main className="min-w-0 p-3 sm:p-4 md:p-6 lg:p-8">{children}</main>
+        </div>
       </div>
-    </div>
     </PersistentStudioShellContext.Provider>
   );
 }
