@@ -2773,3 +2773,9 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Email runtime remains gated: the canonical Resend provider binding is disabled/non-live/unhealthy, has no live Vault secret reference, and its test credential health probe previously returned HTTP 400. Resend's sending domain is verified, but that does not prove Supabase Auth SMTP is configured or operational.
 - No production signup, email send, Auth setting, Vault, provider binding, database record or deployment was changed.
 - Next safe action: resolve the credential/configuration gate through the Admin Provider Registry/Vault without exposing secrets, then perform a reserved test-identity signup and verify delivery, callback and onboarding. Continue independent non-destructive source slices without claiming email readiness.
+
+
+### 2026-12-25 — callback probe and email deployment parity
+- DEG-AUTH-002 parser source-extracted probe: 7/7 PASS. Committed repository test suite, lint, typecheck and build remain NOT RUN; live signup and browser callback remain NOT TESTED.
+- Read-only runtime recheck: Supabase dispatch-email ACTIVE v392 now matches the exact main entrypoint and service-provider-mode helper. Resend domain and webhook are configured, but no transactional emails are recorded and the email binding remains disabled/unhealthy with HTTP 400 health failure and no live secret reference.
+- The successful Auth log observed was a pre-existing password login; no signup/confirmation/SMTP event was present in the inspected window. This is not evidence that signup email works.
