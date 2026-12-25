@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildAuthCallbackUrl,
+  parseAuthEmailOtpCallback,
   resolveAuthCallbackOrigin,
 } from "../../src/lib/auth-redirect";
 
@@ -65,4 +66,30 @@ test("callback URL preserves the requested internal destination", () => {
   assert.equal(result.origin, "https://public.example");
   assert.equal(result.pathname, "/auth");
   assert.equal(result.searchParams.get("next"), "/start?journey=creator");
+});
+
+
+test("token-hash signup callbacks are parsed for explicit OTP verification", () => {
+  assert.deepEqual(
+    parseAuthEmailOtpCallback("?token_hash=opaque-token&type=signup"),
+    { token_hash: "opaque-token", type: "signup" },
+  );
+});
+
+test("token-hash callback parser rejects missing, oversized and unsupported values", () => {
+  assert.equal(parseAuthEmailOtpCallback("?type=signup"), null);
+  assert.equal(parseAuthEmailOtpCallback("?token_hash=x&type=unknown"), null);
+  assert.equal(parseAuthEmailOtpCallback("?token_hash=%20&type=signup"), null);
+  assert.equal(parseAuthEmailOtpCallback("?token_hash=" + "x".repeat(2049) + "&type=signup"), null);
+});
+
+test("token-hash callback parser accepts supported recovery and invite OTP types", () => {
+  assert.deepEqual(
+    parseAuthEmailOtpCallback("?token_hash=recovery-token&type=recovery"),
+    { token_hash: "recovery-token", type: "recovery" },
+  );
+  assert.deepEqual(
+    parseAuthEmailOtpCallback("?token_hash=invite-token&type=invite"),
+    { token_hash: "invite-token", type: "invite" },
+  );
 });
