@@ -4,6 +4,7 @@ import { buildEmailDeliveryRequest, isEmailDeliveryAccepted, parseEmailDeliveryR
 import { allowsTestServiceProviders } from "../_shared/service-provider-mode.js";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { emailSuppressionHash } from "../_shared/email-suppression.ts";
+import { renderEmailTemplate } from "../_shared/email-renderer.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -14,9 +15,11 @@ const cors = {
 };
 const Message = z.object({
   to: z.string().trim().email().max(254),
-  subject: z.string().trim().min(1).max(200),
-  html: z.string().min(1).max(200_000),
+  subject: z.string().trim().min(1).max(200).optional(),
+  html: z.string().min(1).max(200_000).optional(),
   text: z.string().max(50_000).optional(),
+  eventKey: z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/).optional(),
+  variables: z.record(z.string(), z.unknown()).optional(),
   idempotencyKey: z.string().max(128).optional(),
 });
 const Body = z.object({ messages: z.array(Message).min(1).max(2000) }).strict();
@@ -35,6 +38,7 @@ Deno.serve(async (req) => {
   if (!url || !serviceKey || req.headers.get("Authorization") !== "Bearer " + serviceKey) return json({ error: "Forbidden." }, 403);
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: "Email dispatch request is invalid." }, 400);
+  if (parsed.data.messages.some(message => message.eventKey ? false : (!message.subject || !message.html))) return json({ error: "Each message must specify a registered eventKey or explicit subject and html." }, 400);
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: suppressionKey, error: suppressionKeyError } = await admin.rpc("get_email_suppression_hmac_key");
@@ -53,13 +57,22 @@ Deno.serve(async (req) => {
     : [];
   if (configError || !providers.length) return json({ error: "No enabled Vault-backed email provider is available.", code: "EMAIL_PROVIDER_UNAVAILABLE" }, 503);
 
+  const renderedMessages = await Promise.all(parsed.data.messages.map(async message => {
+    if (!message.eventKey) return message;
+    try {
+      const rendered = await renderEmailTemplate(admin, message.eventKey, message.variables ?? {});
+      return { ...message, subject: rendered.subject, html: rendered.html, text: rendered.text,
+        fromName: rendered.senderDisplayName, fromEmail: rendered.senderEmail, replyTo: rendered.replyTo,
+        templateId: rendered.templateId, templateSlug: rendered.templateSlug };
+    } catch (error) { throw new Error(error instanceof Error ? error.message : "email_template_render_failed"); }
+  }));
   const results: Array<{ index:number; success:boolean; provider?:string; providerMessageId?:string|null; trackingRecorded?:boolean; error?:string }> = new Array(parsed.data.messages.length);
   let cursor = 0;
   const worker = async () => {
     while (true) {
       const index = cursor++;
       if (index >= parsed.data.messages.length) return;
-      const message = parsed.data.messages[index];
+      const message = renderedMessages[index];
       const recipientHash = await emailSuppressionHash(message.to, suppressionKey);
       const { data: suppression, error: suppressionError } = await admin.from("email_delivery_suppressions")
         .select("email_hash").eq("email_hash", recipientHash).maybeSingle();
