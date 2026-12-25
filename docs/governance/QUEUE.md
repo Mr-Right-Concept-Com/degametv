@@ -406,3 +406,10 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - **T3:** read-only provider binding was previously observed disabled/non-live/unhealthy, test health HTTP 400, no live credential reference. The latest follow-up SQL read timed out; no DB writes occurred.
 - **T4/T5:** no real signup, recovery, resend or delivery test; Auth Send Email Hook not configured, function secret not installed, provider binding not healthy. No user/customer emails sent.
 - **Activation gate:** create Auth Send Email Hook in project Auth settings; store its signing secret as `DEGAME_AUTH_EMAIL_HOOK_SECRET` in function secrets; repair/validate the canonical email provider binding and Vault credential; then execute reserved test-identity journeys. Connected Supabase actions currently expose neither Auth Hook configuration nor Edge Function secret mutation.
+
+
+#### DEG-EMAIL-UNIFY-001 continuation
+- Extracted the action-specific HTML/text template and token-hash idempotency helper into `supabase/functions/_shared/auth-email-template.ts`; added Deno regression coverage in `auth-email-template.test.ts` for redirect preservation, OTP fields, HTML escaping, HTTPS enforcement and idempotency.
+- Expanded the shared callback parser to include Supabase's `reauthentication` action and regression coverage. Self-service resend is now limited to signup confirmation; invite expiry does not incorrectly trigger the signup-resend API.
+- Additional commits: `c3eeacaaecd62f84259e70cc4b5f24d5746bb1a3`, `6b105ba2cd81bedb25b7d50c7d6028c2e73fa0a9`, `5d3d1f0c902256029389cc2656b5cf2a5cd26975`, `54d17ca7a6bebc20e31236f875982463df79fffb`, `4859f4253ed97d210418b0eae16dbffaa677b226`, `46b2b5a42752286e588ba5215985b8b7951aaab2`.
+- Re-deployed `auth-email-hook` ACTIVE v3 with shared helper. Exact-main read-back parity PASS for entrypoint and helper. The Auth Hook setting and `DEGAME_AUTH_EMAIL_HOOK_SECRET` remain unconfigured; provider binding and real sends remain gated.
