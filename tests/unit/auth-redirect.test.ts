@@ -93,3 +93,11 @@ test("token-hash callback parser accepts supported recovery and invite OTP types
     { token_hash: "invite-token", type: "invite" },
   );
 });
+
+
+test("token-hash callback parser accepts reauthentication OTP type", () => {
+  assert.deepEqual(
+    parseAuthEmailOtpCallback("?token_hash=reauth-token&type=reauthentication"),
+    { token_hash: "reauth-token", type: "reauthentication" },
+  );
+});
