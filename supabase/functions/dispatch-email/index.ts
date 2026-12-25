@@ -22,6 +22,7 @@ const Message = z.object({
   variables: z.record(z.string(), z.unknown()).optional(),
   idempotencyKey: z.string().max(128).optional(),
 });
+type DispatchMessage = z.infer<typeof Message> & { fromName?: string; fromEmail?: string; replyTo?: string | null; templateId?: string; templateSlug?: string };
 const Body = z.object({ messages: z.array(Message).min(1).max(2000) }).strict();
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: cors });
 const allowTestProviders = allowsTestServiceProviders({
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
     : [];
   if (configError || !providers.length) return json({ error: "No enabled Vault-backed email provider is available.", code: "EMAIL_PROVIDER_UNAVAILABLE" }, 503);
 
-  let renderedMessages: Array<Record<string, unknown>>;
+  let renderedMessages: DispatchMessage[];
   try { renderedMessages = await Promise.all(parsed.data.messages.map(async message => {
     if (!message.eventKey) return message;
     try {
@@ -105,9 +106,9 @@ Deno.serve(async (req) => {
           if (sendUrl.origin !== base.origin) continue;
         } catch { continue; }
         const configuredFromName = config.settings?.from_name;
-        const fromName = typeof configuredFromName === "string" && configuredFromName.trim() ? configuredFromName.trim() : "Platform";
-        const fromEmail = typeof config.settings?.from_email === "string" ? config.settings.from_email : "";
-        const replyTo = typeof config.settings?.reply_to === "string" ? config.settings.reply_to : null;
+        const fromName = typeof message.fromName === "string" && message.fromName.trim() ? message.fromName.trim() : (typeof configuredFromName === "string" && configuredFromName.trim() ? configuredFromName.trim() : "degame");
+        const fromEmail = typeof message.fromEmail === "string" && message.fromEmail.trim() ? message.fromEmail : (typeof config.settings?.from_email === "string" ? config.settings.from_email : "");
+        const replyTo = typeof message.replyTo === "string" && message.replyTo.trim() ? message.replyTo : (typeof config.settings?.reply_to === "string" ? config.settings.reply_to : null);
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) continue;
         const providerSettings = config.settings && typeof config.settings === "object" && !Array.isArray(config.settings)
           ? config.settings as Record<string, unknown>
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
           fromName,
           fromEmail,
           replyTo,
-          message,
+          { to: message.to, subject: message.subject!, html: message.html!, text: message.text, idempotencyKey: message.idempotencyKey },
         );
         if (!deliveryRequest) continue;
         let providerAccepted = false, providerUncertain = false, providerMessageId:string|null = null;
