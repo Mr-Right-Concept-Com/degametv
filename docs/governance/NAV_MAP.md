@@ -1035,3 +1035,10 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - No new user-facing route or navigation item was introduced. Email provider configuration continues through the existing authenticated Admin Provider Registry/Vault surface; outbound dispatch and provider webhook processing remain server-side.
 - The provider-neutral test-mode change is internal runtime routing only. No UI navigation, public route, or admin permission boundary changed.
 - Email provider runtime acceptance remains PARTIALLY_IMPLEMENTED; do not present outbound email as enabled until the queue's credential, authenticated sandbox, tracking, webhook and repository verification gates pass.
+
+
+### DEG-AUTH-002 — email callback routing
+- `/auth` now supports explicit Supabase `token_hash` OTP verification in addition to the existing PKCE `code` and implicit access-token callback formats.
+- Shared parser: `src/lib/auth-redirect.ts`; callback UI and session handoff: `src/pages/Auth.tsx`; parser regressions: `tests/unit/auth-redirect.test.ts`.
+- Successful callback continues through the existing AuthProvider session listener and the validated internal `next` destination; expired/invalid signup and invite links expose the existing resend recovery action.
+- Runtime callback, configured email template and Auth redirect allowlist remain NOT TESTED.
