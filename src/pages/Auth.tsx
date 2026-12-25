@@ -42,6 +42,7 @@ export default function Auth() {
   const [confirmationPending, setConfirmationPending] = useState(false);
   const [callbackMessage, setCallbackMessage] = useState("");
   const [callbackNeedsResend, setCallbackNeedsResend] = useState(false);
+  const [pendingOtpCallback, setPendingOtpCallback] = useState<ReturnType<typeof parseAuthEmailOtpCallback>>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
@@ -68,19 +69,9 @@ export default function Auth() {
     } else if (parseAuthEmailOtpCallback(window.location.search)) {
       const callback = parseAuthEmailOtpCallback(window.location.search);
       if (callback) {
-        void supabase.auth.verifyOtp(callback).then(({ data, error }) => {
-          if (!isMounted.current) return;
-          if (error || !data.session) {
-            setCallbackMessage("This verification link is invalid, expired or already used. Request a fresh verification email.");
-            setCallbackNeedsResend(callback.type === "signup" || callback.type === "invite");
-            return;
-          }
-          setCallbackMessage("Your email link was accepted and your session is ready.");
-        }).catch(() => {
-          if (!isMounted.current) return;
-          setCallbackMessage("Email verification could not be completed. Request a fresh verification email.");
-          setCallbackNeedsResend(callback.type === "signup" || callback.type === "invite");
-        });
+        setPendingOtpCallback(callback);
+        setCallbackMessage("Your secure email link is ready. Continue below to verify it.");
+        setCallbackNeedsResend(callback.type === "signup" || callback.type === "invite");
       }
     } else if (params.has("code") || window.location.hash.includes("access_token")) {
       void supabase.auth.getSession().then(({ data, error }) => {
@@ -189,6 +180,21 @@ export default function Auth() {
 
           {callbackMessage && <section role="status" className="mb-5 rounded-xl border border-primary/30 bg-primary/5 p-4">
             <p className="text-sm">{callbackMessage}</p>
+            {pendingOtpCallback && <Button type="button" className="mt-3 w-full" disabled={resetLoading} onClick={async () => {
+              setResetLoading(true);
+              try {
+                const { data, error } = await supabase.auth.verifyOtp(pendingOtpCallback);
+                if (error || !data.session) throw error ?? new Error("Verification did not establish a session.");
+                setPendingOtpCallback(null);
+                setCallbackNeedsResend(false);
+                setCallbackMessage("Your email address has been verified. Continuing…");
+                navigate(returnTo, { replace: true });
+              } catch {
+                setCallbackMessage("This verification link is invalid, expired or already used. Request a fresh email.");
+                setCallbackNeedsResend(pendingOtpCallback.type === "signup" || pendingOtpCallback.type === "invite");
+                setPendingOtpCallback(null);
+              } finally { if (isMounted.current) setResetLoading(false); }
+            }}>{resetLoading ? "Verifying…" : "Continue and verify email"}</Button>}
             {callbackNeedsResend && <Button type="button" variant="outline" className="mt-3 w-full" disabled={resetLoading} onClick={async () => {
               const normalized = email.trim().toLowerCase();
               if (!emailSchema.safeParse(normalized).success) { setCallbackMessage("Enter your account email above, then request a fresh verification link."); return; }
