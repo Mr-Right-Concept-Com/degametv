@@ -72,23 +72,10 @@ jobs:
         run: node scripts/generate-native-tanstack-routes.mjs
       - name: Inventory remaining React Router imports
         run: node scripts/audit-router-imports.mjs
-      - name: Regenerate npm lockfile from the manifest
+      - name: Validate committed npm lockfile
         run: |
-          rm -f package-lock.json
-          # @vite-pwa/tanstack declares Nitro as an optional v3 peer; npm's strict
-          # prerelease range check rejects the documented Nitro v3 RC despite API compatibility.
-          npm install --package-lock-only --legacy-peer-deps --no-audit --no-fund
-      - name: Commit synchronized lockfile
-        run: |
-          if ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore(deps): synchronize TanStack npm lockfile"
-            git pull --rebase origin main
-            git push origin main
-          fi
-      - name: Install exactly from lockfile
+          node -e "const p=require('./package.json');const l=require('./package-lock.json');if(l.lockfileVersion!==3)throw new Error('Unexpected lockfile version');if(JSON.stringify(p.dependencies)!==JSON.stringify(l.packages[''].dependencies)||JSON.stringify(p.devDependencies)!==JSON.stringify(l.packages[''].devDependencies))throw new Error('package.json and package-lock.json root dependency manifests differ');"
+      - name: Install exactly from committed lockfile
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Verify TanStack production build and generate route tree
         run: npm run build
