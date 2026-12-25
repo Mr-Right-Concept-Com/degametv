@@ -74,7 +74,7 @@ jobs:
         run: node scripts/audit-router-imports.mjs
       - name: Validate committed npm lockfile
         run: |
-          node -e "const p=require('./package.json');const l=require('./package-lock.json');if(l.lockfileVersion!==3)throw new Error('Unexpected lockfile version');if(JSON.stringify(p.dependencies)!==JSON.stringify(l.packages[''].dependencies)||JSON.stringify(p.devDependencies)!==JSON.stringify(l.packages[''].devDependencies))throw new Error('package.json and package-lock.json root dependency manifests differ');"
+          node -e "const p=require('./package.json');const l=require('./package-lock.json');const sorted=o=>JSON.stringify(Object.fromEntries(Object.entries(o||{}).sort(([a],[b])=>a.localeCompare(b))));if(l.lockfileVersion!==3)throw new Error('Unexpected lockfile version');if(sorted(p.dependencies)!==sorted(l.packages[''].dependencies)||sorted(p.devDependencies)!==sorted(l.packages[''].devDependencies))throw new Error('package.json and package-lock.json root dependency manifests differ');"
       - name: Install exactly from committed lockfile
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Verify TanStack production build and generate route tree
