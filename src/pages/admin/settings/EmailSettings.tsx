@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { ProviderRegistryPanel } from "@/components/admin/ProviderRegistryPanel";
 import { supabase } from "@/integrations/supabase/client";
