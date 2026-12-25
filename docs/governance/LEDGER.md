@@ -3172,3 +3172,11 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Commits: `08c00cad4af20dbdc2f9f12cc991e388c746710a`, `c365d42b2d62d930671674636eedb2e598cf5a7f`, `3d55136b798fd5df58a47666d8f4543966b121f0`, `b6afc4b3cd74d30f3fe6a89ab604492f3e48b62f`.
 - Deployed `auth-email-hook` v2; exact-main source parity PASS (7,251 bytes). Handler uses `verify_jwt=false` only because it performs Standard Webhooks signature verification itself. No secrets are included in source.
 - Repository test runner/lint/typecheck/build not run. Auth Hook configuration and secret injection unavailable via connected Supabase operations; provider binding still requires credential repair and health test. T4/T5 and actual email delivery remain NOT TESTED. No user/customer email sent, no DB mutations.
+
+
+### DEG-EMAIL-UNIFY-001 — shared template extraction and callback coverage
+- Extracted `buildAuthEmail` and stable SHA-256 idempotency-key generation into `supabase/functions/_shared/auth-email-template.ts`; added `auth-email-template.test.ts` for preserving configured return paths, action token parameters, HTML escaping, HTTPS redirect enforcement and idempotency determinism.
+- Added `reauthentication` to the Auth token-hash callback allowlist and tests. Self-service resend is restricted to signup links; expired invites no longer call the signup-resend endpoint.
+- Commits: `c3eeacaaecd62f84259e70cc4b5f24d5746bb1a3`, `6b105ba2cd81bedb25b7d50c7d6028c2e73fa0a9`, `5d3d1f0c902256029389cc2656b5cf2a5cd26975`, `54d17ca7a6bebc20e31236f875982463df79fffb`, `4859f4253ed97d210418b0eae16dbffaa677b226`, `46b2b5a42752286e588ba5215985b8b7951aaab2`.
+- Deployed hook v3 includes both `index.ts` and shared template helper. Exact deployed-main parity confirmed for both files. Function remains fail-closed until hook secret and Auth hook setting are installed.
+- Deno tests are committed but not executed in this session; frontend tests/lint/typecheck/build also not executed. No end-to-end email test or production send.
