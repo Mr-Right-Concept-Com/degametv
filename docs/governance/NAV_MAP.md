@@ -1054,3 +1054,9 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 #### Auth email callback details
 - Token-hash OTP action allowlist includes signup, invite, magic link, recovery, email change, email and reauthentication.
 - Signup/invite/magic-link/email-change/reauthentication callbacks enter `/auth` and require a deliberate click to verify; recovery enters `/reset-password` and requires a deliberate click before password update. The self-service resend action is signup-only.
+
+
+## 2026-12-25 — DEG-EMAIL-SOVEREIGN-001
+- Existing admin route `/admin/settings/email` now hosts five tabs: Email Templates, Template Designer, Template Assignment, Email Provider Settings and Delivery Monitoring. No new public navigation route was added.
+- Auth and transactional events share `email_event_assignments`; `auth-email-hook` and platform dispatch both render through the DeGame-owned template registry before provider delivery.
+- Provider controls remain behind the existing Admin Provider Registry/Vault surface. Live email remains disabled pending Auth Hook secret/configuration, healthy Resend credential and end-to-end certification.
