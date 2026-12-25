@@ -413,3 +413,10 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Expanded the shared callback parser to include Supabase's `reauthentication` action and regression coverage. Self-service resend is now limited to signup confirmation; invite expiry does not incorrectly trigger the signup-resend API.
 - Additional commits: `c3eeacaaecd62f84259e70cc4b5f24d5746bb1a3`, `6b105ba2cd81bedb25b7d50c7d6028c2e73fa0a9`, `5d3d1f0c902256029389cc2656b5cf2a5cd26975`, `54d17ca7a6bebc20e31236f875982463df79fffb`, `4859f4253ed97d210418b0eae16dbffaa677b226`, `46b2b5a42752286e588ba5215985b8b7951aaab2`.
 - Re-deployed `auth-email-hook` ACTIVE v3 with shared helper. Exact-main read-back parity PASS for entrypoint and helper. The Auth Hook setting and `DEGAME_AUTH_EMAIL_HOOK_SECRET` remain unconfigured; provider binding and real sends remain gated.
+
+
+#### DEG-EMAIL-UNIFY-001 latest read-back
+- Current deployed `auth-email-hook` is ACTIVE v4, `verify_jwt=false`; exact-main parity confirmed for `functions/auth-email-hook/index.ts` and `functions/_shared/auth-email-template.ts`.
+- Shared Auth callback parser source-extracted probe now passes 8/8 cases, including reauthentication. Auth and recovery pages contain explicit click-to-verify actions; Deno template tests are committed but not executed.
+- Latest read-only provider-binding SQL follow-up timed out; last successful inspection remains the disabled/non-live/unhealthy Resend binding, HTTP 400 test health result and missing live Vault credential reference.
+- Hosted Auth hook setting and `DEGAME_AUTH_EMAIL_HOOK_SECRET` remain unconfigured. No actual Auth email journey has passed.
