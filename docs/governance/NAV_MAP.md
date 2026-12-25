@@ -1042,3 +1042,10 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Shared parser: `src/lib/auth-redirect.ts`; callback UI and session handoff: `src/pages/Auth.tsx`; parser regressions: `tests/unit/auth-redirect.test.ts`.
 - Successful callback continues through the existing AuthProvider session listener and the validated internal `next` destination; expired/invalid signup and invite links expose the existing resend recovery action.
 - Runtime callback, configured email template and Auth redirect allowlist remain NOT TESTED.
+
+
+### DEG-EMAIL-UNIFY-001 — Auth and platform email route convergence
+- Auth actions (signup, resend confirmation, password recovery, invite, magic link, email change and reauthentication) are designed to enter through Supabase Auth Send Email Hook `auth-email-hook` and then converge on the same `dispatch-email` route as transactional platform email.
+- Both routes resolve the selected provider, sender and Vault credential from the existing `service_provider_bindings` registry; no provider-specific frontend path or second SMTP configuration is introduced.
+- Auth token-hash confirmation now has deliberate user-click verification at `/auth`; recovery has deliberate verification at `/reset-password`.
+- The Auth hook is deployed, but the hosted Auth Hook setting and `DEGAME_AUTH_EMAIL_HOOK_SECRET` Edge Function secret are not configured. Email provider binding is not healthy. This is a target architecture with source/deployment parity, NOT yet a live operational path.
