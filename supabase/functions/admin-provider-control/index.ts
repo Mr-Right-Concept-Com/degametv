@@ -34,7 +34,7 @@ const schema = z.discriminatedUnion("action", [
   }),
 ]);
 
-const healthDiagnostic=(status:number)=>status===400?"Provider rejected the health request; check API-key scope and the configured health endpoint.":status===401||status===403?"Provider authentication failed; replace the Vault credential or grant domain-read access.":status===404?"Configured provider health endpoint was not found.":status===429?"Provider rate-limited the health check.":status>=500?"Provider health service is unavailable.":status===200?"HTTP 200 received, but the response did not match the configured health contract.":"Provider health request returned HTTP "+status+".");
+const healthDiagnostic=(status:number)=>status===400?"Provider rejected the health request; check API-key scope and the configured health endpoint.":status===401||status===403?"Provider authentication failed; replace the Vault credential or grant domain-read access.":status===404?"Configured provider health endpoint was not found.":status===429?"Provider rate-limited the health check.":status>=500?"Provider health service is unavailable.":status===200?"HTTP 200 received, but the response did not match the configured health contract.":"Provider health request returned HTTP "+status+".";
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
