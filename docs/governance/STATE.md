@@ -2747,3 +2747,13 @@ The reported redirect defect was confirmed in source: signup, resend and passwor
 Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwdaajiyn` returned `update-account-preferences` as **ACTIVE, version 1, verify_jwt=false**, entrypoint `supabase/functions/update-account-preferences/index.ts`. The handler itself validates the Supabase Auth bearer token with `admin.auth.getUser(token)`; gateway `verify_jwt=false` does not remove this application-level authentication check. This corrects prior ledger statements that the function was not deployed. The inventory does not establish deployed artifact/source parity or prove authenticated success/denial, profile/Auth metadata read-back, browser refresh or cross-device persistence.
 
 **Disposition:** deployment OBSERVED ACTIVE; T4 authenticated journey and T5 runtime behavior remain NOT TESTED. Do not redeploy solely to clear this item. Next required evidence is a positive and negative authenticated test using an authorized existing production test identity, followed by independent profile and Auth metadata read-back. No user record, schema, grant, secret or provider was changed in this inventory. Keep missing/invalid bearer tokens fail-closed.
+
+
+## 2026-12-25 — DEG-EMAIL-ACK-001 continuation checkpoint
+
+- Email test routing no longer depends on the payment-specific runtime flag. A shared capability-neutral service-provider mode gate is committed and used by `dispatch-email`; isolated test routing requires explicit `DEGAME_ALLOW_TEST_SERVICE_PROVIDERS=true` and a non-canonical test runtime.
+- Source read-back probes: 10/10 behavior assertions and 4/4 source assertions passed. Repository tests/build/typecheck/lint remain NOT RUN.
+- Resend domain `mail.degametv.com` and its sending DNS records are verified. The configured delivery webhook is enabled and the one-minute provider-webhook dispatch cron is active.
+- The canonical `email/resend` binding remains disabled, non-live and unhealthy. It has a test Vault credential reference but no live credential reference; health metadata reports `resend_api_http_400`. Resend has one sending key by name, but last use is not recorded and its secret value was not retrieved.
+- No outbound messages or webhook events exist. No Vault, provider, production data, deployment or DNS mutation occurred.
+- **Stop-line:** do not enable live email. Complete authenticated sandbox provider test, safe test delivery, message-ID tracking, webhook reconciliation and committed repository checks first. The email slice remains PARTIALLY_IMPLEMENTED.
