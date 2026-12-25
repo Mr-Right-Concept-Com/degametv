@@ -3144,3 +3144,13 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Supabase reports deployed `dispatch-email` version 391. Its deployed file bundle contains the payment-specific mode helper and does not contain `service-provider-mode.js`; it does not match the latest `main` source.
 - The capability-neutral source change is therefore **committed but not deployed**. Do not assume the production function uses it. No deployment was attempted because committed repository tests and the required provider acceptance checks have not passed.
 - The next deployment bundle must include the exact-main `dispatch-email/index.ts` and its new `_shared/service-provider-mode.js` dependency, plus the exact current shared dependencies. Verify the deployed bundle read-back after deployment.
+
+
+## 2026-12-25 — DEG-AUTH-002 token-hash callback implementation
+
+- Added a strict parser for Supabase Auth email OTP callback query values. It accepts only the documented OTP type set, requires a non-empty token hash and bounds token length; it does not persist or log the token.
+- `src/pages/Auth.tsx` now calls `supabase.auth.verifyOtp` for token-hash callbacks and preserves existing PKCE-code and implicit access-token callback handling. Signup/invite failures expose the existing resend path; success is handed to the canonical Supabase Auth session listener and existing safe internal return route.
+- Added parser regression cases for signup, recovery, invite, missing/empty/oversized tokens and unsupported OTP types.
+- Exact-main read-back: helper blob `c78a3c92040c57af76c4598d21ce1ca3d2937ab6`; Auth page blob `624c21aaa0c7e0dedd3dae756643e94d6838f0da`; test blob `a170cd823e3c053a2f3e6a47045e3b3bb65c822f`.
+- Commits: `b6480ee5c1485d313bc81f8369cb7e5152b554ef`, `cc811aee7c38c829d18b02e208393555954a3d6f`, `261a65ce31465386eb48ab29dbb9ae5b6312aa7d`.
+- T1 source read-back PASS; repository test execution, lint, typecheck and build NOT RUN. T3/PG not applicable. T4/T5 actual signup/email/callback/onboarding NOT TESTED. No live Auth settings, users, email credentials or production data were mutated.
