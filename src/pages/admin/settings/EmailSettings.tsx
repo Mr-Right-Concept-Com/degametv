@@ -69,7 +69,7 @@ export default function EmailSettings(){
  const insertVariable=(token:string)=>{if(!editing)return;setEditing({...editing,html_body:(editing.html_body??"")+token});};
  const sendTest=async()=>{
   if(!testTo.trim())return setNotice("Enter a test recipient.");
-  setNotice("Test delivery is only permitted after the isolated test provider mode is configured. Live routing is never used by this control.");
+  setBusy(true);const result=await supabase.functions.invoke("email-admin-management",{body:{action:"test_send",to:testTo.trim(),eventKey:testEvent}});setBusy(false);if(result.error||!result.data?.success){setNotice(result.data?.error??result.error?.message??"Test email was not accepted.");return;}setNotice("Test email accepted through the isolated test provider for "+testEvent+".");
  };
  return <AdminLayout title="Email Management" description="DeGame-owned templates, branding, event routing, provider configuration and delivery observability.">
   <div className="space-y-5">
