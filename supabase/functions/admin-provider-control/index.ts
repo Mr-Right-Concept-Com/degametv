@@ -184,8 +184,8 @@ Deno.serve(async req => {
         ...healthContract((binding.settings??{}) as Record<string,unknown>),
       });
       if(!result.healthy){
-        const diagnostic=healthDiagnostic(result.status);
-        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"http_"+result.status}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
+        const diagnostic=result.diagnostic?healthDiagnostic(result.status)+" "+result.diagnostic:healthDiagnostic(result.status);
+        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:("http_"+result.status+": "+diagnostic).slice(0,240)}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json({success:false,error:"HTTP "+result.status+": "+diagnostic,diagnostic,httpStatus:result.status},502);
       }
       const checkedAt=new Date().toISOString();
@@ -217,8 +217,8 @@ Deno.serve(async req => {
         ...healthContract(p.settings),
       });
       if(!result.healthy){
-        const diagnostic=healthDiagnostic(result.status);
-        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"http_"+result.status}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
+        const diagnostic=result.diagnostic?healthDiagnostic(result.status)+" "+result.diagnostic:healthDiagnostic(result.status);
+        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:("http_"+result.status+": "+diagnostic).slice(0,240)}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json({error:"HTTP "+result.status+": "+diagnostic+" Provider mode was not changed.",diagnostic,httpStatus:result.status},502);
       }
     }catch{
