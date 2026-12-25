@@ -234,7 +234,9 @@ Deno.serve(async req => {
         authPrefix:typeof p.settings.credential_prefix==="string"?p.settings.credential_prefix:typeof p.settings.auth_prefix==="string"?p.settings.auth_prefix:"Bearer ",
         ...healthContract(p.settings),
       });
-      if(!result.healthy){
+      if(!result.healthy&&p.capability==="email"&&p.providerKey==="resend"&&result.status===401&&result.diagnosticCode==="restricted_api_key"){
+        healthNeedsSendProbe=true;
+      }else if(!result.healthy){
         const diagnostic=result.diagnostic?healthDiagnostic(result.status)+" "+result.diagnostic:healthDiagnostic(result.status);
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:("http_"+result.status+": "+diagnostic).slice(0,240)}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json({error:"HTTP "+result.status+": "+diagnostic+" Provider mode was not changed.",diagnostic,httpStatus:result.status},502);
