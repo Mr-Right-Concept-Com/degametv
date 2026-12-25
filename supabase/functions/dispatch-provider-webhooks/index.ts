@@ -66,6 +66,11 @@ async function handleEmail(admin: ReturnType<typeof createClient>, event: Row, s
     }
   }
 
+  if (messageId) {
+    const { error: attemptUpdateError } = await admin.from("email_delivery_attempts").update({ status: nextStatus, updated_at: new Date().toISOString(), error_code: null }).eq("provider_key", event.provider_key).eq("provider_message_id", messageId);
+    if (attemptUpdateError) throw new Error("email_delivery_attempt_status_update_failed");
+  }
+
   const { error: eventError } = await admin.from("email_delivery_events").upsert({
     webhook_event_id: event.id,
     provider_key: event.provider_key,
