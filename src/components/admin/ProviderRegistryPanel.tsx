@@ -101,9 +101,9 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
     if(!testEmailRecipient.trim())return toast.error('Enter a recipient email.');
     setTestingEmail(true);
     try{
-      const result=await invokeFn<{success:boolean;provider:string;mode:string}>('test-email-provider',{email:testEmailRecipient.trim()});
+      const result=await invokeFn<{success:boolean;mode:string}>('email-admin-management',{action:'test_send',to:testEmailRecipient.trim(),eventKey:'auth.verify_email'});
       if(!result.ok||!result.data?.success)throw new Error(result.error||'Email provider test was not accepted.');
-      toast.success('Test email delivered through '+result.data.provider+' ('+result.data.mode+').');
+      toast.success('Test email accepted in '+(result.data.mode||'isolated test')+' mode.');
     }catch(error: unknown){toast.error(errorMessage(error, 'Email provider test failed'));}
     finally{setTestingEmail(false);}
   };
