@@ -3186,3 +3186,11 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Current `auth-email-hook` deployment read-back: ACTIVE v4, `verify_jwt=false`; exact deployed-main byte parity PASS for `functions/auth-email-hook/index.ts` and `functions/_shared/auth-email-template.ts`.
 - Source-extracted callback parser behavior probe: 8/8 PASS (signup, missing, unsupported, empty, oversized, recovery, invite, reauthentication). Auth and recovery callback UI contains deliberate user-click verification controls. This is not a repository test or live browser journey.
 - Latest Supabase provider-binding SQL follow-up timed out; last known successful state remains disabled/non-live/unhealthy, test credential health HTTP 400, no live Vault credential ref. Auth Send Email Hook project setting and `DEGAME_AUTH_EMAIL_HOOK_SECRET` are not configured through the connected tools. No live signup or email delivery test; no DB mutations or customer email sends.
+
+
+## 2026-12-25 — DEG-EMAIL-SOVEREIGN-001
+- Implemented DeGame-owned template registry, six original Resend design imports (published v2), shared renderer, unified Auth event assignments, five-tab admin management, Vault-backed provider editing, isolated test-send gate, attempt ledger and webhook reconciliation. RLS and immutable version policies were applied.
+- Edge Functions ACTIVE and exact-main source parity checked: dispatch-email v411, auth-email-hook v11, email-admin-management v5, dispatch-provider-webhooks v32, admin-provider-control v492.
+- Existing mail.degametv.com remains verified; mail.degame.tv is created but DNS pending. No email sent and no live provider enabled.
+- Not yet operational: hosted Auth Send Email Hook + DEGAME_AUTH_EMAIL_HOOK_SECRET, replacement Resend test credential and HTTP 200 health, all end-to-end journeys, alternate-domain DNS, frontend build and repository test suite. See operations runbook.
+- SMTP/SES adapters and historical retry are not complete; no raw recipient or one-time token is retained in attempt ledger.
