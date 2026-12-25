@@ -34,6 +34,7 @@ const schema = z.discriminatedUnion("action", [
   }),
 ]);
 
+const healthDiagnostic=(status:number)=>status===400?"Provider rejected the health request; check API-key scope and the configured health endpoint.":status===401||status===403?"Provider authentication failed; replace the Vault credential or grant domain-read access.":status===404?"Configured provider health endpoint was not found.":status===429?"Provider rate-limited the health check.":status>=500?"Provider health service is unavailable.":status===200?"HTTP 200 received, but the response did not match the configured health contract.":"Provider health request returned HTTP "+status+".");
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
@@ -183,9 +184,9 @@ Deno.serve(async req => {
         ...healthContract((binding.settings??{}) as Record<string,unknown>),
       });
       if(!result.healthy){
-        const message="Provider health check failed.";
-        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:message}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
-        return json({success:false,error:message},502);
+        const diagnostic=healthDiagnostic(result.status);
+        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"http_"+result.status}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
+        return json({success:false,error:diagnostic,diagnostic,httpStatus:result.status},502);
       }
       const checkedAt=new Date().toISOString();
       await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:checkedAt,health_error:null}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
@@ -216,8 +217,9 @@ Deno.serve(async req => {
         ...healthContract(p.settings),
       });
       if(!result.healthy){
-        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Provider health check failed."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
-        return json({error:"Provider health check failed. Provider mode was not changed."},502);
+        const diagnostic=healthDiagnostic(result.status);
+        await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"http_"+result.status}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
+        return json({error:"Provider health check failed. Provider mode was not changed.",diagnostic,httpStatus:result.status},502);
       }
     }catch{
       await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Provider health check did not respond."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
