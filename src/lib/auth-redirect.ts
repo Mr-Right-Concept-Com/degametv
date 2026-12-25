@@ -59,3 +59,39 @@ export function buildAuthCallbackUrl(
   url.searchParams.set("next", next);
   return url.toString();
 }
+
+
+export type AuthEmailOtpType =
+  | "signup"
+  | "invite"
+  | "magiclink"
+  | "recovery"
+  | "email_change"
+  | "email";
+
+/**
+ * Read Supabase's token-hash confirmation callback without accepting
+ * arbitrary OTP types or an empty token. The token is passed only to
+ * supabase.auth.verifyOtp and is never persisted or logged.
+ */
+export function parseAuthEmailOtpCallback(
+  search: string,
+): { token_hash: string; type: AuthEmailOtpType } | null {
+  const params = new URLSearchParams(search);
+  const tokenHash = params.get("token_hash")?.trim();
+  const type = params.get("type");
+  const allowedTypes: readonly AuthEmailOtpType[] = [
+    "signup",
+    "invite",
+    "magiclink",
+    "recovery",
+    "email_change",
+    "email",
+  ];
+
+  if (!tokenHash || tokenHash.length > 2048 || !type || !allowedTypes.includes(type as AuthEmailOtpType)) {
+    return null;
+  }
+
+  return { token_hash: tokenHash, type: type as AuthEmailOtpType };
+}
