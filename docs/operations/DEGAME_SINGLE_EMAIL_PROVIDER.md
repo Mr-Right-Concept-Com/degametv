@@ -108,3 +108,24 @@ Do not switch the sender to `mail.degame.tv` until Resend reports it verified. T
 ### Remaining verification limits
 
 Edge Function deployment completed successfully and exact-main parity was checked. The repository Deno unit tests, frontend lint/typecheck/build and full browser journeys have not been executed in this session. No real signup, password recovery, invitation, receipt delivery or webhook event has been exercised. Therefore the email platform is **implemented and deployed but not yet live-ready**.
+
+
+## Least-privilege Resend credential testing (2026-12-25 continuation)
+
+Use a Resend **Sending access** key, scoped to the verified sender domain, for delivery. Do not grant Full access merely to make a domain-list health probe return HTTP 200. Resend documents that a Sending access key can call only send-related endpoints and returns HTTP 401 `restricted_api_key` on read endpoints such as `GET /domains`. This is expected least-privilege behavior, not proof the key is invalid.
+
+The admin provider health check now recognizes the exact `restricted_api_key` response as a valid sending-only credential scope, but leaves the binding's health state pending a real controlled send. Admin → Email Management → Email Provider Settings offers separate **Test credential** and **Live credential** test modes. Each sends exactly one DeGame-rendered message to the address explicitly entered by the administrator, using only the selected Vault credential. It does not change `is_live` or enable routing. A successful provider acceptance is logged with a hashed recipient and the signed delivery webhook later reconciles the attempt to `delivered`.
+
+Before enabling live email, the provider-control function now enforces these server-side gates for the selected Resend binding:
+
+1. Test-credential sends for `auth.verify_email`, `auth.password_reset`, `auth.invite` and `payment.receipt` must each reach `delivered` after webhook reconciliation.
+2. At least one explicit live-credential test send must also reach `delivered` to the administrator-entered test recipient.
+3. Only then may the admin configure the binding as enabled + live. A send-only key's expected domain-read restriction is accepted because the live credential has already passed a real delivery test.
+
+Test idempotency prefixes are `degame-admin-test-test-` and `degame-admin-test-live-`. Do not manually edit these ledger records or mark them delivered. The signed provider webhook processor is the authority for delivery status.
+
+The provider health endpoint's safe diagnostic is now surfaced in the admin panel. It redacts the configured credential and suppresses token-like opaque values; it does not return raw upstream response bodies.
+
+### DNS management access
+
+The connected Cloudflare account currently cannot see a zone named `degame.tv`, and its DNS connector is read-only. No DNS records were changed. Add the Resend records from the `mail.degame.tv` domain detail page at the authoritative DNS provider. Keep the existing verified `mail.degametv.com` records untouched. After the records are added, run Resend domain verification and wait for `verified` before changing the sender address.
