@@ -1,0 +1,17 @@
+-- DeGame sovereign email registry. Additive and safe to re-run.
+create table if not exists public.email_brand_themes(id uuid primary key default gen_random_uuid(),name text not null,logo_url text,primary_color text not null default '#E8B84A',secondary_color text not null default '#101820',background_color text not null default '#F4F5F7',surface_color text not null default '#FFFFFF',text_color text not null default '#17191C',button_radius text not null default '8px',font_family text not null default 'Arial, Helvetica, sans-serif',header_html text,footer_html text,social_links jsonb not null default '{}'::jsonb,is_default boolean not null default false,updated_at timestamptz not null default now());
+create unique index if not exists email_brand_themes_one_default on public.email_brand_themes(is_default) where is_default;
+create table if not exists public.email_templates(id uuid primary key default gen_random_uuid(),slug text not null unique,name text not null,category text not null check(category in ('auth','transactional','creator','live_event','system','notification')),description text,subject text not null,sender_display_name text not null default 'degame',sender_email text,reply_to text,html_body text not null,text_body text not null default '',variables_schema jsonb not null default '{}'::jsonb,status text not null default 'draft' check(status in ('draft','published','archived')),version integer not null default 1 check(version>0),theme_id uuid references public.email_brand_themes(id) on delete set null,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.email_template_versions(id uuid primary key default gen_random_uuid(),template_id uuid not null references public.email_templates(id) on delete restrict,version integer not null,subject text not null,html_body text not null,text_body text not null,published_by uuid,published_at timestamptz not null default now(),unique(template_id,version));
+create table if not exists public.email_event_assignments(event_key text primary key,template_id uuid not null references public.email_templates(id) on delete restrict,is_enabled boolean not null default true,updated_at timestamptz not null default now());
+create index if not exists email_templates_category_status_idx on public.email_templates(category,status);
+create index if not exists email_template_versions_template_idx on public.email_template_versions(template_id,version desc);
+alter table public.email_brand_themes enable row level security;
+alter table public.email_templates enable row level security;
+alter table public.email_template_versions enable row level security;
+alter table public.email_event_assignments enable row level security;
+do $$ declare t text; begin foreach t in array array['email_brand_themes','email_templates','email_template_versions','email_event_assignments'] loop
+execute format('drop policy if exists email_admin_all on public.%I',t);
+execute format('create policy email_admin_all on public.%I for all to authenticated using (exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role = ''super_admin'')) with check (exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role = ''super_admin''))',t);
+execute format('revoke all on public.%I from anon',t); execute format('grant select,insert,update,delete on public.%I to authenticated',t); execute format('grant all on public.%I to service_role',t);
+end loop; end $$;
