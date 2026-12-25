@@ -74,7 +74,7 @@ export function useOnboardingDraft() {
       } catch (error) {
         if (active) {
           setDraft(local());
-          setLoadError(error instanceof Error ? error.message : "Draft sync unavailable; using this device's saved draft.");
+          setLoadError("Draft sync is temporarily unavailable. Your device copy is retained.");
         }
       } finally { if (active) hydrated.current = true; }
     })();
@@ -106,7 +106,7 @@ export function useOnboardingDraft() {
         setLastSavedAt(new Date());
         setLoadError(null);
       } catch (error) {
-        setLoadError(error instanceof Error ? error.message : "Draft sync failed; your device copy is retained.");
+        setLoadError("Draft sync failed. Your device copy is retained.");
       } finally { setIsSaving(false); }
     }, 600);
     return () => { if (timer.current) clearTimeout(timer.current); };
@@ -119,7 +119,7 @@ export function useOnboardingDraft() {
       try {
         const { error } = await (supabase as any).from("creator_onboarding_drafts").delete().eq("user_id", userId);
         if (error) throw error;
-      } catch (error) { setLoadError(error instanceof Error ? error.message : "Could not clear the synced draft."); }
+      } catch (error) { setLoadError("The synced draft could not be cleared."); }
     }
     setDraft({});
     setLastSavedAt(null);
