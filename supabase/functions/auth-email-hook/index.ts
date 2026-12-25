@@ -47,18 +47,25 @@ Deno.serve(async request => {
   const redirectTo = data.redirect_to || data.site_url || Deno.env.get("DEGAME_PUBLIC_SITE_URL") || "";
   if (!redirectTo) return json(400, { error: "Authentication email redirect destination is unavailable." });
 
-  let email: ReturnType<typeof buildAuthEmail>;
+  let actionUrl: string;
   try {
-    email = buildAuthEmail({
-      token: data.token ?? "",
-      tokenHash: data.token_hash,
-      action: data.email_action_type,
-      redirectTo,
-      brand: Deno.env.get("DEGAME_BRAND_NAME")?.trim() || "degame",
-    });
+    const validated = buildAuthEmail({ token: data.token ?? "", tokenHash: data.token_hash, action: data.email_action_type, redirectTo, brand: "degame" });
+    const target = new URL(redirectTo);
+    target.searchParams.set("token_hash", data.token_hash);
+    target.searchParams.set("type", data.email_action_type);
+    actionUrl = target.toString();
+    if (!validated.subject) throw new Error("invalid_template_context");
   } catch {
     return json(400, { error: "Authentication email redirect destination is invalid." });
   }
+  const eventKeyByAction: Record<string,string> = {
+    signup: "auth.verify_email", recovery: "auth.password_reset", invite: "auth.invite",
+    magiclink: "auth.magiclink", email_change: "auth.email_change", email: "auth.verify_email",
+    reauthentication: "auth.magiclink",
+  };
+  const eventKey = eventKeyByAction[data.email_action_type];
+  if (!eventKey) return json(400, { error: "Unsupported authentication email event." });
+  const userName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : (typeof user.user_metadata?.name === "string" ? user.user_metadata.name : "there");
 
   const dispatchUrl = new URL("/functions/v1/dispatch-email", supabaseUrl);
   const dispatchResponse = await fetch(dispatchUrl, {
@@ -71,9 +78,8 @@ Deno.serve(async request => {
     body: JSON.stringify({
       messages: [{
         to: user.email,
-        subject: email.subject,
-        html: email.html,
-        text: email.text,
+        eventKey,
+        variables: { user_name: userName, action_url: actionUrl, otp_code: data.token ?? "", support_url: Deno.env.get("DEGAME_SUPPORT_URL") ?? "" },
         idempotencyKey: await stableAuthEmailIdempotencyKey(user.id, data.email_action_type, data.token_hash),
       }],
     }),
