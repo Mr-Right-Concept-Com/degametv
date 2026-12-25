@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 type JsonRecord = Record<string, unknown>;
 const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]??c));
-const plain=(html:string)=>html.replace(/<\/(p|div|h[1-6]|tr|li)>/gi,"\n").replace(/<br\s*\/?\s*>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/[ \t]+/g," ").replace(/\n\s+/g,"\n").trim();
-function render(source:string,vars:JsonRecord){
+export const htmlToPlainText=(html:string)=>html.replace(/<\/(p|div|h[1-6]|tr|li)>/gi,"\n").replace(/<br\s*\/?\s*>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/[ \t]+/g," ").replace(/\n\s+/g,"\n").trim();
+export function renderEmailTemplateString(source:string,vars:JsonRecord){
  const withConditionals=source.replace(/{{#if\s+([a-zA-Z0-9_.-]+)}}([\s\S]*?){{\/if}}/g,(_m,key,body)=>{const v=key.split(".").reduce((o,k)=>o&&typeof o==="object"?(o as JsonRecord)[k]:undefined,vars);return v!==undefined&&v!==null&&v!==false&&v!==""?body:"";});
  return withConditionals.replace(/{{\s*([a-zA-Z0-9_.-]+)\s*}}/g,(_m,key)=>{const value=key.split(".").reduce((o,k)=>o&&typeof o==="object"?(o as JsonRecord)[k]:undefined,vars);return value===undefined||value===null?"":escapeHtml(typeof value==="string"?value:String(value));});
 }
@@ -14,9 +14,9 @@ export async function renderEmailTemplate(client:SupabaseClient,eventKey:string,
  let theme:JsonRecord={};
  if(template.theme_id){const {data}=await client.from("email_brand_themes").select("logo_url,primary_color,secondary_color,background_color,surface_color,text_color,button_radius,font_family,header_html,footer_html").eq("id",template.theme_id).maybeSingle();theme=data??{};}
  const vars={...variables,brand_logo_url:theme.logo_url??"",brand_primary_color:theme.primary_color??"#E8B84A",brand_secondary_color:theme.secondary_color??"#101820",support_url:typeof variables.support_url==="string"?variables.support_url:"https://degame.tv/support"};
- const body=render(template.html_body,vars);
- const header=typeof theme.header_html==="string"?render(theme.header_html,vars):"";
- const footer=typeof theme.footer_html==="string"?render(theme.footer_html,vars):"";
+ const body=renderEmailTemplateString(template.html_body,vars);
+ const header=typeof theme.header_html==="string"?renderEmailTemplateString(theme.header_html,vars):"";
+ const footer=typeof theme.footer_html==="string"?renderEmailTemplateString(theme.footer_html,vars):"";
  const font=typeof theme.font_family==="string"?theme.font_family:"Arial,Helvetica,sans-serif";
  const background=typeof theme.background_color==="string"?theme.background_color:"#F4F5F7";
  const surface=typeof theme.surface_color==="string"?theme.surface_color:"#FFFFFF";
@@ -24,6 +24,6 @@ export async function renderEmailTemplate(client:SupabaseClient,eventKey:string,
  const themedBody=body.replace(/#e8b84a/gi,escapeHtml(typeof theme.primary_color==="string"?theme.primary_color:"#E8B84A")).replace(/#101820/gi,escapeHtml(typeof theme.secondary_color==="string"?theme.secondary_color:"#101820")).replace(/#f4f5f7/gi,escapeHtml(background)).replace(/#ffffff/gi,escapeHtml(surface)).replace(/#17191c/gi,escapeHtml(color));
  const hasOwnedLayout=themedBody.trimStart().startsWith('<table role="presentation" width="100%"');
  const html=hasOwnedLayout?themedBody:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:'+escapeHtml(background)+';font-family:'+escapeHtml(font)+';color:'+escapeHtml(color)+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:'+escapeHtml(background)+'"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:'+escapeHtml(surface)+'"><tr><td>'+header+'<main style="padding:32px">'+body+'</main>'+footer+'</td></tr></table></td></tr></table></body></html>';
- const textBody=template.text_body?render(template.text_body,vars):plain(body);
- return {subject:render(template.subject,vars),html,text:textBody,senderDisplayName:template.sender_display_name,senderEmail:template.sender_email,replyTo:template.reply_to,templateId:template.id,templateSlug:template.slug};
+ const textBody=template.text_body?renderEmailTemplateString(template.text_body,vars):htmlToPlainText(body);
+ return {subject:renderEmailTemplateString(template.subject,vars),html,text:textBody,senderDisplayName:template.sender_display_name,senderEmail:template.sender_email,replyTo:template.reply_to,templateId:template.id,templateSlug:template.slug};
 }
