@@ -388,3 +388,9 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - **T3/PG:** not applicable; no database contract changed.
 - **T4/T5:** actual signup, email delivery, link click, callback exchange and onboarding journey NOT TESTED. Auth provider configuration and reserved test identity are not available through the connected tool actions; no production signup or email was initiated.
 - **Next:** confirm the configured Supabase Auth email template format and callback allowlist, then execute signup → confirmation → /start using an approved test identity and inspect delivery logs.
+
+
+### DEG-AUTH-002 verification update
+- Exact-main source read-back PASS; extracted callback parser behavior probe 7/7 PASS.
+- Deployed outbound `dispatch-email` v392 now matches main entrypoint and neutral test-mode helper exactly. Resend domain/webhook are ready, but no sends exist and canonical email provider binding remains disabled/unhealthy (test health HTTP 400; no live credential ref).
+- Actual signup, confirmation email, token exchange, onboarding, committed repository tests, lint/typecheck/build and browser runtime remain NOT TESTED. Do not mark auth/email as operational.
