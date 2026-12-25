@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { allowsTestServiceProviders } from "../_shared/service-provider-mode.js";
-const Body=z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/)}).strict();
+const Body=z.discriminatedUnion("action",[z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/)}).strict(),z.object({action:z.literal("reconcile")}).strict()]);
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"}});
@@ -16,7 +16,16 @@ Deno.serve(async req=>{
  const {data:role,error:roleError}=await admin.from("user_roles").select("user_id").eq("user_id",user.id).eq("role","super_admin").maybeSingle();
  if(roleError||!role)return json(403,{error:"Super administrator access required."});
  const parsed=Body.safeParse(await req.json().catch(()=>null));
- if(!parsed.success)return json(400,{error:"Invalid email test request."});
+ if(!parsed.success)return json(400,{error:"Invalid email management request."});
+ if(parsed.data.action==="reconcile"){
+  const {data:workerSecret,error:workerSecretError}=await admin.rpc("get_event_notification_worker_secret");
+  if(workerSecretError||typeof workerSecret!=="string"||workerSecret.length<32)return json(503,{error:"Webhook reconciliation credential is unavailable."});
+  const response=await fetch(new URL("/functions/v1/dispatch-provider-webhooks",url),{method:"POST",headers:{"x-internal-worker-token":workerSecret,"Content-Type":"application/json"},body:JSON.stringify({limit:100}),redirect:"manual",signal:AbortSignal.timeout(25000)}).catch(()=>null);
+  if(!response)return json(503,{error:"Webhook reconciliation worker is unavailable."});
+  const result=await response.json().catch(()=>null);
+  if(!response.ok||!result)return json(502,{error:"Webhook reconciliation failed."});
+  return json(200,{success:result.success===true,claimed:result.claimed??0,processed:result.processed??0,failed:result.failed??0});
+ }
  const testMode=allowsTestServiceProviders({runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_SERVICE_PROVIDERS"),runtimeUrl:url,canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL")});
  if(!testMode)return json(409,{error:"Isolated test-provider mode is not enabled. No message was sent."});
  const {data:assignment,error:aError}=await admin.from("email_event_assignments").select("template_id,is_enabled").eq("event_key",parsed.data.eventKey).maybeSingle();
