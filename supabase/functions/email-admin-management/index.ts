@@ -36,7 +36,7 @@ Deno.serve(async req=>{
  if(tError||!template)return json(409,{error:"Published email template is unavailable."});
  const schema=template.variables_schema&&typeof template.variables_schema==="object"?template.variables_schema as Record<string,unknown>:{};
  const variables=Object.fromEntries(Object.entries(schema).map(([key,value])=>[key,value&&typeof value==="object"&&"sample" in value?(value as {sample:unknown}).sample:"Preview"]));
- let rendered;
+ let rendered:Awaited<ReturnType<typeof renderEmailTemplate>>;
  try{rendered=await renderEmailTemplate(admin,parsed.data.eventKey,variables);}catch{return json(409,{error:"The assigned DeGame template could not be rendered."});}
  const {data:suppressionKey,error:suppressionKeyError}=await admin.rpc("get_email_suppression_hmac_key");
  if(suppressionKeyError||typeof suppressionKey!=="string"||suppressionKey.length<32)return json(503,{error:"Email suppression safeguards are unavailable."});
@@ -46,7 +46,7 @@ Deno.serve(async req=>{
  if(suppression)return json(409,{error:"This test recipient is on the email suppression list."});
  const {data:bindings,error:bindingError}=await admin.from("service_provider_bindings").select("id,provider_key,base_url,endpoints,settings,is_live,priority").eq("capability","email").eq("is_live",false).is("removed_at",null).order("priority",{ascending:true});
  if(bindingError)return json(503,{error:"Test email provider configuration could not be loaded."});
- let selected:{binding:Record<string,any>;credential:string;request:ReturnType<typeof buildEmailDeliveryRequest>}|null=null;
+ let selected:{binding:Record<string,any>;request:NonNullable<ReturnType<typeof buildEmailDeliveryRequest>>}|null=null;
  for(const binding of bindings??[]){
   const {data:secretRows,error:secretError}=await admin.rpc("get_service_provider_admin_secret",{p_capability:"email",p_provider_key:binding.provider_key});
   const secret=Array.isArray(secretRows)?secretRows[0]:null;
@@ -56,7 +56,7 @@ Deno.serve(async req=>{
   const fromEmail=typeof rendered.senderEmail==="string"&&rendered.senderEmail.trim()?rendered.senderEmail:String(settings.from_email??"");
   const fromName=typeof rendered.senderDisplayName==="string"&&rendered.senderDisplayName.trim()?rendered.senderDisplayName:String(settings.from_name??"degame");
   const replyTo=typeof rendered.replyTo==="string"&&rendered.replyTo.trim()?rendered.replyTo:typeof settings.reply_to==="string"?settings.reply_to:null;
-  const request=buildEmailDeliveryRequest(binding.provider_key,settings,credential,fromName,fromEmail,replyTo,{to:parsed.data.to,subject:rendered.subject,html:rendered.html,text:rendered.text,idempotencyKey:"degame-admin-test-"+crypto.randomUUID()});
+  const request=buildEmailDeliveryRequest(binding.provider_key,settings,credential,fromName,fromEmail,replyTo,{to:parsed.data.to,subject:rendered.subject,html:rendered.html,text:rendered.text,idempotencyKey:"degame-admin-test"});
   if(!request)continue;
   selected={binding,credential,request};break;
  }
