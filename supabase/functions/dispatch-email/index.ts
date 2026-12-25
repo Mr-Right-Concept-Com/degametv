@@ -191,23 +191,25 @@ Deno.serve(async (req) => {
         if(providerAccepted){
           delivered=true;
           let trackingRecorded=false;
+          let finalStatus="accepted";
           if(providerMessageId){
             const sentAt=new Date().toISOString();
-            const {error:trackingError}=await admin.from("email_delivery_messages").upsert({
-              provider_binding_id:config.id,
-              provider_key:config.provider_key,
-              provider_message_id:providerMessageId,
-              recipient_hash:recipientHash,
-              idempotency_key:message.idempotencyKey??null,
-              status:"accepted",
-              last_event_type:"email.sent",
-              last_event_at:sentAt,
-              sent_at:sentAt,
-              updated_at:sentAt,
-            },{onConflict:"provider_key,provider_message_id"});
-            trackingRecorded=!trackingError;
+            const {error:insertError}=await admin.from("email_delivery_messages").insert({
+              provider_binding_id:config.id,provider_key:config.provider_key,provider_message_id:providerMessageId,
+              recipient_hash:recipientHash,idempotency_key:message.idempotencyKey??null,status:"accepted",
+              last_event_type:"email.sent",last_event_at:sentAt,sent_at:sentAt,updated_at:sentAt,
+            });
+            if(!insertError)trackingRecorded=true;
+            else if(String((insertError as {code?:string}).code??"")==="23505"){
+              const {data:existing,error:lookupError}=await admin.from("email_delivery_messages").select("id,status").eq("provider_key",config.provider_key).eq("provider_message_id",providerMessageId).maybeSingle();
+              if(!lookupError&&existing){
+                finalStatus=typeof existing.status==="string"?existing.status:"accepted";
+                const {error:updateError}=await admin.from("email_delivery_messages").update({provider_binding_id:config.id,recipient_hash:recipientHash,idempotency_key:message.idempotencyKey??null,updated_at:sentAt}).eq("id",existing.id);
+                trackingRecorded=!updateError;
+              }
+            }
           }
-          await admin.from("email_delivery_attempts").update({status:"accepted",provider_binding_id:config.id,provider_key:config.provider_key,provider_message_id:providerMessageId,updated_at:new Date().toISOString(),error_code:null}).eq("id",attemptIds[index]);
+          await admin.from("email_delivery_attempts").update({status:finalStatus,provider_binding_id:config.id,provider_key:config.provider_key,provider_message_id:providerMessageId,updated_at:new Date().toISOString(),error_code:null}).eq("id",attemptIds[index]);
           results[index]={index,success:true,provider:config.provider_key,providerMessageId,trackingRecorded};
           break;
         }
