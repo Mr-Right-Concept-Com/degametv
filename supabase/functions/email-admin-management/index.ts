@@ -4,7 +4,7 @@ import { buildEmailDeliveryRequest, isEmailDeliveryAccepted, parseEmailDeliveryR
 import { renderEmailTemplate } from "../_shared/email-renderer.ts";
 import { emailSuppressionHash } from "../_shared/email-suppression.ts";
 import { isSafeProviderBaseUrl } from "../_shared/provider-health-adapter.ts";
-const Body=z.discriminatedUnion("action",[z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/)}).strict(),z.object({action:z.literal("reconcile")}).strict()]);
+const Body=z.discriminatedUnion("action",[z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/),credentialMode:z.enum(["test","live"]).optional()}).strict(),z.object({action:z.literal("reconcile")}).strict()]);
 const corsHeaders={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:corsHeaders});
 Deno.serve(async req=>{
@@ -44,13 +44,14 @@ Deno.serve(async req=>{
  const {data:suppression,error:suppressionError}=await admin.from("email_delivery_suppressions").select("email_hash").eq("email_hash",recipientHash).maybeSingle();
  if(suppressionError)return json(503,{error:"Recipient suppression status could not be checked."});
  if(suppression)return json(409,{error:"This test recipient is on the email suppression list."});
+ const credentialMode=parsed.data.credentialMode??"test";
  const {data:bindings,error:bindingError}=await admin.from("service_provider_bindings").select("id,provider_key,base_url,endpoints,settings,is_live,priority").eq("capability","email").eq("is_live",false).is("removed_at",null).order("priority",{ascending:true});
  if(bindingError)return json(503,{error:"Test email provider configuration could not be loaded."});
  let selected:{binding:Record<string,any>;request:NonNullable<ReturnType<typeof buildEmailDeliveryRequest>>}|null=null;
  for(const binding of bindings??[]){
   const {data:secretRows,error:secretError}=await admin.rpc("get_service_provider_admin_secret",{p_capability:"email",p_provider_key:binding.provider_key});
   const secret=Array.isArray(secretRows)?secretRows[0]:null;
-  const credential=secret?.test_credential;
+  const credential=credentialMode==="live"?secret?.live_credential:secret?.test_credential;
   if(secretError||typeof credential!=="string"||!credential.trim()||typeof binding.base_url!=="string"||!isSafeProviderBaseUrl(binding.base_url))continue;
   const settings=binding.settings&&typeof binding.settings==="object"?binding.settings as Record<string,unknown>:{};
   const fromEmail=typeof rendered.senderEmail==="string"&&rendered.senderEmail.trim()?rendered.senderEmail:String(settings.from_email??"");
@@ -60,13 +61,13 @@ Deno.serve(async req=>{
   if(!request)continue;
   selected={binding,credential,request};break;
  }
- if(!selected)return json(409,{error:"No test-mode email provider has a saved Vault credential and valid sender configuration. Live credentials are never used for test sends."});
+ if(!selected)return json(409,{error:"No "+credentialMode+" email credential is saved in Vault for a non-live provider binding with a valid sender configuration."});
  const {binding,request}=selected;
  const endpoint=binding.endpoints&&typeof binding.endpoints==="object"?(binding.endpoints as Record<string,unknown>).send_email:null;
  if(typeof endpoint!=="string"||!endpoint.startsWith("/")||endpoint.startsWith("//"))return json(409,{error:"The selected test provider has no valid send_email endpoint."});
  const base=new URL(binding.base_url as string),sendUrl=new URL(endpoint,base);
  if(sendUrl.origin!==base.origin||sendUrl.protocol!=="https:")return json(409,{error:"The selected provider send endpoint is not a safe HTTPS URL."});
- const idempotencyKey="degame-admin-test-"+crypto.randomUUID();
+ const idempotencyKey="degame-admin-test-"+credentialMode+"-"+crypto.randomUUID();
  const digest=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),byte=>byte.toString(16).padStart(2,"0")).join("");
  const {data:attempt,error:attemptError}=await admin.from("email_delivery_attempts").insert({
   event_key:parsed.data.eventKey,template_id:rendered.templateId,template_slug:rendered.templateSlug,
@@ -94,6 +95,6 @@ Deno.serve(async req=>{
   await admin.from("email_delivery_messages").insert({provider_binding_id:binding.id,provider_key:binding.provider_key,provider_message_id:normalized.providerMessageId,recipient_hash:recipientHash,idempotency_key:idempotencyKey,status:"accepted",last_event_type:"email.sent",last_event_at:checkedAt,sent_at:checkedAt,updated_at:checkedAt});
  }
  await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:checkedAt,health_error:null}).eq("id",binding.id);
- return json(200,{success:true,mode:"test",provider:binding.provider_key,providerMessageId:normalized.providerMessageId,eventKey:parsed.data.eventKey});
+ return json(200,{success:true,mode:credentialMode,provider:binding.provider_key,providerMessageId:normalized.providerMessageId,eventKey:parsed.data.eventKey});
 
 });
