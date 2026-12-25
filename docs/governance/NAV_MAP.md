@@ -1028,3 +1028,10 @@ The primary Navbar Creators entry now points to `/creators`; the `/producers` pa
 Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwdaajiyn` returned `update-account-preferences` as **ACTIVE, version 1, verify_jwt=false**, entrypoint `supabase/functions/update-account-preferences/index.ts`. The handler itself validates the Supabase Auth bearer token with `admin.auth.getUser(token)`; gateway `verify_jwt=false` does not remove this application-level authentication check. This corrects prior ledger statements that the function was not deployed. The inventory does not establish deployed artifact/source parity or prove authenticated success/denial, profile/Auth metadata read-back, browser refresh or cross-device persistence.
 
 **Disposition:** deployment OBSERVED ACTIVE; T4 authenticated journey and T5 runtime behavior remain NOT TESTED. Do not redeploy solely to clear this item. Next required evidence is a positive and negative authenticated test using an authorized existing production test identity, followed by independent profile and Auth metadata read-back. No user record, schema, grant, secret or provider was changed in this inventory. Keep missing/invalid bearer tokens fail-closed.
+
+
+## 2026-12-25 — DEG-EMAIL-ACK-001 navigation disposition
+
+- No new user-facing route or navigation item was introduced. Email provider configuration continues through the existing authenticated Admin Provider Registry/Vault surface; outbound dispatch and provider webhook processing remain server-side.
+- The provider-neutral test-mode change is internal runtime routing only. No UI navigation, public route, or admin permission boundary changed.
+- Email provider runtime acceptance remains PARTIALLY_IMPLEMENTED; do not present outbound email as enabled until the queue's credential, authenticated sandbox, tracking, webhook and repository verification gates pass.
