@@ -79,7 +79,7 @@ Deno.serve(async request => {
       messages: [{
         to: user.email,
         eventKey,
-        variables: { user_name: userName, action_url: actionUrl, otp_code: data.token ?? "", support_url: Deno.env.get("DEGAME_SUPPORT_URL") ?? "" },
+        variables: { user_name: userName, action_url: actionUrl, otp_code: data.token ?? "", support_url: Deno.env.get("DEGAME_SUPPORT_URL") ?? "https://degame.tv/support", support_email: Deno.env.get("DEGAME_SUPPORT_EMAIL") ?? "support@mail.degametv.com" },
         idempotencyKey: await stableAuthEmailIdempotencyKey(user.id, data.email_action_type, data.token_hash),
       }],
     }),
