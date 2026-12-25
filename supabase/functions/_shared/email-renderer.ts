@@ -6,12 +6,15 @@ export function renderEmailTemplateString(source:string,vars:JsonRecord){
  const withConditionals=source.replace(/{{#if\s+([a-zA-Z0-9_.-]+)}}([\s\S]*?){{\/if}}/g,(_m,key,body)=>{const v=key.split(".").reduce((o,k)=>o&&typeof o==="object"?(o as JsonRecord)[k]:undefined,vars);return v!==undefined&&v!==null&&v!==false&&v!==""?body:"";});
  return withConditionals.replace(/{{\s*([a-zA-Z0-9_.-]+)\s*}}/g,(_m,key)=>{const value=key.split(".").reduce((o,k)=>o&&typeof o==="object"?(o as JsonRecord)[k]:undefined,vars);return value===undefined||value===null?"":escapeHtml(typeof value==="string"?value:String(value));});
 }
-async function renderTemplateRecord(client:SupabaseClient,template:Record<string,any>,variables:JsonRecord){
- const themeId=template.theme_id;
+async function renderTemplateRecord(client:SupabaseClient,template:Record<string,unknown>,variables:JsonRecord){
+ const themeId=typeof template.theme_id==="string"?template.theme_id:null;
  let theme:JsonRecord={};
  if(themeId){const {data}=await client.from("email_brand_themes").select("logo_url,primary_color,secondary_color,background_color,surface_color,text_color,button_radius,font_family,header_html,footer_html").eq("id",themeId).maybeSingle();theme=data??{};}
  const vars={...variables,brand_logo_url:theme.logo_url??"",brand_primary_color:theme.primary_color??"#E8B84A",brand_secondary_color:theme.secondary_color??"#101820",support_url:typeof variables.support_url==="string"?variables.support_url:"https://degame.tv/support"};
- const body=renderEmailTemplateString(template.html_body,vars);
+ const htmlSource=typeof template.html_body==="string"?template.html_body:"";
+ const textSource=typeof template.text_body==="string"?template.text_body:"";
+ const subjectSource=typeof template.subject==="string"?template.subject:"";
+ const body=renderEmailTemplateString(htmlSource,vars);
  const header=typeof theme.header_html==="string"?renderEmailTemplateString(theme.header_html,vars):"";
  const footer=typeof theme.footer_html==="string"?renderEmailTemplateString(theme.footer_html,vars):"";
  const font=typeof theme.font_family==="string"?theme.font_family:"Arial,Helvetica,sans-serif";
@@ -21,14 +24,14 @@ async function renderTemplateRecord(client:SupabaseClient,template:Record<string
  const themedBody=body.replace(/#e8b84a/gi,escapeHtml(typeof theme.primary_color==="string"?theme.primary_color:"#E8B84A")).replace(/#101820/gi,escapeHtml(typeof theme.secondary_color==="string"?theme.secondary_color:"#101820")).replace(/#f4f5f7/gi,escapeHtml(background)).replace(/#ffffff/gi,escapeHtml(surface)).replace(/#17191c/gi,escapeHtml(color));
  const hasOwnedLayout=themedBody.trimStart().startsWith('<table role="presentation" width="100%"');
  const html=hasOwnedLayout?themedBody:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:'+escapeHtml(background)+';font-family:'+escapeHtml(font)+';color:'+escapeHtml(color)+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:'+escapeHtml(background)+'"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:'+escapeHtml(surface)+'"><tr><td>'+header+'<main style="padding:32px">'+body+'</main>'+footer+'</td></tr></table></td></tr></table></body></html>';
- const textBody=template.text_body?renderEmailTemplateString(template.text_body,vars):htmlToPlainText(body);
- return {subject:renderEmailTemplateString(template.subject,vars),html,text:textBody,senderDisplayName:template.sender_display_name,senderEmail:template.sender_email,replyTo:template.reply_to,templateId:template.id,templateSlug:template.slug};
+ const textBody=textSource?renderEmailTemplateString(textSource,vars):htmlToPlainText(body);
+ return {subject:renderEmailTemplateString(subjectSource,vars),html,text:textBody,senderDisplayName:typeof template.sender_display_name==="string"?template.sender_display_name:null,senderEmail:typeof template.sender_email==="string"?template.sender_email:null,replyTo:typeof template.reply_to==="string"?template.reply_to:null,templateId:String(template.id),templateSlug:String(template.slug)};
 }
 export async function renderEmailTemplateById(client:SupabaseClient,templateId:string,variables:JsonRecord,allowDraft=false){
  const query=client.from("email_templates").select("id,slug,name,subject,sender_display_name,sender_email,reply_to,html_body,text_body,status,theme_id").eq("id",templateId);
  const {data:template,error}=allowDraft?await query.in("status",["draft","published"]).maybeSingle():await query.eq("status","published").maybeSingle();
  if(error||!template)throw new Error("email_template_not_published");
- return await renderTemplateRecord(client,template as Record<string,any>,variables);
+ return await renderTemplateRecord(client,template as Record<string,unknown>,variables);
 }
 export async function renderEmailTemplate(client:SupabaseClient,eventKey:string,variables:JsonRecord){
  const {data:assignment,error:assignmentError}=await client.from("email_event_assignments").select("is_enabled,template_id").eq("event_key",eventKey).maybeSingle();
