@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { buildEmailDeliveryRequest, isEmailDeliveryAccepted, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
-import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { allowsTestServiceProviders } from "../_shared/service-provider-mode.js";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { emailSuppressionHash } from "../_shared/email-suppression.ts";
 
@@ -21,9 +21,9 @@ const Message = z.object({
 });
 const Body = z.object({ messages: z.array(Message).min(1).max(2000) }).strict();
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: cors });
-const allowTestProviders = allowsTestPaymentProviders({
+const allowTestProviders = allowsTestServiceProviders({
   runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
-  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
+  allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_SERVICE_PROVIDERS"),
   runtimeUrl: Deno.env.get("SUPABASE_URL"),
   canonicalRuntimeUrl: Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
 });
