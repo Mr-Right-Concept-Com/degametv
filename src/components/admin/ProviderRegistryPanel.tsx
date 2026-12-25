@@ -90,7 +90,7 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
   };
   const test=async(row:Provider)=>{
     setSaving(true);
-    try{const r=await invokeFn<unknown>('admin-provider-control',{action:'test',capability:row.capability,providerKey:row.provider_key});if(!r.ok)throw new Error(r.error);const outcome=z.object({success:z.boolean(),mode:z.string().optional()}).parse(r.data);if(!outcome.success)throw new Error('Provider health check did not pass.');toast.success('Provider health check passed ('+(outcome.mode||'configured')+' mode).');await load();}
+    try{const r=await invokeFn<unknown>('admin-provider-control',{action:'test',capability:row.capability,providerKey:row.provider_key});if(!r.ok)throw new Error(r.error);const outcome=z.object({success:z.boolean(),mode:z.string().optional(),warning:z.string().optional()}).parse(r.data);if(!outcome.success)throw new Error('Provider health check did not pass.');toast.success(outcome.warning??('Provider health check passed ('+(outcome.mode||'configured')+' mode).'));await load();}
     catch(e: unknown){toast.error(errorMessage(e, 'Provider health check failed'));await load();}finally{setSaving(false);}
   };
   const edit=(row:Provider)=>{
