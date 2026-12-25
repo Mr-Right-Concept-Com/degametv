@@ -22,7 +22,7 @@ const Message = z.object({
   variables: z.record(z.string(), z.unknown()).optional(),
   idempotencyKey: z.string().max(128).optional(),
 });
-type DispatchMessage = z.infer<typeof Message> & { fromName?: string; fromEmail?: string; replyTo?: string | null; templateId?: string; templateSlug?: string };
+type DispatchMessage = z.infer<typeof Message> & { fromName?: string; fromEmail?: string | null; replyTo?: string | null; templateId?: string; templateSlug?: string };
 const Body = z.object({ messages: z.array(Message).min(1).max(2000) }).strict();
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), { status, headers: cors });
 const allowTestProviders = allowsTestServiceProviders({
