@@ -2763,3 +2763,13 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 
 - Supabase deployed `dispatch-email` version 391 still contains the prior payment-specific mode helper and does not include the newly committed service-provider mode helper. Main source is ahead of the deployed function.
 - No deployment was attempted: repository T2 and provider sandbox acceptance remain outstanding. Keep outbound email gated until exact-main function bundle parity and the required tests are verified.
+
+
+## 2026-12-25 — DEG-AUTH-002 source implementation disposition
+
+- Implemented Supabase token-hash OTP callback compatibility on main across the shared callback parser, Auth page and focused unit-test source.
+- Exact changed-file read-back is complete at the blob SHAs recorded in `docs/governance/LEDGER.md`. This is source verification only.
+- Repository test runner, lint, typecheck and production build were not executed in this session. Actual signup, confirmation email delivery, callback completion and onboarding were not exercised.
+- Email runtime remains gated: the canonical Resend provider binding is disabled/non-live/unhealthy, has no live Vault secret reference, and its test credential health probe previously returned HTTP 400. Resend's sending domain is verified, but that does not prove Supabase Auth SMTP is configured or operational.
+- No production signup, email send, Auth setting, Vault, provider binding, database record or deployment was changed.
+- Next safe action: resolve the credential/configuration gate through the Admin Provider Registry/Vault without exposing secrets, then perform a reserved test-identity signup and verify delivery, callback and onboarding. Continue independent non-destructive source slices without claiming email readiness.
