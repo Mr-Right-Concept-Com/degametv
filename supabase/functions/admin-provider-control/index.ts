@@ -183,7 +183,13 @@ Deno.serve(async req => {
         authPrefix:typeof binding.settings?.credential_prefix==="string"?binding.settings.credential_prefix:typeof binding.settings?.auth_prefix==="string"?binding.settings.auth_prefix:"Bearer ",
         ...healthContract((binding.settings??{}) as Record<string,unknown>),
       });
-      if(!result.healthy){
+      if(!result.healthy&&p.capability==="email"&&p.providerKey==="resend"&&result.status===401&&result.diagnosticCode==="restricted_api_key"){
+        await admin.from("service_provider_bindings").update({health_status:"unknown",health_checked_at:new Date().toISOString(),health_error:"Resend send-only key scope confirmed; run an admin test send to verify delivery."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
+        return json(200,{success:true,provider:p.providerKey,capability:p.capability,mode,warning:"Resend confirmed a sending-only API key. Domain-read health checks are intentionally restricted; use Admin test-send to verify actual delivery."});
+      }
+      if(!result.healthy&&p.capability==="email"&&p.providerKey==="resend"&&result.status===401&&result.diagnosticCode==="restricted_api_key"){
+        healthNeedsSendProbe=true;
+      }else if(!result.healthy){
         const diagnostic=result.diagnostic?healthDiagnostic(result.status)+" "+result.diagnostic:healthDiagnostic(result.status);
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:("http_"+result.status+": "+diagnostic).slice(0,240)}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json({success:false,error:"HTTP "+result.status+": "+diagnostic,diagnostic,httpStatus:result.status},502);
@@ -198,6 +204,18 @@ Deno.serve(async req => {
     }
   }
   if(p.action==="configure"&&p.live&&!p.enabled)return json({error:"Live mode requires the provider binding to be enabled."},400);
+  let healthNeedsSendProbe=false;
+  if(p.action==="configure"&&p.capability==="email"&&p.live&&p.enabled){
+    const requiredEvents=["auth.verify_email","auth.password_reset","auth.invite","payment.receipt"];
+    const {data:tests,error:testError}=await admin.from("email_delivery_attempts").select("event_key").eq("provider_key",p.providerKey).eq("status","delivered").like("idempotency_key","degame-admin-test-test-%").in("event_key",requiredEvents);
+    if(testError)return json({error:"Could not verify required email certification tests; live mode remains blocked."},503);
+    const passed=new Set((tests??[]).map(row=>row.event_key));
+    const missing=requiredEvents.filter(event=>!passed.has(event));
+    if(missing.length)return json({error:"Live email activation is blocked. Complete test-mode delivery and webhook reconciliation for: "+missing.join(", ")+"."},409);
+    const {data:liveTests,error:liveTestError}=await admin.from("email_delivery_attempts").select("id").eq("provider_key",p.providerKey).eq("status","delivered").like("idempotency_key","degame-admin-test-live-%").limit(1);
+    if(liveTestError)return json({error:"Live credential validation could not be checked; live mode remains blocked."},503);
+    if(!liveTests?.length)return json({error:"Live email activation is blocked until a one-message live-credential test is delivered to an explicitly entered test recipient."},409);
+  }
   if(p.action==="configure"&&p.enabled){
     const {data:stored}=await admin.rpc("get_service_provider_admin_secret",{p_capability:p.capability,p_provider_key:p.providerKey});
     const existing=Array.isArray(stored)?stored[0]:null;
@@ -310,9 +328,9 @@ Deno.serve(async req => {
   if(error)return json({error:"Provider change was rejected.",code:error.message},400);
   if(p.action==="configure"){
     await admin.from("service_provider_bindings").update({
-      health_status:p.enabled?"healthy":"unknown",
+      health_status:p.enabled?(healthNeedsSendProbe?"unknown":"healthy"):"unknown",
       health_checked_at:p.enabled?new Date().toISOString():null,
-      health_error:null
+      health_error:healthNeedsSendProbe?"Resend sending-only credential confirmed; run a controlled test send to establish delivery health.":null
     }).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
   }
   return json({success:true,result:data});
