@@ -8,6 +8,7 @@ Deno.test("provider health preserves a safe HTTP rejection diagnostic", async ()
   assertEquals(result.healthy, false);
   assertEquals(result.status, 400);
   assertEquals(result.diagnostic, "Invalid API key");
+  assertEquals(result.diagnosticCode, undefined);
 });
 
 Deno.test("provider health redacts a credential echoed by an upstream response", async () => {
@@ -18,6 +19,14 @@ Deno.test("provider health redacts a credential echoed by an upstream response",
 Deno.test("provider health suppresses opaque long token diagnostics", async () => {
   const result = await probeProviderHealth(config, async () => new Response(JSON.stringify({ message: "Invalid token abcdefghijklmnopqrstuvwxyz1234567890" }), { status: 400 }));
   assertEquals(result.diagnostic, undefined);
+});
+
+
+Deno.test("provider health identifies Resend's restricted sending-only key response", async () => {
+  const result = await probeProviderHealth(config, async () => new Response(JSON.stringify({ message: "This API key is restricted.", name: "restricted_api_key" }), { status: 401 }));
+  assertEquals(result.healthy, false);
+  assertEquals(result.status, 401);
+  assertEquals(result.diagnosticCode, "restricted_api_key");
 });
 
 Deno.test("provider health accepts a valid configured response contract", async () => {
