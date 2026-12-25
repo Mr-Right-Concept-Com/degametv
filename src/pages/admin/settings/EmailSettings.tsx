@@ -75,7 +75,12 @@ export default function EmailSettings(){
  const reconcile=async()=>{setBusy(true);const result=await supabase.functions.invoke("email-admin-management",{body:{action:"reconcile"}});setBusy(false);if(result.error||!result.data?.success){setNotice(result.data?.error??"Webhook reconciliation did not complete.");return;}setNotice("Webhook reconciliation processed "+result.data.processed+" of "+result.data.claimed+" events; failed: "+result.data.failed+".");await load();};
  const sendTest=async()=>{
   if(!testTo.trim())return setNotice("Enter a test recipient.");
-  setBusy(true);const result=await supabase.functions.invoke("email-admin-management",{body:{action:"test_send",to:testTo.trim(),eventKey:testEvent}});setBusy(false);if(result.error||!result.data?.success){setNotice(result.data?.error??result.error?.message??"Test email was not accepted.");return;}setNotice("Test email accepted through the isolated test provider for "+testEvent+".");
+  if(testCredentialMode==="live"&&!window.confirm("This sends one real test email using the LIVE provider credential to "+testTo.trim()+". It does not enable live routing. Continue?"))return;
+  setBusy(true);
+  const result=await supabase.functions.invoke("email-admin-management",{body:{action:"test_send",to:testTo.trim(),eventKey:testEvent,credentialMode:testCredentialMode}});
+  setBusy(false);
+  if(result.error||!result.data?.success){setNotice(result.data?.error??result.error?.message??"Test email was not accepted.");return;}
+  setNotice("Test email accepted using the "+testCredentialMode+" credential through "+(result.data.provider??"the configured provider")+" for "+testEvent+".");
  };
  return <AdminLayout title="Email Management" description="DeGame-owned templates, branding, event routing, provider configuration and delivery observability.">
   <div className="space-y-5">
