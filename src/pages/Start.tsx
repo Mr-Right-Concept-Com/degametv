@@ -63,7 +63,7 @@ export default function Start() {
     try { localStorage.setItem(storageKey(user?.id), JSON.stringify(next)); }
     catch { setNotice("Your browser could not save this session locally. You can still continue."); }
   };
-  const toggleInterest = (interest: string) => {
+  const toggleInterest = (interest: Preferences["interests"][number]) => {
     const interests = prefs.interests.includes(interest) ? prefs.interests.filter(v => v !== interest) : [...prefs.interests, interest];
     persist({ ...prefs, interests });
   };
