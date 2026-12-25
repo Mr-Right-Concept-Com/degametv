@@ -2789,3 +2789,9 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Deployed `auth-email-hook` ACTIVE v2 with `verify_jwt=false`; handler verifies the signed Auth hook itself. Exact deployed source read-back matches main byte-for-byte.
 - **NOT OPERATIONAL YET:** Auth Send Email Hook project setting is not configured; signing secret is not installed in Edge Function secrets; canonical email provider binding was previously disabled/non-live/unhealthy (test credential health HTTP 400; no live Vault credential reference). No live email journey has passed.
 - Supabase connector does not expose Auth Hook configuration or Edge Function secret mutation. No database or user data changed; no email sent. See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for the remaining activation gates.
+
+
+#### DEG-EMAIL-UNIFY-001 follow-up
+- Shared Auth email template and idempotency code extracted and covered by committed Deno tests. Auth callback parser now supports reauthentication; self-service resend no longer misroutes invite links through signup resend.
+- `auth-email-hook` ACTIVE v3 deployed with exact main parity for entrypoint and shared helper.
+- Tests remain source-only until Deno/unit/build execution is available. Auth Hook settings and signing secret are not configured; provider binding health/credentials remain unresolved. Not operational yet.
