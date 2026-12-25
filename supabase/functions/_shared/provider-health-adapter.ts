@@ -13,6 +13,7 @@ export type ProviderHealthConfig = {
 export type ProviderHealthResult = {
   healthy: boolean;
   status: number;
+  diagnostic?: string;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -82,5 +83,13 @@ export async function probeProviderHealth(
   });
   const body: unknown = await response.json().catch(() => null);
   const healthy = response.ok && matchesHealthContract(body, config);
-  return { healthy, status: response.status };
+  let diagnostic: string | undefined;
+  if (!healthy && isRecord(body)) {
+    const candidate = [body.message, body.error, body.name, body.code].find(value => typeof value === "string" && value.trim());
+    if (typeof candidate === "string") {
+      const safe = candidate.replaceAll(config.credential ?? "\\u0000", "[redacted]").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 240);
+      if (safe && !/[A-Za-z0-9_-]{24,}/.test(safe)) diagnostic = safe;
+    }
+  }
+  return { healthy, status: response.status, ...(diagnostic ? { diagnostic } : {}) };
 }
