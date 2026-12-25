@@ -67,7 +67,8 @@ export type AuthEmailOtpType =
   | "magiclink"
   | "recovery"
   | "email_change"
-  | "email";
+  | "email"
+  | "reauthentication";
 
 /**
  * Read Supabase's token-hash confirmation callback without accepting
@@ -87,6 +88,7 @@ export function parseAuthEmailOtpCallback(
     "recovery",
     "email_change",
     "email",
+    "reauthentication",
   ];
 
   if (!tokenHash || tokenHash.length > 2048 || !type || !allowedTypes.includes(type as AuthEmailOtpType)) {
