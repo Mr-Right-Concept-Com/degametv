@@ -187,9 +187,7 @@ Deno.serve(async req => {
         await admin.from("service_provider_bindings").update({health_status:"unknown",health_checked_at:new Date().toISOString(),health_error:"Resend send-only key scope confirmed; run an admin test send to verify delivery."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json(200,{success:true,provider:p.providerKey,capability:p.capability,mode,warning:"Resend confirmed a sending-only API key. Domain-read health checks are intentionally restricted; use Admin test-send to verify actual delivery."});
       }
-      if(!result.healthy&&p.capability==="email"&&p.providerKey==="resend"&&result.status===401&&result.diagnosticCode==="restricted_api_key"){
-        healthNeedsSendProbe=true;
-      }else if(!result.healthy){
+      if(!result.healthy){
         const diagnostic=result.diagnostic?healthDiagnostic(result.status)+" "+result.diagnostic:healthDiagnostic(result.status);
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:("http_"+result.status+": "+diagnostic).slice(0,240)}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
         return json({success:false,error:"HTTP "+result.status+": "+diagnostic,diagnostic,httpStatus:result.status},502);
