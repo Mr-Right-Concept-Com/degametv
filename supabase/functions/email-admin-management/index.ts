@@ -1,10 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { buildEmailDeliveryRequest, isEmailDeliveryAccepted, parseEmailDeliveryResponse } from "../_shared/email-delivery-adapter.ts";
-import { renderEmailTemplate } from "../_shared/email-renderer.ts";
+import { renderEmailTemplate, renderEmailTemplateById } from "../_shared/email-renderer.ts";
 import { emailSuppressionHash } from "../_shared/email-suppression.ts";
 import { isSafeProviderBaseUrl } from "../_shared/provider-health-adapter.ts";
-const Body=z.discriminatedUnion("action",[z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/),credentialMode:z.enum(["test","live"]).optional()}).strict(),z.object({action:z.literal("reconcile")}).strict()]);
+const Body=z.discriminatedUnion("action",[z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/),credentialMode:z.enum(["test","live"]).optional(),templateId:z.string().uuid().optional()}).strict(),z.object({action:z.literal("reconcile")}).strict()]);
 const corsHeaders={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:corsHeaders});
 Deno.serve(async req=>{
@@ -30,14 +30,18 @@ Deno.serve(async req=>{
   if(!response.ok||!result)return json(502,{error:"Webhook reconciliation failed."});
   return json(200,{success:result.success===true,claimed:result.claimed??0,processed:result.processed??0,failed:result.failed??0});
  }
- const {data:assignment,error:aError}=await admin.from("email_event_assignments").select("template_id,is_enabled").eq("event_key",parsed.data.eventKey).maybeSingle();
- if(aError||!assignment?.is_enabled)return json(409,{error:"Email event is not enabled."});
- const {data:template,error:tError}=await admin.from("email_templates").select("variables_schema").eq("id",assignment.template_id).eq("status","published").maybeSingle();
- if(tError||!template)return json(409,{error:"Published email template is unavailable."});
+ let templateId=parsed.data.templateId;
+ if(!templateId){
+  const {data:assignment,error:aError}=await admin.from("email_event_assignments").select("template_id,is_enabled").eq("event_key",parsed.data.eventKey).maybeSingle();
+  if(aError||!assignment?.is_enabled)return json(409,{error:"Email event is not enabled."});
+  templateId=assignment.template_id;
+ }
+ const {data:template,error:tError}=await admin.from("email_templates").select("variables_schema,status").eq("id",templateId).in("status",parsed.data.templateId?["draft","published"]:["published"]).maybeSingle();
+ if(tError||!template)return json(409,{error:"Selected DeGame email template is unavailable."});
  const schema=template.variables_schema&&typeof template.variables_schema==="object"?template.variables_schema as Record<string,unknown>:{};
  const variables=Object.fromEntries(Object.entries(schema).map(([key,value])=>[key,value&&typeof value==="object"&&"sample" in value?(value as {sample:unknown}).sample:"Preview"]));
  let rendered:Awaited<ReturnType<typeof renderEmailTemplate>>;
- try{rendered=await renderEmailTemplate(admin,parsed.data.eventKey,variables);}catch{return json(409,{error:"The assigned DeGame template could not be rendered."});}
+ try{rendered=parsed.data.templateId?await renderEmailTemplateById(admin,templateId,variables,true):await renderEmailTemplate(admin,parsed.data.eventKey,variables);}catch{return json(409,{error:"The selected DeGame template could not be rendered."});}
  const {data:suppressionKey,error:suppressionKeyError}=await admin.rpc("get_email_suppression_hmac_key");
  if(suppressionKeyError||typeof suppressionKey!=="string"||suppressionKey.length<32)return json(503,{error:"Email suppression safeguards are unavailable."});
  const recipientHash=await emailSuppressionHash(parsed.data.to,suppressionKey);
