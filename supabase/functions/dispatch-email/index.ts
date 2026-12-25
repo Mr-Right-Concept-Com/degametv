@@ -68,6 +68,21 @@ Deno.serve(async (req) => {
         templateId: rendered.templateId, templateSlug: rendered.templateSlug };
     } catch (error) { throw new Error(error instanceof Error ? error.message : "email_template_render_failed"); }
   })); } catch { return json({ error: "The selected DeGame email template is unavailable or not published.", code: "EMAIL_TEMPLATE_UNAVAILABLE" }, 409); }
+  const attemptIds: string[] = [];
+  const recipientHashes: string[] = [];
+  for (const message of renderedMessages) {
+    const recipientHash = await emailSuppressionHash(message.to, suppressionKey);
+    const digest = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))), byte => byte.toString(16).padStart(2, "0")).join("");
+    const { data: attempt, error: attemptError } = await admin.from("email_delivery_attempts").insert({
+      event_key: message.eventKey ?? null, template_id: message.templateId ?? null, template_slug: message.templateSlug ?? null,
+      provider_binding_id: providers[0].id, provider_key: providers[0].provider_key, recipient_hash: recipientHash,
+      idempotency_key: message.idempotencyKey ?? null, status: "queued", rendered_subject: message.subject ?? null,
+      html_sha256: await digest(message.html ?? ""), text_sha256: await digest(message.text ?? ""),
+    }).select("id").single();
+    if (attemptError || !attempt?.id) return json({ error: "Email delivery attempt could not be recorded.", code: "EMAIL_ATTEMPT_LEDGER_UNAVAILABLE" }, 503);
+    attemptIds.push(attempt.id);
+    recipientHashes.push(recipientHash);
+  }
   const results: Array<{ index:number; success:boolean; provider?:string; providerMessageId?:string|null; trackingRecorded?:boolean; error?:string }> = new Array(parsed.data.messages.length);
   let cursor = 0;
   const worker = async () => {
@@ -75,19 +90,22 @@ Deno.serve(async (req) => {
       const index = cursor++;
       if (index >= parsed.data.messages.length) return;
       const message = renderedMessages[index];
-      const recipientHash = await emailSuppressionHash(message.to, suppressionKey);
+      const recipientHash = recipientHashes[index];
       const { data: suppression, error: suppressionError } = await admin.from("email_delivery_suppressions")
         .select("email_hash").eq("email_hash", recipientHash).maybeSingle();
       if (suppressionError) {
+        await admin.from("email_delivery_attempts").update({status:"failed",error_code:"suppression_check_unavailable",updated_at:new Date().toISOString()}).eq("id",attemptIds[index]);
         results[index] = { index, success: false, error: "suppression_check_unavailable" };
         continue;
       }
       if (suppression) {
+        await admin.from("email_delivery_attempts").update({status:"suppressed",error_code:"recipient_suppressed",updated_at:new Date().toISOString()}).eq("id",attemptIds[index]);
         results[index] = { index, success: false, error: "recipient_suppressed" };
         continue;
       }
       let delivered = false, uncertain = false, lastError = "provider_unavailable";
       for (const config of providers) {
+        await admin.from("email_delivery_attempts").update({provider_binding_id:config.id,provider_key:config.provider_key,updated_at:new Date().toISOString()}).eq("id",attemptIds[index]);
         if (!config?.credential || typeof config.base_url !== "string") continue;
         const endpoint = config.endpoints?.send_email;
         if (typeof endpoint !== "string" || !endpoint.startsWith("/") || endpoint.startsWith("//")) continue;
@@ -189,6 +207,7 @@ Deno.serve(async (req) => {
             },{onConflict:"provider_key,provider_message_id"});
             trackingRecorded=!trackingError;
           }
+          await admin.from("email_delivery_attempts").update({status:"accepted",provider_binding_id:config.id,provider_key:config.provider_key,provider_message_id:providerMessageId,updated_at:new Date().toISOString(),error_code:null}).eq("id",attemptIds[index]);
           results[index]={index,success:true,provider:config.provider_key,providerMessageId,trackingRecorded};
           break;
         }
@@ -198,7 +217,7 @@ Deno.serve(async (req) => {
         }
         // Only definitive provider rejection permits trying the next provider.
       }
-      if(!delivered)results[index]={index,success:false,error:uncertain?"provider_outcome_unknown":lastError};
+      if(!delivered){await admin.from("email_delivery_attempts").update({status:uncertain?"queued":"failed",error_code:uncertain?"provider_outcome_unknown":lastError,updated_at:new Date().toISOString()}).eq("id",attemptIds[index]);results[index]={index,success:false,error:uncertain?"provider_outcome_unknown":lastError};}
     }
   };
   await Promise.all(Array.from({length:Math.min(8,parsed.data.messages.length)},()=>worker()));
