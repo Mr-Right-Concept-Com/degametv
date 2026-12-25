@@ -2757,3 +2757,9 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - The canonical `email/resend` binding remains disabled, non-live and unhealthy. It has a test Vault credential reference but no live credential reference; health metadata reports `resend_api_http_400`. Resend has one sending key by name, but last use is not recorded and its secret value was not retrieved.
 - No outbound messages or webhook events exist. No Vault, provider, production data, deployment or DNS mutation occurred.
 - **Stop-line:** do not enable live email. Complete authenticated sandbox provider test, safe test delivery, message-ID tracking, webhook reconciliation and committed repository checks first. The email slice remains PARTIALLY_IMPLEMENTED.
+
+
+### Deployed-source parity stop-line
+
+- Supabase deployed `dispatch-email` version 391 still contains the prior payment-specific mode helper and does not include the newly committed service-provider mode helper. Main source is ahead of the deployed function.
+- No deployment was attempted: repository T2 and provider sandbox acceptance remain outstanding. Keep outbound email gated until exact-main function bundle parity and the required tests are verified.
