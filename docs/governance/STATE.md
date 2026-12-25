@@ -2795,3 +2795,9 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Shared Auth email template and idempotency code extracted and covered by committed Deno tests. Auth callback parser now supports reauthentication; self-service resend no longer misroutes invite links through signup resend.
 - `auth-email-hook` ACTIVE v3 deployed with exact main parity for entrypoint and shared helper.
 - Tests remain source-only until Deno/unit/build execution is available. Auth Hook settings and signing secret are not configured; provider binding health/credentials remain unresolved. Not operational yet.
+
+
+#### DEG-EMAIL-UNIFY-001 final session read-back
+- Deployed `auth-email-hook` ACTIVE v4; exact-main parity PASS for entrypoint and shared template helper. Token-hash parser probe PASS 8/8.
+- Last provider state remains gated from the prior successful read: disabled/non-live/unhealthy, test health HTTP 400, no live Vault credential ref. Latest SQL read timed out and no DB changes were made.
+- Auth Hook configuration and signing secret are still absent. Signup, resend, recovery, invite, email-change, provider delivery and webhook reconciliation remain NOT TESTED. Do not describe email as live/working yet.
