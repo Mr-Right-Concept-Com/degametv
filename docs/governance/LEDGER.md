@@ -3162,3 +3162,13 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Resend recheck: `mail.degametv.com` verified and sending-enabled; webhook remains enabled with delivery, bounce, complaint, failure, suppression, open and click events; Resend still reports no sent emails.
 - Supabase provider binding remains disabled/non-live/unhealthy, no live Vault credential reference, test credential reference present, health error `resend_api_http_400`. No credential or binding was changed.
 - Supabase `dispatch-email` is now ACTIVE version 392. Exact deployed read-back matches main `dispatch-email/index.ts` byte-for-byte and includes `service-provider-mode.js` byte-for-byte. This resolves the prior dispatch bundle-parity observation only; it does not prove a successful provider send.
+
+
+## 2026-12-25 — DEG-EMAIL-UNIFY-001 single-provider email routing
+
+- Added `supabase/functions/auth-email-hook/index.ts`: verifies the Supabase Auth Send Email Hook signature, validates event payload and action type, creates branded action-specific email content, appends the Supabase token hash/type to the allowlisted redirect destination, and forwards to the existing `dispatch-email` endpoint using the service-role-only internal call and deterministic idempotency key. The provider is resolved at runtime through the same registry/Vault as all platform email.
+- Added click-to-verify handling for token-hash callbacks in `src/pages/Auth.tsx`; added deliberate recovery-link verification in `src/pages/ResetPassword.tsx`. This prevents the client from consuming these token-hash links merely by loading the page.
+- Added the single-provider architecture and activation runbook at `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md`.
+- Commits: `08c00cad4af20dbdc2f9f12cc991e388c746710a`, `c365d42b2d62d930671674636eedb2e598cf5a7f`, `3d55136b798fd5df58a47666d8f4543966b121f0`, `b6afc4b3cd74d30f3fe6a89ab604492f3e48b62f`.
+- Deployed `auth-email-hook` v2; exact-main source parity PASS (7,251 bytes). Handler uses `verify_jwt=false` only because it performs Standard Webhooks signature verification itself. No secrets are included in source.
+- Repository test runner/lint/typecheck/build not run. Auth Hook configuration and secret injection unavailable via connected Supabase operations; provider binding still requires credential repair and health test. T4/T5 and actual email delivery remain NOT TESTED. No user/customer email sent, no DB mutations.
