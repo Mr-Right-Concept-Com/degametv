@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { parseAuthEmailOtpCallback } from '@/lib/auth-redirect';
 
 export default function ResetPassword() {
   usePageTitle('Reset Password');
@@ -14,6 +15,8 @@ export default function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [recoveryVerified, setRecoveryVerified] = useState(false);
+  const [pendingRecovery, setPendingRecovery] = useState<ReturnType<typeof parseAuthEmailOtpCallback>>(null);
   const navigate = useNavigate();
   const requestedNext = new URLSearchParams(window.location.search).get('next');
   const returnTo = (() => {
@@ -30,7 +33,12 @@ export default function ResetPassword() {
   useEffect(() => {
     isMounted.current = true;
     const hash = window.location.hash;
-    if (!hash.includes('type=recovery')) {
+    const callback = parseAuthEmailOtpCallback(window.location.search);
+    if (callback?.type === "recovery") {
+      setPendingRecovery(callback);
+    } else if (hash.includes('type=recovery')) {
+      setRecoveryVerified(true);
+    } else {
       toast.error('Invalid or expired reset link');
       navigate('/auth', { replace: true });
     }
@@ -90,7 +98,23 @@ export default function ResetPassword() {
           <p className="text-muted-foreground mt-2">Enter your new password below</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {pendingRecovery && !recoveryVerified && <section className="space-y-3 rounded-xl border p-4" role="status">
+          <p className="text-sm text-muted-foreground">Confirm this secure password-reset link before choosing a new password.</p>
+          <Button type="button" className="w-full" disabled={loading} onClick={async () => {
+            setLoading(true);
+            try {
+              const { data, error } = await supabase.auth.verifyOtp(pendingRecovery);
+              if (error || !data.session) throw error ?? new Error("Recovery verification did not establish a session.");
+              setPendingRecovery(null);
+              setRecoveryVerified(true);
+              window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+            } catch {
+              toast.error("This reset link is invalid, expired or already used. Request a new password reset email.");
+              navigate('/auth', { replace: true });
+            } finally { if (isMounted.current) setLoading(false); }
+          }}>{loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Continue to reset password"}</Button>
+        </section>}
+        {recoveryVerified && <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="password">New Password</Label>
             <div className="relative">
@@ -128,7 +152,7 @@ export default function ResetPassword() {
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Update Password'}
           </Button>
-        </form>
+        </form>}
       </div>
     </div>
   );
