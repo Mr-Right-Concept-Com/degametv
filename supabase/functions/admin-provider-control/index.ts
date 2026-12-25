@@ -186,7 +186,7 @@ Deno.serve(async req => {
       if(!result.healthy){
         const diagnostic=healthDiagnostic(result.status);
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"http_"+result.status}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
-        return json({success:false,error:diagnostic,diagnostic,httpStatus:result.status},502);
+        return json({success:false,error:"HTTP "+result.status+": "+diagnostic,diagnostic,httpStatus:result.status},502);
       }
       const checkedAt=new Date().toISOString();
       await admin.from("service_provider_bindings").update({health_status:"healthy",health_checked_at:checkedAt,health_error:null}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
@@ -219,7 +219,7 @@ Deno.serve(async req => {
       if(!result.healthy){
         const diagnostic=healthDiagnostic(result.status);
         await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"http_"+result.status}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
-        return json({error:"Provider health check failed. Provider mode was not changed.",diagnostic,httpStatus:result.status},502);
+        return json({error:"HTTP "+result.status+": "+diagnostic+" Provider mode was not changed.",diagnostic,httpStatus:result.status},502);
       }
     }catch{
       await admin.from("service_provider_bindings").update({health_status:"unhealthy",health_checked_at:new Date().toISOString(),health_error:"Provider health check did not respond."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
