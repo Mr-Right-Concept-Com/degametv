@@ -57,7 +57,8 @@ Deno.serve(async (req) => {
     : [];
   if (configError || !providers.length) return json({ error: "No enabled Vault-backed email provider is available.", code: "EMAIL_PROVIDER_UNAVAILABLE" }, 503);
 
-  const renderedMessages = await Promise.all(parsed.data.messages.map(async message => {
+  let renderedMessages: Array<Record<string, unknown>>;
+  try { renderedMessages = await Promise.all(parsed.data.messages.map(async message => {
     if (!message.eventKey) return message;
     try {
       const rendered = await renderEmailTemplate(admin, message.eventKey, message.variables ?? {});
@@ -65,7 +66,7 @@ Deno.serve(async (req) => {
         fromName: rendered.senderDisplayName, fromEmail: rendered.senderEmail, replyTo: rendered.replyTo,
         templateId: rendered.templateId, templateSlug: rendered.templateSlug };
     } catch (error) { throw new Error(error instanceof Error ? error.message : "email_template_render_failed"); }
-  }));
+  })); } catch { return json({ error: "The selected DeGame email template is unavailable or not published.", code: "EMAIL_TEMPLATE_UNAVAILABLE" }, 409); }
   const results: Array<{ index:number; success:boolean; provider?:string; providerMessageId?:string|null; trackingRecorded?:boolean; error?:string }> = new Array(parsed.data.messages.length);
   let cursor = 0;
   const worker = async () => {
