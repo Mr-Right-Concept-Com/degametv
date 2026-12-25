@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useBranding } from '@/components/branding/BrandingProvider';
-import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
+import { buildAuthCallbackUrl, parseAuthEmailOtpCallback } from '@/lib/auth-redirect';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -65,6 +65,23 @@ export default function Auth() {
         ? "This verification link has expired or has already been used. Request a fresh email below."
         : "Email verification could not be completed. Request a fresh verification email.");
       setCallbackNeedsResend(true);
+    } else if (parseAuthEmailOtpCallback(window.location.search)) {
+      const callback = parseAuthEmailOtpCallback(window.location.search);
+      if (callback) {
+        void supabase.auth.verifyOtp(callback).then(({ data, error }) => {
+          if (!isMounted.current) return;
+          if (error || !data.session) {
+            setCallbackMessage("This verification link is invalid, expired or already used. Request a fresh verification email.");
+            setCallbackNeedsResend(callback.type === "signup" || callback.type === "invite");
+            return;
+          }
+          setCallbackMessage("Your email link was accepted and your session is ready.");
+        }).catch(() => {
+          if (!isMounted.current) return;
+          setCallbackMessage("Email verification could not be completed. Request a fresh verification email.");
+          setCallbackNeedsResend(callback.type === "signup" || callback.type === "invite");
+        });
+      }
     } else if (params.has("code") || window.location.hash.includes("access_token")) {
       void supabase.auth.getSession().then(({ data, error }) => {
         if (!isMounted.current) return;
