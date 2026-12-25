@@ -394,3 +394,15 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Exact-main source read-back PASS; extracted callback parser behavior probe 7/7 PASS.
 - Deployed outbound `dispatch-email` v392 now matches main entrypoint and neutral test-mode helper exactly. Resend domain/webhook are ready, but no sends exist and canonical email provider binding remains disabled/unhealthy (test health HTTP 400; no live credential ref).
 - Actual signup, confirmation email, token exchange, onboarding, committed repository tests, lint/typecheck/build and browser runtime remain NOT TESTED. Do not mark auth/email as operational.
+
+
+### DEG-EMAIL-UNIFY-001 — single-provider Auth + transactional email
+- **Status:** SOURCE IMPLEMENTED; hosted Auth-hook configuration and end-to-end acceptance BLOCKED.
+- **Decision:** Supabase remains identity/token authority only. All Auth and platform email delivery routes through the same email provider binding/Vault and adapter fabric; no separate Supabase SMTP sender is intended.
+- **Source:** `supabase/functions/auth-email-hook/index.ts`, `src/pages/Auth.tsx`, `src/pages/ResetPassword.tsx`, `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md`.
+- **Commits:** hook `08c00cad4af20dbdc2f9f12cc991e388c746710a`; Auth interstitial `c365d42b2d62d930671674636eedb2e598cf5a7f`; recovery interstitial `3d55136b798fd5df58a47666d8f4543966b121f0`; operations guide `b6afc4b3cd74d30f3fe6a89ab604492f3e48b62f`.
+- **Deployment:** `auth-email-hook` ACTIVE v2, `verify_jwt=false` because the handler verifies the signed Auth hook itself. Deployed `index.ts` read-back matches main byte-for-byte (7,251 bytes).
+- **T1:** exact-main read-back and deployed bundle parity PASS. Repository tests, lint, typecheck and full build NOT RUN.
+- **T3:** read-only provider binding was previously observed disabled/non-live/unhealthy, test health HTTP 400, no live credential reference. The latest follow-up SQL read timed out; no DB writes occurred.
+- **T4/T5:** no real signup, recovery, resend or delivery test; Auth Send Email Hook not configured, function secret not installed, provider binding not healthy. No user/customer emails sent.
+- **Activation gate:** create Auth Send Email Hook in project Auth settings; store its signing secret as `DEGAME_AUTH_EMAIL_HOOK_SECRET` in function secrets; repair/validate the canonical email provider binding and Vault credential; then execute reserved test-identity journeys. Connected Supabase actions currently expose neither Auth Hook configuration nor Edge Function secret mutation.
