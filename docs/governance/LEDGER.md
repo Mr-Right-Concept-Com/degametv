@@ -3194,3 +3194,12 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Existing mail.degametv.com remains verified; mail.degame.tv is created but DNS pending. No email sent and no live provider enabled.
 - Not yet operational: hosted Auth Send Email Hook + DEGAME_AUTH_EMAIL_HOOK_SECRET, replacement Resend test credential and HTTP 200 health, all end-to-end journeys, alternate-domain DNS, frontend build and repository test suite. See operations runbook.
 - SMTP/SES adapters and historical retry are not complete; no raw recipient or one-time token is retained in attempt ledger.
+
+
+## 2026-12-25 continuation — DEG-EMAIL-SOVEREIGN-001
+- Provider health probe now extracts only short, safe upstream diagnostic fields, redacts the configured credential, suppresses opaque token-like values, and returns the HTTP status. Admin provider card displays the persisted health diagnostic.
+- Added Deno test coverage for 400 diagnostics, credential redaction, opaque-token suppression and healthy response-contract handling. Tests are committed but not executed in this environment.
+- Redeployed and verified exact-main source parity: `admin-provider-control` v497 (2/2 relevant files), `dispatch-email` v413 (2/2), `auth-email-hook` v14 (2/2), `email-admin-management` v8 (1/1), `dispatch-provider-webhooks` v35 (1/1). All ACTIVE.
+- Rechecked canonical binding: Resend remains disabled/non-live/unhealthy; test Vault reference exists; live Vault credential reference is absent. Existing verified `mail.degametv.com` remains intact; `mail.degame.tv` remains not_started pending DNS. Existing Resend webhook remains enabled with delivery/bounce/complaint/failure/suppression events.
+- The new health diagnostic is deployed but cannot be invoked through the available Supabase connector actions in this session. The replacement test key must be entered through Admin → Email Management → Email Provider Settings; no key was generated or exposed in chat. Hosted Auth Send Email Hook and its matching `DEGAME_AUTH_EMAIL_HOOK_SECRET` are still not configurable through the available connector actions.
+- All five email registry tables retain RLS enabled. No outbound email was sent and no live binding was enabled.
