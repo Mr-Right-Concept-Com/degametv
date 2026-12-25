@@ -2779,3 +2779,13 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - DEG-AUTH-002 parser source-extracted probe: 7/7 PASS. Committed repository test suite, lint, typecheck and build remain NOT RUN; live signup and browser callback remain NOT TESTED.
 - Read-only runtime recheck: Supabase dispatch-email ACTIVE v392 now matches the exact main entrypoint and service-provider-mode helper. Resend domain and webhook are configured, but no transactional emails are recorded and the email binding remains disabled/unhealthy with HTTP 400 health failure and no live secret reference.
 - The successful Auth log observed was a pre-existing password login; no signup/confirmation/SMTP event was present in the inspected window. This is not evidence that signup email works.
+
+
+## 2026-12-25 — DEG-EMAIL-UNIFY-001 single-provider architecture
+
+- Implemented the Supabase Auth Send Email Hook handler so Auth messages and all existing transactional messages converge on the same `dispatch-email` function, service-provider binding, Vault credential resolution, provider adapter, suppression checks and delivery tracking.
+- Supabase Auth remains the identity/token authority; its built-in sender is not intended to deliver messages. No SMTP provider or second delivery configuration is introduced.
+- Added explicit user-click verification for token-hash Auth links and password-recovery links to reduce single-use token consumption by automated link scanners.
+- Deployed `auth-email-hook` ACTIVE v2 with `verify_jwt=false`; handler verifies the signed Auth hook itself. Exact deployed source read-back matches main byte-for-byte.
+- **NOT OPERATIONAL YET:** Auth Send Email Hook project setting is not configured; signing secret is not installed in Edge Function secrets; canonical email provider binding was previously disabled/non-live/unhealthy (test credential health HTTP 400; no live Vault credential reference). No live email journey has passed.
+- Supabase connector does not expose Auth Hook configuration or Edge Function secret mutation. No database or user data changed; no email sent. See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for the remaining activation gates.
