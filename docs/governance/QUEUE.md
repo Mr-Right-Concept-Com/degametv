@@ -371,3 +371,9 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Remaining email work is not source-only: canonical Resend binding currently has no live Vault credential and is disabled/non-live/unhealthy; test credential health check returned HTTP 400; no sent messages or webhook receipts exist.
 - **Next ordered email actions:** validate/replace the test credential using the provider's authorized control path; configure a domain-scoped live sending credential in Vault without enabling live routing; perform an authenticated isolated provider test and one reserved test-recipient delivery; verify message ID tracking, signed webhook acceptance, event worker processing and status/suppression reconciliation; execute committed Node/Deno tests, lint, typecheck and build. Only then request the separate live-routing release approval.
 - **Status:** DEG-EMAIL-ACK-001 PARTIALLY_IMPLEMENTED. No customer communications, provider activation, Vault mutation, production send or deployment.
+
+
+### Deployment parity gate
+
+- Main now contains the capability-neutral email test-mode helper, but Supabase `dispatch-email` version 391 has not been updated and does not include that helper.
+- Before any rollout, deploy the exact-main function bundle with its shared dependency only after committed tests and isolated provider acceptance pass; then read back the deployed version and compare the complete bundle.
