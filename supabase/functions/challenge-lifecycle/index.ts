@@ -1,3 +1,5 @@
+import { isChallengeLifecyclePreflightValid, isSubmissionOwnedByUser } from "../_shared/challenge-lifecycle-preflight.ts";
+
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 const reply = (status: number, body: Record<string, unknown>) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -10,6 +12,11 @@ Deno.serve(async req => {
   // dependency cannot be resolved in the Edge runtime.
   const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization=req.headers.get("Authorization");
   if (!url || !anon || !service || !authorization?.startsWith("Bearer ")) return reply(401,{error:"Authentication required."});
+
+  // Reject malformed envelopes and create payloads before importing optional
+  // npm dependencies or making an Auth/Database request.
+  const rawInput = await req.json().catch(() => null);
+  if (!isChallengeLifecyclePreflightValid(rawInput)) return reply(400,{error:"Invalid challenge request."});
 
   // Load dependencies only after the request has crossed the basic transport
   // boundary. Import failures remain explicit 503s and are logged below.
@@ -25,7 +32,7 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("close"), challengeId:uuid }).strict(),
   z.object({ action:z.literal("start_judging"), challengeId:uuid }).strict(),
   z.object({ action:z.literal("enter"), challengeId:uuid, teamPageId:uuid.optional() }).strict(),
-  z.object({ action:z.literal("submit"), challengeId:uuid, entryId:uuid, contentId:uuid.optional(), submissionUrl:z.string().url().max(2048).optional(), description:z.string().max(4000).default("") }).strict().refine(v=>!!v.contentId||!!v.submissionUrl),
+  z.object({ action:z.literal("submit"), challengeId:uuid, entryId:uuid, contentId:uuid.optional(), submissionUrl:z.string().url().max(2048).optional(), description:z.string().max(4000).default("") }).strict(),
   z.object({ action:z.literal("invite_judge"), challengeId:uuid, judgeUserId:uuid }).strict(),
   z.object({ action:z.literal("accept_judge"), challengeId:uuid }).strict(),
   z.object({ action:z.literal("score"), submissionId:uuid, score:z.number().min(0).max(1000000), rubric:z.record(z.unknown()).default({}), feedback:z.string().max(4000).default("") }).strict(),
@@ -37,11 +44,12 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action:z.literal("reverse_reward"), challengeId:uuid, rewardId:uuid, reason:z.string().trim().min(10).max(2000), disposition:z.enum(["return_confirmed","delivery_cancelled","digital_access_revoked"]).optional(), operationalReference:z.string().trim().min(3).max(240).optional() }).strict()
 ]);
 
+  const parsed=actions.safeParse(rawInput);
+  if(!parsed.success) return reply(400,{error:"Invalid challenge request.",issues:parsed.error.flatten()});
+  if(parsed.data.action==="submit"&&!parsed.data.contentId&&!parsed.data.submissionUrl) return reply(400,{error:"A submission URL or content ID is required."});
   const caller=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user},error:authError}=await caller.auth.getUser();
   if(authError||!user) return reply(401,{error:"Your session is invalid."});
-  const parsed=actions.safeParse(await req.json().catch(()=>null));
-  if(!parsed.success) return reply(400,{error:"Invalid challenge request.",issues:parsed.error.flatten()});
   const input=parsed.data, db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const audit=async(challengeId:string,entityType:string,entityId:string|null,action:string,eventData:Record<string,unknown>={})=>{
     const {error}=await db.from("challenge_audit_events").insert({challenge_id:challengeId,actor_user_id:user.id,entity_type:entityType,entity_id:entityId,action,event_data:eventData});
@@ -204,7 +212,7 @@ const actions = z.discriminatedUnion("action", [
       const {data:submission,error}=await db.from("challenge_submissions").select("id,challenge_id,challenge_entries!inner(entrant_user_id)").eq("id",input.submissionId).maybeSingle();if(error)throw error;if(!submission)return reply(404,{error:"Submission not found."});
       const c=await challenge(submission.challenge_id);if(!c)return reply(404,{error:"Challenge not found."});
       const {data:judge,error:judgeError}=await db.from("challenge_judges").select("id").eq("challenge_id",c.id).eq("judge_user_id",user.id).eq("status","accepted").maybeSingle();if(judgeError)throw judgeError;
-      if(submission.challenge_entries?.entrant_user_id===user.id)return reply(403,{error:"Entrants cannot score their own submission."});
+      if(isSubmissionOwnedByUser(submission.challenge_entries,user.id))return reply(403,{error:"Entrants cannot score their own submission."});
       if(!judge&&!await isOrganizer(c))return reply(403,{error:"Accepted judge or organizer permission required."});
       if(c.status!=="judging")return reply(409,{error:"Challenge is not in judging state."});
       const {data,error:upsertError}=await db.from("challenge_scores").upsert({submission_id:input.submissionId,judge_user_id:user.id,score:input.score,rubric:input.rubric,feedback:input.feedback},{onConflict:"submission_id,judge_user_id"}).select("*").single();
