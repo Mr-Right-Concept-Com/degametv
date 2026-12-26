@@ -1,5 +1,21 @@
 # DeGame Development State
 
+
+## Authoritative current update — 2026-12-26
+
+**Current release status: NO-GO.** This update supersedes older status snapshots below where they conflict.
+
+- Operational repository: `Mr-Right-Concept-Com/degametv`, `main`; implementation HEAD at audit: `70f10144855c4830357af03dd884dbe00263936f`. Work was performed in the existing primary Vercel sandbox; no clone or branch was created.
+- Completed code slices committed one file per commit: provider/email contract hardening and admin UI typing; onboarding draft and generated route/type refresh; auth-mode toggle now remains disabled until React hydration; challenge request preflight now rejects malformed create payloads before optional imports; challenge scoring now checks the nested `challenge_entries` relation as an array and blocks an entrant from scoring their own submission.
+- Current migration evidence: 68 local SQL files (1 baseline + 67 incremental); live ledger 341 total / 65 since the local incremental window; 35 versions overlap, 32 local-only and 30 live-only. See [MIGRATION_DRIFT_AUDIT_2026-12-26.md](./MIGRATION_DRIFT_AUDIT_2026-12-26.md). No production DDL, migration application, or migration-history mutation was performed.
+- Verification: 119 Node tests passed; 105 Deno tests passed; Deno type-check passed for the changed Edge Function/shared files; TypeScript passed; production build passed; `npm ci --dry-run` passed; provider/Obi verification 15/15 passed; lint has 0 errors and 56 warnings. The Cloudflare/Nitro build leaves a local prerender worker running; after prerender completion it must be stopped for the build command to exit cleanly.
+- Playwright: the full pre-fix run was 28 passed / 18 skipped / 2 failed. The auth signup hydration issue is fixed and its targeted Playwright test passes. The remaining live challenge security test receives HTTP 503 from deployed Supabase `challenge-lifecycle`; repository source now returns 400 for malformed create input before dependency imports, verified by a local Deno runtime smoke test. The Supabase function was not deployed.
+- The 17-screen suite is still route smoke coverage, not full interaction/device acceptance. Authenticated creator/admin journeys remain skipped because authorized E2E identity credentials are not configured in the sandbox. Elorae capability extraction, one complete creation workflow, creator OAuth, and outbound-email end-to-end certification remain open.
+- Production observations: `https://degametv.com` and `www` returned HTTPS 200; `/api/discovery/events` and `/api/domains/resolve?hostname=degametv.com` returned 200. `/api/health` is not implemented (404). The operational API topology remains `/api/*` on the main domain. Older documents still identify `degame.tv` as the intended canonical origin; reconcile this documentation before release certification.
+- Email provider remains disabled/not live with no live credential reference; Paystack remains disabled. No provider activation, customer communication, payment activation, funds movement, or Cloudflare production deployment occurred.
+- Release blockers: migration-set divergence; deployed challenge Edge Function not updated; missing authorized E2E identities; incomplete 17-screen/device and authenticated journey acceptance; remaining Elorae, OAuth, and outbound-email certification; canonical-domain documentation conflict. Do not deploy until the control gates are satisfied and the required approval/evidence is recorded.
+
+
 **Product:** DeGame  
 **Primary domain:** `degame.tv` (intended; DNS/TLS/reachability and production routing not certified)  
 **Experience:** The Premiere Night  
