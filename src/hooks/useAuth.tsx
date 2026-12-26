@@ -31,15 +31,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
+    // Bound initial session restoration so protected routes cannot remain
+    // indefinitely in a loading state when browser storage is unavailable.
+    let initializationSettled = false;
+    const initializationTimeout = window.setTimeout(() => {
+      if (!mounted || authEventReceived || initializationSettled) return;
+      initializationSettled = true;
+      setSession(null);
+      setUser(null);
+      setLoading(false);
+    }, 5_000);
+
     void supabase.auth.getSession()
       .then(({ data: { session: currentSession } }) => {
-        if (!mounted || authEventReceived) return;
+        if (!mounted || authEventReceived || initializationSettled) return;
+        initializationSettled = true;
+        window.clearTimeout(initializationTimeout);
         setSession(currentSession);
         setUser(currentSession?.user ?? null);
         setLoading(false);
       })
       .catch(() => {
-        if (!mounted || authEventReceived) return;
+        if (!mounted || authEventReceived || initializationSettled) return;
+        initializationSettled = true;
+        window.clearTimeout(initializationTimeout);
         setSession(null);
         setUser(null);
         setLoading(false);
@@ -47,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mounted = false;
+      window.clearTimeout(initializationTimeout);
       subscription.unsubscribe();
     };
   }, []);
