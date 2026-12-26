@@ -7523,6 +7523,311 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_onboarding_drafts: {
+        Row: {
+          bio: string | null
+          category: string | null
+          content_formats: string[]
+          creator_type: string | null
+          current_step: number
+          display_name: string | null
+          distribution_intent: string | null
+          handle: string | null
+          updated_at: string
+          user_id: string
+          verification_skipped: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string | null
+          category?: string | null
+          content_formats?: string[]
+          creator_type?: string | null
+          current_step?: number
+          display_name?: string | null
+          distribution_intent?: string | null
+          handle?: string | null
+          updated_at?: string
+          user_id: string
+          verification_skipped?: boolean
+        }
+        Update: {
+          bio?: string | null
+          category?: string | null
+          content_formats?: string[]
+          creator_type?: string | null
+          current_step?: number
+          display_name?: string | null
+          distribution_intent?: string | null
+          handle?: string | null
+          updated_at?: string
+          user_id?: string
+          verification_skipped?: boolean
+        }
+        Relationships: []
+      }
+      email_brand_themes: {
+        Row: {
+          background_color: string
+          button_radius: string
+          font_family: string
+          footer_html: string | null
+          header_html: string | null
+          id: string
+          is_default: boolean
+          logo_url: string | null
+          name: string
+          primary_color: string
+          secondary_color: string
+          social_links: NonNullable<Json>
+          surface_color: string
+          text_color: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          background_color?: string
+          button_radius?: string
+          font_family?: string
+          footer_html?: string | null
+          header_html?: string | null
+          id?: string
+          is_default?: boolean
+          logo_url?: string | null
+          name: string
+          primary_color?: string
+          secondary_color?: string
+          social_links?: NonNullable<Json>
+          surface_color?: string
+          text_color?: string
+          updated_at?: string
+        }
+        Update: {
+          background_color?: string
+          button_radius?: string
+          font_family?: string
+          footer_html?: string | null
+          header_html?: string | null
+          id?: string
+          is_default?: boolean
+          logo_url?: string | null
+          name?: string
+          primary_color?: string
+          secondary_color?: string
+          social_links?: NonNullable<Json>
+          surface_color?: string
+          text_color?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      email_delivery_attempts: {
+        Row: {
+          created_at: string
+          error_code: string | null
+          event_key: string | null
+          html_sha256: string | null
+          id: string
+          idempotency_key: string | null
+          provider_binding_id: string | null
+          provider_key: string | null
+          provider_message_id: string | null
+          recipient_hash: string
+          rendered_subject: string | null
+          status: string
+          template_id: string | null
+          template_slug: string | null
+          text_sha256: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_code?: string | null
+          event_key?: string | null
+          html_sha256?: string | null
+          id?: string
+          idempotency_key?: string | null
+          provider_binding_id?: string | null
+          provider_key?: string | null
+          provider_message_id?: string | null
+          recipient_hash: string
+          rendered_subject?: string | null
+          status?: string
+          template_id?: string | null
+          template_slug?: string | null
+          text_sha256?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          error_code?: string | null
+          event_key?: string | null
+          html_sha256?: string | null
+          id?: string
+          idempotency_key?: string | null
+          provider_binding_id?: string | null
+          provider_key?: string | null
+          provider_message_id?: string | null
+          recipient_hash?: string
+          rendered_subject?: string | null
+          status?: string
+          template_id?: string | null
+          template_slug?: string | null
+          text_sha256?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_delivery_attempts_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "email_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_event_assignments: {
+        Row: {
+          event_key: string
+          is_enabled: boolean
+          template_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_key: string
+          is_enabled?: boolean
+          template_id: string
+          updated_at?: string
+        }
+        Update: {
+          event_key?: string
+          is_enabled?: boolean
+          template_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_event_assignments_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "email_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_template_versions: {
+        Row: {
+          html_body: string
+          id: string
+          published_at: string
+          published_by: string | null
+          subject: string
+          template_id: string
+          text_body: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          html_body: string
+          id?: string
+          published_at?: string
+          published_by?: string | null
+          subject: string
+          template_id: string
+          text_body: string
+          version: number
+        }
+        Update: {
+          html_body?: string
+          id?: string
+          published_at?: string
+          published_by?: string | null
+          subject?: string
+          template_id?: string
+          text_body?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_template_versions_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "email_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_templates: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          html_body: string
+          id: string
+          name: string
+          reply_to: string | null
+          sender_display_name: string
+          sender_email: string | null
+          slug: string
+          status: string
+          subject: string
+          text_body: string
+          theme_id: string | null
+          updated_at: string
+          variables_schema: NonNullable<Json>
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          html_body: string
+          id?: string
+          name: string
+          reply_to?: string | null
+          sender_display_name?: string
+          sender_email?: string | null
+          slug: string
+          status?: string
+          subject: string
+          text_body?: string
+          theme_id?: string | null
+          updated_at?: string
+          variables_schema?: NonNullable<Json>
+          version?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          html_body?: string
+          id?: string
+          name?: string
+          reply_to?: string | null
+          sender_display_name?: string
+          sender_email?: string | null
+          slug?: string
+          status?: string
+          subject?: string
+          text_body?: string
+          theme_id?: string | null
+          updated_at?: string
+          variables_schema?: NonNullable<Json>
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_templates_theme_id_fkey"
+            columns: ["theme_id"]
+            isOneToOne: false
+            referencedRelation: "email_brand_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       public_active_payment_providers: {
