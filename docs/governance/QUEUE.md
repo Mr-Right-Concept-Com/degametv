@@ -460,8 +460,9 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 
 - [ ] Reconcile the live migration ledger against the repository. Current evidence: 67 local incremental versions, 65 live versions in the same window, 35 overlap, 32 local-only, 30 live-only. Use `MIGRATION_DRIFT_AUDIT_2026-12-26.md`; no DDL/history mutation without separate approval.
 - [ ] Resolve the deployed Supabase `challenge-lifecycle` HTTP 503. The repository source fix is committed and locally verified (malformed create returns 400); deploy the Edge Function only after the required separate approval and deployment evidence.
+- [ ] P0 — Supabase service health: the connected project reports Auth 100% failing across 281 requests and Data API 100% across 5 requests; /auth/v1/health timed out, Supabase edge logs show HTTP 522 on Auth user lookups, and PostgreSQL logs show statement timeouts. Pause live authenticated E2E and all production mutations/deployments until Supabase recovers and a read-only health recheck passes.
 - [ ] Configure authorized existing production E2E identities in the sandbox secret store (admin, creator, ordinary user, viewer) without putting credentials in chat; rerun skipped authenticated journeys.
-- [ ] Upgrade the 17-screen route matrix from route smoke to full screen-level interaction, responsive/device, persistent-shell, loading/error/empty-state, and state-preservation acceptance.
+- [ ] PARTIAL — DEG-SCREEN-001: The matrix now covers 30 documented route variants, three responsive viewports, and public/guest interactions for cinema filtering, content retry, payment-disabled checkout, live playback guest denial, creator follow-to-sign-in, and Studio/admin signed-out boundaries. Latest run: 8 passed, 1 skipped. Remaining: authenticated positive Creator/Admin flows, all-route loading/empty/error/retry states, persistent-shell/state-preservation journeys, and visual conformance baselines; approved production identities are required.
 - [ ] Complete the Elorae capability extraction and prove one complete creation workflow end-to-end, including draft, review, publish, playback, and the required authorization boundaries.
 - [ ] Complete creator OAuth lifecycle tests (connect, callback/state validation, refresh/expiry, revoke, reconnect) with authorized test identities.
 - [ ] Complete outbound email readiness: admin vault configuration, test-credential delivery, delivery/receipt status, failure handling, and explicit live-send gate. Keep outbound disabled until approved.
@@ -474,3 +475,12 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 - [ ] Reduce the 56 existing lint warnings without introducing new warnings.
 - [ ] Re-run the complete Playwright suite after the deployed challenge Edge Function is updated; retain the current 18 skipped journeys as open, not passed.
 
+
+### 2026-12-26 — DEG-SCREEN-001 progress
+
+- [x] Route smoke now covers all documented route variants associated with screens 1–17, using isolated browser contexts and waiting for the application hydration marker.
+- [x] Responsive overflow checks run across all route entries at 375×812, 768×1024 and 1440×900.
+- [x] Deterministic interaction coverage added for cinema live-event filtering/reset, content-detail failure/retry recovery, ticket checkout fail-closed behavior with no payment provider, live playback guest denial (no authorization request), and public creator Page follow-to-sign-in.
+- [x] Signed-out redirects verified for Creator Studio and God Mode/admin route families.
+- [x] Latest focused run: 8 passed, 1 skipped. The skipped authenticated Create workspace journey requires an approved existing production creator identity; no new test account was created.
+- [ ] Positive authenticated screen journeys, visual reference comparison and full persistent-shell/state-preservation acceptance remain open.
