@@ -3298,3 +3298,16 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 
 - Direct push to origin/main was attempted and failed because the sandbox has no GitHub HTTPS credentials. Remote main remains 38000af0; current local main is 3e826ea5 (46 commits ahead). No remote ref changed and no branch/PR was created.
 - git diff --check passed across the 46-commit range. A high-confidence secret-pattern scan of 33 changed files found 0 hits.
+
+## 2026-12-26 follow-up evidence
+
+- Checkout resumed: `/vercel/degametv`, branch `main`; final source HEAD `db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913`; 55 commits ahead of last fetched `origin/main`; working tree clean; `git diff --check` passed. No remote push, clone, branch or PR.
+- Committed one file per commit: homepage contrast; AuthProvider initial-session transition; RuntimeConfigProvider bootstrap transitions; BrandingProvider bootstrap transitions; TenantProvider bootstrap transitions.
+- Typecheck PASS; production build PASS; lint PASS (zero errors); focused 17-screen suite PASS (8 passed, 1 skipped); a11y PASS (8 routes, zero serious/critical); provider-fabric/email tests PASS (35/35); live-stream stop contract PASS (3/3).
+- The route matrix initially reproduced React #421 across lazy route Suspense boundaries. Initial auth, runtime-config, branding and tenant bootstrap updates were transitioned; after rebuilding, the full 17-screen route matrix passed and the focused suite completed 8 passed/1 skipped.
+- Live challenge-lifecycle security E2E: 3 passed, 1 failed. The malformed-request case still receives HTTP 503 from deployed function v75 rather than the expected 400/401. Local source preflight fix is present; no Supabase Edge Function deployment was performed.
+- Current Supabase health issue feed returned no critical issues. This does not override the live function 503 or certify all authenticated journeys.
+- Read-only schema inspection confirmed `email_brand_themes`, `email_templates`, `email_template_versions`, `email_event_assignments`, `email_delivery_attempts`, `email_delivery_messages`, `email_delivery_events`, `email_delivery_suppressions` and `release_domains` exist. RLS is enabled on all inspected tables; delivery messages/events/suppressions are FORCE-RLS with no client policies. No DDL was applied.
+- Current migration reconciliation: 341 live ledger rows, 68 active repository SQL migrations, 33 active local-only versions at current HEAD, and 30 live-only SQL sources still unrecoverable from repo/archive/Git history. No migration history repair, reset or production DDL was performed.
+- Resend domain state: `mail.degametv.com` verified; `mail.degame.tv` not started/unverified. No customer email sent. The verified .com sender is the temporary operational default only; sender domain remains a runtime binding.
+- Cloudflare production deployment not performed. Public LIVE remains NO-GO; Paystack remains disabled.
