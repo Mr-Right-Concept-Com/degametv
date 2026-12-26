@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isChallengeLifecyclePreflightValid } from "../../supabase/functions/_shared/challenge-lifecycle-preflight.ts";
+import { isChallengeLifecyclePreflightValid, isSubmissionOwnedByUser } from "../../supabase/functions/_shared/challenge-lifecycle-preflight.ts";
 
 const validCreate = {
   action: "create",
@@ -48,4 +48,13 @@ test("challenge preflight rejects submissions without a content source", () => {
   assert.equal(isChallengeLifecyclePreflightValid(identifiers), false);
   assert.equal(isChallengeLifecyclePreflightValid({ ...identifiers, contentId: "33333333-3333-4333-8333-333333333333" }), true);
   assert.equal(isChallengeLifecyclePreflightValid({ ...identifiers, submissionUrl: "not-a-url" }), false);
+});
+
+
+test("challenge scoring blocks an entrant from scoring their own submission", () => {
+  const userId = "11111111-1111-4111-8111-111111111111";
+  assert.equal(isSubmissionOwnedByUser([{ entrant_user_id: userId }], userId), true);
+  assert.equal(isSubmissionOwnedByUser([{ entrant_user_id: "22222222-2222-4222-8222-222222222222" }], userId), false);
+  assert.equal(isSubmissionOwnedByUser({ entrant_user_id: userId }, userId), true);
+  assert.equal(isSubmissionOwnedByUser([], userId), false);
 });
