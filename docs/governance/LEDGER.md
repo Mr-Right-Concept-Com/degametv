@@ -3223,8 +3223,8 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 
 ## Execution record — 2026-12-26 — implementation A–C continuation
 
-**Repository:** `Mr-Right-Concept-Com/degametv`, `main`  
-**Source HEAD at the start of this record:** `70f10144855c4830357af03dd884dbe00263936f`  
+**Repository:** `Mr-Right-Concept-Com/degametv`, `main` <br>
+**Source HEAD at the start of this record:** `70f10144855c4830357af03dd884dbe00263936f` <br>
 **Execution environment:** existing primary Vercel sandbox; reused in place. No clone, branch, PR, or new workspace.
 
 ### Code changes committed
