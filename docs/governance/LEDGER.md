@@ -3259,3 +3259,39 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 
 **NO-GO.** Migration divergence, the deployed challenge Edge Function 503, missing authorized authenticated E2E identities, incomplete 17-screen interaction/device acceptance, and outstanding Elorae/creation/OAuth/outbound-email gates remain open. Cloudflare deployment and any Supabase Edge Function deployment remain withheld pending reconciliation, evidence, and the separately required approval.
 
+
+## 2026-12-26 — DEG-SCREEN-001 continuation, release verification and live-service incident
+
+**Verified source snapshot:** `8ee8b1300150ed6779444801c323824632c417f3` on `main`
+**Repository synchronization:** local `main` is 38 commits ahead of the last fetched `origin/main` (`38000af023650400a406c2ec97a04e0fc00961d3`); direct-main push remains pending.
+**Production certification:** NOT GRANTED · **Public LIVE:** NO-GO · **Paystack:** disabled.
+
+### Source and local verification
+
+- `npm run typecheck` — PASS.
+- `npm run lint` — PASS, 0 errors and 56 existing warnings.
+- `npm run build` — PASS; production Worker/SSR artifact generated.
+- Node unit/contract suite — 119 passed, 0 failed.
+- Deno Edge Function/shared test suite — 105 passed, 0 failed; Deno check passed for `challenge-lifecycle/index.ts` and its request-preflight helper.
+- Provider/OBI focused verification — 15/15 PASS.
+- `npm run test:a11y` — PASS across 8 public routes; 0 serious/critical accessibility violations. The audit runner was corrected to launch Wrangler directly on its dedicated port rather than inheriting the package preview script's fixed port.
+- `npm run test:e2e:17` — 8 passed, 1 skipped. Coverage now includes all documented route variants for screens 1–17, hydration-safe isolated route checks, 375×812 / 768×1024 / 1440×900 overflow checks, cinema live-filter/reset, content-detail failure/retry, ticket checkout fail-closed when no provider is enabled, live-viewer guest denial without a playback authorization call, creator Page follow-to-sign-in, and signed-out Creator Studio/admin route boundaries.
+- The skipped Create workspace positive journey requires an approved existing production creator identity. No test identity was created and no credentials were printed or fabricated.
+- Latest full Playwright suite before the focused screen expansion: 29 passed, 18 skipped, 1 failed. The sole failure was the live challenge-lifecycle security probe receiving HTTP 503 where 400/401 is required; the focused screen suite has since passed independently.
+
+### Live Supabase / Cloudflare observations — read-only
+
+- Supabase project `dxijsbbdtwtbwdaajiyn` reports critical service health: Auth 100% failing across 281 requests and Data API 100% failing across 5 requests in the observed health window.
+- `/auth/v1/health` timed out from the development runtime. Supabase edge logs show HTTP 522 on Auth user lookups; PostgreSQL logs show statement timeouts. The Auth service logs show a managed GoTrue restart/startup, but the later health window remained critical.
+- Cloudflare `degame-api` workers.dev `/healthz` returned HTTP 200 and reports the database binding configured. During the same incident window, DB-backed `/api/domains/resolve` and `/api/discovery/events` requests timed out; do not treat the healthz response as proof of database query health.
+- `degame-site` and `degame-api` Workers, domain routes, Hyperdrive and R2 bindings exist. No Cloudflare deployment or production configuration change was made in this pass.
+- The deployed Supabase `challenge-lifecycle` function remains behind the local source preflight fix and returned HTTP 503 in the live security E2E. The local preflight guard is type-checked and unit-tested; Edge Function deployment requires its separate approval and must wait for Auth service recovery.
+
+### Migration and release blockers
+
+- Read-only migration reconciliation remains unresolved: 341 live migration-ledger rows versus 68 active repository SQL migrations; 32 local-only versions and 30 live-only versions. The 30 live-only SQL files were not found in the archive or any reachable Git object. No migration history repair, DDL, reset, or migration application occurred.
+- Authenticated positive journeys remain unverified because the existing approved production test identity is not available in the sandbox secret environment and Supabase Auth is currently failing.
+- Outbound email readiness, creator/destination OAuth lifecycle, full Elorae capability extraction, complete 17-screen authenticated interactions, and final visual/state-preservation acceptance remain open in QUEUE.md.
+- No payment, payout, customer communication, Supabase production mutation, Edge Function deployment, or Cloudflare production deployment occurred.
+
+**Disposition:** Continue source-only work and control-document reconciliation. Pause live authenticated E2E and all production mutations/deployments until Supabase Auth/Data API/PostgreSQL health recovers, migration history is reconciled, required identity/provider evidence is available, and the release protocol grants GO.
