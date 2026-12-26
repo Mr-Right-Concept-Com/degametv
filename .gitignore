@@ -25,3 +25,8 @@ services/.env.live
 *.njsproj
 *.sln
 *.sw?
+
+# Local test and edge-runtime artifacts
+.wrangler/
+test-results/
+playwright-report/
