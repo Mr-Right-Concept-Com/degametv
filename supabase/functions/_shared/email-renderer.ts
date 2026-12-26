@@ -2,9 +2,29 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 type JsonRecord = Record<string, unknown>;
 const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]??c));
 export const htmlToPlainText=(html:string)=>html.replace(/<\/(p|div|h[1-6]|tr|li)>/gi,"\n").replace(/<br\s*\/?\s*>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/[ \t]+/g," ").replace(/\n\s+/g,"\n").trim();
+function readTemplatePath(source: JsonRecord, path: string): unknown {
+ return path.split(".").reduce<unknown>((current, segment) => {
+  if (current && typeof current === "object" && !Array.isArray(current)) {
+   return (current as JsonRecord)[segment];
+  }
+  return undefined;
+ }, source);
+}
 export function renderEmailTemplateString(source:string,vars:JsonRecord){
- const withConditionals=source.replace(/{{#if\s+([a-zA-Z0-9_.-]+)}}([\s\S]*?){{\/if}}/g,(_m,key,body)=>{const v=key.split(".").reduce((o,k)=>o&&typeof o==="object"?(o as JsonRecord)[k]:undefined,vars);return v!==undefined&&v!==null&&v!==false&&v!==""?body:"";});
- return withConditionals.replace(/{{\s*([a-zA-Z0-9_.-]+)\s*}}/g,(_m,key)=>{const value=key.split(".").reduce((o,k)=>o&&typeof o==="object"?(o as JsonRecord)[k]:undefined,vars);return value===undefined||value===null?"":escapeHtml(typeof value==="string"?value:String(value));});
+ const withConditionals=source.replace(
+  /{{#if\s+([a-zA-Z0-9_.-]+)}}([\s\S]*?){{\/if}}/g,
+  (_match: string, key: string, body: string) => {
+   const value=readTemplatePath(vars,key);
+   return value!==undefined&&value!==null&&value!==false&&value!==""?body:"";
+  },
+ );
+ return withConditionals.replace(
+  /{{\s*([a-zA-Z0-9_.-]+)\s*}}/g,
+  (_match: string, key: string) => {
+   const value=readTemplatePath(vars,key);
+   return value===undefined||value===null?"":escapeHtml(typeof value==="string"?value:String(value));
+  },
+ );
 }
 async function renderTemplateRecord(client:SupabaseClient,template:Record<string,unknown>,variables:JsonRecord){
  const themeId=typeof template.theme_id==="string"?template.theme_id:null;
