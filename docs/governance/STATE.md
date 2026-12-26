@@ -19,12 +19,12 @@
 **Product:** DeGame  
 **Primary domain:** `degame.tv` (intended; DNS/TLS/reachability and production routing not certified)  
 **Experience:** The Premiere Night  
-**State:** BASELINE INVENTORIED; ELORAE CAPABILITY EXTRACTION AND LIVE/CREATOR CONSOLIDATION PARTIALLY IMPLEMENTED; MIGRATION HISTORY AND FULL ROUTE/DEVICE ACCEPTANCE OPEN; PRODUCTION NOT CERTIFIED.  
-**Updated:** 2026-12-24  
+**State:** BASELINE INVENTORIED; PUBLIC/GUEST INTERACTIONS FOR SCREENS 1–5 AND 17-SCREEN ROUTE/RESPONSIVE SMOKE PARTIALLY VERIFIED; AUTHENTICATED POSITIVE JOURNEYS, MIGRATION RECONCILIATION, EMAIL/OAUTH/ELORAE COMPLETION OPEN; SUPABASE AUTH/DATA API HEALTH CRITICAL; PRODUCTION NOT CERTIFIED.
+**Updated:** 2026-12-26
 **Audited source baseline:** `a8319d61e1325bf60b0403a35f55f6ddf1bca516`  
 **Latest frontend source commit:** `8883349362a3ce507760865898cfa2af04528d6e`  
 **Latest brand source commit:** `a7fec591c8979a79e7a88d36ecb7e48c84d4a381`  
-**Connected Supabase project:** `dxijsbbdtwtbwdaajiyn` (`degametv`, ACTIVE_HEALTHY; focused read-only inspection + advisor snapshot 2026-12-24)
+**Connected Supabase project:** dxijsbbdtwtbwdaajiyn (degametv; project metadata ACTIVE_HEALTHY, but runtime health CRITICAL on 2026-12-26: Auth 100% failing across 281 requests, Data API 100% failing across 5 requests; edge logs show HTTP 522 and PostgreSQL logs show statement timeouts).
 
 
 ## Current authoritative update — 2026-12-20
@@ -2842,3 +2842,31 @@ Remaining gates:
 
 No email was sent and no live provider binding was enabled. SMTP/SES adapters and replay of historical attempts are not implemented; do not represent them as available. Historical retry remains withheld because the attempt ledger intentionally stores only a recipient hash and no raw recipient or one-time Auth token.
 See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values and DNS records.
+
+
+## Current execution update — 2026-12-26
+
+**Verification snapshot:** 8ee8b1300150ed6779444801c323824632c417f3 on main. The local main checkout is clean after the screen-test commits and is 38 commits ahead of the last fetched origin/main; synchronization is pending.
+
+### Implementation A–C progress
+
+- Repository checkout and main-only execution were re-established in the existing persistent development environment; no clone, branch or PR was created.
+- The current live migration inventory remains unreconciled: 341 live ledger rows versus 68 active repository SQL migrations, with 32 local-only and 30 live-only versions. The 30 live-only SQL files are absent from the archive and all reachable Git objects. No DDL or migration-history mutation was performed.
+- The 17-screen route matrix now covers documented route variants across screens 1–17, with isolated hydration checks and responsive overflow checks at 375×812, 768×1024 and 1440×900. Deterministic interactions now cover cinema filter/reset, content detail retry, payment-disabled ticket checkout, guest playback denial, creator Page follow-to-sign-in, and signed-out Studio/admin route boundaries. Positive authenticated Create workspace remains skipped because an approved existing production creator identity is not available in the sandbox.
+
+### Verification snapshot
+
+- TypeScript PASS; lint PASS with 0 errors and 56 warnings; production build PASS.
+- Node unit/contract tests 119/119 PASS; Deno Edge Function/shared tests 105/105 PASS; targeted Deno check PASS; provider/OBI verification 15/15 PASS.
+- Accessibility audit PASS on 8 public routes with 0 serious/critical violations.
+- Focused 17-screen E2E PASS: 8 passed, 1 skipped. Latest full E2E before the screen-test expansion had 29 passed, 18 skipped and 1 failure caused by the live challenge-lifecycle function returning HTTP 503.
+
+### Active production blockers
+
+1. Supabase Auth/Data API/PostgreSQL service health is critical. Auth health checks report 100% failures across 281 requests; Data API reports 100% across 5. /auth/v1/health timed out, edge logs show HTTP 522 on Auth user lookups, and PostgreSQL logs show statement timeouts. Cloudflare DB-backed API routes also timed out during this window.
+2. The deployed challenge-lifecycle Edge Function is behind the locally verified request-preflight fix and returned HTTP 503. Deployment requires separate approval and must wait for Auth recovery.
+3. Migration history cannot be safely reconciled while 30 live-only SQL files are missing from both the archive and Git history.
+4. Authenticated positive screen journeys, outbound email readiness, creator/destination OAuth lifecycle, full Elorae capability extraction, and final visual/state-preservation acceptance remain open.
+5. Cloudflare site/API Workers and their domain routes, Hyperdrive and R2 bindings exist; the API workers.dev health endpoint returns 200, but DB-backed API behavior is not certified. No new Cloudflare deployment was performed.
+
+**Safety disposition:** Public LIVE remains NO-GO. Paystack remains disabled. No production DDL, migration repair, payment, payout, customer communication, Supabase Edge Function deployment, or Cloudflare deployment was performed. Continue source-only work and control-document reconciliation until Supabase recovers and the required release gates grant GO.
