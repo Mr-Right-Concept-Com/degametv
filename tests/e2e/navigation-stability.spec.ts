@@ -1,33 +1,44 @@
 import { expect, test } from "@playwright/test";
 
 test("primary navigation remains mounted and stable across public route transitions", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   const pageErrors: string[] = [];
-  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("pageerror", error => pageErrors.push(error.message));
 
   await page.goto("/");
-  await page.waitForFunction(() => document.documentElement.dataset.degameHydrated === "true");
-  const navigation = page.getByTestId("desktop-primary-navigation");
-  await expect(navigation).toBeVisible();
+  const navigationShell = page.getByTestId("primary-navigation-shell");
+  await expect(navigationShell).toBeVisible();
+  await expect(page.locator("main").first()).toBeVisible();
+
   await page.evaluate(() => {
-    (window as Window & { __degameNavigationNode?: Element | null }).__degameNavigationNode =
-      document.querySelector('[data-testid="desktop-primary-navigation"]');
+    const shell = document.querySelector('[data-testid="primary-navigation-shell"]');
+    if (!shell) throw new Error("Persistent navigation shell was not mounted.");
+    (window as Window & { __degameNavigationShell?: Element }).__degameNavigationShell = shell;
   });
 
   const transitions = [
-    { label: "Live", url: /\/cinema\?type=live/ },
-    { label: "Schedule", url: /\/cinema\?view=schedule/ },
-    { label: "Creators", url: /\/producers(?:\?|$)/ },
-    { label: "Demos", url: /\/demos(?:\?|$)/ },
+    { label: "Live", url: /\/live(?:\?.*)?$/ },
+    { label: "Schedule", url: /\/cinema\?view=schedule$/ },
+    { label: "Originals", url: /\/cinema#catalogue$/ },
+    { label: "Creators", url: /\/creators(?:\?.*)?$/ },
+    { label: "Demos", url: /\/demos(?:\?.*)?$/ },
     { label: "Home", url: /\/$/ },
   ];
 
   for (const transition of transitions) {
-    await navigation.getByRole("link", { name: transition.label, exact: true }).click();
+    await navigationShell.getByRole("link", { name: transition.label, exact: true }).click();
     await expect(page).toHaveURL(transition.url);
     await expect(page.locator("main").first()).toBeVisible();
-    await expect(navigation).toBeVisible();
-    const sameNode = await page.evaluate(() =>
-      document.querySelector('[data-testid="desktop-primary-navigation"]') ===
-      (window as Window & { __degameNavigationNode?: Element | null }).__degameNavigationNode,
-    );
-    expe¶»§q«^
+    await expect(navigationShell).toBeVisible();
+
+    const sameNode = await page.evaluate(() => {
+      const previous = (window as Window & { __degameNavigationShell?: Element }).__degameNavigationShell;
+      return previous !== undefined
+        && document.querySelector('[data-testid="primary-navigation-shell"]') === previous;
+    });
+    expect(sameNode, `Navigation shell remounted after selecting ${transition.label}.`).toBe(true);
+  }
+
+  expect(pageErrors, "Public route transitions must not throw browser errors.").toEqual([]);
+});
