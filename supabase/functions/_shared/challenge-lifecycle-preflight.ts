@@ -73,3 +73,13 @@ export function isChallengeLifecyclePreflightValid(value: unknown): value is Rec
 
   return true;
 }
+
+/** Returns true when a related challenge-entry row belongs to the caller. */
+export function isSubmissionOwnedByUser(relatedEntries: unknown, userId: string): boolean {
+  const entries = Array.isArray(relatedEntries)
+    ? relatedEntries
+    : isRecord(relatedEntries)
+      ? [relatedEntries]
+      : [];
+  return entries.some((entry) => isRecord(entry) && entry.entrant_user_id === userId);
+}
