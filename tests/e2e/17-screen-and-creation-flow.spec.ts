@@ -28,14 +28,20 @@ const screenRoutes = [
 
 test("17-screen route matrix renders or applies its intended access boundary without a client crash", async ({ page }) => {
   const errors: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
+  let activeRoute = "";
+  page.on("pageerror", error => errors.push(`${activeRoute}: ${error.message}`));
 
   for (const item of screenRoutes) {
+    activeRoute = item.route;
     const response = await page.goto(item.route, { waitUntil: "domcontentloaded" });
     expect(response, `screen ${item.screen} route ${item.route} returned no document`).not.toBeNull();
     expect(response!.status(), `screen ${item.screen} route ${item.route} returned HTTP ${response!.status()}`).toBeLessThan(500);
     await expect(page.locator("body")).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/Application error|Internal Server Error|Unhandled Runtime Error/i);
+    await page.evaluate(() => new Promise<void>(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    }));
+    await page.waitForTimeout(100);
   }
 
   expect(errors, errors.join("\\n")).toEqual([]);
