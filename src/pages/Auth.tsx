@@ -34,6 +34,7 @@ export default function Auth() {
   usePageTitle('Sign In');
   const { platformName } = useBranding();
   const [isLogin, setIsLogin] = useState(true);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -59,6 +60,7 @@ export default function Auth() {
 
   useEffect(() => {
     isMounted.current = true;
+    setIsHydrated(true);
     const params = new URLSearchParams(window.location.search);
     const callbackError = params.get("error_description") ?? params.get("error");
     if (callbackError) {
@@ -164,7 +166,7 @@ export default function Auth() {
   };
 
   return (
-    <main className="min-h-screen flex">
+    <main className="min-h-screen flex" data-auth-hydrated={isHydrated ? "true" : "false"}>
       {/* Left Side - Form */}
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
@@ -392,6 +394,7 @@ export default function Auth() {
             {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
             <button
               type="button"
+              disabled={!isHydrated}
               onClick={() => {
                 setIsLogin(!isLogin);
                 setErrors({});
