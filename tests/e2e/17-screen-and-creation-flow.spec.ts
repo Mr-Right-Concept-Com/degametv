@@ -217,6 +217,111 @@ test("Ticket checkout remains safely unavailable when no payment provider is ena
   expect(paymentAttempts).toBe(0);
 });
 
+test("Live viewer requires a signed-in ticket holder and never requests playback for a guest", async ({ page }) => {
+  let playbackAuthorizations = 0;
+  await page.route("**/functions/v1/runtime-config*", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      webAppUrl: null,
+      geo: { countryCode: "NG", source: "test" },
+      locale: "en-NG",
+      language: "en",
+      timezone: "Africa/Lagos",
+      currency: "NGN",
+      baseCurrency: "NGN",
+      currencySymbol: "₦",
+      countryCurrency: null,
+      countries: [],
+      features: [{ key: "cinema.live_playback", enabled: true }],
+      releases: [],
+      generatedAt: "2026-12-26T00:00:00.000Z",
+      cohortId: "e2e-live-viewer-guest",
+    }),
+  }));
+  await page.route("**/auth/v1/user*", route => route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ message: "Invalid token" }) }));
+  await page.route("**/rest/v1/live_streams*", route => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await page.route("**/functions/v1/authorize-live-playback*", route => {
+    playbackAuthorizations += 1;
+    return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "PASS_REQUIRED" }) });
+  });
+  await page.goto("/live/watch/00000000-0000-4000-8000-000000000103", { waitUntil: "domcontentloaded" });
+
+  await expect(page.getByText("Sign in to access your purchased event.")).toBeVisible();
+  await page.getByRole("button", { name: "Retry secure playback" }).click();
+  await expect(page.getByText("Sign in to access your purchased event.")).toBeVisible();
+  expect(playbackAuthorizations).toBe(0);
+});
+
+test("Public creator Page loads its canonical identity and sends signed-out followers to sign-in", async ({ page }) => {
+  await page.route("**/functions/v1/runtime-config*", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      webAppUrl: null,
+      geo: { countryCode: "NG", source: "test" },
+      locale: "en-NG",
+      language: "en",
+      timezone: "Africa/Lagos",
+      currency: "NGN",
+      baseCurrency: "NGN",
+      currencySymbol: "₦",
+      countryCurrency: null,
+      countries: [],
+      features: [],
+      releases: [],
+      generatedAt: "2026-12-26T00:00:00.000Z",
+      cohortId: "e2e-creator-page",
+    }),
+  }));
+  await page.route("**/rest/v1/pages?**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      id: "00000000-0000-4000-8000-000000000121",
+      handle: "e2e-reference",
+      display_name: "E2E Creator Page",
+      page_type: "creator",
+      description: "A deterministic public Page identity fixture.",
+      logo_url: null,
+      cover_url: null,
+      verification: "verified",
+    }),
+  }));
+  await page.route("**/rest/v1/public_content_catalog*", route => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await page.route("**/rest/v1/page_storefronts*", route => route.fulfill({ status: 200, contentType: "application/json", body: "null" }));
+  await page.goto("/creator/e2e-reference", { waitUntil: "domcontentloaded" });
+
+  await expect(page.getByRole("heading", { name: "E2E Creator Page" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Published content" })).toBeVisible();
+  const signIn = page.getByRole("link", { name: "Sign in to follow" });
+  await expect(signIn).toBeVisible();
+  await signIn.click();
+  await expect(page).toHaveURL(/\/auth\?next=%2Fcreator%2Fe2e-reference$/);
+});
+
+test("Creator Studio and God Mode routes enforce signed-out access boundaries", async ({ page }) => {
+  const browser = page.context().browser();
+  expect(browser, "access-boundary acceptance requires a browser context").not.toBeNull();
+  const protectedRoutes = [
+    "/studio", "/studio/page", "/studio/create", "/studio/screenings", "/studio/live",
+    "/studio/live/manage", "/studio/live/destinations", "/studio/live/targets", "/studio/team", "/studio/earnings",
+    "/admin", "/admin/godmode", "/admin/filmmaker", "/admin/filmmaker-applications", "/admin/studio-applications",
+  ];
+
+  for (const route of protectedRoutes) {
+    const context = await browser!.newContext();
+    const protectedPage = await context.newPage();
+    await protectedPage.goto(route, { waitUntil: "domcontentloaded" });
+    await expect(protectedPage).toHaveURL(/\/auth(?:\?|$)/);
+    await expect(protectedPage.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    if (route.startsWith("/studio")) {
+      expect(new URL(protectedPage.url()).searchParams.get("redirect")).toBe(route);
+    }
+    await context.close();
+  }
+});
+
 test("17-screen routes remain horizontally contained at mobile, tablet and desktop widths", async ({ page }) => {
   const viewports = [
     { name: "mobile", width: 375, height: 812 },
