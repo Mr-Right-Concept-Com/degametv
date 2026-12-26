@@ -18,6 +18,9 @@ const child = spawn("npx", [
     VITE_SUPABASE_PROJECT_ID: process.env.VITE_SUPABASE_PROJECT_ID ?? "smoke-test",
   },
   stdio: ["ignore", "pipe", "pipe"],
+  // Keep Wrangler and its workerd descendants in one process group so CI can
+  // reliably terminate the whole preview server after the smoke checks.
+  detached: process.platform !== "win32",
 });
 const serverOutput = [];
 const captureServerOutput = (stream) => stream.on("data", (chunk) => {
@@ -96,9 +99,26 @@ try {
 
   process.stdout.write("TanStack Start SSR routes and PWA assets passed smoke checks.\n");
 } finally {
-  child.kill("SIGTERM");
-  await Promise.race([
-    new Promise((resolve) => child.once("exit", resolve)),
-    sleep(2000),
+  const waitForExit = () => new Promise((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) return resolve();
+    child.once("exit", resolve);
+  });
+  const signalServer = (signal) => {
+    try {
+      if (process.platform !== "win32" && child.pid) process.kill(-child.pid, signal);
+      else child.kill(signal);
+    } catch (error) {
+      if (error?.code !== "ESRCH") throw error;
+    }
+  };
+
+  signalServer("SIGTERM");
+  const exited = await Promise.race([
+    waitForExit().then(() => true),
+    sleep(2000).then(() => false),
   ]);
+  if (!exited) {
+    signalServer("SIGKILL");
+    await Promise.race([waitForExit(), sleep(1000)]);
+  }
 }
