@@ -1,9 +1,9 @@
 # DeGame — Authoritative Source-of-Truth Reconciliation
 
 **Status:** ACTIVE CURRENT-STATE OVERLAY — 2026-12-26
-**Verification snapshot:** 8ee8b1300150ed6779444801c323824632c417f3 on main
+**Verification snapshot:** db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913 on main
 **Last fetched origin/main:** 38000af023650400a406c2ec97a04e0fc00961d3
-**Repository synchronization at snapshot:** local main 38 commits ahead; direct-main push pending
+**Repository synchronization at snapshot:** local main 55 commits ahead of last fetched origin/main 38000af023650400a406c2ec97a04e0fc00961d3; no remote push performed
 **Product:** DeGame
 **Production certification:** NOT GRANTED · **Public LIVE:** NO-GO · **Paystack:** disabled
 
@@ -94,3 +94,18 @@
 7. Re-run exact-commit T1/T2 and applicable T3–T5/PostgreSQL verification, reconcile all release evidence, and obtain an explicit GO before Cloudflare production deployment.
 
 **Current disposition:** Source-only implementation and control-document reconciliation may continue. Public LIVE remains NO-GO. Paystack remains disabled. Production database mutation, Supabase Edge Function deployment and Cloudflare deployment remain blocked until the above gates pass.
+
+## Latest execution follow-up — 2026-12-26
+
+This section supersedes earlier verification and checkout counts in this overlay.
+
+- Latest main HEAD: `db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913`.
+- Last fetched `origin/main`: `38000af023650400a406c2ec97a04e0fc00961d3`.
+- Local `main` is 55 commits ahead of that origin reference; working tree clean. Work continued in the existing persistent `/vercel/degametv` checkout. No clone, branch, PR or remote push.
+- Typecheck, production build and lint pass. The focused 17-screen E2E suite passes 8 tests with 1 approved-identity skip. Accessibility passes 8 routes with zero serious/critical WCAG A/AA violations. Provider-fabric/email tests pass 35/35; live-stream stop contract passes 3/3.
+- React #421 route hydration failure was traced to initial state updates from AuthProvider, RuntimeConfigProvider, BrandingProvider and TenantProvider reaching lazy Suspense boundaries before hydration completed. Those bootstrap updates now use React transitions; the rebuilt 17-screen route matrix passes.
+- The live `challenge-lifecycle` Edge Function is still v75. Its security suite has 3 passes and 1 failure: malformed requests receive HTTP 503 instead of 400/401. Local preflight correction is present. Separate explicit approval is required before deploying this Supabase Edge Function.
+- Supabase issue feed currently reports no critical health issue. Email/domain schema objects inspected are present and RLS-enabled. No production DDL or migration-history changes occurred.
+- Migration reconciliation at current HEAD: 341 live ledger rows; 68 active repository SQL migration files; 33 active local-only versions; 30 live-only original SQL files remain unrecoverable from the repository/archive/Git history. The additional active local-only version since the prior snapshot is `20261225140000_degame_email_delivery_attempt_ledger`. Do not replay the baseline migration or batch-apply local-only files. Apply only a specifically reconciled forward migration.
+- Domain decision: use verified `mail.degametv.com` as the temporary sender default; keep `mail.degame.tv` as an unverified alternate. Neither is hardcoded as the permanent product domain. The web canonical hostname and sender domain are separate runtime bindings. The architecture contract is `DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md`.
+- Cloudflare deployment remains withheld pending the live challenge-lifecycle 503, migration reconciliation and remaining release gates. Paystack stays disabled; Public LIVE remains NO-GO.
