@@ -1,7 +1,7 @@
 # DeGame Governance Control Index
 
 **Product:** DeGame  
-**Operational public origin (current runtime):** `https://degametv.com` (HTTPS reachable; `/api/*` is routed on the same host). Older product documents name `https://degame.tv` as the intended canonical origin; reconcile this discrepancy before release certification.  
+**Operational public origin (current runtime):** `https://degametv.com` (HTTPS reachable; `/api/*` is routed on the same host). Older product documents name `https://degame.tv` as the intended canonical origin; reconcile this discrepancy before release certification. <br>
 **Repository:** `Mr-Right-Concept-Com/degametv` (technical slug only)  
 **Execution branch:** `main` only  
 **Control authority:** This index + accepted governance/product contracts + the current reconciliation overlay linked below.
