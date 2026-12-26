@@ -179,3 +179,7 @@ The active closeout scope, ordered execution sequence, main-only/no-clone constr
 ## Kick and Twitch capability reconciliation — 2026-12-25
 
 The accepted capability research and build requirements are recorded in [KICK_TWITCH_CAPABILITY_RECONCILIATION.md](../product/KICK_TWITCH_CAPABILITY_RECONCILIATION.md). Read it after the Master Product Specification, competitor benchmark, domain contracts and provider-fabric contract, and before executing the related queue items. It is a product/architecture input, not proof of implementation, provider approval or runtime readiness. The ordered work is tracked under DG-LIVE-EXT-01 through DG-LIVE-EXT-11 in QUEUE.md. Kick/Twitch remain optional external destinations; DeGame Auth, Pages, media, entitlements, wallet/ledger and provider fabric remain canonical.
+
+## Current architecture decisions — 2026-12-26
+
+- Domain portability and sender identity: [DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md](DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md). This is the single runtime-domain contract for web, auth, email, assets, DNS/TLS, aliases, provider replacement and domain retirement.
