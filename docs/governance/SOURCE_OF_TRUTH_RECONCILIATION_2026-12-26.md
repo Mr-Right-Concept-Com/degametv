@@ -1,9 +1,10 @@
 # DeGame — Authoritative Source-of-Truth Reconciliation
 
 **Status:** ACTIVE CURRENT-STATE OVERLAY — 2026-12-26
-**Verification snapshot:** db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913 on main
+**Code verification snapshot:** db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913 on main
+**Latest repository HEAD:** 80864dc0 (six documentation-only commits after the code verification snapshot)
 **Last fetched origin/main:** 38000af023650400a406c2ec97a04e0fc00961d3
-**Repository synchronization at snapshot:** local main 55 commits ahead of last fetched origin/main 38000af023650400a406c2ec97a04e0fc00961d3; no remote push performed
+**Repository synchronization at snapshot:** local main 61 commits ahead of last fetched origin/main 38000af023650400a406c2ec97a04e0fc00961d3; no remote push performed
 **Product:** DeGame
 **Production certification:** NOT GRANTED · **Public LIVE:** NO-GO · **Paystack:** disabled
 
@@ -99,9 +100,9 @@
 
 This section supersedes earlier verification and checkout counts in this overlay.
 
-- Latest main HEAD: `db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913`.
+- Code verification HEAD: `db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913`; six documentation-only commits followed, ending at latest repository HEAD `80864dc0`.
 - Last fetched `origin/main`: `38000af023650400a406c2ec97a04e0fc00961d3`.
-- Local `main` is 55 commits ahead of that origin reference; working tree clean. Work continued in the existing persistent `/vercel/degametv` checkout. No clone, branch, PR or remote push.
+- Local `main` is 61 commits ahead of that origin reference; working tree clean. Work continued in the existing persistent `/vercel/degametv` checkout. No clone, branch, PR or remote push.
 - Typecheck, production build and lint pass. The focused 17-screen E2E suite passes 8 tests with 1 approved-identity skip. Accessibility passes 8 routes with zero serious/critical WCAG A/AA violations. Provider-fabric/email tests pass 35/35; live-stream stop contract passes 3/3.
 - React #421 route hydration failure was traced to initial state updates from AuthProvider, RuntimeConfigProvider, BrandingProvider and TenantProvider reaching lazy Suspense boundaries before hydration completed. Those bootstrap updates now use React transitions; the rebuilt 17-screen route matrix passes.
 - The live `challenge-lifecycle` Edge Function is still v75. Its security suite has 3 passes and 1 failure: malformed requests receive HTTP 503 instead of 400/401. Local preflight correction is present. Separate explicit approval is required before deploying this Supabase Edge Function.
