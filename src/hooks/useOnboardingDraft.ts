@@ -63,7 +63,7 @@ export function useOnboardingDraft() {
     };
     (async () => {
       try {
-        const { data, error } = await (supabase as any).from("creator_onboarding_drafts").select("*").eq("user_id", userId).maybeSingle();
+        const { data, error } = await supabase.from("creator_onboarding_drafts").select("*").eq("user_id", userId).maybeSingle();
         if (error) throw error;
         if (active && data) {
           const remote = sanitizeDraft(data);
@@ -98,7 +98,7 @@ export function useOnboardingDraft() {
       setIsSaving(true);
       try {
         const safe = sanitizeDraft(draft);
-        const { error } = await (supabase as any).from("creator_onboarding_drafts").upsert(
+        const { error } = await supabase.from("creator_onboarding_drafts").upsert(
           { user_id: userId, ...safe, updated_at: new Date().toISOString() },
           { onConflict: "user_id" },
         );
@@ -117,7 +117,7 @@ export function useOnboardingDraft() {
     if (userId) {
       try { localStorage.removeItem(storageKey(userId)); } catch { /* ignore */ }
       try {
-        const { error } = await (supabase as any).from("creator_onboarding_drafts").delete().eq("user_id", userId);
+        const { error } = await supabase.from("creator_onboarding_drafts").delete().eq("user_id", userId);
         if (error) throw error;
       } catch (error) { setLoadError("The synced draft could not be cleared."); }
     }
