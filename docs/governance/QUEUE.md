@@ -484,3 +484,5 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 - [x] Signed-out redirects verified for Creator Studio and God Mode/admin route families.
 - [x] Latest focused run: 8 passed, 1 skipped. The skipped authenticated Create workspace journey requires an approved existing production creator identity; no new test account was created.
 - [ ] Positive authenticated screen journeys, visual reference comparison and full persistent-shell/state-preservation acceptance remain open.
+
+- [ ] Source-control closeout: current local main 3e826ea5 is 46 commits ahead of origin/main 38000af0. Direct git push failed because the sandbox has no GitHub HTTPS credentials; remote main remains unchanged. Resume when repository write authentication is configured. Preserve the existing one-file commit history; do not replace it with a single snapshot commit.
