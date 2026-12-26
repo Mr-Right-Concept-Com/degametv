@@ -445,3 +445,32 @@ Remaining gates:
 
 No email was sent and no live provider binding was enabled. SMTP/SES adapters and replay of historical attempts are not implemented; do not represent them as available. Historical retry remains withheld because the attempt ledger intentionally stores only a recipient hash and no raw recipient or one-time Auth token.
 See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values and DNS records.
+
+## Current finalization queue — 2026-12-26
+
+### Source implementation slices closed in this pass
+
+- [x] Auth mode toggle waits for client hydration; targeted signup Playwright test passes.
+- [x] Challenge lifecycle request preflight rejects malformed create payloads before dependency imports or Supabase requests.
+- [x] Challenge scoring checks the nested entry relation correctly and blocks entrants from scoring their own submission.
+- [x] Provider/email contracts, admin email settings typing, provider health/webhook adapters, onboarding draft typing, generated Supabase types, and generated route tree refreshed; Node/Deno checks pass.
+- [x] All code commits in this pass were made directly on `main`, one file per commit.
+
+### P0 — release blockers; do not deploy while open
+
+- [ ] Reconcile the live migration ledger against the repository. Current evidence: 67 local incremental versions, 65 live versions in the same window, 35 overlap, 32 local-only, 30 live-only. Use `MIGRATION_DRIFT_AUDIT_2026-12-26.md`; no DDL/history mutation without separate approval.
+- [ ] Resolve the deployed Supabase `challenge-lifecycle` HTTP 503. The repository source fix is committed and locally verified (malformed create returns 400); deploy the Edge Function only after the required separate approval and deployment evidence.
+- [ ] Configure authorized existing production E2E identities in the sandbox secret store (admin, creator, ordinary user, viewer) without putting credentials in chat; rerun skipped authenticated journeys.
+- [ ] Upgrade the 17-screen route matrix from route smoke to full screen-level interaction, responsive/device, persistent-shell, loading/error/empty-state, and state-preservation acceptance.
+- [ ] Complete the Elorae capability extraction and prove one complete creation workflow end-to-end, including draft, review, publish, playback, and the required authorization boundaries.
+- [ ] Complete creator OAuth lifecycle tests (connect, callback/state validation, refresh/expiry, revoke, reconnect) with authorized test identities.
+- [ ] Complete outbound email readiness: admin vault configuration, test-credential delivery, delivery/receipt status, failure handling, and explicit live-send gate. Keep outbound disabled until approved.
+- [ ] Complete the final Cloudflare runtime smoke and deploy only the exact verified `main` commit after every applicable gate passes and separate release approval is recorded.
+
+### P1 — security and operational closure
+
+- [ ] Review authenticated-executable SECURITY DEFINER helpers `live_creator_approved`, `live_operator`, and `live_studio_role`; bind actor parameters to `auth.uid()` or restrict execution as appropriate. Do not change production grants without approval.
+- [ ] Reconcile the older `degame.tv` canonical-domain text with the currently operational `degametv.com` domain and the `/api/*` main-domain route.
+- [ ] Reduce the 56 existing lint warnings without introducing new warnings.
+- [ ] Re-run the complete Playwright suite after the deployed challenge Edge Function is updated; retain the current 18 skipped journeys as open, not passed.
+
