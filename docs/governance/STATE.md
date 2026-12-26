@@ -2870,3 +2870,26 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 5. Cloudflare site/API Workers and their domain routes, Hyperdrive and R2 bindings exist; the API workers.dev health endpoint returns 200, but DB-backed API behavior is not certified. No new Cloudflare deployment was performed.
 
 **Safety disposition:** Public LIVE remains NO-GO. Paystack remains disabled. No production DDL, migration repair, payment, payout, customer communication, Supabase Edge Function deployment, or Cloudflare deployment was performed. Continue source-only work and control-document reconciliation until Supabase recovers and the required release gates grant GO.
+
+## Latest execution update — 2026-12-26
+
+**Current checkout:** `main` at `db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913`; working tree clean; 55 local commits ahead of the last fetched `origin/main` (`38000af023650400a406c2ec97a04e0fc00961d3`). The existing persistent checkout at `/vercel/degametv` was resumed and reused. No clone, branch, PR or remote push was created.
+
+**Latest verified source results:**
+- TypeScript typecheck: PASS.
+- Production build: PASS.
+- ESLint: PASS, zero errors; existing warnings remain.
+- 17-screen E2E: 8 passed, 1 skipped. The skip is the positive Create-workspace journey requiring an approved existing production creator identity.
+- 17-screen route matrix: PASS after hydration bootstrap updates were moved into React transitions. The repeated React #421 failure was traced to early provider updates reaching lazy Suspense boundaries; auth, runtime-config, branding and tenant bootstrap updates now defer safely.
+- Accessibility: 8 routes, zero serious/critical WCAG A/AA violations. Homepage contrast was corrected.
+- Provider fabric/email adapter/webhook/suppression tests: 35 passed, 0 failed.
+- Live-stream stop contract tests: 3 passed, 0 failed.
+
+**Live production evidence and remaining blockers:**
+- Supabase issue feed currently reports no critical health issue, but the live `challenge-lifecycle` Edge Function remains deployed at v75. The read-only security E2E returns 503 for malformed requests instead of the expected 400/401; 3 other security checks pass. Local preflight source is corrected and typechecked, but not deployed.
+- The live schema already contains the email template, assignment, version, delivery-attempt, delivery-message/event/suppression and `release_domains` tables. RLS is enabled on the inspected tables; delivery message/event/suppression tables are FORCE-RLS with no client policies.
+- Migration reconciliation remains blocked: 341 live ledger rows, 68 active repository migrations, 33 active local-only versions at current HEAD, and 30 live-only original SQL sources still unrecoverable from the repository/archive/Git history. No production DDL or migration-history mutation was performed.
+- Resend: `mail.degametv.com` is verified; `mail.degame.tv` is not verified. Use the verified .com sender as the temporary operational default, not as a permanent hardcoded domain choice.
+- Public LIVE remains NO-GO; Paystack remains disabled. No Cloudflare deployment, Supabase Edge Function deployment, customer email, payment or payout occurred.
+
+**Domain portability decision:** the canonical web hostname and mail sender domain are separate runtime bindings. The domain-portability contract is in `DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md`; one Admin control plane must manage web/auth/email/assets capabilities, DNS/TLS verification, aliases, activation, rollback and retirement. Provider keys remain in Vault and provider selection remains adapter/registry based. Switching a verified domain must not require a rebuild.
