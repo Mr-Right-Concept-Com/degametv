@@ -29,6 +29,33 @@ const screeningRowSchema = z.object({
 }).passthrough();
 type ScreeningRow = z.infer<typeof screeningRowSchema>;
 
+type CatalogueLifecycleStatus = "upcoming" | "live" | "ended" | "unknown";
+
+const CATALOGUE_LIFECYCLE_STATUS: Readonly<Record<string, CatalogueLifecycleStatus>> = {
+  scheduled: "upcoming",
+  pre_show_lobby: "upcoming",
+  waiting_for_encoder: "upcoming",
+  encoder_connected: "upcoming",
+  live: "live",
+  live_open: "live",
+  live_gated: "live",
+  encoder_disconnected: "live",
+  ending: "live",
+  ended: "ended",
+  processing_replay: "ended",
+  vod_ready: "ended",
+  replay_available: "ended",
+  published_vod: "ended",
+  archived: "ended",
+  cancelled: "ended",
+  provisioning_failed: "ended",
+  replay_failed: "ended",
+};
+
+function normalizeCatalogueLifecycle(value: string | null | undefined): CatalogueLifecycleStatus {
+  return CATALOGUE_LIFECYCLE_STATUS[(value ?? "").trim().toLowerCase()] ?? "unknown";
+}
+
 function CinemaContent() {
   const [searchParams] = useSearchParams();
   const isScheduleView = searchParams.get('view') === 'schedule';
@@ -82,8 +109,11 @@ function CinemaContent() {
     const linkedTitle = s.content_id ? titleById.get(s.content_id) : undefined;
     const searchableText = [s.title, s.description ?? '', linkedTitle?.title ?? '', ...(linkedTitle?.genres ?? [])].join(' ').toLowerCase();
     const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery);
-    const lifecycle = (s.lifecycle ?? '').toLowerCase();
-    const matchesLive = contentFilter !== 'live' || s.event_type === 'live' || lifecycle === 'live';
+    const lifecycle = normalizeCatalogueLifecycle(s.lifecycle);
+    const isLiveEvent = (s.event_type ?? '').trim().toLowerCase() === 'live';
+    const matchesLive = contentFilter !== 'live'
+      || (isLiveEvent && lifecycle !== 'ended')
+      || lifecycle === 'live';
     const matchesStatus = selectedStatus === 'all' || lifecycle === selectedStatus;
     const category = selectedCategory.toLowerCase();
     const matchesCategory = selectedCategory === 'all'
@@ -187,7 +217,7 @@ function CinemaContent() {
             <span>Loading the published catalogue and event schedule…</span>
           </div>
         ) : (
-          <div className="flex flex-col gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+          <div data-testid="screening-catalogue" className="flex flex-col gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
             {visibleScreenings.map((s) => (
               <Link
                 key={s.id}
