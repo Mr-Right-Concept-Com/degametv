@@ -93,8 +93,8 @@ import { Route as LiveWatchStreamIdRouteImport } from './routes/live/watch/$stre
 import { Route as StudioAnalyticsIndexRouteImport } from './routes/studio/analytics/index'
 import { Route as StudioAnalyticsScreeningIdRouteImport } from './routes/studio/analytics/$screeningId'
 import { Route as StudioLiveIndexRouteImport } from './routes/studio/live/index'
-import { Route as StudioLiveManageRouteImport } from './routes/studio/live/manage'
 import { Route as StudioLiveDestinationsRouteImport } from './routes/studio/live/destinations'
+import { Route as StudioLiveManageRouteImport } from './routes/studio/live/manage'
 import { Route as StudioLiveTargetsRouteImport } from './routes/studio/live/targets'
 import { Route as ApiLiveSessionsIdRouteImport } from './routes/api/live/sessions.$id'
 import { Route as ApiPublicEventsIdRouteImport } from './routes/api/public/events.$id'
@@ -383,16 +383,6 @@ const StudioLiveRouteRoute = StudioLiveRouteRouteImport.update({
   path: '/live',
   getParentRoute: () => StudioRouteRoute,
 } as any)
-const StudioLiveDestinationsRoute = StudioLiveDestinationsRouteImport.update({
-  id: '/destinations',
-  path: '/destinations',
-  getParentRoute: () => StudioLiveRouteRoute,
-} as any)
-const StudioLiveTargetsRoute = StudioLiveTargetsRouteImport.update({
-  id: '/targets',
-  path: '/targets',
-  getParentRoute: () => StudioLiveRouteRoute,
-} as any)
 const StudioMembershipRoute = StudioMembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
@@ -538,9 +528,19 @@ const StudioLiveIndexRoute = StudioLiveIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StudioLiveRouteRoute,
 } as any)
+const StudioLiveDestinationsRoute = StudioLiveDestinationsRouteImport.update({
+  id: '/destinations',
+  path: '/destinations',
+  getParentRoute: () => StudioLiveRouteRoute,
+} as any)
 const StudioLiveManageRoute = StudioLiveManageRouteImport.update({
   id: '/manage',
   path: '/manage',
+  getParentRoute: () => StudioLiveRouteRoute,
+} as any)
+const StudioLiveTargetsRoute = StudioLiveTargetsRouteImport.update({
+  id: '/targets',
+  path: '/targets',
   getParentRoute: () => StudioLiveRouteRoute,
 } as any)
 const ApiLiveSessionsIdRoute = ApiLiveSessionsIdRouteImport.update({
@@ -614,7 +614,6 @@ export interface FileRoutesByFullPath {
   '/content/$id': typeof ContentIdRoute
   '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
-  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -634,6 +633,7 @@ export interface FileRoutesByFullPath {
   '/watch/$watchCode': typeof WatchWatchCodeRoute
   '/admin/': typeof AdminIndexRoute
   '/cinema/': typeof CinemaIndexRoute
+  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/': typeof EventInviteIndexRoute
   '/live/': typeof LiveIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -652,8 +652,8 @@ export interface FileRoutesByFullPath {
   '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
-  '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/destinations': typeof StudioLiveDestinationsRoute
+  '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/targets': typeof StudioLiveTargetsRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/support/': typeof AdminSupportIndexRoute
@@ -698,7 +698,6 @@ export interface FileRoutesByTo {
   '/content/$id': typeof ContentIdRoute
   '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
-  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -718,6 +717,7 @@ export interface FileRoutesByTo {
   '/watch/$watchCode': typeof WatchWatchCodeRoute
   '/admin': typeof AdminIndexRoute
   '/cinema': typeof CinemaIndexRoute
+  '/creators': typeof CreatorsIndexRoute
   '/event-invite': typeof EventInviteIndexRoute
   '/live': typeof LiveIndexRoute
   '/studio': typeof StudioIndexRoute
@@ -736,8 +736,8 @@ export interface FileRoutesByTo {
   '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
-  '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/destinations': typeof StudioLiveDestinationsRoute
+  '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/targets': typeof StudioLiveTargetsRoute
   '/admin/settings': typeof AdminSettingsIndexRoute
   '/admin/support': typeof AdminSupportIndexRoute
@@ -793,7 +793,6 @@ export interface FileRoutesById {
   '/content/$id': typeof ContentIdRoute
   '/creator/$slug': typeof CreatorSlugRoute
   '/creator/onboarding': typeof CreatorOnboardingRoute
-  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/accept': typeof EventInviteAcceptRoute
   '/invited/$screeningId': typeof InvitedScreeningIdRoute
   '/live/claim': typeof LiveClaimRoute
@@ -813,6 +812,7 @@ export interface FileRoutesById {
   '/watch/$watchCode': typeof WatchWatchCodeRoute
   '/admin/': typeof AdminIndexRoute
   '/cinema/': typeof CinemaIndexRoute
+  '/creators/': typeof CreatorsIndexRoute
   '/event-invite/': typeof EventInviteIndexRoute
   '/live/': typeof LiveIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -831,8 +831,8 @@ export interface FileRoutesById {
   '/api/public/whats-on': typeof ApiPublicWhatsOnRoute
   '/live/watch/$streamId': typeof LiveWatchStreamIdRoute
   '/studio/analytics/$screeningId': typeof StudioAnalyticsScreeningIdRoute
-  '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/destinations': typeof StudioLiveDestinationsRoute
+  '/studio/live/manage': typeof StudioLiveManageRoute
   '/studio/live/targets': typeof StudioLiveTargetsRoute
   '/admin/settings/': typeof AdminSettingsIndexRoute
   '/admin/support/': typeof AdminSupportIndexRoute
@@ -889,8 +889,6 @@ export interface FileRouteTypes {
     | '/content/$id'
     | '/creator/$slug'
     | '/creator/onboarding'
-    | '/creators/'
-    | '/creators/'
     | '/event-invite/accept'
     | '/invited/$screeningId'
     | '/live/claim'
@@ -910,6 +908,7 @@ export interface FileRouteTypes {
     | '/watch/$watchCode'
     | '/admin/'
     | '/cinema/'
+    | '/creators/'
     | '/event-invite/'
     | '/live/'
     | '/studio/'
@@ -928,10 +927,9 @@ export interface FileRouteTypes {
     | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
+    | '/studio/live/destinations'
     | '/studio/live/manage'
-    | '/studio/live/destinations'
     | '/studio/live/targets'
-    | '/studio/live/destinations'
     | '/admin/settings/'
     | '/admin/support/'
     | '/studio/analytics/'
@@ -994,6 +992,7 @@ export interface FileRouteTypes {
     | '/watch/$watchCode'
     | '/admin'
     | '/cinema'
+    | '/creators'
     | '/event-invite'
     | '/live'
     | '/studio'
@@ -1012,7 +1011,9 @@ export interface FileRouteTypes {
     | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
+    | '/studio/live/destinations'
     | '/studio/live/manage'
+    | '/studio/live/targets'
     | '/admin/settings'
     | '/admin/support'
     | '/studio/analytics'
@@ -1085,6 +1086,7 @@ export interface FileRouteTypes {
     | '/watch/$watchCode'
     | '/admin/'
     | '/cinema/'
+    | '/creators/'
     | '/event-invite/'
     | '/live/'
     | '/studio/'
@@ -1103,7 +1105,9 @@ export interface FileRouteTypes {
     | '/api/public/whats-on'
     | '/live/watch/$streamId'
     | '/studio/analytics/$screeningId'
+    | '/studio/live/destinations'
     | '/studio/live/manage'
+    | '/studio/live/targets'
     | '/admin/settings/'
     | '/admin/support/'
     | '/studio/analytics/'
@@ -1142,11 +1146,11 @@ export interface RootRouteChildren {
   ContentIdRoute: typeof ContentIdRoute
   CreatorSlugRoute: typeof CreatorSlugRoute
   CreatorOnboardingRoute: typeof CreatorOnboardingRoute
-  CreatorsIndexRoute: typeof CreatorsIndexRoute
   InvitedScreeningIdRoute: typeof InvitedScreeningIdRoute
   MovieSlugRoute: typeof MovieSlugRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   WatchWatchCodeRoute: typeof WatchWatchCodeRoute
+  CreatorsIndexRoute: typeof CreatorsIndexRoute
   ApiLiveSessionsRoute: typeof ApiLiveSessionsRouteWithChildren
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicPassesRoute: typeof ApiPublicPassesRoute
@@ -1454,7 +1458,7 @@ declare module '@tanstack/react-router' {
     }
     '/creators/': {
       id: '/creators/'
-      path: '/creators/'
+      path: '/creators'
       fullPath: '/creators/'
       preLoaderRoute: typeof CreatorsIndexRouteImport
       parentRoute: typeof rootRouteImport
@@ -1746,18 +1750,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioLiveIndexRouteImport
       parentRoute: typeof StudioLiveRouteRoute
     }
-    '/studio/live/manage': {
-      id: '/studio/live/manage'
-      path: '/manage'
-      fullPath: '/studio/live/manage'
-      preLoaderRoute: typeof StudioLiveManageRouteImport
-      parentRoute: typeof StudioLiveRouteRoute
-    }
     '/studio/live/destinations': {
       id: '/studio/live/destinations'
       path: '/destinations'
       fullPath: '/studio/live/destinations'
       preLoaderRoute: typeof StudioLiveDestinationsRouteImport
+      parentRoute: typeof StudioLiveRouteRoute
+    }
+    '/studio/live/manage': {
+      id: '/studio/live/manage'
+      path: '/manage'
+      fullPath: '/studio/live/manage'
+      preLoaderRoute: typeof StudioLiveManageRouteImport
       parentRoute: typeof StudioLiveRouteRoute
     }
     '/studio/live/targets': {
@@ -1934,17 +1938,17 @@ const StudioAnalyticsRouteRouteWithChildren =
   StudioAnalyticsRouteRoute._addFileChildren(StudioAnalyticsRouteRouteChildren)
 
 interface StudioLiveRouteRouteChildren {
-  StudioLiveManageRoute: typeof StudioLiveManageRoute
-  StudioLiveIndexRoute: typeof StudioLiveIndexRoute
   StudioLiveDestinationsRoute: typeof StudioLiveDestinationsRoute
+  StudioLiveManageRoute: typeof StudioLiveManageRoute
   StudioLiveTargetsRoute: typeof StudioLiveTargetsRoute
+  StudioLiveIndexRoute: typeof StudioLiveIndexRoute
 }
 
 const StudioLiveRouteRouteChildren: StudioLiveRouteRouteChildren = {
-  StudioLiveManageRoute: StudioLiveManageRoute,
-  StudioLiveIndexRoute: StudioLiveIndexRoute,
   StudioLiveDestinationsRoute: StudioLiveDestinationsRoute,
+  StudioLiveManageRoute: StudioLiveManageRoute,
   StudioLiveTargetsRoute: StudioLiveTargetsRoute,
+  StudioLiveIndexRoute: StudioLiveIndexRoute,
 }
 
 const StudioLiveRouteRouteWithChildren = StudioLiveRouteRoute._addFileChildren(
@@ -2055,11 +2059,11 @@ const rootRouteChildren: RootRouteChildren = {
   ContentIdRoute: ContentIdRoute,
   CreatorSlugRoute: CreatorSlugRoute,
   CreatorOnboardingRoute: CreatorOnboardingRoute,
-  CreatorsIndexRoute: CreatorsIndexRoute,
   InvitedScreeningIdRoute: InvitedScreeningIdRoute,
   MovieSlugRoute: MovieSlugRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   WatchWatchCodeRoute: WatchWatchCodeRoute,
+  CreatorsIndexRoute: CreatorsIndexRoute,
   ApiLiveSessionsRoute: ApiLiveSessionsRouteWithChildren,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicPassesRoute: ApiPublicPassesRoute,
