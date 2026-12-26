@@ -41,6 +41,18 @@ export function isChallengeLifecyclePreflightValid(value: unknown): value is Rec
     return false;
   }
 
+  if (value.action === "submit") {
+    if (typeof value.challengeId !== "string" || !UUID_PATTERN.test(value.challengeId)) return false;
+    if (typeof value.entryId !== "string" || !UUID_PATTERN.test(value.entryId)) return false;
+    if (value.contentId !== undefined && (typeof value.contentId !== "string" || !UUID_PATTERN.test(value.contentId))) return false;
+    if (value.submissionUrl !== undefined) {
+      if (typeof value.submissionUrl !== "string" || value.submissionUrl.length > 2048) return false;
+      try { new URL(value.submissionUrl); } catch { return false; }
+    }
+    if (value.description !== undefined && (typeof value.description !== "string" || value.description.length > 4000)) return false;
+    return value.contentId !== undefined || value.submissionUrl !== undefined;
+  }
+
   if (value.action !== "create") return true;
 
   const title = value.title;
