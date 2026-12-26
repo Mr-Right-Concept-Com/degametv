@@ -3220,3 +3220,42 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - DB readback: 6 owned templates, 1 brand theme, 12 immutable published snapshots, 11 event assignments, 0 outbound attempts. RLS is enabled on all five email management/ledger tables; policy predicates are restricted to `super_admin`; published version history exposes only SELECT/INSERT policies.
 - Resend remains disabled/non-live/unhealthy (`resend_api_http_400` last stored state), test Vault reference present, live credential reference absent. `mail.degametv.com` remains verified; `mail.degame.tv` remains pending DNS. No outbound message was sent and no live provider was enabled.
 - Remaining proof: enter/replace credentials in Admin, execute four test-credential journeys plus one explicit live-credential test, reconcile signed delivery webhooks to `delivered`, configure hosted Auth Send Email Hook and matching secret, then enable live. Full Deno test suite, frontend typecheck/build and browser verification have not been executed.
+
+## Execution record — 2026-12-26 — implementation A–C continuation
+
+**Repository:** `Mr-Right-Concept-Com/degametv`, `main`  
+**Source HEAD at the start of this record:** `70f10144855c4830357af03dd884dbe00263936f`  
+**Execution environment:** existing primary Vercel sandbox; reused in place. No clone, branch, PR, or new workspace.
+
+### Code changes committed
+
+- Provider/email contracts and administration UI typing; email renderer and auth-template tests; provider health, webhook, payment, media authorization, service-provider fabric, creator-team permissions, and admin analytics type hardening.
+- Generated Supabase database types and TanStack route tree refreshed; onboarding draft state typing corrected; npm and Deno lockfiles/artifact ignores normalized.
+- Auth signup mode toggle is disabled until client hydration, preventing the pre-hydration click race.
+- Challenge lifecycle now preflights malformed request envelopes and create payloads before optional npm imports or Supabase calls. The submit schema no longer places a `ZodEffects` refinement inside a discriminated union; the content-source requirement is retained as a preflight/post-parse guard.
+- Challenge scoring now checks the related `challenge_entries` array correctly and rejects an entrant scoring their own submission.
+- Commits were made directly on `main`, one file per commit, with slice IDs in commit messages.
+
+### Verification evidence
+
+- Node tests: **119 passed, 0 failed**.
+- Deno tests: **105 passed**.
+- Deno type-check: **PASS** for the changed shared/Edge Function files.
+- TypeScript: **PASS**.
+- Production build: **PASS** after stopping the local Wrangler prerender server once prerender completed; no production Worker was touched.
+- `npm ci --dry-run --ignore-scripts --no-audit --no-fund`: **PASS**.
+- Provider/Obi verification: **15/15 PASS**.
+- Lint: **0 errors, 56 warnings** remain.
+- Full Playwright run before the auth fix: **28 passed, 18 skipped, 2 failed**. The signup hydration failure is fixed; the targeted signup test passes. The remaining production challenge negative-path test still receives HTTP 503 from the deployed Supabase Edge Function. A local Deno runtime smoke test against the committed source returns HTTP 400 for the malformed create payload.
+
+### Read-only production findings and safety
+
+- Live Supabase migration reconciliation: 68 local SQL files (baseline + 67 incremental); 341 live ledger rows; 65 live rows in the local incremental window; 35 exact overlaps; 32 local-only versions; 30 live-only versions. Full version lists are in [MIGRATION_DRIFT_AUDIT_2026-12-26.md](./MIGRATION_DRIFT_AUDIT_2026-12-26.md).
+- No production DDL, migration application, migration-history mutation, destructive data change, credential rotation, provider activation, payment activation, customer communication, or funds movement occurred.
+- Email provider remains disabled/not live with no live credential reference. Paystack remains disabled.
+- Existing `degametv.com` and `www` HTTPS origins and public read routes were reachable. `/api/health` is not an implemented endpoint and returned 404. No Cloudflare production deployment was performed.
+
+### Release disposition
+
+**NO-GO.** Migration divergence, the deployed challenge Edge Function 503, missing authorized authenticated E2E identities, incomplete 17-screen interaction/device acceptance, and outstanding Elorae/creation/OAuth/outbound-email gates remain open. Cloudflare deployment and any Supabase Edge Function deployment remain withheld pending reconciliation, evidence, and the separately required approval.
+
