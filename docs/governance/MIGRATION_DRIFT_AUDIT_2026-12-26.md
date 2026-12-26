@@ -1,9 +1,9 @@
 # DeGame Migration Drift Audit — 2026-12-26
 
-**Status: P0 RELEASE BLOCKER — READ-ONLY FINDING.**  
-**Production DDL or migration history was not changed.**  
-**Project:** `dxijsbbdtwtbwdaajiyn` (`degametv`)  
-**Repository:** `Mr-Right-Concept-Com/degametv`, `main`  
+**Status: P0 RELEASE BLOCKER — READ-ONLY FINDING.** <br>
+**Production DDL or migration history was not changed.** <br>
+**Project:** `dxijsbbdtwtbwdaajiyn` (`degametv`) <br>
+**Repository:** `Mr-Right-Concept-Com/degametv`, `main` <br>
 **Source HEAD at audit:** `70f10144855c4830357af03dd884dbe00263936f`
 
 ## Executive finding
