@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, startTransition, type ReactNode } from "react";
 import { invokeFn } from "@/lib/invokeFn";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -53,8 +53,8 @@ export function RuntimeConfigProvider({children}:{children:ReactNode}){
   if(!force&&now-lastRefreshAtRef.current<15_000)return;
   lastRefreshAtRef.current=now;
   const requestId=++requestIdRef.current;
-  if(mountedRef.current&&!hasConfigRef.current)setLoading(true);
-  setError(null);
+  if(mountedRef.current&&!hasConfigRef.current)startTransition(()=>setLoading(true));
+  startTransition(()=>setError(null));
   let timeout:ReturnType<typeof setTimeout>|undefined;
   try {
    const request=invokeFn<RuntimeConfig>("runtime-config",{visitorId:user?.id??visitorId()});
@@ -65,15 +65,15 @@ export function RuntimeConfigProvider({children}:{children:ReactNode}){
    if(!result.ok)throw new Error(result.error??"Platform configuration could not be loaded.");
    if(!result.data)throw new Error("Platform configuration returned an empty response.");
    if(mountedRef.current&&requestId===requestIdRef.current){
-    setConfig(result.data);
+    startTransition(()=>setConfig(result.data ?? null));
     hasConfigRef.current=true;
    }
   } catch(cause) {
    const reason=cause instanceof Error?cause.message:"Platform availability could not be checked.";
-   if(mountedRef.current&&requestId===requestIdRef.current)setError(reason);
+   if(mountedRef.current&&requestId===requestIdRef.current)startTransition(()=>setError(reason));
   } finally {
    if(timeout!==undefined)clearTimeout(timeout);
-   if(mountedRef.current&&requestId===requestIdRef.current)setLoading(false);
+   if(mountedRef.current&&requestId===requestIdRef.current)startTransition(()=>setLoading(false));
   }
  },[user?.id]);
  useEffect(()=>{
