@@ -1,10 +1,15 @@
 # DeGame Governance Control Index
 
 **Product:** DeGame  
-**Canonical public origin:** `https://degame.tv` (runtime-configured; DNS/TLS/reachability not yet certified)  
+**Operational public origin (current runtime):** `https://degametv.com` (HTTPS reachable; `/api/*` is routed on the same host). Older product documents name `https://degame.tv` as the intended canonical origin; reconcile this discrepancy before release certification.  
 **Repository:** `Mr-Right-Concept-Com/degametv` (technical slug only)  
 **Execution branch:** `main` only  
 **Control authority:** This index + accepted governance/product contracts + the current reconciliation overlay linked below.
+
+## Latest current-state supplement — 2026-12-26
+
+- [Current migration drift audit — 2026-12-26](./MIGRATION_DRIFT_AUDIT_2026-12-26.md) supersedes the older migration-count/reconciliation snapshot for current release decisions. It records 32 local-only and 30 live-only migration versions; no production DDL or history mutation was made.
+- [Current development state](./STATE.md) and [current finalization queue](./QUEUE.md) record the latest verification results and open release gates.
 
 ## Mandatory current-status authority
 
