@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
+import { useState, useEffect, createContext, useContext, startTransition, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { TenantConfig, TenantModule, ModuleId, MODULE_DEFINITIONS } from '@/types/modules';
@@ -71,12 +71,14 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     const fetchTenantAndRole = async () => {
-      setLoading(true);
-      setTenant(DEFAULT_TENANT);
-      setUserRole(null);
+      startTransition(() => {
+        setLoading(true);
+        setTenant(DEFAULT_TENANT);
+        setUserRole(null);
+      });
 
       if (!userId) {
-        setLoading(false);
+        startTransition(() => setLoading(false));
         return;
       }
 
@@ -96,7 +98,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         const selectedRole = [...rows].sort(
           (a, b) => rolePriority.indexOf(a.role) - rolePriority.indexOf(b.role),
         )[0];
-        setUserRole(selectedRole?.role ?? 'viewer');
+        startTransition(() => setUserRole(selectedRole?.role ?? 'viewer'));
 
         if (rows.some((row) => row.tenant_id)) {
           const { data: tenantRows, error: tenantError } = await supabase.rpc('get_my_tenant_config');
@@ -108,7 +110,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
           const tenantData = parsedRows.data[0];
 
           if (tenantData) {
-            setTenant({
+            startTransition(() => setTenant({
               id: tenantData.id,
               name: tenantData.name,
               slug: tenantData.slug,
@@ -127,13 +129,13 @@ export function TenantProvider({ children }: { children: ReactNode }) {
               updatedAt: tenantData.updated_at,
               selfService: true,
               autopilot: true,
-            });
+            }));
           }
         }
       } catch (error) {
         if (active) console.error('Error fetching tenant/role:', error);
       } finally {
-        if (active) setLoading(false);
+        if (active) startTransition(() => setLoading(false));
       }
     };
 
