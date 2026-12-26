@@ -502,4 +502,4 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 4. Once P0 gates pass, deploy the verified main checkout to Cloudflare and verify HTTPS, canonical host/aliases, site rendering, API routing, authentication, database reads and the full acceptance suite.
 
 ### Repository operating rule
-Continue in the existing `main` checkout. Do not create a clone, branch or PR. Do not push remote history as a prerequisite; local main currently contains 55 commits beyond the last fetched origin reference. Keep one-file-per-commit discipline.
+Continue in the existing `main` checkout. Do not create a clone, branch or PR. Do not push remote history as a prerequisite; local main currently contains 61 commits beyond the last fetched origin reference. Keep one-file-per-commit discipline.
