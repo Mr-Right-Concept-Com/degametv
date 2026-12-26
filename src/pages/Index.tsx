@@ -65,11 +65,11 @@ function LiveNowSection({ screenings, loading, error, onRetry }: { screenings: S
             {screenings.map((screening) => (
               <article key={screening.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
                 <Link to={`/movie/${screening.slug}`} className="group flex min-h-[112px] gap-4 p-3 transition-colors hover:bg-white/[0.035]">
-                  {screening.poster_url ? <img src={screening.poster_url} alt="" loading="lazy" className="h-24 w-16 shrink-0 rounded-lg object-cover" /> : <div aria-hidden="true" className="grid h-24 w-16 shrink-0 place-items-center rounded-lg bg-white/5"><Film className="h-6 w-6 text-white/35" /></div>}
+                  {screening.poster_url ? <img src={screening.poster_url} alt="" loading="lazy" className="h-24 w-16 shrink-0 rounded-lg object-cover" /> : <div aria-hidden="true" className="grid h-24 w-16 shrink-0 place-items-center rounded-lg bg-white/5"><Film className="h-6 w-6 text-white/70" /></div>}
                   <div className="min-w-0 flex-1 py-1">
                     <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-destructive"><Radio className="h-3 w-3" />Live now</span>
-                    <h3 className="line-clamp-2 text-sm font-semibold text-white group-hover:text-primary">{screening.title}</h3>
-                    <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">View live event <ArrowRight className="h-3 w-3" /></p>
+                    <h3 className="line-clamp-2 text-sm font-semibold text-white group-hover:text-[#ff4d4f]">{screening.title}</h3>
+                    <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#ff4d4f]">View live event <ArrowRight className="h-3 w-3" /></p>
                   </div>
                 </Link>
               </article>
@@ -110,11 +110,11 @@ function PremiereWeekStrip({ screenings, loading, error, onRetry }: { screenings
       <div className="container mx-auto px-5">
         <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
           <div>
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.22em] text-primary">The next seven days</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.22em] text-[#ff4d4f]">The next seven days</p>
             <h2 id="premieres-week-heading" className="text-xl font-bold tracking-tight text-white sm:text-2xl md:text-3xl">Premieres this week</h2>
             <p className="mt-1 text-sm text-white/55">Choose your night. Your seat is waiting.</p>
           </div>
-          <Link to="/cinema" className="hidden items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-primary/80 sm:inline-flex">
+          <Link to="/cinema" className="hidden items-center gap-1 text-sm font-semibold text-[#ff4d4f] transition-colors hover:text-[#ff7777] sm:inline-flex">
             Full schedule <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -129,7 +129,7 @@ function PremiereWeekStrip({ screenings, loading, error, onRetry }: { screenings
           </div>
         ) : premieres.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-7 text-center sm:px-8">
-            <Calendar className="mx-auto mb-3 h-7 w-7 text-primary/70" />
+            <Calendar className="mx-auto mb-3 h-7 w-7 text-[#ff4d4f]" />
             <p className="font-semibold text-white">No premieres scheduled for the next seven days.</p>
             <p className="mt-1 text-sm text-white/55">Explore live experiences, creator channels and upcoming premieres.</p>
             <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-white underline underline-offset-4 hover:text-white/90">
@@ -142,19 +142,19 @@ function PremiereWeekStrip({ screenings, loading, error, onRetry }: { screenings
               <div key={day.date.toISOString()} role="listitem" className="w-[230px] flex-shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:w-[250px]">
                 <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-primary">{index === 0 ? 'Today' : day.date.toLocaleDateString(undefined, { weekday: 'short' })}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#ff4d4f]">{index === 0 ? 'Today' : day.date.toLocaleDateString(undefined, { weekday: 'short' })}</p>
                     <p className="mt-0.5 text-lg font-bold text-white">{day.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</p>
                   </div>
-                  <Calendar className="h-4 w-4 text-white/35" />
+                  <Calendar className="h-4 w-4 text-white/70" />
                 </div>
 
                 {day.items.length === 0 ? (
-                  <p className="py-3 text-xs text-white/35">No premiere scheduled</p>
+                  <p className="py-3 text-xs text-white/70">No premiere scheduled</p>
                 ) : (
                   <div className="space-y-4">
                     {day.items.slice(0, 2).map(({ screening, date }) => (
                       <article key={screening.id}>
-                        <Link to={`/movie/${screening.slug}`} className="line-clamp-2 text-sm font-semibold text-white transition-colors hover:text-primary/80">
+                        <Link to={`/movie/${screening.slug}`} className="line-clamp-2 text-sm font-semibold text-white transition-colors hover:text-[#ff7777]">
                           {screening.title}
                         </Link>
                         <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-white/55">
@@ -162,13 +162,13 @@ function PremiereWeekStrip({ screenings, loading, error, onRetry }: { screenings
                             <Clock className="h-3 w-3" />
                             {formatScreeningTime(screening.screening_date ?? date.toISOString(), screening.event_timezone) || 'Time to be announced'}
                           </span>
-                          <span className="font-semibold text-primary">
+                          <span className="font-semibold text-[#ff4d4f]">
                             {getTicketPriceLabel(screening) || 'View details'}
                           </span>
                         </div>
                         <div className="mt-2 flex items-center justify-between gap-2">
                           <span className="text-[10px] font-medium text-white/45">{formatStartsIn(date, now)}</span>
-                          <Link to={getTicketPriceLabel(screening) ? `/buy/${screening.slug}` : `/movie/${screening.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:text-primary/80">
+                          <Link to={getTicketPriceLabel(screening) ? `/buy/${screening.slug}` : `/movie/${screening.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-white hover:text-[#ff7777]">
                             {getTicketPriceLabel(screening) ? 'Get ticket' : 'Details'} <ArrowRight className="h-3 w-3" />
                           </Link>
                         </div>
@@ -182,7 +182,7 @@ function PremiereWeekStrip({ screenings, loading, error, onRetry }: { screenings
           </div>
         )}
 
-        <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary/80 sm:hidden">
+        <Link to="/cinema" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#ff4d4f] hover:text-[#ff7777] sm:hidden">
           Full schedule <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -310,7 +310,7 @@ export default function Index() {
               </p>
 
               {/* Countdown */}
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-primary">Starts in</p>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-[#ff4d4f]">Starts in</p>
               <div className="mb-7 inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur sm:gap-3 sm:px-6">
                 {[
                   { val: countdown.days, label: 'd' },
@@ -326,7 +326,7 @@ export default function Index() {
               </div>
 
               <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
-                <Button size="lg" className="h-12 w-full gap-2 rounded-full bg-primary px-7 font-semibold text-white shadow-xl shadow-primary/20 hover:bg-primary/90 tap-scale sm:w-auto" asChild>
+                <Button size="lg" className="h-12 w-full gap-2 rounded-full bg-[#d70f0c] px-7 font-semibold text-white shadow-xl shadow-primary/20 hover:bg-[#bd0d0a] tap-scale sm:w-auto" asChild>
                   <Link to={getTicketPriceLabel(featuredScreening) ? `/buy/${featuredScreening.slug}` : `/movie/${featuredScreening.slug}`}>
                     <Ticket className="w-5 h-5" />
                     {getTicketPriceLabel(featuredScreening) ? (getTicketPriceLabel(featuredScreening) === 'Free' ? 'Get Free Ticket' : `Get Ticket — ${getTicketPriceLabel(featuredScreening)}`) : 'View Details'}
@@ -370,13 +370,13 @@ export default function Index() {
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">Coming Up</h2>
               <p className="text-muted-foreground text-sm mt-0.5 sm:mt-1">Your next experiences</p>
             </div>
-            <Button variant="ghost" size="sm" className="rounded-full text-primary font-semibold gap-1 text-xs sm:text-sm hidden sm:flex" asChild>
+            <Button variant="ghost" size="sm" className="rounded-full text-[#ff4d4f] font-semibold gap-1 text-xs sm:text-sm hidden sm:flex" asChild>
               <Link to="/cinema">View all <ArrowRight className="w-3.5 h-3.5" /></Link>
             </Button>
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+            <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-[#ff4d4f]" /></div>
           ) : loadError ? (
             <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-5 py-7 text-center text-sm text-muted-foreground">
               Coming-up events could not be verified.
@@ -398,16 +398,16 @@ export default function Index() {
                 >
                   <div className="aspect-[2/3] relative rounded-2xl overflow-hidden bg-secondary mb-2 sm:mb-3">
                     <img src={s.poster_url || ''} alt={s.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                    <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-primary text-primary-foreground text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full">
+                    <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-primary text-[#ff4d4f]-foreground text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full">
                       {getTicketPriceLabel(s) || 'View details'}
                     </div>
                     <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors flex items-center justify-center">
                       <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-primary-foreground/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Play className="w-4 h-4 sm:w-5 sm:h-5 text-primary fill-primary ml-0.5" />
+                        <Play className="w-4 h-4 sm:w-5 sm:h-5 text-[#ff4d4f] fill-primary ml-0.5" />
                       </div>
                     </div>
                   </div>
-                  <h3 className="font-semibold text-xs sm:text-sm line-clamp-1 group-hover:text-primary transition-colors">{s.title}</h3>
+                  <h3 className="font-semibold text-xs sm:text-sm line-clamp-1 group-hover:text-[#ff4d4f] transition-colors">{s.title}</h3>
                   {s.screening_date && (
                     <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
                       <Calendar className="w-2.5 h-2.5" />
@@ -419,7 +419,7 @@ export default function Index() {
             </div>
           )}
 
-          <Button variant="ghost" size="sm" className="rounded-full text-primary font-semibold gap-1 text-xs mt-4 w-full sm:hidden tap-scale" asChild>
+          <Button variant="ghost" size="sm" className="rounded-full text-[#ff4d4f] font-semibold gap-1 text-xs mt-4 w-full sm:hidden tap-scale" asChild>
             <Link to="/cinema">Explore all experiences <ArrowRight className="w-3.5 h-3.5" /></Link>
           </Button>
         </div>
@@ -437,7 +437,7 @@ export default function Index() {
             ].map((item, i) => (
               <div key={item.step} className="text-center animate-fade-in" style={{ animationDelay: `${i * 100}ms` }}>
                 <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                  <item.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                  <item.icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#ff4d4f]" />
                 </div>
                 <h3 className="font-bold text-xs sm:text-base mb-1">{item.title}</h3>
                 <p className="text-[10px] sm:text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
