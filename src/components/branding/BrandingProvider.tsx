@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, startTransition, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 export type PlatformBranding = {
@@ -162,7 +162,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         const defaultProfile = (registry ?? []).find(row => row.brand_key === 'platform.default');
         const selectedProfile = domainProfile ?? defaultProfile;
         if (selectedProfile?.brand_config) {
-          setBrand(parseBranding(selectedProfile.brand_config));
+          startTransition(() => setBrand(parseBranding(selectedProfile.brand_config)));
           return;
         }
 
@@ -174,12 +174,12 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
         if (error) throw error;
         if (active && currentRequest === requestId && data?.setting_value) {
-          setBrand(parseBranding(data.setting_value));
+          startTransition(() => setBrand(parseBranding(data.setting_value)));
         }
       } catch (error: unknown) {
         if (active && currentRequest === requestId) {
           console.error('Unable to load public platform branding:', error);
-          setBrand(defaults);
+          startTransition(() => setBrand(defaults));
         }
       }
     };
