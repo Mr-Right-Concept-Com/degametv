@@ -35,10 +35,11 @@ const adapter: PaymentProviderAdapter = {
   healthCheck: async () => ({ ok: true, mode: "test", message: "ok" }),
 };
 
-test("effectiveProviderState preserves legacy enabled fallback", () => {
-  assert.equal(effectiveProviderState(undefined, true), "ENABLED");
+test("effectiveProviderState preserves legacy fallback and the fail-closed enabled veto", () => {
+  const legacyEnabledFallback = effectiveProviderState(undefined, true);
+  assert.equal(legacyEnabledFallback, "ENABLED");
   assert.equal(effectiveProviderState(null, false), "DISABLED");
-  assert.equal(effectiveProviderState("ENABLED", false), "ENABLED");
+  assert.equal(effectiveProviderState("ENABLED", false), "DISABLED");
   assert.equal(effectiveProviderState("DRAINING", true), "DRAINING");
   assert.equal(effectiveProviderState("DISABLED", true), "DISABLED");
   assert.equal(effectiveProviderState("UNKNOWN" as never, true), "DISABLED");
