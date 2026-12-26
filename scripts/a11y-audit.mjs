@@ -5,7 +5,8 @@ import { chromium } from "playwright";
 
 const loadModule = createRequire(import.meta.url);
 const axePath = loadModule.resolve("axe-core/axe.min.js");
-const baseURL = process.env.DEGAME_A11Y_BASE_URL ?? "http://127.0.0.1:4174";
+const auditPort = Number(process.env.DEGAME_A11Y_PORT ?? 4174);
+const baseURL = process.env.DEGAME_A11Y_BASE_URL ?? "http://127.0.0.1:" + auditPort;
 const ownsServer = !process.env.DEGAME_A11Y_BASE_URL;
 const routes = ["/", "/cinema", "/start", "/auth", "/contact", "/terms", "/privacy", "/faq"];
 let server;
@@ -13,7 +14,7 @@ let browser;
 
 try {
   if (ownsServer) {
-    server = spawn("npm", ["run", "preview"], { stdio: "ignore", env: { ...process.env, HOST: "127.0.0.1", PORT: "4174" } });
+    server = spawn("npx", ["wrangler", "dev", "--config", "dist/server/wrangler.json", "--ip", "127.0.0.1", "--port", String(auditPort)], { stdio: "ignore", env: process.env });
     let ready = false;
     for (let attempt = 0; attempt < 40; attempt += 1) {
       try { const response = await fetch(baseURL); if (response.ok) { ready = true; break; } } catch { /* preview is starting */ }
