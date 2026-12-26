@@ -8,9 +8,9 @@ Deno.test("Auth email preserves the allowlisted return destination and adds OTP 
     redirectTo: "https://degame.tv/auth?next=%2Fstart",
     brand: "degame",
   });
-  const href = result.html.match(/href="([^"]+)"/)?.[1];
-  if (!href) throw new Error("verification link missing");
-  const target = new URL(href);
+  const encodedHref = result.html.match(/href="([^"]+)"/)?.[1];
+  if (!encodedHref) throw new Error("verification link missing");
+  const target = new URL(encodedHref.replace(/&amp;/g, "&"));
   if (target.origin !== "https://degame.tv" || target.pathname !== "/auth") throw new Error("unexpected callback destination");
   if (target.searchParams.get("next") !== "/start") throw new Error("return destination was not preserved");
   if (target.searchParams.get("token_hash") !== "opaque-hash" || target.searchParams.get("type") !== "signup") throw new Error("OTP callback parameters missing");
