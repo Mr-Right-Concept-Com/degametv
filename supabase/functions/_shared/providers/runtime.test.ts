@@ -92,9 +92,9 @@ test("generic runtime rejects malformed idempotency header configuration and val
 
 test("generic runtime sends idempotency key and normalized JSON payload without exposing secret in body", async () => {
   const originalFetch = globalThis.fetch;
-  let captured: { url: string; init?: RequestInit } | null = null;
+  const captured: { current: { url: string; init?: RequestInit } | null } = { current: null };
   globalThis.fetch = async (input, init) => {
-    captured = { url: String(input), init };
+    captured.current = { url: String(input), init };
     return Response.json({ accepted: true, request_id: "provider-123" });
   };
   try {
@@ -104,10 +104,10 @@ test("generic runtime sends idempotency key and normalized JSON payload without 
       idempotencyKey: "order-123",
     });
     assert.deepEqual(response, { accepted: true, request_id: "provider-123" });
-    assert.equal(captured?.url, "https://api.example.com/v1/send");
-    assert.equal((captured?.init?.headers as Record<string, string>)["Idempotency-Key"], "order-123");
-    assert.equal(String(captured?.init?.body).includes("server-secret"), false);
-    assert.equal(captured?.init?.redirect, "error");
+    assert.equal(captured.current?.url, "https://api.example.com/v1/send");
+    assert.equal((captured.current?.init?.headers as Record<string, string>)["Idempotency-Key"], "order-123");
+    assert.equal(String(captured.current?.init?.body).includes("server-secret"), false);
+    assert.equal(captured.current?.init?.redirect, "error");
   } finally {
     globalThis.fetch = originalFetch;
   }
