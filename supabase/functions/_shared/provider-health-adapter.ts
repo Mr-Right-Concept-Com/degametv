@@ -91,7 +91,7 @@ export async function probeProviderHealth(
     if (typeof codeCandidate === "string") diagnosticCode = codeCandidate.toLowerCase();
     const candidate = [body.message, body.error, body.name, body.code].find(value => typeof value === "string" && value.trim());
     if (typeof candidate === "string") {
-      const safe = candidate.replaceAll(config.credential ?? "\\u0000", "[redacted]").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 240);
+      const safe = candidate.replaceAll(config.credential ?? String.fromCharCode(0), "[redacted]").replace(/[\r\n\t]+/g, " ").trim().slice(0, 240);
       if (safe && !/[A-Za-z0-9_-]{24,}/.test(safe)) diagnostic = safe;
     }
   }
