@@ -4,26 +4,50 @@ import {
   stopLiveProviderPayload,
 } from "./media-provider-authorization.ts";
 
-function expect(actual: boolean, expected: boolean, label: string) {
-  if (actual !== expected) throw new Error(`${label}: expected ${expected}, received ${actual}`);
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
 }
 
-Deno.test("stop_live does not require permission to create new media", () => {
-  expect(requiresApprovedCreatorStudio("create_upload"), true, "upload gate");
-  expect(requiresApprovedCreatorStudio("create_live"), true, "live creation gate");
-  expect(requiresApprovedCreatorStudio("stop_live"), false, "stop must remain available");
+Deno.test("creator approval is required for creation but not owner-controlled stop actions", () => {
+  assert(requiresApprovedCreatorStudio("create_upload"), "uploads require approved Studio access");
+  assert(requiresApprovedCreatorStudio("create_live"), "live creation requires approved Studio access");
+  assert(!requiresApprovedCreatorStudio("stop_live"), "stopping an existing stream is not creation");
 });
 
-Deno.test("stream owner can stop their own stream after start permission is revoked", () => {
-  expect(canStopLiveStream("owner-1", "owner-1", null), true, "stream owner");
+Deno.test("only the stream owner or an authorized Studio broadcaster may stop a stream", () => {
+  assert(canStopLiveStream("owner-1", "owner-1", null), "stream owner may stop their stream");
+  assert(
+    canStopLiveStream("broadcaster-1", "owner-1", {
+      studioOwnerId: "owner-1",
+      role: "BROADCASTER",
+    }),
+    "Studio broadcaster may stop an owner's stream",
+  );
+  assert(
+    !canStopLiveStream("moderator-1", "owner-1", {
+      studioOwnerId: "owner-1",
+      role: "MODERATOR",
+    }),
+    "moderator without live-operation capability may not stop a stream",
+  );
+  assert(
+    !canStopLiveStream("unrelated-1", "owner-1", {
+      studioOwnerId: "different-owner",
+      role: "BROADCASTER",
+    }),
+    "membership in another Studio grants no stop authority",
+  );
 });
 
-Deno.test("non-owner without a scoped live-operator membership is denied", () => {
-  expect(canStopLiveStream("other-1", "owner-1", null), false, "unrelated user");
-  expect(canStopLiveStream("other-1", "owner-1", { studioOwnerId: "different-owner", role: "BROADCASTER" }), false, "foreign studio");
-});
+Deno.test("provider stop payload is derived from the stored stream reference", () => {
+  const payload = stopLiveProviderPayload({
+    id: "stream-1",
+    metadata: { provider_reference: "provider-stream-1" },
+  });
 
-Deno.test("only scoped Studio roles with operate_live can stop another owner's stream", () => {
-  expect(canStopLiveStream("operator-1", "owner-1", { studioOwnerId: "owner-1", role: "BROADCASTER" }), true, "scoped broadcaster");
-  expect(canStopLiveStream("operator-1", "owner-1", { studioOwnerId: "owner-1", role: "ADMIN" }), true, "scoped admin");
-  expect(canStopLiveStre¶»§q«^
+  assert(payload.stream_id === "stream-1", "stop payload must preserve the canonical stream id");
+  assert(
+    payload.provider_reference === "provider-stream-1",
+    "stop payload must use the stored provider reference",
+  );
+});
