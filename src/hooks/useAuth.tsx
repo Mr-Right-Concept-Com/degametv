@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
+import { useState, useEffect, createContext, useContext, startTransition, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
@@ -23,12 +23,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let mounted = true;
     let authEventReceived = false;
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       authEventReceived = true;
       if (!mounted) return;
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-      setLoading(false);
+      const applySession = () => {
+        setSession(nextSession);
+        setUser(nextSession?.user ?? null);
+        setLoading(false);
+      };
+      // The initial Supabase session event can arrive while route-level lazy
+      // Suspense boundaries are still hydrating. Defer only that bootstrap
+      // update so it cannot force those boundaries into client rendering.
+      if (event === 'INITIAL_SESSION') startTransition(applySession);
+      else applySession();
     });
 
     // Bound initial session restoration so protected routes cannot remain
@@ -37,9 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initializationTimeout = window.setTimeout(() => {
       if (!mounted || authEventReceived || initializationSettled) return;
       initializationSettled = true;
-      setSession(null);
-      setUser(null);
-      setLoading(false);
+      startTransition(() => {
+        setSession(null);
+        setUser(null);
+        setLoading(false);
+      });
     }, 5_000);
 
     void supabase.auth.getSession()
@@ -47,17 +56,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!mounted || authEventReceived || initializationSettled) return;
         initializationSettled = true;
         window.clearTimeout(initializationTimeout);
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
-        setLoading(false);
+        startTransition(() => {
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+          setLoading(false);
+        });
       })
       .catch(() => {
         if (!mounted || authEventReceived || initializationSettled) return;
         initializationSettled = true;
         window.clearTimeout(initializationTimeout);
-        setSession(null);
-        setUser(null);
-        setLoading(false);
+        startTransition(() => {
+          setSession(null);
+          setUser(null);
+          setLoading(false);
+        });
       });
 
     return () => {
