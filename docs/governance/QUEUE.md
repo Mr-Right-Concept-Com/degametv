@@ -486,3 +486,20 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 - [ ] Positive authenticated screen journeys, visual reference comparison and full persistent-shell/state-preservation acceptance remain open.
 
 - [ ] Source-control closeout: current local main 3e826ea5 is 46 commits ahead of origin/main 38000af0. Direct git push failed because the sandbox has no GitHub HTTPS credentials; remote main remains unchanged. Resume when repository write authentication is configured. Preserve the existing one-file commit history; do not replace it with a single snapshot commit.
+
+## Current execution queue — 2026-12-26
+
+### P0 — required before production release
+1. Obtain explicit approval to deploy the corrected `challenge-lifecycle` Supabase Edge Function to project `dxijsbbdtwtbwdaajiyn`. The live function is still v75 and the malformed-request security test returns 503. After approval, deploy only the reviewed function source and rerun the four security checks. This is separate from Cloudflare deployment.
+2. Complete object-level migration reconciliation. Current active directory: 68 SQL files; live ledger: 341 rows; 33 active local-only versions; 30 live-only original SQL files remain unrecoverable from repo/archive/Git history. Do not batch-apply, replay the production baseline, invent missing SQL, or repair migration history. Apply only a proven forward migration after its exact effect is reconciled against the live schema.
+3. Verify the Supabase Auth Send Email Hook URL and matching Standard Webhooks signing secret, and replace/health-check the production email provider credential through Admin/Vault. Do not send customer email until signup, verification, reset, invite, receipt, webhook and suppression journeys pass.
+4. Keep Paystack disabled and Public LIVE NO-GO until payment, entitlement, ticket, playback, identity, database and release gates are certified.
+
+### P1 — domain portability and remaining acceptance
+1. Implement the single Admin → Platform → Domains & Identity control plane defined in `DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md`. Do not create parallel website/email/custom-domain registries. Preserve `release_domains` compatibility; its current `content_id` is required, so do not repurpose it for platform-wide domains without an additive, reconciled migration.
+2. Make email templates select a logical sender profile; resolve the active verified sender domain and provider binding at dispatch time. The verified `mail.degametv.com` is the interim default; `mail.degame.tv` remains pending DNS verification. No hardcoded hostname or rebuild on switch.
+3. Complete the positive Create-workspace E2E journey only with an approved existing production creator identity. Do not create a new production test account.
+4. Once P0 gates pass, deploy the verified main checkout to Cloudflare and verify HTTPS, canonical host/aliases, site rendering, API routing, authentication, database reads and the full acceptance suite.
+
+### Repository operating rule
+Continue in the existing `main` checkout. Do not create a clone, branch or PR. Do not push remote history as a prerequisite; local main currently contains 55 commits beyond the last fetched origin reference. Keep one-file-per-commit discipline.
