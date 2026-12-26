@@ -1,25 +1,65 @@
-import { aggregatePlaybackAnalytics, type PlaybackSessionRow, type ScreeningAnalyticsRow } from "./admin-analytics.ts";
+import {
+  aggregatePlaybackAnalytics,
+  type PlaybackSessionRow,
+  type ScreeningAnalyticsRow,
+} from "./admin-analytics.ts";
+
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
-const SCREENING_ID = "11111111-1111-4111-8111-111111111111";
-const TICKET_ID = "22222222-2222-4222-8222-222222222222";
-const session = (over: Partial<PlaybackSessionRow> = {}): PlaybackSessionRow => ({
-  screening_id: SCREENING_ID, ticket_id: TICKET_ID,
-  user_id: "33333333-3333-4333-8333-333333333333", country_code: "NG",
-  started_at: "2026-12-20T10:00:00.000Z", last_seen_at: "2026-12-20T10:10:00.000Z",
-  expires_at: "2026-12-20T11:00:00.000Z", revoked_at: null, ...over,
-});
-const screening = (over: Partial<ScreeningAnalyticsRow> = {}): ScreeningAnalyticsRow => ({
-  id: SCREENING_ID, title: "CI live screening", event_type: "live",
-  max_streams_per_ticket: 1, max_concurrent_streams: 2, ...over,
-});
-Deno.test("aggregates playback starts, distinct viewers and observed session duration", () => {
+
+const SCREENING_ID = "10000000-0000-4000-8000-000000000001";
+const NOW = Date.parse("2026-12-26T10:20:00.000Z");
+
+function playbackRow(
+  id: string,
+  userId: string | null,
+  overrides: Partial<PlaybackSessionRow> = {},
+): PlaybackSessionRow {
+  return {
+    screening_id: SCREENING_ID,
+    ticket_id: `ticket-${id}`,
+    user_id: userId,
+    country_code: "NG",
+    started_at: "2026-12-26T10:00:00.000Z",
+    last_seen_at: "2026-12-26T10:10:00.000Z",
+    expires_at: "2026-12-26T11:00:00.000Z",
+    revoked_at: null,
+    ...overrides,
+  };
+}
+
+const screening: ScreeningAnalyticsRow = {
+  id: SCREENING_ID,
+  title: "Founding Live",
+  event_type: "live",
+  max_streams_per_ticket: 1,
+  max_concurrent_streams: 2,
+};
+
+Deno.test("admin analytics aggregates playback starts, unique viewers and observed duration", () => {
   const rows = [
-    session(),
-    session({ ticket_id: "44444444-4444-4444-8444-444444444444", user_id: "55555555-5555-4555-8555-555555555555" }),
+    playbackRow("session-1", "viewer-1"),
+    playbackRow("session-2", "viewer-2"),
+    playbackRow("session-3", "viewer-1"),
+    playbackRow("session-anonymous", null),
   ];
-  const result = aggregatePlaybackAnalytics(rows, rows, [screening()], Date.parse("2026-12-20T10:20:00.000Z"));
-  assert(result.playbackStarts === 2, "playback starts should be counted");
-  assert(result.uniqueViewers === 2, "unique authenticated viewers should be distinct");
-  assert(result.activeS¶»§q«^
+
+  const result = aggregatePlaybackAnalytics(rows, rows.slice(0, 2), [screening], NOW);
+
+  assert(result.playbackStarts === 4, "all playback starts must be counted");
+  assert(result.uniqueViewers === 2, "anonymous sessions must not inflate unique viewers");
+  assert(result.activeSessions === 2, "only the supplied active sessions must be counted");
+  assert(
+    result.meanSessionMinutes !== null && result.meanSessionMinutes > 0,
+    "observed session duration must be included",
+  );
+});
+
+Deno.test("admin analytics reports zero active sessions without discarding playback history", () => {
+  const rows = [playbackRow("session-1", "viewer-1")];
+  const result = aggregatePlaybackAnalytics(rows, [], [screening], NOW);
+
+  assert(result.playbackStarts === 1, "historical playback must remain counted");
+  assert(result.activeSessions === 0, "an empty active-session set must remain zero");
+});
