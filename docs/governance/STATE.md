@@ -2873,7 +2873,7 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 
 ## Latest execution update — 2026-12-26
 
-**Current checkout:** `main` at `db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913`; working tree clean; 55 local commits ahead of the last fetched `origin/main` (`38000af023650400a406c2ec97a04e0fc00961d3`). The existing persistent checkout at `/vercel/degametv` was resumed and reused. No clone, branch, PR or remote push was created.
+**Latest checkout:** `main` at `80864dc0` (documentation-only follow-up commits after the code verification snapshot); working tree clean; 61 local commits ahead of the last fetched `origin/main` (`38000af023650400a406c2ec97a04e0fc00961d3`). **Code verification snapshot:** `db9ccb5ca8e1c5c15f9b9b8560d4ccc1c25db913`. The existing persistent checkout at `/vercel/degametv` was resumed and reused. No clone, branch, PR or remote push was created.
 
 **Latest verified source results:**
 - TypeScript typecheck: PASS.
