@@ -85,10 +85,16 @@ export async function probeProviderHealth(
   const responseText = await response.text().catch(() => "");
   let body: unknown = null;
   try { body = responseText ? JSON.parse(responseText) : null; } catch { body = null; }
+  const resendDomainsManagementProbe = base.hostname === "api.resend.com" && target.pathname.replace(/\/$/, "") === "/domains";
+  const restrictedResendKey = resendDomainsManagementProbe && [400, 401, 403].includes(response.status);
   const healthy = response.ok && matchesHealthContract(body, config);
   let diagnostic: string | undefined;
   let diagnosticCode: string | undefined;
-  if (!healthy) {
+  if (restrictedResendKey) {
+    diagnosticCode = "restricted_sending_key";
+    diagnostic = "This Resend credential may be sending-only; GET /domains requires management access. Use the controlled POST /emails test-send health check instead.";
+  }
+  if (!healthy && !restrictedResendKey) {
     const record = isRecord(body) ? body : {};
     const codeCandidate = [record.name, record.code, record.type].find(value => typeof value === "string" && /^[A-Za-z0-9_.-]{2,80}$/.test(value));
     if (typeof codeCandidate === "string") diagnosticCode = codeCandidate.toLowerCase();

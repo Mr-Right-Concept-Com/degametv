@@ -16,7 +16,7 @@ test("provider health surfaces sanitized upstream HTTP error body", async () => 
   });
   assert.equal(result.healthy, false);
   assert.equal(result.status, 400);
-  assert.equal(result.diagnosticCode, "validation_error");
-  assert.match(result.diagnostic ?? "", /cannot access \/domains/);
+  assert.equal(result.diagnosticCode, "restricted_sending_key");
+  assert.match(result.diagnostic ?? "", /controlled POST \/emails test-send/);
   assert.doesNotMatch(result.diagnostic ?? "", /re_test_secret|Bearer|Authorization/i);
 });
