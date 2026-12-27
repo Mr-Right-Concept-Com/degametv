@@ -33,7 +33,7 @@ const ProviderSchema = z.object({
   removed_at: z.string().nullable(), priority: z.number(), hasTestCredential: z.boolean(), hasLiveCredential: z.boolean(),
   hasTestWebhookSecret: z.boolean(), hasLiveWebhookSecret: z.boolean(),
   health_status: z.enum(['unknown','healthy','unhealthy']), health_checked_at: z.string().nullable(), health_error: z.string().nullable(),
-  secretVersions: z.array(z.object({ secret_kind: z.string(), version: z.number(), created_at: z.string(), retired_at: z.string().nullable() })),
+  secretVersions: z.array(z.object({ secret_kind: z.string(), version: z.number(), created_at: z.string(), retired_at: z.string().nullable() })).optional().default([]),
 });
 
 const isCapability = (value: string): value is Capability => capabilities.some((item) => item.value === value);
@@ -95,7 +95,8 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
     try {
       const result = await invokeFn<unknown>('admin-provider-control', { action: 'list' });
       if (!result.ok) throw new Error(result.error ?? 'Provider registry unavailable');
-      const payload = z.object({ providers: z.array(ProviderSchema) }).parse(result.data);
+      const responseData = result.data as { providers?: Array<Record<string, unknown>> };
+      const payload = z.object({ providers: z.array(ProviderSchema) }).parse({ ...responseData, providers: (responseData.providers ?? []).map(provider => ({ ...provider, secretVersions: provider.secretVersions ?? [] })) });
       if (currentRequest === requestId.current) setRows(payload.providers);
     } catch (error: unknown) {
       if (currentRequest === requestId.current) toast.error(errorMessage(error, 'Provider registry unavailable'));

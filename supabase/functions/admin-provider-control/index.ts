@@ -189,16 +189,20 @@ Deno.serve(async req => {
         .order("version",{ascending:false}),
     ]);
     if(error||versionError)return json({error:"Provider registry and Vault version metadata could not be loaded."},503);
+    const versionsByProviderId = new Map((data||[]).map(row=>[
+      row.id,
+      (versions||[]).filter(v=>v.capability===row.capability&&v.provider_key===row.provider_key)
+        .map(({id,secret_kind,version,previous_version,reason,actor_uuid,created_at,retired_at})=>({
+          id,secret_kind,version,previous_version,reason,actor_uuid,created_at,retired_at,
+        })),
+    ]));
     return json({providers:(data||[]).map(({test_credential_secret_ref,live_credential_secret_ref,test_webhook_secret_ref,live_webhook_secret_ref,credential_secret_ref,webhook_secret_ref,...row})=>({
       ...row,settings:sanitizeSettings(row.settings),
       hasTestCredential:Boolean(test_credential_secret_ref)||Boolean(credential_secret_ref&&!row.is_live),
       hasLiveCredential:Boolean(live_credential_secret_ref)||Boolean(credential_secret_ref&&row.is_live),
       hasTestWebhookSecret:Boolean(test_webhook_secret_ref)||Boolean(webhook_secret_ref&&!row.is_live),
       hasLiveWebhookSecret:Boolean(live_webhook_secret_ref)||Boolean(webhook_secret_ref&&row.is_live),
-      secretVersions:(versions||[]).filter(v=>v.capability===row.capability&&v.provider_key===row.provider_key)
-        .map(({id,secret_kind,version,previous_version,reason,actor_uuid,created_at,retired_at})=>({
-          id,secret_kind,version,previous_version,reason,actor_uuid,created_at,retired_at,
-        })),
+      secretVersions:versionsByProviderId.get(row.id) ?? [],
     }))});
   }
   if(p.action==="test"){
