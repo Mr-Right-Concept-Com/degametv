@@ -41,7 +41,8 @@ const sanitizeResponse = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(sanitizeResponse);
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(Object.entries(value as Record<string, unknown>)
-    .filter(([key]) => /(?:_secret_ref|_webhook_ref|vault_ref|secret_version|credential_version|has[A-Z].*(?:Secret|Credential)|version)$/i.test(key)
+    .filter(([key]) => key === "secretVersions"
+      || /(?:_secret_ref|_webhook_ref|vault_ref|secret_version|credential_version|has[A-Z].*(?:Secret|Credential)|version)$/i.test(key)
       || !/(?:secret|token|password|credential|api.?key|private.?key|authorization)/i.test(key))
     .map(([key, item]) => [key, sanitizeResponse(item)]));
 };
