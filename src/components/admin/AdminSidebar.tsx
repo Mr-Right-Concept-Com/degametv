@@ -3,7 +3,7 @@ import { Link, useLocation } from "@/lib/routing/router-compat";
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users, Film, Tag, TrendingUp, CreditCard, Building2,
-  Palette, Mail, Upload, ExternalLink, LogOut, Ticket, ShieldAlert, LifeBuoy, BookOpen, ShieldCheck
+  Palette, Upload, ExternalLink, LogOut, Ticket, LifeBuoy, BookOpen, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useBranding } from '@/components/branding/BrandingProvider';
@@ -17,61 +17,47 @@ interface NavItem {
 }
 
 const sections: { title: string; items: NavItem[] }[] = [
-  {
-    title: 'Overview',
-    items: [
-      { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-      { label: 'Godmode', href: '/admin/godmode', icon: ShieldAlert },
-    ],
-  },
-  {
-    title: 'Content',
-    items: [
-      { label: 'Screenings', href: '/admin/screenings', icon: Film },
-      { label: 'Tickets', href: '/admin/tickets', icon: Ticket },
-      { label: 'Promo Codes', href: '/admin/promo-codes', icon: Tag },
-    ],
-  },
-  {
-    title: 'People',
-    items: [
-      { label: 'Users', href: '/admin/users', icon: Users },
-      { label: 'Filmmaker Applications', href: '/admin/filmmaker-applications', icon: Upload },
-      { label: 'Studio Applications', href: '/admin/studio-applications', icon: Building2 },
-      { label: 'Film Submissions', href: '/admin/filmmaker', icon: Film },
-    ],
-  },
-  {
-    title: 'Revenue',
-    items: [
-      { label: 'Sales Dashboard', href: '/admin/sales', icon: TrendingUp },
-      { label: 'Payouts & Tiers', href: '/admin/payouts', icon: CreditCard },
-      { label: 'Universal Provider Registry', href: '/admin/settings/payment-gateways', icon: CreditCard },
-    ],
-  },
-  {
-    title: 'Customer Support',
-    items: [
-      { label: 'Support Inbox', href: '/support/agent', icon: LifeBuoy },
-      { label: 'Knowledgebase & Agents', href: '/admin/support/knowledgebase', icon: BookOpen },
-    ],
-  },
-  {
-    title: 'Settings',
-    items: [
-      { label: 'Branding', href: '/admin/settings/branding', icon: Palette },
-      { label: 'Brand Profiles', href: '/admin/settings/brand-profiles', icon: Palette },
-      { label: 'Email Settings', href: '/admin/settings/email', icon: Mail },
-      { label: 'Verification Environment', href: '/admin/settings/verification', icon: ShieldCheck },
-    ],
-  },
-  {
-    title: 'Links',
-    items: [
-      { label: 'Filmmaker Portal', href: '/filmmaker', icon: Film, external: true },
-      { label: 'View Site', href: '/', icon: ExternalLink, external: true },
-    ],
-  },
+  { title: 'Overview', items: [{ label: 'Dashboard', href: '/admin', icon: LayoutDashboard }, { label: 'Analytics', href: '/admin/analytics', icon: TrendingUp }] },
+  { title: 'Live & Content', items: [
+    { label: 'Live Management', href: '/admin/live', icon: Film },
+    { label: 'OTT & Content', href: '/admin/ott', icon: Film },
+    { label: 'Screenings', href: '/admin/screenings', icon: Film },
+    { label: 'Ticketing', href: '/admin/ticketing', icon: Ticket },
+    { label: 'Tickets', href: '/admin/tickets', icon: Ticket },
+    { label: 'Promo Codes', href: '/admin/promo-codes', icon: Tag },
+    { label: 'Gifts', href: '/admin/gifts', icon: Tag },
+  ] },
+  { title: 'Creators & People', items: [
+    { label: 'Creator Management', href: '/admin/creators', icon: Users },
+    { label: 'Users', href: '/admin/users', icon: Users },
+    { label: 'Filmmaker Applications', href: '/admin/filmmaker-applications', icon: Upload },
+    { label: 'Studio Applications', href: '/admin/studio-applications', icon: Building2 },
+    { label: 'Film Submissions', href: '/admin/filmmaker', icon: Film },
+  ] },
+  { title: 'Commerce & Revenue', items: [
+    { label: 'Marketplace Management', href: '/admin/marketplace', icon: Building2 },
+    { label: 'Monetization', href: '/admin/monetization', icon: TrendingUp },
+    { label: 'Sales Dashboard', href: '/admin/sales', icon: TrendingUp },
+    { label: 'Payouts & Tiers', href: '/admin/payouts', icon: CreditCard },
+  ] },
+  { title: 'Platform', items: [
+    { label: 'Developer Platform', href: '/admin/developer', icon: ShieldCheck },
+    { label: 'XR Management', href: '/admin/xr', icon: Palette },
+    { label: 'Provider Control Plane', href: '/admin/providers', icon: CreditCard },
+  ] },
+  { title: 'Customer Support', items: [
+    { label: 'Support Inbox', href: '/support/agent', icon: LifeBuoy },
+    { label: 'Knowledgebase & Agents', href: '/admin/support/knowledgebase', icon: BookOpen },
+  ] },
+  { title: 'Settings', items: [
+    { label: 'Branding', href: '/admin/settings/branding', icon: Palette },
+    { label: 'Brand Profiles', href: '/admin/settings/brand-profiles', icon: Palette },
+    { label: 'Verification Environment', href: '/admin/settings/verification', icon: ShieldCheck },
+  ] },
+  { title: 'Links', items: [
+    { label: 'Filmmaker Portal', href: '/filmmaker', icon: Film, external: true },
+    { label: 'View Site', href: '/', icon: ExternalLink, external: true },
+  ] },
 ];
 
 interface AdminSidebarProps {
