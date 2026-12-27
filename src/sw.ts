@@ -10,7 +10,11 @@ declare const self: ServiceWorkerGlobalScope & {
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 clientsClaim();
-self.skipWaiting();
+
+// Activation is user-controlled by PwaUpdateManager after critical flows finish.
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") void self.skipWaiting();
+});
 
 // Keep the existing image cache policy without caching HTML, API responses,
 // authenticated content, payment responses, or other user-specific data.

@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useRuntimeConfig } from '@/contexts/RuntimeConfigContext';
 import { fetchCatalogRows } from '@/integrations/supabase/catalog';
+import { setUpdateFlow } from '@/services/pwaUpdateGuards';
 
 const emailSchema = z.string().trim().email('Please enter a valid email');
 const freeClaimSchema = z.object({ claimed: z.boolean(), stream_id: z.string().uuid(), already_claimed: z.boolean().optional() });
@@ -95,6 +96,12 @@ export default function BuyTicket() {
   const [processing, setProcessing] = useState(false);
   const paymentAttemptRef = useRef(false);
   const [paymentError, setPaymentError] = useState('');
+
+  useEffect(() => {
+    const hasPaymentReturn = new URLSearchParams(window.location.search).has('reference');
+    setUpdateFlow('payment', processing || hasPaymentReturn);
+    return () => setUpdateFlow('payment', false);
+  }, [processing]);
   const [screening, setScreening] = useState<Screening | null>(null);
   const [loadingScreening, setLoadingScreening] = useState(true);
   const [screeningLoadError, setScreeningLoadError] = useState(false);

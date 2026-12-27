@@ -64,7 +64,7 @@ export default defineConfig(() => ({
     }),
     TanStackNitroPWAPlugin({
       strategies: "build-sw",
-      registerType: "autoUpdate",
+      registerType: "prompt",
       includeAssets: ["robots.txt", "brand/degametv-icon.svg", "brand/degametv-lockup.svg"],
       manifest: brandManifest,
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,

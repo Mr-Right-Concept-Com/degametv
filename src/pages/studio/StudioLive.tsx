@@ -3,6 +3,7 @@ import { Link } from "@/lib/routing/router-compat";
 import { StudioLayout } from '@/components/studio/StudioLayout';
 import { LiveDevicePreflight } from '@/components/studio/LiveDevicePreflight';
 import { LiveSessionWorkspace } from '@/components/studio/LiveSessionWorkspace';
+import { setUpdateFlow } from '@/services/pwaUpdateGuards';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -190,6 +191,11 @@ export default function StudioLive() {
   const hasActiveBroadcast = Boolean(
     broadcastLifecycle && ACTIVE_BROADCAST_LIFECYCLE_STATES.has(broadcastLifecycle.lifecycle_status),
   );
+
+  useEffect(() => {
+    setUpdateFlow('broadcast', hasActiveBroadcast);
+    return () => setUpdateFlow('broadcast', false);
+  }, [hasActiveBroadcast]);
 
   const savePricing = async () => {
     const hours = Number(replayHours);
