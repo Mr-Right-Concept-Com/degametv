@@ -32,19 +32,29 @@ import { Route as StudioRouteRouteImport } from './routes/studio/route'
 import { Route as SupportRouteRouteImport } from './routes/support/route'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
+import { Route as AdminCreatorsRouteImport } from './routes/admin/creators'
+import { Route as AdminDeveloperRouteImport } from './routes/admin/developer'
 import { Route as AdminFilmmakerRouteImport } from './routes/admin/filmmaker'
 import { Route as AdminFilmmakerApplicationsRouteImport } from './routes/admin/filmmaker-applications'
 import { Route as AdminGiftsRouteImport } from './routes/admin/gifts'
 import { Route as AdminGodmodeRouteImport } from './routes/admin/godmode'
+import { Route as AdminLiveRouteImport } from './routes/admin/live'
+import { Route as AdminMarketplaceRouteImport } from './routes/admin/marketplace'
+import { Route as AdminMonetizationRouteImport } from './routes/admin/monetization'
+import { Route as AdminOttRouteImport } from './routes/admin/ott'
 import { Route as AdminPayoutsRouteImport } from './routes/admin/payouts'
 import { Route as AdminPromoCodesRouteImport } from './routes/admin/promo-codes'
+import { Route as AdminProvidersRouteImport } from './routes/admin/providers'
 import { Route as AdminSalesRouteImport } from './routes/admin/sales'
 import { Route as AdminScreeningsRouteImport } from './routes/admin/screenings'
 import { Route as AdminSettingsRouteRouteImport } from './routes/admin/settings/route'
 import { Route as AdminStudioApplicationsRouteImport } from './routes/admin/studio-applications'
 import { Route as AdminSupportRouteRouteImport } from './routes/admin/support/route'
+import { Route as AdminTicketingRouteImport } from './routes/admin/ticketing'
 import { Route as AdminTicketsRouteImport } from './routes/admin/tickets'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as AdminXrRouteImport } from './routes/admin/xr'
 import { Route as BuySlugRouteImport } from './routes/buy/$slug'
 import { Route as CinemaIndexRouteImport } from './routes/cinema/index'
 import { Route as CinemaIdRouteImport } from './routes/cinema/$id'
@@ -217,6 +227,21 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminCreatorsRoute = AdminCreatorsRouteImport.update({
+  id: '/creators',
+  path: '/creators',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminDeveloperRoute = AdminDeveloperRouteImport.update({
+  id: '/developer',
+  path: '/developer',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminFilmmakerRoute = AdminFilmmakerRouteImport.update({
   id: '/filmmaker',
   path: '/filmmaker',
@@ -238,6 +263,26 @@ const AdminGodmodeRoute = AdminGodmodeRouteImport.update({
   path: '/godmode',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminLiveRoute = AdminLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminMarketplaceRoute = AdminMarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminMonetizationRoute = AdminMonetizationRouteImport.update({
+  id: '/monetization',
+  path: '/monetization',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminOttRoute = AdminOttRouteImport.update({
+  id: '/ott',
+  path: '/ott',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
   id: '/payouts',
   path: '/payouts',
@@ -246,6 +291,11 @@ const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
 const AdminPromoCodesRoute = AdminPromoCodesRouteImport.update({
   id: '/promo-codes',
   path: '/promo-codes',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminProvidersRoute = AdminProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminSalesRoute = AdminSalesRouteImport.update({
@@ -273,6 +323,11 @@ const AdminSupportRouteRoute = AdminSupportRouteRouteImport.update({
   path: '/support',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminTicketingRoute = AdminTicketingRouteImport.update({
+  id: '/ticketing',
+  path: '/ticketing',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminTicketsRoute = AdminTicketsRouteImport.update({
   id: '/tickets',
   path: '/tickets',
@@ -281,6 +336,11 @@ const AdminTicketsRoute = AdminTicketsRouteImport.update({
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminXrRoute = AdminXrRouteImport.update({
+  id: '/xr',
+  path: '/xr',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const BuySlugRoute = BuySlugRouteImport.update({
@@ -598,17 +658,27 @@ export interface FileRoutesByFullPath {
   '/admin/support': typeof AdminSupportRouteRouteWithChildren
   '/studio/analytics': typeof StudioAnalyticsRouteRouteWithChildren
   '/studio/live': typeof StudioLiveRouteRouteWithChildren
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/creators': typeof AdminCreatorsRoute
+  '/admin/developer': typeof AdminDeveloperRoute
   '/admin/filmmaker': typeof AdminFilmmakerRoute
   '/admin/filmmaker-applications': typeof AdminFilmmakerApplicationsRoute
   '/admin/gifts': typeof AdminGiftsRoute
   '/admin/godmode': typeof AdminGodmodeRoute
+  '/admin/live': typeof AdminLiveRoute
+  '/admin/marketplace': typeof AdminMarketplaceRoute
+  '/admin/monetization': typeof AdminMonetizationRoute
+  '/admin/ott': typeof AdminOttRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/promo-codes': typeof AdminPromoCodesRoute
+  '/admin/providers': typeof AdminProvidersRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/screenings': typeof AdminScreeningsRoute
   '/admin/studio-applications': typeof AdminStudioApplicationsRoute
+  '/admin/ticketing': typeof AdminTicketingRoute
   '/admin/tickets': typeof AdminTicketsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/xr': typeof AdminXrRoute
   '/buy/$slug': typeof BuySlugRoute
   '/cinema/$id': typeof CinemaIdRoute
   '/content/$id': typeof ContentIdRoute
@@ -682,17 +752,27 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/start': typeof StartRoute
   '/terms': typeof TermsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/creators': typeof AdminCreatorsRoute
+  '/admin/developer': typeof AdminDeveloperRoute
   '/admin/filmmaker': typeof AdminFilmmakerRoute
   '/admin/filmmaker-applications': typeof AdminFilmmakerApplicationsRoute
   '/admin/gifts': typeof AdminGiftsRoute
   '/admin/godmode': typeof AdminGodmodeRoute
+  '/admin/live': typeof AdminLiveRoute
+  '/admin/marketplace': typeof AdminMarketplaceRoute
+  '/admin/monetization': typeof AdminMonetizationRoute
+  '/admin/ott': typeof AdminOttRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/promo-codes': typeof AdminPromoCodesRoute
+  '/admin/providers': typeof AdminProvidersRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/screenings': typeof AdminScreeningsRoute
   '/admin/studio-applications': typeof AdminStudioApplicationsRoute
+  '/admin/ticketing': typeof AdminTicketingRoute
   '/admin/tickets': typeof AdminTicketsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/xr': typeof AdminXrRoute
   '/buy/$slug': typeof BuySlugRoute
   '/cinema/$id': typeof CinemaIdRoute
   '/content/$id': typeof ContentIdRoute
@@ -777,17 +857,27 @@ export interface FileRoutesById {
   '/admin/support': typeof AdminSupportRouteRouteWithChildren
   '/studio/analytics': typeof StudioAnalyticsRouteRouteWithChildren
   '/studio/live': typeof StudioLiveRouteRouteWithChildren
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/creators': typeof AdminCreatorsRoute
+  '/admin/developer': typeof AdminDeveloperRoute
   '/admin/filmmaker': typeof AdminFilmmakerRoute
   '/admin/filmmaker-applications': typeof AdminFilmmakerApplicationsRoute
   '/admin/gifts': typeof AdminGiftsRoute
   '/admin/godmode': typeof AdminGodmodeRoute
+  '/admin/live': typeof AdminLiveRoute
+  '/admin/marketplace': typeof AdminMarketplaceRoute
+  '/admin/monetization': typeof AdminMonetizationRoute
+  '/admin/ott': typeof AdminOttRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/promo-codes': typeof AdminPromoCodesRoute
+  '/admin/providers': typeof AdminProvidersRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/screenings': typeof AdminScreeningsRoute
   '/admin/studio-applications': typeof AdminStudioApplicationsRoute
+  '/admin/ticketing': typeof AdminTicketingRoute
   '/admin/tickets': typeof AdminTicketsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/xr': typeof AdminXrRoute
   '/buy/$slug': typeof BuySlugRoute
   '/cinema/$id': typeof CinemaIdRoute
   '/content/$id': typeof ContentIdRoute
@@ -873,17 +963,27 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/studio/analytics'
     | '/studio/live'
+    | '/admin/analytics'
+    | '/admin/creators'
+    | '/admin/developer'
     | '/admin/filmmaker'
     | '/admin/filmmaker-applications'
     | '/admin/gifts'
     | '/admin/godmode'
+    | '/admin/live'
+    | '/admin/marketplace'
+    | '/admin/monetization'
+    | '/admin/ott'
     | '/admin/payouts'
     | '/admin/promo-codes'
+    | '/admin/providers'
     | '/admin/sales'
     | '/admin/screenings'
     | '/admin/studio-applications'
+    | '/admin/ticketing'
     | '/admin/tickets'
     | '/admin/users'
+    | '/admin/xr'
     | '/buy/$slug'
     | '/cinema/$id'
     | '/content/$id'
@@ -957,17 +1057,27 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/start'
     | '/terms'
+    | '/admin/analytics'
+    | '/admin/creators'
+    | '/admin/developer'
     | '/admin/filmmaker'
     | '/admin/filmmaker-applications'
     | '/admin/gifts'
     | '/admin/godmode'
+    | '/admin/live'
+    | '/admin/marketplace'
+    | '/admin/monetization'
+    | '/admin/ott'
     | '/admin/payouts'
     | '/admin/promo-codes'
+    | '/admin/providers'
     | '/admin/sales'
     | '/admin/screenings'
     | '/admin/studio-applications'
+    | '/admin/ticketing'
     | '/admin/tickets'
     | '/admin/users'
+    | '/admin/xr'
     | '/buy/$slug'
     | '/cinema/$id'
     | '/content/$id'
@@ -1051,17 +1161,27 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/studio/analytics'
     | '/studio/live'
+    | '/admin/analytics'
+    | '/admin/creators'
+    | '/admin/developer'
     | '/admin/filmmaker'
     | '/admin/filmmaker-applications'
     | '/admin/gifts'
     | '/admin/godmode'
+    | '/admin/live'
+    | '/admin/marketplace'
+    | '/admin/monetization'
+    | '/admin/ott'
     | '/admin/payouts'
     | '/admin/promo-codes'
+    | '/admin/providers'
     | '/admin/sales'
     | '/admin/screenings'
     | '/admin/studio-applications'
+    | '/admin/ticketing'
     | '/admin/tickets'
     | '/admin/users'
+    | '/admin/xr'
     | '/buy/$slug'
     | '/cinema/$id'
     | '/content/$id'
@@ -1323,6 +1443,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/creators': {
+      id: '/admin/creators'
+      path: '/creators'
+      fullPath: '/admin/creators'
+      preLoaderRoute: typeof AdminCreatorsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/developer': {
+      id: '/admin/developer'
+      path: '/developer'
+      fullPath: '/admin/developer'
+      preLoaderRoute: typeof AdminDeveloperRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/filmmaker': {
       id: '/admin/filmmaker'
       path: '/filmmaker'
@@ -1351,6 +1492,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGodmodeRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/live': {
+      id: '/admin/live'
+      path: '/live'
+      fullPath: '/admin/live'
+      preLoaderRoute: typeof AdminLiveRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/marketplace': {
+      id: '/admin/marketplace'
+      path: '/marketplace'
+      fullPath: '/admin/marketplace'
+      preLoaderRoute: typeof AdminMarketplaceRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/monetization': {
+      id: '/admin/monetization'
+      path: '/monetization'
+      fullPath: '/admin/monetization'
+      preLoaderRoute: typeof AdminMonetizationRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/ott': {
+      id: '/admin/ott'
+      path: '/ott'
+      fullPath: '/admin/ott'
+      preLoaderRoute: typeof AdminOttRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/payouts': {
       id: '/admin/payouts'
       path: '/payouts'
@@ -1363,6 +1532,13 @@ declare module '@tanstack/react-router' {
       path: '/promo-codes'
       fullPath: '/admin/promo-codes'
       preLoaderRoute: typeof AdminPromoCodesRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/providers': {
+      id: '/admin/providers'
+      path: '/providers'
+      fullPath: '/admin/providers'
+      preLoaderRoute: typeof AdminProvidersRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/sales': {
@@ -1400,6 +1576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportRouteRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/ticketing': {
+      id: '/admin/ticketing'
+      path: '/ticketing'
+      fullPath: '/admin/ticketing'
+      preLoaderRoute: typeof AdminTicketingRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/tickets': {
       id: '/admin/tickets'
       path: '/tickets'
@@ -1412,6 +1595,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/xr': {
+      id: '/admin/xr'
+      path: '/xr'
+      fullPath: '/admin/xr'
+      preLoaderRoute: typeof AdminXrRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/buy/$slug': {
@@ -1846,34 +2036,54 @@ const AdminSupportRouteRouteWithChildren =
 interface AdminRouteRouteChildren {
   AdminSettingsRouteRoute: typeof AdminSettingsRouteRouteWithChildren
   AdminSupportRouteRoute: typeof AdminSupportRouteRouteWithChildren
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminCreatorsRoute: typeof AdminCreatorsRoute
+  AdminDeveloperRoute: typeof AdminDeveloperRoute
   AdminFilmmakerRoute: typeof AdminFilmmakerRoute
   AdminFilmmakerApplicationsRoute: typeof AdminFilmmakerApplicationsRoute
   AdminGiftsRoute: typeof AdminGiftsRoute
   AdminGodmodeRoute: typeof AdminGodmodeRoute
+  AdminLiveRoute: typeof AdminLiveRoute
+  AdminMarketplaceRoute: typeof AdminMarketplaceRoute
+  AdminMonetizationRoute: typeof AdminMonetizationRoute
+  AdminOttRoute: typeof AdminOttRoute
   AdminPayoutsRoute: typeof AdminPayoutsRoute
   AdminPromoCodesRoute: typeof AdminPromoCodesRoute
+  AdminProvidersRoute: typeof AdminProvidersRoute
   AdminSalesRoute: typeof AdminSalesRoute
   AdminScreeningsRoute: typeof AdminScreeningsRoute
   AdminStudioApplicationsRoute: typeof AdminStudioApplicationsRoute
+  AdminTicketingRoute: typeof AdminTicketingRoute
   AdminTicketsRoute: typeof AdminTicketsRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminXrRoute: typeof AdminXrRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSettingsRouteRoute: AdminSettingsRouteRouteWithChildren,
   AdminSupportRouteRoute: AdminSupportRouteRouteWithChildren,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminCreatorsRoute: AdminCreatorsRoute,
+  AdminDeveloperRoute: AdminDeveloperRoute,
   AdminFilmmakerRoute: AdminFilmmakerRoute,
   AdminFilmmakerApplicationsRoute: AdminFilmmakerApplicationsRoute,
   AdminGiftsRoute: AdminGiftsRoute,
   AdminGodmodeRoute: AdminGodmodeRoute,
+  AdminLiveRoute: AdminLiveRoute,
+  AdminMarketplaceRoute: AdminMarketplaceRoute,
+  AdminMonetizationRoute: AdminMonetizationRoute,
+  AdminOttRoute: AdminOttRoute,
   AdminPayoutsRoute: AdminPayoutsRoute,
   AdminPromoCodesRoute: AdminPromoCodesRoute,
+  AdminProvidersRoute: AdminProvidersRoute,
   AdminSalesRoute: AdminSalesRoute,
   AdminScreeningsRoute: AdminScreeningsRoute,
   AdminStudioApplicationsRoute: AdminStudioApplicationsRoute,
+  AdminTicketingRoute: AdminTicketingRoute,
   AdminTicketsRoute: AdminTicketsRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminXrRoute: AdminXrRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
