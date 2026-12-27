@@ -16,7 +16,6 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-react';
-import { ProviderRegistryPanel } from '@/components/admin/ProviderRegistryPanel';
 import { RuntimeControlPanel } from '@/components/admin/RuntimeControlPanel';
 import { PlatformGovernancePanel } from '@/components/admin/PlatformGovernancePanel';
 import { BrandingRegistryPanel } from '@/components/admin/BrandingRegistryPanel';
@@ -179,7 +178,6 @@ export default function Godmode() {
       <Tabs defaultValue="settings">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="settings">Settings</TabsTrigger>
-          <TabsTrigger value="providers">Providers</TabsTrigger>
           <TabsTrigger value="global">Global & releases</TabsTrigger>
           <TabsTrigger value="governance">AI & canary</TabsTrigger>
           <TabsTrigger value="branding">Branding</TabsTrigger>
@@ -237,7 +235,6 @@ export default function Godmode() {
           </div>
         </TabsContent>
 
-        <TabsContent value="providers" className="mt-4 space-y-4"><ProviderRegistryPanel /></TabsContent>
         <TabsContent value="global" className="mt-4 space-y-4"><RuntimeControlPanel /></TabsContent>
         <TabsContent value="governance" className="mt-4 space-y-4"><PlatformGovernancePanel /></TabsContent>
         <TabsContent value="branding" className="mt-4 space-y-4"><BrandingRegistryPanel /></TabsContent>
