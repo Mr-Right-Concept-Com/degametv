@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
 import { Button } from '@/components/ui/button';
@@ -18,9 +18,10 @@ const PersistentAdminShellContext = createContext<PersistentAdminShellValue | nu
 export function AdminRouteShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [header, setHeader] = useState<AdminHeaderState>({ title: 'Administration' });
+  const contextValue = useMemo(() => ({ setHeader }), []);
 
   return (
-    <PersistentAdminShellContext.Provider value={{ setHeader }}>
+    <PersistentAdminShellContext.Provider value={contextValue}>
       <div className="min-h-screen bg-background">
         <div className="hidden md:block"><AdminSidebar /></div>
         <Sheet open={open} onOpenChange={setOpen}>
@@ -48,6 +49,7 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children, title, description, actions }: AdminLayoutProps) {
   const persistentShell = useContext(PersistentAdminShellContext);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (persistentShell && (title || description || actions)) {
@@ -57,7 +59,6 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
 
   if (persistentShell) return <>{children}</>;
 
-  const [open, setOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background">
       <div className="hidden md:block"><AdminSidebar /></div>
