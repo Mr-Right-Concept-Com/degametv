@@ -82,17 +82,30 @@ export async function probeProviderHealth(
     redirect: "manual",
     signal: AbortSignal.timeout(config.timeoutMs ?? 10000),
   });
-  const body: unknown = await response.json().catch(() => null);
+  const responseText = await response.text().catch(() => "");
+  let body: unknown = null;
+  try { body = responseText ? JSON.parse(responseText) : null; } catch { body = null; }
   const healthy = response.ok && matchesHealthContract(body, config);
   let diagnostic: string | undefined;
   let diagnosticCode: string | undefined;
-  if (!healthy && isRecord(body)) {
-    const codeCandidate = [body.name, body.code, body.error].find(value => typeof value === "string" && /^[A-Za-z0-9_.-]{2,80}$/.test(value));
+  if (!healthy) {
+    const record = isRecord(body) ? body : {};
+    const codeCandidate = [record.name, record.code, record.type].find(value => typeof value === "string" && /^[A-Za-z0-9_.-]{2,80}$/.test(value));
     if (typeof codeCandidate === "string") diagnosticCode = codeCandidate.toLowerCase();
-    const candidate = [body.message, body.error, body.name, body.code].find(value => typeof value === "string" && value.trim());
-    if (typeof candidate === "string") {
-      const safe = candidate.replaceAll(config.credential ?? String.fromCharCode(0), "[redacted]").replace(/[\r\n\t]+/g, " ").trim().slice(0, 240);
-      if (safe && !/[A-Za-z0-9_-]{24,}/.test(safe)) diagnostic = safe;
+    const candidate = [record.message, record.error_description, record.error, record.name, record.code]
+      .find(value => typeof value === "string" && value.trim());
+    const rawDiagnostic = typeof candidate === "string" ? candidate : (!body && responseText ? responseText : "");
+    if (rawDiagnostic) {
+      const secrets = [config.credential ?? "", ...Array.from(rawDiagnostic.matchAll(/(?:Bearer|Basic)\s+[A-Za-z0-9._~+\/-]+=*/gi), match => match[0])]
+        .filter(value => value.length > 0);
+      let safe = rawDiagnostic;
+      for (const secret of secrets) safe = safe.replaceAll(secret, "[redacted]");
+      safe = safe
+        .replace(/(?:authorization|proxy-authorization)\s*[:=]\s*(?:(?:Bearer|Basic)\s+)?[^\s,;]+/gi, "[redacted-header]")
+        .replace(/(api[-_ ]?key|token|secret)(\s*[:=]\s*)[^\s,;]+/gi, "$1$2[redacted]")
+        .replace(/\b(re_[A-Za-z0-9_-]{12,}|whsec_[A-Za-z0-9_-]{12,})\b/g, "[redacted]")
+        .replace(/[\r\n\t]+/g, " ").trim().slice(0, 240);
+      if (safe && !/[A-Za-z0-9_-]{32,}/.test(safe)) diagnostic = safe;
     }
   }
   return { healthy, status: response.status, ...(diagnostic ? { diagnostic } : {}), ...(diagnosticCode ? { diagnosticCode } : {}) };

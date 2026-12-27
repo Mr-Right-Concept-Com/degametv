@@ -44,7 +44,7 @@ Deno.serve(async request => {
   if (!parsed.success) return json(400, { error: "Authentication email event is invalid." });
 
   const { user, email_data: data } = parsed.data;
-  const redirectTo = data.redirect_to || data.site_url || Deno.env.get("DEGAME_PUBLIC_SITE_URL") || "";
+  const redirectTo = data.redirect_to || data.site_url || Deno.env.get("DEGAME_PUBLIC_SITE_URL")?.trim() || "https://degame.tv";
   if (!redirectTo) return json(400, { error: "Authentication email redirect destination is unavailable." });
 
   let actionUrl: string;
