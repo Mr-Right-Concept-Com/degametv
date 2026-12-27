@@ -37,6 +37,33 @@ const ProviderSchema = z.object({
 });
 
 const isCapability = (value: string): value is Capability => capabilities.some((item) => item.value === value);
+const capabilitySettingsSchemas: Partial<Record<Capability,z.ZodType<Record<string,unknown>>>> = {
+  email: z.object({from_email:z.string().email().or(z.literal('')),from_name:z.string(),reply_to:z.string().email().or(z.literal(''))}).passthrough(),
+  payments: z.object({supported_currencies:z.array(z.string()).min(1),supported_regions:z.array(z.string()),allowed_checkout_origins:z.array(z.string())}).passthrough(),
+  storage: z.object({bucket:z.string(),region:z.string(),endpoint:z.string()}).passthrough(),
+  cdn: z.object({bucket:z.string(),region:z.string(),endpoint:z.string()}).passthrough(),
+  video_delivery: z.object({bucket:z.string(),region:z.string(),endpoint:z.string(),asset_prefix:z.string()}).passthrough(),
+  live_streaming: z.object({bucket:z.string(),region:z.string(),endpoint:z.string(),ingest_endpoint:z.string(),playback_endpoint:z.string()}).passthrough(),
+  media_storage: z.object({bucket:z.string(),region:z.string(),endpoint:z.string()}).passthrough(),
+  live_destinations: z.object({region:z.string(),endpoint:z.string(),ingest_endpoint:z.string(),playback_endpoint:z.string()}).passthrough(),
+  live_relay: z.object({region:z.string(),endpoint:z.string(),ingest_endpoint:z.string(),playback_endpoint:z.string()}).passthrough(),
+};
+const capabilityFields: Record<string,{key:string;label:string;placeholder?:string;list?:boolean}[]> = {
+  email:[{key:'from_email',label:'From email',placeholder:'notifications@example.com'},{key:'from_name',label:'From name',placeholder:'DeGame'},{key:'reply_to',label:'Reply-to',placeholder:'support@example.com'}],
+  payments:[{key:'supported_currencies',label:'Supported currencies',placeholder:'NGN, USD, GBP',list:true},{key:'supported_regions',label:'Supported regions',placeholder:'NG, GH, KE',list:true},{key:'allowed_checkout_origins',label:'Allowed checkout origins',placeholder:'https://degame.tv',list:true}],
+  storage:[{key:'bucket',label:'Bucket'},{key:'region',label:'Region'},{key:'endpoint',label:'Storage endpoint'}],
+  cdn:[{key:'bucket',label:'Bucket / origin'},{key:'region',label:'Region'},{key:'endpoint',label:'CDN endpoint'}],
+  video_delivery:[{key:'bucket',label:'Bucket'},{key:'region',label:'Region'},{key:'endpoint',label:'Media endpoint'},{key:'asset_prefix',label:'Asset prefix'}],
+  live_streaming:[{key:'bucket',label:'Recording bucket'},{key:'region',label:'Region'},{key:'endpoint',label:'Service endpoint'},{key:'ingest_endpoint',label:'Ingest endpoint'},{key:'playback_endpoint',label:'Playback endpoint'}],
+  media_storage:[{key:'bucket',label:'Bucket'},{key:'region',label:'Region'},{key:'endpoint',label:'Storage endpoint'}],
+  live_destinations:[{key:'region',label:'Region'},{key:'endpoint',label:'Service endpoint'},{key:'ingest_endpoint',label:'Ingest endpoint'},{key:'playback_endpoint',label:'Playback endpoint'}],
+  live_relay:[{key:'region',label:'Region'},{key:'endpoint',label:'Relay endpoint'},{key:'ingest_endpoint',label:'Ingest endpoint'},{key:'playback_endpoint',label:'Playback endpoint'}],
+};
+const genericFields = [
+  {key:'region',label:'Region'},{key:'account_id',label:'Account / tenant ID'},
+  {key:'project_id',label:'Project ID'},{key:'sender_id',label:'Sender ID'},
+  {key:'model',label:'Model / service identifier'},{key:'api_version',label:'API version'},
+];
 
 export function ProviderRegistryPanel({initialCapability='payments'}:{initialCapability?:Capability}){
   const [rows,setRows]=useState<Provider[]>([]);
@@ -44,6 +71,8 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
   const [busy,setBusy]=useState(false);
   const [saving,setSaving]=useState(false);
   const [capability,setCapability]=useState<Capability>(initialCapability);
+  const [directoryCapability,setDirectoryCapability]=useState<Capability|'all'>('all');
+  const [directoryStatus,setDirectoryStatus]=useState<'all'|'active'|'draining'|'disabled'>('all');
   const [providerKey,setProviderKey]=useState('');
   const [baseUrl,setBaseUrl]=useState('');
   const [testCredential,setTestCredential]=useState('');
@@ -57,6 +86,9 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
   const [enabled,setEnabled]=useState(false);
   const [endpoints,setEndpoints]=useState('{}');
   const [settings,setSettings]=useState('{}');
+  const [typedSettings,setTypedSettings]=useState<Record<string,string>>({});
+  const [advancedOpen,setAdvancedOpen]=useState(false);
+  const [credentialGroup,setCredentialGroup]=useState<'test'|'live'>('test');
   const load=useCallback(async()=>{
     const currentRequest = ++requestId.current;
     setBusy(true);
@@ -77,8 +109,19 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
   },[load]);
   const save=async()=>{
     let endpointValue:Record<string,unknown>,settingValue:Record<string,unknown>;
-    try{endpointValue=JSON.parse(endpoints);settingValue=JSON.parse(settings);if(!endpointValue||Array.isArray(endpointValue)||typeof endpointValue!=='object'||!settingValue||Array.isArray(settingValue)||typeof settingValue!=='object')throw new Error();}
-    catch{toast.error('Endpoints and settings must be JSON objects.');return;}
+    try{
+      endpointValue=JSON.parse(endpoints);settingValue=JSON.parse(settings);
+      if(!endpointValue||Array.isArray(endpointValue)||typeof endpointValue!=='object'||!settingValue||Array.isArray(settingValue)||typeof settingValue!=='object')throw new Error();
+      const fields=capabilityFields[capability]||genericFields;
+      const normalized:Record<string,unknown>={...settingValue};
+      for(const field of fields){const value=typedSettings[field.key]??String(settingValue[field.key]??'');normalized[field.key]=field.list?value.split(',').map(v=>v.trim()).filter(Boolean):value;}
+      const schema=capabilitySettingsSchemas[capability];
+      if(schema){const parsed=schema.safeParse(normalized);if(!parsed.success){toast.error('Check the required '+capability+' configuration fields.');return;}settingValue=parsed.data;}
+      else settingValue=normalized;
+    }catch{toast.error('Advanced endpoints and settings must be valid JSON objects.');return;}
+    if(capability==='payments'&&!testWebhookSecret.trim()&&!liveWebhookSecret.trim()){
+      toast.error('Payments providers require a webhook signing secret (Test or Live).');return;
+    }
     if(enabled&&live&&!window.confirm('Enable LIVE mode for '+capability+' provider '+providerKey+'? This may trigger real external actions, customer communications, identity checks, storage, streaming, domain changes or financial operations depending on the capability. Confirm that production credentials, webhook secrets, callback URLs, endpoint contracts, data-processing permissions, regional requirements and rollback arrangements have been independently verified.'))return;
     setSaving(true);
     try{
@@ -123,7 +166,7 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
   };
 
   const edit=(row:Provider)=>{
-    setCapability(row.capability);setProviderKey(row.provider_key);setBaseUrl(row.base_url||'');setEndpoints(JSON.stringify(row.endpoints||{},null,2));setSettings(JSON.stringify(row.settings||{},null,2));setEnabled(row.enabled);setLive(row.is_live);setPriority(row.priority ?? 100);
+    setCapability(row.capability);setProviderKey(row.provider_key);setBaseUrl(row.base_url||'');setEndpoints(JSON.stringify(row.endpoints||{},null,2));setSettings(JSON.stringify(row.settings||{},null,2));setTypedSettings(Object.fromEntries((capabilityFields[row.capability]||genericFields).map(field=>[field.key,Array.isArray(row.settings?.[field.key])?(row.settings[field.key] as unknown[]).join(', '):String(row.settings?.[field.key]??'')])));setEnabled(row.enabled);setLive(row.is_live);setPriority(row.priority ?? 100);
     toast.message('Provider configuration loaded. Add or rotate test/live secrets only if needed, then save to apply runtime settings.');
   };
   const sendTestEmail=async()=>{
@@ -143,18 +186,60 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
     catch(e: unknown){toast.error(errorMessage(e, 'Provider operation failed'));}finally{setSaving(false);}
   };
   return <div className="space-y-4">
+    <Card>
+      <CardHeader><CardTitle>Providers by Capability</CardTitle><CardDescription>Capability directory and lifecycle controls.</CardDescription></CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-3 md:grid-cols-2">
+          <div><Label>Capability</Label><Select value={directoryCapability} onValueChange={v=>setDirectoryCapability(v as Capability|'all')}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem>{capabilities.map(c=><SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label>Status</Label><Select value={directoryStatus} onValueChange={v=>setDirectoryStatus(v as typeof directoryStatus)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="active">Active</SelectItem><SelectItem value="draining">Draining</SelectItem><SelectItem value="disabled">Disabled</SelectItem></SelectContent></Select></div>
+        </div>
+        <div className="space-y-3">{rows.filter(row=>(directoryCapability==='all'||row.capability===directoryCapability)&&
+          (directoryStatus==='all'||(directoryStatus==='active'&&row.enabled&&!row.removed_at)||(directoryStatus==='disabled'&&(!row.enabled||!!row.removed_at))||(directoryStatus==='draining'&&String(row.settings?.lifecycle_status||'').toLowerCase()==='draining')))
+          .map(row=><div key={row.id} className="rounded-lg border p-3 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{capabilities.find(c=>c.value===row.capability)?.label} · {row.provider_key}</p><p className="text-xs text-muted-foreground">Priority {row.priority}</p></div>
+              <div className="flex flex-wrap gap-1"><Badge>{row.enabled?'Active':'Disabled'}</Badge><Badge variant="outline">{row.is_live?'Live':'Test'}</Badge><Badge variant="outline">Health: {row.health_status}</Badge></div></div>
+            <div className="flex flex-wrap gap-1 text-xs"><Badge variant="outline">Test credential: {row.hasTestCredential?'Present':'Missing'}</Badge><Badge variant="outline">Live credential: {row.hasLiveCredential?'Present':'Missing'}</Badge><Badge variant="outline">Test webhook: {row.hasTestWebhookSecret?'Present':'Missing'}</Badge><Badge variant="outline">Live webhook: {row.hasLiveWebhookSecret?'Present':'Missing'}</Badge></div>
+            <p className="text-xs text-muted-foreground">Latest versions: {row.secretVersions.length?row.secretVersions.map(v=>v.secret_kind+' v'+v.version).join(' · '):'None recorded'}</p>
+            <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>lifecycle(row,'enable')}>Enable</Button><Button size="sm" variant="outline" onClick={()=>lifecycle(row,'disable')}>Disable</Button><Button size="sm" variant="outline" onClick={()=>lifecycle(row,'drain')}>Drain</Button><Button size="sm" variant="outline" onClick={()=>test(row)}>Health Check</Button>{(row.hasTestCredential||row.hasLiveCredential)&&<Button size="sm" variant="outline" onClick={()=>rollback(row,row.is_live?'live':'test')}>Rollback</Button>}</div>
+          </div>)}
+          {rows.length===0&&!busy&&<p className="text-sm text-muted-foreground">No provider bindings configured.</p>}
+        </div>
+      </CardContent>
+    </Card>
     <Card><CardHeader><CardTitle className="text-base">DeGame Universal Vendor &amp; Provider Fabric</CardTitle><CardDescription>One Vault-backed control plane for all 22 registered capability families: payments, identity/KYC, bank verification, video delivery, live streaming, email, FX, object storage, CDN, DRM, SMS, push, geolocation, analytics, AI text/moderation/embeddings, DNS and domain SSL. Provider-specific execution remains behind capability adapters; routing, credentials, health, mode, priority, fallback and lifecycle are centrally governed. New bindings start disabled. Save test credentials, run a real health check, enable test mode, validate the integration, then add live credentials and explicitly confirm live activation. Secrets never return to the browser; configuration changes are runtime-resolved without frontend rebuilds.</CardDescription></CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2"><Label>Capability</Label><Select value={capability} onValueChange={v=>{if(isCapability(v))setCapability(v)}}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{capabilities.map(c=><SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-2"><Label>Provider adapter key</Label><Input value={providerKey} onChange={e=>setProviderKey(e.target.value.trim().toLowerCase())} placeholder="Your provider adapter identifier"/></div>
         <div className="space-y-2 md:col-span-2"><Label>HTTPS API base URL</Label><Input value={baseUrl} onChange={e=>setBaseUrl(e.target.value)} placeholder="https://api.provider.example"/></div>
         <div className="space-y-2"><Label>Routing priority (lower number wins)</Label><Input type="number" min={0} max={10000} step={1} value={priority} onChange={e=>setPriority(Math.max(0,Math.min(10000,Number(e.target.value)||0)))}/></div>
-        <div className="space-y-2"><Label>Test API credential</Label><Input type="password" autoComplete="new-password" value={testCredential} onChange={e=>setTestCredential(e.target.value)} placeholder="Test/sandbox secret key — stored in Vault"/></div>
-        <div className="space-y-2"><Label>Live API credential</Label><Input type="password" autoComplete="new-password" value={liveCredential} onChange={e=>setLiveCredential(e.target.value)} placeholder="Live/production secret key — stored in Vault"/></div>
-        <div className="space-y-2"><Label>Test webhook signing secret</Label><Input type="password" autoComplete="new-password" value={testWebhookSecret} onChange={e=>setTestWebhookSecret(e.target.value)} placeholder="Sandbox webhook secret"/></div>
-        <div className="space-y-2"><Label>Live webhook signing secret</Label><Input type="password" autoComplete="new-password" value={liveWebhookSecret} onChange={e=>setLiveWebhookSecret(e.target.value)} placeholder="Production webhook secret"/></div>
-        <div className="space-y-2"><Label>Endpoint contract JSON</Label><Textarea value={endpoints} onChange={e=>setEndpoints(e.target.value)} rows={5} className="font-mono text-xs"/></div>
-        <div className="space-y-2"><Label>Provider settings JSON (include supported_currencies, supported_regions, adapter operation keys and allowed_checkout_origins)</Label><Textarea value={settings} onChange={e=>setSettings(e.target.value)} rows={5} className="font-mono text-xs"/></div>
+        <div className="space-y-3 md:col-span-2">
+          <p className="text-sm font-medium">{capability==='email'?'Email sender configuration':capability==='payments'?'Payment routing configuration':['storage','cdn','video_delivery','live_streaming','media_storage','live_destinations','live_relay'].includes(capability)?'Media and delivery configuration':'Provider configuration'}</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            {(capabilityFields[capability]||genericFields).map(field=><div key={field.key} className="space-y-1">
+              <Label>{field.label}</Label><Input value={typedSettings[field.key]??''} onChange={e=>setTypedSettings(current=>({...current,[field.key]:e.target.value}))} placeholder={field.placeholder||field.label}/>
+            </div>)}
+          </div>
+          {capability==='email'&&<p className="text-xs text-muted-foreground">Email providers use sender identity fields only. Payment currencies and checkout origins are not applicable.</p>}
+          {capability==='payments'&&<p className="text-xs text-muted-foreground">A webhook signing secret is required before saving a payment provider.</p>}
+        </div>
+        <div className="space-y-3 md:col-span-2 rounded-lg border p-3">
+          <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant={credentialGroup==='test'?'default':'outline'} onClick={()=>setCredentialGroup('test')}>Test credentials</Button><Button type="button" size="sm" variant={credentialGroup==='live'?'default':'outline'} onClick={()=>setCredentialGroup('live')}>Live credentials</Button></div>
+          {credentialGroup==='test'?<div className="grid gap-3 md:grid-cols-2">
+            <div className="space-y-1"><Label>Test API credential</Label><Input type="password" autoComplete="new-password" value={testCredential} onChange={e=>setTestCredential(e.target.value)} placeholder="Test/sandbox key — stored in Vault"/></div>
+            <div className="space-y-1"><Label>Test webhook signing secret {capability==='email'?'(optional)':''}</Label><Input type="password" autoComplete="new-password" value={testWebhookSecret} onChange={e=>setTestWebhookSecret(e.target.value)} placeholder="Test webhook signing secret"/></div>
+          </div>:<div className="grid gap-3 md:grid-cols-2">
+            <div className="space-y-1"><Label>Live API credential</Label><Input type="password" autoComplete="new-password" value={liveCredential} onChange={e=>setLiveCredential(e.target.value)} placeholder="Live/production key — stored in Vault"/></div>
+            <div className="space-y-1"><Label>Live webhook signing secret {capability==='email'?'(optional)':''}</Label><Input type="password" autoComplete="new-password" value={liveWebhookSecret} onChange={e=>setLiveWebhookSecret(e.target.value)} placeholder="Live webhook signing secret"/></div>
+          </div>}
+          <p className="text-xs text-muted-foreground">Secret values are write-only and never displayed after saving.</p>
+        </div>
+        <details className="md:col-span-2 rounded-lg border p-3" open={advancedOpen} onToggle={e=>setAdvancedOpen((e.currentTarget as HTMLDetailsElement).open)}>
+          <summary className="cursor-pointer text-sm font-medium">Advanced JSON</summary>
+          <div className="mt-3 grid gap-3">
+            <div className="space-y-1"><Label>Endpoint contract JSON</Label><Textarea value={endpoints} onChange={e=>setEndpoints(e.target.value)} rows={4} className="font-mono text-xs"/></div>
+            <div className="space-y-1"><Label>Provider settings JSON</Label><Textarea value={settings} onChange={e=>setSettings(e.target.value)} rows={4} className="font-mono text-xs"/></div>
+          </div>
+        </details>
         <div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> Enable binding</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={live} onChange={e=>setLive(e.target.checked)}/> Live mode</label><p className="w-full text-xs text-muted-foreground">A successful health_check response must be JSON with <code>ok: true</code> or <code>status: true</code>. Test and live credentials/webhook secrets are separate. Capability-specific required endpoints are validated server-side; live mode is blocked until its credential, required webhook secret and real health probe pass. A mode switch applies to the next server-side request.</p></div>
         {capability==='email'&&<div className="rounded-xl border p-4 space-y-3"><div><p className="font-medium text-sm">Delivery test</p><p className="text-xs text-muted-foreground">Send a real test message using the enabled Vault-backed email binding and its active mode.</p></div><div className="flex flex-col sm:flex-row gap-2"><Input type="email" value={testEmailRecipient} onChange={e=>setTestEmailRecipient(e.target.value)} placeholder="admin@example.com"/><Button variant="outline" disabled={testingEmail||!testEmailRecipient.trim()} onClick={()=>void sendTestEmail()}>{testingEmail&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}Send test email</Button></div></div>}
         <div className="flex justify-end"><Button onClick={save} disabled={saving||!providerKey||!baseUrl}>{saving&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}Save provider</Button></div>
