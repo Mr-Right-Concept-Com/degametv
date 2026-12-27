@@ -24,6 +24,11 @@ export function ProtectedGodmodeRoute({ children }: { children: ReactNode }) {
         if (!active) return;
         setAuthorized(!error && (data?.length ?? 0) > 0);
         setChecking(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setAuthorized(false);
+        setChecking(false);
       });
 
     return () => { active = false; };
