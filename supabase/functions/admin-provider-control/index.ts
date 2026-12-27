@@ -11,6 +11,8 @@ import { isSafeProviderBaseUrl, probeProviderHealth } from "../_shared/provider-
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
+  z.object({ action: z.literal("rollback"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder","live_destinations","live_relay"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/), secretKind: z.enum(["test", "live"]), targetVersion: z.number().int().positive().optional(), reason: z.string().trim().min(1).max(500).default("admin_rollback") }),
+  z.object({ action: z.enum(["enable", "disable", "drain"]), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder","live_destinations","live_relay"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
   z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder","live_destinations","live_relay"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
   z.object({
     action: z.literal("configure"),
@@ -35,7 +37,15 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 const healthDiagnostic=(status:number)=>status===400?"Provider rejected the health request; check API-key scope and the configured health endpoint.":status===401||status===403?"Provider authentication failed; replace the Vault credential or grant domain-read access.":status===404?"Configured provider health endpoint was not found.":status===429?"Provider rate-limited the health check.":status>=500?"Provider health service is unavailable.":status===200?"HTTP 200 received, but the response did not match the configured health contract.":"Provider health request returned HTTP "+status+".";
-const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
+const sanitizeResponse = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(sanitizeResponse);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>)
+    .filter(([key]) => /(?:_secret_ref|_webhook_ref|vault_ref|secret_version|credential_version|has[A-Z].*(?:Secret|Credential)|version)$/i.test(key)
+      || !/(?:secret|token|password|credential|api.?key|private.?key|authorization)/i.test(key))
+    .map(([key, item]) => [key, sanitizeResponse(item)]));
+};
+const json = (body: unknown, status=200) => new Response(JSON.stringify(sanitizeResponse(body)), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
 const sanitizeSettings=(value:unknown):unknown=>{
@@ -72,7 +82,35 @@ Deno.serve(async req => {
     .eq("user_id",user.id).eq("role","super_admin").maybeSingle();
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
   const p=parsed.data;
-  if (p.action !== "list" && p.capability === "live_relay" && (p.action === "remove" || (p.action === "configure" && (!p.enabled || !p.live)))) {
+  if (p.action === "rollback") {
+    const { data, error } = await admin.rpc("rollback_service_provider_secret_version", {
+      p_capability: p.capability,
+      p_provider: p.providerKey,
+      p_secret_kind: p.secretKind,
+      p_target_version: p.targetVersion ?? null,
+      p_actor_uuid: user.id,
+      p_reason: p.reason,
+    });
+    if (error) return json({ error: "Provider credential rollback failed.", code: error.code }, 400);
+    return json(data ?? { ok: false }, 200);
+  }
+  if (p.action === "enable" || p.action === "disable" || p.action === "drain") {
+    const patch = p.action === "enable"
+      ? { enabled: true, health_status: "unknown", health_error: null }
+      : p.action === "drain"
+        ? { enabled: false, health_status: "draining" }
+        : { enabled: false, health_status: "disabled" };
+    const { data, error } = await admin.from("service_provider_bindings")
+      .update({ ...patch, updated_at: new Date().toISOString(), updated_by: user.id })
+      .eq("capability", p.capability).eq("provider_key", p.providerKey)
+      .is("removed_at", null)
+      .select("id,capability,provider_key,enabled,health_status,updated_at")
+      .maybeSingle();
+    if (error) return json({ error: "Provider state update failed." }, 400);
+    if (!data) return json({ error: "Provider binding not found." }, 404);
+    return json({ ok: true, action: p.action, provider: data });
+  }
+  if (p.action !== "list" && p.capability === "live_relay" && (p.action === "remove" || p.action === "disable" || p.action === "drain" || (p.action === "configure" && (!p.enabled || !p.live)))) {
     const active = await admin.from("live_destination_session_targets").select("id", { count: "exact", head: true })
       .eq("relay_provider_key", p.providerKey).not("relay_id", "is", null);
     if (active.error) return json({ error: "Could not verify active relay usage; provider change is blocked." }, 503);
