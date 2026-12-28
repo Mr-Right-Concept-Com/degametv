@@ -12,8 +12,8 @@ export function startRealtimeUpdateService(queryClient: QueryClient, userId: str
   };
   const sharedKeys: ReadonlyArray<unknown>[] = [["creator"], ["creator-management"], ["creator-applications"], ["filmmaker-applications"], ["studio-applications"], ["content"], ["submissions"], ["live"], ["live-events"], ["events"], ["screenings"], ["tickets"], ["wallet"], ["payouts"], ["admin"], ["admin-dashboard"], ["analytics"], ["discover"]];
   if (userId) {
-    for (const table of ["profiles", "notifications", "messages", "conversation_messages", "creator_onboarding_drafts", "creator_applications", "pages", "wallet_transactions", "wallets", "payout_requests", "payouts", "screening_tickets", "tickets", "live_sessions", "filmmaker_submissions", "content", "posts"]) {
-      bind(table, [...sharedKeys, ["profile"], ["user-profile"], ["session"], ["notifications"], ["inbox"]], table === "profiles" ? `id=eq.${userId}` : undefined);
+    for (const table of ["profiles", "studio_accounts", "notifications", "messages", "conversation_messages", "creator_onboarding_drafts", "creator_applications", "pages", "wallet_transactions", "wallets", "payout_requests", "payouts", "screening_tickets", "tickets", "live_sessions", "filmmaker_submissions", "content", "posts"]) {
+      bind(table, [...sharedKeys, ["profile"], ["user-profile"], ["session"], ["notifications"], ["inbox"]], table === "profiles" ? `id=eq.${userId}` : table === "studio_accounts" ? `user_id=eq.${userId}` : undefined);
     }
   }
   // Admin listeners receive creator activity and commerce changes immediately.
