@@ -4523,6 +4523,7 @@ export type Database = {
           created_at: string
           entity_type: Database["public"]["Enums"]["creator_entity_type"]
           id: string
+          instant_live_enabled: boolean
           payout_account_name: string | null
           payout_bank_country: string | null
           payout_bank_name: string | null
@@ -4561,6 +4562,7 @@ export type Database = {
           created_at?: string
           entity_type?: Database["public"]["Enums"]["creator_entity_type"]
           id?: string
+          instant_live_enabled?: boolean
           payout_account_name?: string | null
           payout_bank_country?: string | null
           payout_bank_name?: string | null
@@ -4598,6 +4600,7 @@ export type Database = {
           created_at?: string
           entity_type?: Database["public"]["Enums"]["creator_entity_type"]
           id?: string
+          instant_live_enabled?: boolean
           payout_account_name?: string | null
           payout_bank_country?: string | null
           payout_bank_name?: string | null

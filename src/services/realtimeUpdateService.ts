@@ -18,10 +18,21 @@ export function startRealtimeUpdateService(queryClient: QueryClient, userId: str
   }
   // Admin listeners receive creator activity and commerce changes immediately.
   if (isAdmin) {
-    for (const table of ["creator_onboarding_drafts", "creator_applications", "pages", "filmmaker_submissions", "content", "posts", "live_sessions", "screenings", "screening_tickets", "tickets", "payout_requests", "payouts", "wallet_transactions", "profiles", "user_roles"]) bind(table, sharedKeys);
+    for (const table of ["creator_onboarding_drafts", "creator_applications", "studio_accounts", "pages", "filmmaker_submissions", "content", "posts", "live_sessions", "screenings", "screening_tickets", "tickets", "payout_requests", "payouts", "wallet_transactions", "profiles", "user_roles"]) bind(table, sharedKeys);
   }
   // Everyone's UI responds to moderation, role, live-state and platform changes.
   for (const table of ["platform_settings", "feature_flags", "provider_registry", "providers", "user_roles", "content_moderation", "moderation_actions", "live_sessions", "screenings", "events", "pages", "creator_applications"]) bind(table, [...sharedKeys, ["platform-settings"], ["admin-config"], ["feature-flags"], ["providers"], ["profile"], ["user-profile"]]);
   channel.subscribe();
   return () => { void supabase.removeChannel(channel); };
+}
+
+/** Invoke the same cache keys used by the realtime update channel after audited admin RPCs. */
+export function invalidateCreatorAdminQueries(queryClient: QueryClient) {
+  const keys: ReadonlyArray<unknown>[] = [
+    ["creator"], ["creator-management"], ["creator-applications"],
+    ["filmmaker-applications"], ["studio-applications"], ["content"],
+    ["submissions"], ["live"], ["live-events"], ["admin"],
+    ["admin-dashboard"], ["analytics"], ["discover"],
+  ];
+  for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
 }

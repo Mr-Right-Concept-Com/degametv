@@ -46,11 +46,17 @@ Deno.serve(async req=>{
  const db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
  const [{data:creatorRole,error:roleError},{data:studio,error:studioError}]=await Promise.all([
   db.from("user_roles").select("user_id").eq("user_id",user.id).eq("role","creator").maybeSingle(),
-  db.from("studio_accounts").select("id").eq("user_id",user.id).eq("status","approved").maybeSingle(),
+  db.from("studio_accounts").select("id,instant_live_enabled,tier,verification_status").eq("user_id",user.id).eq("status","approved").maybeSingle(),
  ]);
  if(roleError||studioError)return json({error:"Creator permissions could not be verified."},503);
  if(!creatorRole||!studio)return json({error:"Approved creator access is required."},403);
  const p=parsed.data;
+ if(p.action==="create_live"){
+  if(studio.verification_status!=="APPROVED"||studio.tier==="Viewer")return json({error:"Approved non-viewer creator access is required for live streaming."},403);
+  const startsAt=p.scheduledStart?Date.parse(p.scheduledStart):Number.NaN;
+  const isImmediateLive=!p.scheduledStart||startsAt<=Date.now();
+  if(isImmediateLive&&!studio.instant_live_enabled)return json({error:"Instant live streaming has not been enabled for this creator. Schedule a stream or request administrator approval."},403);
+ }
  if(p.action==="create_live"&&!await featureEnabled(db,"creator.live",user.id))return json({error:"Live creation is currently unavailable for this release cohort."},403);
  if(p.action==="create_live")return json({error:"The first-party DeGame Live media plane is not yet deployed. External live-provider provisioning is disabled."},503);
  const allowTestProviders=allowsTestPaymentProviders({

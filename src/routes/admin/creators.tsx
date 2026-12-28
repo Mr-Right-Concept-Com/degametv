@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react';
 import { ProtectedAdminRoute } from '@/components/auth/ProtectedAdminRoute';
 import { FeatureGate } from '@/components/auth/FeatureGate';
 
-const Page = lazy(() => import('@/pages/admin/filmmaker/FilmmakerPortal'));
+const Page = lazy(() => import('@/pages/admin/filmmaker/CreatorManagement'));
 
 export const Route = createFileRoute('/admin/creators')({
   component: () => (
