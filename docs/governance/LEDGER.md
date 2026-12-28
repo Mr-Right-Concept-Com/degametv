@@ -3311,3 +3311,32 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Current migration reconciliation: 341 live ledger rows, 68 active repository SQL migrations, 33 active local-only versions at current HEAD, and 30 live-only SQL sources still unrecoverable from repo/archive/Git history. No migration history repair, reset or production DDL was performed.
 - Resend domain state: `mail.degametv.com` verified; `mail.degame.tv` not started/unverified. No customer email sent. The verified .com sender is the temporary operational default only; sender domain remains a runtime binding.
 - Cloudflare production deployment not performed. Public LIVE remains NO-GO; Paystack remains disabled.
+
+## DEG-PHASE2-ADMIN-001 — Admin route tree, provider control plane and persistent shell (2026-12-28)
+
+**Disposition: IMPLEMENTED SOURCE / T1 PASS / T2-T5 PARTIAL / NOT RELEASED.**
+
+- Phase 1 release was independently confirmed: `cae1657c0eb2b503a6ee1deb9da5d84a9ea65076`; Cloudflare build `e70dc411-f8c2-4d9b-b2f6-567f5c633a2f` reports `build_outcome=success`.
+- Added route modules and regenerated TanStack route tree for `/admin/providers`, `/admin/live`, `/admin/ott`, `/admin/marketplace`, `/admin/monetization`, `/admin/developer`, `/admin/xr`, `/admin/ticketing`, `/admin/analytics` and `/admin/creators`.
+- Updated `AdminSidebar` to surface the modules and consolidate provider navigation. `/admin/settings/payment-gateways` now redirects to `/admin/providers`. Provider Control Plane exposes payment/email provider capability panels and links to DeGame-owned email-template administration and separately privileged Godmode.
+- Godmode frontend route now uses a super-admin-only, cached, fail-closed guard. Existing `admin-godmode` Edge Function source independently verifies `super_admin`; its role and audit controls were inspected, not modified. Provider Registry tab was removed from Godmode.
+- Admin route parent now owns a persistent `AdminRouteShell`; page-level `AdminLayout` calls update shared header metadata and no longer remount sidebar/header on admin child transitions. Admin and Godmode role lookups are cached with 30-second staleness.
+- Exact source HEAD at this checkpoint: `69ea5f2c` (local `main`, 25 commits ahead of origin after documentation updates; confirm full SHA with `git rev-parse HEAD` before any future release). `supabase/.temp/` remains untracked.
+
+### T1 verification
+- `npm run typecheck`: PASS (exit 0).
+- `npx eslint` on all 20 Phase 2 source files: PASS (exit 0).
+- `npm run build`: PASS (exit 0). Existing chunk-size and upstream `use client` directive warnings remain non-fatal.
+- `DEGAMETV_E2E_BASE_URL=https://degametv.com npm run test:e2e:public`: 7 passed, 0 failed. This tests the already-deployed Phase 1 production site, not the unpushed Phase 2 source.
+- Local Playwright without configured real Supabase URL/key stopped at configuration validation (exit 1); no placeholder credentials were introduced.
+
+### PG / authorization read-back (read-only)
+- Canonical Supabase `dxijsbbdtwtbwdaajiyn`: `ACTIVE_HEALTHY`, PostgreSQL 17.6.
+- Aggregate counts: 8 profiles, 12 screening tickets (9 completed), 10 screenings, 6 filmmaker submissions, 2 audit rows.
+- Inspected tables had RLS enabled; FORCE RLS was false for the listed tables. `service_provider_bindings` has zero direct table policies and remains service-role/Edge-Function controlled. `audit_logs` SELECT is super-admin-only; the system insert policy is present. No DDL, policy or grant changes were made.
+- A current authorization mismatch is confirmed: `ProtectedAdminRoute` permits `platform_admin`, but some dashboard direct reads (including all-ticket SELECT) are super-admin-only. These browser queries can return filtered/incomplete results for platform admins. This must be resolved through a server-side authenticated tenant-scoped read contract and migration/RLS review, not by broadening browser grants.
+
+### Not verified / release blockers
+- No authenticated production admin/creator E2E, no Godmode negative/positive route browser tests, no route-by-route visual/responsive matrix, no management-action persistence read-back and no complete tenant-isolation test.
+- No full audit of all admin mutations or Zod/API crash boundaries is complete.
+- Phase 2 source commits remain local and have not been pushed or deployed. Do not describe Phase 2 as shipped or production-verified.
