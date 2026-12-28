@@ -1,37 +1,27 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Central, user-scoped Realtime invalidation. No row payload is copied into the cache. */
+/** Bidirectional, payload-free cache invalidation for creator, commerce and admin workflows. */
 export function startRealtimeUpdateService(queryClient: QueryClient, userId: string | null, isAdmin: boolean) {
   const channel = supabase.channel(`degame-updates:${userId ?? "anonymous"}:${isAdmin ? "admin" : "user"}`);
-  const invalidate = (...keys: readonly unknown[][]) => {
+  const invalidate = (...keys: ReadonlyArray<unknown>[]) => {
     for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
   };
-  const userTables = [
-    { table: "profiles", keys: [["profile"], ["user-profile"], ["session"]] },
-    { table: "notifications", keys: [["notifications"], ["notification"], ["inbox"]] },
-    { table: "messages", keys: [["messages"], ["inbox"], ["conversations"]] },
-    { table: "conversation_messages", keys: [["messages"], ["inbox"], ["conversations"]] },
-  ];
+  const bind = (table: string, keys: ReadonlyArray<unknown>[], filter?: string) => {
+    channel.on("postgres_changes", { event: "*", schema: "public", table, ...(filter ? { filter } : {}) }, () => invalidate(...keys));
+  };
+  const sharedKeys: ReadonlyArray<unknown>[] = [["creator"], ["creator-management"], ["creator-applications"], ["filmmaker-applications"], ["studio-applications"], ["content"], ["submissions"], ["live"], ["live-events"], ["events"], ["screenings"], ["tickets"], ["wallet"], ["payouts"], ["admin"], ["admin-dashboard"], ["analytics"], ["discover"]];
   if (userId) {
-    for (const item of userTables) {
-      channel.on("postgres_changes", { event: "*", schema: "public", table: item.table, filter: `user_id=eq.${userId}` }, () => invalidate(...item.keys));
+    for (const table of ["profiles", "notifications", "messages", "conversation_messages", "creator_onboarding_drafts", "creator_applications", "pages", "wallet_transactions", "wallets", "payout_requests", "payouts", "screening_tickets", "tickets", "live_sessions", "filmmaker_submissions", "content", "posts"]) {
+      bind(table, [...sharedKeys, ["profile"], ["user-profile"], ["session"], ["notifications"], ["inbox"]], table === "profiles" ? `id=eq.${userId}` : undefined);
     }
-    channel.on("postgres_changes", { event: "*", schema: "public", table: "profiles", filter: `id=eq.${userId}` }, () => invalidate(["profile"], ["user-profile"], ["session"]));
   }
+  // Admin listeners receive creator activity and commerce changes immediately.
   if (isAdmin) {
-    const adminTables = [
-      { table: "platform_settings", keys: [["platform-settings"], ["admin-config"], ["feature-flags"]] },
-      { table: "feature_flags", keys: [["feature-flags"], ["admin-config"]] },
-      { table: "provider_registry", keys: [["providers"], ["provider-registry"], ["admin-config"]] },
-      { table: "providers", keys: [["providers"], ["provider-registry"]] },
-    ];
-    for (const item of adminTables) channel.on("postgres_changes", { event: "*", schema: "public", table: item.table }, () => invalidate(...item.keys));
+    for (const table of ["creator_onboarding_drafts", "creator_applications", "pages", "filmmaker_submissions", "content", "posts", "live_sessions", "screenings", "screening_tickets", "tickets", "payout_requests", "payouts", "wallet_transactions", "profiles", "user_roles"]) bind(table, sharedKeys);
   }
-  const liveTables = ["live_sessions", "screenings", "events"];
-  for (const table of liveTables) {
-    channel.on("postgres_changes", { event: "*", schema: "public", table }, () => invalidate(["live"], ["live-events"], ["events"], ["screenings"], ["discover"]));
-  }
+  // Everyone's UI responds to moderation, role, live-state and platform changes.
+  for (const table of ["platform_settings", "feature_flags", "provider_registry", "providers", "user_roles", "content_moderation", "moderation_actions", "live_sessions", "screenings", "events", "pages", "creator_applications"]) bind(table, [...sharedKeys, ["platform-settings"], ["admin-config"], ["feature-flags"], ["providers"], ["profile"], ["user-profile"]]);
   channel.subscribe();
   return () => { void supabase.removeChannel(channel); };
 }

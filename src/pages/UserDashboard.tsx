@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -95,6 +96,8 @@ function LivePassRow({ ticket, status }: { ticket: DashboardLiveTicket; status: 
 
 export default function UserDashboard() {
   const { user, signOut } = useAuth();
+  const queryClient = useQueryClient();
+  const dashboardCacheKey = useMemo(() => ['dashboard', user?.id ?? 'anonymous'] as const, [user?.id]);
   const { config: runtimeConfig, refresh: refreshRuntimeConfig } = useRuntimeConfig();
   const navigate = useNavigate();
   usePageTitle('My Dashboard');
@@ -102,8 +105,8 @@ export default function UserDashboard() {
   const [liveTickets, setLiveTickets] = useState<DashboardLiveTicket[]>([]);
   const [watchHistory, setWatchHistory] = useState<DashboardWatchHistory[]>([]);
   const [loyalty, setLoyalty] = useState<Tables<'loyalty_points'>[]>([]);
-  const [walletBalances, setWalletBalances] = useState<WalletBalance[]>([]);
-  const [personalWalletBalances, setPersonalWalletBalances] = useState<PersonalWalletBalance[]>([]);
+  const [walletBalances, setWalletBalances] = useState<WalletBalance[]>(() => queryClient.getQueryData(['wallet', user?.id ?? '']) ?? []);
+  const [personalWalletBalances, setPersonalWalletBalances] = useState<PersonalWalletBalance[]>(() => queryClient.getQueryData(['wallet', user?.id ?? '', 'personal']) ?? []);
   const [walletTopupCurrencies, setWalletTopupCurrencies] = useState<string[]>([]);
   const [topupAmount, setTopupAmount] = useState('');
   const [topupCurrency, setTopupCurrency] = useState('');
@@ -120,8 +123,11 @@ export default function UserDashboard() {
   const [requestingWithdrawal, setRequestingWithdrawal] = useState(false);
 
   const [invitations, setInvitations] = useState<DashboardInvitation[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState<Tables<'profiles'> | null>(null);
+  const [loading, setLoading] = useState(() => !queryClient.getQueryData(dashboardCacheKey));
+  const [activeTab, setActiveTab] = useState(() => { const value = new URLSearchParams(window.location.search).get('tab'); return ['wallet', 'invitations', 'history', 'rewards', 'profile', 'tickets'].includes(value || '') ? value! : 'tickets'; });
+  useEffect(() => { const syncTab = () => { const value = new URLSearchParams(window.location.search).get('tab'); setActiveTab(['wallet', 'invitations', 'history', 'rewards', 'profile', 'tickets'].includes(value || '') ? value! : 'tickets'); }; window.addEventListener('popstate', syncTab); return () => window.removeEventListener('popstate', syncTab); }, []);
+  const changeTab = (value: string) => { setActiveTab(value); const url = new URL(window.location.href); if (value === 'tickets') url.searchParams.delete('tab'); else url.searchParams.set('tab', value); window.history.replaceState(window.history.state, '', url); };
+  const [profile, setProfile] = useState<Tables<'profiles'> | null>(() => queryClient.getQueryData<Tables<'profiles'>>(['profile', user?.id ?? '']) ?? null);
   const [displayName, setDisplayName] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [preferredCountry, setPreferredCountry] = useState('');
@@ -182,6 +188,8 @@ export default function UserDashboard() {
         supabase.functions.invoke('manage-event-invites', { body: { action: 'my_invitations' } }),
       ]);
       if (!isCurrent()) return;
+      // Keep the last successful dashboard snapshot visible while a refresh is in flight.
+      queryClient.setQueryData(dashboardCacheKey, { refreshedAt: Date.now() });
       if (entitlementsRes.error) {
         toast.error('Your ticket entitlements could not be verified.');
         setTickets([]);
@@ -229,9 +237,11 @@ export default function UserDashboard() {
       setLoyalty(loyaltyRes.data ?? []);
       if (walletRes.error) toast.error('Creator balances could not be loaded.');
       setWalletBalances(walletRes.data ?? []);
+      queryClient.setQueryData(['wallet', user.id], walletRes.data ?? []);
       if (personalWalletRes.error) toast.error('Personal Wallet balances could not be loaded.');
       const personalBalances = personalWalletRes.data ?? [];
       setPersonalWalletBalances(personalBalances);
+      queryClient.setQueryData(['wallet', user.id, 'personal'], personalBalances);
       if (currencyRulesRes.error) toast.error('Available wallet currencies could not be loaded.');
       const supportedCurrencies = [...new Set((currencyRulesRes.data ?? []).map(row => row.currency_code))].sort();
       setWalletTopupCurrencies(supportedCurrencies);
@@ -247,6 +257,7 @@ export default function UserDashboard() {
       if (profileRes.error) toast.error('Your profile could not be loaded.');
       else if (profileRes.data) {
         setProfile(profileRes.data);
+        queryClient.setQueryData(['profile', user.id], profileRes.data);
         setDisplayName(profileRes.data.display_name || profileRes.data.full_name || '');
         setPreferredCountry(profileRes.data.preferred_country || runtimeConfig?.geo.countryCode || '');
         setPreferredCurrency(profileRes.data.preferred_currency || '');
@@ -258,7 +269,7 @@ export default function UserDashboard() {
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [user?.id, user?.email, runtimeConfig?.geo.countryCode, runtimeConfig?.locale, runtimeConfig?.timezone]);
+  }, [user?.id, user?.email, runtimeConfig?.geo.countryCode, runtimeConfig?.locale, runtimeConfig?.timezone, queryClient, dashboardCacheKey]);
 
   useEffect(() => {
     let active = true;
@@ -270,7 +281,7 @@ export default function UserDashboard() {
     void fetchAll(() => active);
     void checkStudioAccess(() => active);
     return () => { active = false; };
-  }, [user?.id, user?.email, navigate, fetchAll, checkStudioAccess]);
+  }, [user, navigate, fetchAll, checkStudioAccess]);
 
   const submitWalletTopup = async () => {
     const amount = Number(topupAmount);
@@ -410,16 +421,6 @@ export default function UserDashboard() {
   const userName = displayName || profile?.full_name || user?.email?.split('@')[0] || 'User';
   const loyaltyBalance = loyalty.reduce((sum, l) => sum + (l.points || 0), 0);
 
-  if (loading) {
-    return (
-      <MainLayout>
-        <div className="min-h-[60vh] flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-      </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
       <div className="max-w-4xl mx-auto px-4 py-8">
@@ -473,7 +474,7 @@ export default function UserDashboard() {
           ))}
         </div>
 
-        <Tabs defaultValue={(["wallet","invitations","history","rewards","profile","tickets"].includes(new URLSearchParams(window.location.search).get("tab") || "") ? new URLSearchParams(window.location.search).get("tab")! : "tickets")} className="space-y-4">
+        <Tabs value={activeTab} onValueChange={changeTab} className="space-y-4">
           <TabsList className="bg-secondary/50 w-full sm:w-auto">
             <TabsTrigger value="wallet"><Wallet className="w-4 h-4 mr-1.5" /> Wallet</TabsTrigger>
             <TabsTrigger value="tickets">

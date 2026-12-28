@@ -3,7 +3,7 @@ import { Link, useLocation } from "@/lib/routing/router-compat";
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users, Film, Tag, TrendingUp, CreditCard, Building2,
-  Palette, Upload, ExternalLink, LogOut, Ticket, LifeBuoy, BookOpen, ShieldCheck
+  Palette, ExternalLink, LogOut, Ticket, LifeBuoy, BookOpen, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useBranding } from '@/components/branding/BrandingProvider';
@@ -30,9 +30,6 @@ const sections: { title: string; items: NavItem[] }[] = [
   { title: 'Creators & People', items: [
     { label: 'Creator Management', href: '/admin/creators', icon: Users },
     { label: 'Users', href: '/admin/users', icon: Users },
-    { label: 'Filmmaker Applications', href: '/admin/filmmaker-applications', icon: Upload },
-    { label: 'Studio Applications', href: '/admin/studio-applications', icon: Building2 },
-    { label: 'Film Submissions', href: '/admin/filmmaker', icon: Film },
   ] },
   { title: 'Commerce & Revenue', items: [
     { label: 'Marketplace Management', href: '/admin/marketplace', icon: Building2 },
