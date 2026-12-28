@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const migration = readFileSync("supabase/migrations/20261222100000_degame_live_p2_sessions.sql", "utf8");
 const tokenRoute = readFileSync("src/routes/api/live/sessions.$id.signal-token.ts", "utf8");
-const tokenAdapter = readFileSync("src/lib/live/signaling-token-hmac.server.ts", "utf8");
+const tokenAdapter = readFileSync("src/server/live/native-media-adapters.ts", "utf8");
 const sessionRoute = readFileSync("src/routes/api/live/sessions.ts", "utf8");
 const transitionRoute = readFileSync("src/routes/api/live/sessions.$id.transition.ts", "utf8");
 const healthRoute = readFileSync("src/routes/api/live/sessions.$id.health.ts", "utf8");
@@ -39,15 +39,20 @@ test("public transitions require canonical APPROVED verification, owner/lead ope
 
 test("signaling JWT is short-lived, role-scoped, and bound to room and session", () => {
   assert.match(tokenRoute, /min\(60\)\.max\(120\)/);
-  assert.match(tokenRoute, /role:input\.role/);
-  assert.match(tokenRoute, /room_id:a\.room_id/);
-  assert.match(tokenRoute, /session_id:input\.id/);
-  assert.match(tokenRoute, /createHmacSignalingTokenPort/);
-  assert.match(tokenAdapter, /name: "HMAC", hash: "SHA-256"/);
+  assert.match(tokenRoute, /p_participant_role:\s*input\.role/);
+  assert.match(tokenRoute, /roomId/);
+  assert.match(tokenRoute, /sessionId:\s*input\.id/);
+  assert.match(tokenRoute, /NativeSignalingTokenAdapter/);
+  assert.match(tokenRoute, /live_authorize_signaling/);
+  assert.match(tokenRoute, /live_audit_signaling_token/);
+  assert.match(tokenAdapter, /name: "Ed25519"/);
+  assert.match(tokenAdapter, /iss: "degame-control"/);
+  assert.match(tokenAdapter, /aud: "degame-native-media"/);
   assert.match(tokenAdapter, /role: input\.role/);
   assert.match(tokenAdapter, /room_id: input\.roomId/);
   assert.match(tokenAdapter, /session_id: input\.sessionId/);
   assert.match(tokenAdapter, /exp: now \+ input\.ttlSeconds/);
+  assert.match(tokenAdapter, /live_audit_signaling_token/);
   assert.match(tokenAdapter, /jti/);
   assert.match(migration, /Room\/session binding mismatch/);
   assert.match(migration, /p_expires>now\(\)\+interval '2 minutes'/);

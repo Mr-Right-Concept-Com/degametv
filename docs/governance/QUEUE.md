@@ -529,11 +529,22 @@ Continue in the existing `main` checkout. Do not create a clone, branch or PR. D
 - [x] Record Phase 3A–3I roadmap.
 - **Guardrail:** No production DDL, live data writes, provider binding mutation, media deployment, public LIVE activation or external provider lock-in.
 
-### 3B — Native Signaling & SFU (NEXT)
-- [ ] Design DeGame Signaling token lifecycle, session/participant revocation and attestation contract.
-- [ ] Design Native SFU room/participant/track control, node identity, health and cluster scheduling behind existing ports.
-- [ ] Define media-node trust boundary and service-to-service auth; no Supabase service-role key on media nodes.
-- [ ] Add deterministic unit/contract tests and private-room integration test plan before implementation.
+### 3B — Native Signaling & SFU (IN PROGRESS — private vertical slice)
+- [x] Implement DeGame Native WebSocket signaling server using the existing LiveSignalClient protocol and bearer JWT subprotocol.
+- [x] Implement EdDSA scoped signaling JWTs (60–120 seconds), user-scoped live_authorize_signaling authorization and live_audit_signaling_token audit.
+- [x] Implement Native SFU room allocation, publisher/subscriber/guest authorization, WebRTC peer lifecycle and audio/video track forwarding.
+- [x] Implement participant removal and idempotent emergency closeRoom().
+- [x] Implement node identity/health, HMAC room attestation compatible with live-sfu-attestation/live_attest_sfu_ready, and service-to-service control authentication.
+- [x] Implement role-authorized coturn REST credential hook behind RelayCredentialPort.
+- [x] Compose NativeSfuControlAdapter (including node attestation), NativeSignalingTokenAdapter and role-aware NativeRelayCredentialAdapter behind existing ports.
+- [x] Add deterministic tests and real Werift publisher-to-subscriber WebRTC protocol integration.
+- [ ] Implement per-viewer simulcast layer selection, congestion adaptation and multi-encoding bitrate control.
+- [ ] Move room placement, token replay/revocation and close idempotency state to shared durable storage for multi-node operation.
+- [ ] Deploy and validate coturn; complete real browser/mobile/OBS and restrictive-NAT traversal matrix.
+- [ ] Wire the Native port set into Admin Vault/capability registry and live-session orchestration; replace the current media-provider-control create_live 503 only after room creation, attestation and lifecycle reconciliation pass end to end.
+- [ ] Complete durable full-sequence emergency takedown, node recovery, load/soak and operational readiness.
+- **Verification:** 12 native tests pass; root typecheck, native typecheck, modified-file ESLint, production build and diff check pass.
+- **Guardrail:** Private/local build only. No production DDL, live deployment, provider-binding mutation or public LIVE activation.
 
 ### 3C–3I — Native media delivery and certification
 - [ ] 3C Native Ingest: browser/mobile WebRTC, WHIP, RTMP/RTMPS, reconnect and session-wide ingest revoke.

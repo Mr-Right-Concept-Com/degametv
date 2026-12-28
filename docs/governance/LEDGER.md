@@ -3352,3 +3352,17 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - **Ads:** DeGame Ads recorded as a first-party provider-independent product; external ad networks are not mandatory dependencies or the source of truth for campaign, inventory, delivery or attribution.
 - **Safety:** No production DDL or data writes; no media or Cloudflare deployment; no provider binding changes; Paystack remains disabled; public live email routing remains disabled; Public LIVE remains NO-GO.
 - **Verification:** git diff --cached --check passed; documentation consistency review passed; committed locally on main as 4df462c94d5a0f136b228d78aba1a70e2e01c4f6. Working tree clean after commit.
+
+## 2026-12-28 — DEG-LIVE-3B — Native Signaling & SFU private vertical slice
+
+- **Disposition:** Core private vertical slice implemented; Stage 3B remains IN PROGRESS and is not production certified.
+- **Base:** Stage 3A e86eb79a60dc0ac1dd04b4492e84fc64eb5e0aab pushed to origin/main before Stage 3B edits.
+- **Artifacts:** services/degame-native-media; src/server/live/native-media-adapters.ts; src/server/live/native-live-ports.ts; src/routes/api/live/sessions.$id.signal-token.ts; canonical lifecycle and RelayCredentialPort contract updates; Stage 3B architecture document and governance updates.
+- **Security:** EdDSA JWTs are 60–120 seconds and audited with live_audit_signaling_token. live_authorize_signaling uses the authenticated user context. Media node has only the JWT public key and narrowly scoped control/attestation secrets; startup rejects Supabase service-role/secret keys, the control-plane signing private key and TURN shared secret.
+- **Wire compatibility:** WebSocket upgrade uses the existing degame.live.v1 + bearer.<JWT> subprotocol. Server-initiated offers and version-1 envelopes are covered by integration test.
+- **SFU evidence:** Room creation, participant auth, track forwarding, participant removal, emergency close, node health and existing Edge Function attestation verification are covered. NativeSfuControlAdapter exposes attestRoom; TURN credential format is unit-tested; no coturn server is deployed.
+- **Verification:** 12 native tests passed; native and root TypeScript checks passed; modified-file ESLint passed; npm run build exit 0; git diff --check passed; live P2, attestation, P4 and live-contract test scripts passed.
+- **Known limits:** In-memory room/JTI state; no multi-node placement; no adaptive simulcast layer selection/congestion control; no coturn deployment; no browser/mobile/OBS certification; Native port factory not yet wired to Admin Vault/capability registry or full live-session orchestration. The existing media-provider-control create_live 503 remains intentionally unchanged; full durable takedown orchestration remains open.
+- **Safety:** No production DDL, live Supabase data writes, media/Cloudflare deployments, provider-binding changes or public LIVE activation. Paystack and public live email routing remain disabled.
+- **Audit:** One high Zod advisory remains on existing zod@3.25.76; available remediation is a major version migration and is tracked separately.
+- **Commit:** Committed directly to local main; not pushed. origin/main remains at the Stage 3A commit e86eb79a60dc0ac1dd04b4492e84fc64eb5e0aab to avoid triggering any production deployment. Final repository state is clean.

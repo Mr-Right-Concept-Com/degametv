@@ -1088,3 +1088,11 @@ The TanStack file-route tree now registers these admin modules and the sidebar e
 - DeGame Ads first-party product/module boundary and provider-independence rule: docs/product/DEGAME-ADS.md.
 - Decision index: docs/governance/ADR_REGISTER.md (ADR-026).
 - Phase execution queue: docs/governance/QUEUE.md (3A complete; 3B next).
+
+## 2026-12-28 — Stage 3B DeGame Native Signaling & SFU
+- Stage 3B implementation, trust boundary, wire protocol, tests and remaining gates: docs/architecture/DEGAME-LIVE-3B-NATIVE-SFU.md.
+- Native media node source: services/degame-native-media/.
+- Control-plane port adapters and Supabase auth/audit callbacks: src/server/live/native-media-adapters.ts.
+- Native default adapter composition: src/server/live/native-live-ports.ts.
+- EdDSA signal-token issuance route: src/routes/api/live/sessions.$id.signal-token.ts.
+- Existing canonical lifecycle/port contracts: src/lib/live/ports.ts.

@@ -4,7 +4,35 @@ export type LiveRoomId = string & { readonly __brand: "LiveRoomId" };
 export type LiveParticipantId = string & { readonly __brand: "LiveParticipantId" };
 export type MediaTrackKind = "audio" | "video" | "screen";
 export type MediaTransport = "webrtc" | "hls" | "ll-hls";
-export type LiveLifecycle = "DRAFT" | "SCHEDULED" | "WAITING_FOR_ENCODER" | "ENCODER_CONNECTED" | "LIVE" | "ENDING" | "PROCESSING_REPLAY" | "REPLAY_AVAILABLE" | "ENDED" | "FAILED";
+/** Canonical live_broadcast_sessions lifecycle. Legacy live_streams lifecycle values are projections, never room authority. */
+export type LiveLifecycle =
+  | "DRAFT"
+  | "SCHEDULED"
+  | "TESTING"
+  | "WAITING_FOR_SFU"
+  | "LIVE_OPEN"
+  | "LIVE_GATED"
+  | "ENDING"
+  | "PROCESSING_REPLAY"
+  | "REPLAY_AVAILABLE"
+  | "FAILED"
+  | "CANCELLED";
+
+export type LegacyLiveStreamLifecycle =
+  | "ARCHIVED"
+  | "CANCELLED"
+  | "DRAFT"
+  | "ENCODER_CONNECTED"
+  | "ENCODER_DISCONNECTED"
+  | "ENDING"
+  | "LIVE"
+  | "PROCESSING_REPLAY"
+  | "PROVISIONING_FAILED"
+  | "PUBLISHED_VOD"
+  | "REPLAY_AVAILABLE"
+  | "REPLAY_FAILED"
+  | "SCHEDULED"
+  | "WAITING_FOR_ENCODER";
 
 export interface LiveSessionDescriptor {
   sessionId: LiveSessionId; roomId: LiveRoomId; creatorId: string; title: string;
@@ -24,7 +52,12 @@ export interface SfuControlPort {
   getRoomHealth(input: { roomId: LiveRoomId }): Promise<{ connectedPublishers: number; connectedSubscribers: number; packetLossRatio: number; jitterMs: number; outboundBitrateBps: number }>;
 }
 export interface RelayCredentialPort {
-  issueCredentials(input: { sessionId: LiveSessionId; participantId: LiveParticipantId; ttlSeconds: number }): Promise<{ username: string; credential: string; urls: string[]; expiresAt: string }>;
+  issueCredentials(input: {
+    sessionId: LiveSessionId;
+    participantId: LiveParticipantId;
+    role: "publisher" | "subscriber" | "guest";
+    ttlSeconds: number;
+  }): Promise<{ username: string; credential: string; urls: string[]; expiresAt: string }>;
 }
 export interface TranscoderPort {
   start(input: { sessionId: LiveSessionId; source: "sfu"; profiles: Array<"audio" | "240p" | "360p" | "720p" | "1080p" | "2160p"> }): Promise<{ jobId: string }>;

@@ -189,3 +189,10 @@ The accepted capability research and build requirements are recorded in [KICK_TW
 - Read Stage 3A contract reconciliation: ../architecture/DEGAME-LIVE-3A-CONTRACT-RECONCILIATION.md for canonical session/stream state, legacy enum projection, RPC ownership, current port contracts, takedown/failover and Phase 3A–3I roadmap.
 - Read DeGame Ads boundary: ../product/DEGAME-ADS.md for the first-party advertising product and its provider independence.
 - The Phase 3 queue in QUEUE.md marks 3A documentation complete and 3B Native Signaling & SFU as next. No production DDL/deployment is authorized by these documents.
+
+## Stage 3B — DeGame Native Signaling & SFU
+- Read docs/architecture/DEGAME-LIVE-3B-NATIVE-SFU.md before changing the native media service or control-plane adapters.
+- The service runs from services/degame-native-media; root commands are npm run start:native-media, npm run test:native-media and npm run typecheck:native-media.
+- The control-plane composition factory is src/server/live/native-live-ports.ts. Its Supabase client must be user-scoped; never pass a service-role client.
+- WebSocket compatibility is defined by src/lib/live/signaling.ts. Preserve degame.live.v1, bearer JWT subprotocol and the version-1 message envelope.
+- Do not treat Stage 3B as production-ready: durable shared state, adaptive simulcast, coturn, provider-registry wiring, device/OBS matrix and Stage 3I certification remain open.

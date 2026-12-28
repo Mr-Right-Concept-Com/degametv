@@ -153,3 +153,19 @@ The founder-approved [Obi End-to-End Creator Case Study](../product/OBI_END_TO_E
 ## 2026-12-19 — Founder confirmation: 17-screen + Obi integrated target
 
 All 17 supplied reference screens are required product surfaces; Obi's 22-step viewer-first creator case study is the cross-product acceptance spine. This is integrated scope across existing phases, not a new phase or permission to reorder dependencies. Deliver responsive visual fidelity and real E2E behavior over canonical DeGame services/data/authorization/persistence/provider adapters. Scope spans discovery/storefronts, commerce/passes/membership, live playback/community, content/event creation, broadcast/control room, creator/organisation/team/finance and Admin/verification/moderation. Add independent negative, security, accessibility, recovery and cross-device coverage. Design uses dark-charcoal foundation, configured `brand.primary`, red LIVE/critical semantics and restrained gold premium accents; M06/M07 are one implementation. Current baseline and ordered mobile/A2 gates remain prior to this programme.
+
+## Phase 3 Live Media Programme — ADR-026 First-Party Media Sovereignty (2026-12-28)
+
+DeGame Native is the primary media engine; all external media platforms remain optional secondary adapters.
+
+- **3A Architecture & Contract Reconciliation:** complete and committed; ADR-026 and canonical session/stream mapping recorded.
+- **3B Native Signaling & SFU:** core private vertical slice implemented; still in progress pending durable shared state, adaptive simulcast/congestion control, coturn, Admin Vault/capability wiring, device/OBS interop and multi-node verification.
+- **3C Native Ingest:** browser/mobile WebRTC, WHIP, RTMP/RTMPS, reconnect and session-wide ingest revocation.
+- **3D Native Transcoding, Recording & Playback:** live renditions, recording, replay, HLS/LL-HLS/WebRTC, signing, DRM and revocation.
+- **3E Creator Broadcasting Studio:** preflight, preview, go-live, health, guests, moderation and replay controls.
+- **3F Viewer Experience:** discovery/watch, chat, gifts, memberships, ticket gates and quality adaptation.
+- **3G Multi-node & Geographic Distribution:** regional placement, capacity, node drain, resilience and load/soak.
+- **3H Security, Moderation & Emergency Controls:** durable takedown, revocation, abuse controls, audit and incident drills.
+- **3I Performance & Production Certification:** browser/device/OBS matrix, concurrency, bandwidth, SLOs, security, cost and explicit release approval.
+
+No stage authorizes production DDL, media deployment or Public LIVE by itself. Paystack remains disabled, public live email routing remains disabled and live Supabase dxijsbbdtwtbwdaajiyn remains authoritative.
