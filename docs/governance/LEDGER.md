@@ -3340,3 +3340,15 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - No authenticated production admin/creator E2E, no Godmode negative/positive route browser tests, no route-by-route visual/responsive matrix, no management-action persistence read-back and no complete tenant-isolation test.
 - No full audit of all admin mutations or Zod/API crash boundaries is complete.
 - Phase 2 source commits remain local and have not been pushed or deployed. Do not describe Phase 2 as shipped or production-verified.
+
+## 2026-12-28 — DEG-LIVE-3A — First-Party Media Sovereignty and Ads boundary
+
+- **Disposition:** Stage 3A documentation and contract reconciliation complete. No runtime implementation or deployment is claimed.
+- **Baseline:** Persistent existing checkout /vercel/degametv, branch main, clean pre-change HEAD 15afe87241904e04fdac4bf4c11f59910e6e4785.
+- **Artifacts:** ADR-026; docs/architecture/DEGAME-LIVE-3A-CONTRACT-RECONCILIATION.md; docs/product/DEGAME-ADS.md; ADR register and STATE/QUEUE/NAV_MAP updates.
+- **Read-only live evidence:** Confirmed live_broadcast_sessions.lifecycle_state CHECK values; exact stream_status enum labels (scheduled, live, ended, cancelled); exact broadcast_lifecycle_status labels; FK relationships; transition guard and updated-at triggers; relevant live/session/ticket RPC inventory. No SQL mutation was issued.
+- **Contract evidence:** Inspected current src/lib/live/ports.ts signatures for ingest, SFU, signaling tokens, relay credentials, transcoding, recording, simulcast, CDN signing, DRM and playback. Recorded gaps in session-wide ingest/token/playback/relay revocation and idempotency.
+- **Architecture:** DeGame Native is the primary engine. LiveKit, mediasoup, Cloudflare Stream, Mux and other media providers are optional secondary adapters. Active sessions are pinned; failover to a secondary is for new sessions unless an explicit tested migration protocol exists.
+- **Ads:** DeGame Ads recorded as a first-party provider-independent product; external ad networks are not mandatory dependencies or the source of truth for campaign, inventory, delivery or attribution.
+- **Safety:** No production DDL or data writes; no media or Cloudflare deployment; no provider binding changes; Paystack remains disabled; public live email routing remains disabled; Public LIVE remains NO-GO.
+- **Verification:** git diff --cached --check passed; documentation consistency review passed; committed locally on main as 4df462c94d5a0f136b228d78aba1a70e2e01c4f6. Working tree clean after commit.

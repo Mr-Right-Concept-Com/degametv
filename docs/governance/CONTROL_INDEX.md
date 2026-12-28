@@ -183,3 +183,9 @@ The accepted capability research and build requirements are recorded in [KICK_TW
 ## Current architecture decisions — 2026-12-26
 
 - Domain portability and sender identity: [DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md](DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md). This is the single runtime-domain contract for web, auth, email, assets, DNS/TLS, aliases, provider replacement and domain retirement.
+
+## First-Party Media Sovereignty + DeGame Ads — 2026-12-28
+- Read ADR-026: ../architecture/ADR-026-FIRST-PARTY-MEDIA-SOVEREIGNTY.md. This is the permanent decision: DeGame Native is primary; all third-party media providers are optional secondary adapters.
+- Read Stage 3A contract reconciliation: ../architecture/DEGAME-LIVE-3A-CONTRACT-RECONCILIATION.md for canonical session/stream state, legacy enum projection, RPC ownership, current port contracts, takedown/failover and Phase 3A–3I roadmap.
+- Read DeGame Ads boundary: ../product/DEGAME-ADS.md for the first-party advertising product and its provider independence.
+- The Phase 3 queue in QUEUE.md marks 3A documentation complete and 3B Native Signaling & SFU as next. No production DDL/deployment is authorized by these documents.

@@ -1081,3 +1081,10 @@ The TanStack file-route tree now registers these admin modules and the sidebar e
 `/admin` now owns the persistent `AdminRouteShell`; child page `AdminLayout` wrappers only set shared header metadata while inside that shell. `/admin/godmode` is a separate super-admin-only route and the server Edge Function independently enforces super-admin access. `/admin/settings/payment-gateways` redirects to `/admin/providers`. The legacy `/admin/settings/email` route remains the detailed DeGame-owned email template management surface linked from Provider Control Plane.
 
 **Important:** route registration and static build do not prove that each route's real data queries, feature flags, tenant isolation or management actions work. Platform-admin-wide dashboard data remains blocked by current RLS boundaries on some underlying tables; see the 2026-12-28 Phase 2 entry in `STATE.md` and `LEDGER.md`.
+
+## 2026-12-28 — First-Party Media Sovereignty + DeGame Ads
+- Permanent media architecture decision: docs/architecture/ADR-026-FIRST-PARTY-MEDIA-SOVEREIGNTY.md.
+- Stage 3A canonical DB state mapping, exact enum projection, RPC ownership, port mapping, takedown/failover contract and 3A–3I roadmap: docs/architecture/DEGAME-LIVE-3A-CONTRACT-RECONCILIATION.md.
+- DeGame Ads first-party product/module boundary and provider-independence rule: docs/product/DEGAME-ADS.md.
+- Decision index: docs/governance/ADR_REGISTER.md (ADR-026).
+- Phase execution queue: docs/governance/QUEUE.md (3A complete; 3B next).

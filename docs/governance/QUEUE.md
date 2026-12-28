@@ -516,3 +516,36 @@ Continue in the existing `main` checkout. Do not create a clone, branch or PR. D
 6. **Release:** after all slices have exact-commit T1/T2/T3/T4/T5 evidence, run typecheck, ESLint on every changed file, build, relevant E2E; commit docs; push `main`; confirm Cloudflare `degame-site` auto-build SUCCESS. Keep `supabase/.temp/` untracked.
 
 **Explicit hold:** no production DDL, migration application/history repair, broad grants, RLS weakening, Paystack activation, public live email routing activation, Vercel production deployment or unverified Cloudflare push.
+
+## 2026-12-28 — Phase 3 First-Party Media Sovereignty queue
+
+### 3A — Architecture & Contract Reconciliation (DOCUMENTATION GATE COMPLETE)
+- [x] Permanent ADR-026: DeGame Native primary; external media vendors optional secondary only.
+- [x] Reconcile live_broadcast_sessions canonical media lifecycle with live_streams compatibility/discovery/screening/ticket record using read-only live schema evidence.
+- [x] Record exact legacy enum labels and canonical-to-legacy projection, including lossy mappings and hidden discovery states.
+- [x] Map all current src/lib/live/ports.ts capabilities to DeGame Native and optional secondary adapters; document contract gaps.
+- [x] Define ordered Admin emergency takedown and session-aware failover policy.
+- [x] Record DeGame Ads as first-party, provider-independent product boundary.
+- [x] Record Phase 3A–3I roadmap.
+- **Guardrail:** No production DDL, live data writes, provider binding mutation, media deployment, public LIVE activation or external provider lock-in.
+
+### 3B — Native Signaling & SFU (NEXT)
+- [ ] Design DeGame Signaling token lifecycle, session/participant revocation and attestation contract.
+- [ ] Design Native SFU room/participant/track control, node identity, health and cluster scheduling behind existing ports.
+- [ ] Define media-node trust boundary and service-to-service auth; no Supabase service-role key on media nodes.
+- [ ] Add deterministic unit/contract tests and private-room integration test plan before implementation.
+
+### 3C–3I — Native media delivery and certification
+- [ ] 3C Native Ingest: browser/mobile WebRTC, WHIP, RTMP/RTMPS, reconnect and session-wide ingest revoke.
+- [ ] 3D Native Transcoding, Recording & Playback: rendition pipeline, replay lifecycle, HLS/LL-HLS/WebRTC, signer/DRM and revocation.
+- [ ] 3E Creator Broadcasting Studio: preflight, preview, go-live, health, guests, moderation and replay controls.
+- [ ] 3F Viewer Experience: discovery/watch, chat, gifts, memberships, tickets, entitlement and quality adaptation.
+- [ ] 3G Multi-node and geographic distribution: placement, capacity, node drain, resilience and load/soak.
+- [ ] 3H Security and emergency controls: idempotent takedown, all-grant revocation, abuse, audit and incident drills.
+- [ ] 3I Production certification: device/browser/OBS matrix, concurrency, bandwidth, SLO, cost, security and explicit staged-release approval.
+
+### DeGame Ads — first-party product (architecture recorded; implementation queued separately)
+- [ ] Define advertiser/campaign/inventory contracts and integrate existing identity, payment, wallet, ledger and settlement capabilities.
+- [ ] Design provider-independent Ad Decision Engine, Advertiser Studio and measurement/attribution pipeline.
+- [ ] Implement creator monetisation attribution and policy controls before paid delivery.
+- [ ] Add Live, Video, Feed, Display, Sponsorship and Marketplace placements in staged releases.

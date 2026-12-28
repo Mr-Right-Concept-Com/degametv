@@ -1,4 +1,4 @@
-# DeGame Live — First-Party Media Plane Contract
+> **Architecture authority (2026-12-28):** ADR-026 and the Stage 3A contract reconciliation supersede any earlier suggestion that LiveKit is the initial/default SFU. DeGame Native is primary; LiveKit and all other external media platforms are optional secondary adapters only. See ADR-026-FIRST-PARTY-MEDIA-SOVEREIGNTY.md and DEGAME-LIVE-3A-CONTRACT-RECONCILIATION.md.\n\n# DeGame Live — First-Party Media Plane Contract
 
 ## Ownership and trust boundaries
 
