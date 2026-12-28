@@ -30,3 +30,5 @@ services/.env.live
 .wrangler/
 test-results/
 playwright-report/
+
+supabase/.temp/

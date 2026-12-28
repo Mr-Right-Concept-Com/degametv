@@ -5,16 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { supabase } from '@/integrations/supabase/client';
-import type { Tables } from '@/integrations/supabase/types';
 import { 
   Users, DollarSign, Activity, TrendingUp, Film, Loader2, Ticket, Upload
 } from 'lucide-react';
 import { Link } from "@/lib/routing/router-compat";
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { supabase } from '@/integrations/supabase/client';
 
-type RecentTicket = Pick<Tables<'screening_tickets'>, 'id' | 'email' | 'price' | 'currency' | 'payment_status'> & { screening: { title: string } | null };
-type RecentSubmission = Pick<Tables<'filmmaker_submissions'>, 'id' | 'project_title' | 'submitter_name' | 'status' | 'created_at'>;
+type RecentTicket = { id: string; email: string | null; price: number | null; currency: string | null; payment_status: string | null; screening: { title: string } | null };
+type RecentSubmission = { id: string; project_title: string; submitter_name: string; status: string; created_at: string };
 type DashboardMetrics = { revenueByCurrency: Record<string, number> | null; totalTickets: number | null; totalScreenings: number | null; completedTickets: number | null };
 const formatMoney = (amount: number, currency: string) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount); } catch { return currency + ' ' + amount.toLocaleString(); } };
 
@@ -27,46 +26,20 @@ export default function AdminDashboard() {
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
 
   const fetchDashboard = useCallback(async () => {
-    setLoading(true);
-    setLoadErrors([]);
-    const issues: string[] = [];
+    setLoading(true); setLoadErrors([]);
     try {
-      const [ticketsRes, screeningsRes, recentTicketsRes, submissionsRes] = await Promise.all([
-        supabase.from('screening_tickets').select('price, currency, payment_status'),
-        supabase.from('screenings').select('id', { count: 'exact', head: true }),
-        supabase.from('screening_tickets').select('*, screening:screenings(title)').order('created_at', { ascending: false }).limit(5),
-        supabase.from('filmmaker_submissions').select('*').order('created_at', { ascending: false }).limit(5),
-      ]);
-      if (ticketsRes.error) {
-        issues.push('Ticket sales');
-        setMetrics(current => ({ ...current, revenueByCurrency: null, totalTickets: null, completedTickets: null }));
-      } else {
-        const tickets = ticketsRes.data ?? [];
-        const completed = tickets.filter(t => t.payment_status === 'completed');
-        const revenueByCurrency = completed.reduce((totals, ticket) => {
-          const currency = String(ticket.currency ?? '').toUpperCase();
-          if (/^[A-Z]{3}$/.test(currency)) totals[currency] = (totals[currency] ?? 0) + (Number(ticket.price) || 0);
-          return totals;
-        }, {} as Record<string, number>);
-        setMetrics(current => ({ ...current, revenueByCurrency, totalTickets: tickets.length, completedTickets: completed.length }));
-      }
-      if (screeningsRes.error) { issues.push('Screenings'); setMetrics(current => ({ ...current, totalScreenings: null })); }
-      else setMetrics(current => ({ ...current, totalScreenings: screeningsRes.count ?? 0 }));
-      if (recentTicketsRes.error) { issues.push('Recent tickets'); setRecentTickets([]); }
-      else setRecentTickets((recentTicketsRes.data ?? []) as RecentTicket[]);
-      if (submissionsRes.error) { issues.push('Recent submissions'); setRecentSubmissions([]); }
-      else setRecentSubmissions((submissionsRes.data ?? []) as RecentSubmission[]);
+      const { data, error } = await supabase.functions.invoke('admin-analytics-overview', { body: { range: '30d' } });
+      if (error) throw error;
+      const dashboard = data?.dashboard;
+      if (!dashboard) throw new Error('The analytics service returned an incomplete dashboard contract.');
+      setMetrics({ revenueByCurrency: dashboard.revenueByCurrency ?? {}, totalTickets: dashboard.totalTickets ?? 0, totalScreenings: dashboard.totalScreenings ?? 0, completedTickets: dashboard.completedTickets ?? 0 });
+      setRecentTickets((dashboard.recentTickets ?? []) as RecentTicket[]);
+      setRecentSubmissions((dashboard.recentSubmissions ?? []) as RecentSubmission[]);
     } catch (err) {
-      console.error('admin_dashboard_load_failed', err);
-      issues.push('Dashboard data');
-      setMetrics({ revenueByCurrency: null, totalTickets: null, totalScreenings: null, completedTickets: null });
-      setRecentTickets([]);
-      setRecentSubmissions([]);
-    } finally {
-      setLoadErrors(issues);
-      setLoading(false);
-    }
-  }, []);
+      console.error('admin_dashboard_load_failed', err); setLoadErrors(['Dashboard data']);
+      setMetrics({ revenueByCurrency: null, totalTickets: null, totalScreenings: null, completedTickets: null }); setRecentTickets([]); setRecentSubmissions([]);
+    } finally { setLoading(false); }
+  }, []);;
   useEffect(() => { void fetchDashboard(); }, [fetchDashboard]);
 
   const revenueLabel = metrics.revenueByCurrency === null ? 'Unavailable' : Object.entries(metrics.revenueByCurrency).sort(([a], [b]) => a.localeCompare(b)).map(([currency, amount]) => formatMoney(amount, currency)).join(' · ') || '—';

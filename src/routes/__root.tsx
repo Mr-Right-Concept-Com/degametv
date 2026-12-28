@@ -52,7 +52,9 @@ function RootComponent() {
     <RootDocument>
       <AppProviders>
         <ReleaseDomainRouter />
-        {isStudio || isStandalone ? <Outlet /> : <MainLayout persistent><Outlet /></MainLayout>}
+        <MainLayout persistent chromeVisible={!isStudio && !isStandalone} showFooter={!isStandalone && !isStudio}>
+          <Outlet />
+        </MainLayout>
       </AppProviders>
     </RootDocument>
   );
