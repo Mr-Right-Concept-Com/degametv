@@ -2893,3 +2893,29 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 - Public LIVE remains NO-GO; Paystack remains disabled. No Cloudflare deployment, Supabase Edge Function deployment, customer email, payment or payout occurred.
 
 **Domain portability decision:** the canonical web hostname and mail sender domain are separate runtime bindings. The domain-portability contract is in `DOMAIN_PORTABILITY_AND_SENDER_IDENTITY.md`; one Admin control plane must manage web/auth/email/assets capabilities, DNS/TLS verification, aliases, activation, rollback and retirement. Provider keys remain in Vault and provider selection remains adapter/registry based. Switching a verified domain must not require a rebuild.
+
+## Phase 1 close + Phase 2 execution checkpoint — 2026-12-28
+
+### Phase 1 release confirmation
+- Phase 1 source HEAD: `cae1657c0eb2b503a6ee1deb9da5d84a9ea65076`.
+- Cloudflare `degame-site` build `e70dc411-f8c2-4d9b-b2f6-567f5c633a2f` reached `status=stopped`, `build_outcome=success` for that exact commit on `main`.
+
+### Phase 2 implemented source slices (local main, not pushed)
+- Registered admin routes for Provider Control Plane, Live Management, OTT & Content, Marketplace, Monetization, Developer Platform, XR, Ticketing, Analytics and Creator Management; regenerated `src/routeTree.gen.ts`.
+- Rebuilt admin sidebar sections to expose the registered modules and route all provider management navigation through `/admin/providers`. Legacy payment-gateway route redirects to the control plane. Email template operations remain available from the control plane; Godmode is linked as a separate privileged surface.
+- Godmode UI route now requires `super_admin`; the existing `admin-godmode` Edge Function independently enforces the same role. Provider registry was removed from Godmode and consolidated in Provider Control Plane.
+- Added persistent AdminRouteShell at the `/admin` route parent. Existing page-level `AdminLayout` wrappers now reuse the persistent shell and update the shared header rather than remounting sidebar/navigation on every admin route.
+- Admin and Godmode access checks now use TanStack Query cache keys with bounded 30-second staleness; role lookup failures fail closed. Existing RLS remains authoritative.
+- Local verification after these source changes: `npm run typecheck` PASS; ESLint on all 20 changed source files PASS; `npm run build` PASS (build emits existing chunk-size and upstream module-directive warnings). Public E2E against the deployed Phase 1 site: `tests/e2e/premiere-week.spec.ts` 7/7 PASS. The first local Playwright attempt correctly stopped because no real local Supabase credentials were configured; no fake credentials were supplied.
+
+### Live Supabase read-only evidence
+- Canonical project `dxijsbbdtwtbwdaajiyn` reported `ACTIVE_HEALTHY` (PostgreSQL 17.6).
+- Read-only aggregate counts at inspection: profiles 8; screening tickets 12 (9 completed); screenings 10; filmmaker submissions 6; audit logs 2.
+- RLS is enabled on the inspected `user_roles`, `audit_logs`, `screening_tickets`, `screenings`, `filmmaker_submissions`, `content`, `tickets`, `payments` and `service_provider_bindings` tables. `FORCE ROW LEVEL SECURITY` is not enabled on those inspected tables. `service_provider_bindings` has no direct table policies and must continue through service-role-backed Edge Function controls. `audit_logs` SELECT is super-admin-only; inserts are system/service controlled.
+- Important unresolved permission/data issue: current Admin Dashboard performs direct browser reads from `screening_tickets`, `screenings` and `filmmaker_submissions`; current policies do not provide platform-admin-wide access to every one of these datasets (ticket aggregate SELECT is super-admin-only). A platform admin can therefore receive incomplete or row-filtered KPI values. This requires a reviewed tenant-scoped backend read contract and migration/RLS reconciliation; no policy was weakened and no production DDL was applied.
+
+### Release boundary and remaining Phase 2 gates
+- Phase 2 commits are local on `main` (23 commits ahead at checkpoint); not pushed or deployed. `supabase/.temp/` remains untracked.
+- No authenticated admin/creator E2E was run: no production test credentials were injected or exposed. Public E2E above validates the already-deployed Phase 1 site, not these unpushed Phase 2 changes.
+- Remaining before Phase 2 release: tenant-scoped admin data/action audit; backend-mediated dashboard metrics and management actions where RLS currently denies platform-wide reads; audit every admin mutation for UUID addressing, server-side authorization and append-only audit evidence; route/page runtime tests using authorized production identities; broader public/creator/admin navigation and Zod/API failure-path verification.
+- No production schema, migration history, RLS policy, grant, payment setting or email-routing setting was changed. Paystack and public live email routing remain disabled. No Vercel production deployment occurred.
