@@ -1060,3 +1060,24 @@ Read-only Supabase Edge Function inventory for canonical project `dxijsbbdtwtbwd
 - Existing admin route `/admin/settings/email` now hosts five tabs: Email Templates, Template Designer, Template Assignment, Email Provider Settings and Delivery Monitoring. No new public navigation route was added.
 - Auth and transactional events share `email_event_assignments`; `auth-email-hook` and platform dispatch both render through the DeGame-owned template registry before provider delivery.
 - Provider controls remain behind the existing Admin Provider Registry/Vault surface. Live email remains disabled pending Auth Hook secret/configuration, healthy Resend credential and end-to-end certification.
+
+## Admin route-tree update — 2026-12-28 (source registration; runtime not certified)
+
+The TanStack file-route tree now registers these admin modules and the sidebar exposes them:
+
+| Route | Page component | Access gate | Evidence / limitation |
+|---|---|---|---|
+| `/admin/providers` | `src/pages/admin/ProviderControlPlane.tsx` | platform admin + `admin.providers` feature gate | Unified capability tabs; links to DeGame email-template administration and super-admin Godmode. Not browser-tested with an authenticated admin. |
+| `/admin/live` | `src/pages/admin/live/StreamManagement.tsx` | platform admin + `admin.live` | Route registered; runtime/data actions not yet certified. |
+| `/admin/ott` | `src/pages/admin/ott/ContentManagement.tsx` | platform admin + `admin.content_management` | Route registered; runtime/data actions not yet certified. |
+| `/admin/marketplace` | `src/pages/admin/marketplace/MarketplaceManagement.tsx` | platform admin + `admin.marketplace` | Route registered; runtime/data actions not yet certified. |
+| `/admin/monetization` | `src/pages/admin/monetization/BillingManagement.tsx` | platform admin + `admin.finance` | Route registered; runtime/data actions not yet certified. |
+| `/admin/developer` | `src/pages/admin/developer/DeveloperPlatform.tsx` | platform admin + `admin.developer` | Route registered; runtime/data actions not yet certified. |
+| `/admin/xr` | `src/pages/admin/xr/XRManagement.tsx` | platform admin + `admin.xr` | Route registered; runtime/data actions not yet certified. |
+| `/admin/ticketing` | `src/pages/admin/ticketing/TicketManagement.tsx` | platform admin + `admin.content_management` | Route registered; `/admin/tickets` remains the existing ticket route. |
+| `/admin/analytics` | `src/pages/admin/analytics/AnalyticsDashboard.tsx` | platform admin + `admin.analytics` | Existing analytics page reused; production role/data runtime still needs verification. |
+| `/admin/creators` | `src/pages/admin/filmmaker/FilmmakerPortal.tsx` | platform admin + `admin.verification` | Creator/filmmaker management portal reused; full lifecycle actions not certified. |
+
+`/admin` now owns the persistent `AdminRouteShell`; child page `AdminLayout` wrappers only set shared header metadata while inside that shell. `/admin/godmode` is a separate super-admin-only route and the server Edge Function independently enforces super-admin access. `/admin/settings/payment-gateways` redirects to `/admin/providers`. The legacy `/admin/settings/email` route remains the detailed DeGame-owned email template management surface linked from Provider Control Plane.
+
+**Important:** route registration and static build do not prove that each route's real data queries, feature flags, tenant isolation or management actions work. Platform-admin-wide dashboard data remains blocked by current RLS boundaries on some underlying tables; see the 2026-12-28 Phase 2 entry in `STATE.md` and `LEDGER.md`.
