@@ -503,3 +503,16 @@ See `docs/operations/DEGAME_SINGLE_EMAIL_PROVIDER.md` for exact manual values an
 
 ### Repository operating rule
 Continue in the existing `main` checkout. Do not create a clone, branch or PR. Do not push remote history as a prerequisite; local main currently contains 61 commits beyond the last fetched origin reference. Keep one-file-per-commit discipline.
+
+## Phase 2 continuation queue — 2026-12-28
+
+**Current disposition: PARTIALLY IMPLEMENTED; not release-ready and not pushed.** The local `main` contains the Phase 2 admin route/navigation and persistent-shell slices. Phase 1 Cloudflare build is confirmed successful.
+
+1. **P0 — Admin data authorization contract:** replace direct browser-wide KPI reads that are constrained by super-admin-only RLS with a server-side, authenticated, tenant-scoped dashboard read contract. Preserve current RLS; do not grant broader table access or FORCE-RLS changes without migration-drift reconciliation and explicit review.
+2. **P0 — Admin action inventory:** audit every approve/disable/update/refund/moderate/role-change action for UUID resource IDs, server-side role + tenant authorization, idempotency, persistence read-back and append-only audit evidence. Keep Godmode `super_admin` only; ordinary platform-admin permissions remain least-privilege.
+3. **P1 — Provider Control Plane:** verify runtime provider capability switching, Vault-backed secret handling and provider health through existing Edge Function contracts; no provider activation or Paystack enablement.
+4. **P1 — Navigation/runtime:** add read-only admin route-tree and persistent-shell browser coverage; verify public/creator/admin routes and Zod/API error boundaries against canonical production services with authorized identities only.
+5. **P1 — Full route recovery:** continue route-by-route checks for real data, empty/error states, missing imports and dead actions; do not mark a route verified from route registration or build success alone.
+6. **Release:** after all slices have exact-commit T1/T2/T3/T4/T5 evidence, run typecheck, ESLint on every changed file, build, relevant E2E; commit docs; push `main`; confirm Cloudflare `degame-site` auto-build SUCCESS. Keep `supabase/.temp/` untracked.
+
+**Explicit hold:** no production DDL, migration application/history repair, broad grants, RLS weakening, Paystack activation, public live email routing activation, Vercel production deployment or unverified Cloudflare push.
