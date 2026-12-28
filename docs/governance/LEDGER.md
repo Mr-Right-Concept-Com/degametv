@@ -3321,7 +3321,7 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - Updated `AdminSidebar` to surface the modules and consolidate provider navigation. `/admin/settings/payment-gateways` now redirects to `/admin/providers`. Provider Control Plane exposes payment/email provider capability panels and links to DeGame-owned email-template administration and separately privileged Godmode.
 - Godmode frontend route now uses a super-admin-only, cached, fail-closed guard. Existing `admin-godmode` Edge Function source independently verifies `super_admin`; its role and audit controls were inspected, not modified. Provider Registry tab was removed from Godmode.
 - Admin route parent now owns a persistent `AdminRouteShell`; page-level `AdminLayout` calls update shared header metadata and no longer remount sidebar/header on admin child transitions. Admin and Godmode role lookups are cached with 30-second staleness.
-- Exact source HEAD at this checkpoint: `69ea5f2c` (local `main`, 25 commits ahead of origin after documentation updates; confirm full SHA with `git rev-parse HEAD` before any future release). `supabase/.temp/` remains untracked.
+- Exact implementation HEAD before the governance append commits: `5f797fa105b9d75de3ea7d0ae2b6a62ae7f53446` (23 commits ahead of origin). The subsequent STATE, QUEUE, LEDGER and NAV_MAP evidence commits are recorded in Git history; current release SHA must be read with `git rev-parse HEAD`. `supabase/.temp/` remains untracked.
 
 ### T1 verification
 - `npm run typecheck`: PASS (exit 0).
