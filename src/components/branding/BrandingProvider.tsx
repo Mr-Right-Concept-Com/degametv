@@ -94,6 +94,10 @@ function parseBranding(value: unknown): PlatformBranding {
   const configuredLogoUrl = safeAssetUrl(value.logoUrl, defaults.logoUrl);
   const configuredFaviconUrl = safeAssetUrl(value.faviconUrl, defaults.faviconUrl);
   const configuredPwaIconUrl = safeAssetUrl(value.pwaIconUrl, defaults.pwaIconUrl);
+  const configuredLogoLightUrl = safeAssetUrl(value.logoLightUrl, defaults.logoLightUrl);
+  const configuredMarkUrl = safeAssetUrl(value.markUrl, defaults.markUrl);
+  const configuredMarkLightUrl = safeAssetUrl(value.markLightUrl, defaults.markLightUrl);
+  const configuredSocialImageUrl = safeAssetUrl(value.socialImageUrl, defaults.socialImageUrl);
 
   return {
     // Normalize the legacy platform label while preserving custom white-label names.
@@ -112,12 +116,12 @@ function parseBranding(value: unknown): PlatformBranding {
     customDomain,
     supportEmail,
     logoUrl: /degametv/i.test(configuredLogoUrl) ? defaults.logoUrl : configuredLogoUrl,
-    logoLightUrl: safeAssetUrl(value.logoLightUrl, defaults.logoLightUrl),
-    markUrl: safeAssetUrl(value.markUrl, defaults.markUrl),
-    markLightUrl: safeAssetUrl(value.markLightUrl, defaults.markLightUrl),
+    logoLightUrl: /degametv/i.test(configuredLogoLightUrl) ? defaults.logoLightUrl : configuredLogoLightUrl,
+    markUrl: /degametv/i.test(configuredMarkUrl) || configuredMarkUrl === '/brand/platform-icon.svg' ? defaults.markUrl : configuredMarkUrl,
+    markLightUrl: /degametv/i.test(configuredMarkLightUrl) ? defaults.markLightUrl : configuredMarkLightUrl,
     faviconUrl: /degametv/i.test(configuredFaviconUrl) || configuredFaviconUrl === '/brand/platform-icon.svg' ? defaults.faviconUrl : configuredFaviconUrl,
     pwaIconUrl: /degametv/i.test(configuredPwaIconUrl) || configuredPwaIconUrl === '/brand/platform-icon.svg' ? defaults.pwaIconUrl : configuredPwaIconUrl,
-    socialImageUrl: safeAssetUrl(value.socialImageUrl, defaults.socialImageUrl),
+    socialImageUrl: /degametv/i.test(configuredSocialImageUrl) ? defaults.socialImageUrl : configuredSocialImageUrl,
   };
 }
 
