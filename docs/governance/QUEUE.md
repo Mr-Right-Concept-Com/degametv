@@ -644,3 +644,31 @@ This is a documentation/product-scope decision only. It does not authorise produ
 
 ### Required implementation work item — Universal Scheduling & Event-to-Live
 Add/maintain a dedicated queue item that maps the canonical scheduling, countdown, event/live transition, ticket entitlement and replay/VOD journey to existing code and schema. First inventory current schedule/event/live/ticket/entitlement/media contracts and legacy identifiers; do not create duplicate systems. Then implement the smallest coherent vertical slices with failure-path E2E and T1/T2 evidence, followed by the applicable broader gates. Keep status NOT STARTED until source inspection establishes the current state; do not claim completion from this documentation update.
+
+
+## FOUNDER BRAND DIRECTION — DeGame Brand System v1.0 (2026-12-29)
+
+The founder supplied DeGame Brand Guidelines v1.0 (Draft for Approval), logo pack, social-square pack and four landscape/portrait logo-intro videos. The canonical brand line is **Entertainment Without Boundaries.** DeGame is a Content & Entertainment Platform, not a filmmakers' platform. The promise is **Create. Share. Discover. Experience. Earn.**
+
+### Visual identity
+- Midnight Black `#080808`, Charcoal `#171717`, Pure White `#FFFFFF`, Soft Grey `#A1A1AA`, Marquee Gold `#FFB400`, Live Red `#ED1C18`.
+- Gold is the primary action/highlight colour. Live Red is reserved for LIVE status, the logo dot outline and recording states; it is not a general primary action or brand fill.
+- Poppins is the recommended display/body family. Use the supplied custom wordmark unchanged; never recreate it with a font.
+- Use supplied wordmark on headers, supplied `de` mark for compact/icon surfaces. Never show both together in one lockup. No stretching, recolouring, rotation, cropping, shadow or redraw.
+- Brand divisions use DeGame + one word (DeGame Live, Cinema, Studio, Discover, Community, Events, Business); no separate division logos.
+
+### Whole-platform application
+Branding applies to public pages, navigation, authentication, onboarding, viewer/creator dashboards, Creator Studio, Pages, Live, Events and scheduled countdowns, Cinema, Discover, ticketing/checkout, My Seats, wallet, Inbox, community, Admin/Admin Vault, email/notifications, SEO/Open Graph, error/loading/empty states, mobile and PWA/native experiences.
+
+### Central configurable Brand System
+The versioned `platform_branding_registry` is the single source of truth. Authorised platform administrators change platform name, tagline, logos (dark/light wordmark and mark), favicon, PWA icon, social image, primary/accent/live/background/surface/text/muted colours, display/body fonts, support identity and host metadata through Admin. Updates are capability-gated, version-checked and audited; supported runtime changes propagate without rebuilding. Tenant profiles inherit DeGame unless explicitly overridden. Asset URLs must resolve before publishing; URL fields do not upload files. DNS/TLS and provider routing remain separate controls.
+
+### Source status and release boundary
+- Official SVG wordmark/mark/favicon/app-icon assets are mirrored in `public/brand/`.
+- Web CSS, Tailwind, runtime BrandingProvider, Admin Brand Profiles, PWA manifest and manifest endpoint have source updates to align with the supplied identity.
+- Expo/native palette defaults have been aligned to the same core palette.
+- Runtime database configuration, capability-backed admin CRUD, all-surface visual QA, native runtime loading, production deployment and installed-PWA refresh are not certified by these source commits. Reconcile the existing branding capability migration and live registry before claiming production readiness. Do not apply DDL or deploy as part of this documentation decision.
+- The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
+
+### BRAND-001 — Platform-wide DeGame identity rollout
+Source foundation: COMMITTED. Remaining: verify live registry/capability migration status, add/verify approved brand assets on all public/authenticated surfaces, reconcile all legacy palette/logo literals, verify web/PWA/Expo/native and email/media surfaces, run visual/accessibility checks. Do not mark COMPLETE until runtime admin edits and multi-surface evidence pass.
