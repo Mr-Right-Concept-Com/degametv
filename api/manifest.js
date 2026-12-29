@@ -11,7 +11,10 @@ const genericManifest = {
   orientation: "any",
   start_url: "/",
   scope: "/",
-  icons: [{ src: "/brand/degame-app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+  icons: [
+    { src: "/brand/degame-app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+    { src: "/brand/degame-app-icon-square.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
+  ],
 };
 
 function safeText(value, fallback, maxLength) {
@@ -63,7 +66,10 @@ export default async function handler(req, res) {
       description: tagline,
       theme_color: safeColor(String(config.primaryColor || "").toLowerCase() === "#ed1c18" ? genericManifest.theme_color : config.primaryColor, genericManifest.theme_color),
       background_color: safeColor(config.backgroundColor, genericManifest.background_color),
-      icons: [{ src: icon, sizes: "any", type, purpose: "any maskable" }],
+      icons: [
+        { src: icon, sizes: "any", type, purpose: "any" },
+        { src: icon === genericManifest.icons[0].src ? genericManifest.icons[1].src : icon, sizes: "any", type, purpose: "maskable" },
+      ],
     };
     return res.status(200).end(JSON.stringify(manifest));
   } catch {
