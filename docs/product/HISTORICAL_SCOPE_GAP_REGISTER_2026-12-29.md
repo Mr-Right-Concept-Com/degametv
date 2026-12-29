@@ -1,0 +1,139 @@
+# DeGame Historical Scope Gap Register — 2026-12-29
+
+**Purpose:** Second-pass reconciliation of the founder's accumulated DeGame requirements against the new Founder Scope Reconciliation and the existing canonical product/architecture documents. This register prevents older accepted requirements from being lost merely because they were not repeated in the latest conversation.  
+**Status:** CONTROL-DOCUMENT RECONCILIATION ONLY. No implementation or production mutation is claimed.
+
+## 1. Source documents that remain binding
+
+The 2026-12-29 founder scope is an overlay, not a replacement for these already-existing specifications. They must be read together at implementation start:
+
+- `docs/product/MASTER_PRODUCT_SPEC.md` — canonical product definition, personas, navigation, Premiere Night, checkout, ticket/entitlement, onboarding/KYC/KYB, creation, live, channels, discovery, monetisation, external integrations, AI governance, Admin, providers, privacy/security, notifications, mobile and acceptance.
+- `docs/product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md` — exact route/screen baseline, 17-screen matrix, 22-journey summary, database/migration/provider/mobile inventory, historical blockers and stage order.
+- `docs/product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md` — canonical founder constraints, Expo/mobile, Pages, badges, milestones, progression, referrals, data/migration and verification.
+- `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md` and `DEGAME_17_SCREEN_ROUTE_AUDIT.md` — screen-level UX and source/route acceptance.
+- `docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md` and `docs/obi22-tracker.md` — Obi journey and execution traceability; a discrepancy is recorded in section 3 below.
+- `docs/product/ARCHITECTURE_DOMAIN_CONTRACTS.md`, `FRONTEND_BACKEND_BRIDGE.md`, `PROVIDER_FABRIC_CONTRACT.md`, `docs/architecture/DEGAME_UNIVERSAL_PROVIDER_FABRIC.md`, `GLOBAL_OWNERSHIP_AND_RUNTIME_CONTROL.md` — domain ownership, independent hosting, API bridge, provider/runtime governance and security.
+- `docs/product/DESIGN_SYSTEM_PREMIERE_NIGHT.md` — existing design authority. New modular/bento direction must extend this, not replace its core experience principles.
+- `docs/product/CREATION_FLOW_UNIFICATION.md` and `docs/architecture/ELORAE_CAPABILITY_RECONCILIATION.md` — shared creation and Elorae extraction boundaries.
+- `docs/product/DEGAME_LIVE_PLATFORM_BUILD_SPEC.md`, `UNIFIED_LIVE_ENTERTAINMENT_CONTRACT.md`, `KICK_TWITCH_CAPABILITY_RECONCILIATION.md`, `LIVE_DESTINATION_PLATFORM_COVERAGE.md`, `SCHEDULED_EVENTS_PREORDERS_PRIVATE_SCREENINGS_AND_FAN_GIFTS.md` — live, simulcast, destination integrations, events, ticketing, private screenings, fan support, replay, playback and financial rules.
+- `docs/product/DEGAME-ADS.md` and `docs/architecture/ADR-026-FIRST-PARTY-MEDIA-SOVEREIGNTY.md` — first-party ad business boundary and sovereign media architecture.
+- `docs/architecture/ADR-019-HOSTING-PORTABILITY-AND-SUPABASE-IDENTITY.md`, `ADR-026`, `DEGAME-LIVE-3A-CONTRACT-RECONCILIATION.md`, `DEGAME-LIVE-3B-NATIVE-SFU.md`, `DEGAME-LIVE-MEDIA-PLANE.md` — accepted architecture and media lifecycle contracts.
+
+Do not flatten these into a single newly invented schema. Read exact detailed requirements and reconcile conflicts against accepted ADRs and live source.
+
+## 2. Explicit historical requirements that must remain in the implementation backlog
+
+### A. Viewer-first entertainment and commerce
+- Guest-first discovery and purchase: users can discover, buy/claim and access an event without mandatory registration before purchase; claim/merge into an account without duplicate ticket or entitlement.
+- One canonical ticket/pass across email, event page, My Seats/wallet, PWA and native clients.
+- Full ticket lifecycle: availability, capacity, seat selection/reservation, holds, checkout, payment pending/success/failure/late success/duplicate/reversal/refund/dispute, issuance, claim, transfer where allowed, revocation, entry, expiry, replay and recovery.
+- Atomic reservation/seat confirmation and order-scoped release; server-owned guest seat holds; PII-free public occupancy; no false ticket issuance from frontend/provider redirects.
+- Event formats include premieres, cinema/screenings, scheduled live events, private screenings, invite-only guest lists, recurring shows/faith/community programming, challenges/competitions, large-scale shows, artist performances/concerts/tours and eligible creator events.
+- Pre-orders, early-bird pricing, sale windows, ticket tiers, same-day/in-progress purchase, private invitations, check-in, refunds, creator settlement holds and fan gifts/tips.
+- Content and live playback must enforce rights, territory, age, device, concurrency, entitlement, expiry, revocation and replay windows.
+- Signed playback authorisation, origin/edge validation, session leases, DRM where required, cache isolation, heartbeat and concurrency eviction are security boundaries, not just player UI.
+- One canonical viewer room and My Seats experience must aggregate all eligible ticket/entitlement products rather than reading one ticket table only.
+
+### B. Creator, business and growth infrastructure
+- KYC/KYB and creator/business application, identity evidence, legal representative/beneficial-owner requirements where applicable, secure evidence storage/quarantine, reviewer workflow, appeals, status notifications and server-authorised capability grants.
+- Progressive onboarding: establish public viewer identity first; creator/business verification and sensitive payout/tax details only when necessary.
+- Organization Pages: canonical ownership/claim/join, public storefront, shared content, events, team, roles, permissions, invitation, revocation and audit. Preserve roles and tenant boundaries.
+- Badge ecosystem: Trust, Paid and Merit; registry, eligibility/qualification, admin lifecycle, public display and evidence.
+- Four independent milestone tracks, virtual achievements and physical plaques (Bronze/Silver/Gold/Diamond), with fulfilment and audit.
+- Creator → Affiliate → Partner progression, eligibility/tracker, reviewed fast-track applications and server-controlled entitlements.
+- Referral/affiliate growth: fan/promoter links/codes, attribution, conversion analytics, ledger credit/reversal, fraud prevention and clear disclosure.
+- Studio team operations, recurring content/events, collaborators, shared organisation operations and permission boundaries.
+- Creator dashboard, wallet/earnings, refunds, reserves, statements, payout readiness and truthful financial source attribution.
+
+### C. Live, distribution and community
+- Native-first media sovereignty per ADR-026; DeGame Native SFU/ingest/signaling/transcoding/recording/playback/TURN/media control. Provider adapters remain optional secondary/failover destinations, not the default media engine.
+- RTMP/RTMPS and supported modern browser/mobile ingest (e.g. WebRTC/WHIP) only where the deployed Native contract supports it; OBS compatibility, stream keys, credential rotation/revocation, test stream, network/device readiness, stream health and recovery.
+- Simulcast to supported destinations with creator OAuth, scoped permissions, token revocation, destination eligibility, per-destination health, partial success, retry and truthful reporting. Never claim a destination is live unless provider-confirmed.
+- Destination platform coverage includes Twitch, Kick, YouTube, TikTok, Meta, LinkedIn and X only where API, OAuth, legal/partner approval and current capability support are verified. Destination integrations do not replace DeGame's own canonical live stream.
+- One live session lifecycle, provider-pinned active sessions, deterministic failover, durable idempotent emergency takedown, replay/VOD processing, clip derivatives and settlement.
+- Live community: multi-guest/guest seats where enabled, chat, polls, reactions, reports, host/moderator DELETE/timeout controls, slow mode, access policies and moderation-safe participation.
+- Fan Blast/creator announcements, reminders, notification preferences, email/push/in-app delivery, watch parties, check-in and audience continuity where specified.
+- Music/artist performance is permitted only with rights cleared for the exact intended recording, composition, sync, performance, territory, platform and monetisation use. Music publishing and live shopping/physical product sales remain explicit out-of-scope boundaries unless a new approved scope changes them.
+
+### D. Financial, ledger and provider correctness
+- One canonical payment, wallet, immutable double-entry ledger, ticket, entitlement, payout and reconciliation foundation. Do not create parallel systems.
+- Monetary values in exact integer minor units with explicit currency exponent; no floating point. Balance each journal entry per currency; explicit FX legs/clearing; immutable posted entries; reversals/adjustments instead of edits/deletes.
+- Idempotency at business-action, payment-intent, webhook inbox and ledger levels; signed raw-body webhook verification; out-of-order events; reconciliation against provider statements.
+- Multi-party revenue splits, collaborator agreements, deterministic minor-unit rounding, tier/regional price books, multi-currency collection, reserves, settlement holds and payout lifecycle.
+- Payout dispatch must distinguish accepted/pending from settled; unknown provider outcomes require reconciliation before retry. No double payout.
+- Float, escrow and creator advances are subject to legal/safeguarding approval, not assumed available.
+- Platform ads include first-party advertiser identity/Advertiser Studio, campaigns, inventory, policy/creative review, budgets, decisioning, delivery, pacing, measurement, fraud, attribution and creator revenue statements. This is larger than simply inserting pre/mid-roll UI.
+- Provider fabric covers payment/payout, video/CDN/storage, email/SMS/push, KYC/KYB, OAuth/destination, AI, analytics, DNS/certificates and infrastructure; central capability registry/router, health, quotas, cost, failover, webhook inbox, Admin Vault and replaceable adapters.
+- Frontends/CMS and billing vendors cannot declare payment success, issue tickets, grant creator permissions or author financial truth. DeGame API owns business decisions and canonical records.
+- Marketing/CMS, viewer, Studio and Admin can be independently hosted through a versioned API bridge, with strict CORS/auth/session and realtime/event contracts; preserve Supabase Auth identity.
+
+### E. Platform-wide safety, privacy and operational controls
+- Trust & Safety report coverage includes user/account, creator, organisation, content, comment, chat, live stream/room, ticket/listing, payout and payment dispute targets.
+- Separate user reports from automated flags; rate limits, duplicate protection, target validation, evidence retention/deletion, reporter privacy, escalation, assignment, appeal history and immutable decisions.
+- AI moderation provider approval, confidence thresholds, model/rule version, human override, false-positive handling, fail-safe behavior, policy/jurisdiction controls and evidence minimisation.
+- Age assurance is not a DOB checkbox; apply legally appropriate privacy-minimising assurance and enforce at server/API/playback boundaries.
+- KYC evidence malware quarantine, object access control, retention/deletion policy, cross-user denial and reviewer-only access.
+- Tenant isolation, least privilege, RLS, explicit column grants, role separation, step-up confirmation for high-impact Admin actions, audit and break-glass controls.
+- Privacy-safe telemetry, support/incident reporting, abuse/fraud/risk, observability, provider cost/quota monitoring, restore drills, rollback/kill switches and data portability.
+- Notifications/support include email, SMS, push, in-app, preference/unsubscribe, retries, delivery audit and user-visible recovery; email provider is configurable and templates are managed in Admin rather than tied to provider.
+- Public content/SEO ownership, analytics consent, data export and account deletion/privacy workflows.
+
+### F. Native mobile and cross-device
+- Expo / React Native iOS and Android path is a first-class product target, alongside responsive web and installable PWA.
+- Audit existing Expo and legacy Flutter clients; choose and document canonical supported client strategy, migration/interoperability and deprecation plan. Do not create a competing mobile identity/data stack.
+- Cross-device continuity: account, ticket/pass, playback, drafts, creator operations, notifications, settings and session recovery.
+- Native-specific requirements: app links/deep links, push, media permissions, camera/mic, backgrounding, upload recovery, app install/update, device security and app-store readiness.
+- PWA onboarding must explain install and native app pathway without misleading users about current availability.
+
+### G. Quality and execution discipline
+- Every slice requires independent T1–T5 and PostgreSQL verification per current ADR-017/approved current protocol; actual source and live schema read-back; authenticated positive and negative tests; runtime evidence; accessibility and visual checks where UI changes.
+- Do not use external CI status as the sole acceptance authority. Preserve the repository's self-contained verification methods and the user's prohibition on mentioning external build environments as prerequisites.
+- No fake data, placeholder UI, dead buttons, optimistic false success, client-authoritative state, fabricated metrics, or feature claims unsupported by real connected capabilities.
+- Every action has loading, empty, validation, denied, error, retry, success and recovery states.
+- No hardcoded providers, credentials, endpoints, model IDs, commissions, thresholds, branding or tenant IDs. Runtime configuration and Admin Vault must support safe replacement without rebuild for supported settings.
+- Preserve the direct-to-main workflow and existing environment; no fresh clones, branches or PRs unless the existing environment is genuinely unavailable or explicitly requested.
+- Do not rewrite/delete applied migrations; reconcile remote and repository history and use forward-only reviewed migrations.
+- One live Supabase database remains authoritative. Do not create shadow DBs, duplicate tables or alternate identity/wallet/ledger/payment/entitlement systems.
+- Do not claim feature complete from a route existing, component rendering, migration file existing, test being added, or a skipped test. Completion requires runtime evidence.
+
+## 3. Critical canonical inconsistencies and unresolved decisions
+
+1. **Obi J22 discrepancy:** `docs/obi22-tracker.md` currently labels `J22 — undefined`, while `DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md` contains a 22-item journey and `OBI_END_TO_END_CREATOR_CASE_STUDY.md` is the canonical narrative. Do not invent J22. Reconcile the tracker against the exact canonical 22-item list, document the approved mapping and update the tracker without renumbering J1–J21. This is a P0 documentation integrity blocker before Obi execution.
+2. **Elorae definition:** `ELORAE_CAPABILITY_RECONCILIATION.md` describes extraction/reconciliation and states what is not certified, but the exact clean-room product definition and acceptance boundary still require an authoritative decision. Do not equate Elorae with the DeGame AI bubble or invent a standalone scope.
+3. **Brand authority:** `DESIGN_SYSTEM_PREMIERE_NIGHT.md` says use Admin-configured `brand.primary` and existing dark cinema tokens. The new bento direction is an enhancement to this design system, not a competing palette or a replacement of Premiere Night principles.
+4. **Navigation authority:** the newly proposed Home/Discover/Create/Inbox/You mobile bar must be reconciled with Master Product Spec's existing public navigation, unified authenticated shell and My Seats/Studio/Admin modes. Do not erase canonical My Seats, creator Studio or Admin entry points; make them discoverable within the proper shell.
+5. **Music and commerce boundaries:** music publishing and live shopping/physical product sales are explicitly out of scope in the canonical Obi document. Artist performances/concerts are in scope only with rights cleared for the exact use. Preserve until founder explicitly changes the boundary.
+6. **Ads maturity:** new ad-supported free content and Premium requirements extend the first-party DeGame Ads boundary. Advertiser Studio, campaign/inventory/policy/decisioning, creator contracts, attribution and measurement must not be omitted.
+7. **Live feature claims:** destination integrations are conditional on platform APIs, OAuth scopes, developer approvals and verified capability. Distinguish DeGame Native broadcast from simulcast destinations and from a provider's acceptance.
+8. **Trust & Safety target set:** the founder's first list omitted `payment_dispute` while the later expansion included it. This register adopts both `payout_request` and `payment_dispute` as target categories for reconciliation; confirm existing finance dispute workflow ownership so reports do not duplicate the canonical dispute system.
+9. **18+ assurance:** a profile boolean or DOB confirmation is not age verification. The chosen assurance method, jurisdiction matrix, retention, appeals and legal review remain explicit design gates.
+10. **Current implementation truth:** dated inventory and audit files contain historical statuses. Re-read current main and live DB before treating any historical pass, failure, provider state, route or migration fact as current.
+
+## 4. Required source-recovery sequence before implementation
+
+1. Read current `MASTER_PROMPT`, `CONTROL_INDEX`, `STATE`, `QUEUE`, `LEDGER`, `NAV_MAP`, current roadmap, product inventory and all linked detailed specifications.
+2. Read all accepted ADRs, especially ADR-017, ADR-019 and ADR-026, plus current Native media stage docs and runtime wiring matrix.
+3. Read the entire Obi case study, complete inventory's numbered 22 journeys and tracker; resolve J22 discrepancy with explicit provenance.
+4. Read Elorae capability reconciliation and recover authoritative user-approved clean-room definition from repository/history.
+5. Inventory current main source: routes, components, query keys, API contracts, Edge Functions, RPCs, tables, policies, migrations, provider registry/Vault, worker routes, mobile clients, tests and runtime configuration.
+6. Read-only inspect live Supabase current migration history/schema/functions/grants/RLS/triggers and Cloudflare deployed topology; do not mutate during baseline.
+7. Build one requirement-to-code/schema/route/API/provider/role/test/evidence matrix. Mark each item implemented/partial/missing/blocked/obsolete with exact source evidence and dependency.
+8. Reconcile duplicate/contradictory requirements through ADR/control docs before implementation. Preserve all still-valid requirements in QUEUE.
+9. Implement dependency-ordered vertical slices with one authoritative contract per domain and full regression after each relevant change.
+10. Run complete multi-persona, cross-device, negative-security, financial, media, moderation and recovery E2E. Release only after all approved gates and sign-offs.
+
+## 5. Acceptance dimensions that must not be lost
+
+Each capability must be accepted across:
+- Product behavior and user journey.
+- Visual design and interaction states.
+- Responsive layout and native parity.
+- Identity, roles, tenant isolation and server authorization.
+- Canonical schema/RPC/API/domain events.
+- Provider configuration, health, failover and recovery.
+- Audit, privacy, legal/policy and abuse prevention.
+- Financial integrity and entitlement where applicable.
+- Accessibility, performance, observability and operations.
+- Tests, runtime evidence, rollback and documentation.
+
+This register adds traceability and prevents scope loss. It does not assert that any listed capability exists or is production-ready.
