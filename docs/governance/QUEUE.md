@@ -700,3 +700,14 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - Source wiring and targeted static checks are complete. Sandbox results: wiring assertions 2/2, Native media tests 11/11, live-stop contracts 3/3, targeted ESLint clean, root TypeScript PASS, production build PASS, diff check PASS.
 - Still OPEN: Deno Edge Function typecheck/runtime (Deno unavailable in sandbox); live PostgreSQL migration/schema/grant/RLS read-back and durable retry behavior; authenticated moderator/admin endpoint positive and negative paths; real private Native media-node close/revoke/relay/playback/broadcast operations. Do not mark the takedown operational or enable public LIVE.
 - Stage 3C remains queued behind private runtime acceptance; no production migration or deployment is authorised by this verification.
+
+### Stage 3C Native Ingest — active, gated
+- [x] Define Browser WebRTC, WHIP, RTMP and RTMPS adapter contracts.
+- [x] Add short-lived scoped EdDSA JWT issuance for browser WebRTC and WHIP.
+- [x] Add rotatable stream-key generation, SHA-256-at-rest persistence adapter, verification and revocation orchestration.
+- [x] Bind stream-key revocation to the existing `runDurableTakedown` workflow.
+- [x] Resolve endpoint URLs from runtime configuration / active origin and preserve disabled/not-ready guard.
+- [ ] Design and review `live_ingest_stream_keys` schema, indexes, RLS and policies; do not apply until separately authorized.
+- [ ] Implement and deploy media-node EdDSA verification, replay protection, ingest protocol handshakes and actual relay lifecycle.
+- [ ] Verify Browser WebRTC, WHIP and RTMP/RTMPS against real private media infrastructure; add interoperability and revocation integration tests.
+- [ ] Complete Edge Function Deno checks, live Auth certification and final safety-gate review before any readiness transition.

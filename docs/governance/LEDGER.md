@@ -3457,3 +3457,8 @@ Commerce/ledger implication: ticket settlement, refunds, chargebacks, reversals 
 - Targeted durable-takedown wiring assertions: 2/2 PASS. Native media tests: 11/11 PASS. Live-stop contract tests: 3/3 PASS. Targeted ESLint: 0 errors / 0 warnings. Root TypeScript: PASS. `npm run build`: exit 0. `git diff --check`: PASS.
 - Deno CLI is unavailable; changed Supabase Edge Functions have not been Deno type-checked or runtime-executed. Wiring assertions are source-level and do not prove PostgreSQL persistence/retry or authenticated HTTP behavior.
 - Migration remains unapplied; no production DB mutation, Edge Function deployment, Cloudflare deployment, provider activation or public LIVE enablement. Native operations intentionally remain not-ready until the private media runtime is accepted.
+
+### 2026-12-29 — Stage 3C Native Ingest source foundation
+- Added runtime-configured Browser WebRTC / WHIP / RTMP / RTMPS adapters, EdDSA scoped JWT issuance, SHA-256 stream-key lifecycle and durable takedown binding.
+- Tests: 5/5 Stage 3C unit tests; targeted ESLint; root TypeScript check; production build `EXIT=0`.
+- No database DDL/migration, Edge Function deployment, Cloudflare deployment, provider activation or public LIVE enablement. Stream-key store adapter expects `live_ingest_stream_keys`, which does not yet exist in the live schema by design. Media-node implementation/interoperability remains incomplete.

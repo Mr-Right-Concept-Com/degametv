@@ -20,3 +20,22 @@ export async function assertNativeMediaEngineReady(db: NativeMediaEngineDatabase
   if (!readiness.enabled || readiness.readinessState !== "ready") throw new Error("DeGame Native media engine is not enabled and ready.");
   return readiness;
 }
+
+
+/** Reads the canonical runtime endpoint map from public.live_media_engine_config. */
+export async function getNativeIngestRuntimeConfig(db: NativeMediaEngineDatabase) {
+  const readiness = await getNativeMediaEngineReadiness(db);
+  const runtime = readiness.runtimeConfig;
+  const endpoints = runtime.endpoints && typeof runtime.endpoints === "object" ? runtime.endpoints as Record<string, unknown> : {};
+  return {
+    enabled: readiness.enabled,
+    readiness_state: readiness.readinessState,
+    endpoints: {
+      signaling: typeof endpoints.signaling === "string" ? endpoints.signaling : undefined,
+      whip: typeof endpoints.whip === "string" ? endpoints.whip : undefined,
+      rtmp: typeof endpoints.rtmp === "string" ? endpoints.rtmp : undefined,
+      rtmps: typeof endpoints.rtmps === "string" ? endpoints.rtmps : undefined,
+    },
+    token_ttl_seconds: typeof runtime.token_ttl_seconds === "number" ? runtime.token_ttl_seconds : undefined,
+  };
+}

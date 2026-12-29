@@ -1188,3 +1188,10 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 
 ## Live administration additions — 2026-12-29
 - Admin Edge Function `admin-live-session-takedown` provides role-gated session takedown through the durable emergency-takedown ledger. Creator verification suspension shares the same ledger. Both remain readiness-gated until private media control adapters are accepted.
+
+### Native ingest (Stage 3C)
+- Adapter contracts, scoped grants, runtime endpoint resolution and stream-key lifecycle: `src/server/live/native-ingest.ts`.
+- Canonical media-engine runtime configuration reader: `src/server/live/native-media-engine-config.ts`.
+- Durable stream-key revocation bridge: `supabase/functions/_shared/live/native-ingest-takedown.ts`.
+- Contract tests: `tests/unit/native-ingest.stage3c.test.ts`.
+- Safety: stream-key persistence schema is intentionally not provisioned; native ingest remains disabled/not-ready and public LIVE remains NO-GO.
