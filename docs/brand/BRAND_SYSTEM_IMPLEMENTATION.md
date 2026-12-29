@@ -93,7 +93,7 @@ The connected DeGame Supabase project was checked read-only. The public `platfor
 
 ### Supplied asset packs and use
 - The runtime `public/brand/` directory contains the approved dark/light wordmarks, dark/light marks, app icon and favicon. The remaining official monochrome and solid-dot SVG variants from the supplied logo pack have now been added without redraw, along with the full-bleed app-icon-square SVG for maskable PWA use.
-- The supplied raster PNG logo/icon variants remain the source artwork for print, app-store and other raster-specific outputs. The 1080px and 2000px social-square pack is reserved for DeGame-owned social profiles/posts and approved campaign templates.
+- The supplied raster PNG logo/icon variants remain the source artwork for print, app-store and other raster-specific outputs. The 1080px and 2000px social-square pack is reserved for DeGame-owned social profiles/posts and approved campaign templates. The source pack has not yet been mirrored into the repository/app bundle; until it is hosted in an approved asset location and selected in Brand Profiles, runtime social metadata falls back to the square app icon.
 - The four supplied logo-intro videos (16:9 and 9:16, each with/without sound) are official DeGame promotional assets. Use them for DeGame-owned promos and creator-marketing templates where explicitly selected; do not automatically prepend DeGame branding to independent creator uploads or broadcasts.
 - Watermarks follow the guide: use the mark only, at low opacity in a corner. Any creator-facing watermark treatment must remain opt-in and must not imply DeGame owns the creator's content.
 
