@@ -26,7 +26,7 @@ type EmailTemplateDraft = Pick<
 const db = supabase;
 const tabs = ["Email Templates","Template Designer","Template Assignment","Email Provider Settings","Delivery Monitoring"] as const;
 type Tab = typeof tabs[number];
-const emptyTemplate = { slug:"",name:"",category:"transactional",description:"",subject:"",sender_display_name:"degame",sender_email:"",reply_to:"",html_body:"<h1>Hello {{user_name}}</h1>",text_body:"Hello {{user_name}}",variables_schema:{},status:"draft",version:1,theme_id:null as string|null };
+const emptyTemplate = { slug:"",name:"",category:"transactional",description:"",subject:"",sender_display_name:"DeGame",sender_email:"",reply_to:"",html_body:"<h1>Hello {{user_name}}</h1>",text_body:"Hello {{user_name}}",variables_schema:{},status:"draft",version:1,theme_id:null as string|null };
 const eventKeys = ["auth.signup","auth.verify_email","auth.password_reset","auth.invite","auth.magiclink","auth.email_change","creator.onboarding","payment.receipt","live_event.ticket","live_event.reminder","system.notification"];
 const sample = (schema: Json | null | undefined): Record<string, string> => {
  if (!schema || typeof schema !== "object" || Array.isArray(schema)) return {};
