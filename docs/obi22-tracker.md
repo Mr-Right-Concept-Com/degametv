@@ -268,7 +268,7 @@ Scope: Org operations/team invite/role/collaboration endpoints, audit/role const
 | Failure handling / security | TODO | — |
 | E2E spec + real test output | TODO | — |
 
-### J22 — undefined
+### J22 — Cross-device continuity and recovery
 
 Scope: Shared auth/pass/playback/creator APIs and native OTA lifecycle, metadata only if needed, web/PWA/Expo UI, offline/network drop/expired session/pass/interrupted update/rollback, web and device E2E.
 
