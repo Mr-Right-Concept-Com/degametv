@@ -42,13 +42,16 @@ test("callback origin rejects paths, query strings and fragments", () => {
   }
 });
 
-test("remote callback origin must use HTTPS", () => {
+test("an insecure stale callback override falls back to the active HTTPS origin", () => {
+  assert.equal(
+    resolveAuthCallbackOrigin("http://public.example", "https://preview.example"),
+    "https://preview.example",
+  );
+});
+
+test("remote callback origin still rejects HTTP when the active origin is not secure", () => {
   assert.throws(
-    () =>
-      resolveAuthCallbackOrigin(
-        "http://public.example",
-        "https://preview.example",
-      ),
+    () => resolveAuthCallbackOrigin("http://public.example", "http://preview.example"),
     /HTTPS/,
   );
 });
