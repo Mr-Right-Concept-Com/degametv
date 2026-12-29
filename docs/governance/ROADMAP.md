@@ -244,7 +244,7 @@ Roadmap sequencing: inventory existing scheduling/event/live/ticket/replay contr
 
 ## FOUNDER BRAND DIRECTION — DeGame Brand System v1.0 (2026-12-29)
 
-The founder supplied DeGame Brand Guidelines v1.0 (Draft for Approval), logo pack, social-square pack and four landscape/portrait logo-intro videos. The canonical brand line is **Entertainment Without Boundaries.** DeGame is a Content & Entertainment Platform, not a filmmakers' platform. The promise is **Create. Share. Discover. Experience. Earn.**
+The founder supplied DeGame Brand Guidelines v1.0, logo pack, social-square pack and four landscape/portrait logo-intro videos, and explicitly approved platform-wide adoption on 2026-12-29. The source PDF retains its original Draft for Approval label. The canonical brand line is **Entertainment Without Boundaries.** DeGame is a Content & Entertainment Platform, not a filmmakers' platform. The promise is **Create. Share. Discover. Experience. Earn.**
 
 ### Visual identity
 - Midnight Black `#080808`, Charcoal `#171717`, Pure White `#FFFFFF`, Soft Grey `#A1A1AA`, Marquee Gold `#FFB400`, Live Red `#ED1C18`.
@@ -264,7 +264,7 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 - Web CSS, Tailwind, runtime BrandingProvider, Admin Brand Profiles, PWA manifest and manifest endpoint have source updates to align with the supplied identity.
 - Expo/native palette defaults have been aligned to the same core palette.
 - Runtime database configuration, capability-backed admin CRUD, all-surface visual QA, native runtime loading, production deployment and installed-PWA refresh are not certified by these source commits. Reconcile the existing branding capability migration and live registry before claiming production readiness. Do not apply DDL or deploy as part of this documentation decision.
-- The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
+- The supplied PDF retains its original Draft for Approval label as source provenance; the founder explicitly approved adoption of v1.0 as DeGame's platform identity on 2026-12-29. Treat it as the current platform standard; subsequent changes require explicit founder approval.
 
 Brand rollout sequencing: (1) preserve supplied masters and source docs; (2) finish central runtime/admin config contract; (3) map every app surface to tokens and supplied assets; (4) reconcile and rehearse capability migration against the actual live schema; (5) verify admin changes propagate without rebuild; (6) run web/PWA/native/email/media visual and accessibility QA; (7) deploy only to the approved Cloudflare platform after explicit release gate.
 
