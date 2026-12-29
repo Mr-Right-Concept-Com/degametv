@@ -101,7 +101,7 @@ export default function PlatformBrandProfiles() {
     ])) as BrandConfig;
     if (profile.brand_key === 'platform.default') {
       if (next.platformName === 'DeGameTV') next.platformName = 'DeGame';
-      if (next.tagline === 'Your experience. Your platform.' || !next.tagline) next.tagline = 'Entertainment Without Boundaries.';
+      if (/^(Your experience\. Your platform\.|Your cinema\. Your premiere\.)$/i.test(next.tagline) || !next.tagline) next.tagline = 'Entertainment Without Boundaries.';
       if (!next.primaryColor || next.primaryColor.toLowerCase() === '#ed1c18') next.primaryColor = '#FFB400';
       if (!next.accentColor || next.accentColor.toLowerCase() === '#ffffff') next.accentColor = '#FFB400';
       if (!next.fontFamily || next.fontFamily === 'Inter') next.fontFamily = 'Poppins';
