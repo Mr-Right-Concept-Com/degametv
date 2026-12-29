@@ -237,3 +237,30 @@ Page authenticity remains owner-requested and gated by relevant KYB/company revi
 Use one category-aware public Page shell. Core destinations may include Home, Videos, Live, Events and About; Shorts, podcasts, films/series, replays, collections and premieres are contextual to content and capability, not fixed silo tabs. Preserve Home, Discover, Create, Inbox, You; My Seats, Studio and Admin. Unified Create supports upload/publish, short/clip, format metadata, live/schedule, replay/VOD, podcast and event/screening/premiere.
 
 Reconcile Obi and controls to cover Creator approval → same-account Page creation → content classification → free/paid upload → scheduled paid screening → live broadcast → recording/replay → paid VOD → ticket purchase/entitlement/refund → seller-of-record disclosure → payout eligibility. This scope decision does not authorize production DB/payment/credential changes or deployment.
+
+
+## FOUNDER BRAND DIRECTION — DeGame Brand System v1.0 (2026-12-29)
+
+The founder supplied DeGame Brand Guidelines v1.0 (Draft for Approval), logo pack, social-square pack and four landscape/portrait logo-intro videos. The canonical brand line is **Entertainment Without Boundaries.** DeGame is a Content & Entertainment Platform, not a filmmakers' platform. The promise is **Create. Share. Discover. Experience. Earn.**
+
+### Visual identity
+- Midnight Black `#080808`, Charcoal `#171717`, Pure White `#FFFFFF`, Soft Grey `#A1A1AA`, Marquee Gold `#FFB400`, Live Red `#ED1C18`.
+- Gold is the primary action/highlight colour. Live Red is reserved for LIVE status, the logo dot outline and recording states; it is not a general primary action or brand fill.
+- Poppins is the recommended display/body family. Use the supplied custom wordmark unchanged; never recreate it with a font.
+- Use supplied wordmark on headers, supplied `de` mark for compact/icon surfaces. Never show both together in one lockup. No stretching, recolouring, rotation, cropping, shadow or redraw.
+- Brand divisions use DeGame + one word (DeGame Live, Cinema, Studio, Discover, Community, Events, Business); no separate division logos.
+
+### Whole-platform application
+Branding applies to public pages, navigation, authentication, onboarding, viewer/creator dashboards, Creator Studio, Pages, Live, Events and scheduled countdowns, Cinema, Discover, ticketing/checkout, My Seats, wallet, Inbox, community, Admin/Admin Vault, email/notifications, SEO/Open Graph, error/loading/empty states, mobile and PWA/native experiences.
+
+### Central configurable Brand System
+The versioned `platform_branding_registry` is the single source of truth. Authorised platform administrators change platform name, tagline, logos (dark/light wordmark and mark), favicon, PWA icon, social image, primary/accent/live/background/surface/text/muted colours, display/body fonts, support identity and host metadata through Admin. Updates are capability-gated, version-checked and audited; supported runtime changes propagate without rebuilding. Tenant profiles inherit DeGame unless explicitly overridden. Asset URLs must resolve before publishing; URL fields do not upload files. DNS/TLS and provider routing remain separate controls.
+
+### Source status and release boundary
+- Official SVG wordmark/mark/favicon/app-icon assets are mirrored in `public/brand/`.
+- Web CSS, Tailwind, runtime BrandingProvider, Admin Brand Profiles, PWA manifest and manifest endpoint have source updates to align with the supplied identity.
+- Expo/native palette defaults have been aligned to the same core palette.
+- Runtime database configuration, capability-backed admin CRUD, all-surface visual QA, native runtime loading, production deployment and installed-PWA refresh are not certified by these source commits. Reconcile the existing branding capability migration and live registry before claiming production readiness. Do not apply DDL or deploy as part of this documentation decision.
+- The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
+
+Brand controls: `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md` is the design reference; `docs/brand/BRAND_SYSTEM_IMPLEMENTATION.md` is the runtime/admin contract. Admin changes must be capability-authorised, audited and version-checked. Red is LIVE-only; gold is primary action/highlight. Production DB and deployment gates remain separate.
