@@ -110,15 +110,15 @@ export default function PlatformBrandProfiles() {
       if (!next.fontDisplayFamily) next.fontDisplayFamily = 'Poppins';
       if (!next.fontBodyFamily) next.fontBodyFamily = 'Poppins';
       if (!next.logoUrl || /degametv|platform-icon/i.test(next.logoUrl)) next.logoUrl = '/brand/degame-wordmark-on-dark.svg';
-      if (!next.logoLightUrl) next.logoLightUrl = '/brand/degame-wordmark-on-light.svg';
-      if (!next.markUrl) next.markUrl = '/brand/degame-mark-on-dark.svg';
-      if (!next.markLightUrl) next.markLightUrl = '/brand/degame-mark-on-light.svg';
+      if (!next.logoLightUrl || /degametv|platform-icon/i.test(next.logoLightUrl)) next.logoLightUrl = '/brand/degame-wordmark-on-light.svg';
+      if (!next.markUrl || /degametv|platform-icon/i.test(next.markUrl)) next.markUrl = '/brand/degame-mark-on-dark.svg';
+      if (!next.markLightUrl || /degametv|platform-icon/i.test(next.markLightUrl)) next.markLightUrl = '/brand/degame-mark-on-light.svg';
       if (!next.faviconUrl || /degametv|platform-icon/i.test(next.faviconUrl)) next.faviconUrl = '/brand/degame-favicon.svg';
       if (!next.pwaIconUrl || /degametv|platform-icon/i.test(next.pwaIconUrl)) next.pwaIconUrl = '/brand/degame-app-icon.svg';
       if (!next.liveColor) next.liveColor = '#ED1C18';
       if (!next.mutedColor) next.mutedColor = '#A1A1AA';
       if (!next.textColor) next.textColor = '#FFFFFF';
-      if (!next.socialImageUrl) next.socialImageUrl = '/brand/degame-app-icon.svg';
+      if (!next.socialImageUrl || /degametv|platform-icon/i.test(next.socialImageUrl)) next.socialImageUrl = '/brand/degame-app-icon.svg';
     }
     setConfig(next);
     setIsPublic(profile.is_public);
