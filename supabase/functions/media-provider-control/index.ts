@@ -58,7 +58,13 @@ Deno.serve(async req=>{
   if(isImmediateLive&&!studio.instant_live_enabled)return json({error:"Instant live streaming has not been enabled for this creator. Schedule a stream or request administrator approval."},403);
  }
  if(p.action==="create_live"&&!await featureEnabled(db,"creator.live",user.id))return json({error:"Live creation is currently unavailable for this release cohort."},403);
- if(p.action==="create_live")return json({error:"The first-party DeGame Live media plane is not yet deployed. External live-provider provisioning is disabled."},503);
+ if(p.action==="create_live"){
+  // Read the first-party engine contract, but do not enable public provisioning until
+  // the private Native runtime acceptance gate is explicitly approved.
+  const {data:engine}=await db.from("live_media_engine_config").select("enabled,readiness_state,is_primary").eq("engine_key","degame_native").maybeSingle();
+  if(!engine?.is_primary||!engine.enabled||engine.readiness_state!=="ready")return json({error:"The first-party DeGame Native media engine is not ready."},503);
+  return json({error:"The first-party DeGame Live media plane is not yet publicly enabled. External live-provider provisioning is disabled."},503);
+ }
  const allowTestProviders=allowsTestPaymentProviders({
   runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
   allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
