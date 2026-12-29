@@ -12,23 +12,41 @@ export type PlatformBranding = {
   customDomain: string;
   supportEmail: string;
   logoUrl: string;
+  logoLightUrl: string;
+  markUrl: string;
+  markLightUrl: string;
   faviconUrl: string;
   pwaIconUrl: string;
+  socialImageUrl: string;
+  liveColor: string;
+  mutedColor: string;
+  textColor: string;
+  fontDisplayFamily: string;
+  fontBodyFamily: string;
 };
 
 const defaults: PlatformBranding = {
-  platformName: 'Platform',
-  tagline: 'Your experience. Your platform.',
-  primaryColor: '#ed1c18',
+  platformName: 'DeGame',
+  tagline: 'Entertainment Without Boundaries.',
+  primaryColor: '#FFB400',
   secondaryColor: '#171717',
-  accentColor: '#ffffff',
+  accentColor: '#FFB400',
   backgroundColor: '#080808',
-  fontFamily: 'Inter',
+  fontFamily: 'Poppins',
+  fontDisplayFamily: 'Poppins',
+  fontBodyFamily: 'Poppins',
+  liveColor: '#ED1C18',
+  mutedColor: '#A1A1AA',
+  textColor: '#FFFFFF',
   customDomain: '',
   supportEmail: '',
-  logoUrl: '',
-  faviconUrl: '/brand/platform-icon.svg',
-  pwaIconUrl: '',
+  logoUrl: '/brand/degame-wordmark-on-dark.svg',
+  logoLightUrl: '/brand/degame-wordmark-on-light.svg',
+  markUrl: '/brand/degame-mark-on-dark.svg',
+  markLightUrl: '/brand/degame-mark-on-light.svg',
+  faviconUrl: '/brand/degame-favicon.svg',
+  pwaIconUrl: '/brand/degame-app-icon.svg',
+  socialImageUrl: '/brand/social/degame-wordmark-dark-square.jpg',
 };
 
 const Context = createContext<PlatformBranding>(defaults);
@@ -81,16 +99,25 @@ function parseBranding(value: unknown): PlatformBranding {
     // Normalize the legacy platform label while preserving custom white-label names.
     platformName: ['DeGameTV', 'DeGame'].includes(configuredPlatformName) ? 'DeGame' : configuredPlatformName,
     tagline: safeText(value.tagline, defaults.tagline, 180),
-    primaryColor: safeColor(value.primaryColor, defaults.primaryColor),
+    primaryColor: safeColor(value.primaryColor === '#ed1c18' ? defaults.primaryColor : value.primaryColor, defaults.primaryColor),
     secondaryColor: safeColor(value.secondaryColor, defaults.secondaryColor),
-    accentColor: safeColor(value.accentColor, defaults.accentColor),
+    accentColor: safeColor(value.accentColor === '#ffffff' ? defaults.accentColor : value.accentColor, defaults.accentColor),
     backgroundColor: safeColor(value.backgroundColor, defaults.backgroundColor),
-    fontFamily: safeText(value.fontFamily, defaults.fontFamily, 80).replace(/[;{}]/g, ''),
+    fontFamily: safeText(value.fontFamily === 'Inter' ? defaults.fontFamily : value.fontFamily, defaults.fontFamily, 80).replace(/[;{}]/g, ''),
+    fontDisplayFamily: safeText(value.fontDisplayFamily, defaults.fontDisplayFamily, 80).replace(/[;{}]/g, ''),
+    fontBodyFamily: safeText(value.fontBodyFamily, defaults.fontBodyFamily, 80).replace(/[;{}]/g, ''),
+    liveColor: safeColor(value.liveColor, defaults.liveColor),
+    mutedColor: safeColor(value.mutedColor, defaults.mutedColor),
+    textColor: safeColor(value.textColor, defaults.textColor),
     customDomain,
     supportEmail,
-    logoUrl: /degametv/i.test(configuredLogoUrl) ? '' : configuredLogoUrl,
+    logoUrl: /degametv/i.test(configuredLogoUrl) ? defaults.logoUrl : configuredLogoUrl,
+    logoLightUrl: safeAssetUrl(value.logoLightUrl, defaults.logoLightUrl),
+    markUrl: safeAssetUrl(value.markUrl, defaults.markUrl),
+    markLightUrl: safeAssetUrl(value.markLightUrl, defaults.markLightUrl),
     faviconUrl: /degametv/i.test(configuredFaviconUrl) ? defaults.faviconUrl : configuredFaviconUrl,
-    pwaIconUrl: /degametv/i.test(configuredPwaIconUrl) ? '' : configuredPwaIconUrl,
+    pwaIconUrl: /degametv/i.test(configuredPwaIconUrl) ? defaults.pwaIconUrl : configuredPwaIconUrl,
+    socialImageUrl: safeAssetUrl(value.socialImageUrl, defaults.socialImageUrl),
   };
 }
 
@@ -219,7 +246,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     root.classList.add('dark');
     root.style.colorScheme = 'dark';
     root.style.setProperty('--background', background);
-    root.style.setProperty('--foreground', '0 0% 96%');
+    root.style.setProperty('--foreground', hsl(brand.textColor));
     root.style.setProperty('--card', secondary);
     root.style.setProperty('--card-foreground', '0 0% 96%');
     root.style.setProperty('--popover', secondary);
@@ -230,7 +257,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--secondary', secondary);
     root.style.setProperty('--secondary-foreground', '0 0% 96%');
     root.style.setProperty('--muted', secondary);
-    root.style.setProperty('--muted-foreground', '0 0% 68%');
+    root.style.setProperty('--muted-foreground', hsl(brand.mutedColor));
     root.style.setProperty('--accent', accent);
     root.style.setProperty('--accent-foreground', accentForeground);
     root.style.setProperty('--border', '0 0% 24%');
@@ -241,10 +268,14 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--sidebar-primary', primary);
     root.style.setProperty('--sidebar-accent', secondary);
     root.style.setProperty('--sidebar-border', '0 0% 24%');
-    root.style.setProperty('--degame-red', brand.primaryColor);
+    root.style.setProperty('--degame-red', brand.liveColor);
+    root.style.setProperty('--degame-live', brand.liveColor);
+    root.style.setProperty('--degame-muted', brand.mutedColor);
+    root.style.setProperty('--degame-text', brand.textColor);
     root.style.setProperty('--degame-black', brand.backgroundColor);
     root.style.setProperty('--degame-secondary', brand.secondaryColor);
-    root.style.setProperty('--font-brand', `${brand.fontFamily}, system-ui, sans-serif`);
+    root.style.setProperty('--font-brand', `${brand.fontBodyFamily || brand.fontFamily}, system-ui, sans-serif`);
+    root.style.setProperty('--font-display', `${brand.fontDisplayFamily || brand.fontFamily}, system-ui, sans-serif`);
     document.body.style.fontFamily = 'var(--font-brand)';
     const currentTitle = document.title.trim();
     const pageTitle = currentTitle.replace(/\s+—\s+.+$/, '').trim();
@@ -258,7 +289,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     setMeta('meta[name="author"]', brand.platformName);
     setMeta('meta[property="og:site_name"]', brand.platformName);
     setMeta('meta[property="og:title"]', brand.platformName);
-    const socialImage = brand.logoUrl || brand.pwaIconUrl || brand.faviconUrl;
+    const socialImage = brand.socialImageUrl || brand.logoUrl || brand.pwaIconUrl || brand.faviconUrl;
     setMeta('meta[property="og:image"]', socialImage);
     setMeta('meta[name="twitter:image"]', socialImage);
     setMeta('meta[name="twitter:title"]', brand.platformName);
