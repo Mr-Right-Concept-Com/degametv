@@ -1,0 +1,160 @@
+# Founder Scope Reconciliation — 2026-12-29
+
+**Product:** DeGame  
+**Repository:** `Mr-Right-Concept-Com/degametv`  
+**Authority:** Founder-approved scope submitted in the 2026-12-29 conversation, reconciled with existing product specifications, ADR-026, the canonical Obi case study and the existing DeGame Native architecture.  
+**Status:** SCOPE RECORDED — IMPLEMENTATION NOT VERIFIED. This document is not evidence that any feature, migration, provider, AI classifier, moderation action, UI, runtime or deployment is implemented.
+
+## 1. Purpose and precedence
+
+This document consolidates the newly confirmed platform-wide product, brand, UX and Trust & Safety requirements into the existing DeGame governance system. It extends, and does not replace, the Master Product Specification, Product Constitution, accepted ADRs, domain contracts, The Premiere Night design system, provider-fabric contracts, Obi case study or verification protocol. Existing canonical contracts and source/schema must be inspected before implementation. Where a proposal conflicts with an existing canonical entity, RPC, migration, lifecycle or security boundary, record the conflict and reconcile it through the ADR/control process rather than creating a duplicate system.
+
+The product name is **DeGame**. “DeGameTV” is a technical/domain identifier, not the public brand. Positioning: **Unified Digital Entertainment Ecosystem**; infrastructure ambition: **Entertainment Creation, Distribution & Commerce Infrastructure**. Brand line: **DEGAME — Entertainment Without Boundaries.** This is a global product, with African innovation and market access as a competitive advantage, not a geographic limitation.
+
+## 2. Brand and product identity
+
+Deliver a complete coherent brand system across public marketing, authentication, onboarding, viewer product, creator workspaces, Live Control Room, channels, organisations, Admin, email, notifications, PWA and supported native clients. Scope includes primary/secondary wordmarks, symbol, horizontal/stacked/light/dark/monochrome variants, app icon/favicon, motion/animation, video watermark, colour and typography tokens, iconography, imagery, tone of voice, social templates, event/premiere creative, press/partner materials and merchandise-ready assets.
+
+The existing DeGame red/black/charcoal/white palette is a starting point to audit, not permission to scatter fixed values. Build one runtime-configurable Brand System with central tokens/assets and authorised Admin controls for supported brand, tenant and future white-label configuration. No duplicated hardcoded brand assets or rebuild requirement for supported runtime configuration changes.
+
+## 3. Product architecture and navigation
+
+One canonical Supabase Auth identity supports audience, creator, broadcaster, event host and organisation capabilities. Do not introduce AeeID, a parallel identity store or duplicate account model. Progressive onboarding collects only necessary identity/profile/preferences and intended experience; creator/business capabilities can be activated later through existing verification, approval and server-side grants.
+
+Primary mobile navigation: **Home, Discover, Create (+), Inbox, You**. Create is the central adaptive action sheet and exposes only currently permitted workflows: upload, short, film/series/episode, live, scheduled broadcast, event, podcast and other supported formats. Desktop/tablet use responsive persistent application/workspace shells, not a forced mobile tab bar. Preserve MainLayout and StudioLayout continuity and avoid route flicker, hydration regressions, unnecessary remounts and loss of page state.
+
+Audit and reconcile every public, auth, onboarding, viewer, channel, creator, Studio, Live Control Room, organisation, cinema, event, inbox, Admin, settings, PWA and native route. Consolidate redundant or misleading routes and terminology only after dependency, deep-link, permissions and workflow checks. Do not delete a route merely because it is not in primary navigation. Every user-facing control must have a real authorised outcome and complete loading/empty/error/success/denied/retry states.
+
+## 4. Design system and responsive UX
+
+Use the existing **The Premiere Night** system as the identity foundation, enhanced by a Monzo-inspired modular/bento layout approach without copying Monzo branding. Establish semantic tokens, reusable responsive templates, strong hierarchy, readable typography, intentional whitespace, cinematic imagery, restrained red LIVE/critical states, accessible surfaces, purposeful motion and real product demonstrations. Verify small/large phones, tablet, laptop, desktop and large displays, portrait/landscape, safe areas, touch targets, keyboard/focus, reduced motion, screen readers and dense live/player/control-room layouts. No generic filmmaker-only language, fake buttons, blinking navigation, layout shifts or visual-only completion.
+
+## 5. Universal creation, publishing and content identity
+
+One adaptive creation engine supports video, shorts, films, series, episodes, trailers, music videos, podcasts, educational content, live broadcasts, events, sports/gaming and other supported entertainment formats. Tailor metadata and workflow by content type while reusing canonical media ingestion, rights, QC, catalogue, publishing, channel and entitlement services. Preserve draft-first publication and explicit preview/readiness checks.
+
+Every content asset has a persistent identity and lineage. A live session may yield replay/VOD, clips, shorts and promotional derivatives linked to the original. Preserve ownership, rights, territory, age classification, moderation state, monetisation attribution and analytics across derivatives. Creator progression remains capability/qualification levels (Creator, Affiliate, Partner), not parallel identities. Organisations receive profiles, verification, team roles, shared catalogue, distribution, events, revenue and analytics using canonical organisation/team/RBAC contracts.
+
+## 6. Live, channels and creator workspace
+
+DeGame Live must compete credibly with Twitch and Kick while extending beyond them. Viewer scope includes adaptive playback, chat, follows, creator subscriptions and gifted subscriptions, gifts, tips, badges, clips, sharing, theatre/fullscreen, supported PiP, notifications, polls, appropriate predictions, loyalty, raids/handoffs, replay/VOD and chat access policies.
+
+Broadcaster scope includes instant and scheduled live, title/category, preview, stream key lifecycle, OBS/RTMP/RTMPS/SRT where supported, browser/mobile WebRTC/WHIP, health, recording, markers, chat/moderation, audience metrics, clips, replay processing, ticket/access policies and recovery. Preserve ADR-026: **DeGame Native is the primary first-party media engine** (signaling, SFU, ingest, transcoding, recording, playback, TURN and media control); third-party media providers are optional secondary adapters. Do not substitute an external provider as the default or bypass the Native control-plane contracts.
+
+Each creator has a persistent channel with identity, banner, live status, about, featured content, videos, shorts, clips, schedule, followers/subscribers, community, memberships, events and supported customisation. Creator Studio is a persistent workspace for overview, content, live, clips, audience, community, monetisation, events, analytics, moderation and settings. Organisation workspaces add team and operational roles.
+
+## 7. Commerce, monetisation and entitlement
+
+Coordinate but keep distinct: platform advertising, DeGame Premium, creator subscriptions/memberships, gifts, tips, one-time tickets, sponsorships and other earnings. Reuse one canonical wallet/ledger/settlement foundation with separate product identities, accounting attribution, fee/commission, tax, refunds, disputes, chargebacks, receipts, eligibility, payout and audit semantics. Do not create a second wallet, ledger, payment, ticket or entitlement system.
+
+Hybrid live access must allow a creator to convert the **same active live session** from open/free to ticketed/gated without ending/restarting the broadcast. Preserve stream identity and entitled viewers; enforce access for new viewers, handle grace periods and purchases, and prevent gated-content leakage. Explicitly ticketed content is excluded from ordinary platform-served ads unless a separate disclosed and permitted sponsorship arrangement is explicitly configured.
+
+Eligible free/open content may enter the ad-supported path automatically, subject to rights, policy, consent, geography, inventory, frequency caps and creator controls. Do not promise revenue without eligible inventory/impressions. DeGame Premium provides the advertised ad-free/reduced-ad experience across supported eligible surfaces, with clear disclosure of exceptions. Paystack remains disabled; do not activate payments or move funds without the required approval.
+
+## 8. Platform-wide Trust & Safety — unified reporting and manual review
+
+Implement one platform-wide reporting engine, one Admin manual-review queue and one set of server-authorised actions. Coverage is not limited to creator uploads. Target types proposed by the founder:
+`content`, `comment`, `chat_message`, `live_stream`, `live_room`, `user_account`, `creator_profile`, `organisation`, `ticket_listing`, `payout_request`, `payment_dispute`, `other`.
+
+Reason taxonomy: `spam`, `nudity`, `violence`, `harassment`, `hate_speech`, `scam_fraud`, `copyright`, `impersonation`, `underage_safety`, `misinformation`, `other`. Status lifecycle: `open`, `in_review`, `action_taken`, `dismissed`, `appealed`. Priority: `low`, `normal`, `high`, `critical`.
+
+Proposed canonical `platform_reports` fields: `id`, `target_type`, `target_id`, `reporter_id`, `reason`, `details`, `evidence_urls`, `status`, `priority`, `auto_flagged`, `assigned_to`, `reviewed_by`, `reviewed_at`, `resolution_note`, `created_at`, `updated_at`. Before adopting this exact schema, inspect existing `content_reports`, report/appeal/audit tables, enums, target FKs and RPCs. Prefer safe forward migration/reconciliation and compatibility views/aliases where required; do not blindly replace a table or lose historical reports. Polymorphic target references need server-side target existence/visibility validation and safe handling of deleted targets.
+
+Authenticated users can submit reports through a server-authorised RPC. Enforce one open report per reporter/target, abuse/rate limits and safe evidence URL validation. Escalate based on distinct reporters/open reports (example threshold 3), not raw duplicate submissions. Underage safety, credible severe threats and high-confidence severe abuse route critical. Avoid exposing reporter identity or sensitive evidence to reported users.
+
+Only authorised `super_admin` / `platform_admin` roles can see/manage the full queue. Users can see only their own reports and the appeal/status information they are entitled to see. Browser clients have no direct write access to protected report, review, moderation, audit or rules tables. All decisions and state transitions are enforced server-side. Audit records are immutable and cover submission/escalation/assignment/decision/takedown/restore/suspension/warning/appeal and actor/reason/time/target/result.
+
+Required RPC contracts to reconcile with existing creator RPCs:
+- `submit_platform_report(target_type, target_id, reason, details, evidence_urls)`
+- `admin_review_platform_report(report_id, action, resolution_note)`
+- `submit_moderation_appeal(report_id, appeal_note)`
+
+Review actions: `start_review`, `dismiss`, `takedown_content`, `end_live_stream`, `suspend_account`, `ban_account`, `warn_user`, `restore_target`. Delegate to existing canonical creator moderation/account/live control functions where appropriate; do not duplicate their authority or bypass ADR-026 emergency media takedown/revocation. Appeals return to the same queue, but appeal history and decision history must remain immutable; model repeated appeals/decisions without overwriting audit history. Define who may appeal (affected owner/creator/account/org), appeal windows, eligibility, one appeal per decision and restore safeguards.
+
+## 9. AI-assisted moderation, word rules and age assurance
+
+Admin-editable `moderation_rules` proposal:
+- `rule_type`: `blocked_word`, `regex_pattern`, `spam_link`, `scam_phrase`
+- `scope`: `global`, `live_chat`, `comments`, `titles_descriptions`, `bios`
+- `action`: `censor`, `hold_for_review`, `block_submit`, `auto_flag`
+- `severity`: `low`, `normal`, `high`, `critical`
+- fields: `id`, `pattern`, `rule_type`, `scope`, `action`, `severity`, `is_active`, `created_by`, `created_at`, `updated_at`.
+
+Rules are read server-side and applied before content reaches feeds/chat. Censor matching spans with `***` where appropriate; hold/block/flag according to rule, context and policy. Protect regex evaluation from ReDoS, normalise Unicode safely, version/cache rule sets and audit edits. Admin rule RPC: `admin_manage_moderation_rule(action, rule_id, rule_payload)` (exact signature must be reconciled with chosen typed contract).
+
+AI moderation is provider-agnostic through the existing provider fabric/Admin Vault. The `moderate-content` Edge Function proposal accepts text and/or permitted media metadata/frame references and returns typed `status`, `age_rating`, `content_warnings`, `confidence`, `flags`. Three routing bands: safe → approved; uncertain/mature → age gate or hold/flag for human review; critical → block/terminate only under explicit, high-confidence policy and create a critical queue item. Human review and appeals remain authoritative for nuanced decisions. Never claim a classifier detects all harmful material. Minimise retained evidence, redact secrets/PII, restrict media access, record model/rule version and confidence, provide failure-safe behavior, and avoid sending private media to an external model without configured provider approval and policy/legal basis.
+
+Proposed media metadata on canonical content and live session/stream entities (not assumed table names): `age_rating` (`general`, `teen_13`, `mature_18`), `content_warnings` text array, `is_nsfw`, `ai_moderation_status` (`pending`, `approved`, `flagged`, `blocked`, `human_approved`), `ai_flags` JSONB and nullable `ai_confidence_score`. Inspect current canonical content/media/session schemas before migration. Creator self-labelling is a signal, not a substitute for moderation or verified age assurance. A date-of-birth checkbox alone is not proof of age. Age-gate access using a legally appropriate, privacy-minimising age-assurance method and explicit jurisdiction policy; do not collect/store unnecessary identity documents. Apply blur/scrim/18+ badge UX where required, and test signed-out, underage, unverified, verified, session acknowledgement, direct URLs, API, playback tokens and cached content. Never rely on frontend overlays as the security boundary.
+
+## 10. Trust & Safety frontend and Admin UX
+
+Build one reusable `ReportModal` available from content, comments, chat, live rooms/streams, account/profile, organisation and ticket/listing surfaces. Two-step reason/details/evidence flow, 1,000-character detail limit, up to three validated evidence URLs, clear duplicate-report notice and success confirmation. Do not leak raw server errors.
+
+Build reusable `AgeGateOverlay` for media cards, previews and players. It must be backed by server-side entitlement/age checks; client blur is only presentation. Provide human-readable content warnings, accessible continue/back actions and clear verification failure states.
+
+Live chat rendering uses server-returned censored text. Held/flagged messages are hidden or marked according to the rule; sender/moderator visibility is role-aware. Report action is available to viewers; delete/timeout only to authorised host/moderator/admin actors. No client-side-only moderation.
+
+Admin creator area becomes a coherent URL-synced workspace with tabs `?tab=creators`, `?tab=reports`, `?tab=rules`, preserving compatibility where possible. Creator tab includes search, tier/status filters, review/approval/suspension/tier/live permissions and content drawer actions via existing RPCs. Reports tab has URL-synced Open/Appealed/In Review/Resolved filters, priority/source badges, unique reporter count, target preview, evidence/AI context, required resolution note and role-authorised actions. Rules tab has audited CRUD/toggle and safe regex/pattern validation. Keep persistent Admin shell and server RBAC.
+
+Realtime changes to reports, moderation rules, moderation target state and creator permissions invalidate the relevant Admin, reporter/owner, content/live, profile/dashboard and analytics queries. Reconcile exact TanStack Query keys with the current query-key registry; do not scatter string keys or subscribe broadly without lifecycle cleanup.
+
+## 11. Proposed report and moderation contracts (implementation must reconcile)
+
+Founder-proposed report RPCs:
+- `submit_platform_report(target_type, target_id, reason, details, evidence_urls)`
+- `admin_review_platform_report(report_id, action, resolution_note)`
+- `submit_moderation_appeal(report_id, appeal_note)`
+- `admin_manage_moderation_rule(action, rule_id, rule_payload)`
+
+Creator management functions already referenced by the user:
+- `admin_manage_creator`
+- `admin_moderate_creator_content`
+- `admin_set_creator_live_permission`
+
+These are names to inspect, not proof of existence or exact PostgreSQL signatures. Record actual schema-qualified signatures, argument types, return types, grants and execution roles only after live read-back. Never infer signatures from frontend calls.
+
+Realtime invalidation proposal:
+- `platform_reports` INSERT/UPDATE → `['admin','platform-reports']`, `['user','reports']`, `['admin','analytics-overview']`
+- `moderation_rules` INSERT/UPDATE/DELETE → `['admin','moderation-rules']`
+- moderation changes to canonical content/live → content, live-stream, creator-content and admin-creator query families
+- creator status/tier/live permission → admin-creators, profile and dashboard query families.
+Reconcile to actual query keys and subscription implementation.
+
+## 12. Obi 22-step case study
+
+The canonical acceptance authority remains `docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md`. Preserve its exact 22-step sequence and existing descriptions. Do not fabricate, renumber, compress or replace the journey. Map every step to existing DeGame contracts, routes, schema, APIs, UI, permissions, provider capability and E2E evidence. Obi is a cross-product case study, not the only acceptance suite. The exact canonical 22 steps must be re-read from that file before implementation and each step tracked independently.
+
+## 13. Elorae AI clean-room workstream
+
+Elorae remains a separately tracked workstream. Recover its authoritative clean-room definition, scope and acceptance contract from repository documentation/history before implementation. Do not assume that the existing DeGame AI assistant is equivalent to Elorae or invent its product definition. Give Elorae its own product identity, information architecture, onboarding/auth, workspace, AI interactions, conversation/project management, integrations, settings/admin, security/isolation boundaries and independent responsive/E2E acceptance once its canonical spec is recovered. Reuse shared DeGame infrastructure only through explicit supported contracts. Track blockers and source references in QUEUE/STATE/LEDGER.
+
+## 14. Verification and release
+
+Every slice follows accepted ADR-017 and current superseding ADRs: exact source read-back, static/release checks, direct PostgreSQL evidence when applicable, authenticated/negative functional tests, actual runtime proof, and honest status labels. No UI-only or migration-file-only acceptance. Record exact commit SHA, paths, commands, outputs, DB read-back, test IDs, limitations and next action. Use existing canonical live project `dxijsbbdtwtbwdaajiyn` as operational authority, subject to current governance and approved non-destructive access. No production DDL, RLS, credential/provider activation, payment movement, email routing activation or destructive operation without the specific required approval.
+
+Preserve these current locks until expressly changed: Paystack disabled; public live email routing disabled; public LIVE NO-GO; no production deployment until the verified release gate and required approvals pass. This scope document authorises documentation reconciliation only, not production database changes, provider activation, customer communication, funds movement or deployment.
+
+## 15. Initial implementation decomposition
+
+Create dependency-ordered queue slices after inspecting current code and contracts:
+1. Scope/source reconciliation: inspect all current brand/product/design/route/domain contracts; resolve conflicts and duplicate inventory.
+2. Brand system: central tokens/assets/configuration and public/auth/app/Admin conformance.
+3. Navigation and UX shell: mobile five-destination navigation, desktop workspace shells, route/state stability.
+4. Global content language and information architecture audit.
+5. Universal creation and content identity lifecycle.
+6. Channel, creator Studio, organisation/team experiences.
+7. Live viewer and broadcaster parity, using DeGame Native.
+8. Hybrid live access transition and canonical entitlement continuity.
+9. Unified monetisation/ads/Premium/gifts/tips/ledger reconciliation.
+10. Platform-wide reporting schema/RPC/RLS/audit/appeals design and safe migration plan.
+11. Word rules and server-side moderation pipeline.
+12. AI moderation provider adapter, policy routing, evidence and failure modes.
+13. Age assurance and protected playback/feed enforcement.
+14. Reusable report/age-gate/chat UI.
+15. Admin unified creator/reports/rules workspace and realtime invalidation.
+16. Obi exact 22-step traceability and implementation.
+17. Elorae clean-room spec recovery and independent product implementation.
+18. Cross-surface security, accessibility, responsive and full E2E.
+19. Release readiness, operational runbooks, backup/recovery and approved deployment.
+
+These are programme groups, not permission to bypass dependencies or bundle unverified work. Implement in queue order, with up to the repository-mandated batch size and stop-the-line verification per slice. Do not mark an item complete based on this document.
