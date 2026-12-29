@@ -49,7 +49,7 @@ const blankConfig: BrandConfig = {
   logoUrl: '/brand/degame-wordmark-on-dark.svg', logoLightUrl: '/brand/degame-wordmark-on-light.svg',
   markUrl: '/brand/degame-mark-on-dark.svg', markLightUrl: '/brand/degame-mark-on-light.svg',
   faviconUrl: '/brand/degame-favicon.svg', pwaIconUrl: '/brand/degame-app-icon.svg',
-  socialImageUrl: '/brand/social/degame-wordmark-dark-square.jpg',
+  socialImageUrl: '/brand/degame-app-icon.svg',
   liveColor: '#ED1C18', mutedColor: '#A1A1AA', textColor: '#FFFFFF',
   fontDisplayFamily: 'Poppins', fontBodyFamily: 'Poppins',
 };
@@ -102,9 +102,11 @@ export default function PlatformBrandProfiles() {
     if (profile.brand_key === 'platform.default') {
       if (next.platformName === 'DeGameTV') next.platformName = 'DeGame';
       if (next.tagline === 'Your experience. Your platform.' || !next.tagline) next.tagline = 'Entertainment Without Boundaries.';
-      if (next.primaryColor.toLowerCase() === '#ed1c18') next.primaryColor = '#FFB400';
-      if (next.accentColor.toLowerCase() === '#ffffff') next.accentColor = '#FFB400';
-      if (next.fontFamily === 'Inter') next.fontFamily = 'Poppins';
+      if (!next.primaryColor || next.primaryColor.toLowerCase() === '#ed1c18') next.primaryColor = '#FFB400';
+      if (!next.accentColor || next.accentColor.toLowerCase() === '#ffffff') next.accentColor = '#FFB400';
+      if (!next.fontFamily || next.fontFamily === 'Inter') next.fontFamily = 'Poppins';
+      if (!next.secondaryColor) next.secondaryColor = '#171717';
+      if (!next.backgroundColor) next.backgroundColor = '#080808';
       if (!next.fontDisplayFamily) next.fontDisplayFamily = 'Poppins';
       if (!next.fontBodyFamily) next.fontBodyFamily = 'Poppins';
       if (!next.logoUrl || /degametv|platform-icon/i.test(next.logoUrl)) next.logoUrl = '/brand/degame-wordmark-on-dark.svg';
@@ -116,7 +118,7 @@ export default function PlatformBrandProfiles() {
       if (!next.liveColor) next.liveColor = '#ED1C18';
       if (!next.mutedColor) next.mutedColor = '#A1A1AA';
       if (!next.textColor) next.textColor = '#FFFFFF';
-      if (!next.socialImageUrl) next.socialImageUrl = '/brand/social/degame-wordmark-dark-square.jpg';
+      if (!next.socialImageUrl) next.socialImageUrl = '/brand/degame-app-icon.svg';
     }
     setConfig(next);
     setIsPublic(profile.is_public);
