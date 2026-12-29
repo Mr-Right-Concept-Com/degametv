@@ -4312,6 +4312,18 @@ export type Database = {
         }
         Relationships: []
       }
+      live_media_engine_config: {
+        Row: { engine_key: string; display_name: string; is_primary: boolean; enabled: boolean; readiness_state: string; runtime_config: Json; optional_adapters: Json; config_version: number; updated_at: string; updated_by: string | null }
+        Insert: { engine_key?: string; display_name?: string; is_primary?: boolean; enabled?: boolean; readiness_state?: string; runtime_config?: Json; optional_adapters?: Json; config_version?: number; updated_at?: string; updated_by?: string | null }
+        Update: { engine_key?: string; display_name?: string; is_primary?: boolean; enabled?: boolean; readiness_state?: string; runtime_config?: Json; optional_adapters?: Json; config_version?: number; updated_at?: string; updated_by?: string | null }
+        Relationships: []
+      }
+      live_emergency_takedowns: {
+        Row: { id: string; idempotency_key: string; session_id: string | null; creator_id: string | null; trigger_source: string; reason: string; state: string; step_results: Json; attempts: number; last_error: string | null; created_at: string; updated_at: string; completed_at: string | null }
+        Insert: { id?: string; idempotency_key: string; session_id?: string | null; creator_id?: string | null; trigger_source: string; reason: string; state?: string; step_results?: Json; attempts?: number; last_error?: string | null; created_at?: string; updated_at?: string; completed_at?: string | null }
+        Update: { id?: string; idempotency_key?: string; session_id?: string | null; creator_id?: string | null; trigger_source?: string; reason?: string; state?: string; step_results?: Json; attempts?: number; last_error?: string | null; created_at?: string; updated_at?: string; completed_at?: string | null }
+        Relationships: [{ foreignKeyName: "live_emergency_takedowns_creator_id_fkey"; columns: ["creator_id"]; isOneToOne: false; referencedRelation: "users"; referencedColumns: ["id"] }]
+      }
       service_provider_bindings: {
         Row: {
           base_url: string | null
