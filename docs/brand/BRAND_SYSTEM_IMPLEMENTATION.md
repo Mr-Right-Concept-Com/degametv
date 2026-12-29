@@ -89,3 +89,13 @@ The connected DeGame Supabase project was checked read-only. The public `platfor
 5. Verify runtime update propagation and admin authorization using the existing test suite and exact source commit. No deployment was performed in this documentation/source pass.
 
 **Current status:** Source branding and admin controls are present and the backend capability architecture is live. Runtime source now safely normalizes legacy display values. The canonical production registry row is still legacy data and has not yet been saved through the authenticated Admin workflow; full platform-wide visual conformance and production activation are therefore NOT VERIFIED.
+
+
+### Supplied asset packs and use
+- The runtime `public/brand/` directory contains the approved dark/light wordmarks, dark/light marks, app icon and favicon. The remaining official monochrome and solid-dot SVG variants from the supplied logo pack have now been added without redraw, along with the full-bleed app-icon-square SVG for maskable PWA use.
+- The supplied raster PNG logo/icon variants remain the source artwork for print, app-store and other raster-specific outputs. The 1080px and 2000px social-square pack is reserved for DeGame-owned social profiles/posts and approved campaign templates.
+- The four supplied logo-intro videos (16:9 and 9:16, each with/without sound) are official DeGame promotional assets. Use them for DeGame-owned promos and creator-marketing templates where explicitly selected; do not automatically prepend DeGame branding to independent creator uploads or broadcasts.
+- Watermarks follow the guide: use the mark only, at low opacity in a corner. Any creator-facing watermark treatment must remain opt-in and must not imply DeGame owns the creator's content.
+
+### Updating brand assets later
+Admin → Settings → Brand Profiles is the supported runtime configuration surface. An authorised administrator can change the wordmark/mark, colors, typography, tagline, PWA and social image URLs for a versioned profile. Save with an audit reason; the update path is authenticated, capability-gated and version-checked. The current editor accepts approved same-origin asset paths or HTTPS URLs; direct binary upload from the Admin form is not implemented. Until an approved asset-upload workflow is added, upload/host the new asset through an approved asset location first, then paste its URL/path into the profile. Do not create a new storage bucket or bypass the audited branding function without explicit approval.
