@@ -138,3 +138,15 @@ Each capability must be accepted across:
 - Tests, runtime evidence, rollback and documentation.
 
 This register adds traceability and prevents scope loss. It does not assert that any listed capability exists or is production-ready.
+
+
+## Founder clarification — superseding corrections (2026-12-29)
+
+These explicit founder decisions supersede contradictory terminology or assumptions elsewhere in this register and product docs:
+
+1. Use **Page** exclusively as product terminology. Do not use Channel/Channels in UI, navigation or product copy. Legacy technical objects named channels must be inspected and mapped; do not assume they are the canonical Page model or rename them without migration analysis.
+2. Page authenticity is a requested grey LinkedIn-style indicator. Page owner requests it; KYB/company review and company payout-account approval are prerequisites. Active employees/team members of an approved Page may show verified workplace affiliation; revoked/inactive membership removes that affiliation state.
+3. Creator is an integrated progressive capability of the existing viewer identity. It is not a disconnected verification product or second identity. Creator → Affiliate → Partner are capability/qualification levels. Page KYB and company payout approval are separate gates for ticket-selling/withdrawal.
+4. DeGame is platform infrastructure, not the merchant/seller of goods or services. The relevant commerce capability is ticketing. The eligible Page/creator/organiser is seller of record, shown as **Sold by [verified legal name]**. No general goods/services marketplace. Legacy paid-VOD purchase scope conflicts with this ticketing-only commercial boundary and must be explicitly reconciled before implementation.
+5. Badge groups are Trust (Identity Verified, Page Verified, Team Member Verified), Paid (DeGame Plus, Studio Pro), Merit (Partner, Top Creator, Top Organizer, Rising Star/earned recognition). Paid never implies Trust. One contextually selected badge beside names in chat/comments; full applicable set on profile/Page.
+6. Independent milestone tracks: Audience, Tickets, Live, Watch; each Bronze/Silver/Gold/Diamond. Virtual plaques first, physical plaques only after review. Affiliate/referral applies to creator progression and fan/promoter ticket referrals; credit only after verified payment, reversed on refund/chargeback.
