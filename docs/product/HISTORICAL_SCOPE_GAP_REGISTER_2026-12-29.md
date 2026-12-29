@@ -7,7 +7,7 @@
 
 The 2026-12-29 founder scope is an overlay, not a replacement for these already-existing specifications. They must be read together at implementation start:
 
-- `docs/product/MASTER_PRODUCT_SPEC.md` — canonical product definition, personas, navigation, Premiere Night, checkout, ticket/entitlement, onboarding/KYC/KYB, creation, live, channels, discovery, monetisation, external integrations, AI governance, Admin, providers, privacy/security, notifications, mobile and acceptance.
+- `docs/product/MASTER_PRODUCT_SPEC.md` — canonical product definition, personas, navigation, Premiere Night, checkout, ticket/entitlement, onboarding/KYC/KYB, creation, live, Pages, discovery, monetisation, external integrations, AI governance, Admin, providers, privacy/security, notifications, mobile and acceptance.
 - `docs/product/DEGAME_COMPLETE_PRODUCT_INVENTORY_2026-12-20.md` — exact route/screen baseline, 17-screen matrix, 22-journey summary, database/migration/provider/mobile inventory, historical blockers and stage order.
 - `docs/product/FOUNDER_REQUIREMENTS_REGISTER_2026-12-18.md` — canonical founder constraints, Expo/mobile, Pages, badges, milestones, progression, referrals, data/migration and verification.
 - `docs/product/DEGAME_17_SCREEN_REFERENCE_BENCHMARK.md` and `DEGAME_17_SCREEN_ROUTE_AUDIT.md` — screen-level UX and source/route acceptance.
@@ -153,7 +153,7 @@ These explicit founder decisions supersede contradictory terminology or assumpti
 
 ## Founder-approved Page destination architecture — 2026-12-29
 
-DeGame's public creator/organisation destination is Page, not Channel. It combines the strongest YouTube public-media destination capabilities (video catalogue, Shorts, collections, community) with Twitch/Kick live capabilities (live player, chat, schedule, VODs, clips, follows and memberships), extended by films/series, podcasts, events and ticketing. Capability-aware Page sections are Home, Videos, Shorts, Live, Films & Series, Podcasts, Events and About. Page header includes identity/artwork, name/handle, description, relevant Trust indicator, Follow, eligible Membership and Share actions. Studio is the management environment.
+DeGame's public creator/organisation destination is Page, not Channel. It combines the strongest YouTube public-media destination capabilities (video catalogue, Shorts, collections, community) with Twitch/Kick live capabilities (live player, chat, schedule, VODs, clips, follows and memberships), extended by films/series, podcasts, events and ticketing. Capability-aware Page sections are Home, Videos, Live, Events and About. Shorts, clips, podcasts, films/series, episodes, replays, collections, premieres and screenings are contextual content types, filters or collections, not compulsory fixed Page tabs. Page header includes identity/artwork, name/handle, description, relevant Trust indicator, Follow, eligible Membership and Share actions. Studio is the management environment.
 
 Account is the canonical personal identity. Creator is a progressive capability attached to that same identity. Page is a separate public destination and organisation/permission boundary. Creator progression: Creator → Affiliate → Partner. Page creation is not creator approval, KYB, seller approval or payout clearance. Organisation Pages can exist without an individual Creator account.
 
