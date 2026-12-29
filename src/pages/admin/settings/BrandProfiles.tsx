@@ -24,6 +24,15 @@ type BrandConfig = {
   logoUrl: string;
   faviconUrl: string;
   pwaIconUrl: string;
+  logoLightUrl: string;
+  markUrl: string;
+  markLightUrl: string;
+  socialImageUrl: string;
+  liveColor: string;
+  mutedColor: string;
+  textColor: string;
+  fontDisplayFamily: string;
+  fontBodyFamily: string;
 };
 type BrandProfile = {
   id: string;
@@ -36,7 +45,13 @@ type BrandProfile = {
 const blankConfig: BrandConfig = {
   platformName: '', tagline: '', primaryColor: '', secondaryColor: '',
   accentColor: '', backgroundColor: '', fontFamily: '', customDomain: '',
-  controlDomain: '', releaseDomain: '', supportEmail: '', logoUrl: '', faviconUrl: '', pwaIconUrl: '',
+  controlDomain: '', releaseDomain: '', supportEmail: '',
+  logoUrl: '/brand/degame-wordmark-on-dark.svg', logoLightUrl: '/brand/degame-wordmark-on-light.svg',
+  markUrl: '/brand/degame-mark-on-dark.svg', markLightUrl: '/brand/degame-mark-on-light.svg',
+  faviconUrl: '/brand/degame-favicon.svg', pwaIconUrl: '/brand/degame-app-icon.svg',
+  socialImageUrl: '/brand/social/degame-wordmark-dark-square.jpg',
+  liveColor: '#ED1C18', mutedColor: '#A1A1AA', textColor: '#FFFFFF',
+  fontDisplayFamily: 'Poppins', fontBodyFamily: 'Poppins',
 };
 
 async function brandingRequest(body: Record<string, unknown>) {
@@ -198,17 +213,26 @@ export default function PlatformBrandProfiles() {
                 <div className="space-y-2"><Label>Platform name</Label><Input value={config.platformName} onChange={e => setConfig({ ...config, platformName: e.target.value })} placeholder="Enter platform name" /></div>
                 <div className="space-y-2"><Label>Tagline</Label><Input value={config.tagline} onChange={e => setConfig({ ...config, tagline: e.target.value })} /></div>
                 <div className="space-y-2"><Label>Support email</Label><Input type="email" value={config.supportEmail} onChange={e => setConfig({ ...config, supportEmail: e.target.value })} /></div>
-                <div className="space-y-2"><Label>Primary color</Label><Input value={config.primaryColor} onChange={e => setConfig({ ...config, primaryColor: e.target.value })} placeholder="#000000" /></div>
+                <div className="space-y-2"><Label>Primary action colour · Marquee Gold</Label><Input value={config.primaryColor} onChange={e => setConfig({ ...config, primaryColor: e.target.value })} placeholder="#FFB400" /></div>
                 <div className="space-y-2"><Label>Secondary color</Label><Input value={config.secondaryColor} onChange={e => setConfig({ ...config, secondaryColor: e.target.value })} placeholder="#000000" /></div>
-                <div className="space-y-2"><Label>Accent color</Label><Input value={config.accentColor} onChange={e => setConfig({ ...config, accentColor: e.target.value })} placeholder="#ffffff" /></div>
-                <div className="space-y-2"><Label>Background color</Label><Input value={config.backgroundColor} onChange={e => setConfig({ ...config, backgroundColor: e.target.value })} placeholder="#000000" /></div>
-                <div className="space-y-2"><Label>Font family</Label><Input value={config.fontFamily} onChange={e => setConfig({ ...config, fontFamily: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Accent / highlights · Marquee Gold</Label><Input value={config.accentColor} onChange={e => setConfig({ ...config, accentColor: e.target.value })} placeholder="#FFB400" /></div>
+                <div className="space-y-2"><Label>Background colour · Midnight Black</Label><Input value={config.backgroundColor} onChange={e => setConfig({ ...config, backgroundColor: e.target.value })} placeholder="#080808" /></div>
+                <div className="space-y-2"><Label>Live state colour · Live Red only</Label><Input value={config.liveColor} onChange={e => setConfig({ ...config, liveColor: e.target.value })} placeholder="#ED1C18" /></div>
+                <div className="space-y-2"><Label>Muted text colour · Soft Grey</Label><Input value={config.mutedColor} onChange={e => setConfig({ ...config, mutedColor: e.target.value })} placeholder="#A1A1AA" /></div>
+                <div className="space-y-2"><Label>Primary text colour · Pure White</Label><Input value={config.textColor} onChange={e => setConfig({ ...config, textColor: e.target.value })} placeholder="#FFFFFF" /></div>
+                <div className="space-y-2"><Label>Font family (legacy shared setting)</Label><Input value={config.fontFamily} onChange={e => setConfig({ ...config, fontFamily: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Display font family</Label><Input value={config.fontDisplayFamily} onChange={e => setConfig({ ...config, fontDisplayFamily: e.target.value })} placeholder="Poppins" /></div>
+                <div className="space-y-2"><Label>Body font family</Label><Input value={config.fontBodyFamily} onChange={e => setConfig({ ...config, fontBodyFamily: e.target.value })} placeholder="Poppins" /></div>
                 <div className="space-y-2"><Label>Custom domain</Label><Input value={config.customDomain} onChange={e => setConfig({ ...config, customDomain: e.target.value })} placeholder="brand.example.com" /></div>
                 <div className="space-y-2"><Label>Control domain</Label><Input value={config.controlDomain} onChange={e => setConfig({ ...config, controlDomain: e.target.value })} placeholder="example.com" /></div>
                 <div className="space-y-2"><Label>Release domain</Label><Input value={config.releaseDomain} onChange={e => setConfig({ ...config, releaseDomain: e.target.value })} placeholder="watch.example.com" /></div>
-                <div className="space-y-2"><Label>Logo URL</Label><Input value={config.logoUrl} onChange={e => setConfig({ ...config, logoUrl: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Primary wordmark · dark surface</Label><Input value={config.logoUrl} onChange={e => setConfig({ ...config, logoUrl: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Wordmark · light surface</Label><Input value={config.logoLightUrl} onChange={e => setConfig({ ...config, logoLightUrl: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Brand mark · dark surface</Label><Input value={config.markUrl} onChange={e => setConfig({ ...config, markUrl: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Brand mark · light surface</Label><Input value={config.markLightUrl} onChange={e => setConfig({ ...config, markLightUrl: e.target.value })} /></div>
                 <div className="space-y-2"><Label>Favicon URL</Label><Input value={config.faviconUrl} onChange={e => setConfig({ ...config, faviconUrl: e.target.value })} /></div>
                 <div className="space-y-2"><Label>PWA App Icon URL</Label><Input value={config.pwaIconUrl} onChange={e => setConfig({ ...config, pwaIconUrl: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Social / Open Graph image URL</Label><Input value={config.socialImageUrl} onChange={e => setConfig({ ...config, socialImageUrl: e.target.value })} /></div>
               </div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isPublic} onChange={e => setIsPublic(e.target.checked)} /> Public profile</label>
               <div className="space-y-2"><Label>Audit reason</Label><Textarea value={reason} onChange={e => setReason(e.target.value)} placeholder="Why is this brand profile being changed?" /></div>
