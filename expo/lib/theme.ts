@@ -10,8 +10,8 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
-// The night's bill, posted on a dark wall: near-black ground, marquee red for live and the main action.
-// Hex mirror of the RGB channels in global.css — change a token in both places.
+// DeGame v1.0: Midnight Black/Charcoal surfaces, Marquee Gold actions and Live Red reserved for LIVE.
+// Hex mirror of the RGB channels in global.css — keep both native token sources aligned.
 export // DeGame v1.0 palette: gold is the primary action/accent; red is reserved for LIVE state.
 export const palette = {
   light: {
