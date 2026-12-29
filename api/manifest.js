@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     const configuredName = safeText(config.platformName, genericManifest.name, 80);
     const platformName = configuredName === "DeGameTV" ? "DeGame" : configuredName;
     const configuredTagline = safeText(config.tagline, genericManifest.description, 180);
-    const tagline = configuredTagline === "Your experience. Your platform." ? genericManifest.description : configuredTagline;
+    const tagline = /^(Your experience\. Your platform\.|Your cinema\. Your premiere\.)$/i.test(configuredTagline) ? genericManifest.description : configuredTagline;
     const configuredIcon = safeAsset(config.pwaIconUrl || config.faviconUrl || genericManifest.icons[0].src);
     const icon = configuredIcon === "/brand/platform-icon.svg" ? genericManifest.icons[0].src : configuredIcon;
     const extension = icon.split("?")[0].split(".").pop()?.toLowerCase();
