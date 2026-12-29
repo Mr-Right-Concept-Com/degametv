@@ -50,15 +50,18 @@ export default async function handler(req, res) {
     const config = profile?.brand_config || {};
     const configuredName = safeText(config.platformName, genericManifest.name, 80);
     const platformName = configuredName === "DeGameTV" ? "DeGame" : configuredName;
-    const icon = safeAsset(config.pwaIconUrl || config.faviconUrl || genericManifest.icons[0].src);
+    const configuredTagline = safeText(config.tagline, genericManifest.description, 180);
+    const tagline = configuredTagline === "Your experience. Your platform." ? genericManifest.description : configuredTagline;
+    const configuredIcon = safeAsset(config.pwaIconUrl || config.faviconUrl || genericManifest.icons[0].src);
+    const icon = configuredIcon === "/brand/platform-icon.svg" ? genericManifest.icons[0].src : configuredIcon;
     const extension = icon.split("?")[0].split(".").pop()?.toLowerCase();
     const type = extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : extension === "jpg" || extension === "jpeg" ? "image/jpeg" : "image/svg+xml";
     const manifest = {
       ...genericManifest,
       name: platformName,
       short_name: platformName.slice(0, 12),
-      description: safeText(config.tagline, genericManifest.description, 180),
-      theme_color: safeColor(config.primaryColor, genericManifest.theme_color),
+      description: tagline,
+      theme_color: safeColor(String(config.primaryColor || "").toLowerCase() === "#ed1c18" ? genericManifest.theme_color : config.primaryColor, genericManifest.theme_color),
       background_color: safeColor(config.backgroundColor, genericManifest.background_color),
       icons: [{ src: icon, sizes: "any", type, purpose: "any maskable" }],
     };
