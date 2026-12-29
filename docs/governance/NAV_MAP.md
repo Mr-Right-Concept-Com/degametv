@@ -1117,3 +1117,7 @@ The [Founder Scope Reconciliation](../product/FOUNDER_SCOPE_RECONCILIATION_2026-
 | Elorae | Separate clean-room product/workspace | Recover authoritative clean-room spec before defining routes or claiming implementation |
 
 Existing route inventory and compatibility aliases remain in force until audited. Do not create/delete routes based only on this target table. Record actual route, component, query, API, authorization, test and runtime evidence per implementation slice.
+
+
+## Historical route/domain coverage additions — 2026-12-29 (target map only)
+The route and navigation audit must include all surfaces and journeys listed in `../product/HISTORICAL_SCOPE_GAP_REGISTER_2026-12-29.md`, including guest checkout/claim, My Seats/wallet, event/private screening microsites, seat selection/lobby/check-in, protected playback, creator/business KYC/KYB, public and management Organization Pages, teams/roles, badges/milestones/plaques, affiliate/referral, Creator Studio, destination integrations, advertiser workspace, payout/financial operations, notification preferences/support, privacy/data export/deletion, Expo/native app and cross-device continuity. These are target coverage areas, not proof of route existence. Preserve explicit route/deep-link compatibility and permission boundaries. The new mobile Home/Discover/Create/Inbox/You pattern must provide discoverable access to My Seats, Studio and Admin; desktop shells remain contextual.
