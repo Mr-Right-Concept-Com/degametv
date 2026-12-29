@@ -208,4 +208,4 @@ The accepted capability research and build requirements are recorded in [KICK_TW
 ## Historical scope gap register — 2026-12-29
 - Read `../product/HISTORICAL_SCOPE_GAP_REGISTER_2026-12-29.md` alongside `../product/FOUNDER_SCOPE_RECONCILIATION_2026-12-29.md` and the canonical product/architecture specifications it indexes.
 - It preserves older accepted requirements omitted from the latest founder summary and identifies unresolved cross-document decisions. It is additive traceability, not a replacement for detailed specs or ADRs.
-- Critical open integrity issue: Obi tracker J22 is marked undefined while the complete inventory contains 22 numbered journeys. Resolve with source provenance before Obi implementation; do not fabricate a step.
+- Critical open integrity issue: Obi tracker J22 heading is undefined although its body contains cross-device/auth/pass/playback/OTA failure-recovery scope; inventory item 22 is cross-device journey repetition. Reconcile mapping against canonical case study before implementation.
