@@ -229,6 +229,23 @@ export default function PlatformBrandProfiles() {
           </CardHeader>
           <CardContent className="space-y-5">
             {(creating || selected) ? <>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="rounded-xl border p-4" style={{ backgroundColor: config.backgroundColor || "#080808", color: config.textColor || "#FFFFFF" }}>
+                  <div className="mb-3 flex min-h-10 items-center justify-between gap-3">
+                    <img src={config.logoUrl || blankConfig.logoUrl} alt={(config.platformName || "DeGame") + " wordmark"} className="h-9 max-w-[220px] object-contain object-left" />
+                    <span className="shrink-0 text-[10px] font-semibold tracking-wider" style={{ color: config.liveColor || "#ED1C18" }}>● LIVE</span>
+                  </div>
+                  <p className="text-sm font-medium">{config.platformName || "DeGame"}</p>
+                  <p className="mt-1 text-xs" style={{ color: config.mutedColor || "#A1A1AA" }}>{config.tagline || "Entertainment Without Boundaries."}</p>
+                  <button type="button" disabled className="mt-4 rounded-md px-4 py-2 text-xs font-semibold" style={{ backgroundColor: config.primaryColor || "#FFB400", color: "#080808" }}>Primary action preview</button>
+                </div>
+                <div className="rounded-xl border bg-white p-4 text-black">
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Light surface preview</p>
+                  <img src={config.logoLightUrl || blankConfig.logoLightUrl} alt={(config.platformName || "DeGame") + " wordmark on light"} className="h-9 max-w-[220px] object-contain object-left" />
+                  <p className="mt-3 text-xs text-neutral-600">Use the supplied light wordmark on light surfaces. Gold is reserved for shapes, never small text on white.</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">Preview only. Saving a supported profile change updates connected clients at runtime; no frontend rebuild is required. Asset fields accept approved same-origin paths or HTTPS URLs and do not upload files.</p>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2"><Label>Brand key</Label><Input value={brandKey} onChange={e => setBrandKey(e.target.value)} disabled={!creating || brandKey === 'platform.default'} placeholder="platform.partner" /></div>
                 <div className="space-y-2"><Label>Platform name</Label><Input value={config.platformName} onChange={e => setConfig({ ...config, platformName: e.target.value })} placeholder="Enter platform name" /></div>
