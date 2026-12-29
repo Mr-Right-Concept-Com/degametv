@@ -52,7 +52,7 @@ const sections: { title: string; items: NavItem[] }[] = [
     { label: 'Verification Environment', href: '/admin/settings/verification', icon: ShieldCheck },
   ] },
   { title: 'Links', items: [
-    { label: 'Filmmaker Portal', href: '/filmmaker', icon: Film, external: true },
+    { label: 'Creator Portal', href: '/filmmaker', icon: Film, external: true },
     { label: 'View Site', href: '/', icon: ExternalLink, external: true },
   ] },
 ];
