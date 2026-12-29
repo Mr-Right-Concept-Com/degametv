@@ -312,3 +312,14 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 - Expo/native palette defaults have been aligned to the same core palette.
 - Runtime database configuration, capability-backed admin CRUD, all-surface visual QA, native runtime loading, production deployment and installed-PWA refresh are not certified by these source commits. Reconcile the existing branding capability migration and live registry before claiming production readiness. Do not apply DDL or deploy as part of this documentation decision.
 - The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
+
+
+## Founder-approved DeGame brand implementation rules — 2026-12-29
+
+Use `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md` as the source of truth for the entire platform. Brand essence: “Entertainment Without Boundaries.” Brand promise: “Create. Share. Discover. Experience. Earn.” Use supplied logo files exactly; never redraw, stretch, recolour, rotate or pair the wordmark and mark together. Tokens: `#080808` Midnight Black, `#171717` Charcoal, `#FFFFFF` Pure White, `#A1A1AA` Soft Grey, `#FFB400` Marquee Gold, `#ED1C18` Live Red. Gold is the accent/highlight; Live Red is reserved for LIVE state and approved dot outline. Poppins is the recommended typeface. Follow the guideline's clear-space, minimum-size and contrast rules.
+
+Brand every user-facing and operational surface, including public site, authentication, onboarding, viewer and Creator experiences, Page, Studio, Live, Discover, Create, Inbox, You, Events, ticketing/checkout, wallet, notifications, messaging, community, Admin, email, errors, loading/empty states and PWA. One central versioned Brand System controls logos, tokens, typography, metadata, email and PWA. Admin changes must be authenticated, capability-gated, version-checked and audited, and supported changes must propagate without rebuild. Keep tenant/white-label inheritance and provider/hosting independence. Do not hardcode the brand separately in components.
+
+Page is the sole product-facing term for the public destination; never use Channel in UI, navigation, onboarding, marketing, routes or product docs. Keep content formats unified and Page sections capability-aware. Universal countdown applies to any scheduled item; ticketed Events transition to live only when an authorised organiser starts the broadcast, and live entry is granted through server-verified ticket entitlement.
+
+Current brand rollout status: partial. Runtime source normalization and Admin preview are committed, but the production `platform.default` registry row remains legacy version 2 until an authorised Admin saves the approved identity. Do not claim platform-wide production activation or deploy before verification.
