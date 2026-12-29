@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from "@/lib/routing/router-compat";
-import { Play, Mail, Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,7 +32,7 @@ function safeInternalReturnTo(value: string | null | undefined, fallback = "/"):
 
 export default function Auth() {
   usePageTitle('Sign In');
-  const { platformName } = useBranding();
+  const { platformName, logoUrl } = useBranding();
   const [isLogin, setIsLogin] = useState(true);
   const [isHydrated, setIsHydrated] = useState(false);
   const [email, setEmail] = useState('');
@@ -171,13 +171,8 @@ export default function Auth() {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           {/* Logo */}
-          <div className="flex items-center gap-2 mb-8">
-            <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
-              <Play className="w-7 h-7 text-white fill-white" />
-            </div>
-            <span className="text-2xl font-display font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              {platformName}
-            </span>
+          <div className="mb-8">
+            <img src={logoUrl} alt={platformName} className="h-10 w-auto max-w-[240px] object-contain object-left" />
           </div>
 
           {callbackMessage && <section role="status" className="mb-5 rounded-xl border border-primary/30 bg-primary/5 p-4">
