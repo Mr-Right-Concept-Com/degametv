@@ -1,9 +1,9 @@
 {
   "name": "DeGame",
   "short_name": "DeGame",
-  "description": "Live experiences, films, series and creator communities in one connected destination.",
-  "theme_color": "#090909",
-  "background_color": "#090909",
+  "description": "Entertainment Without Boundaries. Create, share, discover, experience and earn.",
+  "theme_color": "#FFB400",
+  "background_color": "#080808",
   "display": "standalone",
   "display_override": [
     "standalone",
@@ -14,7 +14,7 @@
   "scope": "/",
   "icons": [
     {
-      "src": "/brand/platform-icon.svg",
+      "src": "/brand/degame-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
