@@ -6,37 +6,37 @@
    palette in both appearances, because the app is watched in the dark. */
 @layer base {
   :root {
-    --background: 13 13 13;
-    --foreground: 245 245 245;
-    --card: 21 22 25;
-    --card-foreground: 245 245 245;
-    --primary: 218 27 27;
-    --primary-foreground: 255 255 255;
-    --secondary: 32 34 39;
-    --secondary-foreground: 245 245 245;
-    --muted: 32 34 39;
-    --muted-foreground: 168 168 168;
-    --destructive: 255 105 97;
-    --destructive-foreground: 0 0 0;
-    --border: 47 50 55;
-    --input: 32 34 39;
+    --background: 8 8 8;
+    --foreground: 255 255 255;
+    --card: 23 23 23;
+    --card-foreground: 255 255 255;
+    --primary: 255 180 0;
+    --primary-foreground: 8 8 8;
+    --secondary: 23 23 23;
+    --secondary-foreground: 255 255 255;
+    --muted: 23 23 23;
+    --muted-foreground: 161 161 170;
+    --destructive: 161 161 170;
+    --destructive-foreground: 8 8 8;
+    --border: 48 48 48;
+    --input: 23 23 23;
   }
 
   .dark:root {
-    --background: 13 13 13;
-    --foreground: 245 245 245;
-    --card: 21 22 25;
-    --card-foreground: 245 245 245;
-    --primary: 218 27 27;
-    --primary-foreground: 255 255 255;
-    --secondary: 32 34 39;
-    --secondary-foreground: 245 245 245;
-    --muted: 32 34 39;
-    --muted-foreground: 168 168 168;
-    --destructive: 255 105 97;
-    --destructive-foreground: 0 0 0;
-    --border: 47 50 55;
-    --input: 32 34 39;
+    --background: 8 8 8;
+    --foreground: 255 255 255;
+    --card: 23 23 23;
+    --card-foreground: 255 255 255;
+    --primary: 255 180 0;
+    --primary-foreground: 8 8 8;
+    --secondary: 23 23 23;
+    --secondary-foreground: 255 255 255;
+    --muted: 23 23 23;
+    --muted-foreground: 161 161 170;
+    --destructive: 161 161 170;
+    --destructive-foreground: 8 8 8;
+    --border: 48 48 48;
+    --input: 23 23 23;
   }
 }
 
