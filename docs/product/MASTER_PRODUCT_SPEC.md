@@ -67,7 +67,7 @@ Can discover public content, view title/event pages, purchase eligible passes us
 Can access My Seats, claim eligible guest purchases, follow channels, continue watching, manage memberships, wallet/coins, receipts, refunds, notifications and profile.
 
 ### Creator
-Must complete ordinary registration, application, required identity verification and approval before Studio permissions are granted. Can create/publish permitted content, schedule and operate broadcasts, manage channel/community, teams, audience, monetisation and analytics according to permissions.
+Must complete ordinary registration and the single **Become a Creator** application. Individual creator identity verification and approval are linked to the existing viewer identity; no second creator account is created. The applicant sees a status tracker (Submitted, Checking, Needs Information, Approved, Rejected, Appeal, Suspended). Studio permissions are granted only by server-side policy after approval. Creator verification is distinct from Page creation, business/KYB verification, legal seller identity and payout-beneficiary verification. A verified creator is not automatically an approved business or payout recipient.
 
 ### Business
 Uses the same platform and Studio foundations with business verification, authorised representatives, business documents, business payout details, teams and appropriate business controls.
@@ -332,6 +332,8 @@ Gifts and tips appear as tasteful, configurable overlays—not disruptive slot-m
 ## 12. Channels, discovery and social graph
 
 ### Channel storefront
+**Channel** is the public-facing product term for a creator/business presence; the canonical backend entity remains **Page**. Page ownership, identity, team membership, roles, verification, storefront, content, followers, finance and audit must use the existing Page contract. Creating or claiming a Page does not automatically verify the creator, business/seller or payout beneficiary. Individual creator verification, organisation/business KYB and seller/payout checks are separate policy-controlled cases. Do not introduce a second channel table/model or let a public channel label bypass Page authorization.
+
 Creator/business channel includes banner, avatar, verified/earned/merit badges where justified, follow and Join Membership actions, live indicator, and tabs:
 - Home.
 - Upcoming.
