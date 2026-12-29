@@ -1,17 +1,17 @@
 import { getPublicBrandProfiles } from "./_adapters/platform-branding.js";
 
 const genericManifest = {
-  name: "Platform",
-  short_name: "Platform",
-  description: "Your experience. Your platform.",
-  theme_color: "#171717",
+  name: "DeGame",
+  short_name: "DeGame",
+  description: "Entertainment Without Boundaries. Create, share, discover, experience and earn.",
+  theme_color: "#FFB400",
   background_color: "#080808",
   display: "standalone",
   display_override: ["standalone", "minimal-ui"],
   orientation: "any",
   start_url: "/",
   scope: "/",
-  icons: [{ src: "/brand/platform-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+  icons: [{ src: "/brand/degame-app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
 };
 
 function safeText(value, fallback, maxLength) {
