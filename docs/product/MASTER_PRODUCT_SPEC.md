@@ -325,14 +325,14 @@ Pre-show lobby supports countdown, early chat where allowed, sponsor placement a
 Support-centre chat is a separate business domain. Reuse common realtime infrastructure only where appropriate; do not merge support conversations with public broadcast chat data or permissions.
 
 ### Engagement
-Polls, predictions, questions, voting, challenges, reactions, channel rewards, stream markers, raids and shoutouts are capabilities to phase and permission individually. Gambling-like mechanics require legal review and may not be enabled by default.
+Polls, predictions, questions, voting, challenges, reactions, stream rewards, stream markers, raids and shoutouts are capabilities to phase and permission individually. Gambling-like mechanics require legal review and may not be enabled by default.
 
 Gifts and tips appear as tasteful, configurable overlays—not disruptive slot-machine effects. User controls should include reduced motion and optional visual/audio suppression.
 
 ## 12. Pages, discovery and social graph
 
 ### Page storefront
-**Page** is the sole product and domain terminology. Do not call a Page a Channel in navigation, copy, APIs or product documentation, and do not introduce a parallel Channel data model. A Page is a separate public/organisation identity from a person's account. A Page owner may request the grey LinkedIn-style Page authenticity indicator; it is granted only after KYB/company review and approved company payout-account checks. It communicates that the represented organisation/Page has been verified. Verified Page employees/team members may display a workplace affiliation indicator only while their membership is active and the Page remains verified.
+**Page** is the sole product and domain terminology. Do not expose Channel as a new product-facing label, API contract or product documentation term, and do not introduce a parallel Channel data model. Legacy DB/API identifiers may remain temporarily for compatibility until reviewed; do not blindly rename schema. A Page is a separate public/organisation identity from a person's account. A Page owner may request the grey LinkedIn-style Page authenticity indicator; it is granted only after KYB/company review and approved company payout-account checks. It communicates that the represented organisation/Page has been verified. Verified Page employees/team members may display a workplace affiliation indicator only while their membership is active and the Page remains verified.
 
 Creator/business Page includes banner, avatar, applicable Trust/Paid/Merit badges, follow and supported membership actions, live indicator, and tabs:
 - Home.
@@ -659,7 +659,7 @@ Show one contextually selected badge beside a person's name in chat/comments; sh
 
 ## Founder-approved Page destination architecture — 2026-12-29
 
-DeGame's public creator/organisation destination is Page, not Channel. It combines the strongest YouTube public-media destination capabilities (video catalogue, Shorts, collections, community) with Twitch/Kick live capabilities (live player, chat, schedule, VODs, clips, follows and memberships), extended by films/series, podcasts, events and ticketing. Capability-aware Page sections are Home, Videos, Shorts, Live, Films & Series, Podcasts, Events and About. Page header includes identity/artwork, name/handle, description, relevant Trust indicator, Follow, eligible Membership and Share actions. Studio is the management environment.
+DeGame's public creator/organisation destination is Page, not Channel. It combines the strongest YouTube public-media destination capabilities (video catalogue, Shorts, collections, community) with Twitch/Kick live capabilities (live player, chat, schedule, VODs, clips, follows and memberships), extended by films/series, podcasts, events and ticketing. Capability-aware Page sections are Home, Videos, Live, Events and About. Shorts, clips, podcasts, films/series, episodes, replays, collections, premieres and screenings are contextual content types, filters or collections; show them when relevant, not as compulsory fixed Page tabs. Page header includes identity/artwork, name/handle, description, relevant Trust indicator, Follow, eligible Membership and Share actions. Studio is the management environment.
 
 Account is the canonical personal identity. Creator is a progressive capability attached to that same identity. Page is a separate public destination and organisation/permission boundary. Creator progression: Creator → Affiliate → Partner. Page creation is not creator approval, KYB, seller approval or payout clearance. Organisation Pages can exist without an individual Creator account.
 
