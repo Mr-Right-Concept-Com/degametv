@@ -140,11 +140,11 @@ Reuse identity, verification, seller identity, Studio, project, Page, audit and 
 These are related but separate gates and must remain separate in the user journey and backend:
 
 - **Creator verification (individual):** verifies the person applying to operate creator capabilities. The applicant remains the same canonical viewer identity. Creator approval grants only the capabilities authorised by policy; it is not automatic business/seller approval or payout clearance.
-- **Page creation / Channel setup:** creates or claims the canonical Page entity that audiences discover as the creator's Channel/storefront. Page creation establishes ownership and public presentation; it does not itself verify the creator, legal business, seller or payout beneficiary.
+- **Page creation:** creates or claims the canonical Page entity that audiences discover as the creator's public identity and storefront. Page creation establishes ownership and public presentation; it does not itself verify the creator, legal business, seller or payout beneficiary.
 - **Business/Page verification (KYB):** applies when the Page represents a legal business/organisation or needs regulated seller/business capabilities. It verifies the relevant entity and authorised representatives; it is distinct from the individual's creator verification.
 - **Payout/seller verification:** is evaluated for the actual seller/beneficiary and jurisdiction when monetisation or payout requires it. Approval in one category must not silently satisfy another.
 
-The public product may say **Channel** because that is the familiar audience-facing concept. Internal APIs, persistence, permissions, ownership, team membership and audit continue to use the canonical **Page** contract.
+**Page** is the only product terminology. Do not use Channel in user-facing or internal product terminology.
 
 ## 11. Cross-device, notification and account lifecycle
 
@@ -171,7 +171,7 @@ DeGame-controlled OTA is governed by the accepted signed-manifest, compatibility
 15. Create a ticketed virtual premiere/exclusive screening with sale windows, tiers, guest claim and protected playback.
 16. Organise a challenge/competition or large-scale show with production collaborators and event controls.
 17. Publish an artist/performance event or concert; use only music cleared for the exact intended use.
-18. **Create the creator's public Channel (canonical Page):** from the creator workspace, create or claim the official Page that audiences see as the creator's Channel/storefront. Configure its name/handle, identity/presentation, description, artwork, content and event surfaces, follow/membership actions and public visibility under the canonical Page contract. A Channel is the public-facing experience; **Page** remains the underlying DeGame entity and ownership/permission boundary. The creator may operate an individual creator Page or an eligible organisation/business Page; do not create a parallel "channel" data model. Where the Page represents a registered business/seller or needs business-only capabilities, complete the separate KYB/business verification and seller review for that entity. Invite team members with scoped roles, then test acceptance, role changes, revocation and owner protections.
+18. **Create the creator's public Page:** from the creator workspace, create or claim the official Page that audiences see as the creator's public Page. Configure its name/handle, identity/presentation, description, artwork, content and event surfaces, follow/membership actions and public visibility under the canonical Page contract. A Page is the public-facing identity and canonical ownership/permission boundary. The creator may operate an individual creator Page or an eligible organisation/business Page; do not create a parallel "channel" data model. Where the Page represents a registered business/seller or needs business-only capabilities, complete the separate KYB/business verification and seller review for that entity. Invite team members with scoped roles, then test acceptance, role changes, revocation and owner protections.
 19. Review analytics, gifts/tips/subscriptions/VOD/ticket revenue, reserves, refunds and payout state.
 20. Execute payout only when eligibility, cleared funds, compliance and provider capability are verified; reconcile provider and ledger.
 21. Operate the creator organisation with recurring content, events, collaborators and audience continuity.
@@ -256,3 +256,14 @@ Initial active mapping:
 - First source commit: `a23036f4701ba1164bd2966a168c20c0a51a9f50` removes the hardcoded external hero fallback and uses canonical catalogue artwork or a local gradient. This is PARTIAL/UNVERIFIED, not completion of Obi step 1.
 - Next eligible implementation work proceeds through viewer discovery, event detail, viewer identity/profile and follow/watch surfaces using inspected existing APIs/schema. Do not fabricate public Creator/Page identity or access; Page storefront remains dependent on its canonical Page ownership/publication contract.
 - ADR-017 T1–T5 + PG applies to every slice. Live DB verification is read-only/non-destructive; DB migrations, when required and safe, are applied in the same slice as code under ADR-021. No disposable database workflow.
+
+
+### Page authenticity and badge rules
+
+A Page is separate from its owner's personal account. Its owner may request the grey LinkedIn-style authenticity indicator. The review is KYB/company verification and includes approval of the Page's company payout account before the Page can sell tickets or withdraw. The grey indicator means the represented organisation/Page has passed that review; it is not granted merely because an individual creator was approved, a subscription was paid or a Page was created. An employee/team member may show verified workplace affiliation only while actively belonging to a verified Page.
+
+Keep Trust, Paid and Merit distinct. Trust covers Identity Verified, Page Verified and Team Member Verified. Paid covers DeGame Plus and Studio Pro. Merit covers Partner, Top Creator, Top Organizer and Rising Star/earned recognition. One contextually selected badge appears beside a name in chat/comments; the full applicable set appears on the profile/Page. Milestone tracks are Audience, Tickets, Live and Watch, each Bronze/Silver/Gold/Diamond; virtual plaques precede reviewed physical fulfilment. Creator progression is Creator → Affiliate → Partner. Affiliate/referral participation also applies to fans/promoters referring ticket buyers; credit settles only after verified ticket payment and reverses on refund/chargeback.
+
+### DeGame's commercial role
+
+DeGame provides the platform and ticketing infrastructure; it is not the seller of the event or other goods/services. The creator/organiser/Page is the seller of record and the public ticket/receipt surface must identify **Sold by [verified legal name]**. A Page cannot activate ticket sales or withdrawals until KYB/company review and its company payout account are approved. Do not create a general goods/services marketplace or make DeGame the merchant. Reconcile legacy paid-VOD wording against this ticketing-only commercial boundary before implementing any paid digital-content purchase flow.
