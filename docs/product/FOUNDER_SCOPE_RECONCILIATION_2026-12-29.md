@@ -158,3 +158,7 @@ Create dependency-ordered queue slices after inspecting current code and contrac
 19. Release readiness, operational runbooks, backup/recovery and approved deployment.
 
 These are programme groups, not permission to bypass dependencies or bundle unverified work. Implement in queue order, with up to the repository-mandated batch size and stop-the-line verification per slice. Do not mark an item complete based on this document.
+
+
+## 16. Historical requirements preservation
+This document must be read together with `HISTORICAL_SCOPE_GAP_REGISTER_2026-12-29.md`. That register restores previously approved requirements not repeated in the latest founder brief, including the 17-screen baseline, guest-first ticket/seat lifecycle, private screenings/preorders, protected playback/DRM, KYC/KYB, Pages/teams, badges/milestones/plaques, creator progression/referrals, simulcast/OAuth, double-entry multi-currency ledger/splits/reserves/payouts, first-party Advertiser Studio, Expo/native continuity, notifications/privacy/SEO, API bridge/independent hosting and operations/recovery. It also records explicit exclusions and unresolved cross-document decisions. Do not interpret this document as superseding the detailed canonical specifications.
