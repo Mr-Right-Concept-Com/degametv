@@ -1184,3 +1184,7 @@ Navigation/experience implication: scheduled items retain their existing destina
 ## Brand and Page navigation alignment — 2026-12-29
 
 Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all navigation destinations: Home, Discover, Create, Inbox and You, plus contextual My Seats, Studio and Admin. The public destination is Page, never Channel in product-facing labels. Page sections are capability-aware (Home, Videos, Live, Events, About); Shorts, podcasts, films/series, episodes, replays, clips, collections and premieres remain contextual content types/collections. Scheduled destinations display countdowns whenever they have a scheduled start; a ticketed Event's canonical page becomes its live destination after the authorised organiser starts streaming. Keep the same persistent shell across countdown, ticket entry and live playback.
+
+
+## Live administration additions — 2026-12-29
+- Admin Edge Function `admin-live-session-takedown` provides role-gated session takedown through the durable emergency-takedown ledger. Creator verification suspension shares the same ledger. Both remain readiness-gated until private media control adapters are accepted.
