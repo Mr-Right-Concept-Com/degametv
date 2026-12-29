@@ -30,18 +30,18 @@ async function renderTemplateRecord(client:SupabaseClient,template:Record<string
  const themeId=typeof template.theme_id==="string"?template.theme_id:null;
  let theme:JsonRecord={};
  if(themeId){const {data}=await client.from("email_brand_themes").select("logo_url,primary_color,secondary_color,background_color,surface_color,text_color,button_radius,font_family,header_html,footer_html").eq("id",themeId).maybeSingle();theme=data??{};}
- const vars={...variables,brand_logo_url:theme.logo_url??"",brand_primary_color:theme.primary_color??"#E8B84A",brand_secondary_color:theme.secondary_color??"#101820",support_url:typeof variables.support_url==="string"?variables.support_url:"https://degame.tv/support"};
+ const vars={...variables,brand_logo_url:theme.logo_url??"",brand_primary_color:theme.primary_color??"#FFB400",brand_secondary_color:theme.secondary_color??"#171717",support_url:typeof variables.support_url==="string"?variables.support_url:"https://degame.tv/support"};
  const htmlSource=typeof template.html_body==="string"?template.html_body:"";
  const textSource=typeof template.text_body==="string"?template.text_body:"";
  const subjectSource=typeof template.subject==="string"?template.subject:"";
  const body=renderEmailTemplateString(htmlSource,vars);
  const header=typeof theme.header_html==="string"?renderEmailTemplateString(theme.header_html,vars):"";
  const footer=typeof theme.footer_html==="string"?renderEmailTemplateString(theme.footer_html,vars):"";
- const font=typeof theme.font_family==="string"?theme.font_family:"Arial,Helvetica,sans-serif";
- const background=typeof theme.background_color==="string"?theme.background_color:"#F4F5F7";
- const surface=typeof theme.surface_color==="string"?theme.surface_color:"#FFFFFF";
- const color=typeof theme.text_color==="string"?theme.text_color:"#17191C";
- const themedBody=body.replace(/#e8b84a/gi,escapeHtml(typeof theme.primary_color==="string"?theme.primary_color:"#E8B84A")).replace(/#101820/gi,escapeHtml(typeof theme.secondary_color==="string"?theme.secondary_color:"#101820")).replace(/#f4f5f7/gi,escapeHtml(background)).replace(/#ffffff/gi,escapeHtml(surface)).replace(/#17191c/gi,escapeHtml(color));
+ const font=typeof theme.font_family==="string"?theme.font_family:"Poppins,Arial,Helvetica,sans-serif";
+ const background=typeof theme.background_color==="string"?theme.background_color:"#080808";
+ const surface=typeof theme.surface_color==="string"?theme.surface_color:"#171717";
+ const color=typeof theme.text_color==="string"?theme.text_color:"#FFFFFF";
+ const themedBody=body.replace(/#e8b84a/gi,escapeHtml(typeof theme.primary_color==="string"?theme.primary_color:"#FFB400")).replace(/#ffb400/gi,escapeHtml(typeof theme.primary_color==="string"?theme.primary_color:"#FFB400")).replace(/#101820/gi,escapeHtml(typeof theme.secondary_color==="string"?theme.secondary_color:"#171717")).replace(/#f4f5f7/gi,escapeHtml(background)).replace(/#080808/gi,escapeHtml(background)).replace(/#ffffff/gi,escapeHtml(surface)).replace(/#17191c/gi,escapeHtml(color));
  const hasOwnedLayout=themedBody.trimStart().startsWith('<table role="presentation" width="100%"');
  const html=hasOwnedLayout?themedBody:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:'+escapeHtml(background)+';font-family:'+escapeHtml(font)+';color:'+escapeHtml(color)+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:'+escapeHtml(background)+'"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:'+escapeHtml(surface)+'"><tr><td>'+header+'<main style="padding:32px">'+body+'</main>'+footer+'</td></tr></table></td></tr></table></body></html>';
  const textBody=textSource?renderEmailTemplateString(textSource,vars):htmlToPlainText(body);
