@@ -45,8 +45,8 @@ Pre-show lobby, live player/panel, realtime chat, moderators, safety tools, poll
 
 **Exit:** Multi-role viewer/moderator/creator journey with safety, abuse, permission and failure-path evidence.
 
-## Phase 8 — Discovery, social graph and channels
-Live directory, premiere calendar, categories, search, follows, Following feed, creator/business channels, recommendations, trending, clips/highlights, raids/shoutouts, notifications and promoted placement disclosure.
+## Phase 8 — Discovery, social graph and Pages
+Live directory, premiere calendar, categories, search, follows, Following feed, creator and organisation Pages, recommendations, trending, clips/highlights, raids/shoutouts, notifications and promoted placement disclosure.
 
 **Exit:** Discovery-to-follow-to-notification-to-watch journey with truthful metrics and privacy controls.
 
