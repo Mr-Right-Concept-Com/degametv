@@ -66,3 +66,26 @@ The existing 2026-12-15 branding audit states that the UUID/capability SQL propo
 ## Source assets
 
 The supplied logo pack and social-square pack are the master source packages. Runtime SVG assets are mirrored under `public/brand/`. The uploaded landscape and portrait logo intros (with and without sound) remain approved creative source material; they should be wired into campaign/video workflows only where explicitly needed, not auto-played throughout the product.
+
+
+## Founder adoption and live-state revalidation — 2026-12-29
+
+The founder has approved adoption of Brand Guidelines v1.0 for the DeGame platform. The uploaded PDF's original Draft for Approval label is preserved as source provenance; the founder's explicit instruction is the implementation approval.
+
+### Read-only live registry check
+The connected DeGame Supabase project was checked read-only. The public `platform.default` record remains at version 2 with legacy values: platform name `DeGameTV`, tagline `Your cinema. Your premiere.`, logo path `/brand/degametv-lockup.svg`, and primary colour `#ed1c18`. The branding registry UUID column, platform capability tables and create/update/delete RPCs are present. The `admin-platform-branding` Edge Function is ACTIVE with JWT verification enabled. This confirms the admin write architecture is deployed, but it does not mean the default brand record has been updated.
+
+### Source corrections committed
+- Runtime `BrandingProvider` normalizes the known legacy tagline to “Entertainment Without Boundaries.” in addition to the legacy platform name, red primary colour and retired logo path.
+- Dynamic PWA manifest applies the same legacy-tagline fallback, preventing an old registry value from leaking into installed-app metadata.
+- Admin Brand Profiles normalizes the legacy tagline when opening the default record and now provides dark- and light-surface previews before saving.
+- Brand changes remain version-checked, capability-gated and audited through the authenticated Admin function. Asset fields accept approved same-origin paths or HTTPS URLs; they do not upload binary files.
+
+### Remaining activation and verification
+1. An authorised platform administrator must open Admin → Settings → Brand Profiles, select `platform.default` (currently version 2), review the preview and save the approved identity with an audit reason. This is the correct audited write path; do not bypass it with direct SQL.
+2. Verify that the public registry returns the updated values and that the live web shell, auth, metadata, footer, PWA manifest and email templates render the new identity.
+3. Complete a repository-wide visual/string sweep for old brand assets and product-facing “Channel” wording; retain technical legacy identifiers only where compatibility requires them.
+4. Complete responsive desktop/mobile and accessibility review. Test installed PWA refresh behaviour separately.
+5. Verify runtime update propagation and admin authorization using the existing test suite and exact source commit. No deployment was performed in this documentation/source pass.
+
+**Current status:** Source branding and admin controls are present and the backend capability architecture is live. Runtime source now safely normalizes legacy display values. The canonical production registry row is still legacy data and has not yet been saved through the authenticated Admin workflow; full platform-wide visual conformance and production activation are therefore NOT VERIFIED.
