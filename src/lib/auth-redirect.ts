@@ -19,13 +19,20 @@ export function resolveAuthCallbackOrigin(
     current.hostname === "127.0.0.1" ||
     current.hostname === "[::1]";
 
-  const candidate = configured || current.origin;
-
+  // A stale build-time HTTP override must never block sign-up on a secure
+  // public deployment. Prefer the active HTTPS origin in that case; it is the
+  // origin users are already visiting and can be allow-listed in Supabase.
+  let candidate = configured || current.origin;
   let parsed: URL;
   try {
     parsed = new URL(candidate);
   } catch {
     throw new Error("The configured authentication callback origin must be a valid absolute URL.");
+  }
+
+  if (parsed.protocol === "http:" && !isLocalDevelopment && current.protocol === "https:") {
+    candidate = current.origin;
+    parsed = current;
   }
 
   if (
