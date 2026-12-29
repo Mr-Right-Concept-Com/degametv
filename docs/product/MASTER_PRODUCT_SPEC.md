@@ -64,10 +64,10 @@ Make digital entertainment feel like attending an occasion, while giving creator
 Can discover public content, view title/event pages, purchase eligible passes using email, receive a secure access link, enter entitled screenings and optionally create/claim an account afterward. Guest access must not bypass payment, territory, age, device, expiry or content policy.
 
 ### Registered viewer
-Can access My Seats, claim eligible guest purchases, follow channels, continue watching, manage memberships, wallet/coins, receipts, refunds, notifications and profile.
+Can access My Seats, claim eligible guest purchases, follow Pages, continue watching, manage memberships, wallet/coins, receipts, refunds, notifications and profile.
 
 ### Creator
-Must complete ordinary registration and the single **Become a Creator** application. Individual creator identity verification and approval are linked to the existing viewer identity; no second creator account is created. The applicant sees a status tracker (Submitted, Checking, Needs Information, Approved, Rejected, Appeal, Suspended). Studio permissions are granted only by server-side policy after approval. Creator verification is distinct from Page creation, business/KYB verification, legal seller identity and payout-beneficiary verification. A verified creator is not automatically an approved business or payout recipient.
+Creator is a progressive set of platform capabilities attached to the existing viewer identity, not a separate account or disconnected verification product. A viewer applies through one Become a Creator flow; identity/review checks are part of enabling the requested creator capabilities. Approved Creator capability enables applicable creation, publishing, live and event-organiser tools under policy. Affiliate and Partner are subsequent capability/qualification levels, not identities. Page KYB and company payout verification remain separate entity-level gates where a Page seeks ticket-selling or withdrawal capability.
 
 ### Business
 Uses the same platform and Studio foundations with business verification, authorised representatives, business documents, business payout details, teams and appropriate business controls.
@@ -85,8 +85,8 @@ Uses Admin/Mission Control with explicit RBAC, step-up controls for sensitive ac
 - Explore — unified discovery and search.
 - Cinema — films, series, episodes and premieres.
 - Live — live now and scheduled broadcasts.
-- Channels — creator and business storefronts.
-- Following — followed channels and activity, personalised when signed in.
+- Pages — creator and business public identities/storefronts.
+- Following — followed Pages and activity, personalised when signed in.
 - Clips — short highlights and shareable moments.
 - Search — cross-platform search.
 - My Seats / account entry — optional sign-in and ticket access.
@@ -163,7 +163,7 @@ The homepage is data-driven, not hard-coded:
 - Major premiere approaching: prioritise Coming Soon / Premiere countdown.
 - Several important moments: balanced adaptive hero or curated sequence.
 - Quiet period: catalogue, upcoming schedule, replays and creator discovery.
-- Returning signed-in viewer: personalised recommendations and followed channels.
+- Returning signed-in viewer: personalised recommendations and followed Pages.
 Admin can curate and configure eligible placements. Automated ranking must respect safety, editorial controls, sponsorship disclosure and user preferences.
 
 ### Title/event microsite
@@ -332,9 +332,9 @@ Gifts and tips appear as tasteful, configurable overlays—not disruptive slot-m
 ## 12. Channels, discovery and social graph
 
 ### Channel storefront
-**Channel** is the public-facing product term for a creator/business presence; the canonical backend entity remains **Page**. Page ownership, identity, team membership, roles, verification, storefront, content, followers, finance and audit must use the existing Page contract. Creating or claiming a Page does not automatically verify the creator, business/seller or payout beneficiary. Individual creator verification, organisation/business KYB and seller/payout checks are separate policy-controlled cases. Do not introduce a second channel table/model or let a public channel label bypass Page authorization.
+**Page** is the sole product and domain terminology. Do not call a Page a Channel in navigation, copy, APIs or product documentation, and do not introduce a parallel Channel data model. A Page is a separate public/organisation identity from a person's account. A Page owner may request the grey LinkedIn-style Page authenticity indicator; it is granted only after KYB/company review and approved company payout-account checks. It communicates that the represented organisation/Page has been verified. Verified Page employees/team members may display a workplace affiliation indicator only while their membership is active and the Page remains verified.
 
-Creator/business channel includes banner, avatar, verified/earned/merit badges where justified, follow and Join Membership actions, live indicator, and tabs:
+Creator/business Page includes banner, avatar, applicable Trust/Paid/Merit badges, follow and supported membership actions, live indicator, and tabs:
 - Home.
 - Upcoming.
 - Replays.
@@ -343,7 +343,7 @@ Creator/business channel includes banner, avatar, verified/earned/merit badges w
 - About.
 - Community / Membership where enabled.
 
-Channel is both storefront and community destination.
+A Page is both public identity/storefront and community destination.
 
 ### Discovery
 - Live directory and categories.
@@ -645,3 +645,14 @@ All event, price, inventory, entitlement, access, rights, geo/age, session, refu
 The founder-approved Obi scenario is the primary progressive viewer-to-creator-to-organisation acceptance spine. Read [Obi — Canonical DeGame End-to-End Creator Case Study](./OBI_END_TO_END_CREATOR_CASE_STUDY.md). Obi begins as an ordinary viewer under one canonical identity, then gains creator and organisation capabilities only through existing onboarding, verification and server-side grants. The scenario composes the existing viewer, ticketing, playback, live, catalogue, community, monetisation, Studio, Page, financial, notification and native contracts; it creates no parallel account, wallet, ledger, ticketing, subscription, gift or provider system.
 
 The case study explicitly includes short-form, vlogging, paid VOD, films/series, IRL and scheduled live formats, artist performances/concerts/tours, rights-managed creator music-library use, challenges/shows, recurring faith broadcasts, tickets, screenings, memberships, gifts, tips, Pages, teams and cross-device continuity. Music publishing and live shopping/physical product sales remain out of scope. Obi is a broad integration test, not a substitute for independent persona, security, accessibility, scale, legal and release suites. Implementation status is determined only by QUEUE and ADR-017 evidence.
+
+
+
+### Trust, Paid and Merit badges
+
+Keep three independent badge families; never conflate them:
+- **Trust:** Identity Verified, Page Verified (the grey LinkedIn-style authenticity indicator requested by the Page after KYB/company review and company payout-account approval), and Team Member Verified (workplace affiliation shown only for an active member of a verified Page).
+- **Paid:** DeGame Plus and Studio Pro. Payment or subscription status never implies identity, Page or team verification.
+- **Merit:** Partner, Top Creator, Top Organizer and configured Rising Star/achievement recognition. Merit is earned from authoritative platform evidence and never substitutes for Trust.
+
+Show one contextually selected badge beside a person's name in chat/comments; show the full applicable badge set on the person's profile or Page. Admin owns badge catalogue, eligibility, grant/revoke, expiry and audit. Badges are not self-awarded. Milestones are independent tracks: Audience, Tickets, Live and Watch, each with Bronze, Silver, Gold and Diamond levels. Display virtual plaques first; physical plaques follow eligibility review and fulfilment approval. Affiliate participation applies both to creator progression and fan/promoter ticket referrals; referral credit settles only after verified ticket payment and is reversed for refunds/chargebacks under the canonical ledger.
