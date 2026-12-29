@@ -571,7 +571,7 @@ Add and maintain dependency-ordered execution slices for:
 - Global brand system and full route/page/copy/navigation/interaction audit; responsive modular/bento design across public, auth, viewer, creator, Studio, Live, organisation, Admin and PWA/native.
 - Five-destination mobile navigation and adaptive Create action; preserve persistent shells and route state.
 - Universal content creation, draft-first publishing, content identity and derivative lineage.
-- Channel/Creator Studio/organisation capabilities and Twitch/Kick-class Live viewer/broadcaster parity on DeGame Native.
+- Page/Creator Studio/organisation capabilities and Twitch/Kick-class Live viewer/broadcaster parity on DeGame Native.
 - Same-session open-to-ticketed live transition and entitlement continuity.
 - Ads, DeGame Premium, memberships, gifts, tips, tickets and canonical wallet/ledger/settlement reconciliation.
 - Platform-wide Trust & Safety: reconcile existing report schema first; unified reports/manual queue/appeals; server-authorised actions; immutable audit; moderation rules; provider-agnostic AI moderation; age assurance; shared ReportModal/AgeGate/chat UX; Admin tabs and realtime invalidation.
