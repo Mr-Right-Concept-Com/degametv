@@ -3043,3 +3043,10 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 - The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
 
 **Brand rollout state:** Source-level identity defaults, assets, central runtime token mapping, admin profile fields and web/PWA/native palette updates are committed to main. Production registry values, admin capability migration/Edge Function, asset hosting, full surface audit, build/test and deployment verification remain NOT VERIFIED. No production database changes or deployment were made.
+
+
+## Brand rollout state — 2026-12-29
+
+Founder approved adoption of Brand Guidelines v1.0 for the entire DeGame platform. The runtime branding provider and dynamic manifest now normalize the known legacy tagline; Admin Brand Profiles includes dark/light previews. Read-only production inspection confirms the public `platform.default` registry record is still version 2 with legacy DeGameTV name/tagline/logo path and red primary colour. Branding registry UUID/capability schema, create/update/delete RPCs and the JWT-verified `admin-platform-branding` Edge Function are present. The new identity has NOT yet been saved to the production registry through an authorised Admin session. No production data write, DDL, payment/provider change or deployment was made in this pass.
+
+**Next:** authorised Admin saves `platform.default` with audit reason; verify live registry and all branded surfaces; finish product-copy Channel→Page sweep and responsive/accessibility QA. Status remains PARTIAL / NOT RELEASE-VERIFIED.
