@@ -1,6 +1,6 @@
 # DeGame Brand Guidelines v1.0
 
-**Status:** Founder-supplied draft for approval.  
+**Status:** Founder-approved for DeGame platform adoption on 2026-12-29. The supplied PDF itself retains its original “Draft for Approval” label; the founder's explicit instruction to use it as the platform identity authorises this adoption.  
 **Source:** Uploaded `degame-brand-guidelines.pdf`, Version 1.0.  
 **Brand line:** **Entertainment Without Boundaries.**  
 **Product name:** **DeGame** (written as `degame` in the supplied wordmark; domain `degame.tv`).
@@ -137,3 +137,9 @@ Use supplied assets exactly. Before public launch:
 - Keep supplied master assets locked; changes should be versioned and reviewed.
 
 The supplied guideline labels this version **Draft for Approval**. It becomes the locked production standard only after founder approval.
+
+## Founder adoption and product-language alignment — 2026-12-29
+
+The founder has directed that this identity brand the entire DeGame platform. Apply the brand consistently across all public and authenticated surfaces, not only marketing or the homepage. The product-facing term is **Page** (never Channel in navigation, UI, onboarding, marketing or product documentation). Page categories adapt one universal Page system; content formats remain unified metadata and contextual collections, not separate products. Any scheduled activity may show a countdown. A ticketed Event becomes a live destination when its authorised organiser starts the stream, and a valid live ticket grants entry through server-verified entitlement.
+
+This product-language alignment does not alter the supplied logo geometry, palette, typography or division naming rules.
