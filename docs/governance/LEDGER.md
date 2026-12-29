@@ -3445,3 +3445,15 @@ Acceptance must cover: countdowns on both Event and non-Event scheduled items; t
 This is a documentation/product-scope decision only. It does not authorise production schema changes, payment/provider activation, credential changes or deployment.
 
 Commerce/ledger implication: ticket settlement, refunds, chargebacks, reversals and payout eligibility remain on canonical transaction/ledger paths. Live entry is an entitlement decision linked to the settled ticket and live session; never issue a second charge or duplicate ticket merely because the Event transitions to Live. Replay/VOD entitlement follows the purchased/bundled offer terms.
+
+
+## LIVE-3B2 — Durable takedown caller wiring — 2026-12-29
+- Source: `admin-creator-verification` invokes `runDurableTakedown` with `creator-disabled:<case-id>` idempotency; admin session takedown endpoint accepts an explicit idempotency key and resolves canonical `live_broadcast_sessions`.
+- Media runner state: `closeRoom`, `revokeIngest`, `stopRelays`, `revokePlayback`, and `realtimeBroadcast` explicitly fail while Native is not ready; their failed/pending states are persisted. `auditLog` appends a security audit record. No placeholder success is emitted.
+- Limitation: this is a safe readiness-gated integration, not operational media-node takedown. Unit/build verification and remote deployment must be recorded separately after execution.
+
+## LIVE-3B2 — Sandbox verification evidence — 2026-12-29
+- Reopened the existing Primary-account `degame-sandbox` persistent snapshot and resumed its existing checkout on `main`; no new clone or branch.
+- Targeted durable-takedown wiring assertions: 2/2 PASS. Native media tests: 11/11 PASS. Live-stop contract tests: 3/3 PASS. Targeted ESLint: 0 errors / 0 warnings. Root TypeScript: PASS. `npm run build`: exit 0. `git diff --check`: PASS.
+- Deno CLI is unavailable; changed Supabase Edge Functions have not been Deno type-checked or runtime-executed. Wiring assertions are source-level and do not prove PostgreSQL persistence/retry or authenticated HTTP behavior.
+- Migration remains unapplied; no production DB mutation, Edge Function deployment, Cloudflare deployment, provider activation or public LIVE enablement. Native operations intentionally remain not-ready until the private media runtime is accepted.
