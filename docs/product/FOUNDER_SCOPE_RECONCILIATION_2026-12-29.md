@@ -41,7 +41,7 @@ DeGame Live must compete credibly with Twitch and Kick while extending beyond th
 
 Broadcaster scope includes instant and scheduled live, title/category, preview, stream key lifecycle, OBS/RTMP/RTMPS/SRT where supported, browser/mobile WebRTC/WHIP, health, recording, markers, chat/moderation, audience metrics, clips, replay processing, ticket/access policies and recovery. Preserve ADR-026: **DeGame Native is the primary first-party media engine** (signaling, SFU, ingest, transcoding, recording, playback, TURN and media control); third-party media providers are optional secondary adapters. Do not substitute an external provider as the default or bypass the Native control-plane contracts.
 
-Each creator has a persistent channel with identity, banner, live status, about, featured content, videos, shorts, clips, schedule, followers/subscribers, community, memberships, events and supported customisation. Creator Studio is a persistent workspace for overview, content, live, clips, audience, community, monetisation, events, analytics, moderation and settings. Organisation workspaces add team and operational roles.
+Each creator has a persistent public Page with identity, banner, live status, about, featured content, videos, shorts, clips, schedule, followers/subscribers, community, memberships, events and supported customisation. Creator Studio is a persistent workspace for overview, content, live, clips, audience, community, monetisation, events, analytics, moderation and settings. Organisation workspaces add team and operational roles.
 
 ## 7. Commerce, monetisation and entitlement
 
@@ -142,7 +142,7 @@ Create dependency-ordered queue slices after inspecting current code and contrac
 3. Navigation and UX shell: mobile five-destination navigation, desktop workspace shells, route/state stability.
 4. Global content language and information architecture audit.
 5. Universal creation and content identity lifecycle.
-6. Channel, creator Studio, organisation/team experiences.
+6. Page, creator Studio, organisation/team experiences.
 7. Live viewer and broadcaster parity, using DeGame Native.
 8. Hybrid live access transition and canonical entitlement continuity.
 9. Unified monetisation/ads/Premium/gifts/tips/ledger reconciliation.
@@ -172,3 +172,13 @@ This document must be read together with `HISTORICAL_SCOPE_GAP_REGISTER_2026-12-
 - **Commercial boundary:** DeGame is a platform, not the seller of goods/services. Its relevant commerce capability is ticketing infrastructure. The eligible creator/organiser/Page is seller of record and must be identified as **Sold by [verified legal name]**. Do not build a general goods/services marketplace or make DeGame merchant of record. Legacy paid-VOD purchase language conflicts with the clarified ticketing-only commercial boundary and must be explicitly reconciled before implementation; do not silently implement it.
 - **Badges:** Trust = Identity Verified, Page Verified, Team Member Verified; Paid = DeGame Plus, Studio Pro; Merit = Partner, Top Creator, Top Organizer, Rising Star/earned recognition. Paid never implies Trust. Show one contextually selected badge beside names in chat/comments and the full applicable set on profile/Page. Admin controls catalogue, eligibility, grant/revoke/expiry and audit.
 - **Milestones and referrals:** Separate Audience, Tickets, Live and Watch tracks, each Bronze/Silver/Gold/Diamond. Virtual plaques first; physical plaques only after review/fulfilment approval. Affiliate applies to creator progression and fan/promoter ticket referrals. Referral credits settle only after verified payment and reverse for refund/chargeback.
+
+## Founder-approved Page destination architecture — 2026-12-29
+
+DeGame's public creator/organisation destination is Page, not Channel. It combines the strongest YouTube public-media destination capabilities (video catalogue, Shorts, collections, community) with Twitch/Kick live capabilities (live player, chat, schedule, VODs, clips, follows and memberships), extended by films/series, podcasts, events and ticketing. Capability-aware Page sections are Home, Videos, Shorts, Live, Films & Series, Podcasts, Events and About. Page header includes identity/artwork, name/handle, description, relevant Trust indicator, Follow, eligible Membership and Share actions. Studio is the management environment.
+
+Account is the canonical personal identity. Creator is a progressive capability attached to that same identity. Page is a separate public destination and organisation/permission boundary. Creator progression: Creator → Affiliate → Partner. Page creation is not creator approval, KYB, seller approval or payout clearance. Organisation Pages can exist without an individual Creator account.
+
+Grey Page authenticity indicator is requested by the Page owner and requires KYB/company review plus approved company payout account. Verified workplace affiliation is available only to active members of a currently verified Page. Trust badges: Identity Verified, Page Verified, Team Member Verified. Paid: DeGame Plus, Studio Pro. Merit: Partner, Top Creator, Top Organizer, Rising Star/earned recognition. Paid never implies Trust. Chat/comments show one contextually selected badge; profile/Page shows the full applicable set. Audience, Tickets, Live and Watch milestones use Bronze/Silver/Gold/Diamond; virtual plaques first, physical plaques after review. Affiliate referral includes creators and fan/promoters; credit settles only after verified ticket payment and reverses on refund/chargeback.
+
+DeGame is platform and ticketing infrastructure, not seller of goods/services. The creator/organiser/Page is seller of record, disclosed as “Sold by [verified legal name]”. Page ticket sales and withdrawals require KYB/company review and company payout-account approval. No general goods/services marketplace. Paid-VOD checkout conflicts with the ticketing-only boundary and remains unresolved; do not implement until explicitly reconciled.
