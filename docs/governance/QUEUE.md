@@ -689,3 +689,14 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 ### Additional brand activation follow-ups
 - Review and save the default `email_brand_themes` record through Admin → Email Settings. Set the approved DeGame wordmark URL, Marquee Gold/Charcoal/Midnight/White palette, Poppins, header/footer styling and sender display name. Run controlled test messages for auth, receipts, ticket reminders and Creator onboarding; do not open outbound sending or live credentials as part of this work.
 - Consider a direct asset-upload control for Brand Profiles only after inventorying existing storage buckets and policies. Reuse an approved bucket if suitable; otherwise request explicit approval before creating storage infrastructure. Validate MIME type, size, SVG safety, versioning and audit history. Until then, asset updates use approved same-origin paths or HTTPS URLs.
+
+
+## Stage 3B-2 / Stage 3C execution cursor — 2026-12-29
+- Stage 3B-2 source wiring: creator suspension + admin session takedown invoke durable ledger. Verify persistence/retry and endpoint authorization.
+- Blocking acceptance: native runtime not ready; media close/revoke/relay/playback/broadcast runners must be connected to real private media-node operations before any takedown can complete.
+- Stage 3C: implement WebRTC/WHIP/RTMP ingest adapters, scoped EdDSA grants, hashed rotatable stream keys and runtime-origin endpoint resolution. Keep public live disabled pending private acceptance.
+
+### Stage 3B-2 verification disposition — 2026-12-29
+- Source wiring and targeted static checks are complete. Sandbox results: wiring assertions 2/2, Native media tests 11/11, live-stop contracts 3/3, targeted ESLint clean, root TypeScript PASS, production build PASS, diff check PASS.
+- Still OPEN: Deno Edge Function typecheck/runtime (Deno unavailable in sandbox); live PostgreSQL migration/schema/grant/RLS read-back and durable retry behavior; authenticated moderator/admin endpoint positive and negative paths; real private Native media-node close/revoke/relay/playback/broadcast operations. Do not mark the takedown operational or enable public LIVE.
+- Stage 3C remains queued behind private runtime acceptance; no production migration or deployment is authorised by this verification.
