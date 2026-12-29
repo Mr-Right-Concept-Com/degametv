@@ -53,7 +53,7 @@ export default async function handler(req, res) {
     const configuredTagline = safeText(config.tagline, genericManifest.description, 180);
     const tagline = /^(Your experience\. Your platform\.|Your cinema\. Your premiere\.)$/i.test(configuredTagline) ? genericManifest.description : configuredTagline;
     const configuredIcon = safeAsset(config.pwaIconUrl || config.faviconUrl || genericManifest.icons[0].src);
-    const icon = configuredIcon === "/brand/platform-icon.svg" ? genericManifest.icons[0].src : configuredIcon;
+    const icon = /degametv/i.test(configuredIcon) || configuredIcon === "/brand/platform-icon.svg" ? genericManifest.icons[0].src : configuredIcon;
     const extension = icon.split("?")[0].split(".").pop()?.toLowerCase();
     const type = extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : extension === "jpg" || extension === "jpeg" ? "image/jpeg" : "image/svg+xml";
     const manifest = {
