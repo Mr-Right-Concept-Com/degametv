@@ -98,7 +98,7 @@ function parseBranding(value: unknown): PlatformBranding {
   return {
     // Normalize the legacy platform label while preserving custom white-label names.
     platformName: ['DeGameTV', 'DeGame'].includes(configuredPlatformName) ? 'DeGame' : configuredPlatformName,
-    tagline: safeText(value.tagline, defaults.tagline, 180),
+    tagline: safeText(value.tagline === 'Your experience. Your platform.' ? defaults.tagline : value.tagline, defaults.tagline, 180),
     primaryColor: safeColor(value.primaryColor === '#ed1c18' ? defaults.primaryColor : value.primaryColor, defaults.primaryColor),
     secondaryColor: safeColor(value.secondaryColor, defaults.secondaryColor),
     accentColor: safeColor(value.accentColor === '#ffffff' ? defaults.accentColor : value.accentColor, defaults.accentColor),
@@ -115,8 +115,8 @@ function parseBranding(value: unknown): PlatformBranding {
     logoLightUrl: safeAssetUrl(value.logoLightUrl, defaults.logoLightUrl),
     markUrl: safeAssetUrl(value.markUrl, defaults.markUrl),
     markLightUrl: safeAssetUrl(value.markLightUrl, defaults.markLightUrl),
-    faviconUrl: /degametv/i.test(configuredFaviconUrl) ? defaults.faviconUrl : configuredFaviconUrl,
-    pwaIconUrl: /degametv/i.test(configuredPwaIconUrl) ? defaults.pwaIconUrl : configuredPwaIconUrl,
+    faviconUrl: /degametv/i.test(configuredFaviconUrl) || configuredFaviconUrl === '/brand/platform-icon.svg' ? defaults.faviconUrl : configuredFaviconUrl,
+    pwaIconUrl: /degametv/i.test(configuredPwaIconUrl) || configuredPwaIconUrl === '/brand/platform-icon.svg' ? defaults.pwaIconUrl : configuredPwaIconUrl,
     socialImageUrl: safeAssetUrl(value.socialImageUrl, defaults.socialImageUrl),
   };
 }
