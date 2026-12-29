@@ -6,32 +6,32 @@
 
 @layer base {
   :root {
-    /* DeGame benchmark: cinematic black/charcoal with DeGame red as the primary action colour. */
+    /* DeGame v1.0: Midnight Black and Charcoal surfaces, Marquee Gold actions, Live Red reserved for LIVE. */
     color-scheme: dark;
-    --background: 0 0% 5%;
-    --foreground: 0 0% 96%;
+    --background: 0 0% 3.1%;
+    --foreground: 0 0% 100%;
 
-    --card: 220 10% 9%;
-    --card-foreground: 0 0% 96%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 220 10% 10%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 100%;
 
     --primary: 42 100% 50%;
     --primary-foreground: 0 0% 0%;
 
-    --secondary: 220 9% 14%;
-    --secondary-foreground: 0 0% 96%;
+    --secondary: 0 0% 9%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 220 9% 14%;
-    --muted-foreground: 0 0% 66%;
+    --muted: 0 0% 9%;
+    --muted-foreground: 240 5% 65%;
 
-    /* Gold is a restrained premium/status highlight, never the dominant brand colour. */
+    /* Marquee Gold is the primary action/highlight. Never use it as text on white surfaces. */
     --accent: 42 100% 50%;
     --accent-foreground: 0 0% 8%;
 
     --destructive: 240 5% 65%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 0 0% 0%;
 
     --success: 152 55% 40%;
     --success-foreground: 0 0% 100%;
@@ -39,8 +39,8 @@
     --warning: 38 82% 48%;
     --warning-foreground: 0 0% 8%;
 
-    --border: 220 8% 20%;
-    --input: 220 8% 20%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
     --ring: 42 100% 50%;
 
     --radius: 0.75rem;
@@ -53,45 +53,45 @@
     --degame-bronze: 220 9% 14%;
     --degame-cream: 0 0% 100%;
 
-    --sidebar-background: 220 10% 7%;
-    --sidebar-foreground: 0 0% 94%;
-    --sidebar-primary: 0 78% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 9% 14%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 220 8% 20%;
-    --sidebar-ring: 0 78% 55%;
+    --sidebar-background: 0 0% 3.1%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 42 100% 50%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 9%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 42 100% 50%;
   }
 
   .dark {
     color-scheme: dark;
-    --background: 0 0% 5%;
-    --foreground: 0 0% 96%;
-    --card: 220 10% 9%;
-    --card-foreground: 0 0% 96%;
-    --popover: 220 10% 10%;
-    --popover-foreground: 0 0% 96%;
+    --background: 0 0% 3.1%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 100%;
     --primary: 42 100% 50%;
     --primary-foreground: 0 0% 0%;
-    --secondary: 220 9% 14%;
-    --secondary-foreground: 0 0% 96%;
-    --muted: 220 9% 14%;
-    --muted-foreground: 0 0% 66%;
+    --secondary: 0 0% 9%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 9%;
+    --muted-foreground: 240 5% 65%;
     --accent: 42 100% 50%;
     --accent-foreground: 0 0% 8%;
     --destructive: 240 5% 65%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 8% 20%;
-    --input: 220 8% 20%;
+    --destructive-foreground: 0 0% 0%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
     --ring: 42 100% 50%;
-    --sidebar-background: 220 10% 7%;
-    --sidebar-foreground: 0 0% 94%;
-    --sidebar-primary: 0 78% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 9% 14%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 220 8% 20%;
-    --sidebar-ring: 0 78% 55%;
+    --sidebar-background: 0 0% 3.1%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 42 100% 50%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 9%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 42 100% 50%;
   }
 }
 
