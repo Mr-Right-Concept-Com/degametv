@@ -65,7 +65,7 @@ export function Navbar() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search screenings..."
+                  placeholder="Search content, creators and events..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   className="w-44 lg:w-56 pl-9 rounded-full bg-secondary border-0 focus-visible:ring-primary/30 h-9"
@@ -138,7 +138,7 @@ export function Navbar() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Search screenings..."
+                placeholder="Search content, creators and events..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="pl-9 rounded-full bg-secondary border-0 focus-visible:ring-primary/30 h-10"
