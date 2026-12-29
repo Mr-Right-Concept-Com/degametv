@@ -1108,7 +1108,7 @@ The [Founder Scope Reconciliation](../product/FOUNDER_SCOPE_RECONCILIATION_2026-
 | Auth/onboarding | Universal identity and progressive capability activation | Existing Supabase Auth, profile/preferences, server-side grants, recovery/security E2E |
 | Mobile primary nav | Home, Discover, Create (+), Inbox, You | Persistent shell, route-state continuity, permission-aware Create action sheet |
 | Create/publish | Adaptive workflows for shorts, video, film, series, episodes, podcast, live and events | Canonical media/catalogue/rights/QC/draft/publish contracts and content-lineage tests |
-| Channel/Studio/organisation | Creator channel, Creator Studio, team/org workspaces | Existing Page/creator/org/team/RBAC contracts |
+| Page/Studio/organisation | Creator Page, Creator Studio, team/org workspaces | Existing Page/creator/org/team/RBAC contracts |
 | Live | Viewer experience, broadcaster control room, chat, gifts, clips, replay, moderation | ADR-026 DeGame Native, canonical session/stream lifecycle, entitlement and moderation contracts |
 | Hybrid live commerce | Open session becomes ticketed without stream restart | Same session identity, server-side entitlement continuity and denial/leakage E2E |
 | Monetisation | Ads, Premium, memberships, gifts, tips, tickets | Canonical wallet/ledger/payment/entitlement and settlement contracts |
