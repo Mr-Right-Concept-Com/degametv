@@ -29,7 +29,7 @@ export function Footer() {
             <h2 className="font-semibold mb-4 text-accent">Browse</h2>
             <ul className="space-y-2">
               <li><Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Home</Link></li>
-              <li><Link to="/cinema" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cinema &amp; Premieres</Link></li>
+              <li><Link to="/cinema" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Discover</Link></li>
               <li><Link to="/producers" className="text-sm text-muted-foreground hover:text-foreground transition-colors">For Creators</Link></li>
               <li><Link to="/demos" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Product demos</Link></li>
               <li><Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">My Dashboard</Link></li>
