@@ -3366,3 +3366,14 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - **Safety:** No production DDL, live Supabase data writes, media/Cloudflare deployments, provider-binding changes or public LIVE activation. Paystack and public live email routing remain disabled.
 - **Audit:** One high Zod advisory remains on existing zod@3.25.76; available remediation is a major version migration and is tracked separately.
 - **Commit:** Committed directly to local main; not pushed. origin/main remains at the Stage 3A commit e86eb79a60dc0ac1dd04b4492e84fc64eb5e0aab to avoid triggering any production deployment. Final repository state is clean.
+
+
+## SCOPE-2026-12-29 — Founder product and Trust & Safety scope reconciliation
+
+- **Status:** DOCUMENTED; implementation NOT VERIFIED.
+- **Artifact:** docs/product/FOUNDER_SCOPE_RECONCILIATION_2026-12-29.md
+- **Commit:** 451bcaabf10c5f09d4cfcb3c331f396ab2c753e0
+- **Scope:** global DeGame brand/product positioning; responsive modular/bento UI/UX and five-destination mobile navigation; universal creation/content identity; creator/channel/organisation; Twitch/Kick-class live; hybrid open-to-ticketed live; monetisation, ads, Premium, gifts, tips and tickets; platform-wide Trust & Safety reports/manual review/appeals; moderation rules, provider-agnostic AI moderation and age assurance; Obi canonical 22-step case study; Elorae clean-room workstream.
+- **Trust & Safety design:** one unified report/review queue and server-authorised action model; immutable audit; proposed schema/RPC contracts require reconciliation against actual canonical tables, functions, RLS, grants and migration history before implementation.
+- **Safety disposition:** no production DDL, data mutation, provider/credential activation, Paystack activation, public live email routing, funds movement or deployment occurred.
+- **Evidence limitation:** this commit records scope only. It does not prove UI, database, AI, moderation, age verification, live, commerce or E2E implementation.
