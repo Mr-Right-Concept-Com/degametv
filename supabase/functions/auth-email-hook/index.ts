@@ -49,7 +49,7 @@ Deno.serve(async request => {
 
   let actionUrl: string;
   try {
-    const validated = buildAuthEmail({ token: data.token ?? "", tokenHash: data.token_hash, action: data.email_action_type, redirectTo, brand: "degame" });
+    const validated = buildAuthEmail({ token: data.token ?? "", tokenHash: data.token_hash, action: data.email_action_type, redirectTo, brand: "DeGame" });
     const target = new URL(redirectTo);
     target.searchParams.set("token_hash", data.token_hash);
     target.searchParams.set("type", data.email_action_type);
