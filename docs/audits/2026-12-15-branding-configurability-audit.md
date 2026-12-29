@@ -116,3 +116,16 @@ The founder supplied Brand Guidelines v1.0 (Draft for Approval), official logo p
 Source changes on main: `BrandingProvider` defaults and runtime tokens align with DeGame; legacy DeGameTV/default red/Inter values normalize to DeGame/gold/Poppins; Admin Brand Profiles exposes light/dark wordmark and mark, live/muted/text colours, social image and display/body fonts; legacy Branding settings route points to Brand Profiles; web/Tailwind and Expo/native palettes use the new core colours; static and generated PWA manifests use DeGame identity and supplied icon. Public footer uses the approved tagline.
 
 **Not certified:** No production registry update, migration, Edge Function deployment, asset storage upload, all-route logo audit, runtime admin CRUD, build, native QA or deployment was performed in this source pass. The earlier audit's DEG-BRAND-002 proposal must be reconciled to current live migration history before any production DDL. The source BrandProfiles UI accepts asset URLs/paths; it does not upload binary files. The supplied brand guide remains Draft for Approval.
+
+
+## 2026-12-29 read-only revalidation
+
+The founder approved adoption of the supplied DeGame Brand Guidelines v1.0 and requested platform-wide implementation. Read-only checks against the connected production Supabase project confirmed:
+
+- `platform_branding_registry` includes its UUID column.
+- Platform capabilities schema is present.
+- `create_platform_branding`, `update_platform_branding` and `delete_platform_branding` RPCs are present.
+- `admin-platform-branding` Edge Function is ACTIVE and JWT verification is enabled.
+- Public `platform.default` remains version 2 with legacy `DeGameTV` name, `Your cinema. Your premiere.` tagline, `/brand/degametv-lockup.svg` logo path and `#ed1c18` primary colour.
+
+Source changes now normalize the legacy tagline in the runtime branding provider and dynamic PWA manifest, and Admin Brand Profiles previews dark/light surfaces before save. The production registry has not been written: activation must happen through the authenticated, version-checked Admin workflow with an audit reason. No direct SQL update, DDL, payment/provider change or deployment was performed. Full rendered-surface QA and product-facing Channel→Page sweep remain OPEN. Do not interpret the presence of the registry/RPCs or the source changes as production brand activation.
