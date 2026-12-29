@@ -196,3 +196,10 @@ The accepted capability research and build requirements are recorded in [KICK_TW
 - The control-plane composition factory is src/server/live/native-live-ports.ts. Its Supabase client must be user-scoped; never pass a service-role client.
 - WebSocket compatibility is defined by src/lib/live/signaling.ts. Preserve degame.live.v1, bearer JWT subprotocol and the version-1 message envelope.
 - Do not treat Stage 3B as production-ready: durable shared state, adaptive simulcast, coturn, provider-registry wiring, device/OBS matrix and Stage 3I certification remain open.
+
+
+## Founder Scope Reconciliation — 2026-12-29
+- Read [Founder Scope Reconciliation](../product/FOUNDER_SCOPE_RECONCILIATION_2026-12-29.md) as the consolidated new product/brand/UX/Trust & Safety scope.
+- It extends, and does not supersede, the Master Product Specification, accepted ADRs, Premiere Night design system, canonical domain contracts, ADR-026 first-party media sovereignty or the canonical Obi case study.
+- The platform-wide reporting, AI moderation, word rules and age assurance proposals require schema/RPC/RLS/audit reconciliation against the actual canonical database before implementation. This document does not authorise production DDL, provider activation, payment movement, public LIVE or deployment.
+- The canonical Obi 22-step case study remains unchanged. Elorae clean-room scope must be recovered from authoritative project artefacts before its product definition is finalised.
