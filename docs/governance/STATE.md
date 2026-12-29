@@ -3020,7 +3020,7 @@ This is a documentation/product-scope decision only. It does not authorise produ
 
 ## FOUNDER BRAND DIRECTION — DeGame Brand System v1.0 (2026-12-29)
 
-The founder supplied DeGame Brand Guidelines v1.0 (Draft for Approval), logo pack, social-square pack and four landscape/portrait logo-intro videos. The canonical brand line is **Entertainment Without Boundaries.** DeGame is a Content & Entertainment Platform, not a filmmakers' platform. The promise is **Create. Share. Discover. Experience. Earn.**
+The founder supplied DeGame Brand Guidelines v1.0, logo pack, social-square pack and four landscape/portrait logo-intro videos, and explicitly approved platform-wide adoption on 2026-12-29. The source PDF retains its original Draft for Approval label. The canonical brand line is **Entertainment Without Boundaries.** DeGame is a Content & Entertainment Platform, not a filmmakers' platform. The promise is **Create. Share. Discover. Experience. Earn.**
 
 ### Visual identity
 - Midnight Black `#080808`, Charcoal `#171717`, Pure White `#FFFFFF`, Soft Grey `#A1A1AA`, Marquee Gold `#FFB400`, Live Red `#ED1C18`.
@@ -3040,9 +3040,9 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 - Web CSS, Tailwind, runtime BrandingProvider, Admin Brand Profiles, PWA manifest and manifest endpoint have source updates to align with the supplied identity.
 - Expo/native palette defaults have been aligned to the same core palette.
 - Runtime database configuration, capability-backed admin CRUD, all-surface visual QA, native runtime loading, production deployment and installed-PWA refresh are not certified by these source commits. Reconcile the existing branding capability migration and live registry before claiming production readiness. Do not apply DDL or deploy as part of this documentation decision.
-- The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
+- The supplied PDF retains its original Draft for Approval label as source provenance; the founder explicitly approved adoption of v1.0 as DeGame's platform identity on 2026-12-29. Treat it as the current platform standard; subsequent changes require explicit founder approval.
 
-**Brand rollout state:** Source-level identity defaults, assets, central runtime token mapping, admin profile fields and web/PWA/native palette updates are committed to main. Production registry values, admin capability migration/Edge Function, asset hosting, full surface audit, build/test and deployment verification remain NOT VERIFIED. No production database changes or deployment were made.
+**Brand rollout state:** Source-level identity defaults, legacy-value normalization, Admin profile preview, and official logo usage in the public shell, authentication, Studio and Admin are committed to main. Read-only checks confirm the branding capability schema/RPCs and JWT-verified Admin Edge Function are present. The public `platform.default` registry remains legacy version 2 and has not been saved through the authorised Admin workflow. Full surface audit, build/test and deployment verification remain NOT VERIFIED. No production registry write, DDL or deployment was made.
 
 
 ## Brand rollout state — 2026-12-29
