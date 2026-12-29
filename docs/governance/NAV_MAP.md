@@ -1096,3 +1096,24 @@ The TanStack file-route tree now registers these admin modules and the sidebar e
 - Native default adapter composition: src/server/live/native-live-ports.ts.
 - EdDSA signal-token issuance route: src/routes/api/live/sessions.$id.signal-token.ts.
 - Existing canonical lifecycle/port contracts: src/lib/live/ports.ts.
+
+
+## Founder scope target map — 2026-12-29 (NOT IMPLEMENTED/VERIFIED BY THIS ENTRY)
+
+The [Founder Scope Reconciliation](../product/FOUNDER_SCOPE_RECONCILIATION_2026-12-29.md) adds target UX/API/data surfaces to the existing route inventory. This section is a target map, not proof that routes or components exist.
+
+| Surface | Target experience | Required canonical wiring / proof |
+|---|---|---|
+| Public brand/home | Global DeGame identity, modular entertainment discovery, live/upcoming/replay and content rails | Brand config, canonical catalogue/discovery, responsive public E2E |
+| Auth/onboarding | Universal identity and progressive capability activation | Existing Supabase Auth, profile/preferences, server-side grants, recovery/security E2E |
+| Mobile primary nav | Home, Discover, Create (+), Inbox, You | Persistent shell, route-state continuity, permission-aware Create action sheet |
+| Create/publish | Adaptive workflows for shorts, video, film, series, episodes, podcast, live and events | Canonical media/catalogue/rights/QC/draft/publish contracts and content-lineage tests |
+| Channel/Studio/organisation | Creator channel, Creator Studio, team/org workspaces | Existing Page/creator/org/team/RBAC contracts |
+| Live | Viewer experience, broadcaster control room, chat, gifts, clips, replay, moderation | ADR-026 DeGame Native, canonical session/stream lifecycle, entitlement and moderation contracts |
+| Hybrid live commerce | Open session becomes ticketed without stream restart | Same session identity, server-side entitlement continuity and denial/leakage E2E |
+| Monetisation | Ads, Premium, memberships, gifts, tips, tickets | Canonical wallet/ledger/payment/entitlement and settlement contracts |
+| Trust & Safety | Report entry points across content, chat, live, identity, org and commerce; one Admin queue; appeals/rules | Canonical report/audit/RLS/RPC contracts, AI adapter, age assurance and realtime invalidation |
+| Obi | Exact canonical 22-step case study | docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md; preserve exact step sequence |
+| Elorae | Separate clean-room product/workspace | Recover authoritative clean-room spec before defining routes or claiming implementation |
+
+Existing route inventory and compatibility aliases remain in force until audited. Do not create/delete routes based only on this target table. Record actual route, component, query, API, authorization, test and runtime evidence per implementation slice.
