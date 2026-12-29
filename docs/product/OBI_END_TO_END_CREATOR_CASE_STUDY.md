@@ -135,6 +135,17 @@ As Obi grows, he may create or claim an official Page/business/production entity
 
 Reuse identity, verification, seller identity, Studio, project, Page, audit and ledger systems. Trust (identity/Page/team verification), Paid (subscription/plan status) and Merit (achievement/partner status) badges remain separate. Milestones and plaques are calculated from authoritative server-side events and cannot be self-awarded. Physical plaque fulfilment is a separate operational process.
 
+### Creator verification is not Page creation or business verification
+
+These are related but separate gates and must remain separate in the user journey and backend:
+
+- **Creator verification (individual):** verifies the person applying to operate creator capabilities. The applicant remains the same canonical viewer identity. Creator approval grants only the capabilities authorised by policy; it is not automatic business/seller approval or payout clearance.
+- **Page creation / Channel setup:** creates or claims the canonical Page entity that audiences discover as the creator's Channel/storefront. Page creation establishes ownership and public presentation; it does not itself verify the creator, legal business, seller or payout beneficiary.
+- **Business/Page verification (KYB):** applies when the Page represents a legal business/organisation or needs regulated seller/business capabilities. It verifies the relevant entity and authorised representatives; it is distinct from the individual's creator verification.
+- **Payout/seller verification:** is evaluated for the actual seller/beneficiary and jurisdiction when monetisation or payout requires it. Approval in one category must not silently satisfy another.
+
+The public product may say **Channel** because that is the familiar audience-facing concept. Internal APIs, persistence, permissions, ownership, team membership and audit continue to use the canonical **Page** contract.
+
 ## 11. Cross-device, notification and account lifecycle
 
 Web, PWA and native clients are surfaces over shared DeGame contracts, not separate accounts or business systems. Cover session restoration, refresh, sign-out, revocation, recovery, verification; secure deep links for events/content/tickets/Pages/invitations/recovery; push consent, device registration/revocation, server outbox delivery, retries and preferences; ticket recovery and consistent entitlement status; live/VOD player lifecycle, reconnect, background/foreground, expiry and denial.
@@ -151,8 +162,8 @@ DeGame-controlled OTA is governed by the accepted signed-manifest, compatibility
 6. Watch ticketed live content and replay under entitlement, rights, territory and expiry policy.
 7. Send a gift and a direct tip; verify distinct receipts, supporter state and ledger treatment.
 8. Start a live subscription/membership; check renewal, cancellation and entitlement transitions.
-9. Apply for creator capability through existing onboarding/review.
-10. Receive only server-authorized creator grants and enter Studio.
+9. **Apply for creator capability:** from the existing viewer identity, open the single **Become a Creator** journey; choose Creator (not Business), review eligibility and required evidence, provide identity details and supported identity evidence, complete liveness/selfie checks only where legally and technically supported, provide required payout/beneficial-owner details only when the relevant capability requires them, review consent and submit. The application creates a verification case linked to the existing identity; it does not create a second account.
+10. **Complete creator verification and activation:** track Submitted → Checking → Needs Information → Approved / Rejected / Appeal / Suspended; respond to evidence requests or appeal; authorised reviewers record reasons and immutable audit history. Only an approved, policy-eligible case may produce server-authorised creator capabilities and Studio access. A profile badge, supporter status, client-side flag or Page creation never substitutes for this approval.
 11. Publish a short-form clip and a vlog/VOD through media ingestion, rights/QC and catalogue.
 12. Schedule/run a vertical/mobile IRL stream; handle chat, reports, guests and moderation.
 13. Publish paid VOD/film/episode and sell access through canonical checkout/entitlement.
@@ -160,7 +171,7 @@ DeGame-controlled OTA is governed by the accepted signed-manifest, compatibility
 15. Create a ticketed virtual premiere/exclusive screening with sale windows, tiers, guest claim and protected playback.
 16. Organise a challenge/competition or large-scale show with production collaborators and event controls.
 17. Publish an artist/performance event or concert; use only music cleared for the exact intended use.
-18. Build a Page, verify eligible business identity, invite a team and exercise role boundaries/revocation.
+18. **Create the creator's public Channel (canonical Page):** from the creator workspace, create or claim the official Page that audiences see as the creator's Channel/storefront. Configure its name/handle, identity/presentation, description, artwork, content and event surfaces, follow/membership actions and public visibility under the canonical Page contract. A Channel is the public-facing experience; **Page** remains the underlying DeGame entity and ownership/permission boundary. The creator may operate an individual creator Page or an eligible organisation/business Page; do not create a parallel "channel" data model. Where the Page represents a registered business/seller or needs business-only capabilities, complete the separate KYB/business verification and seller review for that entity. Invite team members with scoped roles, then test acceptance, role changes, revocation and owner protections.
 19. Review analytics, gifts/tips/subscriptions/VOD/ticket revenue, reserves, refunds and payout state.
 20. Execute payout only when eligibility, cleared funds, compliance and provider capability are verified; reconcile provider and ledger.
 21. Operate the creator organisation with recurring content, events, collaborators and audience continuity.
