@@ -1179,3 +1179,8 @@ Acceptance must cover: countdowns on both Event and non-Event scheduled items; t
 This is a documentation/product-scope decision only. It does not authorise production schema changes, payment/provider activation, credential changes or deployment.
 
 Navigation/experience implication: scheduled items retain their existing destination and type while exposing countdown and lifecycle-aware CTAs. A ticketed Event's canonical page becomes the live viewing destination when its authorised broadcast starts. Preserve My Seats as the ticket holder's entry point and the persistent application shell; do not create a separate disconnected live-event product.
+
+
+## Brand and Page navigation alignment — 2026-12-29
+
+Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all navigation destinations: Home, Discover, Create, Inbox and You, plus contextual My Seats, Studio and Admin. The public destination is Page, never Channel in product-facing labels. Page sections are capability-aware (Home, Videos, Live, Events, About); Shorts, podcasts, films/series, episodes, replays, clips, collections and premieres remain contextual content types/collections. Scheduled destinations display countdowns whenever they have a scheduled start; a ticketed Event's canonical page becomes its live destination after the authorised organiser starts streaming. Keep the same persistent shell across countdown, ticket entry and live playback.
