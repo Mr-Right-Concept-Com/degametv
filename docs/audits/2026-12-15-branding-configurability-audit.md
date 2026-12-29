@@ -82,3 +82,37 @@ Added `scripts/check-brand-identity.mjs` and wired it into both the main Quality
 - Added repository-wide runtime brand-literal scanning (excluding explicit legacy compatibility adapters) and checks for brand CRUD/domain routing/PWA wiring. Both Quality Gate and Phase 2 run the guard and syntax-check the manifest adapter.
 - PWA manifest delivery is now source-wired; installed browser PWAs may refresh their cached manifest on the browser's next update check rather than instantly. Production deployment and browser install/update verification remain outstanding.
 - The brand UUID/capability SQL proposal and CI environment SQL proposal are still not applied. Admin CRUD and dynamic manifest are not yet certified against the live production registry.
+
+
+## FOUNDER BRAND DIRECTION — DeGame Brand System v1.0 (2026-12-29)
+
+The founder supplied DeGame Brand Guidelines v1.0 (Draft for Approval), logo pack, social-square pack and four landscape/portrait logo-intro videos. The canonical brand line is **Entertainment Without Boundaries.** DeGame is a Content & Entertainment Platform, not a filmmakers' platform. The promise is **Create. Share. Discover. Experience. Earn.**
+
+### Visual identity
+- Midnight Black `#080808`, Charcoal `#171717`, Pure White `#FFFFFF`, Soft Grey `#A1A1AA`, Marquee Gold `#FFB400`, Live Red `#ED1C18`.
+- Gold is the primary action/highlight colour. Live Red is reserved for LIVE status, the logo dot outline and recording states; it is not a general primary action or brand fill.
+- Poppins is the recommended display/body family. Use the supplied custom wordmark unchanged; never recreate it with a font.
+- Use supplied wordmark on headers, supplied `de` mark for compact/icon surfaces. Never show both together in one lockup. No stretching, recolouring, rotation, cropping, shadow or redraw.
+- Brand divisions use DeGame + one word (DeGame Live, Cinema, Studio, Discover, Community, Events, Business); no separate division logos.
+
+### Whole-platform application
+Branding applies to public pages, navigation, authentication, onboarding, viewer/creator dashboards, Creator Studio, Pages, Live, Events and scheduled countdowns, Cinema, Discover, ticketing/checkout, My Seats, wallet, Inbox, community, Admin/Admin Vault, email/notifications, SEO/Open Graph, error/loading/empty states, mobile and PWA/native experiences.
+
+### Central configurable Brand System
+The versioned `platform_branding_registry` is the single source of truth. Authorised platform administrators change platform name, tagline, logos (dark/light wordmark and mark), favicon, PWA icon, social image, primary/accent/live/background/surface/text/muted colours, display/body fonts, support identity and host metadata through Admin. Updates are capability-gated, version-checked and audited; supported runtime changes propagate without rebuilding. Tenant profiles inherit DeGame unless explicitly overridden. Asset URLs must resolve before publishing; URL fields do not upload files. DNS/TLS and provider routing remain separate controls.
+
+### Source status and release boundary
+- Official SVG wordmark/mark/favicon/app-icon assets are mirrored in `public/brand/`.
+- Web CSS, Tailwind, runtime BrandingProvider, Admin Brand Profiles, PWA manifest and manifest endpoint have source updates to align with the supplied identity.
+- Expo/native palette defaults have been aligned to the same core palette.
+- Runtime database configuration, capability-backed admin CRUD, all-surface visual QA, native runtime loading, production deployment and installed-PWA refresh are not certified by these source commits. Reconcile the existing branding capability migration and live registry before claiming production readiness. Do not apply DDL or deploy as part of this documentation decision.
+- The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
+
+
+## Founder brand package and source implementation — 2026-12-29
+
+The founder supplied Brand Guidelines v1.0 (Draft for Approval), official logo pack, social-square pack and landscape/portrait intro videos with and without sound. New canonical docs: `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md` and `docs/brand/BRAND_SYSTEM_IMPLEMENTATION.md`. Official SVG wordmark, mark, favicon and app-icon assets are now in `public/brand/`.
+
+Source changes on main: `BrandingProvider` defaults and runtime tokens align with DeGame; legacy DeGameTV/default red/Inter values normalize to DeGame/gold/Poppins; Admin Brand Profiles exposes light/dark wordmark and mark, live/muted/text colours, social image and display/body fonts; legacy Branding settings route points to Brand Profiles; web/Tailwind and Expo/native palettes use the new core colours; static and generated PWA manifests use DeGame identity and supplied icon. Public footer uses the approved tagline.
+
+**Not certified:** No production registry update, migration, Edge Function deployment, asset storage upload, all-route logo audit, runtime admin CRUD, build, native QA or deployment was performed in this source pass. The earlier audit's DEG-BRAND-002 proposal must be reconciled to current live migration history before any production DDL. The source BrandProfiles UI accepts asset URLs/paths; it does not upload binary files. The supplied brand guide remains Draft for Approval.
