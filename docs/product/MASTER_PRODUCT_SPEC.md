@@ -15,7 +15,7 @@ DeGame is a unified digital entertainment, virtual cinema, live-broadcasting, cr
 DeGame combines:
 - Cinema-style films, series, episodes, premieres, rentals and replays.
 - Free and paid live broadcasts, events, concerts, sports and other entertainment.
-- Creator and business channels, storefronts and audience communities.
+- Creator and business Pages, storefronts and audience communities.
 - Browser, professional encoder and mobile broadcasting.
 - Ticketing, guest email access, memberships, gifts, tips and other creator monetisation.
 - Creator/business onboarding, identity and business verification, payouts and analytics.
@@ -38,7 +38,7 @@ Make digital entertainment feel like attending an occasion, while giving creator
 5. **Creator and business infrastructure:** identity/KYC/KYB, teams, content rights, audience, monetisation, settlement and analytics—not just streaming.
 6. **Emerging-market-ready commerce:** local currency, Paystack, Flutterwave, Stripe and mobile-money adapters where configured, legally available and verified.
 7. **Provider independence:** replaceable video, payment, identity, email, storage, CDN, analytics and other providers behind capability-based adapters and server-side secret management.
-8. **Unified entertainment and creator economy:** cinema, live, channels, clips, memberships, gifts, tips, paid access and distribution share consistent identity and domain contracts.
+8. **Unified entertainment and creator economy:** cinema, live, Pages, clips, memberships, gifts, tips, paid access and distribution share consistent identity and domain contracts.
 9. **Configurable platform operations:** branding, fees, policies, providers, homepage curation and feature modules are governed through Admin/Mission Control.
 10. **Portability and ownership:** preserve customer content/data portability and avoid making the product's domain logic dependent on a single vendor.
 
@@ -48,7 +48,7 @@ Make digital entertainment feel like attending an occasion, while giving creator
 ## 3. Product principles
 
 - **Time is a primary interface.** Every relevant content object communicates its state and time: Live Now, Starts in…, On Sale, Replay Until…, Available to Watch or Ended.
-- **One ticket, everywhere.** A canonical ticket/pass remains consistent across channels.
+- **One ticket, everywhere.** A canonical ticket/pass remains consistent across Pages.
 - **Guest-first, account-optional checkout.** Do not force account creation before payment.
 - **Creator brand leads; DeGame frames.** Microsites can be distinctive without fragmenting the platform.
 - **One connected product.** Watching, Studio and Admin are modes in one application shell, not unrelated applications.
@@ -174,7 +174,7 @@ The page supports:
 - Trailer/preview, muted loop where appropriate and user-controlled playback.
 - Synopsis, details, categories, metadata, cast/crew and rights attribution.
 - Multi-day schedule where relevant.
-- Creator/channel details and follow action.
+- Creator/Page details and follow action.
 - Ticket tiers, availability, sale windows and access rules.
 - Viewing window, territory availability, device/concurrent stream limits, age/content guidance and refund policy shown clearly before purchase.
 - Post-release reviews, clips and community elements where enabled.
@@ -351,7 +351,7 @@ A Page is both public identity/storefront and community destination.
 - Films, series, sports, concerts, replays and free content.
 - Following feed and creator updates.
 - Trending and editorially curated lists.
-- Search across titles, people, channels and events.
+- Search across titles, people, Pages and events.
 - Recommendations based on permitted signals, user controls and transparent sponsored placement.
 - Viewer counts and trending claims only when backed by real metrics.
 - Clips/highlights and creator leaderboards subject to safety and manipulation controls.
@@ -363,7 +363,7 @@ Supported business models may include:
 - Free and paid live events.
 - Film/series tickets, rentals and paid VOD.
 - Paid replay windows.
-- Recurring channel memberships and tiers.
+- Recurring Page memberships and tiers.
 - Gifted memberships and creator perks.
 - Tips and gifts.
 - Purchased virtual coins and promotional/earned rewards.
@@ -541,7 +541,7 @@ At minimum, test:
 12. Recording becomes replay/VOD, appears within its sale/access window, and is delisted after expiry.
 13. Viewer participates in chat, poll and gifts; moderation and financial controls work.
 14. Moderator uses permissions; user report, appeal and audit trail are preserved.
-15. Viewer follows channel, receives opted-in notifications and discovers next content.
+15. Viewer follows a Page, receives opted-in notifications and discovers next content.
 16. Membership renewal, gifted membership, cancellation and payment failure reconcile correctly.
 17. Gift/tip/coin flows reconcile to the single ledger and settlement engine.
 18. Twitch/Kick/YouTube connection is consented, scoped, revocable and capability-aware; external metrics remain distinct.
@@ -733,3 +733,10 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 - Expo/native palette defaults have been aligned to the same core palette.
 - Runtime database configuration, capability-backed admin CRUD, all-surface visual QA, native runtime loading, production deployment and installed-PWA refresh are not certified by these source commits. Reconcile the existing branding capability migration and live registry before claiming production readiness. Do not apply DDL or deploy as part of this documentation decision.
 - The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
+
+
+## Founder-approved DeGame brand system — 2026-12-29
+
+Adopt `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md` as the platform-wide identity standard. DeGame is “Entertainment Without Boundaries.” The platform promise is “Create. Share. Discover. Experience. Earn.” Use the supplied wordmark/mark assets without redraw or distortion. Brand tokens: Midnight Black `#080808`, Charcoal `#171717`, Pure White `#FFFFFF`, Soft Grey `#A1A1AA`, Marquee Gold `#FFB400`, Live Red `#ED1C18`. Gold is the primary brand accent; red is reserved for LIVE states and the logo-dot outline. Poppins is the recommended typeface. Preserve the specified clear space, minimum sizes, contrast and logo pairing rules.
+
+Branding must be driven by the central versioned Brand System and Admin Brand Profiles, not hardcoded per component. Supported brand configuration changes must propagate at runtime without rebuilding the frontend. The system is hosting/provider agnostic and must preserve tenant/white-label inheritance. Use approved same-origin asset paths or HTTPS URLs; do not invent or redraw logos. Brand changes require authenticated capability checks, version checks and audit reasons.
