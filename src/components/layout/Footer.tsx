@@ -21,7 +21,7 @@ export function Footer() {
               )}
             </Link>
             <p className="text-muted-foreground text-sm mb-4 max-w-sm">
-              Discover African films, premieres and live experiences from creators around the world.
+              {branding.tagline || "Entertainment Without Boundaries."} Create, share, discover, experience and earn across one connected entertainment platform.
             </p>
           </div>
 
