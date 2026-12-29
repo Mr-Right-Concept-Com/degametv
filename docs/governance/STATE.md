@@ -3052,3 +3052,15 @@ Founder approved adoption of Brand Guidelines v1.0 for the entire DeGame platfor
 **Next:** authorised Admin saves `platform.default` with audit reason; verify live registry and all branded surfaces; finish product-copy Channel→Page sweep and responsive/accessibility QA. Status remains PARTIAL / NOT RELEASE-VERIFIED.
 
 **Email branding:** renderer fallback, auth-email fallback and Admin Email Settings preview/default sender now use DeGame's palette and naming. The `email_brand_themes` record is a separate configuration from `platform_branding_registry`; its live values were not verified or changed. Authenticated Admin review/save and controlled test emails remain OPEN. Outbound sending gates are unchanged.
+
+
+## Stage 3B-2 durable takedown implementation — 2026-12-29
+- Creator verification suspension now reserves/retries a durable takedown by case-scoped idempotency key before removing the creator role. Native media operations deliberately fail as not-ready until a private runtime is accepted; step outcomes remain partial in `live_emergency_takedowns`, and the creator role is retained.
+- Added admin/moderator session takedown Edge Function using `live_broadcast_sessions` and the durable takedown ledger. Runtime media steps remain unavailable by design; no completion is fabricated.
+- Focused wiring tests added. Stage 3C ingest remains gated and not production-ready. Public `create_live` 503 and native `enabled=false` / `not_ready` remain unchanged. Verification/build/push status must be recorded only after actual execution.
+
+### Stage 3B-2 sandbox verification — 2026-12-29
+- Reopened the existing persistent DeGame sandbox under the Primary Vercel account; resumed the existing `degame-sandbox` project snapshot. The repository remained on `main` at `ca591164a7f8b54ac80f18dfbde1be943f197645`; no clone or branch was created.
+- Verification: durable-takedown wiring assertions 2/2 PASS; Native media suite 11/11 PASS; live-stop contract tests 3/3 PASS; targeted ESLint 0 errors / 0 warnings; root TypeScript check PASS; production build PASS (exit 0); `git diff --check` PASS.
+- Limitation: Deno is not installed in this sandbox, so the changed Edge Functions were not Deno type-checked or executed. The wiring tests inspect source contracts; they do not prove live PostgreSQL persistence, retry under DB failure, or authenticated HTTP behavior.
+- Safety: migration `20261228185957_degame_native_media_engine_and_durable_takedowns.sql` is committed as source only; it was not applied. No live DB writes, Edge Function deployment, Cloudflare deployment, provider activation, Paystack change or public LIVE enablement occurred. Native media operations remain readiness-gated and public LIVE remains NO-GO.
