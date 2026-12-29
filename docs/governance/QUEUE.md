@@ -560,3 +560,22 @@ Continue in the existing `main` checkout. Do not create a clone, branch or PR. D
 - [ ] Design provider-independent Ad Decision Engine, Advertiser Studio and measurement/attribution pipeline.
 - [ ] Implement creator monetisation attribution and policy controls before paid delivery.
 - [ ] Add Live, Video, Feed, Display, Sponsorship and Marketplace placements in staged releases.
+
+
+## Founder scope reconciliation intake — 2026-12-29
+
+**Source:** [Founder Scope Reconciliation](../product/FOUNDER_SCOPE_RECONCILIATION_2026-12-29.md).  
+**Status:** DOCUMENTED / NOT IMPLEMENTED BY THIS ENTRY. Existing queue order and dependency gates remain authoritative.
+
+Add and maintain dependency-ordered execution slices for:
+- Global brand system and full route/page/copy/navigation/interaction audit; responsive modular/bento design across public, auth, viewer, creator, Studio, Live, organisation, Admin and PWA/native.
+- Five-destination mobile navigation and adaptive Create action; preserve persistent shells and route state.
+- Universal content creation, draft-first publishing, content identity and derivative lineage.
+- Channel/Creator Studio/organisation capabilities and Twitch/Kick-class Live viewer/broadcaster parity on DeGame Native.
+- Same-session open-to-ticketed live transition and entitlement continuity.
+- Ads, DeGame Premium, memberships, gifts, tips, tickets and canonical wallet/ledger/settlement reconciliation.
+- Platform-wide Trust & Safety: reconcile existing report schema first; unified reports/manual queue/appeals; server-authorised actions; immutable audit; moderation rules; provider-agnostic AI moderation; age assurance; shared ReportModal/AgeGate/chat UX; Admin tabs and realtime invalidation.
+- Obi exact 22-step traceability and E2E completion, using docs/product/OBI_END_TO_END_CREATOR_CASE_STUDY.md unchanged.
+- Elorae clean-room specification recovery, then independent product/UI/UX/security/E2E implementation.
+
+Do not invent Obi steps or Elorae's clean-room definition. Do not blindly create platform_reports, moderation_rules, proposed media columns or RPCs until existing tables, RPC signatures, grants, RLS, audit contracts and migrations are inspected. Do not replace historical reports. No production DDL or activation is authorised by this intake. Give each buildable slice a unique ID, exact paths, dependencies, T1–T5/PG acceptance and evidence; preserve one-file-per-commit and stop-the-line verification.
