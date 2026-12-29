@@ -154,7 +154,7 @@ function CinemaContent() {
       <div className="container mx-auto px-4 py-7 sm:px-5 sm:py-12">
         <div className="mb-7 rounded-[2rem] border border-border/60 bg-gradient-to-br from-card via-card to-primary/10 p-6 shadow-sm sm:mb-10 sm:p-10">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[.2em] text-primary">Explore DeGame</p><h1 className="mb-2 text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">A world of entertainment, all in one place.</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">Explore films, series, live experiences, creator channels and communities. Watch what you love, discover what’s next, and connect with the people behind it.</p>
+          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">Discover videos, shorts, films, series, live experiences, podcasts, events and creator Pages. Watch what you love, find what’s next, and connect with the people behind it.</p>
         </div>
 
         <div className="mb-5 flex flex-wrap gap-2" aria-label="Browse cinema">
@@ -166,8 +166,8 @@ function CinemaContent() {
           <div className="relative sm:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
-              aria-label="Search films, premieres and live events"
-              placeholder="Search films, premieres and live events..."
+              aria-label="Search content, creators and events"
+              placeholder="Search content, creators, premieres and live events..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 rounded-full bg-secondary border-0 focus-visible:ring-primary/30 h-10"
@@ -198,7 +198,7 @@ function CinemaContent() {
         {!isScheduleView && contentFilter !== 'live' && !loading && (
           <section id="catalogue" className="mb-12">
             <div className="mb-5 flex items-end justify-between gap-3">
-              <div><h2 className="text-xl font-semibold">Explore the catalogue</h2><p className="text-sm text-muted-foreground">Films, series, episodes, shorts, trailers and on-demand titles from approved creators.</p></div>
+              <div><h2 className="text-xl font-semibold">Explore content</h2><p className="text-sm text-muted-foreground">Videos, shorts, films, series, episodes, podcasts, replays and on-demand content from approved creators.</p></div>
               <span className="text-xs text-muted-foreground">{filteredTitles.length} titles</span>
             </div>
             {filteredTitles.length ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -210,7 +210,7 @@ function CinemaContent() {
           </section>
         )}
         <section>
-          <div className="mb-5"><h2 className="text-xl font-semibold">{isScheduleView ? 'Upcoming schedule' : contentFilter === 'live' ? 'Live events' : 'Premieres & scheduled screenings'}</h2><p className="text-sm text-muted-foreground">{isScheduleView ? 'Browse published events in chronological order.' : contentFilter === 'live' ? 'Discover live events and enter the experience.' : 'Book a seat or live pass for upcoming cinema events.'}</p></div>
+          <div className="mb-5"><h2 className="text-xl font-semibold">{isScheduleView ? 'Upcoming schedule' : contentFilter === 'live' ? 'Live events' : 'Upcoming screenings and events'}</h2><p className="text-sm text-muted-foreground">{isScheduleView ? 'Browse published events in chronological order.' : contentFilter === 'live' ? 'Discover live events and enter the experience.' : 'Get access to upcoming screenings, premieres and live experiences.'}</p></div>
         {loading ? (
           <div role="status" aria-live="polite" aria-busy="true" className="flex min-h-40 flex-col items-center justify-center gap-3 py-16 text-sm text-muted-foreground">
             <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
@@ -310,14 +310,14 @@ function CinemaContent() {
 
  
 export default function Cinema() {
-  usePageTitle('Cinema');
+  usePageTitle('Discover');
   return (
     <MainLayout>
       <FeatureGate
         featureKey="cinema.catalogue"
         fallback={(
           <section className="container mx-auto px-4 py-16" aria-labelledby="cinema-unavailable-heading">
-            <h1 id="cinema-unavailable-heading" className="text-2xl font-bold tracking-tight">Cinema is temporarily unavailable</h1>
+            <h1 id="cinema-unavailable-heading" className="text-2xl font-bold tracking-tight">Discover is temporarily unavailable</h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">The DeGame cinema catalogue is being prepared. Please check back shortly.</p>
             <Link to="/" className="mt-5 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline">Return to DeGame</Link>
           </section>
