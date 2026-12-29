@@ -3377,3 +3377,13 @@ A fresh read-only Supabase Edge Function inventory for canonical project `dxijsb
 - **Trust & Safety design:** one unified report/review queue and server-authorised action model; immutable audit; proposed schema/RPC contracts require reconciliation against actual canonical tables, functions, RLS, grants and migration history before implementation.
 - **Safety disposition:** no production DDL, data mutation, provider/credential activation, Paystack activation, public live email routing, funds movement or deployment occurred.
 - **Evidence limitation:** this commit records scope only. It does not prove UI, database, AI, moderation, age verification, live, commerce or E2E implementation.
+
+
+## SCOPE-GAP-2026-12-29 — Second-pass historical scope recovery
+- **Status:** DOCUMENTED; no implementation claim.
+- **Artifact:** `docs/product/HISTORICAL_SCOPE_GAP_REGISTER_2026-12-29.md`
+- **Commit:** `c0695a8862d05d5061f9dd0130497a66ca08af5b`
+- **Method:** reviewed current main-branch canonical product inventory, Master Product Spec, founder requirements register, 17-screen references/audit, Obi case study/tracker, architecture/domain/bridge/provider contracts, live/ticketing/ads/Elorae specs and ADR-026.
+- **Recovered scope:** guest-first checkout, canonical tickets, seat holds, private screenings/preorders, protected playback/DRM, KYC/KYB, Pages/teams, badges/milestones/plaques, creator progression/referrals, simulcast OAuth, double-entry multi-currency ledger/splits/reserves/payouts, Advertiser Studio, Expo/native continuity, notifications/privacy/SEO, independent hosting/API bridge and operational recovery.
+- **P0 discrepancy:** Obi tracker J22 undefined vs 22-item inventory; requires source-backed reconciliation. Elorae clean-room definition still requires authoritative recovery.
+- **Safety:** no application source, DB schema/data, provider binding, credential, payment, email routing or deployment changed.
