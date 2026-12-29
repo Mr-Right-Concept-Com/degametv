@@ -98,7 +98,7 @@ function parseBranding(value: unknown): PlatformBranding {
   return {
     // Normalize the legacy platform label while preserving custom white-label names.
     platformName: ['DeGameTV', 'DeGame'].includes(configuredPlatformName) ? 'DeGame' : configuredPlatformName,
-    tagline: safeText(value.tagline === 'Your experience. Your platform.' ? defaults.tagline : value.tagline, defaults.tagline, 180),
+    tagline: safeText(typeof value.tagline === 'string' && /^(Your experience\. Your platform\.|Your cinema\. Your premiere\.)$/i.test(value.tagline.trim()) ? defaults.tagline : value.tagline, defaults.tagline, 180),
     primaryColor: safeColor(typeof value.primaryColor === 'string' && value.primaryColor.toLowerCase() === '#ed1c18' ? defaults.primaryColor : value.primaryColor, defaults.primaryColor),
     secondaryColor: safeColor(value.secondaryColor, defaults.secondaryColor),
     accentColor: safeColor(typeof value.accentColor === 'string' && value.accentColor.toLowerCase() === '#ffffff' ? defaults.accentColor : value.accentColor, defaults.accentColor),
