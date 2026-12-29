@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useState } from "react";
 import { StudioSidebar } from "./StudioSidebar";
 import { useAuth } from "@/hooks/useAuth";
+import { useBranding } from "@/components/branding/BrandingProvider";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
@@ -18,6 +19,7 @@ interface StudioLayoutProps {
 export function StudioLayout({ children, title, description, actions, persistent = false }: StudioLayoutProps) {
   const insidePersistentShell = useContext(PersistentStudioShellContext);
   const { user } = useAuth();
+  const branding = useBranding();
   const [open, setOpen] = useState(false);
   if (insidePersistentShell && !persistent) return <>{children}</>;
 
@@ -36,6 +38,7 @@ export function StudioLayout({ children, title, description, actions, persistent
               <Button variant="ghost" size="icon" aria-label="Open menu" className="shrink-0 md:hidden" onClick={() => setOpen(true)}>
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </Button>
+              <img src={branding.markUrl} alt={branding.platformName + " mark"} className="h-7 w-7 shrink-0 object-contain" />
               <div className="min-w-0">
                 {title && <h1 className="truncate text-base font-bold text-foreground md:text-lg">{title}</h1>}
                 {description && <p className="hidden truncate text-xs text-muted-foreground sm:block">{description}</p>}
