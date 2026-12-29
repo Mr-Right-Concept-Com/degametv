@@ -672,3 +672,16 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 
 ### BRAND-001 — Platform-wide DeGame identity rollout
 Source foundation: COMMITTED. Remaining: verify live registry/capability migration status, add/verify approved brand assets on all public/authenticated surfaces, reconcile all legacy palette/logo literals, verify web/PWA/Expo/native and email/media surfaces, run visual/accessibility checks. Do not mark COMPLETE until runtime admin edits and multi-surface evidence pass.
+
+
+## BRAND-PLATFORM-001 — Adopt DeGame Brand Guidelines v1.0 across the platform
+
+**Status: PARTIAL — source defaults/legacy normalization and Admin preview committed; production profile activation and full surface QA OPEN.**
+
+- Use the founder-approved `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md` as the single visual source of truth.
+- Reuse the central versioned Brand System and authenticated Admin Brand Profiles; no per-component hardcoded brand tokens and no rebuild for supported runtime configuration changes.
+- Save `platform.default` through the authenticated Admin Edge Function with a version check and audit reason. The current public record remains legacy version 2; do not bypass the audited path with direct SQL.
+- Verify wordmark/mark, colors, Poppins, metadata, favicon/app icon, auth, onboarding, Home, Discover, Create, Inbox, You, Page, Studio, Live, Events, ticketing/checkout, wallet, messaging, community, Admin, email and PWA surfaces.
+- Complete a product-facing Channel→Page terminology sweep, preserving legacy DB/API identifiers where compatibility requires them.
+- Run responsive, contrast, minimum logo size, clear-space, keyboard and screen-reader checks. Keep red exclusive to LIVE states and approved logo-dot outline; do not use gold for text on white.
+- Keep deployment blocked until source checks and brand acceptance pass. This task's current status is not production activation or release approval.
