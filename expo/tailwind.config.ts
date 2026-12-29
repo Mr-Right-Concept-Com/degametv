@@ -17,6 +17,7 @@ export default {
   presets: [loadModule("nativewind/preset") as NonNullable<Config["presets"]>[number]],
   theme: {
     extend: {
+      fontFamily: { sans: ['Poppins', 'system-ui', 'sans-serif'] },
       colors: {
         background: semantic("background"),
         foreground: semantic("foreground"),
