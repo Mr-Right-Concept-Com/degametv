@@ -79,7 +79,7 @@ function safeAssetUrl(value: unknown, fallback: string): string {
   }
 }
 
-function parseBranding(value: unknown): PlatformBranding {
+function parseBranding(value: unknown, isPlatformDefault = false): PlatformBranding {
   if (!isRecord(value)) return defaults;
   const customDomain = typeof value.customDomain === 'string' &&
     hostnamePattern.test(value.customDomain.trim().toLowerCase())
@@ -89,6 +89,11 @@ function parseBranding(value: unknown): PlatformBranding {
     value.supportEmail.length <= 254 && emailPattern.test(value.supportEmail.trim())
     ? value.supportEmail.trim()
     : '';
+
+  const brandColor = (raw: unknown, fallback: string, legacy: string[] = []) =>
+    isPlatformDefault && typeof raw === 'string' && legacy.includes(raw.toLowerCase())
+      ? fallback
+      : safeColor(raw, fallback);
 
   const configuredPlatformName = safeText(value.platformName, defaults.platformName, 80);
   const configuredLogoUrl = safeAssetUrl(value.logoUrl, defaults.logoUrl);
@@ -103,16 +108,16 @@ function parseBranding(value: unknown): PlatformBranding {
     // Normalize the legacy platform label while preserving custom white-label names.
     platformName: ['DeGameTV', 'DeGame'].includes(configuredPlatformName) ? 'DeGame' : configuredPlatformName,
     tagline: safeText(typeof value.tagline === 'string' && /^(Your experience\. Your platform\.|Your cinema\. Your premiere\.)$/i.test(value.tagline.trim()) ? defaults.tagline : value.tagline, defaults.tagline, 180),
-    primaryColor: safeColor(typeof value.primaryColor === 'string' && value.primaryColor.toLowerCase() === '#ed1c18' ? defaults.primaryColor : value.primaryColor, defaults.primaryColor),
-    secondaryColor: safeColor(value.secondaryColor, defaults.secondaryColor),
-    accentColor: safeColor(typeof value.accentColor === 'string' && value.accentColor.toLowerCase() === '#ffffff' ? defaults.accentColor : value.accentColor, defaults.accentColor),
-    backgroundColor: safeColor(value.backgroundColor, defaults.backgroundColor),
+    primaryColor: brandColor(value.primaryColor, defaults.primaryColor, ['#ed1c18', '#e8b84a']),
+    secondaryColor: brandColor(value.secondaryColor, defaults.secondaryColor, ['#101820']),
+    accentColor: brandColor(value.accentColor, defaults.accentColor, ['#ffffff', '#ed1c18', '#e8b84a']),
+    backgroundColor: brandColor(value.backgroundColor, defaults.backgroundColor, ['#f4f5f7', '#ffffff']),
     fontFamily: safeText(typeof value.fontFamily === 'string' && value.fontFamily.toLowerCase() === 'inter' ? defaults.fontFamily : value.fontFamily, defaults.fontFamily, 80).replace(/[;{}]/g, ''),
-    fontDisplayFamily: safeText(value.fontDisplayFamily, defaults.fontDisplayFamily, 80).replace(/[;{}]/g, ''),
-    fontBodyFamily: safeText(value.fontBodyFamily, defaults.fontBodyFamily, 80).replace(/[;{}]/g, ''),
+    fontDisplayFamily: safeText(isPlatformDefault && typeof value.fontDisplayFamily === 'string' && value.fontDisplayFamily.toLowerCase() === 'inter' ? defaults.fontDisplayFamily : value.fontDisplayFamily, defaults.fontDisplayFamily, 80).replace(/[;{}]/g, ''),
+    fontBodyFamily: safeText(isPlatformDefault && typeof value.fontBodyFamily === 'string' && value.fontBodyFamily.toLowerCase() === 'inter' ? defaults.fontBodyFamily : value.fontBodyFamily, defaults.fontBodyFamily, 80).replace(/[;{}]/g, ''),
     liveColor: safeColor(value.liveColor, defaults.liveColor),
-    mutedColor: safeColor(value.mutedColor, defaults.mutedColor),
-    textColor: safeColor(value.textColor, defaults.textColor),
+    mutedColor: brandColor(value.mutedColor, defaults.mutedColor, ['#626777', '#6b7280']),
+    textColor: brandColor(value.textColor, defaults.textColor, ['#17191c', '#171923', '#1f2937']),
     customDomain,
     supportEmail,
     logoUrl: /degametv/i.test(configuredLogoUrl) ? defaults.logoUrl : configuredLogoUrl,
@@ -193,7 +198,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         const defaultProfile = (registry ?? []).find(row => row.brand_key === 'platform.default');
         const selectedProfile = domainProfile ?? defaultProfile;
         if (selectedProfile?.brand_config) {
-          startTransition(() => setBrand(parseBranding(selectedProfile.brand_config)));
+          startTransition(() => setBrand(parseBranding(selectedProfile.brand_config, selectedProfile.brand_key === 'platform.default')));
           return;
         }
 
@@ -205,7 +210,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
         if (error) throw error;
         if (active && currentRequest === requestId && data?.setting_value) {
-          startTransition(() => setBrand(parseBranding(data.setting_value)));
+          startTransition(() => setBrand(parseBranding(data.setting_value, true)));
         }
       } catch (error: unknown) {
         if (active && currentRequest === requestId) {
