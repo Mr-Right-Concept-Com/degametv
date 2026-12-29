@@ -579,3 +579,9 @@ Add and maintain dependency-ordered execution slices for:
 - Elorae clean-room specification recovery, then independent product/UI/UX/security/E2E implementation.
 
 Do not invent Obi steps or Elorae's clean-room definition. Do not blindly create platform_reports, moderation_rules, proposed media columns or RPCs until existing tables, RPC signatures, grants, RLS, audit contracts and migrations are inspected. Do not replace historical reports. No production DDL or activation is authorised by this intake. Give each buildable slice a unique ID, exact paths, dependencies, T1–T5/PG acceptance and evidence; preserve one-file-per-commit and stop-the-line verification.
+
+
+## Historical requirement carry-forward — 2026-12-29
+Use `../product/HISTORICAL_SCOPE_GAP_REGISTER_2026-12-29.md` as a mandatory queue coverage checklist. Ensure dedicated traceable slices exist for guest checkout/account claim, canonical ticket/pass across clients, seat holds/reservations and order-scoped release, private screenings/preorders/early-bird/check-in/refunds, protected playback leases/DRM, KYC/KYB/evidence quarantine, Organization Pages/teams/RBAC, Trust/Paid/Merit badges, four milestone tracks and physical plaques, Creator→Affiliate→Partner progression, referral attribution/fraud, simulcast OAuth/destination health, Native media operations, multi-currency double-entry ledger/splits/reserves/payout reconciliation, first-party Advertiser Studio, Expo/native and PWA continuity, notifications/support/privacy/SEO/consent, API bridge/independent hosting, provider health/cost/failover, incident/restore/rollback and data portability.
+
+**P0 documentation blocker:** resolve Obi tracker J22=`undefined` against the 22-item numbered journey in the complete inventory and canonical case study. Do not fabricate J22. Preserve exclusions and rights gates recorded in the gap register. Every item needs a distinct status and evidence; do not infer completion from old dated snapshots.
