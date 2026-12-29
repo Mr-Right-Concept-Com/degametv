@@ -46,7 +46,7 @@ const defaults: PlatformBranding = {
   markLightUrl: '/brand/degame-mark-on-light.svg',
   faviconUrl: '/brand/degame-favicon.svg',
   pwaIconUrl: '/brand/degame-app-icon.svg',
-  socialImageUrl: '/brand/social/degame-wordmark-dark-square.jpg',
+  socialImageUrl: '/brand/degame-app-icon.svg',
 };
 
 const Context = createContext<PlatformBranding>(defaults);
