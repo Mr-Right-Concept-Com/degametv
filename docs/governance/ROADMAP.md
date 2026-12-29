@@ -31,7 +31,7 @@ Unified player experience with preserved route aliases; secure playback authoris
 **Exit:** End-to-end ticketed premiere and replay lifecycle, including expiry, access denial and scheduler recovery.
 
 ## Phase 5 — Creator Studio and Business Control Room
-One Create chooser and guided workflows for live, scheduled event, film, series/episode, clip and announcement; preview; AI assistance; readiness checklist; channel/storefront; team roles; audience/CRM; earnings, promotions and analytics surfaces.
+One Create chooser and guided workflows for live, scheduled event, film, series/episode, clip and announcement; preview; AI assistance; readiness checklist; Page/storefront; team roles; audience/CRM; earnings, promotions and analytics surfaces.
 
 **Exit:** Approved creator/business can create, schedule, publish and manage permitted content with working routes, persistence, permissions and tests.
 
@@ -136,7 +136,7 @@ Workstreams may run concurrently where independent. The current mobile source ha
 ## Unified live-entertainment programme addendum — 2026-12-18
 
 Cross-cutting programme across existing phases, not a separate backend:
-- **Discovery:** Live Now, upcoming premieres, replays, channel identity, microsites, countdown and lifecycle-aware CTA.
+- **Discovery:** Live Now, upcoming premieres, replays, Page identity, microsites, countdown and lifecycle-aware CTA.
 - **Commerce/access:** Free RSVP, PPV, Hybrid, tiers, guest purchase/claim, reservation, payment reconciliation, canonical pass, refunds/reversals.
 - **Watch room:** one adaptive entitlement-aware player, lobby/gate, protected live/VOD, data-aware renditions, device/session and rights policy.
 - **Studio/broadcast:** event builder, rights/QC/publishing gate, ingest, control deck, moderation, polls/tips/gifts/merch, gate switch and simulcast.
@@ -267,3 +267,8 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 - The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
 
 Brand rollout sequencing: (1) preserve supplied masters and source docs; (2) finish central runtime/admin config contract; (3) map every app surface to tokens and supplied assets; (4) reconcile and rehearse capability migration against the actual live schema; (5) verify admin changes propagate without rebuild; (6) run web/PWA/native/email/media visual and accessibility QA; (7) deploy only to the approved Cloudflare platform after explicit release gate.
+
+
+## Founder-approved platform brand rollout — 2026-12-29
+
+Adopt Brand Guidelines v1.0 across the complete platform. Source defaults, runtime normalization and Admin preview are committed. Remaining work: save the new `platform.default` profile through authenticated Admin Brand Profiles (current public record is still legacy version 2), verify every runtime surface, perform the product-copy Channel→Page sweep while preserving technical legacy identifiers, and complete desktop/mobile/accessibility QA. No production brand registry write or deployment has been performed in this pass. Do not mark the rollout complete until runtime values and rendered surfaces are verified.
