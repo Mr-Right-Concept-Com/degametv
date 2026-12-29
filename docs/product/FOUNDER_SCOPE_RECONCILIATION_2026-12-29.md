@@ -13,7 +13,7 @@ The product name is **DeGame**. “DeGameTV” is a technical/domain identifier,
 
 ## 2. Brand and product identity
 
-Deliver a complete coherent brand system across public marketing, authentication, onboarding, viewer product, creator workspaces, Live Control Room, channels, organisations, Admin, email, notifications, PWA and supported native clients. Scope includes primary/secondary wordmarks, symbol, horizontal/stacked/light/dark/monochrome variants, app icon/favicon, motion/animation, video watermark, colour and typography tokens, iconography, imagery, tone of voice, social templates, event/premiere creative, press/partner materials and merchandise-ready assets.
+Deliver a complete coherent brand system across public marketing, authentication, onboarding, viewer product, creator workspaces, Live Control Room, Pages, organisations, Admin, email, notifications, PWA and supported native clients. Scope includes primary/secondary wordmarks, symbol, horizontal/stacked/light/dark/monochrome variants, app icon/favicon, motion/animation, video watermark, colour and typography tokens, iconography, imagery, tone of voice, social templates, event/premiere creative, press/partner materials and merchandise-ready assets.
 
 The existing DeGame red/black/charcoal/white palette is a starting point to audit, not permission to scatter fixed values. Build one runtime-configurable Brand System with central tokens/assets and authorised Admin controls for supported brand, tenant and future white-label configuration. No duplicated hardcoded brand assets or rebuild requirement for supported runtime configuration changes.
 
@@ -23,7 +23,7 @@ One canonical Supabase Auth identity supports audience, creator, broadcaster, ev
 
 Primary mobile navigation: **Home, Discover, Create (+), Inbox, You**. Create is the central adaptive action sheet and exposes only currently permitted workflows: upload, short, film/series/episode, live, scheduled broadcast, event, podcast and other supported formats. Desktop/tablet use responsive persistent application/workspace shells, not a forced mobile tab bar. Preserve MainLayout and StudioLayout continuity and avoid route flicker, hydration regressions, unnecessary remounts and loss of page state.
 
-Audit and reconcile every public, auth, onboarding, viewer, channel, creator, Studio, Live Control Room, organisation, cinema, event, inbox, Admin, settings, PWA and native route. Consolidate redundant or misleading routes and terminology only after dependency, deep-link, permissions and workflow checks. Do not delete a route merely because it is not in primary navigation. Every user-facing control must have a real authorised outcome and complete loading/empty/error/success/denied/retry states.
+Audit and reconcile every public, auth, onboarding, viewer, Page, Creator, Studio, Live Control Room, organisation, cinema, event, inbox, Admin, settings, PWA and native route. Consolidate redundant or misleading routes and terminology only after dependency, deep-link, permissions and workflow checks. Do not delete a route merely because it is not in primary navigation. Every user-facing control must have a real authorised outcome and complete loading/empty/error/success/denied/retry states.
 
 ## 4. Design system and responsive UX
 
@@ -31,11 +31,11 @@ Use the existing **The Premiere Night** system as the identity foundation, enhan
 
 ## 5. Universal creation, publishing and content identity
 
-One adaptive creation engine supports video, shorts, films, series, episodes, trailers, music videos, podcasts, educational content, live broadcasts, events, sports/gaming and other supported entertainment formats. Tailor metadata and workflow by content type while reusing canonical media ingestion, rights, QC, catalogue, publishing, channel and entitlement services. Preserve draft-first publication and explicit preview/readiness checks.
+One adaptive creation engine supports video, shorts, films, series, episodes, trailers, music videos, podcasts, educational content, live broadcasts, events, sports/gaming and other supported entertainment formats. Tailor metadata and workflow by content type while reusing canonical media ingestion, rights, QC, catalogue, publishing, Page and entitlement services. Preserve draft-first publication and explicit preview/readiness checks.
 
 Every content asset has a persistent identity and lineage. A live session may yield replay/VOD, clips, shorts and promotional derivatives linked to the original. Preserve ownership, rights, territory, age classification, moderation state, monetisation attribution and analytics across derivatives. Creator progression remains capability/qualification levels (Creator, Affiliate, Partner), not parallel identities. Organisations receive profiles, verification, team roles, shared catalogue, distribution, events, revenue and analytics using canonical organisation/team/RBAC contracts.
 
-## 6. Live, channels and creator workspace
+## 6. Live, Pages and Creator workspace
 
 DeGame Live must compete credibly with Twitch and Kick while extending beyond them. Viewer scope includes adaptive playback, chat, follows, creator subscriptions and gifted subscriptions, gifts, tips, badges, clips, sharing, theatre/fullscreen, supported PiP, notifications, polls, appropriate predictions, loyalty, raids/handoffs, replay/VOD and chat access policies.
 
@@ -175,7 +175,7 @@ This document must be read together with `HISTORICAL_SCOPE_GAP_REGISTER_2026-12-
 
 ## Founder-approved Page destination architecture — 2026-12-29
 
-DeGame's public creator/organisation destination is Page, not Channel. It combines the strongest YouTube public-media destination capabilities (video catalogue, Shorts, collections, community) with Twitch/Kick live capabilities (live player, chat, schedule, VODs, clips, follows and memberships), extended by films/series, podcasts, events and ticketing. Capability-aware Page sections are Home, Videos, Shorts, Live, Films & Series, Podcasts, Events and About. Page header includes identity/artwork, name/handle, description, relevant Trust indicator, Follow, eligible Membership and Share actions. Studio is the management environment.
+DeGame's public creator/organisation destination is Page, not Channel. It combines the strongest YouTube public-media destination capabilities (video catalogue, Shorts, collections, community) with Twitch/Kick live capabilities (live player, chat, schedule, VODs, clips, follows and memberships), extended by films/series, podcasts, events and ticketing. Capability-aware Page sections are Home, Videos, Live, Events and About. Shorts, clips, podcasts, films/series, episodes, replays, collections, premieres and screenings are contextual content types, filters or collections, not compulsory fixed Page tabs. Page header includes identity/artwork, name/handle, description, relevant Trust indicator, Follow, eligible Membership and Share actions. Studio is the management environment.
 
 Account is the canonical personal identity. Creator is a progressive capability attached to that same identity. Page is a separate public destination and organisation/permission boundary. Creator progression: Creator → Affiliate → Partner. Page creation is not creator approval, KYB, seller approval or payout clearance. Organisation Pages can exist without an individual Creator account.
 
