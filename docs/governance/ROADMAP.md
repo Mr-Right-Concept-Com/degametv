@@ -169,3 +169,10 @@ DeGame Native is the primary media engine; all external media platforms remain o
 - **3I Performance & Production Certification:** browser/device/OBS matrix, concurrency, bandwidth, SLOs, security, cost and explicit release approval.
 
 No stage authorizes production DDL, media deployment or Public LIVE by itself. Paystack remains disabled, public live email routing remains disabled and live Supabase dxijsbbdtwtbwdaajiyn remains authoritative.
+
+
+## Founder programme extension — 2026-12-29
+
+The consolidated [Founder Scope Reconciliation](../product/FOUNDER_SCOPE_RECONCILIATION_2026-12-29.md) extends the existing phases; it does not replace their dependency order or acceptance rules. Cross-cutting outcomes now explicitly include: global DeGame brand system; modular/bento responsive UI/UX across every public/auth/viewer/creator/Studio/Live/organisation/Admin surface; Home/Discover/Create/Inbox/You mobile navigation; universal creation and persistent content identity/derivative lineage; Twitch/Kick-class viewer and broadcaster live experiences on DeGame Native; hybrid open-to-ticketed live transition; distinct ads, Premium, creator memberships, gifts, tips and ticket entitlements; and platform-wide Trust & Safety with unified reports/review/appeals, moderation rules, provider-agnostic AI moderation and age assurance.
+
+Obi's canonical 22-step journey remains a parallel acceptance spine, without renumbering or alteration. Elorae AI remains a parallel clean-room workstream whose authoritative definition must be recovered before implementation. Each capability is implemented as a vertical slice against existing canonical contracts and independently verified under ADR-017. No programme item changes the current NO-GO, Paystack-disabled, public-live-email-disabled or production approval gates.
