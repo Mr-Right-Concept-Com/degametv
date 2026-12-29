@@ -64,7 +64,7 @@ interface AdminSidebarProps {
 export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   const location = useLocation();
   const { signOut, user } = useAuth();
-  const { platformName } = useBranding();
+  const { platformName, markUrl } = useBranding();
 
   const isActive = (href: string) => {
     if (href === '/admin') return location.pathname === '/admin';
@@ -80,9 +80,7 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   return (
     <aside className="fixed left-0 top-0 z-40 h-screen w-64 bg-sidebar border-r border-sidebar-border flex flex-col">
       <div className="flex h-16 items-center gap-3 px-4 border-b border-sidebar-border">
-        <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-          <span className="text-sm font-bold text-white">D</span>
-        </div>
+        <img src={markUrl} alt={platformName + " mark"} className="h-8 w-8 shrink-0 object-contain" />
         <div className="flex flex-col">
           <span className="font-display font-semibold text-sidebar-foreground">{platformName}</span>
           <span className="text-xs text-muted-foreground">Admin</span>
