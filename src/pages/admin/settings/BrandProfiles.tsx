@@ -104,11 +104,11 @@ export default function PlatformBrandProfiles() {
       if (/^(Your experience\. Your platform\.|Your cinema\. Your premiere\.)$/i.test(next.tagline) || !next.tagline) next.tagline = 'Entertainment Without Boundaries.';
       if (!next.primaryColor || next.primaryColor.toLowerCase() === '#ed1c18') next.primaryColor = '#FFB400';
       if (!next.accentColor || next.accentColor.toLowerCase() === '#ffffff') next.accentColor = '#FFB400';
-      if (!next.fontFamily || next.fontFamily === 'Inter') next.fontFamily = 'Poppins';
-      if (!next.secondaryColor) next.secondaryColor = '#171717';
-      if (!next.backgroundColor) next.backgroundColor = '#080808';
-      if (!next.fontDisplayFamily) next.fontDisplayFamily = 'Poppins';
-      if (!next.fontBodyFamily) next.fontBodyFamily = 'Poppins';
+      if (!next.fontFamily || next.fontFamily.toLowerCase() === 'inter') next.fontFamily = 'Poppins';
+      if (!next.secondaryColor || next.secondaryColor.toLowerCase() === '#101820') next.secondaryColor = '#171717';
+      if (!next.backgroundColor || ['#f4f5f7', '#ffffff'].includes(next.backgroundColor.toLowerCase())) next.backgroundColor = '#080808';
+      if (!next.fontDisplayFamily || next.fontDisplayFamily.toLowerCase() === 'inter') next.fontDisplayFamily = 'Poppins';
+      if (!next.fontBodyFamily || next.fontBodyFamily.toLowerCase() === 'inter') next.fontBodyFamily = 'Poppins';
       if (!next.logoUrl || /degametv|platform-icon/i.test(next.logoUrl)) next.logoUrl = '/brand/degame-wordmark-on-dark.svg';
       if (!next.logoLightUrl || /degametv|platform-icon/i.test(next.logoLightUrl)) next.logoLightUrl = '/brand/degame-wordmark-on-light.svg';
       if (!next.markUrl || /degametv|platform-icon/i.test(next.markUrl)) next.markUrl = '/brand/degame-mark-on-dark.svg';
@@ -116,8 +116,8 @@ export default function PlatformBrandProfiles() {
       if (!next.faviconUrl || /degametv|platform-icon/i.test(next.faviconUrl)) next.faviconUrl = '/brand/degame-favicon.svg';
       if (!next.pwaIconUrl || /degametv|platform-icon/i.test(next.pwaIconUrl)) next.pwaIconUrl = '/brand/degame-app-icon.svg';
       if (!next.liveColor) next.liveColor = '#ED1C18';
-      if (!next.mutedColor) next.mutedColor = '#A1A1AA';
-      if (!next.textColor) next.textColor = '#FFFFFF';
+      if (!next.mutedColor || ['#626777', '#6b7280'].includes(next.mutedColor.toLowerCase())) next.mutedColor = '#A1A1AA';
+      if (!next.textColor || ['#17191c', '#171923', '#1f2937'].includes(next.textColor.toLowerCase())) next.textColor = '#FFFFFF';
       if (!next.socialImageUrl || /degametv|platform-icon/i.test(next.socialImageUrl)) next.socialImageUrl = '/brand/degame-app-icon.svg';
     }
     setConfig(next);
