@@ -45,7 +45,7 @@ type BrandProfile = {
 const blankConfig: BrandConfig = {
   platformName: 'DeGame', tagline: 'Entertainment Without Boundaries.', primaryColor: '#FFB400', secondaryColor: '#171717',
   accentColor: '#FFB400', backgroundColor: '#080808', fontFamily: 'Poppins',
-  controlDomain: '', releaseDomain: '', supportEmail: '',
+  customDomain: '', controlDomain: '', releaseDomain: '', supportEmail: '',
   logoUrl: '/brand/degame-wordmark-on-dark.svg', logoLightUrl: '/brand/degame-wordmark-on-light.svg',
   markUrl: '/brand/degame-mark-on-dark.svg', markLightUrl: '/brand/degame-mark-on-light.svg',
   faviconUrl: '/brand/degame-favicon.svg', pwaIconUrl: '/brand/degame-app-icon.svg',
