@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { runDurableTakedown, type TakedownRunners } from "../_shared/live/durable-takedown.ts";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const Body=z.discriminatedUnion("action",[
@@ -48,7 +49,23 @@ Deno.serve(async req=>{
   const {data:studio}=await db.from("studio_accounts").select("id").eq("user_id",record.user_id).single();
   if(studio){const {error}=await db.from("studio_memberships").upsert({studio_account_id:studio.id,user_id:record.user_id,role:"OWNER",invited_by:user.id,accepted_at:now,revoked_at:null},{onConflict:"studio_account_id,user_id"});if(error)return json(503,{error:"Creator role was granted but owner membership provisioning failed."});}
  }
- if(next==="SUSPENDED"){await db.from("user_roles").delete().eq("user_id",record.user_id).eq("role","creator");}
+ if(next==="SUSPENDED"){
+  const unavailable = async () => { throw new Error("Native media runtime is not ready; operation remains pending for retry."); };
+  const runners: TakedownRunners = {
+   closeRoom: unavailable, revokeIngest: unavailable, stopRelays: unavailable,
+   revokePlayback: unavailable, realtimeBroadcast: unavailable,
+   auditLog: async ({id,sessionId,creatorId,reason}) => {
+    const {error}=await db.from("audit_logs").insert({user_id:user.id,action:"live.emergency_takedown",entity_type:"live_emergency_takedown",entity_id:id,details:{session_id:sessionId,creator_id:creatorId,reason}});
+    if(error)throw new Error("Takedown audit append failed.");
+   },
+  };
+  let takedown;
+  try { takedown=await runDurableTakedown(db,{idempotencyKey:`creator-disabled:${record.id}`,creatorId:record.user_id,triggerSource:"creator_disabled",reason:p.reason,runners}); }
+  catch(error) { return json(503,{error:error instanceof Error?error.message:"Durable creator takedown could not be reserved."}); }
+  if(takedown.state!=="completed")return json(503,{error:"Creator suspension is recorded but live takedown is incomplete; creator role was retained for safety.",takedownId:takedown.id,failures:takedown.failures});
+  const {error}=await db.from("user_roles").delete().eq("user_id",record.user_id).eq("role","creator");
+  if(error)return json(503,{error:"Live takedown completed but creator role removal failed; retry the suspension."});
+ }
  const action=p.action==="resolve_appeal"?"appeal_resolved":p.action==="approve"?"approved":p.action==="reject"?"rejected":p.action==="suspend"?"suspended":p.action==="request_information"?"additional_info_requested":"review_started";
  const {error:auditError}=await db.from("creator_verification_audit").insert({case_id:record.id,actor_id:user.id,action,from_status:record.status,to_status:next,details:{reason:p.reason,decision:p.decision??null}});
  if(auditError)return json(503,{error:"Decision was applied but immutable audit append failed."});
