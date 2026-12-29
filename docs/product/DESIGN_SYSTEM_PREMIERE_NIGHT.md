@@ -62,6 +62,13 @@ Title/event pages can use approved creator key art and theme tokens within consi
 ### 3.5 Dark cinema base, warm accents
 Use deep charcoal cinema surfaces, one primary brand accent configured by Admin, red for LIVE, gold for paid/premiere/member moments, display type for titles and clean sans-serif for interface. Motion should be subtle and purposeful: lights dimming on entry and a tasteful ticket-tear effect on purchase.
 
+
+### 3.6 Universal scheduling and Event-to-Live
+
+Countdown is a general capability for any item with a scheduled start time, not an Events-only feature. Scheduled livestreams, content releases, premieres, screenings, podcasts, broadcasts and formal Events may all display a countdown while retaining their own content/domain type. Use canonical timestamps, explicit timezone labels, DST-safe calculations and server-authoritative lifecycle state.
+
+For ticketed Events, the Event page evolves from announcement and countdown to ticket sale, event-day readiness and then the live viewing destination when the authorised creator/organiser actually starts broadcasting. Reaching the scheduled time alone does not make an Event Live. Holders of tickets whose offer explicitly includes live access enter with that same ticket, validated server-side against settlement, ticket status, session association and refund/revocation state. Replay/VOD access is separately evaluated unless the ticket explicitly bundles it. Preserve no-stream, late-start, postponement, cancellation, reconnect and replay-processing states.
+
 ## 4. Design tokens and governance
 
 The following are semantic tokens, not fixed hardcoded brand values:
@@ -75,7 +82,7 @@ The following are semantic tokens, not fixed hardcoded brand values:
 - Typography tokens for display, heading, body, label and numeric/countdown.
 - Spacing, radius, elevation, motion-duration and responsive-breakpoint tokens.
 
-Admin can configure the primary brand accent and approved theme presets. Live/premium/error semantics must retain accessible contrast and meaning; Admin cannot configure away essential safety/status distinctions. No hardcoded brand accent in components. Creator themes are scoped to title/channel surfaces and cannot override platform trust/safety semantics.
+Admin can configure the primary brand accent and approved theme presets. Live/premium/error semantics must retain accessible contrast and meaning; Admin cannot configure away essential safety/status distinctions. No hardcoded brand accent in components. Creator themes are scoped to title/Page surfaces and cannot override platform trust/safety semantics.
 
 ## 5. Typography, artwork and motion
 
@@ -131,18 +138,22 @@ Pre-show lobby: countdown, allowed early chat, sponsor slot and event details. D
 
 Do not overwhelm the stream with notifications, gifts or sponsor motion. Provide user controls for reduced motion, chat visibility and optional overlay suppression.
 
-## 10. Channel page
+## 10. Page experience
 
-Banner, avatar, creator/business identity, Follow, Join Membership, live badge and tabs:
+A Page is DeGame's universal public destination for an individual Creator, public figure, company/studio, event organiser, church/NGO, school or other approved category. One Page system adapts its presentation, fields, permissions, capabilities and verification requirements to its category; do not create separate Page products.
+
+The Page shell uses the supplied DeGame frame and the Page owner's approved artwork: banner, avatar/mark, identity and category, follow/join actions where enabled, verification and team context, and lifecycle-aware content/event cards.
+
+Core sections are capability- and content-aware rather than a mandatory fixed tab set:
 - Home.
-- Upcoming.
-- Replays.
-- Films/Series.
-- Clips.
+- Videos (where published content exists).
+- Live (where live capability/content exists).
+- Events (where scheduled events exist).
 - About.
-- Community/Memberships where enabled.
 
-A channel is a creator storefront and community page, not merely a profile.
+Shorts, clips, podcasts, films/series, episodes, replays, collections, premieres and screenings are contextual filters/collections or content metadata. They appear when relevant; they are not separate products or compulsory Page tabs. A Page with no Live capability must not display an empty Live tab; a Page without Events must not display a dead Events tab.
+
+The same account manages its personal identity, Creator capability and authorised Pages through the profile/Page switcher and Studio. Page identity and organisation permissions remain distinct from the person's canonical account.
 
 ## 11. One authenticated app shell / three modes
 
@@ -161,7 +172,7 @@ Overview with today's reconciled earnings, live/upcoming events, tasks and quick
 
 Go Live console: preview, health meters, destinations, chat moderation, scenes/overlays where supported, recording status and Go Live. Browser camera for beginners; secure OBS/vMix stream credentials for professionals.
 
-Other Studio sections: Content Library with lifecycle timeline, Audience/CRM, Analytics, Earnings/Withdrawals, Promotions/Fan Blast, Team and Channel Settings.
+Other Studio sections: Content Library with lifecycle timeline, Audience/CRM, Analytics, Earnings/Withdrawals, Promotions/Fan Blast, Team and Page Settings.
 
 ### Admin — Mission Control
 Live platform pulse; streams, concurrent viewers and revenue based on verified metrics; provider health (payments, video, email, KYC/KYB) with green/amber/red and detail; alert queue; one Verification queue; AI pre-checks; approval policy switch; searchable God Mode entity table; controlled view/impersonation and audit history; Branding live preview; Modules; Providers test/live; Fees; Policies; Homepage curation.
