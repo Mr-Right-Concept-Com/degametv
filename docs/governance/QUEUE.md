@@ -685,3 +685,7 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - Complete a product-facing Channel→Page terminology sweep, preserving legacy DB/API identifiers where compatibility requires them.
 - Run responsive, contrast, minimum logo size, clear-space, keyboard and screen-reader checks. Keep red exclusive to LIVE states and approved logo-dot outline; do not use gold for text on white.
 - Keep deployment blocked until source checks and brand acceptance pass. This task's current status is not production activation or release approval.
+
+### Additional brand activation follow-ups
+- Review and save the default `email_brand_themes` record through Admin → Email Settings. Set the approved DeGame wordmark URL, Marquee Gold/Charcoal/Midnight/White palette, Poppins, header/footer styling and sender display name. Run controlled test messages for auth, receipts, ticket reminders and Creator onboarding; do not open outbound sending or live credentials as part of this work.
+- Consider a direct asset-upload control for Brand Profiles only after inventorying existing storage buckets and policies. Reuse an approved bucket if suitable; otherwise request explicit approval before creating storage infrastructure. Validate MIME type, size, SVG safety, versioning and audit history. Until then, asset updates use approved same-origin paths or HTTPS URLs.
