@@ -118,7 +118,7 @@ Only entitled modes are visible. Switching mode must not create a second identit
 - Content Library.
 - Live Control Room.
 - Events and schedule.
-- Channels/storefront.
+- Pages/storefronts.
 - Audience/CRM.
 - Community and moderation.
 - Clips/highlights.
@@ -128,7 +128,7 @@ Only entitled modes are visible. Switching mode must not create a second identit
 - Promotions/Fan Blast.
 - Team and roles.
 - Distribution.
-- Channel and account settings.
+- Page and account settings.
 
 ### Admin — Mission Control
 - Platform pulse and alert queue.
@@ -329,9 +329,9 @@ Polls, predictions, questions, voting, challenges, reactions, channel rewards, s
 
 Gifts and tips appear as tasteful, configurable overlays—not disruptive slot-machine effects. User controls should include reduced motion and optional visual/audio suppression.
 
-## 12. Channels, discovery and social graph
+## 12. Pages, discovery and social graph
 
-### Channel storefront
+### Page storefront
 **Page** is the sole product and domain terminology. Do not call a Page a Channel in navigation, copy, APIs or product documentation, and do not introduce a parallel Channel data model. A Page is a separate public/organisation identity from a person's account. A Page owner may request the grey LinkedIn-style Page authenticity indicator; it is granted only after KYB/company review and approved company payout-account checks. It communicates that the represented organisation/Page has been verified. Verified Page employees/team members may display a workplace affiliation indicator only while their membership is active and the Page remains verified.
 
 Creator/business Page includes banner, avatar, applicable Trust/Paid/Merit badges, follow and supported membership actions, live indicator, and tabs:
@@ -367,7 +367,7 @@ Supported business models may include:
 - Gifted memberships and creator perks.
 - Tips and gifts.
 - Purchased virtual coins and promotional/earned rewards.
-- Channel points/rewards.
+- Page community points/rewards.
 - Advertising, sponsorships and Fan Blast placements.
 - Creator/business packages and other approved commerce.
 
