@@ -264,3 +264,8 @@ The versioned `platform_branding_registry` is the single source of truth. Author
 - The supplied guide is marked Draft for Approval; founder approval is required before treating v1.0 as an immutable production standard.
 
 Brand controls: `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md` is the design reference; `docs/brand/BRAND_SYSTEM_IMPLEMENTATION.md` is the runtime/admin contract. Admin changes must be capability-authorised, audited and version-checked. Red is LIVE-only; gold is primary action/highlight. Production DB and deployment gates remain separate.
+
+
+## BRAND-PLATFORM-001 — Platform identity and runtime brand governance
+
+Source of truth: `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md`; implementation contract: `docs/brand/BRAND_SYSTEM_IMPLEMENTATION.md`; product design: `docs/product/DESIGN_SYSTEM_PREMIERE_NIGHT.md`. The founder approved adoption on 2026-12-29. Enforce exact supplied logos, approved palette and typography, all-surface coverage, central versioned Admin configuration, runtime propagation without rebuild, authenticated capability checks, optimistic versioning and audit reasons. Acceptance includes desktop/mobile, contrast, clear-space/minimum logo sizes, PWA metadata, auth, Creator/Page/Studio, Live/Event/ticketing, checkout/wallet, messaging/community, Admin and email. Production profile activation is OPEN until the authorised Admin save and read-back are verified.
