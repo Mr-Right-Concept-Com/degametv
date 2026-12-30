@@ -1,6 +1,7 @@
 import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 import { loadPaymentProviderRegistry, paymentProviderAdapters } from "../_shared/payments/registry.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { z } from "npm:zod@3.25.76";
@@ -95,8 +96,8 @@ serve(async(req:Request)=>{
   }
   const {data:stream}=await db.from("live_streams").select("id,tenant_id,status,screening_id").eq("tenant_id",screening.tenant_id).eq("screening_id",screening.id).maybeSingle();
   if(!stream)return json(409,{error:"Live event has not been provisioned."});
-   const {data:delivery,error:deliveryError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"video_delivery"});
-   const hasSecurePlayback=!deliveryError&&Array.isArray(delivery)&&delivery.some((candidate:unknown)=>
+   const delivery=await loadCentralVaultProviderConfigs(db,"video_delivery",{onlyEnabled:true,onlyHealthy:true}).catch(()=>[]);
+   const hasSecurePlayback=delivery.some((candidate:unknown)=>
     isRecord(candidate)&&providerMatchesRuntimeMode(candidate.is_live,allowTestPaymentProviders)&&
     typeof candidate.credential==="string"&&candidate.credential.length>0&&typeof candidate.base_url==="string"&&
     isRecord(candidate.endpoints)&&typeof candidate.endpoints.playback_authorize==="string"&&
