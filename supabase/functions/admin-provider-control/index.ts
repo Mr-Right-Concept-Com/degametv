@@ -389,11 +389,11 @@ Deno.serve(async req => {
     if(removeError)return json({error:"Provider removal was rejected."},400);
     return json({success:true,result:{removed:true,removedAt}});
   }
+  // Credentials and webhook secrets are persisted exclusively in DeGame Central Vault.
+  // The legacy Supabase RPC receives operational metadata only.
   const args={
     p_capability:p.capability,p_provider_key:p.providerKey,p_enabled:p.enabled,p_is_live:p.live,
-    p_base_url:p.baseUrl,p_endpoints:p.endpoints,p_settings:p.settings,
-    p_test_credential:p.testCredential??null,p_live_credential:p.liveCredential??null,
-    p_test_webhook_secret:p.testWebhookSecret??null,p_live_webhook_secret:p.liveWebhookSecret??null,
+    p_base_url:p.baseUrl,p_endpoints:p.endpoints,p_settings:sanitizeSettings(p.settings),
     p_priority:p.priority,
   };
   const {data,error}=await caller.rpc("admin_configure_service_provider_modes_with_priority",args);
