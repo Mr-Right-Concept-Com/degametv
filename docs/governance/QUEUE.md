@@ -698,7 +698,7 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 
 ### Stage 3B-2 verification disposition — 2026-12-29
 - Source wiring and targeted static checks are complete. Sandbox results: wiring assertions 2/2, Native media tests 11/11, live-stop contracts 3/3, targeted ESLint clean, root TypeScript PASS, production build PASS, diff check PASS.
-- Still OPEN: Deno Edge Function typecheck/runtime (Deno unavailable in sandbox); live PostgreSQL migration/schema/grant/RLS read-back and durable retry behavior; authenticated moderator/admin endpoint positive and negative paths; real private Native media-node close/revoke/relay/playback/broadcast operations. Do not mark the takedown operational or enable public LIVE.
+- 2026-12-30 follow-up: Deno check now passes for `admin-live-session-takedown` and `admin-creator-verification`; the new session/creator ingest-key revocation runner is covered by 4/4 focused tests. The `live_ingest_stream_keys` migration is staged but not applied; read-only Supabase confirms the table remains absent.\n- Still OPEN: full Edge Function Deno/runtime suite; migration application and post-apply PostgreSQL/RLS/grant read-back (requires explicit authorization); authenticated moderator/admin positive and negative endpoint tests; durable workflow retry verification against PostgreSQL; real private Native media-node close/revoke/relay/playback/broadcast operations. Do not mark the takedown operational or enable public LIVE.
 - Stage 3C remains queued behind private runtime acceptance; no production migration or deployment is authorised by this verification.
 
 ### Stage 3C Native Ingest — active, gated
