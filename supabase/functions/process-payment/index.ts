@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.87.1";
 import type { Database } from "../_shared/database.types.ts";
 import { loadPaymentProviderRegistry, paymentProviderAdapters } from "../_shared/payments/registry.ts";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 import { routePaymentProvider, type PaymentProviderAdapter, type RuntimeProviderConfig } from "../_shared/payments/provider-fabric.ts";
 import { z } from "npm:zod@3.25.76";
 
@@ -143,8 +144,8 @@ if (import.meta.main) serve(async (req: Request) => {
       .select("id,tenant_id,title,slug,status,location_pricing,screening_date,lifecycle,replay_price_ngn,replay_price_usd,base_price,base_currency,replay_base_price")
       .eq("id", screeningId).eq("status", "published").maybeSingle();
     if (screeningError || !screening) return json(404, { success: false, error: "This screening is no longer available." });
-    const { data: delivery, error: deliveryError } = await admin.rpc("get_service_provider_runtime_config", { p_capability: "video_delivery" });
-    const hasSecurePlayback = !deliveryError && Array.isArray(delivery) && delivery.some((candidate: unknown) =>
+    const delivery = await loadCentralVaultProviderConfigs(admin as never, "video_delivery", { onlyEnabled: true, onlyHealthy: true }).catch(() => []);
+    const hasSecurePlayback = delivery.some((candidate: unknown) =>
       isRecord(candidate) &&
       providerMatchesRuntimeMode(candidate.is_live, allowTestPaymentProviders) &&
       typeof candidate.credential === "string" && candidate.credential.length > 0 &&
