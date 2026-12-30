@@ -3575,3 +3575,13 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - Legacy Supabase Vault reference counts: generic credential 1; generic webhook 1; test credential 4; live credential 0; test webhook 2; live webhook 1. Only boolean presence counts were read; no secret values were selected or exposed.
 - Legacy secret-returning provider RPCs remain present in the database (get_service_provider_admin_secret, get_service_provider_routing_config, get_service_provider_runtime_config, get_service_provider_webhook_config). Migrated runtime source no longer uses them, but do not drop them until the live-destination consumer and all legacy refs have been migrated through an audited Admin workflow.
 - No database mutation, secret deletion, provider activation, or migration application occurred.
+
+### 2026-12-30 — Sandbox recovery and independent re-verification
+
+- Resumed the existing persistent Vercel development sandbox from its latest snapshot in the newly connected Vercel project. No replacement sandbox or production deployment was created. Repository remained on main at exact HEAD 17dc67f29751c8d160cb3c05c652d1057383737b with a clean worktree; the earlier safety stash remains preserved.
+- Re-ran Deno type checking across 23 Central Vault/provider-consumer Edge Function and shared files: PASS.
+- Re-ran Central Vault and provider-runtime unit suites: 7/7 PASS.
+- Re-ran targeted ESLint: PASS; root TypeScript check: PASS; production build: PASS (exit 0, local Worker started and prerendered / with HTTP 200); git diff --check: PASS.
+- Read-only live endpoint check: unauthenticated POST to https://degametv.com/api/admin/providers/vault returned HTTP 401 with Authentication required. This verifies the unauthenticated boundary only; it does not certify authenticated service-token resolution or provider operations.
+- Full live-destination OAuth remains the only Edge Function consumer found by repository scan still calling legacy Supabase secret-returning RPCs. No direct Supabase Vault calls were found in Edge Function source outside the staged migration. The OAuth function/migration redesign is still required before the provider-secret migration can be considered complete.
+- No production DDL/DML, secret changes, provider activation, Supabase Edge Function deployment, Cloudflare deployment, email send, payment operation, or live-broadcast enablement occurred. Public LIVE remains NO-GO.
