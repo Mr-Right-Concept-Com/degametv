@@ -40,8 +40,8 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 async function centralVaultRequest(req: Request, payload: Record<string, unknown>) {
-  const apiBase = Deno.env.get("DEGAME_API_URL") ?? req.headers.get("origin");
-  if (!apiBase) return { ok: false, status: 503, data: null as Record<string, unknown> | null };
+  const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();
+  if (!apiBase) return { ok: false, status: 503, error: "MISSING_DEGAME_API_URL", data: null as Record<string, unknown> | null };
   try {
     const response = await fetch(new URL("/api/admin/providers/vault", apiBase), {
       method: "POST",
@@ -106,21 +106,23 @@ Deno.serve(async req => {
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
   const p=parsed.data;
   if (p.action === "vault_diagnostics") {
-    const apiBase = Deno.env.get("DEGAME_API_URL") ?? req.headers.get("origin");
+    const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();
+    if (!apiBase) return json({ error: "MISSING_DEGAME_API_URL", apiUrl: "MISSING", vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING", diagnosticsReachable: false }, 503);
     const runtime = await centralVaultRequest(req, { action: "diagnostics" });
+    if (!runtime.ok) return json({ error: runtime.error ?? `VAULT_DIAGNOSTICS_FAILED_${runtime.status}`, apiUrl: "PRESENT", vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING", diagnosticsReachable: false }, runtime.status);
     return json({
-      apiUrl: apiBase ? "PRESENT" : "MISSING",
+      apiUrl: "PRESENT",
       vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING",
-      secretStoreAdapter: runtime.ok ? runtime.data?.secretStoreAdapter ?? "UNKNOWN" : "UNKNOWN",
-      secretStoreConfigured: runtime.ok ? runtime.data?.secretStoreConfigured ?? "UNKNOWN" : "UNKNOWN",
-      encryptionKey: runtime.ok ? runtime.data?.encryptionKey ?? "UNKNOWN" : "UNKNOWN",
-      diagnosticsReachable: runtime.ok,
+      secretStoreAdapter: runtime.data?.secretStoreAdapter ?? "MISSING",
+      secretStoreConfigured: runtime.data?.secretStoreConfigured ?? "MISSING",
+      encryptionKey: runtime.data?.encryptionKey ?? "MISSING",
+      diagnosticsReachable: true,
     });
   }
   if (p.action === "vault_self_test" || p.action === "send_test_email") {
-    const apiBase = Deno.env.get("DEGAME_API_URL") ?? req.headers.get("origin");
+    const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();
     if (!apiBase) {
-      return json({ success: false, stage: "configuration", error: "Vault API URL is missing." }, 503);
+      return json({ success: false, stage: "configuration", error: "MISSING_DEGAME_API_URL" }, 503);
     }
     const capability = "admin_vault_self_test";
     const providerKey = "diagnostics";

@@ -20,6 +20,17 @@ function fixture() {
 }
 const admin = { id: "admin-1", role: "super_admin" };
 
+describe("DeGame Central Vault API URL resolution", () => {
+  it("never falls back to the Supabase request origin when DEGAME_API_URL is absent", () => {
+    const source = readFileSync("supabase/functions/admin-provider-control/index.ts", "utf8");
+    expect(source).not.toContain('Deno.env.get("DEGAME_API_URL") ?? req.headers.get("origin")');
+    expect(source).not.toContain('Deno.env.get("DEGAME_API_URL") || req.headers.get("origin")');
+    expect(source).toContain('error: "MISSING_DEGAME_API_URL"');
+    expect(source).toContain('error: "MISSING_DEGAME_API_URL" }, 503');
+    expect(source).toContain('const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();');
+  });
+});
+
 describe("DeGame Central Vault", () => {
   it("persists provider configuration through metadata-only table upsert and never calls the legacy secret-taking RPC", () => {
     const source = readFileSync("supabase/functions/admin-provider-control/index.ts", "utf8");
