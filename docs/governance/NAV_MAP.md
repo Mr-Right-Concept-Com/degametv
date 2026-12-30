@@ -1229,3 +1229,13 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 - Durable step JSON typing and retry ledger: `supabase/functions/_shared/live/durable-takedown.ts`.
 - Coverage: `tests/unit/native-ingest.stage3c.test.ts`, `supabase/functions/_shared/live/stream-key-revocation.test.ts`, and `supabase/functions/_shared/live/durable-takedown-wiring.test.ts`.
 - Release boundary: canonical Supabase still has no `live_ingest_stream_keys` table because no DDL was applied. Do not deploy the dependent Edge Functions until the migration is separately authorized and applied. Other media-node takedown operations remain unavailable; Native live stays disabled/not_ready and public LIVE remains NO-GO.
+
+## Central Vault provider runtime loader — 2026-12-30
+
+- Shared runtime resolver: `supabase/functions/_shared/central-vault.ts`.
+- Metadata-only provider registry loader: `supabase/functions/_shared/service-provider-runtime.ts`.
+- Resolver tests: `supabase/functions/_shared/central-vault.test.ts` and `supabase/functions/_shared/service-provider-runtime.test.ts`.
+- Payment provider integration: `supabase/functions/_shared/payments/registry.ts`.
+- Migrated runtime consumers: `platform-ai`, `ai-concierge`, `email-admin-management`, `test-email-provider`, `process-payment`, `process-live-payment`, `personal-wallet-topup`, `list-payment-methods`, `convert-currency`, `dispatch-push-notifications`, `run-identity-provider`, `run-business-provider`, `media-provider-control`, `media-ingest-control`, `media-ingest-worker`, `get-playback-url`, `authorize-live-playback`, `live-stream-webhook`, `domain-control`, and `provider-webhook`.
+- Release gate: source/static checks pass, but runtime env configuration and authenticated Vault self-test are not yet certified. No Edge Function or Cloudflare deployment occurred.
+- Exception: `live-destination-oauth` remains blocked because its staged migration and Edge Function still use Supabase Vault for PKCE, OAuth connection tokens, relay credentials, and ingest URL/stream-key secrets. The canonical database does not have its tables/functions and the migration is not applied. Do not deploy until redesigned around Central Vault.
