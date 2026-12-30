@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { invokeFn } from '@/lib/invokeFn';
+import { fetchDeGameApi } from '@/lib/degameApi';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Loader2, RefreshCw, Trash2, ShieldCheck, Mail } from 'lucide-react';
@@ -27,9 +28,13 @@ function VaultDiagnosticsPanel() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await invokeFn<unknown>('admin-provider-control', { action: 'vault_diagnostics' });
-      if (!result.ok) throw new Error(result.error ?? 'Vault diagnostics unavailable');
-      setDiagnostics(result.data as Record<string, unknown>);
+      const response = await fetchDeGameApi('/api/admin/providers/vault', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'diagnostics' }),
+      });
+      const result = await response.json() as Record<string, unknown>;
+      if (!response.ok) throw new Error(String(result.error ?? 'Vault diagnostics unavailable'));
+      setDiagnostics(result);
     } catch (error) {
       toast.error(errorMessage(error, 'Vault diagnostics unavailable'));
     } finally { setLoading(false); }
@@ -38,10 +43,13 @@ function VaultDiagnosticsPanel() {
   const runSelfTest = async () => {
     setLoading(true); setSelfTest(null);
     try {
-      const result = await invokeFn<unknown>('admin-provider-control', { action: 'vault_self_test' });
-      const data = (result.data ?? {}) as Record<string, unknown>;
+      const response = await fetchDeGameApi('/api/admin/providers/vault', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'self_test' }),
+      });
+      const data = await response.json() as Record<string, unknown>;
       setSelfTest(data);
-      if (!result.ok || data.success !== true) throw new Error(String(data.error ?? result.error ?? 'Vault self-test failed'));
+      if (!response.ok || data.success !== true) throw new Error(String(data.error ?? 'Vault self-test failed'));
       toast.success('Central Vault self-test passed. Dummy secret was removed.');
       await refresh();
     } catch (error) {
