@@ -3567,3 +3567,11 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - Legacy Supabase Vault reference counts: generic credential 1; generic webhook 1; test credential 4; live credential 0; test webhook 2; live webhook 1. Only boolean presence counts were read; no secret values were selected or exposed.
 - Legacy secret-returning provider RPCs remain present in the database (get_service_provider_admin_secret, get_service_provider_routing_config, get_service_provider_runtime_config, get_service_provider_webhook_config). Migrated runtime source no longer uses them, but do not drop them until the live-destination consumer and all legacy refs have been migrated through an audited Admin workflow.
 - No database mutation, secret deletion, provider activation, or migration application occurred.
+
+### 2026-12-30 — Provider binding schema and legacy-secret read-back
+
+- PG read-only check confirmed the service_provider_bindings columns used by the Central Vault metadata loader exist: capability/provider key, enabled/is_live, priority/health, base URL/endpoints/settings, removed_at, default flag, supported currencies and regions. The loader does not select secret-reference columns.
+- Five active/non-removed bindings were observed: email/resend, payments/paystack, payments/stripe, payments/flutterwave, payments/mobile_money. All have enabled=false. Health is unhealthy for Resend/Paystack/Stripe/Flutterwave and unknown for Mobile Money.
+- Legacy Supabase Vault reference counts: generic credential 1; generic webhook 1; test credential 4; live credential 0; test webhook 2; live webhook 1. Only boolean presence counts were read; no secret values were selected or exposed.
+- Legacy secret-returning provider RPCs remain present in the database (get_service_provider_admin_secret, get_service_provider_routing_config, get_service_provider_runtime_config, get_service_provider_webhook_config). Migrated runtime source no longer uses them, but do not drop them until the live-destination consumer and all legacy refs have been migrated through an audited Admin workflow.
+- No database mutation, secret deletion, provider activation, or migration application occurred.
