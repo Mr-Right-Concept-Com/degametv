@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 
 const json = (status: number, body: Record<string, unknown>) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
@@ -25,13 +26,10 @@ Deno.serve(async (req: Request) => {
   const providerKey = isRecord(requestBody) && typeof requestBody.providerKey === "string" && /^[a-z][a-z0-9_-]{1,63}$/.test(requestBody.providerKey)
     ? requestBody.providerKey : null;
   if (!providerKey) return json(400, { error: "A registered email provider key is required." });
-  const { data: rows, error } = await admin.rpc("get_service_provider_routing_config" as never, { p_capability: "email" } as never) as unknown as {
-    data: Array<{ id: string; provider_key: string; is_live: boolean; base_url: string; settings: Record<string, unknown>; credential: string }> | null;
-    error: unknown;
-  };
-  if (error || !Array.isArray(rows)) return json(503, { error: "Email provider registry is unavailable." });
+  const rows = await loadCentralVaultProviderConfigs(admin as never, "email", { providerKey }).catch(() => null);
+  if (!Array.isArray(rows)) return json(503, { error: "DeGame Central Vault email provider registry is unavailable." });
   const provider = rows.find(row => row.provider_key === providerKey);
-  if (!provider?.credential || !provider.base_url) return json(503, { error: "Resend credential is not configured for the selected runtime mode." });
+  if (!provider?.credential || typeof provider.base_url !== "string") return json(503, { error: "Email provider credential is not configured in DeGame Central Vault for the selected runtime mode." });
   const fromEmail = typeof provider.settings?.from_email === "string" ? provider.settings.from_email : "";
   const domain = fromEmail.includes("@") ? fromEmail.split("@").pop()?.toLowerCase() : null;
   const endpoint = typeof provider.settings?.health_endpoint === "string" ? provider.settings.health_endpoint : "";
