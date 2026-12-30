@@ -782,3 +782,10 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - OPEN: build an audited DeGame Admin migration action to transfer legacy provider credentials/webhook secrets from Supabase Vault to Central Vault, verify the Central Vault records, and only then clear/revoke the legacy references. Do not read secrets into the browser or expose them in logs.
 - OPEN: retire get_service_provider_admin_secret, get_service_provider_routing_config, get_service_provider_runtime_config, and get_service_provider_webhook_config only after every consumer (including live-destination OAuth) is migrated and the legacy refs are cleared.
 - Provider activation remains separately gated by successful Central Vault self-test, provider health checks, and explicit approval. Paystack remains disabled; Resend remains inactive.
+
+## P0 — Central Vault service-side user-secret lifecycle groundwork — 2026-12-30
+
+- IMPLEMENTED on main: restricted service_save/service_delete actions for user-scoped OAuth/relay/session secret namespaces, plus Deno save/revoke client helpers. Existing service-token resolve remains supported.
+- Security scope: service token required; capability-to-key-prefix mapping enforced; actor UUID required; live-only secrets; 64 KiB maximum save payload; Vault encryption/versioning and redacted audit events reused. Invalid scope/actor/key requests fail closed.
+- VERIFIED: worker and Central Vault suites 18/18; targeted ESLint; Deno check; root typecheck; production build exit 0; diff check; clean worktree at bce87c463e1ff73d7550b8cbcf8b3418a7f65bee.
+- OPEN: integrate the new helpers into live-destination-oauth and move PKCE verifier, creator OAuth access/refresh tokens, relay credentials, and session-target ingest/stream-key bundles to Central Vault. Replace secret-bearing RPC calls with metadata-only PostgreSQL operations and a reviewed new migration. No migration or production deployment without explicit approval.
