@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 type VerificationProvider={provider_key:string;credential:string;base_url:string;endpoints:Record<string,unknown>};
@@ -31,15 +32,12 @@ Deno.serve(async req=>{
   runtimeUrl:url,
   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
  });
- const [{data:businessRows,error:businessProviderError},{data:bankRows,error:bankProviderError}]=await Promise.all([
-  db.rpc("get_service_provider_routing_config" as never,{p_capability:"identity"} as never),
-  db.rpc("get_service_provider_routing_config" as never,{p_capability:"bank_verification"} as never),
- ]) as unknown as [
-  {data:ServiceProviderRuntimeConfig[]|null;error:unknown},
-  {data:ServiceProviderRuntimeConfig[]|null;error:unknown}
- ];
- const businessProviders=!businessProviderError&&Array.isArray(businessRows)?resolveServiceProviderCandidates(businessRows,{capability:"identity",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
- const bankProviders=!bankProviderError&&Array.isArray(bankRows)?resolveServiceProviderCandidates(bankRows,{capability:"bank_verification",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const [businessRows,bankRows]=await Promise.all([
+  loadCentralVaultProviderConfigs(db as never,"identity").catch(()=>null),
+  loadCentralVaultProviderConfigs(db as never,"bank_verification").catch(()=>null),
+ ]);
+ const businessProviders=Array.isArray(businessRows)?resolveServiceProviderCandidates(businessRows,{capability:"identity",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const bankProviders=Array.isArray(bankRows)?resolveServiceProviderCandidates(bankRows,{capability:"bank_verification",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
  if(!businessProviders.length||!bankProviders.length)
    return json({status:"pending",providerConfigured:false,message:"Business and bank checks remain queued for manual review."});
  const businessProviderValue:unknown=businessProviders[0],bankProviderValue:unknown=bankProviders[0];
