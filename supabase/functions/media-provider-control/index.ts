@@ -5,6 +5,7 @@ import { z } from "npm:zod@3";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 import { buildStopLiveStreamLookup } from "../_shared/live-stream-stop-lookup.ts";
+import { resolveCentralVaultSecret } from "../_shared/central-vault.ts";
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("create_upload"),fileName:z.string().trim().min(1).max(240),contentType:z.string().min(1).max(120),sizeBytes:z.number().int().positive().max(20*1024*1024*1024),contentId:z.string().uuid().optional()}),
  z.object({action:z.literal("create_live"),screeningId:z.string().uuid(),title:z.string().trim().min(2).max(180),description:z.string().max(2000).optional(),scheduledStart:z.string().datetime({offset:true}).optional(),recordingEnabled:z.boolean().default(true),idempotencyKey:z.string().uuid()}),
@@ -119,13 +120,13 @@ Deno.serve(async req=>{
    if(endingError)return json({error:"Broadcast state could not be locked for termination."},503);
    if(!endingStream)return json({error:"Broadcast state changed before termination. Refresh and try again."},409);
    const restoreLiveState=async()=>{await db.from("live_streams").update({lifecycle_status:stream.lifecycle_status,updated_at:new Date().toISOString()}).eq("id",stream.id).eq("creator_id",user.id).eq("status","live").eq("lifecycle_status","ENDING");};
-   const [{data:binding},{data:secrets}]=await Promise.all([
+   const mode=stream.metadata?.provider_mode;
+   if(mode!=="live"&&mode!=="test"){await restoreLiveState();return json({error:"Broadcast has no valid provider credential mode."},503);}
+   const [{data:binding},credential]=await Promise.all([
     db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",stream.metadata?.provider).maybeSingle(),
-    db.rpc("get_service_provider_admin_secret",{p_capability:"live_streaming",p_provider_key:stream.metadata?.provider})
+    resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),serviceToken:Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"live_streaming",providerKey:stream.metadata?.provider,secretKind:mode}).catch(()=>null)
    ]);
-   const vault=Array.isArray(secrets)?secrets[0]:null,mode=stream.metadata?.provider_mode==="live"?"live":"test";
-   const credential=mode==="live"?(vault?.live_credential||vault?.test_credential):(vault?.test_credential||vault?.live_credential);
-   const stopProviderValue=binding?{...binding,credential}:null;
+   const stopProviderValue=binding&&credential?{...binding,credential}:null;
    if(!isMediaProvider(stopProviderValue)||typeof stopProviderValue.endpoints.live_stop!=="string"){
     await restoreLiveState();
     return json({error:"The provider that created this stream is no longer configured. Restore its Vault binding to stop it safely."},503);
