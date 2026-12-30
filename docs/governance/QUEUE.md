@@ -717,3 +717,13 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - [ ] Confirm Cloudflare Workers Builds preserves `DEGAME_CENTRAL_VAULT` KV binding and Worker secrets on the next `degame-api` build.
 - [ ] Add an explicit Admin test-send path and verify real delivery to `PENDING_RESEND_TEST_INBOX` before enabling Resend.
 - [ ] Audit remaining provider runtime consumers and migrate their credential lookups to the Central Vault resolver.
+
+
+## Queue — Central Vault finalization (2026-12-30)
+- [x] Remove provider credentials and webhook secrets from legacy Supabase RPC arguments; sanitize settings metadata.
+- [x] Add regression assertion for zero secret-bearing RPC arguments.
+- [ ] Verify test/build and deploy updated Edge Function.
+- [ ] Confirm Supabase Edge Function environment contains DEGAME_API_URL and DEGAME_VAULT_SERVICE_TOKEN (presence only).
+- [ ] Complete authenticated dummy save/resolve/delete and unauthenticated rejection tests.
+- [ ] Resolve Cloudflare site build dependency-install failure and confirm new site deployment.
+- Production Resend key entry remains blocked until all checks pass.
