@@ -3469,3 +3469,7 @@ Commerce/ledger implication: ticket settlement, refunds, chargebacks, reversals 
 - Removed credential RPC calls from `admin-provider-control`; moved email dispatch provider selection to non-secret DB metadata and runtime Central Vault lookup.
 - No provider key was entered, no email was sent, and Resend remains disabled pending inbox delivery verification. No DB DDL/migration, Supabase secret storage, Paystack activation, or public LIVE activation.
 - Verification in progress; Cloudflare Workers Builds deployment and Edge Function runtime secret configuration remain outstanding.
+
+
+## Ledger — 2026-12-30 Central Vault boundary fix
+Committed directly to main: `3356941d` removes test/live credential and webhook-secret arguments from `admin_configure_service_provider_modes_with_priority`; provider settings are sanitized before forwarding. `f06415dc` adds a regression test asserting that the legacy RPC argument object contains no credential, webhook-secret, API-key, password, or token fields. No production DB DDL/migrations, provider activation, or real credentials were used. Runtime deployment/verification remain outstanding.
