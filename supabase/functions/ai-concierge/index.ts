@@ -2,6 +2,7 @@ import { createServiceClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
 import { buildAIInferenceRequest, isAIInferenceProtocol, parseAIInferenceResponse } from "../_shared/ai-inference-adapter.ts";
 import { z } from "npm:zod@3";
+import { resolveCentralVaultSecret } from "../_shared/central-vault.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -108,13 +109,14 @@ Deno.serve(async (req) => {
         const target = new URL(endpointPath, base);
         if (target.origin !== base.origin) throw new Error("Provider endpoint host mismatch.");
 
-        const { data: secretRows, error: secretError } = await db.rpc("get_service_provider_admin_secret", {
-          p_capability: policy.capability,
-          p_provider_key: binding.provider_key,
+        const credential = await resolveCentralVaultSecret({
+          apiUrl: Deno.env.get("DEGAME_API_URL"),
+          serviceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),
+          capability: policy.capability,
+          providerKey: binding.provider_key,
+          secretKind: binding.is_live ? "live" : "test",
         });
-        const secret = Array.isArray(secretRows) ? secretRows[0] : null;
-        const credential = binding.is_live ? secret?.live_credential : secret?.test_credential;
-        if (secretError || !credential) throw new Error("Provider credential is unavailable.");
+        if (!credential) throw new Error("Provider credential is unavailable in DeGame Central Vault.");
 
         const protocol = providerSettings.protocol;
         if (!isAIInferenceProtocol(protocol)) {
