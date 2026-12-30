@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createDeGameWorker, type DeGameWorkerEnv } from "./index";
+import { createDeGameWorker, createDataPlaneVault, resolveWithWorkloadAssertion, verifyVaultResolveAssertion, type DeGameWorkerEnv } from "./index";
+import { createVaultCrypto, createMemorySecretStoreAdapter } from "../lib/server/central-vault";
 import type { DataAccessPort, PgTransaction, VerifiedSupabaseIdentity } from "../server/platform/postgres-data-access";
 
 const env: DeGameWorkerEnv = {
@@ -191,4 +192,96 @@ test("Central Vault service writes require the service token and stay capability
   const accepted = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", { method: "POST", headers: { "content-type": "application/json", "x-degame-vault-service-token": "vault-service-token" }, body: JSON.stringify(body) }), vaultEnv);
   assert.equal(accepted.status, 200);
   assert.deepEqual(await accepted.json(), { version: 1 });
+});
+
+
+function vaultAccess(role: "super_admin" | "creator" | null): DataAccessPort {
+  return {
+    async withUserTransaction<T>(_token: string, operation: (transaction: PgTransaction, identity: VerifiedSupabaseIdentity) => Promise<T>): Promise<T> {
+      const tx: PgTransaction = { async query<Row>(sql: string) {
+        if (sql.includes("from public.user_roles")) return { rows: (role === "super_admin" ? [{ role }] : []) as Row[], rowCount: role === "super_admin" ? 1 : 0 };
+        return { rows: [{ database_role: "authenticated", user_id: "user-123" }] as Row[], rowCount: 1 };
+      } };
+      return operation(tx, identity());
+    },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      return operation({ async query<Row>() { return { rows: [] as Row[], rowCount: 0 }; } });
+    },
+  };
+}
+
+const vaultEnv: DeGameWorkerEnv = {
+  ...env, DEGAME_RUNTIME: "test", SECRET_STORE_ADAPTER: "memory",
+  CENTRAL_VAULT_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  DEGAME_VAULT_SERVICE_TOKEN: "legacy-token",
+};
+const vaultRequest = (action: string, authorization?: string, extra: Record<string, unknown> = {}) => new Request("https://worker.example/api/admin/providers/vault", {
+  method: "POST", headers: { "content-type": "application/json", ...(authorization ? { authorization } : {}) },
+  body: JSON.stringify({ action, ...extra }),
+});
+
+test("Control Plane Vault diagnostics rejects unauthenticated and legacy service-token requests", async () => {
+  const worker = createDeGameWorker(() => vaultAccess("super_admin"));
+  const noAuth = await worker.fetch(vaultRequest("diagnostics"), vaultEnv);
+  assert.equal(noAuth.status, 401);
+  const legacy = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "POST", headers: { "content-type": "application/json", "x-degame-vault-service-token": "legacy-token" },
+    body: JSON.stringify({ action: "diagnostics" }),
+  }), vaultEnv);
+  assert.equal(legacy.status, 401);
+});
+
+test("Control Plane Vault denies non-admin and permits super_admin diagnostics", async () => {
+  const nonAdmin = createDeGameWorker(() => vaultAccess("creator"));
+  assert.equal((await nonAdmin.fetch(vaultRequest("diagnostics", "Bearer valid-token"), vaultEnv)).status, 403);
+  const admin = createDeGameWorker(() => vaultAccess("super_admin"));
+  const response = await admin.fetch(vaultRequest("diagnostics", "Bearer valid-token"), vaultEnv);
+  assert.equal(response.status, 200);
+  const body = await response.json() as Record<string, unknown>;
+  assert.equal(body.secretStoreAdapter, "memory");
+});
+
+test("Control Plane Vault self_test performs isolated save-resolve-delete round trip", async () => {
+  const worker = createDeGameWorker(() => vaultAccess("super_admin"));
+  const response = await worker.fetch(vaultRequest("self_test", "Bearer valid-token"), vaultEnv);
+  assert.equal(response.status, 200);
+  const body = await response.json() as Record<string, unknown>;
+  assert.equal(body.ok, true);
+  assert.equal(body.roundTrip, true);
+  assert.equal(body.cleanup, "completed");
+});
+
+function encode64(value: Uint8Array) { return btoa(String.fromCharCode(...value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, ""); }
+async function workloadAssertion(secret: string, scope: Record<string, unknown>) {
+  const encoded = encode64(new TextEncoder().encode(JSON.stringify(scope)));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(encoded));
+  return `${encoded}.${encode64(new Uint8Array(signature))}`;
+}
+
+test("Data Plane in-process Vault saves, resolves and revokes creator credentials without admin actor", async () => {
+  const store = createMemorySecretStoreAdapter();
+  const vault = createDataPlaneVault(store, createVaultCrypto("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="));
+  const input = { capability: "live_destination_oauth" as const, providerKey: "connection_1234567890abcdef" };
+  const saved = await vault.saveCreatorCredential({ ...input, secret: "creator-access-token" });
+  assert.equal(saved.version, 1);
+  assert.deepEqual(await vault.resolve({ ...input, secretKind: "live" }), { secret: "creator-access-token", version: 1 });
+  assert.deepEqual(await vault.revokeCreatorCredential(input), { revoked: true });
+  assert.equal(await vault.resolve({ ...input, secretKind: "live" }), null);
+});
+
+test("Data Plane HMAC assertion accepts resolve only and rejects mutation scope and expiry", async () => {
+  const secret = "slice-one-workload-hmac-test-key";
+  const now = 1_900_000_000_000;
+  const base = { aud: "degame-vault-resolve", action: "resolve", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 45 };
+  const allowed = await workloadAssertion(secret, base);
+  assert.equal((await verifyVaultResolveAssertion(allowed, secret, now)).action, "resolve");
+  const store = createMemorySecretStoreAdapter();
+  const vault = createDataPlaneVault(store, createVaultCrypto("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="));
+  await vault.saveCreatorCredential({ capability: "live_destination_oauth", providerKey: base.providerKey, secret: "assertion-resolved-token" });
+  assert.deepEqual(await resolveWithWorkloadAssertion(vault, allowed, secret, now), { secret: "assertion-resolved-token", version: 1 });
+  const mutation = await workloadAssertion(secret, { ...base, action: "save" });
+  await assert.rejects(() => verifyVaultResolveAssertion(mutation, secret, now), /scope denied/i);
+  const expired = await workloadAssertion(secret, { ...base, exp: Math.floor(now / 1000) - 1 });
+  await assert.rejects(() => verifyVaultResolveAssertion(expired, secret, now), /expired/i);
 });
