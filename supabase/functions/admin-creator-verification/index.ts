@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { runDurableTakedown, type TakedownRunners } from "../_shared/live/durable-takedown.ts";
+import { createIngestRevocationRunner, type IngestRevocationDatabase } from "../_shared/live/stream-key-revocation.ts";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const Body=z.discriminatedUnion("action",[
@@ -51,8 +52,9 @@ Deno.serve(async req=>{
  }
  if(next==="SUSPENDED"){
   const unavailable = async () => { throw new Error("Native media runtime is not ready; operation remains pending for retry."); };
+  const revokeIngest = createIngestRevocationRunner(db as unknown as IngestRevocationDatabase);
   const runners: TakedownRunners = {
-   closeRoom: unavailable, revokeIngest: unavailable, stopRelays: unavailable,
+   closeRoom: unavailable, revokeIngest, stopRelays: unavailable,
    revokePlayback: unavailable, realtimeBroadcast: unavailable,
    auditLog: async ({id,sessionId,creatorId,reason}) => {
     const {error}=await db.from("audit_logs").insert({user_id:user.id,action:"live.emergency_takedown",entity_type:"live_emergency_takedown",entity_id:id,details:{session_id:sessionId,creator_id:creatorId,reason}});
