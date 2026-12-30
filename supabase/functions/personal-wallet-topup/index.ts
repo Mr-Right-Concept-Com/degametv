@@ -1,6 +1,7 @@
 import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildPaymentCheckoutRequest, parsePaymentCheckoutResponse } from "../_shared/payment-checkout-adapter.ts";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 import { z } from "npm:zod@3";
 const allowTestPaymentProviders = allowsTestPaymentProviders({
   runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
@@ -42,10 +43,11 @@ Deno.serve(async(req)=>{
    if(existing.status==="paid")return json(200,{success:true,paid:true,reference:existing.provider_reference,amount:existing.amount_major,currency:existing.currency,reused:true});
    return json(409,{success:false,error:"The previous top-up attempt failed. Start a new top-up.",retryable:true});
   }
-  const {data:providers,error:providerError}=await db.rpc("get_service_provider_runtime_config",{p_capability:"payments"});
-  if(providerError||!Array.isArray(providers))return json(503,{success:false,error:"No live payment provider is configured."});
-  const provider=providers.find((item:unknown):item is PaymentProvider=>isProvider(item)&&Array.isArray(item.settings.supported_currencies)&&item.settings.supported_currencies.includes(currency)&&typeof item.endpoints.checkout_initialize==="string"&&item.endpoints.checkout_initialize.startsWith("/")&&!item.endpoints.checkout_initialize.startsWith("//")&&typeof item.endpoints.payment_verify==="string"&&item.endpoints.payment_verify.startsWith("/")&&!item.endpoints.payment_verify.startsWith("//"));
-  if(!provider)return json(503,{success:false,error:"No active payment provider supports this wallet currency."});
+  const providers=await loadCentralVaultProviderConfigs(db as never,"payments",{onlyEnabled:true,onlyHealthy:true,includeWebhookSecret:true}).catch(()=>null);
+  if(!Array.isArray(providers))return json(503,{success:false,error:"No live payment provider is configured."});
+  const providerCandidate=providers.find((item:unknown):item is PaymentProvider=>isProvider(item)&&Array.isArray(item.settings.supported_currencies)&&item.settings.supported_currencies.includes(currency)&&typeof item.endpoints.checkout_initialize==="string"&&item.endpoints.checkout_initialize.startsWith("/")&&!item.endpoints.checkout_initialize.startsWith("//")&&typeof item.endpoints.payment_verify==="string"&&item.endpoints.payment_verify.startsWith("/")&&!item.endpoints.payment_verify.startsWith("//"));
+  if(!providerCandidate||typeof providerCandidate.base_url!=="string")return json(503,{success:false,error:"No active payment provider supports this wallet currency."});
+  const provider=providerCandidate as PaymentProvider;
   const {data:siteSetting,error:siteError}=await db.from("platform_settings").select("setting_value,is_public").eq("setting_key","public_site_url").maybeSingle();
   let siteOrigin:string;
   try{const site=new URL(String(siteSetting?.setting_value||""));if(siteError||siteSetting?.is_public!==true||site.protocol!=="https:"||site.username||site.password)throw new Error("invalid_origin");siteOrigin=site.origin;}
