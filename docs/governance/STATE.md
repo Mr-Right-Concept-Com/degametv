@@ -3145,3 +3145,11 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - Legacy Supabase Vault references remain in the database: 1 generic credential ref, 1 generic webhook ref, 4 test credential refs, 2 test webhook refs, and 1 live webhook ref; there are 0 live credential refs. Only reference-presence counts were queried; no secret values were read.
 - The legacy secret-returning RPCs get_service_provider_admin_secret, get_service_provider_routing_config, get_service_provider_runtime_config, and get_service_provider_webhook_config still exist in PostgreSQL. Migrated runtime consumers no longer call them; retire them only after the remaining OAuth consumer and controlled legacy-secret migration are completed.
 - No DDL/DML, secret deletion, provider activation, or migration-history change was performed. Legacy refs must be migrated/revoked through an audited DeGame Admin workflow before removing the old columns/functions.
+
+## Central Vault scoped service writes — 2026-12-30
+
+- Added restricted server-to-server Central Vault actions on main at source commit sequence ending bce87c463e1ff73d7550b8cbcf8b3418a7f65bee. Edge Functions can now save/revoke user-scoped live-destination secrets without putting token material in PostgreSQL.
+- Service writes require the configured service-token header, a valid actor UUID, secretKind=live, an allowlisted capability/key pairing (live_destination_oauth → state_/connection_; live_destination_relay → relay_; live_destination_session → target_), and a secret payload no larger than 64 KiB. Successful save/revoke actions use the existing encrypted Vault store and append redacted audit events. Other capabilities and mismatched key prefixes fail closed.
+- Added Deno client helpers saveCentralVaultSecret/revokeCentralVaultSecret and worker-route authorization tests.
+- Verification at main SHA bce87c463e1ff73d7550b8cbcf8b3418a7f65bee: worker + Central Vault tests 18/18 PASS; targeted ESLint PASS; Deno check PASS; root TypeScript PASS; production build PASS (exit 0; prerender / HTTP 200); diff check PASS; clean main worktree.
+- This is infrastructure groundwork only. live-destination-oauth has not yet been migrated to these helpers; its deployed version still calls legacy secret-returning RPCs. No Cloudflare or Supabase deployment occurred, and public live remains disabled/not_ready.
