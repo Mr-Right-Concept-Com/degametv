@@ -3101,3 +3101,13 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - Diagnostics expose only PRESENT/MISSING/UNKNOWN and adapter type; secret material is never returned to the UI.
 - Admin test-email delivery delegates to the existing provider-agnostic dispatch-email function and forwards only the current Admin JWT for Vault credential resolution. It does not expose credentials.
 - No production DDL/migrations; Paystack remains disabled; public LIVE remains NO-GO.
+
+
+## Stage 3C schema and durable ingest revocation — 2026-12-30
+- Main verification point: `4b9fa2b7f45c2ff007012e49d280e3d10cf43966` (implementation commits are recorded in QUEUE.md and LEDGER.md).
+- Added the staged `live_ingest_stream_keys` migration. It stores only unique 64-character lowercase SHA-256 digests, binds each key to a live session, indexes session/active-key lookups, enables RLS, and grants only service_role select/insert/update. No client policy or client grant is added.
+- Canonical Supabase was queried read-only: `live_ingest_stream_keys` is absent; no DDL was applied. Do not deploy the Edge Function changes until the migration is explicitly approved and applied.
+- Added `createIngestRevocationRunner` and wired it into admin session takedown and creator suspension. Session takedown revokes active keys for one session; creator suspension resolves all sessions for that creator and revokes their active keys. The operation is retry-safe and fails closed on database errors.
+- Corrected durable takedown step-result JSON typing so Deno checks pass.
+- Exact-main verification: Central Vault tests 11/11; Native Ingest Stage 3C tests 7/7; durable takedown/revocation tests 6/6; targeted ESLint PASS; root TypeScript PASS; Deno check PASS for the two affected Edge Functions; diff check PASS; worktree clean.
+- Remaining hard blockers: production migration authorization and PostgreSQL read-back; Edge Function deployment/runtime authentication tests; private media-node close-room, relay-stop, playback-revoke and broadcast runners; real WebRTC/WHIP/RTMP interoperability. The Native engine remains disabled/not_ready, public LIVE remains NO-GO, and public create_live remains 503. Paystack and Resend remain inactive.
