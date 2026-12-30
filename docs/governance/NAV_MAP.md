@@ -1202,3 +1202,7 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 - Admin provider control bridge: `supabase/functions/admin-provider-control/index.ts`.
 - Email runtime credential resolution: `supabase/functions/dispatch-email/index.ts`; shared contract helper `src/lib/server/email-vault-adapter.ts`.
 - Vault unit tests: `tests/unit/central-vault.test.ts`.
+
+
+## Central Vault provider boundary
+`admin-provider-control` saves provider credentials and webhook secrets through the DeGame Central Vault API. Its legacy Supabase configuration RPC receives only provider metadata/state; settings are sanitized to remove secret-like fields. Regression coverage lives in `tests/unit/central-vault.test.ts`. Do not treat the provider credential path as production-ready until the updated Edge Function is deployed and runtime dummy round-trip/auth rejection checks pass.
