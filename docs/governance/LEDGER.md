@@ -3522,3 +3522,33 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - Migration is staged, not applied. Deploying the Edge Function changes before the table exists would fail; wait for explicit production-DDL authorization and PostgreSQL validation.
 - Native media engine remains `enabled=false`, `readiness_state=not_ready`; public LIVE remains NO-GO and `create_live` remains 503. Paystack and Resend remain inactive.
 - Outstanding: private media-node close/relay/playback/broadcast runners, protocol interoperability, authenticated positive/negative endpoint tests, full Edge Function runtime certification and final live safety gate.
+
+### 2026-12-30 — Central Vault runtime provider-consumer migration
+
+- Exact main SHA: `89f521e3e0f06406e71f40b3a95d774b7700e558`.
+- Changed paths in this source slice:
+  - `supabase/functions/_shared/payments/registry.ts`
+  - `supabase/functions/_shared/service-provider-runtime.ts` and `service-provider-runtime.test.ts`
+  - `supabase/functions/authorize-live-playback/index.ts`
+  - `supabase/functions/convert-currency/index.ts`
+  - `supabase/functions/dispatch-push-notifications/index.ts`
+  - `supabase/functions/domain-control/index.ts`
+  - `supabase/functions/get-playback-url/index.ts`
+  - `supabase/functions/list-payment-methods/index.ts`
+  - `supabase/functions/media-ingest-control/index.ts`
+  - `supabase/functions/media-ingest-worker/index.ts`
+  - `supabase/functions/media-provider-control/index.ts`
+  - `supabase/functions/personal-wallet-topup/index.ts`
+  - `supabase/functions/process-live-payment/index.ts`
+  - `supabase/functions/process-payment/index.ts`
+  - `supabase/functions/provider-webhook/index.ts`
+  - `supabase/functions/run-business-provider/index.ts`
+  - `supabase/functions/run-identity-provider/index.ts`
+  - `supabase/functions/test-email-provider/index.ts`
+- Implementation: provider routing metadata is read from `service_provider_bindings`; credentials and optional webhook secrets are resolved only from DeGame Central Vault using the provider binding's exact live/test mode. No fallback to Supabase Vault or secret-returning provider RPC remains in the migrated consumers. Payment registry and historical provider lookup now use Central Vault.
+- T1: exact main SHA read back; worktree clean.
+- T2: Deno check across 25 affected files PASS, 0 TypeScript errors; `npx tsx --test` Central Vault/provider runtime suites 7/7 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `npm run build` PASS (exit 0); `git diff --check` PASS.
+- PG: no production DDL/DML or migration-history edits. No secret values were read or written. Canonical DB was not modified.
+- T3/T4/T5: runtime acceptance remains UNVERIFIED. No Edge Function deployment, authenticated owner JWT test, Vault runtime self-test, provider API call, Cloudflare deployment, email send, or payment operation occurred. Presence of `DEGAME_API_URL` / `DEGAME_VAULT_SERVICE_TOKEN` across all affected Edge Functions remains unconfirmed.
+- Blocking exception: `live-destination-oauth` still has Supabase-Vault-backed provider/connection/relay/session-target secret RPC calls. Its staged migration `20261224180000_live_destination_oauth_connections.sql` creates Supabase Vault secret references. Read-only canonical DB inspection found none of its related tables/functions and confirmed the migration is unapplied. This feature must remain undeployed until PKCE, OAuth tokens, relay credentials, and ingest URL/stream-key bundles are migrated to Central Vault with metadata-only DB persistence.
+- Release boundary unchanged: Paystack disabled, Resend inactive, public LIVE NO-GO, `create_live` 503, `enabled=false`, `readiness_state=not_ready`.
