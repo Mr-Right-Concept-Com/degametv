@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CentralVaultResolveError, resolveCentralVaultSecret } from "./central-vault.ts";
+import { CentralVaultResolveError, resolveCentralVaultSecret, saveCentralVaultSecret, revokeCentralVaultSecret } from "./central-vault.ts";
 
 test("resolves a credential through the configured DeGame API using only the service-token header", async () => {
   let requestUrl = "";
@@ -42,4 +42,32 @@ test("returns null for an unconfigured credential and rejects unauthorized Vault
   const missing = await resolveCentralVaultSecret({ apiUrl: "https://degametv.com", serviceToken: "token", capability: "email", providerKey: "resend", secretKind: "test", fetcher: async () => new Response(JSON.stringify({ secret: null }), { status: 200 }) });
   assert.equal(missing, null);
   await assert.rejects(resolveCentralVaultSecret({ apiUrl: "https://degametv.com", serviceToken: "token", capability: "email", providerKey: "resend", secretKind: "test", fetcher: async () => new Response("{}", { status: 401 }) }), (error: unknown) => error instanceof CentralVaultResolveError && error.status === 401);
+});
+
+ 
+test("saves user-scoped OAuth credentials through the restricted Central Vault service action", async () => {
+  let body: Record<string, unknown> | undefined;
+  let token = "";
+  const result = await saveCentralVaultSecret({
+    apiUrl: "https://degametv.com", serviceToken: "service-token", actorId: "123e4567-e89b-42d3-a456-426614174000",
+    capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secret: JSON.stringify({ access_token: "private" }),
+    fetcher: async (_url, init) => { body = JSON.parse(String(init.body)); token = new Headers(init.headers).get("x-degame-vault-service-token") ?? ""; return new Response(JSON.stringify({ version: 1 }), { status: 200 }); },
+  });
+  assert.deepEqual(result, { version: 1 });
+  assert.equal(token, "service-token");
+  assert.deepEqual(body, { action: "service_save", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", actorId: "123e4567-e89b-42d3-a456-426614174000", secret: JSON.stringify({ access_token: "private" }) });
+});
+
+test("revokes user-scoped OAuth credentials and rejects invalid actor/key inputs", async () => {
+  let body: Record<string, unknown> | undefined;
+  const result = await revokeCentralVaultSecret({
+    apiUrl: "https://degametv.com", serviceToken: "service-token", actorId: "123e4567-e89b-42d3-a456-426614174000",
+    capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef",
+    fetcher: async (_url, init) => { body = JSON.parse(String(init.body)); return new Response(JSON.stringify({ revoked: true }), { status: 200 }); },
+  });
+  assert.deepEqual(result, { revoked: true });
+  assert.equal(body?.action, "service_delete");
+  await assert.rejects(saveCentralVaultSecret({ apiUrl: "https://degametv.com", serviceToken: "token", actorId: "bad", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secret: "x", fetcher: async () => new Response("{}") }), /INVALID_VAULT_ACTOR/);
+  await assert.rejects(saveCentralVaultSecret({ apiUrl: "https://degametv.com", serviceToken: "token", actorId: "123e4567-e89b-42d3-a456-426614174000", capability: "live_destination_oauth", providerKey: "bad", secret: "x", fetcher: async () => new Response("{}") }), /INVALID_VAULT_PROVIDER_KEY/);
+  await assert.rejects(saveCentralVaultSecret({ apiUrl: "https://degametv.com", serviceToken: "token", actorId: "123e4567-e89b-42d3-a456-426614174000", capability: "live_destination_relay", providerKey: "connection_1234567890abcdef", secret: "x", fetcher: async () => new Response("{}") }), /INVALID_VAULT_PROVIDER_KEY/);
 });
