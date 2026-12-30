@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});
@@ -29,11 +30,11 @@ Deno.serve(async req=>{
   runtimeUrl:url,
   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
  });
- const {data:providerRows,error:providerError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"identity"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
- const providers=!providerError&&Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"identity",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const providerRows=await loadCentralVaultProviderConfigs(db as never,"identity").catch(()=>null);
+ const providers=Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"identity",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
  if(!providers.length)return json({status:"pending",providerConfigured:false,message:"Your application is safely queued for manual review."});
  const provider=providers[0];
- if(!provider.credential||!provider.endpoints?.identity_verify||!provider.endpoints?.liveness_verify)return json({status:"pending",providerConfigured:false,message:"Identity provider contract is incomplete; manual review remains available."});
+ if(!provider.credential||typeof provider.base_url!=="string"||!provider.endpoints?.identity_verify||!provider.endpoints?.liveness_verify)return json({status:"pending",providerConfigured:false,message:"Identity provider contract is incomplete; manual review remains available."});
  try{
   const [doc,selfie]=await Promise.all([
    db.storage.from("identity-documents").createSignedUrl(record.document_object_path,600),
