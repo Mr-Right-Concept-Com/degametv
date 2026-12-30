@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { createCentralVault, createVaultCrypto, type VaultRecord, type VaultStore, type VaultAuditEvent } from "../../src/lib/server/central-vault";
 import { resolveEmailSendingCredential } from "../../src/lib/server/email-vault-adapter";
 
@@ -17,6 +18,17 @@ function fixture() {
 const admin = { id: "admin-1", role: "super_admin" };
 
 describe("DeGame Central Vault", () => {
+  it("never forwards provider credentials or webhook secrets to the legacy Supabase RPC", () => {
+    const source = readFileSync("supabase/functions/admin-provider-control/index.ts", "utf8");
+    const argsStart = source.indexOf("const args={", source.indexOf('p.action==="configure"'));
+    const argsEnd = source.indexOf("};", argsStart);
+    expect(argsStart).toBeGreaterThan(-1);
+    expect(argsEnd).toBeGreaterThan(argsStart);
+    const rpcArgs = source.slice(argsStart, argsEnd);
+    expect(rpcArgs).not.toMatch(/p_(?:test|live)_credential|p_(?:test|live)_webhook_secret/i);
+    expect(rpcArgs).not.toMatch(/(?:credential|webhook.?secret|api.?key|password|token)/i);
+  });
+
   it("encrypts at rest and never writes plaintext to the store or audit", async () => {
     const f = fixture();
     await f.vault.save(admin, { capability: "email", providerKey: "resend", secretKind: "test", secret: "sensitive-api-key" });
