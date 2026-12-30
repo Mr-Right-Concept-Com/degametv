@@ -29,5 +29,11 @@
       "bucket_name": "degame-objects"
     }
   ],
+  "kv_namespaces": [
+    {
+      "binding": "DEGAME_CENTRAL_VAULT",
+      "id": "ef58aa09b8e94fd694906d0bb05e122d"
+    }
+  ],
   "observability": { "enabled": true }
 }
