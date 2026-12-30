@@ -6,10 +6,11 @@ import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } f
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
 import { buildStopLiveStreamLookup } from "../_shared/live-stream-stop-lookup.ts";
 import { resolveCentralVaultSecret } from "../_shared/central-vault.ts";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("create_upload"),fileName:z.string().trim().min(1).max(240),contentType:z.string().min(1).max(120),sizeBytes:z.number().int().positive().max(20*1024*1024*1024),contentId:z.string().uuid().optional()}),
  z.object({action:z.literal("create_live"),screeningId:z.string().uuid(),title:z.string().trim().min(2).max(180),description:z.string().max(2000).optional(),scheduledStart:z.string().datetime({offset:true}).optional(),recordingEnabled:z.boolean().default(true),idempotencyKey:z.string().uuid()}),
- z.object({action:z.literal("stop_live"),streamId:z.string().uuid().optional(),screeningId:z.string().uuid().optional()}).refine(value=>Boolean(value.streamId)!==Boolean(value.screeningId),{message:"Provide exactly one streamId or screeningId."}),
+ z.object({action:z.literal("stop_live"),streamId:z.string().uuid().optional(),screeningId:z.string().uuid().optional()}),
 ]);
 async function featureEnabled(db: TypedSupabaseClient, key: string, subject: string): Promise<boolean> {
  const {data:flag,error}=await db.from("platform_feature_controls").select("enabled,rollout_percentage,release_state").eq("feature_key",key).maybeSingle();
@@ -44,6 +45,7 @@ Deno.serve(async req=>{
  if(authError||!user)return json({error:"Authentication required."},401);
  const parsed=schema.safeParse(await req.json().catch(()=>null));
  if(!parsed.success)return json({error:"Invalid media operation.",details:parsed.error.flatten()},400);
+ if(parsed.data.action==="stop_live"&&Boolean(parsed.data.streamId)===Boolean(parsed.data.screeningId))return json({error:"Provide exactly one streamId or screeningId."},400);
  const db=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
  const [{data:creatorRole,error:roleError},{data:studio,error:studioError}]=await Promise.all([
   db.from("user_roles").select("user_id").eq("user_id",user.id).eq("role","creator").maybeSingle(),
@@ -58,7 +60,7 @@ Deno.serve(async req=>{
   const isImmediateLive=!p.scheduledStart||startsAt<=Date.now();
   if(isImmediateLive&&!studio.instant_live_enabled)return json({error:"Instant live streaming has not been enabled for this creator. Schedule a stream or request administrator approval."},403);
  }
- if(p.action==="create_live"&&!await featureEnabled(db,"creator.live",user.id))return json({error:"Live creation is currently unavailable for this release cohort."},403);
+ if(p.action==="create_live"&&!await featureEnabled(db as never,"creator.live",user.id))return json({error:"Live creation is currently unavailable for this release cohort."},403);
  if(p.action==="create_live"){
   // Read the first-party engine contract, but do not enable public provisioning until
   // the private Native runtime acceptance gate is explicitly approved.
@@ -75,12 +77,12 @@ Deno.serve(async req=>{
  let provider:MediaProvider|null=null;
  let providerCandidates:unknown[]=[];
  if(p.action==="create_upload"){
-  const {data:providerRows,error:providerError}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"video_delivery"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
-  const routedProviders=!providerError&&Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"video_delivery",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
-  if(providerError||!routedProviders.length)return json({error:"No healthy video delivery provider is configured."},503);
+  const providerRows=await loadCentralVaultProviderConfigs(db as never,"video_delivery").catch(()=>null);
+  const routedProviders=Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"video_delivery",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+  if(!routedProviders.length)return json({error:"No healthy video delivery provider is configured in DeGame Central Vault."},503);
   providerCandidates=routedProviders;
  }
- const operation=p.action==="create_upload"?"upload_create":p.action==="create_live"?"live_create":"live_stop";
+ const operation=p.action==="create_upload"?"upload_create":"live_stop";
  try{
   if(p.action==="stop_live"){
    const lookup=buildStopLiveStreamLookup(
@@ -205,10 +207,9 @@ Deno.serve(async req=>{
    return json({success:true,status:"ended",replayDraft,
     message:replayDraft?"Replay draft added to your creator catalogue.":"Stream ended; replay draft could not be reconciled automatically."});
   }
-  if(!providers.length)return json({error:"No active provider is configured for this media capability."},503);
-  const payload=p.action==="create_upload"
-   ? {owner_id:user.id,file_name:p.fileName,content_type:p.contentType,size_bytes:p.sizeBytes,content_id:p.contentId??null,transcode:true,delivery_profile:"adaptive"}
-   : {owner_id:user.id,title:p.title,description:p.description??null,scheduled_start:p.scheduledStart??null,recording_enabled:p.recordingEnabled};
+  if(!providerCandidates.length)return json({error:"No active provider is configured for this media capability."},503);
+  if(p.action!=="create_upload")return json({error:"Unsupported media operation."},503);
+  const payload={owner_id:user.id,file_name:p.fileName,content_type:p.contentType,size_bytes:p.sizeBytes,content_id:p.contentId??null,transcode:true,delivery_profile:"adaptive"};
   let response:Response|null=null,result:Record<string,unknown>|null=null;
   for(const candidateValue of providerCandidates){
    if(!isMediaProvider(candidateValue))continue;
@@ -228,20 +229,6 @@ Deno.serve(async req=>{
    if(!allowed.includes(uploadUrl.origin)||typeof result.asset_id!=="string"||!result.asset_id)return json({error:"Media provider upload origin or asset contract is not approved."},502);
    return json({success:true,assetId:result.asset_id,uploadUrl:uploadUrl.toString(),uploadHeaders:isRecord(result.upload_headers)?result.upload_headers:{},expiresAt:result.expires_at??null,transcoding:"provider_managed"});
   }
-  if(typeof result.provider_reference!=="string"||typeof result.ingest_url!=="string"||typeof result.stream_key!=="string"||!result.stream_key.trim())return json({error:"Media provider returned an incomplete live-stream contract."},502);
-  let ingest:URL;try{ingest=new URL(result.ingest_url);if(ingest.protocol!=="rtmp:"&&ingest.protocol!=="rtmps:")throw new Error();}catch{return json({error:"Provider returned an invalid ingest endpoint."},502);}
-  const {data:screening,error:screeningError}=await db.from("screenings").select("id,tenant_id,content_id").eq("id",p.screeningId).maybeSingle();
-  if(screeningError||!screening)return json({error:"Creator event not found."},404);
-  const {data:ownedContent,error:contentError}=await db.from("content").select("creator_id,tenant_id").eq("id",screening.content_id).maybeSingle();
-  if(contentError||!ownedContent||ownedContent.creator_id!==user.id||ownedContent.tenant_id!==screening.tenant_id)return json({error:"You do not own this event in its tenant."},403);
-  const {data:stream,error:insertError}=await db.from("live_streams").insert({
-   tenant_id:screening.tenant_id,creator_id:user.id,screening_id:screening.id,title:p.title,description:p.description??null,status:"scheduled",lifecycle_status:"WAITING_FOR_ENCODER",provider_stream_id:result.provider_reference,
-   stream_key:null,rtmp_url:ingest.toString(),rtmp_ingest_url:ingest.toString(),playback_url:typeof result.playback_url==="string"?result.playback_url:null,
-   scheduled_start:p.scheduledStart??null,recording_enabled:p.recordingEnabled,
-   monetization:"free",ticket_price:0,is_ticketed:false,
-   metadata:{provider:provider.provider_key,provider_mode:provider.is_live===true?"live":"test",provider_reference:result.provider_reference,screening_id:p.screeningId,provisioned_at:new Date().toISOString(),stream_key_delivery:"one_time"},
-  }).select("id").single();
-  if(insertError||!stream){console.error("live_stream_insert",insertError);return json({error:"Live stream was provisioned but could not be reconciled to the creator account."},503);}
-  return json({success:true,streamId:stream.id,ingestUrl:ingest.toString(),streamKey:result.stream_key,playbackUrl:typeof result.playback_url==="string"?result.playback_url:null,ingestProtocol:ingest.protocol.slice(0,-1),provider:provider.provider_key,credentialDelivery:"one_time"});
+  return json({error:"Unsupported media operation."},503);
  }catch(e){console.error("media-provider-control",e);return json({error:"Media provider request failed."},502);}
 });
