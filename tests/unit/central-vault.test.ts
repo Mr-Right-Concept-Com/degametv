@@ -45,7 +45,50 @@ describe("DeGame Central Vault", () => {
   it("fails closed when the DeGame API URL is absent instead of trusting the request origin", async () => {
     const source = await readFile("supabase/functions/admin-provider-control/index.ts", "utf8");
     assert.doesNotMatch(source, /Deno\.env\.get\("DEGAME_API_URL"\)\s*(?:\?\?|\|\|)\s*req\.headers\.get\("origin"\)/);
-    assert.match(source, /error: "MISSING_DE...[truncated]    const key = btoa(String.fromCharCode(...new Uint8Array(32).fill(9)));
+    assert.match(source, /error: "MISSING_DEGAME_API_URL"/);
+    assert.match(source, /const apiBase = Deno\.env\.get\("DEGAME_API_URL"\)\?\.trim\(\);/);
+  });
+
+  it("persists provider metadata without sending credentials to the legacy secret-taking RPC", async () => {
+    const source = await readFile("supabase/functions/admin-provider-control/index.ts", "utf8");
+    assert.match(source, /admin\.from\("service_provider_bindings"\)/);
+    assert.match(source, /\.upsert\(metadata, \{ onConflict: "capability,provider_key" \}\)/);
+    assert.doesNotMatch(source, /caller\.rpc\("admin_configure_service_provider_modes_with_priority"/);
+
+    const metadataStart = source.indexOf("const metadata = {");
+    const metadataEnd = source.indexOf("};", metadataStart);
+    assert.ok(metadataStart >= 0, "metadata object must exist");
+    assert.ok(metadataEnd > metadataStart, "metadata object must be closed");
+    const metadata = source.slice(metadataStart, metadataEnd);
+    for (const field of [
+      /capability:\s*p\.capability/,
+      /provider_key:\s*p\.providerKey/,
+      /enabled:\s*p\.enabled/,
+      /is_live:\s*p\.live/,
+      /base_url:\s*p\.baseUrl/,
+      /endpoints:\s*p\.endpoints/,
+      /settings:\s*sanitizeSettings\(p\.settings\)/,
+      /priority:\s*p\.priority/,
+    ]) assert.match(metadata, field);
+    assert.doesNotMatch(metadata, /credential|webhook.?secret|secret_ref|api.?key|password|token/i);
+  });
+
+  it("encrypts secrets at rest and keeps plaintext out of records and audit events", async () => {
+    const state = fixture();
+    const secret = "sensitive-api-key";
+    await state.vault.save(admin, { capability: "email", providerKey: "resend", secretKind: "test", secret });
+
+    assert.equal(JSON.stringify(state.records).includes(secret), false);
+    assert.equal(JSON.stringify(state.audit).includes(secret), false);
+    assert.deepEqual(
+      { actorId: state.audit[0].actorId, action: state.audit[0].action, capability: state.audit[0].capability, providerKey: state.audit[0].providerKey, version: state.audit[0].version },
+      { actorId: "admin-1", action: "secret_saved", capability: "email", providerKey: "resend", version: 1 },
+    );
+    assert.deepEqual(await state.vault.resolve("email", "resend", "test"), { secret, version: 1 });
+  });
+
+  it("uses AES-256-GCM with a fresh IV and rejects malformed encryption keys", async () => {
+    const key = btoa(String.fromCharCode(...new Uint8Array(32).fill(9)));
     const crypto = createVaultCrypto(key);
     const first = await crypto.encrypt("vault-test-value");
     const second = await crypto.encrypt("vault-test-value");
@@ -79,4 +122,62 @@ describe("DeGame Central Vault", () => {
 
   it("resolves email credentials dynamically after provider-key rotation", async () => {
     const state = fixture();
-    await state.vault.save(admin, { capabili...[truncated]
+    await state.vault.save(admin, { capability: "email", providerKey: "resend", secretKind: "test", secret: "first" });
+    const resolver = { resolve: state.vault.resolve };
+    assert.deepEqual(await resolveEmailSendingCredential(resolver, "resend", "test"), { apiKey: "first", version: 1 });
+    await state.vault.save(admin, { capability: "email", providerKey: "resend", secretKind: "test", secret: "rotated" });
+    assert.deepEqual(await resolveEmailSendingCredential(resolver, "resend", "test"), { apiKey: "rotated", version: 2 });
+  });
+
+  it("selects memory and HTTP SecretStoreAdapters from runtime configuration", async () => {
+    const memory = createSecretStoreAdapter({ type: "memory" });
+    assert.equal(memory.adapterType, "memory");
+
+    const calls: string[] = [];
+    const http = createSecretStoreAdapter({
+      type: "http_vault",
+      endpoint: "https://vault.example.test",
+      token: "runtime-token",
+      fetcher: async input => {
+        calls.push(String(input));
+        return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+      },
+    });
+    assert.equal(http.adapterType, "http_vault");
+    await http.list("email", "resend", "test");
+    assert.match(calls[0], /\/v1\/secret-store\/list$/);
+  });
+
+  it("keeps the Vault core free of deployment-specific hostnames", async () => {
+    for (const file of [
+      "src/lib/server/central-vault.ts",
+      "src/lib/server/email-vault-adapter.ts",
+      "supabase/functions/admin-provider-control/index.ts",
+    ]) {
+      const source = await readFile(file, "utf8");
+      assert.doesNotMatch(source, /workers\.dev|degame\.tv|degametv\.com/i, `${file} must remain portable`);
+    }
+  });
+
+  it("supports a dummy save, resolve and revoke without returning stored secret values", async () => {
+    const store = createMemorySecretStoreAdapter();
+    const vault = createCentralVault(store, {
+      async encrypt(secret) { return { ciphertext: btoa(secret), iv: "test-iv" }; },
+      async decrypt(ciphertext) { return atob(ciphertext); },
+    });
+    const secret = "dummy-secret-never-return-this";
+    await vault.save(admin, { capability: "admin_vault_self_test", providerKey: "diagnostics", secretKind: "test", secret });
+    assert.deepEqual(await vault.resolve("admin_vault_self_test", "diagnostics", "test"), { secret, version: 1 });
+    assert.deepEqual(await vault.revoke(admin, { capability: "admin_vault_self_test", providerKey: "diagnostics", secretKind: "test" }), { revoked: true });
+    assert.equal(await vault.resolve("admin_vault_self_test", "diagnostics", "test"), null);
+    assert.equal(JSON.stringify(await store.list("admin_vault_self_test", "diagnostics", "test")).includes(secret), false);
+  });
+
+  it("exposes authenticated diagnostics and a delete-backed self-test before test email dispatch", async () => {
+    const source = await readFile("supabase/functions/admin-provider-control/index.ts", "utf8");
+    assert.match(source, /action: z\.literal\("vault_diagnostics"\)/);
+    assert.match(source, /action: z\.literal\("vault_self_test"\)/);
+    assert.match(source, /action: z\.literal\("send_test_email"\)/);
+    assert.match(source, /saved && resolved && deleted && unauthenticatedStatus === 401/);
+  });
+});
