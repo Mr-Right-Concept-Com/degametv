@@ -774,3 +774,11 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - OPEN: build an audited DeGame Admin migration action to transfer legacy provider credentials/webhook secrets from Supabase Vault to Central Vault, verify the Central Vault records, and only then clear/revoke the legacy references. Do not read secrets into the browser or expose them in logs.
 - OPEN: retire get_service_provider_admin_secret, get_service_provider_routing_config, get_service_provider_runtime_config, and get_service_provider_webhook_config only after every consumer (including live-destination OAuth) is migrated and the legacy refs are cleared.
 - Provider activation remains separately gated by successful Central Vault self-test, provider health checks, and explicit approval. Paystack remains disabled; Resend remains inactive.
+
+## P0 — Legacy provider secrets and activation gate — 2026-12-30
+
+- READ-ONLY VERIFIED: five non-removed provider bindings are present (resend, paystack, stripe, flutterwave, mobile_money); all are disabled. Resend and Paystack are unhealthy; do not enable them.
+- READ-ONLY VERIFIED: Supabase still contains legacy secret references (1 generic credential, 1 generic webhook, 4 test credentials, 2 test webhooks, 1 live webhook; zero live credential refs). No secret values were read.
+- OPEN: build an audited DeGame Admin migration action to transfer legacy provider credentials/webhook secrets from Supabase Vault to Central Vault, verify the Central Vault records, and only then clear/revoke the legacy references. Do not read secrets into the browser or expose them in logs.
+- OPEN: retire get_service_provider_admin_secret, get_service_provider_routing_config, get_service_provider_runtime_config, and get_service_provider_webhook_config only after every consumer (including live-destination OAuth) is migrated and the legacy refs are cleared.
+- Provider activation remains separately gated by successful Central Vault self-test, provider health checks, and explicit approval. Paystack remains disabled; Resend remains inactive.
