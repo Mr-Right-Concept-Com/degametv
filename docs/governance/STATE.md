@@ -3081,3 +3081,7 @@ Founder approved adoption of Brand Guidelines v1.0 for the entire DeGame platfor
 - Refactored `dispatch-email` provider selection to read non-secret binding metadata and resolve the active email credential at runtime from Central Vault. `DEGAME_API_URL` and `DEGAME_VAULT_SERVICE_TOKEN` must be configured as Edge Function environment secrets before this runtime path can deliver mail.
 - Resend remains inactive; `PENDING_RESEND_TEST_INBOX` remains uncleared. `enabled=false`, `readiness_state=not_ready`, public `create_live` 503 guard, and Paystack disabled remain unchanged. No live DB DDL/migrations were applied.
 - Unit coverage: Central Vault encryption/isolation, audit redaction, rotation/rollback, permission checks, and runtime email credential resolution.
+
+
+## Central Vault credential-boundary correction (2026-12-30)
+The provider-control configure path now saves supplied credentials/webhook secrets to DeGame Central Vault and forwards only non-secret operational metadata to the legacy Supabase configuration RPC. Supabase settings are sanitized before RPC forwarding. The Central Vault test suite includes a static regression assertion that the RPC argument object contains no credential or webhook-secret fields. This is source-level work; runtime deployment and authenticated round-trip verification remain pending. Do not enter production provider keys until Edge Function deployment, server-to-vault environment configuration, and round-trip verification are confirmed.
