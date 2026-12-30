@@ -36,6 +36,21 @@ const schema = z.discriminatedUnion("action", [
   }),
 ]);
 
+async function centralVaultRequest(req: Request, payload: Record<string, unknown>) {
+  const apiBase = Deno.env.get("DEGAME_API_URL") ?? req.headers.get("origin");
+  if (!apiBase) return { ok: false, status: 503, data: null as Record<string, unknown> | null };
+  try {
+    const response = await fetch(new URL("/api/admin/providers/vault", apiBase), {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: req.headers.get("Authorization") ?? "" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => null) as Record<string, unknown> | null;
+    return { ok: response.ok, status: response.status, data };
+  } catch {
+    return { ok: false, status: 503, data: null };
+  }
+}
 const healthDiagnostic=(status:number)=>status===400?"Provider rejected the health request; check API-key scope and the configured health endpoint.":status===401||status===403?"Provider authentication failed; replace the Vault credential or grant domain-read access.":status===404?"Configured provider health endpoint was not found.":status===429?"Provider rate-limited the health check.":status>=500?"Provider health service is unavailable.":status===200?"HTTP 200 received, but the response did not match the configured health contract.":"Provider health request returned HTTP "+status+".";
 const sanitizeResponse = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(sanitizeResponse);
@@ -84,16 +99,9 @@ Deno.serve(async req => {
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
   const p=parsed.data;
   if (p.action === "rollback") {
-    const { data, error } = await admin.rpc("rollback_service_provider_secret_version", {
-      p_capability: p.capability,
-      p_provider: p.providerKey,
-      p_secret_kind: p.secretKind,
-      p_target_version: p.targetVersion ?? null,
-      p_actor_uuid: user.id,
-      p_reason: p.reason,
-    });
-    if (error) return json({ error: "Provider credential rollback failed.", code: error.code }, 400);
-    return json(data ?? { ok: false }, 200);
+    const result = await centralVaultRequest(req, { action: "rollback", capability: p.capability, providerKey: p.providerKey, secretKind: p.secretKind, targetVersion: p.targetVersion });
+    if (!result.ok) return json({ error: "Provider credential rollback failed in Central Vault." }, result.status);
+    return json(result.data ?? { ok: false }, 200);
   }
   if (p.action === "enable" || p.action === "disable" || p.action === "drain") {
     const patch = p.action === "enable"
@@ -207,16 +215,16 @@ Deno.serve(async req => {
     }))});
   }
   if(p.action==="test"){
-    const [{data:binding,error:bindingError},{data:secrets,error:secretError}]=await Promise.all([
+    const [{data:binding,error:bindingError},secretResult]=await Promise.all([
       admin.from("service_provider_bindings").select("base_url,endpoints,settings,is_live").eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null).maybeSingle(),
-      admin.rpc("get_service_provider_admin_secret",{p_capability:p.capability,p_provider_key:p.providerKey})
+      centralVaultRequest(req, { action: "resolve", capability: p.capability, providerKey: p.providerKey, secretKind: "test" })
     ]);
-    const vault=Array.isArray(secrets)?secrets[0]:null;
+    const vault = secretResult.data;
     // Sandbox tests must never exercise live credentials. The binding's base_url
     // is the selected environment endpoint; refuse testing while it is live.
-    if(bindingError||secretError||!binding||binding.is_live===true)return json({error:"Sandbox tests are blocked while this provider binding is in live mode. Switch it to test mode and configure its sandbox base URL first."},409);
+    if(bindingError||!secretResult.ok||!binding||binding.is_live===true)return json({error:"Sandbox tests are blocked while this provider binding is in live mode. Switch it to test mode and configure its sandbox base URL first."},409);
     const mode="test";
-    const credential=vault?.test_credential;
+    const credential=typeof vault?.secret === "string" ? vault.secret : undefined;
     const credentialRequired=binding.settings?.credential_required!==false;
     if(!binding.base_url||(credentialRequired&&!credential))return json({error:"Save the required test credential and HTTPS sandbox base URL before testing."},409);
     const healthPath=binding.endpoints?.health_check;
@@ -261,11 +269,28 @@ Deno.serve(async req => {
     if(liveTestError)return json({error:"Live credential validation could not be checked; live mode remains blocked."},503);
     if(!liveTests?.length)return json({error:"Live email activation is blocked until a one-message live-credential test is delivered to an explicitly entered test recipient."},409);
   }
+  if (p.action === "configure") {
+    const secretKind = p.live ? "live" : "test";
+    const suppliedCredential = p.live ? p.liveCredential : p.testCredential;
+    const suppliedWebhook = p.live ? p.liveWebhookSecret : p.testWebhookSecret;
+    if (suppliedCredential) {
+      const saved = await centralVaultRequest(req, { action: "save", capability: p.capability, providerKey: p.providerKey, secretKind, secret: suppliedCredential });
+      if (!saved.ok) return json({ error: "Credential could not be saved to DeGame Central Vault." }, saved.status);
+    }
+    if (suppliedWebhook) {
+      const saved = await centralVaultRequest(req, { action: "save", capability: `${p.capability}_webhook`, providerKey: p.providerKey, secretKind, secret: suppliedWebhook });
+      if (!saved.ok) return json({ error: "Webhook secret could not be saved to DeGame Central Vault." }, saved.status);
+    }
+  }
   if(p.action==="configure"&&p.enabled){
-    const {data:stored}=await admin.rpc("get_service_provider_admin_secret",{p_capability:p.capability,p_provider_key:p.providerKey});
-    const existing=Array.isArray(stored)?stored[0]:null;
-    const credential=p.live?(p.liveCredential||existing?.live_credential):(p.testCredential||existing?.test_credential);
-    const webhook=p.live?(p.liveWebhookSecret||existing?.live_webhook_secret):(p.testWebhookSecret||existing?.test_webhook_secret);
+    const secretKind = p.live ? "live" : "test";
+    const [credentialResult, webhookResult] = await Promise.all([
+      centralVaultRequest(req, { action: "resolve", capability: p.capability, providerKey: p.providerKey, secretKind }),
+      centralVaultRequest(req, { action: "resolve", capability: `${p.capability}_webhook`, providerKey: p.providerKey, secretKind }),
+    ]);
+    if (!credentialResult.ok || !webhookResult.ok) return json({ error: "Central Vault credential lookup failed." }, 503);
+    const credential = typeof credentialResult.data?.secret === "string" ? credentialResult.data.secret : undefined;
+    const webhook = typeof webhookResult.data?.secret === "string" ? webhookResult.data.secret : undefined;
     if((["live_streaming","payments","domain_ssl","media_storage","media_scanner","media_transcoder"].includes(p.capability)||p.settings.webhook_required===true)&&!webhook)return json({error:"A webhook signing secret for the selected test/live mode is required before enabling this provider."},409);
     const healthPath=p.endpoints.health_check;
     if(typeof healthPath!=="string"||!healthPath.startsWith("/")||healthPath.startsWith("//"))return json({error:"Configure a relative health_check endpoint before enabling this provider."},409);

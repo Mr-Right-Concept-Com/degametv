@@ -3462,3 +3462,10 @@ Commerce/ledger implication: ticket settlement, refunds, chargebacks, reversals 
 - Added runtime-configured Browser WebRTC / WHIP / RTMP / RTMPS adapters, EdDSA scoped JWT issuance, SHA-256 stream-key lifecycle and durable takedown binding.
 - Tests: 5/5 Stage 3C unit tests; targeted ESLint; root TypeScript check; production build `EXIT=0`.
 - No database DDL/migration, Edge Function deployment, provider activation or public LIVE enablement. Cloudflare Workers Builds build `b8ed48bc-f418-4576-8764-a812fe09901c` succeeded from `main` at this commit and deployed `degame-site` (deployment `4fc1ca9d-c466-497d-81a7-ee0d416ec53e`, version `5d891536-846a-4906-922f-614429aac85e`). `degame-api` was not rebuilt because its path filter does not include `src/server/live/**`. Stream-key store adapter expects `live_ingest_stream_keys`, which does not yet exist in the live schema by design. Media-node implementation/interoperability remains incomplete. Cloudflare build logs reported 3 dependency audit findings (2 moderate, 1 high); no dependency remediation was attempted.
+
+## 2026-12-30 — Central Vault foundation
+- Added AES-256-GCM encrypted provider secret records, KV persistence adapter, version rotation/rollback, super-admin write gate, and redacted audit events.
+- Provisioned Cloudflare KV namespace `degame-central-vault`; bound it to `degame-api`; Worker secret bindings provisioned for vault encryption and runtime service authentication.
+- Removed credential RPC calls from `admin-provider-control`; moved email dispatch provider selection to non-secret DB metadata and runtime Central Vault lookup.
+- No provider key was entered, no email was sent, and Resend remains disabled pending inbox delivery verification. No DB DDL/migration, Supabase secret storage, Paystack activation, or public LIVE activation.
+- Verification in progress; Cloudflare Workers Builds deployment and Edge Function runtime secret configuration remain outstanding.

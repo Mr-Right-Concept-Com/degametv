@@ -711,3 +711,9 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - [ ] Implement and deploy media-node EdDSA verification, replay protection, ingest protocol handshakes and actual relay lifecycle.
 - [ ] Verify Browser WebRTC, WHIP and RTMP/RTMPS against real private media infrastructure; add interoperability and revocation integration tests.
 - [ ] Complete Edge Function Deno checks, live Auth certification and final safety-gate review before any readiness transition.
+
+## Central Vault / email runtime follow-through
+- [ ] Configure `DEGAME_API_URL` and `DEGAME_VAULT_SERVICE_TOKEN` as server-only Edge Function secrets for `admin-provider-control` and `dispatch-email` (never browser-visible).
+- [ ] Confirm Cloudflare Workers Builds preserves `DEGAME_CENTRAL_VAULT` KV binding and Worker secrets on the next `degame-api` build.
+- [ ] Add an explicit Admin test-send path and verify real delivery to `PENDING_RESEND_TEST_INBOX` before enabling Resend.
+- [ ] Audit remaining provider runtime consumers and migrate their credential lookups to the Central Vault resolver.

@@ -1195,3 +1195,10 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 - Durable stream-key revocation bridge: `supabase/functions/_shared/live/native-ingest-takedown.ts`.
 - Contract tests: `tests/unit/native-ingest.stage3c.test.ts`.
 - Safety: stream-key persistence schema is intentionally not provisioned; native ingest remains disabled/not-ready and public LIVE remains NO-GO.
+
+## Central Vault navigation
+- Vault implementation: `src/lib/server/central-vault.ts` (AES-GCM, versioning, rollback, audit, Cloudflare KV adapter).
+- Vault API: `src/worker/index.ts` route `POST /api/admin/providers/vault`.
+- Admin provider control bridge: `supabase/functions/admin-provider-control/index.ts`.
+- Email runtime credential resolution: `supabase/functions/dispatch-email/index.ts`; shared contract helper `src/lib/server/email-vault-adapter.ts`.
+- Vault unit tests: `tests/unit/central-vault.test.ts`.

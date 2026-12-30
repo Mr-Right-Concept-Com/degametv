@@ -46,11 +46,12 @@ Deno.serve(async (req) => {
   if (suppressionKeyError || typeof suppressionKey !== "string" || suppressionKey.length < 32) {
     return json({ error: "Email suppression safeguards are unavailable.", code: "EMAIL_SUPPRESSION_UNAVAILABLE" }, 503);
   }
-  const { data: configs, error: configError } = await admin.rpc("get_service_provider_routing_config" as never, {
-    p_capability: "email",
-  } as never) as unknown as { data: ServiceProviderRuntimeConfig[] | null; error: { message?: string } | null };
-  const providers = !configError && Array.isArray(configs)
-    ? resolveServiceProviderCandidates(configs, {
+  const { data: configs, error: configError } = await admin.from("service_provider_bindings")
+    .select("id,capability,provider_key,enabled,is_live,priority,health_status,base_url,endpoints,settings")
+    .eq("capability", "email").eq("enabled", true).is("removed_at", null);
+  const runtimeConfigs = (configs ?? []).map(config => ({ ...config, credential: "", webhook_secret: null })) as ServiceProviderRuntimeConfig[];
+  const providers = !configError && Array.isArray(runtimeConfigs)
+    ? resolveServiceProviderCandidates(runtimeConfigs, {
       capability: "email",
       mode: allowTestProviders ? "test" : "live",
       requireHealth: true,
@@ -106,7 +107,17 @@ Deno.serve(async (req) => {
       let delivered = false, uncertain = false, lastError = "provider_unavailable";
       for (const config of providers) {
         await admin.from("email_delivery_attempts").update({provider_binding_id:config.id,provider_key:config.provider_key,updated_at:new Date().toISOString()}).eq("id",attemptIds[index]);
-        if (!config?.credential || typeof config.base_url !== "string") continue;
+        const apiBase = Deno.env.get("DEGAME_API_URL");
+        const vaultServiceToken = Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN");
+        if (!apiBase || !vaultServiceToken || typeof config.base_url !== "string") continue;
+        const vaultResponse = await fetch(new URL("/api/admin/providers/vault", apiBase), {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-degame-vault-service-token": vaultServiceToken },
+          body: JSON.stringify({ action: "resolve", capability: "email", providerKey: config.provider_key, secretKind: allowTestProviders ? "test" : "live" }),
+        });
+        const vaultResult = vaultResponse.ok ? await vaultResponse.json().catch(() => null) as { secret?: string } | null : null;
+        if (!vaultResult?.secret) continue;
+        config.credential = vaultResult.secret;
         const endpoint = config.endpoints?.send_email;
         if (typeof endpoint !== "string" || !endpoint.startsWith("/") || endpoint.startsWith("//")) continue;
         let sendUrl:URL;

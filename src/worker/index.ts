@@ -4,6 +4,7 @@ import { createPostgresDataAccess } from "../server/platform/postgres-hyperdrive
 import type { DataAccessPort, PgTransaction } from "../server/platform/postgres-data-access";
 import { SupabaseAuthApiVerifier, SupabaseAuthTokenRejectedError } from "../server/platform/supabase-auth-api-verifier";
 import { normalizeHostname } from "../platform/portability/contracts";
+import { createCentralVault, createVaultCrypto, createKvVaultStore, type CentralVaultKv } from "../lib/server/central-vault";
 
 export interface DeGameWorkerEnv {
   DEGAME_RUNTIME: string;
@@ -13,6 +14,9 @@ export interface DeGameWorkerEnv {
   DEGAME_DB_DIAGNOSTICS_ENABLED?: string;
   DEGAME_HYPERDRIVE?: { connectionString: string };
   DEGAME_OBJECTS?: unknown;
+  DEGAME_CENTRAL_VAULT?: CentralVaultKv;
+  CENTRAL_VAULT_KEY?: string;
+  DEGAME_VAULT_SERVICE_TOKEN?: string;
 }
 interface DbIdentityRow { readonly database_role: string; readonly user_id: string | null }
 export type DataAccessFactory = (env: DeGameWorkerEnv) => DataAccessPort;
@@ -93,6 +97,41 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
         }
       }
       try {
+        if (path === "/api/admin/providers/vault" && request.method === "POST") {
+          if (!env.DEGAME_CENTRAL_VAULT || !env.CENTRAL_VAULT_KEY) return json({ error: "Central Vault runtime is not configured." }, 503);
+          const payload = await request.json() as Record<string, unknown>;
+          const action = payload.action;
+          const capability = String(payload.capability ?? "");
+          const providerKey = String(payload.providerKey ?? "");
+          const secretKind = payload.secretKind === "live" ? "live" : "test";
+          const vaultKv = env.DEGAME_CENTRAL_VAULT!;
+          const vaultKey = env.CENTRAL_VAULT_KEY!;
+          const vault = createCentralVault(createKvVaultStore(vaultKv), createVaultCrypto(vaultKey));
+          if (action === "resolve" && env.DEGAME_VAULT_SERVICE_TOKEN && request.headers.get("x-degame-vault-service-token") === env.DEGAME_VAULT_SERVICE_TOKEN) {
+            return json(await vault.resolve(capability, providerKey, secretKind));
+          }
+          const result = await authenticated(request, env, createDataAccess, async (tx, userId) => {
+            const roles = await rows<{ role: string }>(tx, "select role from public.user_roles where user_id = $1 and role = 'super_admin' limit 1", [userId]);
+            if (!roles.length) throw new HttpError(403, "Super administrator access required");
+            const actor = { id: userId, role: roles[0].role };
+            if (action === "save" && typeof payload.secret === "string") {
+              return vault.save(actor, { capability, providerKey, secretKind, secret: payload.secret });
+            }
+            if (action === "rollback" && Number.isInteger(payload.targetVersion)) {
+              return vault.rollback(actor, { capability, providerKey, secretKind, targetVersion: Number(payload.targetVersion) });
+            }
+            if (action === "list") {
+              const records = await createKvVaultStore(vaultKv).list(capability, providerKey, secretKind);
+              return { versions: records.map(({ version, active, createdAt, createdBy }) => ({ version, active, createdAt, createdBy })) };
+            }
+            if (action === "resolve") {
+              const result = await vault.resolve(capability, providerKey, secretKind);
+              return result;
+            }
+            throw new HttpError(400, "Unsupported Central Vault action");
+          });
+          return json(result);
+        }
         if (path === "/api/domains/resolve" && request.method === "GET") {
           let hostname: string;
           try { hostname = normalizeHostname(url.searchParams.get("hostname") ?? url.hostname); }
