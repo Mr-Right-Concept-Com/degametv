@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { loadCentralVaultProviderConfig } from "../_shared/service-provider-runtime.ts";
 import { SERVICE_PROVIDER_CAPABILITIES } from "../_shared/service-provider-fabric.ts";
 import {
   isProviderWebhookConfig,
@@ -56,16 +57,8 @@ Deno.serve(async request => {
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: providers, error: providerError } = await admin.rpc("get_service_provider_webhook_config" as never, {
-    p_capability: capability,
-    p_provider_key: providerKey,
-  } as never);
-  if (providerError || !Array.isArray(providers)) return json(503, { error: "Provider configuration unavailable" });
-
-  const provider = (providers as Record<string, unknown>[]).find(row => row.provider_key === providerKey);
-  if (!provider || typeof provider.webhook_secret !== "string" || !provider.webhook_secret) {
-    return json(404, { error: "Webhook provider not configured" });
-  }
+  const provider = await loadCentralVaultProviderConfig(admin as never, capability, providerKey, { includeWebhookSecret: true }).catch(() => null);
+  if (!provider?.webhook_secret) return json(404, { error: "Webhook provider secret is not configured in DeGame Central Vault" });
   const settings = isRecord(provider.settings) ? provider.settings : {};
   const webhookSettings = settings.webhook;
   if (!isRecord(webhookSettings) || !isProviderWebhookConfig(webhookSettings)) {
