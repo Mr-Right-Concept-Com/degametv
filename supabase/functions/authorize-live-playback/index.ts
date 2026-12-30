@@ -2,6 +2,7 @@ import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shar
 import {serve} from "https://deno.land/std@0.168.0/http/server.ts";
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "../_shared/supabase.ts";
 import { isJsonObject } from "../_shared/json.ts";
+import { resolveCentralVaultSecret } from "../_shared/central-vault.ts";
 import {z} from "npm:zod@3.25.76";
 const allowTestPaymentProviders = allowsTestPaymentProviders({
   runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
@@ -59,16 +60,14 @@ if(import.meta.main)serve(async(req:Request)=>{
   }
   const providerKey=typeof streamMetadata.provider==="string"?streamMetadata.provider:"";
   if(!providerKey)return json(503,{error:"This stream has no pinned delivery provider"});
-  const [{data:binding,error:bindingError},{data:secrets,error:secretError}]=await Promise.all([
-   db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",providerKey).maybeSingle(),
-   db.rpc("get_service_provider_admin_secret",{p_capability:"live_streaming",p_provider_key:providerKey})
-  ]);
   const providerMode=streamMetadata.provider_mode;
   if(providerMode!=="live"&&providerMode!=="test")return json(503,{error:"The stream has no valid payment-provider mode."});
   if(providerMode==="test"&&!allowTestPaymentProviders)return json(403,{error:"Test-mode playback is restricted to isolated test environments."});
-  const vault=Array.isArray(secrets)?secrets[0]:null,mode=providerMode;
-  const credential=mode==="live"?vault?.live_credential:vault?.test_credential;
-  if(bindingError||secretError||!binding||!credential)return json(503,{error:"The stream's pinned provider credentials are unavailable"});
+  const [{data:binding,error:bindingError},credential]=await Promise.all([
+   db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",providerKey).maybeSingle(),
+   resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),serviceToken:Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"live_streaming",providerKey,secretKind:providerMode}).catch(()=>null)
+  ]);
+  if(bindingError||!binding||!credential)return json(503,{error:"The stream's pinned provider credentials are unavailable in DeGame Central Vault"});
   const bindingEndpoints=isJsonObject(binding.endpoints)?binding.endpoints:{};
   const bindingSettings=isJsonObject(binding.settings)?binding.settings:{};
   const baseUrl=binding.base_url;
