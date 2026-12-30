@@ -2,6 +2,7 @@ import { createServiceClient, createUserClient, type TypedSupabaseClient } from 
 import { z } from "npm:zod@3";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 import { isJsonObject, toJson } from "../_shared/json.ts";
 import {
   createObjectStorageAdapter,
@@ -13,14 +14,14 @@ const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"au
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 type Provider={id:string;provider_key:string;base_url:string|null;endpoints:Record<string,string>;settings:Record<string,unknown>;credential:string;};
 async function getStorage(db:TypedSupabaseClient):Promise<ObjectStorageAdapter>{
- const {data,error}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:"media_storage"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+ const data=await loadCentralVaultProviderConfigs(db,"media_storage").catch(()=>null);
  const allowTestProviders=allowsTestPaymentProviders({
   runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
   allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
   runtimeUrl:Deno.env.get("SUPABASE_URL"),
   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
  });
- const providers=!error&&Array.isArray(data)?resolveServiceProviderCandidates(data,{capability:"media_storage",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const providers=Array.isArray(data)?resolveServiceProviderCandidates(data,{capability:"media_storage",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
  if(!providers.length)throw new Error("No healthy media_storage provider binding is configured.");
  return createObjectStorageAdapter(providers[0] as Provider);
 }
@@ -148,7 +149,7 @@ Deno.serve(async req=>{
    }
    const {data:job,error:jobError}=await db.from("media_processing_jobs").insert({upload_session_id:session.id,content_id:session.content_id,idempotency_key:"media:"+session.id,status:"QUARANTINED",stage:"inspection",quarantine_path:session.object_path,sha256:null,provenance:{algorithm:"sha256_per_part",expected_sha256:session.expected_sha256??null,parts:manifest,storage_etag:storageEtag,source_filename:session.original_filename,completed_at:new Date().toISOString()}}).select("id,status").single();
    let finalJob=job;if(jobError?.code==="23505"){const {data:existing}=await db.from("media_processing_jobs").select("id,status").eq("idempotency_key","media:"+session.id).single();finalJob=existing;}else if(jobError)return json(503,{error:"Media processing job could not be queued."});
-   const {error:updateError}=await db.from("media_upload_sessions").update({status:"QUARANTINED",received_size_bytes:session.expected_size_bytes,chunk_manifest:toJson(manifest),completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",session.id).eq("status","UPLOADING");
+   const {error:updateError}=await db.from("media_upload_sessions").update({status:"QUARANTINED",received_size_bytes:session.expected_size_bytes,chunk_manifest:toJson(manifest)??{},completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",session.id).eq("status","UPLOADING");
    if(updateError)return json(503,{error:"Upload completed but the session state could not be committed."});
    if(session.content_id){const {data:content}=await db.from("content").select("metadata").eq("id",session.content_id).single();const metadata={...(isJsonObject(content?.metadata)?content.metadata:{}),media_ingestion:{status:"QUARANTINED",job_id:finalJob?.id,master_object_path:session.object_path,sha256:session.expected_sha256??null}};const {error:linkError}=await db.from("content").update({metadata}).eq("id",session.content_id).eq("creator_id",user.id);if(linkError)return json(503,{error:"Media job was queued but content attachment requires reconciliation.",jobId:finalJob?.id});}
    return json(202,{success:true,status:"QUARANTINED",job:finalJob,parts:manifest.length,objectPath:session.object_path});
