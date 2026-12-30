@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { resolveCentralVaultSecret } from "../_shared/central-vault.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -41,15 +42,22 @@ Deno.serve(async req => {
     const providerKey = stream.metadata?.provider;
     if (typeof providerKey !== "string" || !providerKey) return json(409, { error: "Stream provider is not pinned" });
 
-    const [{ data: binding, error: bindingError }, { data: secrets, error: secretError }] = await Promise.all([
+    const providerMode = stream.metadata?.provider_mode;
+    if (providerMode !== "live" && providerMode !== "test")
+      return json(409, { error: "Stream provider mode is not pinned" });
+    const [{ data: binding, error: bindingError }, webhookSecret] = await Promise.all([
       db.from("service_provider_bindings").select("provider_key,settings")
         .eq("capability", "live_streaming").eq("provider_key", providerKey).maybeSingle(),
-      db.rpc("get_service_provider_admin_secret", { p_capability: "live_streaming", p_provider_key: providerKey }),
+      resolveCentralVaultSecret({
+        apiUrl: Deno.env.get("DEGAME_API_URL"),
+        serviceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),
+        capability: "live_streaming_webhook",
+        providerKey,
+        secretKind: providerMode,
+      }).catch(() => null),
     ]);
-    const vault = Array.isArray(secrets) ? secrets[0] : null;
-    const webhookSecret = vault?.webhook_secret;
-    if (bindingError || secretError || !binding || !webhookSecret)
-      return json(503, { error: "Provider webhook secret is unavailable in Vault" });
+    if (bindingError || !binding || !webhookSecret)
+      return json(503, { error: "Provider webhook secret is unavailable in DeGame Central Vault" });
 
     const settings = binding.settings || {};
     const signatureHeader = typeof settings.signature_header === "string" ? settings.signature_header : "x-provider-signature";
