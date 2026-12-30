@@ -4,25 +4,27 @@ import { isJsonObject, toJson } from "../_shared/json.ts";
 import { createObjectStorageAdapter, type ObjectStorageAdapter } from "../_shared/s3-compatible-storage-adapter.ts";
 import { resolveServiceProviderCandidates, type ServiceProviderCapability, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type,x-media-worker-secret,x-media-transcoder-callback-secret","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 type Binding={id:string;provider_key:string;base_url:string|null;endpoints:Record<string,string>;settings:Record<string,unknown>;credential:string;webhook_secret:string|null;};
 async function binding(db:TypedSupabaseClient,capability:string):Promise<Binding>{
- const {data,error}=await db.rpc("get_service_provider_runtime_config",{p_capability:capability});
- if(error||!Array.isArray(data)||!data.length)throw new Error("No enabled "+capability+" provider binding is configured.");
- return data[0] as Binding;
+ const rows=await loadCentralVaultProviderConfigs(db,capability,{onlyEnabled:true,onlyHealthy:true,includeWebhookSecret:true});
+ const row=rows.find(candidate=>typeof candidate.base_url==="string"&&candidate.credential.trim());
+ if(!row)throw new Error("No enabled "+capability+" provider binding with a Central Vault credential is configured.");
+ return {...row,endpoints:row.endpoints as Record<string,string>} as Binding;
 }
 async function routedBinding(db:TypedSupabaseClient,capability:string):Promise<Binding>{
- const {data,error}=await db.rpc("get_service_provider_routing_config" as never,{p_capability:capability} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
+ const data=await loadCentralVaultProviderConfigs(db,capability);
  const allowTestProviders=allowsTestPaymentProviders({
   runtimeEnvironment:Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT"),
   allowTestProviders:Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS"),
   runtimeUrl:Deno.env.get("SUPABASE_URL"),
   canonicalRuntimeUrl:Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"),
  });
- const providers=!error&&Array.isArray(data)?resolveServiceProviderCandidates(data,{capability:capability as ServiceProviderCapability,mode:allowTestProviders?"test":"live",requireHealth:true}):[];
- if(!providers.length)throw new Error("No healthy "+capability+" provider binding is configured.");
- return providers[0] as Binding;
+ const providers=resolveServiceProviderCandidates(data,{capability:capability as ServiceProviderCapability,mode:allowTestProviders?"test":"live",requireHealth:true});
+ if(!providers.length)throw new Error("No healthy "+capability+" provider binding is configured in DeGame Central Vault.");
+ return {...providers[0],endpoints:providers[0].endpoints as Record<string,string>} as Binding;
 }
 
 const Scan=z.object({clean:z.boolean(),engine:z.string().min(1),signatureVersion:z.string().optional(),sha256:z.string().regex(/^[a-f0-9]{64}$/i),findings:z.array(z.string()).default([])});
@@ -79,10 +81,10 @@ Deno.serve(async req=>{
   if(job.content_id&&session?.owner_id){
    const {data:content}=await db.from("content").select("metadata").eq("id",job.content_id).maybeSingle();
    const metadata={...(isJsonObject(content?.metadata)?content.metadata:{}),media_ingestion:{status:"READY",job_id:job.id,master_object_path:job.clean_master_path,ready_at:new Date().toISOString()}};
-   const {error:contentUpdate}=await db.from("content").update({video_url:job.clean_master_path,hls_manifest_url:hls,dash_manifest_url:dash,poster_url:poster,preview_url:preview??null,captions:toJson(p.subtitles),metadata}).eq("id",job.content_id).eq("creator_id",session.owner_id);
+   const {error:contentUpdate}=await db.from("content").update({video_url:job.clean_master_path,hls_manifest_url:hls,dash_manifest_url:dash,poster_url:poster,preview_url:preview??null,captions:toJson(p.subtitles)??[],metadata}).eq("id",job.content_id).eq("creator_id",session.owner_id);
    if(contentUpdate)return json(503,{error:"Renditions are ready but content playback metadata requires reconciliation; the transcode callback can be retried."});
   }
-  const {data:finalized,error:jobUpdate}=await db.from("media_processing_jobs").update({status:"READY",stage:"complete",renditions:toJson(p.renditions),subtitles:toJson(p.subtitles),locked_at:null,locked_by:null,last_error:null,updated_at:new Date().toISOString()}).eq("id",job.id).eq("status","TRANSCODING").select("id").maybeSingle();
+  const {data:finalized,error:jobUpdate}=await db.from("media_processing_jobs").update({status:"READY",stage:"complete",renditions:toJson(p.renditions)??[],subtitles:toJson(p.subtitles)??[],locked_at:null,locked_by:null,last_error:null,updated_at:new Date().toISOString()}).eq("id",job.id).eq("status","TRANSCODING").select("id").maybeSingle();
   if(jobUpdate)return json(503,{error:"Media job could not be finalized; the transcode callback can be retried."});
   if(!finalized)return json(409,{error:"Media job state changed before finalization."});
   await storage.deleteObject(job.quarantine_path);
@@ -127,7 +129,7 @@ Deno.serve(async req=>{
    const parsed=Transcode.safeParse(await transcodeResponse.json());if(!parsed.success||parsed.data.jobId!==job.id)throw new Error("transcoder_response_invalid");
    await db.from("media_upload_sessions").update({status:"TRANSCODING",updated_at:new Date().toISOString()}).eq("id",job.upload_session_id);
 
-   const {error:updateError}=await db.from("media_processing_jobs").update({status:"TRANSCODING",stage:"transcode",clean_master_path:masterPath,sha256:scan.data.sha256,renditions:toJson(parsed.data.renditions),subtitles:toJson(parsed.data.subtitles),provenance:{...(isJsonObject(job.provenance)?job.provenance:{}),malware_scan:{engine:scan.data.engine,signatureVersion:scan.data.signatureVersion,clean:true,scannedAt:new Date().toISOString(),sha256:scan.data.sha256},transcoder:{provider:transcoder.provider_key,providerJobId:parsed.data.providerJobId,acceptedAt:new Date().toISOString()}},locked_at:null,locked_by:null,last_error:null,updated_at:new Date().toISOString()}).eq("id",job.id);
+   const {error:updateError}=await db.from("media_processing_jobs").update({status:"TRANSCODING",stage:"transcode",clean_master_path:masterPath,sha256:scan.data.sha256,renditions:toJson(parsed.data.renditions)??[],subtitles:toJson(parsed.data.subtitles)??[],provenance:{...(isJsonObject(job.provenance)?job.provenance:{}),malware_scan:{engine:scan.data.engine,signatureVersion:scan.data.signatureVersion,clean:true,scannedAt:new Date().toISOString(),sha256:scan.data.sha256},transcoder:{provider:transcoder.provider_key,providerJobId:parsed.data.providerJobId,acceptedAt:new Date().toISOString()}},locked_at:null,locked_by:null,last_error:null,updated_at:new Date().toISOString()}).eq("id",job.id);
    if(updateError)throw new Error("job_state_update_failed");
    results.push({jobId:job.id,status:"TRANSCODING",providerJobId:parsed.data.providerJobId});
   }catch(e){const attempts=Number(job.attempts??1),dead=attempts>=Number(job.max_attempts??8),delay=Math.min(3600,Math.pow(2,attempts)*15);await db.from("media_processing_jobs").update({status:dead?"DEAD_LETTER":"RETRY_WAIT",available_at:new Date(Date.now()+delay*1000).toISOString(),dead_lettered_at:dead?new Date().toISOString():null,last_error:String(e).slice(0,1000),locked_at:null,locked_by:null,updated_at:new Date().toISOString()}).eq("id",job.id);await db.from("media_upload_sessions").update({status:dead?"FAILED":"QUARANTINED",updated_at:new Date().toISOString()}).eq("id",job.upload_session_id);results.push({jobId:job.id,status:dead?"DEAD_LETTER":"RETRY_WAIT",retryAfterSeconds:dead?null:delay});}
