@@ -3085,3 +3085,9 @@ Founder approved adoption of Brand Guidelines v1.0 for the entire DeGame platfor
 
 ## Central Vault credential-boundary correction (2026-12-30)
 The provider-control configure path now saves supplied credentials/webhook secrets to DeGame Central Vault and forwards only non-secret operational metadata to the legacy Supabase configuration RPC. Supabase settings are sanitized before RPC forwarding. The Central Vault test suite includes a static regression assertion that the RPC argument object contains no credential or webhook-secret fields. This is source-level work; runtime deployment and authenticated round-trip verification remain pending. Do not enter production provider keys until Edge Function deployment, server-to-vault environment configuration, and round-trip verification are confirmed.
+
+## Central Vault metadata-only provider persistence (2026-12-30)
+- `admin-provider-control` no longer calls `admin_configure_service_provider_modes_with_priority`; provider metadata is written directly to `service_provider_bindings` using an upsert keyed by `(capability, provider_key)`.
+- The upsert contains operational metadata only: capability/provider identity, enabled/live state, base URL, endpoints, sanitized settings, priority, updater/timestamps, removal state and health metadata. It deliberately omits every credential, webhook-secret and secret-reference column.
+- Provider credentials/webhook secrets continue to be written only to DeGame Central Vault before metadata persistence. Audit events contain metadata only.
+- No live DB DDL/migrations were applied. Existing live schema already has the required table, unique key and `priority` column.

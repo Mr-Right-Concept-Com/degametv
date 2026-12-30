@@ -727,3 +727,8 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - [ ] Complete authenticated dummy save/resolve/delete and unauthenticated rejection tests.
 - [ ] Resolve Cloudflare site build dependency-install failure and confirm new site deployment.
 - Production Resend key entry remains blocked until all checks pass.
+
+## Verification follow-up — metadata-only provider persistence
+- Replaced the legacy secret-parameter RPC call in `admin-provider-control` with a direct metadata-only `service_provider_bindings` upsert.
+- Regression coverage asserts the legacy RPC is absent, the expected metadata fields are persisted, and no secret/credential fields enter the metadata object.
+- After tests/build pass, redeploy the complete Edge Function bundle and verify the active version. Supabase environment secret presence and authenticated dummy Vault round-trip remain manual owner checks.

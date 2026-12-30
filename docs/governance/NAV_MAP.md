@@ -1205,4 +1205,8 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 
 
 ## Central Vault provider boundary
-`admin-provider-control` saves provider credentials and webhook secrets through the DeGame Central Vault API. Its legacy Supabase configuration RPC receives only provider metadata/state; settings are sanitized to remove secret-like fields. Regression coverage lives in `tests/unit/central-vault.test.ts`. Do not treat the provider credential path as production-ready until the updated Edge Function is deployed and runtime dummy round-trip/auth rejection checks pass.
+`admin-provider-control` saves provider credentials and webhook secrets through the DeGame Central Vault API. Operational provider metadata is persisted directly through a metadata-only `service_provider_bindings` upsert; the legacy credential-taking configuration RPC is not called. Settings are sanitized to remove secret-like fields. Regression coverage lives in `tests/unit/central-vault.test.ts`. Do not treat the provider credential path as production-ready until the updated Edge Function is deployed and runtime dummy round-trip/auth rejection checks pass.
+
+## Provider credential boundary
+- Admin provider configuration: `supabase/functions/admin-provider-control/index.ts`. Secrets are sent to DeGame Central Vault; operational provider metadata is upserted directly into `public.service_provider_bindings`. The legacy credential-taking provider configuration RPC is not used.
+- Regression coverage: `tests/unit/central-vault.test.ts`.

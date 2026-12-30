@@ -18,15 +18,25 @@ function fixture() {
 const admin = { id: "admin-1", role: "super_admin" };
 
 describe("DeGame Central Vault", () => {
-  it("never forwards provider credentials or webhook secrets to the legacy Supabase RPC", () => {
+  it("persists provider configuration through metadata-only table upsert and never calls the legacy secret-taking RPC", () => {
     const source = readFileSync("supabase/functions/admin-provider-control/index.ts", "utf8");
-    const argsStart = source.indexOf("const args={", source.indexOf('p.action==="configure"'));
-    const argsEnd = source.indexOf("};", argsStart);
-    expect(argsStart).toBeGreaterThan(-1);
-    expect(argsEnd).toBeGreaterThan(argsStart);
-    const rpcArgs = source.slice(argsStart, argsEnd);
-    expect(rpcArgs).not.toMatch(/p_(?:test|live)_credential|p_(?:test|live)_webhook_secret/i);
-    expect(rpcArgs).not.toMatch(/(?:credential|webhook.?secret|api.?key|password|token)/i);
+    expect(source).toContain('admin.from("service_provider_bindings")');
+    expect(source).toContain('.upsert(metadata, { onConflict: "capability,provider_key" })');
+    expect(source).not.toContain('caller.rpc("admin_configure_service_provider_modes_with_priority"');
+    const metadataStart = source.indexOf("const metadata = {");
+    const metadataEnd = source.indexOf("};", metadataStart);
+    expect(metadataStart).toBeGreaterThan(-1);
+    expect(metadataEnd).toBeGreaterThan(metadataStart);
+    const metadata = source.slice(metadataStart, metadataEnd);
+    expect(metadata).toMatch(/capability:\s*p\.capability/);
+    expect(metadata).toMatch(/provider_key:\s*p\.providerKey/);
+    expect(metadata).toMatch(/enabled:\s*p\.enabled/);
+    expect(metadata).toMatch(/is_live:\s*p\.live/);
+    expect(metadata).toMatch(/base_url:\s*p\.baseUrl/);
+    expect(metadata).toMatch(/endpoints:\s*p\.endpoints/);
+    expect(metadata).toMatch(/settings:\s*sanitizeSettings\(p\.settings\)/);
+    expect(metadata).toMatch(/priority:\s*p\.priority/);
+    expect(metadata).not.toMatch(/credential|webhook.?secret|secret_ref|api.?key|password|token/i);
   });
 
   it("encrypts at rest and never writes plaintext to the store or audit", async () => {

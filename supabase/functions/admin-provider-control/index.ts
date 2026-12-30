@@ -389,21 +389,48 @@ Deno.serve(async req => {
     if(removeError)return json({error:"Provider removal was rejected."},400);
     return json({success:true,result:{removed:true,removedAt}});
   }
-  // Credentials and webhook secrets are persisted exclusively in DeGame Central Vault.
-  // The legacy Supabase RPC receives operational metadata only.
-  const args={
-    p_capability:p.capability,p_provider_key:p.providerKey,p_enabled:p.enabled,p_is_live:p.live,
-    p_base_url:p.baseUrl,p_endpoints:p.endpoints,p_settings:sanitizeSettings(p.settings),
-    p_priority:p.priority,
+  // Provider credentials and webhook secrets exist only in DeGame Central Vault.
+  // Persist operational metadata directly; never call the legacy credential-taking RPC.
+  const configuredAt = new Date().toISOString();
+  const metadata = {
+    capability: p.capability,
+    provider_key: p.providerKey,
+    enabled: p.enabled,
+    is_live: p.live,
+    base_url: p.baseUrl,
+    endpoints: p.endpoints,
+    settings: sanitizeSettings(p.settings),
+    priority: p.priority,
+    updated_at: configuredAt,
+    updated_by: user.id,
+    removed_at: null,
+    health_status: "unknown",
+    health_checked_at: null,
+    health_error: null,
   };
-  const {data,error}=await caller.rpc("admin_configure_service_provider_modes_with_priority",args);
-  if(error)return json({error:"Provider change was rejected.",code:error.message},400);
-  if(p.action==="configure"){
-    await admin.from("service_provider_bindings").update({
-      health_status:p.enabled?(healthNeedsSendProbe&&!p.live?"unknown":"healthy"):"unknown",
-      health_checked_at:p.enabled?new Date().toISOString():null,
-      health_error:healthNeedsSendProbe&&!p.live?"Resend sending-only credential confirmed; run a controlled test send to establish delivery health.":null
-    }).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
+  const { data, error } = await admin.from("service_provider_bindings")
+    .upsert(metadata, { onConflict: "capability,provider_key" })
+    .select("id,capability,provider_key,enabled,is_live,base_url,endpoints,settings,priority,updated_at")
+    .single();
+  if (error || !data) return json({ error: "Provider metadata persistence was rejected." }, 400);
+
+  const { error: auditError } = await admin.from("audit_logs").insert({
+    user_id: user.id,
+    action: "provider.configured",
+    entity_type: "service_provider",
+    entity_id: data.id,
+    new_data: { capability: p.capability, provider: p.providerKey, enabled: p.enabled, live: p.live, priority: p.priority },
+  });
+  if (auditError) return json({ error: "Provider metadata was saved but its audit event could not be recorded." }, 500);
+
+  if (p.action === "configure") {
+    const healthStatus = p.enabled ? (healthNeedsSendProbe && !p.live ? "unknown" : "healthy") : "unknown";
+    const { error: healthUpdateError } = await admin.from("service_provider_bindings").update({
+      health_status: healthStatus,
+      health_checked_at: p.enabled ? new Date().toISOString() : null,
+      health_error: healthNeedsSendProbe && !p.live ? "Resend sending-only credential confirmed; run a controlled test send to establish delivery health." : null,
+    }).eq("capability", p.capability).eq("provider_key", p.providerKey).is("removed_at", null);
+    if (healthUpdateError) return json({ error: "Provider metadata was saved but health state could not be updated." }, 500);
   }
-  return json({success:true,result:data});
+  return json({ success: true, result: data });
 });

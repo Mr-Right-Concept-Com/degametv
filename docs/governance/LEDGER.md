@@ -3473,3 +3473,8 @@ Commerce/ledger implication: ticket settlement, refunds, chargebacks, reversals 
 
 ## Ledger — 2026-12-30 Central Vault boundary fix
 Committed directly to main: `3356941d` removes test/live credential and webhook-secret arguments from `admin_configure_service_provider_modes_with_priority`; provider settings are sanitized before forwarding. `f06415dc` adds a regression test asserting that the legacy RPC argument object contains no credential, webhook-secret, API-key, password, or token fields. No production DB DDL/migrations, provider activation, or real credentials were used. Runtime deployment/verification remain outstanding.
+
+## 2026-12-30 — remove legacy provider RPC dependency
+- Replaced `caller.rpc("admin_configure_service_provider_modes_with_priority", ...)` with service-role `service_provider_bindings.upsert` using only non-secret provider metadata.
+- Preserved Central Vault as the sole credential/webhook-secret store. Added metadata-only `provider.configured` audit event.
+- No schema changes, live migrations, provider activation, email sending or public LIVE gate changes.
