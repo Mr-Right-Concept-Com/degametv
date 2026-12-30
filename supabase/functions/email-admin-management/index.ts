@@ -4,6 +4,7 @@ import { buildEmailDeliveryRequest, isEmailDeliveryAccepted, parseEmailDeliveryR
 import { renderEmailTemplate, renderEmailTemplateById } from "../_shared/email-renderer.ts";
 import { emailSuppressionHash } from "../_shared/email-suppression.ts";
 import { isSafeProviderBaseUrl } from "../_shared/provider-health-adapter.ts";
+import { resolveCentralVaultSecret } from "../_shared/central-vault.ts";
 const Body=z.discriminatedUnion("action",[z.object({action:z.literal("test_send"),to:z.string().email().max(254),eventKey:z.string().regex(/^[a-z][a-z0-9_.-]{1,95}$/),credentialMode:z.enum(["test","live"]).optional(),templateId:z.string().uuid().optional()}).strict(),z.object({action:z.literal("reconcile")}).strict()]);
 type EmailServiceProviderBinding = {
  id: string;
@@ -83,12 +84,17 @@ Deno.serve(async req=>{
   request:NonNullable<ReturnType<typeof buildEmailDeliveryRequest>>;
  }|null=null;
  const providerBindings=((bindings??[]) as unknown[]).filter(isEmailServiceProviderBinding);
+ let vaultUnavailable=false;
  for(const binding of providerBindings){
-  const {data:secretRows,error:secretError}=await admin.rpc("get_service_provider_admin_secret",{p_capability:"email",p_provider_key:binding.provider_key});
-  const secret=Array.isArray(secretRows)?secretRows[0]:null;
-  const credential=credentialMode==="live"?secret?.live_credential:secret?.test_credential;
+  let credential:string|null=null;
+  try{
+   credential=await resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),serviceToken:Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"email",providerKey:binding.provider_key,secretKind:credentialMode});
+  }catch{
+   vaultUnavailable=true;
+   continue;
+  }
   const baseUrl=binding.base_url;
-  if(secretError||typeof credential!=="string"||!credential.trim()||typeof baseUrl!=="string"||!isSafeProviderBaseUrl(baseUrl))continue;
+  if(typeof credential!=="string"||!credential.trim()||typeof baseUrl!=="string"||!isSafeProviderBaseUrl(baseUrl))continue;
   const settings=binding.settings??{};
   const fromEmail=typeof rendered.senderEmail==="string"&&rendered.senderEmail.trim()?rendered.senderEmail:String(settings.from_email??"");
   const fromName=typeof rendered.senderDisplayName==="string"&&rendered.senderDisplayName.trim()?rendered.senderDisplayName:String(settings.from_name??"degame");
@@ -97,7 +103,7 @@ Deno.serve(async req=>{
   if(!request)continue;
   selected={binding,credential,baseUrl,request};break;
  }
- if(!selected)return json(409,{error:"No "+credentialMode+" email credential is saved in Vault for a non-live provider binding with a valid sender configuration."});
+ if(!selected)return vaultUnavailable?json(503,{error:"DeGame Central Vault is unavailable or not configured."}):json(409,{error:"No "+credentialMode+" email credential is saved in Vault for a non-live provider binding with a valid sender configuration."});
  const {binding,baseUrl,request}=selected;
  const endpoint=binding.endpoints&&typeof binding.endpoints==="object"?(binding.endpoints as Record<string,unknown>).send_email:null;
  if(typeof endpoint!=="string"||!endpoint.startsWith("/")||endpoint.startsWith("//"))return json(409,{error:"The selected test provider has no valid send_email endpoint."});
