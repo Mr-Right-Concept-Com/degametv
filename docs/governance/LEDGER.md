@@ -3480,3 +3480,11 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - No schema changes, live migrations, provider activation, email sending or public LIVE gate changes.
 
 - Verification/deployment result: tests 5/5, typecheck, targeted ESLint, diff check and production build (`EXIT=0`) passed. `admin-provider-control` active Edge Function version 529 verified (SHA `7653985ae2c6fde66db999ebd0b88283346411a35a1ed32779c153f0ff054dcc`; complete 10-file bundle). No live DDL/migrations or Cloudflare Worker source changes.
+
+## 2026-12-30 — Central Vault portability and Admin controls
+- Implemented SecretStoreAdapter runtime factory (cloudflare_kv, http_vault, memory).
+- Added authenticated Worker diagnostics and Vault revoke action used by dummy self-test cleanup.
+- Added Admin readiness indicators, save/resolve/delete self-test with unauthenticated 401 check, and gated one-message test-email action.
+- Added delegated Admin JWT credential resolution for internal email test dispatch for Admin-triggered test-email dispatch; no secret is surfaced.
+- Verification at this point: targeted Vault tests 8/8, app typecheck pass, targeted ESLint pass, production build exit 0. Deployment and final expanded test verification pending.
+- No live DB DDL/migrations and no real Resend key/test email.

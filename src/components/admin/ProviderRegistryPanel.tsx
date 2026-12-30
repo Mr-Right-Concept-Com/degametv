@@ -9,12 +9,90 @@ import { Badge } from '@/components/ui/badge';
 import { invokeFn } from '@/lib/invokeFn';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { Loader2, RefreshCw, Trash2, ShieldCheck, Mail } from 'lucide-react';
 
 type Capability = 'payments'|'identity'|'bank_verification'|'video_delivery'|'email'|'live_streaming'|'fx_rates'|'storage'|'cdn'|'drm'|'sms'|'push'|'geolocation'|'analytics'|'ai_text'|'ai_moderation'|'ai_embeddings'|'dns_resolution'|'domain_ssl'|'media_storage'|'media_scanner'|'media_transcoder'|'live_destinations'|'live_relay';
 type Provider = { id:string; capability:Capability; provider_key:string; enabled:boolean; is_live:boolean; base_url:string|null; endpoints:Record<string,unknown>; settings:Record<string,unknown>; updated_at:string; removed_at:string|null; priority:number; hasTestCredential:boolean; hasLiveCredential:boolean; hasTestWebhookSecret:boolean; hasLiveWebhookSecret:boolean; health_status:'unknown'|'healthy'|'unhealthy'; health_checked_at:string|null; health_error:string|null; secretVersions:Array<{secret_kind:string;version:number;created_at:string;retired_at:string|null}> };
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
+}
+
+
+function VaultDiagnosticsPanel() {
+  const [loading, setLoading] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<Record<string, unknown> | null>(null);
+  const [selfTest, setSelfTest] = useState<Record<string, unknown> | null>(null);
+  const [recipient, setRecipient] = useState('');
+  const [sending, setSending] = useState(false);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await invokeFn<unknown>('admin-provider-control', { action: 'vault_diagnostics' });
+      if (!result.ok) throw new Error(result.error ?? 'Vault diagnostics unavailable');
+      setDiagnostics(result.data as Record<string, unknown>);
+    } catch (error) {
+      toast.error(errorMessage(error, 'Vault diagnostics unavailable'));
+    } finally { setLoading(false); }
+  }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
+  const runSelfTest = async () => {
+    setLoading(true); setSelfTest(null);
+    try {
+      const result = await invokeFn<unknown>('admin-provider-control', { action: 'vault_self_test' });
+      const data = (result.data ?? {}) as Record<string, unknown>;
+      setSelfTest(data);
+      if (!result.ok || data.success !== true) throw new Error(String(data.error ?? result.error ?? 'Vault self-test failed'));
+      toast.success('Central Vault self-test passed. Dummy secret was removed.');
+      await refresh();
+    } catch (error) {
+      toast.error(errorMessage(error, 'Vault self-test failed'));
+    } finally { setLoading(false); }
+  };
+  const sendTestEmail = async () => {
+    if (!recipient.trim() || selfTest?.success !== true) return;
+    setSending(true);
+    try {
+      const result = await invokeFn<unknown>('admin-provider-control', { action: 'send_test_email', recipient });
+      const data = (result.data ?? {}) as Record<string, unknown>;
+      if (!result.ok || data.success !== true) throw new Error(String(data.error ?? result.error ?? 'Test email failed'));
+      toast.success('Test email accepted by the configured delivery provider.');
+    } catch (error) { toast.error(errorMessage(error, 'Test email failed')); }
+    finally { setSending(false); }
+  };
+  const status = (value: unknown) => value === 'PRESENT' ? 'PRESENT' : value === 'MISSING' ? 'MISSING' : 'UNKNOWN';
+  return <Card>
+    <CardHeader><CardTitle className="text-base">Central Vault Diagnostics</CardTitle>
+      <CardDescription>Runtime configuration status, authenticated storage self-test, and one-message email verification. Secret values are never displayed.</CardDescription></CardHeader>
+    <CardContent className="space-y-4">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {([
+          ['Vault API URL', diagnostics?.apiUrl],
+          ['Vault service token', diagnostics?.vaultServiceToken],
+          ['Secret store configured', diagnostics?.secretStoreConfigured],
+          ['Encryption key', diagnostics?.encryptionKey],
+        ] as Array<[string, unknown]>).map(([label,value]) => <div key={label} className="flex items-center justify-between rounded-md border p-3 text-sm">
+          <span>{label}</span><Badge variant={status(value) === 'PRESENT' ? 'default' : 'destructive'}>{status(value)}</Badge>
+        </div>)}
+        <div className="flex items-center justify-between rounded-md border p-3 text-sm">
+          <span>Active SecretStoreAdapter</span><Badge variant="outline">{String(diagnostics?.secretStoreAdapter ?? 'UNKNOWN')}</Badge>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" onClick={() => void refresh()} disabled={loading}><RefreshCw className="mr-2 h-4 w-4"/>Refresh readiness</Button>
+        <Button type="button" onClick={() => void runSelfTest()} disabled={loading}><ShieldCheck className="mr-2 h-4 w-4"/>Vault Self-Test</Button>
+        {selfTest && <Badge variant={selfTest.success === true ? 'default' : 'destructive'}>{selfTest.success === true ? 'PASS' : 'FAIL'}</Badge>}
+      </div>
+      {selfTest && <div className="rounded-md border p-3 text-sm">
+        <div>Save: {String((selfTest.stages as Record<string,unknown> | undefined)?.save ?? 'NOT RUN')} · Resolve: {String((selfTest.stages as Record<string,unknown> | undefined)?.resolve ?? 'NOT RUN')} · Delete: {String((selfTest.stages as Record<string,unknown> | undefined)?.delete ?? 'NOT RUN')} · Unauthenticated: {String(selfTest.unauthenticatedStatus ?? 'NOT RUN')}</div>
+        {typeof selfTest.error === 'string' && <p className="mt-2 text-destructive">{selfTest.error}</p>}
+      </div>}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input type="email" value={recipient} onChange={event => setRecipient(event.target.value)} placeholder="Verification email recipient" aria-label="Verification email recipient"/>
+        <Button type="button" variant="secondary" onClick={() => void sendTestEmail()} disabled={sending || selfTest?.success !== true || !recipient.trim()}><Mail className="mr-2 h-4 w-4"/>{sending ? 'Sending…' : 'Send Test Email'}</Button>
+      </div>
+      <p className="text-xs text-muted-foreground">Test email remains locked until this session records a successful Vault self-test. The server repeats the Vault test before dispatch.</p>
+    </CardContent>
+  </Card>;
 }
 
 const capabilities: {value:Capability;label:string}[] = [
@@ -187,6 +265,7 @@ export function ProviderRegistryPanel({initialCapability='payments'}:{initialCap
     catch(e: unknown){toast.error(errorMessage(e, 'Provider operation failed'));}finally{setSaving(false);}
   };
   return <div className="space-y-4">
+    <VaultDiagnosticsPanel />
     <Card>
       <CardHeader><CardTitle>Providers by Capability</CardTitle><CardDescription>Capability directory and lifecycle controls.</CardDescription></CardHeader>
       <CardContent className="space-y-4">

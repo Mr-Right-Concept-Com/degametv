@@ -11,6 +11,9 @@ import { isSafeProviderBaseUrl, probeProviderHealth } from "../_shared/provider-
 
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
+  z.object({ action: z.literal("vault_diagnostics") }),
+  z.object({ action: z.literal("vault_self_test") }),
+  z.object({ action: z.literal("send_test_email"), recipient: z.string().trim().email().max(254) }),
   z.object({ action: z.literal("rollback"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder","live_destinations","live_relay"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/), secretKind: z.enum(["test", "live"]), targetVersion: z.number().int().positive().optional(), reason: z.string().trim().min(1).max(500).default("admin_rollback") }),
   z.object({ action: z.enum(["enable", "disable", "drain"]), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder","live_destinations","live_relay"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
   z.object({ action: z.literal("test"), capability: z.enum(["payments","identity","bank_verification","video_delivery","email","live_streaming","fx_rates","storage","cdn","drm","sms","push","geolocation","analytics","ai_text","ai_moderation","ai_embeddings","dns_resolution","domain_ssl","media_storage","media_scanner","media_transcoder","live_destinations","live_relay"]), providerKey: z.string().regex(/^[a-z][a-z0-9_-]{1,63}$/) }),
@@ -42,7 +45,11 @@ async function centralVaultRequest(req: Request, payload: Record<string, unknown
   try {
     const response = await fetch(new URL("/api/admin/providers/vault", apiBase), {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: req.headers.get("Authorization") ?? "" },
+      headers: {
+        "content-type": "application/json",
+        authorization: req.headers.get("Authorization") ?? "",
+        ...(Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? { "x-degame-vault-service-token": Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")! } : {}),
+      },
       body: JSON.stringify(payload),
     });
     const data = await response.json().catch(() => null) as Record<string, unknown> | null;
@@ -98,6 +105,80 @@ Deno.serve(async req => {
     .eq("user_id",user.id).eq("role","super_admin").maybeSingle();
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
   const p=parsed.data;
+  if (p.action === "vault_diagnostics") {
+    const apiBase = Deno.env.get("DEGAME_API_URL") ?? req.headers.get("origin");
+    const runtime = await centralVaultRequest(req, { action: "diagnostics" });
+    return json({
+      apiUrl: apiBase ? "PRESENT" : "MISSING",
+      vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING",
+      secretStoreAdapter: runtime.ok ? runtime.data?.secretStoreAdapter ?? "UNKNOWN" : "UNKNOWN",
+      secretStoreConfigured: runtime.ok ? runtime.data?.secretStoreConfigured ?? "UNKNOWN" : "UNKNOWN",
+      encryptionKey: runtime.ok ? runtime.data?.encryptionKey ?? "UNKNOWN" : "UNKNOWN",
+      diagnosticsReachable: runtime.ok,
+    });
+  }
+  if (p.action === "vault_self_test" || p.action === "send_test_email") {
+    const apiBase = Deno.env.get("DEGAME_API_URL") ?? req.headers.get("origin");
+    if (!apiBase) {
+      return json({ success: false, stage: "configuration", error: "Vault API URL is missing." }, 503);
+    }
+    const capability = "admin_vault_self_test";
+    const providerKey = "diagnostics";
+    const secret = `degame-vault-self-test-${crypto.randomUUID()}`;
+    let saved = false;
+    let resolved = false;
+    let deleted = false;
+    let unauthenticatedStatus = 0;
+    let error = "";
+    try {
+      const save = await centralVaultRequest(req, { action: "save", capability, providerKey, secretKind: "test", secret });
+      if (!save.ok) throw new Error(`save_failed_${save.status}`);
+      saved = true;
+      const resolve = await centralVaultRequest(req, { action: "resolve", capability, providerKey, secretKind: "test" });
+      if (!resolve.ok || resolve.data?.secret !== secret) throw new Error(`resolve_failed_${resolve.status}`);
+      resolved = true;
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : "vault_self_test_failed";
+    } finally {
+      if (saved) {
+        const remove = await centralVaultRequest(req, { action: "delete", capability, providerKey, secretKind: "test" });
+        deleted = remove.ok;
+        if (!remove.ok && !error) error = `delete_failed_${remove.status}`;
+      }
+    }
+    try {
+      const unauth = await fetch(new URL("/api/admin/providers/vault", apiBase), {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "list", capability, providerKey, secretKind: "test" }),
+      });
+      unauthenticatedStatus = unauth.status;
+    } catch { unauthenticatedStatus = 0; }
+    const passed = saved && resolved && deleted && unauthenticatedStatus === 401 && !error;
+    if (p.action === "vault_self_test") {
+      return json({ success: passed, stages: { save: saved, resolve: resolved, delete: deleted, unauthenticated: unauthenticatedStatus === 401 }, unauthenticatedStatus, error: error || undefined }, passed ? 200 : 502);
+    }
+    if (!passed) return json({ success: false, stage: "vault_self_test", error: error || "Vault self-test or unauthenticated access check failed." }, 409);
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !serviceKey) return json({ success: false, error: "Email dispatch service configuration is missing." }, 503);
+    const response = await fetch(new URL("/functions/v1/dispatch-email", supabaseUrl), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json", authorization: `Bearer ${serviceKey}`, apikey: serviceKey,
+        "x-degame-api-base": apiBase,
+        "x-degame-admin-authorization": req.headers.get("Authorization") ?? "",
+      },
+      body: JSON.stringify({ messages: [{
+        to: p.recipient,
+        subject: "DeGame email delivery verification",
+        text: "This is a one-time verification message from DeGame Admin.",
+        html: "<p>This is a one-time verification message from DeGame Admin.</p>",
+        idempotencyKey: `degame-admin-test-${crypto.randomUUID()}`,
+      }] }),
+    });
+    const delivery = await response.json().catch(() => null) as Record<string, unknown> | null;
+    return json({ success: response.ok, vaultSelfTest: "PASS", delivery: response.ok ? "ACCEPTED" : "FAILED", error: response.ok ? undefined : delivery?.error ?? "Email dispatch failed." }, response.ok ? 200 : 502);
+  }
   if (p.action === "rollback") {
     const result = await centralVaultRequest(req, { action: "rollback", capability: p.capability, providerKey: p.providerKey, secretKind: p.secretKind, targetVersion: p.targetVersion });
     if (!result.ok) return json({ error: "Provider credential rollback failed in Central Vault." }, result.status);

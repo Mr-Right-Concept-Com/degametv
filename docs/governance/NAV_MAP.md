@@ -1212,3 +1212,9 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 - Regression coverage: `tests/unit/central-vault.test.ts`.
 
 - Current deployed `admin-provider-control` version: 529 (verified 2026-12-30); authenticated Vault round-trip and Edge Function secret-presence checks remain owner actions.
+
+## Central Vault Admin navigation
+- Admin → Provider Registry → Central Vault Diagnostics
+  - Readiness: Vault API URL, Vault service token, SecretStoreAdapter type/configuration, encryption key.
+  - Vault Self-Test: authenticated dummy save → resolve → revoke, plus unauthenticated 401 check.
+  - Test Email: enabled only after a passing self-test; server repeats the self-test before dispatch.

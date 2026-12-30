@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { createCentralVault, createVaultCrypto, type VaultRecord, type VaultStore, type VaultAuditEvent } from "../../src/lib/server/central-vault";
+import {
+  createCentralVault, createVaultCrypto, createSecretStoreAdapter, createMemorySecretStoreAdapter,
+  type VaultRecord, type VaultStore, type VaultAuditEvent,
+} from "../../src/lib/server/central-vault";
 import { resolveEmailSendingCredential } from "../../src/lib/server/email-vault-adapter";
 
 function fixture() {
@@ -71,3 +74,64 @@ describe("DeGame Central Vault", () => {
     expect(await resolveEmailSendingCredential(resolver, "resend", "test")).toMatchObject({ apiKey: "rotated", version: 2 });
   });
 });
+
+
+describe("runtime SecretStoreAdapter registry", () => {
+  it("switches between memory and HTTP adapters from runtime config", async () => {
+    const memory = createSecretStoreAdapter({ type: "memory" });
+    expect(memory.adapterType).toBe("memory");
+    const calls: string[] = [];
+    const http = createSecretStoreAdapter({
+      type: "http_vault", endpoint: "https://vault.example.test", token: "runtime-token",
+      fetcher: async (input) => {
+        calls.push(String(input));
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      },
+    });
+    expect(http.adapterType).toBe("http_vault");
+    await http.list("email", "resend", "test");
+    expect(calls[0]).toContain("/v1/secret-store/list");
+  });
+
+  it("keeps the Vault core free of deployment-specific domains and host URLs", async () => {
+    const fs = await import("node:fs/promises");
+    const files = [
+      "src/lib/server/central-vault.ts",
+      "src/lib/server/email-vault-adapter.ts",
+      "supabase/functions/admin-provider-control/index.ts",
+    ];
+    for (const file of files) {
+      const source = await fs.readFile(file, "utf8");
+      expect(source).not.toMatch(/workers\.dev|degame\.tv|degametv\.com/i);
+    }
+  });
+
+  it("supports a clean dummy secret save, resolve, and revoke without returning secret values", async () => {
+    const store = createMemorySecretStoreAdapter();
+    const vault = createCentralVault(store, {
+      async encrypt(secret) { return { ciphertext: btoa(secret), iv: "test-iv" }; },
+      async decrypt(ciphertext) { return atob(ciphertext); },
+    });
+    const actor = { id: "admin-1", role: "super_admin" };
+    const secret = "dummy-secret-never-return-this";
+    await vault.save(actor, { capability: "admin_vault_self_test", providerKey: "diagnostics", secretKind: "test", secret });
+    expect(await vault.resolve("admin_vault_self_test", "diagnostics", "test")).toEqual({ secret, version: 1 });
+    const revoked = await vault.revoke(actor, { capability: "admin_vault_self_test", providerKey: "diagnostics", secretKind: "test" });
+    expect(revoked).toEqual({ revoked: true });
+    expect(await vault.resolve("admin_vault_self_test", "diagnostics", "test")).toBeNull();
+    const stored = JSON.stringify(await store.list("admin_vault_self_test", "diagnostics", "test"));
+    expect(stored).not.toContain(secret);
+  });
+});
+
+
+  it("exposes authenticated diagnostics and performs a delete-backed self-test before email dispatch", () => {
+    const source = readFileSync("supabase/functions/admin-provider-control/index.ts", "utf8");
+    expect(source).toContain('action: z.literal("vault_diagnostics")');
+    expect(source).toContain('action: z.literal("vault_self_test")');
+    expect(source).toContain('action: z.literal("send_test_email")');
+    expect(source).toContain('saved && resolved && deleted && unauthenticatedStatus === 401');
+    expect(source).toContain('if (!passed) return json({ success: false, stage: "vault_self_test"');
+    expect(source).toContain('"x-degame-admin-authorization"');
+    expect(source).not.toMatch(/workers\.dev|degame\.tv|degametv\.com/i);
+  });

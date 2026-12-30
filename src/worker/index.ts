@@ -4,7 +4,7 @@ import { createPostgresDataAccess } from "../server/platform/postgres-hyperdrive
 import type { DataAccessPort, PgTransaction } from "../server/platform/postgres-data-access";
 import { SupabaseAuthApiVerifier, SupabaseAuthTokenRejectedError } from "../server/platform/supabase-auth-api-verifier";
 import { normalizeHostname } from "../platform/portability/contracts";
-import { createCentralVault, createVaultCrypto, createKvVaultStore, type CentralVaultKv } from "../lib/server/central-vault";
+import { createCentralVault, createVaultCrypto, createSecretStoreAdapter, type CentralVaultKv, type SecretStoreAdapter } from "../lib/server/central-vault";
 
 export interface DeGameWorkerEnv {
   DEGAME_RUNTIME: string;
@@ -17,6 +17,10 @@ export interface DeGameWorkerEnv {
   DEGAME_CENTRAL_VAULT?: CentralVaultKv;
   CENTRAL_VAULT_KEY?: string;
   DEGAME_VAULT_SERVICE_TOKEN?: string;
+  SECRET_STORE_ADAPTER?: "cloudflare_kv" | "http_vault" | "memory";
+  SECRET_STORE_HTTP_URL?: string;
+  SECRET_STORE_HTTP_TOKEN?: string;
+  DEGAME_API_URL?: string;
 }
 interface DbIdentityRow { readonly database_role: string; readonly user_id: string | null }
 export type DataAccessFactory = (env: DeGameWorkerEnv) => DataAccessPort;
@@ -98,16 +102,68 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
       }
       try {
         if (path === "/api/admin/providers/vault" && request.method === "POST") {
-          if (!env.DEGAME_CENTRAL_VAULT || !env.CENTRAL_VAULT_KEY) return json({ error: "Central Vault runtime is not configured." }, 503);
           const payload = await request.json() as Record<string, unknown>;
           const action = payload.action;
+          const selectedAdapter = env.SECRET_STORE_ADAPTER ?? "cloudflare_kv";
+          if (action === "diagnostics" && env.DEGAME_VAULT_SERVICE_TOKEN && request.headers.get("x-degame-vault-service-token") === env.DEGAME_VAULT_SERVICE_TOKEN) {
+            const adapterConfigured = selectedAdapter === "cloudflare_kv" ? Boolean(env.DEGAME_CENTRAL_VAULT)
+              : selectedAdapter === "http_vault" ? Boolean(env.SECRET_STORE_HTTP_URL && env.SECRET_STORE_HTTP_TOKEN)
+              : selectedAdapter === "memory";
+            return json({
+              apiUrl: env.DEGAME_API_URL ? "PRESENT" : "MISSING",
+              vaultServiceToken: env.DEGAME_VAULT_SERVICE_TOKEN ? "PRESENT" : "MISSING",
+              secretStoreAdapter: selectedAdapter,
+              secretStoreConfigured: adapterConfigured ? "PRESENT" : "MISSING",
+              encryptionKey: env.CENTRAL_VAULT_KEY ? "PRESENT" : "MISSING",
+            });
+          }
+          if (action === "diagnostics") {
+            const diagnostic = await authenticated(request, env, createDataAccess, async (tx, userId) => {
+              const roles = await rows<{ role: string }>(tx, "select role from public.user_roles where user_id = $1 and role = 'super_admin' limit 1", [userId]);
+              if (!roles.length) throw new HttpError(403, "Super administrator access required");
+              const configured = selectedAdapter === "cloudflare_kv" ? Boolean(env.DEGAME_CENTRAL_VAULT)
+                : selectedAdapter === "http_vault" ? Boolean(env.SECRET_STORE_HTTP_URL && env.SECRET_STORE_HTTP_TOKEN)
+                : selectedAdapter === "memory" && (env.DEGAME_RUNTIME === "local" || env.DEGAME_RUNTIME === "test");
+              return {
+                apiUrl: env.DEGAME_API_URL ? "PRESENT" : "MISSING",
+                vaultServiceToken: env.DEGAME_VAULT_SERVICE_TOKEN ? "PRESENT" : "MISSING",
+                secretStoreAdapter: selectedAdapter,
+                secretStoreConfigured: configured ? "PRESENT" : "MISSING",
+                encryptionKey: env.CENTRAL_VAULT_KEY ? "PRESENT" : "MISSING",
+              };
+            });
+            return json(diagnostic);
+          }
+          if (!env.CENTRAL_VAULT_KEY) return json({ error: "Central Vault encryption is not configured." }, 503);
           const capability = String(payload.capability ?? "");
           const providerKey = String(payload.providerKey ?? "");
           const secretKind = payload.secretKind === "live" ? "live" : "test";
-          const vaultKv = env.DEGAME_CENTRAL_VAULT!;
-          const vaultKey = env.CENTRAL_VAULT_KEY!;
-          const vault = createCentralVault(createKvVaultStore(vaultKv), createVaultCrypto(vaultKey));
-          if (action === "resolve" && env.DEGAME_VAULT_SERVICE_TOKEN && request.headers.get("x-degame-vault-service-token") === env.DEGAME_VAULT_SERVICE_TOKEN) {
+          const adapterType = env.SECRET_STORE_ADAPTER ?? "cloudflare_kv";
+          let store: SecretStoreAdapter;
+          try {
+            if (adapterType === "cloudflare_kv") {
+              if (!env.DEGAME_CENTRAL_VAULT) return json({ error: "Selected SecretStoreAdapter is not configured." }, 503);
+              store = createSecretStoreAdapter({ type: "cloudflare_kv", binding: env.DEGAME_CENTRAL_VAULT });
+            } else if (adapterType === "http_vault") {
+              if (!env.SECRET_STORE_HTTP_URL || !env.SECRET_STORE_HTTP_TOKEN) return json({ error: "Selected SecretStoreAdapter is not configured." }, 503);
+              store = createSecretStoreAdapter({ type: "http_vault", endpoint: env.SECRET_STORE_HTTP_URL, token: env.SECRET_STORE_HTTP_TOKEN });
+            } else if (adapterType === "memory") {
+              if (env.DEGAME_RUNTIME !== "local" && env.DEGAME_RUNTIME !== "test") return json({ error: "Memory SecretStoreAdapter is restricted to local and test runtimes." }, 403);
+              store = createSecretStoreAdapter({ type: "memory" });
+            } else {
+              return json({ error: "Unsupported SecretStoreAdapter type." }, 503);
+            }
+          } catch {
+            return json({ error: "SecretStoreAdapter initialization failed." }, 503);
+          }
+          const vault = createCentralVault(store, createVaultCrypto(env.CENTRAL_VAULT_KEY!));
+          if ((action === "resolve" || action === "diagnostics") && env.DEGAME_VAULT_SERVICE_TOKEN && request.headers.get("x-degame-vault-service-token") === env.DEGAME_VAULT_SERVICE_TOKEN) {
+            if (action === "diagnostics") return json({
+              apiUrl: env.DEGAME_API_URL ? "PRESENT" : "MISSING",
+              vaultServiceToken: env.DEGAME_VAULT_SERVICE_TOKEN ? "PRESENT" : "MISSING",
+              secretStoreAdapter: adapterType,
+              encryptionKey: env.CENTRAL_VAULT_KEY ? "PRESENT" : "MISSING",
+            });
             return json(await vault.resolve(capability, providerKey, secretKind));
           }
           const result = await authenticated(request, env, createDataAccess, async (tx, userId) => {
@@ -117,11 +173,12 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
             if (action === "save" && typeof payload.secret === "string") {
               return vault.save(actor, { capability, providerKey, secretKind, secret: payload.secret });
             }
+            if (action === "delete") return vault.revoke(actor, { capability, providerKey, secretKind });
             if (action === "rollback" && Number.isInteger(payload.targetVersion)) {
               return vault.rollback(actor, { capability, providerKey, secretKind, targetVersion: Number(payload.targetVersion) });
             }
             if (action === "list") {
-              const records = await createKvVaultStore(vaultKv).list(capability, providerKey, secretKind);
+              const records = await store.list(capability, providerKey, secretKind);
               return { versions: records.map(({ version, active, createdAt, createdBy }) => ({ version, active, createdAt, createdBy })) };
             }
             if (action === "resolve") {

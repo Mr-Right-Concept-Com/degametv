@@ -3093,3 +3093,11 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - No live DB DDL/migrations were applied. Existing live schema already has the required table, unique key and `priority` column.
 
 - Verification on 2026-12-30: Central Vault suite 5/5 PASS; TypeScript, targeted ESLint, `git diff --check`, and logged production build all PASS (`/tmp/degame-build.exit` = `EXIT=0`). Complete `admin-provider-control` bundle deployed; active version 529 and SHA `7653985ae2c6fde66db999ebd0b88283346411a35a1ed32779c153f0ff054dcc` verified to contain the metadata-only upsert and no legacy RPC call. Remaining owner checks: Supabase Edge Function secret presence and authenticated dummy Vault round-trip.
+
+## Central Vault runtime adapters and Admin diagnostics (2026-12-30)
+- Added runtime SecretStoreAdapter factory with cloudflare_kv, generic http_vault, and local/test-only memory adapters. Vault core remains host-neutral; HTTP endpoint/token and adapter selection are runtime configuration.
+- Worker selects the adapter at request time from SECRET_STORE_ADAPTER; memory backend is denied outside local/test runtimes.
+- Admin Provider Registry now has Vault readiness diagnostics, authenticated dummy save → resolve → revoke self-test, unauthenticated 401 verification, and a test-email action that re-runs the Vault test before dispatch.
+- Diagnostics expose only PRESENT/MISSING/UNKNOWN and adapter type; secret material is never returned to the UI.
+- Admin test-email delivery delegates to the existing provider-agnostic dispatch-email function and forwards only the current Admin JWT for Vault credential resolution. It does not expose credentials.
+- No production DDL/migrations; Paystack remains disabled; public LIVE remains NO-GO.

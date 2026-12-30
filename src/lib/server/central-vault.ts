@@ -86,6 +86,14 @@ export function createCentralVault(store: VaultStore, cryptoAdapter: VaultCrypto
       if (!active) return null;
       return { secret: await cryptoAdapter.decrypt(active.ciphertext, active.iv), version: active.version };
     },
+    async revoke(actor: VaultActor, input: { capability: string; providerKey: string; secretKind: VaultSecretKind }) {
+      authorize(actor);
+      await store.deactivate(input.capability, input.providerKey, input.secretKind);
+      const records = await store.list(input.capability, input.providerKey, input.secretKind);
+      const version = Math.max(0, ...records.map(record => record.version));
+      await audit(actor, "secret_revoked", input.capability, input.providerKey, input.secretKind, version);
+      return { revoked: true };
+    },
     async rollback(actor: VaultActor, input: { capability: string; providerKey: string; secretKind: VaultSecretKind; targetVersion: number }) {
       authorize(actor);
       const records = await store.list(input.capability, input.providerKey, input.secretKind);
@@ -134,4 +142,57 @@ export function createKvVaultStore(kv: CentralVaultKv): VaultStore {
       await kv.put(`audit:${event.occurredAt}:${event.id}`, JSON.stringify(event));
     },
   };
+}
+
+
+/** Runtime-selected storage adapter contract. Implementations store ciphertext only. */
+export interface SecretStoreAdapter extends VaultStore {
+  readonly adapterType: "cloudflare_kv" | "http_vault" | "memory";
+}
+export type SecretStoreConfig =
+  | { type: "cloudflare_kv"; binding: CentralVaultKv }
+  | { type: "http_vault"; endpoint: string; token: string; fetcher?: typeof fetch }
+  | { type: "memory" };
+
+export function createMemorySecretStoreAdapter(): SecretStoreAdapter {
+  const records = new Map<string, VaultRecord>();
+  const audits: VaultAuditEvent[] = [];
+  const key = (c: string, p: string, k: VaultSecretKind) => `${c}:${p}:${k}`;
+  return {
+    adapterType: "memory",
+    async list(c,p,k) { return [...records.values()].filter(r => key(r.capability,r.providerKey,r.secretKind) === key(c,p,k)); },
+    async put(record) { records.set(record.id, record); },
+    async deactivate(c,p,k) { for (const [id,r] of records) if (key(r.capability,r.providerKey,r.secretKind) === key(c,p,k)) records.set(id,{...r,active:false}); },
+    async appendAudit(event) { audits.push(event); },
+  };
+}
+
+/** Generic HTTP vault contract: POST /v1/secret-store/{list|put|deactivate|audit}. */
+export function createHttpSecretStoreAdapter(endpoint: string, token: string, fetcher: typeof fetch = fetch): SecretStoreAdapter {
+  if (!/^https:\/\//i.test(endpoint) || !token) throw new Error("HTTP_VAULT_CONFIGURATION_MISSING");
+  const base = endpoint.replace(/\/+$/, "");
+  async function call<T>(operation: string, payload: unknown): Promise<T> {
+    const response = await fetcher(`${base}/v1/secret-store/${operation}`, {
+      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error(`HTTP_VAULT_${operation.toUpperCase()}_FAILED_${response.status}`);
+    return await response.json() as T;
+  }
+  return {
+    adapterType: "http_vault",
+    list: (capability,providerKey,kind) => call("list",{capability,providerKey,kind}),
+    async put(record) { await call("put",record); },
+    async deactivate(capability,providerKey,kind) { await call("deactivate",{capability,providerKey,kind}); },
+    async appendAudit(event) { await call("audit",event); },
+  };
+}
+
+/** The registry is evaluated for each runtime construction; changing config does not require code changes. */
+export function createSecretStoreAdapter(config: SecretStoreConfig): SecretStoreAdapter {
+  switch (config.type) {
+    case "cloudflare_kv": return Object.assign(createKvVaultStore(config.binding), { adapterType: "cloudflare_kv" as const });
+    case "http_vault": return createHttpSecretStoreAdapter(config.endpoint, config.token, config.fetcher);
+    case "memory": return createMemorySecretStoreAdapter();
+  }
 }

@@ -733,3 +733,9 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - Replaced the legacy secret-parameter RPC call in `admin-provider-control` with a direct metadata-only `service_provider_bindings` upsert.
 - Regression coverage asserts the legacy RPC is absent, the expected metadata fields are persisted, and no secret/credential fields enter the metadata object.
 - After tests/build pass, redeploy the complete Edge Function bundle and verify the active version. Supabase environment secret presence and authenticated dummy Vault round-trip remain manual owner checks.
+
+## Central Vault portability follow-up
+- [ ] Configure SECRET_STORE_ADAPTER and backend-specific runtime settings through the authorized runtime configuration plane for each host.
+- [ ] Verify the deployed Worker runtime has the selected adapter settings and encryption key before enabling any provider credential.
+- [ ] Verify dispatch-email deployment and run the Admin one-message email test only after an email provider is configured and healthy.
+- [ ] Keep enabled=false, readiness_state=not_ready, Paystack disabled, and public create_live 503 until separately certified.

@@ -107,12 +107,16 @@ Deno.serve(async (req) => {
       let delivered = false, uncertain = false, lastError = "provider_unavailable";
       for (const config of providers) {
         await admin.from("email_delivery_attempts").update({provider_binding_id:config.id,provider_key:config.provider_key,updated_at:new Date().toISOString()}).eq("id",attemptIds[index]);
-        const apiBase = Deno.env.get("DEGAME_API_URL");
+        const apiBase = Deno.env.get("DEGAME_API_URL") ?? req.headers.get("x-degame-api-base") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL");
         const vaultServiceToken = Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN");
-        if (!apiBase || !vaultServiceToken || typeof config.base_url !== "string") continue;
+        const delegatedAdminAuthorization = req.headers.get("x-degame-admin-authorization");
+        if (!apiBase || (!vaultServiceToken && !delegatedAdminAuthorization) || typeof config.base_url !== "string") continue;
         const vaultResponse = await fetch(new URL("/api/admin/providers/vault", apiBase), {
           method: "POST",
-          headers: { "content-type": "application/json", "x-degame-vault-service-token": vaultServiceToken },
+          headers: {
+            "content-type": "application/json",
+            ...(delegatedAdminAuthorization ? { authorization: delegatedAdminAuthorization } : { "x-degame-vault-service-token": vaultServiceToken! }),
+          },
           body: JSON.stringify({ action: "resolve", capability: "email", providerKey: config.provider_key, secretKind: allowTestProviders ? "test" : "live" }),
         });
         const vaultResult = vaultResponse.ok ? await vaultResponse.json().catch(() => null) as { secret?: string } | null : null;
