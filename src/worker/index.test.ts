@@ -174,3 +174,21 @@ test("public event discovery uses the anon transaction and excludes private play
   assert.match(sql, /from public\.events/);
   assert.doesNotMatch(sql, /playback_manifest/i);
 });
+
+ 
+test("Central Vault service writes require the service token and stay capability/key scoped", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const vaultEnv: DeGameWorkerEnv = {
+    ...env, DEGAME_RUNTIME: "test", SECRET_STORE_ADAPTER: "memory", CENTRAL_VAULT_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", DEGAME_VAULT_SERVICE_TOKEN: "vault-service-token",
+  };
+  const body = { action: "service_save", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", actorId: "123e4567-e89b-42d3-a456-426614174000", secret: JSON.stringify({ access_token: "opaque" }) };
+  const unauthorized = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), vaultEnv);
+  assert.equal(unauthorized.status, 401);
+  const forbidden = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", { method: "POST", headers: { "content-type": "application/json", "x-degame-vault-service-token": "vault-service-token" }, body: JSON.stringify({ ...body, capability: "payments" }) }), vaultEnv);
+  assert.equal(forbidden.status, 400);
+  const mismatchedScope = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", { method: "POST", headers: { "content-type": "application/json", "x-degame-vault-service-token": "vault-service-token" }, body: JSON.stringify({ ...body, capability: "live_destination_relay" }) }), vaultEnv);
+  assert.equal(mismatchedScope.status, 400);
+  const accepted = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", { method: "POST", headers: { "content-type": "application/json", "x-degame-vault-service-token": "vault-service-token" }, body: JSON.stringify(body) }), vaultEnv);
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(await accepted.json(), { version: 1 });
+});
