@@ -1,5 +1,6 @@
 import { allowsTestPaymentProviders, providerMatchesRuntimeMode } from "../_shared/payment-provider-mode.js";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 const allowTestPaymentProviders = allowsTestPaymentProviders({
   runtimeEnvironment: Deno.env.get("DEGAME_RUNTIME_ENVIRONMENT") ?? null,
   allowTestProviders: Deno.env.get("DEGAME_ALLOW_TEST_PAYMENT_PROVIDERS") ?? null,
@@ -15,11 +16,11 @@ Deno.serve(async(req)=>{
  const url=Deno.env.get("SUPABASE_URL") ?? null,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!service)return json({error:"Payment methods are temporarily unavailable."},503);
  const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
- const [{data:catalog,error:catalogError},{data:runtime,error:runtimeError}]=await Promise.all([
+ const [{data:catalog,error:catalogError},runtime]=await Promise.all([
   admin.from("public_active_payment_providers").select("provider_key,display_name,supported_currencies,supported_regions,priority"),
-  admin.rpc("get_service_provider_runtime_config",{p_capability:"payments"}),
+  loadCentralVaultProviderConfigs(admin as never,"payments",{onlyEnabled:true,onlyHealthy:true,includeWebhookSecret:true}).catch(()=>null),
  ]);
- if(catalogError||runtimeError||!Array.isArray(catalog)||!Array.isArray(runtime))return json({error:"Payment methods are temporarily unavailable."},503);
+ if(catalogError||!Array.isArray(catalog)||!Array.isArray(runtime))return json({error:"Payment methods are temporarily unavailable."},503);
  const metadata=new Map(catalog.filter(isRecord).map(row=>[String(row.provider_key),row]));
  const methods=runtime.filter(isRecord).filter(provider=>
   providerMatchesRuntimeMode(provider.is_live,allowTestPaymentProviders)&&
