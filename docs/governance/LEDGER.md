@@ -3489,3 +3489,36 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - Added delegated Admin JWT credential resolution for internal email test dispatch for Admin-triggered test-email dispatch; no secret is surfaced.
 - Verification at this point: targeted Vault tests 9/9, app typecheck pass, targeted ESLint pass, production build exit 0. Cloudflare API and site Worker Builds succeeded for worker-source commit a1bef8ae (API version 3c5958d9-43af-48be-98e4-1319efb0e296; site version 934be363-a22f-4af2-b933-f93661345d0d). Supabase admin-provider-control active version 532; dispatch-email active version 429. The follow-up cleanup commit only changed Edge Function source, tests, and docs, so it did not require another Worker build.
 - No live DB DDL/migrations and no real Resend key/test email.
+
+
+## 2026-12-30 — Stage 3C ingest-key schema and durable revocation
+
+**Verified source SHA:** `4b9fa2b7f45c2ff007012e49d280e3d10cf43966` (before governance-only commits). All implementation commits were written directly to `main`, one file per commit, and used `[skip vercel]`; no branch or PR was created.
+
+### Commits
+- `a91f9b9b` — add staged `live_ingest_stream_keys` migration.
+- `8dcae840` — test the ingest-key persistence/schema contract.
+- `436b1f82` — add idempotent session/creator ingest-key revocation runner.
+- `7e38e650` — test session and creator key revocation paths.
+- `714a3d3b` — correct durable takedown step-result JSON typing.
+- `aa41205f` — wire ingest-key revocation into admin session takedown.
+- `6e81fb4a` — wire ingest-key revocation into creator suspension.
+- `4b9fa2b7` — assert both takedown paths use the real revocation runner.
+
+### Source changes
+- Migration: `supabase/migrations/20261230180002_live_ingest_stream_keys.sql`. Schema binds keys to `live_broadcast_sessions`, stores only unique lowercase SHA-256 hashes, includes session and active-key indexes, enables RLS, revokes all client/service defaults, then grants service_role only SELECT/INSERT/UPDATE. No anon/authenticated policies or grants.
+- Helper: `supabase/functions/_shared/live/stream-key-revocation.ts`. Session targets revoke active keys for that session; creator targets query all creator sessions then revoke active keys. The update filters `revoked_at IS NULL`, so retries are safe. Missing target and database errors fail closed.
+- Wiring: `admin-live-session-takedown` and `admin-creator-verification` now use the real `revokeIngest` runner. Other media operations (close room, stop relays, revoke playback, realtime broadcast) remain unavailable until private media runtime acceptance; durable takedown therefore remains partial/503 rather than falsely reporting completion.
+- `durable-takedown.ts` now types step result metadata compatibly with the generated JSON column type, preserving `completedAt`, `failedAt` and error details.
+
+### Verification evidence
+- T1 source read-back: GitHub blob SHA matched the expected content SHA for each of the six helper/test/Edge Function files after direct-main commits; migration and its schema-contract test were also read back.
+- T2/T4: `npx tsx --test tests/unit/central-vault.test.ts` — 11/11; `npx tsx --test tests/unit/native-ingest.stage3c.test.ts` — 7/7; `npx tsx --test supabase/functions/_shared/live/durable-takedown-wiring.test.ts supabase/functions/_shared/live/stream-key-revocation.test.ts` — 6/6.
+- Static checks: targeted ESLint PASS; `npm run typecheck` PASS; `npx --yes deno@latest check --no-lock supabase/functions/admin-live-session-takedown/index.ts supabase/functions/admin-creator-verification/index.ts` PASS; `git diff --check` PASS; worktree clean at the verified SHA.
+- PostgreSQL read-only check: `public.live_ingest_stream_keys` remains absent; the parent `live_broadcast_sessions` relation exists. No migration was applied, no migration history was modified, and no production DDL/DML was run. Local PostgreSQL/Docker validation was unavailable in this sandbox.
+- T5: no Edge Function deployment or live runtime execution was performed. No moderator/owner JWT was available for authenticated endpoint smoke tests. No Cloudflare deployment, provider activation, email send, payment or production mutation occurred.
+
+### Release disposition
+- Migration is staged, not applied. Deploying the Edge Function changes before the table exists would fail; wait for explicit production-DDL authorization and PostgreSQL validation.
+- Native media engine remains `enabled=false`, `readiness_state=not_ready`; public LIVE remains NO-GO and `create_live` remains 503. Paystack and Resend remain inactive.
+- Outstanding: private media-node close/relay/playback/broadcast runners, protocol interoperability, authenticated positive/negative endpoint tests, full Edge Function runtime certification and final live safety gate.
