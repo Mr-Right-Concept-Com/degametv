@@ -1218,3 +1218,14 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
   - Readiness: Vault API URL, Vault service token, SecretStoreAdapter type/configuration, encryption key.
   - Vault Self-Test: authenticated dummy save → resolve → revoke, plus unauthenticated 401 check.
   - Test Email: enabled only after a passing self-test; server repeats the self-test before dispatch.
+
+
+## Stage 3C ingest-key persistence and takedown wiring — 2026-12-30
+- Schema migration (staged, not applied): `supabase/migrations/20261230180002_live_ingest_stream_keys.sql`.
+- Ingest contracts, SHA-256 hashing, scoped grants and Supabase persistence adapter: `src/server/live/native-ingest.ts`.
+- Server-only idempotent revocation runner: `supabase/functions/_shared/live/stream-key-revocation.ts`.
+- Admin session takedown integration: `supabase/functions/admin-live-session-takedown/index.ts`.
+- Creator suspension integration: `supabase/functions/admin-creator-verification/index.ts`.
+- Durable step JSON typing and retry ledger: `supabase/functions/_shared/live/durable-takedown.ts`.
+- Coverage: `tests/unit/native-ingest.stage3c.test.ts`, `supabase/functions/_shared/live/stream-key-revocation.test.ts`, and `supabase/functions/_shared/live/durable-takedown-wiring.test.ts`.
+- Release boundary: canonical Supabase still has no `live_ingest_stream_keys` table because no DDL was applied. Do not deploy the dependent Edge Functions until the migration is separately authorized and applied. Other media-node takedown operations remain unavailable; Native live stays disabled/not_ready and public LIVE remains NO-GO.
