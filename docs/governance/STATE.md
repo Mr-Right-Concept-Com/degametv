@@ -3091,3 +3091,5 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - The upsert contains operational metadata only: capability/provider identity, enabled/live state, base URL, endpoints, sanitized settings, priority, updater/timestamps, removal state and health metadata. It deliberately omits every credential, webhook-secret and secret-reference column.
 - Provider credentials/webhook secrets continue to be written only to DeGame Central Vault before metadata persistence. Audit events contain metadata only.
 - No live DB DDL/migrations were applied. Existing live schema already has the required table, unique key and `priority` column.
+
+- Verification on 2026-12-30: Central Vault suite 5/5 PASS; TypeScript, targeted ESLint, `git diff --check`, and logged production build all PASS (`/tmp/degame-build.exit` = `EXIT=0`). Complete `admin-provider-control` bundle deployed; active version 529 and SHA `7653985ae2c6fde66db999ebd0b88283346411a35a1ed32779c153f0ff054dcc` verified to contain the metadata-only upsert and no legacy RPC call. Remaining owner checks: Supabase Edge Function secret presence and authenticated dummy Vault round-trip.

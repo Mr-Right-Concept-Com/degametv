@@ -1210,3 +1210,5 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 ## Provider credential boundary
 - Admin provider configuration: `supabase/functions/admin-provider-control/index.ts`. Secrets are sent to DeGame Central Vault; operational provider metadata is upserted directly into `public.service_provider_bindings`. The legacy credential-taking provider configuration RPC is not used.
 - Regression coverage: `tests/unit/central-vault.test.ts`.
+
+- Current deployed `admin-provider-control` version: 529 (verified 2026-12-30); authenticated Vault round-trip and Edge Function secret-presence checks remain owner actions.

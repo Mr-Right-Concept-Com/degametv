@@ -722,10 +722,11 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 ## Queue — Central Vault finalization (2026-12-30)
 - [x] Remove provider credentials and webhook secrets from legacy Supabase RPC arguments; sanitize settings metadata.
 - [x] Add regression assertion for zero secret-bearing RPC arguments.
-- [ ] Verify test/build and deploy updated Edge Function.
+- [x] Verify Central Vault tests (5/5), TypeScript, targeted ESLint, `git diff --check`, and logged production build (`EXIT=0`).
+- [x] Deploy complete `admin-provider-control` Edge Function bundle; active version 529 verified with metadata-only upsert and no legacy RPC call.
 - [ ] Confirm Supabase Edge Function environment contains DEGAME_API_URL and DEGAME_VAULT_SERVICE_TOKEN (presence only).
-- [ ] Complete authenticated dummy save/resolve/delete and unauthenticated rejection tests.
-- [ ] Resolve Cloudflare site build dependency-install failure and confirm new site deployment.
+- [ ] Complete authenticated dummy save/resolve/delete with owner super-admin JWT; unauthenticated request previously returned HTTP 401.
+- [x] Cloudflare `degame-api` and `degame-site` were already successfully deployed at the previous application commit; this change is Supabase Edge Function/test/docs only and does not alter Worker bundles.
 - Production Resend key entry remains blocked until all checks pass.
 
 ## Verification follow-up — metadata-only provider persistence

@@ -3478,3 +3478,5 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - Replaced `caller.rpc("admin_configure_service_provider_modes_with_priority", ...)` with service-role `service_provider_bindings.upsert` using only non-secret provider metadata.
 - Preserved Central Vault as the sole credential/webhook-secret store. Added metadata-only `provider.configured` audit event.
 - No schema changes, live migrations, provider activation, email sending or public LIVE gate changes.
+
+- Verification/deployment result: tests 5/5, typecheck, targeted ESLint, diff check and production build (`EXIT=0`) passed. `admin-provider-control` active Edge Function version 529 verified (SHA `7653985ae2c6fde66db999ebd0b88283346411a35a1ed32779c153f0ff054dcc`; complete 10-file bundle). No live DDL/migrations or Cloudflare Worker source changes.
