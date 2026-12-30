@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { sendPush } from "../_shared/providers/push.ts";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-internal-worker-token","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -41,8 +42,8 @@ Deno.serve(async(req:Request)=>{
  if(claimError)return json(503,{error:"Push delivery queue could not be claimed."});
  if(!items?.length)return json(200,{success:true,claimed:0,sent:0,failed:0,skipped:0});
 
- const {data:providerRows,error:providerError}=await admin.rpc("get_service_provider_routing_config" as never,{p_capability:"push"} as never) as unknown as {data:ServiceProviderRuntimeConfig[]|null;error:unknown};
- const routedProviders=!providerError&&Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"push",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
+ const providerRows=await loadCentralVaultProviderConfigs(admin as never,"push").catch(()=>null);
+ const routedProviders=Array.isArray(providerRows)?resolveServiceProviderCandidates(providerRows,{capability:"push",mode:allowTestProviders?"test":"live",requireHealth:true}):[];
  const providers=routedProviders.filter(isProvider);
  let sent=0,failed=0,skipped=0;
  for(const item of items){
@@ -62,7 +63,7 @@ Deno.serve(async(req:Request)=>{
    await admin.from("push_delivery_outbox").update({status:"cancelled",last_error:"no_active_push_devices",updated_at:new Date().toISOString()}).eq("id",item.id);
    skipped++;continue;
   }
-  if(providerError||!providers.length){
+  if(!providers.length){
    const attempts=Number(item.attempts)||1;
    await admin.from("push_delivery_outbox").update({status:attempts>=8?"dead_letter":"retry_wait",available_at:retryAt(attempts),last_error:"push_provider_not_configured",updated_at:new Date().toISOString()}).eq("id",item.id);
    failed++;continue;
