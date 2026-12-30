@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { runDurableTakedown, type TakedownRunners } from "../_shared/live/durable-takedown.ts";
+import { createIngestRevocationRunner, type IngestRevocationDatabase } from "../_shared/live/stream-key-revocation.ts";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const Body=z.object({sessionId:z.string().uuid(),reason:z.string().trim().min(3).max(2000),idempotencyKey:z.string().trim().min(12).max(180)}).strict();
@@ -20,7 +21,8 @@ Deno.serve(async req=>{
  const {data:session,error:sessionError}=await (db as any).from("live_broadcast_sessions").select("id,creator_id").eq("id",parsed.data.sessionId).maybeSingle();
  if(sessionError||!session)return json(404,{error:"Live session not found."});
  const unavailable=async()=>{throw new Error("Native media runtime is not ready; operation remains pending for retry.");};
- const runners:TakedownRunners={closeRoom:unavailable,revokeIngest:unavailable,stopRelays:unavailable,revokePlayback:unavailable,realtimeBroadcast:unavailable,auditLog:async({id,sessionId,creatorId,reason})=>{const {error}=await db.from("audit_logs").insert({user_id:user.id,action:"live.emergency_takedown",entity_type:"live_emergency_takedown",entity_id:id,details:{session_id:sessionId,creator_id:creatorId,reason}});if(error)throw new Error("Takedown audit append failed.");}};
+ const revokeIngest=createIngestRevocationRunner(db as unknown as IngestRevocationDatabase);
+ const runners:TakedownRunners={closeRoom:unavailable,revokeIngest,stopRelays:unavailable,revokePlayback:unavailable,realtimeBroadcast:unavailable,auditLog:async({id,sessionId,creatorId,reason})=>{const {error}=await db.from("audit_logs").insert({user_id:user.id,action:"live.emergency_takedown",entity_type:"live_emergency_takedown",entity_id:id,details:{session_id:sessionId,creator_id:creatorId,reason}});if(error)throw new Error("Takedown audit append failed.");}};
  try {const result=await runDurableTakedown(db,{idempotencyKey:parsed.data.idempotencyKey,sessionId:session.id,creatorId:session.creator_id,triggerSource:"session_takedown",reason:parsed.data.reason,runners});return json(result.state==="completed"?200:503,{success:result.state==="completed",...result});}
  catch(error){return json(503,{error:error instanceof Error?error.message:"Durable takedown failed."});}
 });
