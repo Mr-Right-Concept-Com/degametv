@@ -707,7 +707,8 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - [x] Add rotatable stream-key generation, SHA-256-at-rest persistence adapter, verification and revocation orchestration.
 - [x] Bind stream-key revocation to the existing `runDurableTakedown` workflow.
 - [x] Resolve endpoint URLs from runtime configuration / active origin and preserve disabled/not-ready guard.
-- [ ] Design and review `live_ingest_stream_keys` schema, indexes, RLS and policies; do not apply until separately authorized.
+- [x] Design and review `live_ingest_stream_keys` schema, indexes, RLS and grants; migration `20261230180002_live_ingest_stream_keys.sql` is staged and covered by a static contract test. The canonical database remains unchanged.
+- [ ] Apply the staged migration only after explicit production-DDL authorization and independent PostgreSQL validation; confirm RLS/grants by live read-back before deploying any function that uses the table.
 - [ ] Implement and deploy media-node EdDSA verification, replay protection, ingest protocol handshakes and actual relay lifecycle.
 - [ ] Verify Browser WebRTC, WHIP and RTMP/RTMPS against real private media infrastructure; add interoperability and revocation integration tests.
 - [ ] Complete Edge Function Deno checks, live Auth certification and final safety-gate review before any readiness transition.
@@ -739,3 +740,13 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - [ ] Verify the deployed Worker runtime has the selected adapter settings and encryption key before enabling any provider credential.
 - [ ] Verify dispatch-email deployment and run the Admin one-message email test only after an email provider is configured and healthy.
 - [ ] Keep enabled=false, readiness_state=not_ready, Paystack disabled, and public create_live 503 until separately certified.
+
+
+## Implementation update — 2026-12-30 (degame-main-workspace)
+- Main is at `4b9fa2b7f45c2ff007012e49d280e3d10cf43966`; all writes were committed directly to `main`, one file per commit, with `[skip vercel]`. No Vercel deployment was created.
+- Stage 3C schema design is now staged in `supabase/migrations/20261230180002_live_ingest_stream_keys.sql`: session-bound keys, unique lowercase SHA-256 hashes, session/active-key indexes, RLS enabled, no anon/authenticated grants or policies, and minimal service_role select/insert/update. The canonical Supabase read-only check confirmed the table is still absent; the migration was not applied.
+- Durable takedown now has a real `revokeIngest` runner. Session takedown revokes active keys for that session; creator suspension finds the creator's sessions and revokes their active keys. The update is idempotent (`revoked_at IS NULL`) and database failures fail the durable step closed. Room close, relay stop, playback revoke and realtime broadcast remain unavailable until private media runtime acceptance.
+- Fixed the durable takedown `step_results` JSON typing exposed by Deno checking.
+- Verification at exact main SHA: Central Vault 11/11, Native Ingest Stage 3C 7/7, durable takedown wiring/revocation 6/6; targeted ESLint PASS; root TypeScript PASS; Deno check PASS for `admin-live-session-takedown` and `admin-creator-verification`; `git diff --check` PASS; worktree clean.
+- Still OPEN: apply/validate the migration after authorization; deploy the updated Edge Functions only after the table exists; authenticated positive/negative endpoint tests; private media-node close/relay/playback/broadcast operations and protocol interoperability; owner JWT/Vault runtime checks. No production DDL, Edge Function deployment, Cloudflare deployment, Resend activation or payment enablement occurred.
+- Release boundary unchanged: `enabled=false`, `readiness_state=not_ready`, Paystack disabled, public LIVE NO-GO, and public `create_live` remains 503.
