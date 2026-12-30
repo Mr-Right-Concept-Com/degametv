@@ -126,11 +126,13 @@ Deno.serve(async req => {
     const providerKey = "diagnostics";
     const secret = `degame-vault-self-test-${crypto.randomUUID()}`;
     let saved = false;
+    let cleanupNeeded = false;
     let resolved = false;
     let deleted = false;
     let unauthenticatedStatus = 0;
     let error = "";
     try {
+      cleanupNeeded = true;
       const save = await centralVaultRequest(req, { action: "save", capability, providerKey, secretKind: "test", secret });
       if (!save.ok) throw new Error(`save_failed_${save.status}`);
       saved = true;
@@ -140,8 +142,9 @@ Deno.serve(async req => {
     } catch (cause) {
       error = cause instanceof Error ? cause.message : "vault_self_test_failed";
     } finally {
-      if (saved) {
-        const remove = await centralVaultRequest(req, { action: "delete", capability, providerKey, secretKind: "test" });
+      if (cleanupNeeded) {
+        let remove = await centralVaultRequest(req, { action: "delete", capability, providerKey, secretKind: "test" });
+        if (!remove.ok) remove = await centralVaultRequest(req, { action: "delete", capability, providerKey, secretKind: "test" });
         deleted = remove.ok;
         if (!remove.ok && !error) error = `delete_failed_${remove.status}`;
       }

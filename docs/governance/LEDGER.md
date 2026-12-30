@@ -3485,6 +3485,7 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - Implemented SecretStoreAdapter runtime factory (cloudflare_kv, http_vault, memory).
 - Added authenticated Worker diagnostics and Vault revoke action used by dummy self-test cleanup.
 - Added Admin readiness indicators, save/resolve/delete self-test with unauthenticated 401 check, and gated one-message test-email action.
+- Hardened dummy cleanup: mark cleanup required before the save attempt and retry deletion once if the first cleanup request fails.
 - Added delegated Admin JWT credential resolution for internal email test dispatch for Admin-triggered test-email dispatch; no secret is surfaced.
 - Verification at this point: targeted Vault tests 8/8, app typecheck pass, targeted ESLint pass, production build exit 0. Deployment and final expanded test verification pending.
 - No live DB DDL/migrations and no real Resend key/test email.

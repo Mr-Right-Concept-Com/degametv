@@ -131,6 +131,8 @@ describe("runtime SecretStoreAdapter registry", () => {
     expect(source).toContain('action: z.literal("vault_self_test")');
     expect(source).toContain('action: z.literal("send_test_email")');
     expect(source).toContain('saved && resolved && deleted && unauthenticatedStatus === 401');
+    expect(source).toContain('cleanupNeeded = true;');
+    expect(source).toContain('if (cleanupNeeded) {');
     expect(source).toContain('if (!passed) return json({ success: false, stage: "vault_self_test"');
     expect(source).toContain('"x-degame-admin-authorization"');
     expect(source).not.toMatch(/workers\.dev|degame\.tv|degametv\.com/i);
