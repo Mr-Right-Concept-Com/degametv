@@ -205,7 +205,7 @@ Deno.serve(async req => {
     if (!data) return json({ error: "Provider binding not found." }, 404);
     return json({ ok: true, action: p.action, provider: data });
   }
-  if (p.action !== "list" && p.capability === "live_relay" && (p.action === "remove" || p.action === "disable" || p.action === "drain" || (p.action === "configure" && (!p.enabled || !p.live)))) {
+  if (p.capability === "live_relay" && (p.action === "remove" || (p.action === "configure" && (!p.enabled || !p.live)))) {
     const active = await admin.from("live_destination_session_targets").select("id", { count: "exact", head: true })
       .eq("relay_provider_key", p.providerKey).not("relay_id", "is", null);
     if (active.error) return json({ error: "Could not verify active relay usage; provider change is blocked." }, 503);
@@ -326,7 +326,7 @@ Deno.serve(async req => {
       });
       if(!result.healthy&&p.capability==="email"&&p.providerKey==="resend"&&result.status===401&&result.diagnosticCode==="restricted_api_key"){
         await admin.from("service_provider_bindings").update({health_status:"unknown",health_checked_at:new Date().toISOString(),health_error:"Resend send-only key scope confirmed; run an admin test send to verify delivery."}).eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null);
-        return json(200,{success:true,provider:p.providerKey,capability:p.capability,mode,warning:"Resend confirmed a sending-only API key. Domain-read health checks are intentionally restricted; use Admin test-send to verify actual delivery."});
+        return json({success:true,provider:p.providerKey,capability:p.capability,mode,warning:"Resend confirmed a sending-only API key. Domain-read health checks are intentionally restricted; use Admin test-send to verify actual delivery."},200);
       }
       if(!result.healthy){
         const diagnostic=result.diagnostic?healthDiagnostic(result.status)+" "+result.diagnostic:healthDiagnostic(result.status);
@@ -475,6 +475,7 @@ Deno.serve(async req => {
     if(removeError)return json({error:"Provider removal was rejected."},400);
     return json({success:true,result:{removed:true,removedAt}});
   }
+  if (p.action !== "configure") return json({ error: "Unsupported provider control action." }, 400);
   // Provider credentials and webhook secrets exist only in DeGame Central Vault.
   // Persist operational metadata directly; never call the legacy credential-taking RPC.
   const configuredAt = new Date().toISOString();
