@@ -1239,3 +1239,10 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 - Migrated runtime consumers: `platform-ai`, `ai-concierge`, `email-admin-management`, `test-email-provider`, `process-payment`, `process-live-payment`, `personal-wallet-topup`, `list-payment-methods`, `convert-currency`, `dispatch-push-notifications`, `run-identity-provider`, `run-business-provider`, `media-provider-control`, `media-ingest-control`, `media-ingest-worker`, `get-playback-url`, `authorize-live-playback`, `live-stream-webhook`, `domain-control`, and `provider-webhook`.
 - Release gate: source/static checks pass, but runtime env configuration and authenticated Vault self-test are not yet certified. No Edge Function or Cloudflare deployment occurred.
 - Exception: `live-destination-oauth` remains blocked because its staged migration and Edge Function still use Supabase Vault for PKCE, OAuth connection tokens, relay credentials, and ingest URL/stream-key secrets. The canonical database does not have its tables/functions and the migration is not applied. Do not deploy until redesigned around Central Vault.
+
+## Central Vault server-side secret mutation path — 2026-12-30
+
+- Worker service-token route: src/worker/index.ts, /api/admin/providers/vault actions service_save and service_delete.
+- Deno service client: supabase/functions/_shared/central-vault.ts exports saveCentralVaultSecret and revokeCentralVaultSecret.
+- Unit coverage: src/worker/index.test.ts and supabase/functions/_shared/central-vault.test.ts.
+- Supported scoped namespaces: live_destination_oauth state_/connection_; live_destination_relay relay_; live_destination_session target_. These actions are groundwork and are not yet wired into live-destination-oauth.
