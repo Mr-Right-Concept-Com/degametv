@@ -4,6 +4,7 @@ import { getFxQuote } from "../_shared/providers/fx.ts";
 import { ProviderAdapterError } from "../_shared/providers/runtime.ts";
 import { resolveServiceProviderCandidates, type ServiceProviderRuntimeConfig } from "../_shared/service-provider-fabric.ts";
 import { allowsTestPaymentProviders } from "../_shared/payment-provider-mode.js";
+import { loadCentralVaultProviderConfigs } from "../_shared/service-provider-runtime.ts";
 
 
 const cors = {
@@ -107,17 +108,15 @@ Deno.serve(async (req) => {
     const cache: "hit" | "miss" = cached ? "hit" : "miss";
 
     if (!cached) {
-      const { data: runtimeRows, error: runtimeError } = await db.rpc("get_service_provider_routing_config" as never, {
-        p_capability: "fx_rates",
-      } as never) as unknown as { data: ServiceProviderRuntimeConfig[] | null; error: unknown };
-      if (runtimeError) return respond({ error: "Vault-backed FX provider configuration is unavailable.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
-      const routedProviders = Array.isArray(runtimeRows) ? resolveServiceProviderCandidates(runtimeRows, {
+      const runtimeRows = await loadCentralVaultProviderConfigs(db as never, "fx_rates").catch(() => null);
+      if (!runtimeRows) return respond({ error: "DeGame Central Vault FX provider configuration is unavailable.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
+      const routedProviders = resolveServiceProviderCandidates(runtimeRows, {
         capability: "fx_rates",
         mode: allowTestProviders ? "test" : "live",
         region: countryCode,
         currency: to,
         requireHealth: true,
-      }) : [];
+      });
       if (!routedProviders.length) {
         return respond({ error: "No healthy, configured FX provider is available for this region and currency.", code: "PROVIDER_NOT_CONFIGURED" }, 503);
       }
@@ -145,7 +144,7 @@ Deno.serve(async (req) => {
           break;
         } catch (error) {
           const code = error instanceof ProviderAdapterError ? error.code : "PROVIDER_UNAVAILABLE";
-          failures.push(row.provider_key + ": " + code);
+          failures.push(config.provider_key + ": " + code);
         }
       }
       if (!rate || !provider) {
