@@ -157,7 +157,24 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
             return json({ error: "SecretStoreAdapter initialization failed." }, 503);
           }
           const vault = createCentralVault(store, createVaultCrypto(env.CENTRAL_VAULT_KEY!));
-          if ((action === "resolve" || action === "diagnostics") && env.DEGAME_VAULT_SERVICE_TOKEN && request.headers.get("x-degame-vault-service-token") === env.DEGAME_VAULT_SERVICE_TOKEN) {
+          const hasVaultServiceToken = Boolean(env.DEGAME_VAULT_SERVICE_TOKEN && request.headers.get("x-degame-vault-service-token") === env.DEGAME_VAULT_SERVICE_TOKEN);
+          if (action === "service_save" || action === "service_delete") {
+            if (!hasVaultServiceToken) return json({ error: "Authentication required" }, 401);
+            const actorId = typeof payload.actorId === "string" ? payload.actorId : "";
+            const scopedKey = (capability === "live_destination_oauth" && /^(state|connection)_[a-z0-9_-]{8,58}$/.test(providerKey))
+              || (capability === "live_destination_relay" && /^relay_[a-z0-9_-]{8,58}$/.test(providerKey))
+              || (capability === "live_destination_session" && /^target_[a-z0-9_-]{8,58}$/.test(providerKey));
+            if (!scopedKey || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(actorId) || secretKind !== "live") {
+              return json({ error: "Invalid scoped Vault service operation" }, 400);
+            }
+            const actor = { id: actorId, role: "super_admin" };
+            if (action === "service_save" && typeof payload.secret === "string" && payload.secret.length > 0 && payload.secret.length <= 65536) {
+              return json(await vault.save(actor, { capability, providerKey, secretKind, secret: payload.secret }));
+            }
+            if (action === "service_delete") return json(await vault.revoke(actor, { capability, providerKey, secretKind }));
+            return json({ error: "Invalid scoped Vault service operation" }, 400);
+          }
+          if ((action === "resolve" || action === "diagnostics") && hasVaultServiceToken) {
             if (action === "diagnostics") return json({
               apiUrl: env.DEGAME_API_URL ? "PRESENT" : "MISSING",
               vaultServiceToken: env.DEGAME_VAULT_SERVICE_TOKEN ? "PRESENT" : "MISSING",
