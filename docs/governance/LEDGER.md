@@ -3487,5 +3487,5 @@ Committed directly to main: `3356941d` removes test/live credential and webhook-
 - Added Admin readiness indicators, save/resolve/delete self-test with unauthenticated 401 check, and gated one-message test-email action.
 - Hardened dummy cleanup: mark cleanup required before the save attempt and retry deletion once if the first cleanup request fails.
 - Added delegated Admin JWT credential resolution for internal email test dispatch for Admin-triggered test-email dispatch; no secret is surfaced.
-- Verification at this point: targeted Vault tests 8/8, app typecheck pass, targeted ESLint pass, production build exit 0. Deployment and final expanded test verification pending.
+- Verification at this point: targeted Vault tests 9/9, app typecheck pass, targeted ESLint pass, production build exit 0. Cloudflare API and site Worker Builds succeeded for worker-source commit a1bef8ae (API version 3c5958d9-43af-48be-98e4-1319efb0e296; site version 934be363-a22f-4af2-b933-f93661345d0d). Supabase admin-provider-control active version 532; dispatch-email active version 429. The follow-up cleanup commit only changed Edge Function source, tests, and docs, so it did not require another Worker build.
 - No live DB DDL/migrations and no real Resend key/test email.
