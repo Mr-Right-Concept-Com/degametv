@@ -29,7 +29,9 @@ export async function runDurableTakedown(db: Db, input: {
     row = existing.data;
     if (row.session_id !== (input.sessionId ?? null) || row.creator_id !== (input.creatorId ?? null) || row.reason !== input.reason) throw new Error("Takedown idempotency key is already bound to a different target or reason.");
   }
-  const results = (row.step_results ?? {}) as Record<string, { state?: string }>;
+  type TakedownStepResult = { state?: string; [key: string]: unknown };
+  const results = (row.step_results ?? {}) as Record<string, TakedownStepResult>;
+  const stepResults = results as unknown as Database["public"]["Tables"]["live_emergency_takedowns"]["Row"]["step_results"];
   const failures: string[] = [];
   const attemptRead = await db.from("live_emergency_takedowns").select("attempts").eq("id", row.id).single();
   if (attemptRead.error || !attemptRead.data) throw new Error("Unable to read durable takedown attempt count.");
@@ -45,12 +47,12 @@ export async function runDurableTakedown(db: Db, input: {
       results[step] = { state: "failed", error: message, failedAt: new Date().toISOString() };
       failures.push(`${step}: ${message}`);
     }
-    const update = await db.from("live_emergency_takedowns").update({ step_results: results, updated_at: new Date().toISOString(), last_error: failures.at(-1) ?? null }).eq("id", row.id);
+    const update = await db.from("live_emergency_takedowns").update({ step_results: stepResults, updated_at: new Date().toISOString(), last_error: failures.at(-1) ?? null }).eq("id", row.id);
     if (update.error) { failures.push(`${step}: failed to persist step result; later steps were not attempted`); break; }
   }
   const complete = TAKEDOWN_STEP_NAMES.every((step) => results[step]?.state === "completed");
   const finalState = complete ? "completed" : "partial";
-  const finalUpdate = await db.from("live_emergency_takedowns").update({ state: finalState, step_results: results, last_error: failures.join("; ") || null, completed_at: complete ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq("id", row.id);
+  const finalUpdate = await db.from("live_emergency_takedowns").update({ state: finalState, step_results: stepResults, last_error: failures.join("; ") || null, completed_at: complete ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq("id", row.id);
   if (finalUpdate.error) throw new Error("Unable to finalize durable takedown state.");
   return { id: row.id, state: finalState, failures };
 }
