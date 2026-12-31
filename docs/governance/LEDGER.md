@@ -3625,3 +3625,11 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Added cross-links to CONTROL_INDEX, STATE and ROADMAP. The NAV_MAP was intentionally not changed because no new route/API/schema/provider/runtime topology was verified.
 - GitHub main commits: blueprint `e889d059da471ce92e99f513e076f5a6133c9e0d`; control overlay `ff44f98e2d6032f0c26b2e047209c864fcb86c5c`; queue addendum `79633ea98a11971955062118906a8f1848f3fd72`.
 - Status: documentation and scope reconciliation only. No product source code, schema, migration, provider, secret, payment, deployment or runtime was changed or certified. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.
+
+
+## 2026-12-31 — Master control cross-link completion
+
+- Cross-linked the Twitch × Kick blueprint from `docs/product/MASTER_PRODUCT_SPEC.md` (commit `cfe7ecd81cfccd394bf6ad452675e92c94159e4d`), `docs/product/COMPETITOR_BENCHMARK.md` (commit `40275f257f522c4eeb1c5cc3e20da63d83989c18`) and `docs/MASTER_PROMPT.md` (commit `70691f61d88077c9339501d445244427b61423c3`).
+- Finalized overlay cross-reference (commit `e5fcb6f40e7e6af5f761f4a0234bf1c5787db3d6`).
+- Read back all ten changed/new control files from `main`; all expected blueprint/PRP-17 references are present. The final write in this pass is the overlay commit above; later state/ledger writes will advance main again.
+- No source implementation or runtime verification was performed.
