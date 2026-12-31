@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  hasPlatformAdminRole,
+  toCreatorAccountSummary,
+  toStudioApplicationSummary,
+} from "./admin-studio-management.ts";
+
+test("creator account listing accepts only platform administrator roles", () => {
+  assert.equal(hasPlatformAdminRole([{ role: "super_admin" }]), true);
+  assert.equal(hasPlatformAdminRole([{ role: "platform_admin" }]), true);
+  assert.equal(hasPlatformAdminRole([{ role: "moderator" }]), false);
+  assert.equal(hasPlatformAdminRole([{ role: "creator" }, { role: "viewer" }]), false);
+  assert.equal(hasPlatformAdminRole([]), false);
+});
+
+test("creator summaries expose only management fields and derived business evidence", () => {
+  const result = toCreatorAccountSummary({
+    id: "account-1", user_id: "user-1", tier: "business", status: "approved",
+    verification_status: "APPROVED", entity_type: "business", company_name: "Example Studio",
+    rights_declared: true, cac_doc_path: "private/user-1/cac.pdf", instant_live_enabled: false,
+    created_at: "2026-12-31T00:00:00.000Z",
+  });
+  assert.equal(result.business_evidence_complete, true);
+  assert.equal("cac_doc_path" in result, false);
+  assert.deepEqual(Object.keys(result).sort(), [
+    "business_evidence_complete", "company_name", "created_at", "entity_type", "id",
+    "instant_live_enabled", "rights_declared", "status", "tier", "user_id", "verification_status",
+  ].sort());
+});
+
+test("Studio application summaries return temporary document URLs, never storage paths or full payout/tax secrets", () => {
+  const result = toStudioApplicationSummary({
+    id: "account-2", user_id: "user-2", tier: "business", company_name: "Example Studio",
+    cac_number: "RC12345", tax_identifier_suffix: "6789", payout_bank_suffix: "4321",
+    payout_account_name: "Example Studio Ltd", base_currency: "NGN", bank_name: "Example Bank",
+    cac_doc_path: "private/user-2/cac.pdf", rights_declared: true, seats: 5,
+    status: "pending", created_at: "2026-12-31T00:00:00.000Z", review_notes: null,
+  }, { full_name: "Example Owner", email: "owner@example.test" }, "https://storage.example/signed-cac");
+  assert.equal(result.cac_document_url, "https://storage.example/signed-cac");
+  assert.equal(result.cac_document_available, true);
+  assert.equal("cac_doc_path" in result, false);
+  assert.equal("bank_account_number" in result, false);
+  assert.equal("tax_id" in result, false);
+  assert.equal(result.payout_bank_suffix, "4321");
+});
