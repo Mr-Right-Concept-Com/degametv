@@ -245,3 +245,84 @@ Competitor mechanics are inspiration, not copied intellectual property, names, v
 A capability is complete only when its actual user journey is implemented across UI, API, domain service, persistence, server authorization, provider adapters, jobs/events, notifications, observability and supported clients; positive and negative tests pass; real runtime evidence exists; data/finance reconcile; docs and navigation map reflect verified reality; and ADR-017 T1–T5 + PostgreSQL evidence is recorded at the exact commit. A screen, source assertion, mock, build pass, CI badge or documentation entry alone is not completion.
 
 **No feature may be marked complete because it is described here. No launch or deployment is authorised by this document.**
+
+
+## 9. Research recheck — detailed parity items and previously easy-to-miss requirements (2026-12-31)
+
+This section is a second-pass reconciliation against the founder's complete Twitch × Kick research submission. It is intentionally additive to Sections 1–8. The capability contract below is mandatory even where a feature is currently absent from the first-pass summary or is only partially represented in an existing DeGame domain. PRP-17A must map every row to the canonical implementation owner and assign REAL / PARTIAL / BLOCKED / NOT-CERTIFIED / VERIFIED; no row is implicitly complete.
+
+### 9.1 Viewer discovery, channel and watch experience
+- Discovery shelves and modes: personalised live recommendations; trending/popular live; category/game/topic browse; language and regional filters; emerging/new creators; followed creators; recommended creators; clips/highlights; upcoming broadcasts, premieres and events; recently active creators; cross-format search over creators, Pages, categories, live sessions, VODs, clips, events and releases.
+- Viewer controls: hide/not-interested, block, mute, report, content preferences, language preferences, watch history, continue watching, favourites/saved content, followed channels, upcoming schedule and notification preferences. Recommendation signals must be explainable at a policy level, privacy-minimised and controllable; hidden/blocked content must be excluded.
+- Channel/Page: creator identity, avatar, banner/offline artwork, live/offline state, player, chat, title/category/tags/language/content labels, viewer information, follow, membership/subscribe, support/gift/tip, About/bio, panels, social links, schedule, trailer/featured content, VODs, clips, highlights, stories/updates, events, community, memberships and creator offerings/store. Support creator-managed section ordering, drag/drop, preview, responsive rendering and safe publish/revert using the existing Page/CMS/Media Library systems.
+- Player: adaptive quality where supported, quality selection, captions where available, playback error/retry/reconnect, low-bandwidth behavior, theatre/fullscreen, picture-in-picture where supported, chat visibility/collapse, playback access-state changes, age/content gates, replay availability and clear entitlement denial. Do not claim a feature on a client that cannot support it.
+
+### 9.2 Live preparation, operations and creator control
+- Preflight: title, description, category, tags, language, content/audience classification, thumbnail/cover, schedule, access mode, monetisation policy, chat policy, moderators, collaborators, notification settings, recording/VOD policy and stream health test.
+- Ingest and broadcast: encoder/RTMP and supported mobile capture, stream key lifecycle, ingest endpoint resolution via provider fabric, preview, start/stop, session identity, bitrate/resolution/frame-rate configuration where provider/device supports it, stream health, reconnect, dropped-frame/latency indicators, broadcast alerts, recording state and incident recovery.
+- Live Control Room: player preview, stream status, stream metadata, chat, activity/event feed, viewer/concurrency metrics, moderation queue/actions, quick actions, alerts, polls, predictions, points/rewards, raids/handoffs, guest controls, collaboration state, monetisation activity, access-mode control, recording state and post-stream actions. Searchable settings and configurable workspace layout are required where feasible.
+- Creator mobile mode must be a real creator surface, not merely viewer mode: start/end stream, configure metadata, preview, camera switch, screen share where supported, interact with chat, moderate, view audience/health, receive alerts, recover from network interruption and create post-stream recap. If a mobile OS/provider capability is unsupported, show an explicit capability boundary and supported alternative rather than a dead control.
+
+### 9.3 Community, social mechanics and recognition
+- Chat: realtime messages, usernames, badges, emotes, mentions, replies/thread context where supported, pinned messages, message deletion, timeout, ban, moderator roles, chat history/activity, slow mode, followers-only, members-only/subscribers-only, emote-only, account-age restrictions, blocked terms, spam controls and channel/platform reporting.
+- Automated moderation: configurable risk categories and thresholds; hold-for-review queue; spam/bot/raid-abuse detection; custom banned words; suspicious-account signals; escalation to platform safety; moderator action logs; appeals and false-positive review. Human moderators retain accountable control; automated decisions must be observable and reversible where safe.
+- Points and rewards: non-cash, non-transferable channel loyalty points earned through eligible viewing/participation actions; creator-defined reward catalogue, redemption request/fulfilment, cooldown/limits, queue, cancellation/expiry and audit. Points must never be represented as wallet funds or cash-equivalent balances.
+- Polls and predictions: creator/moderator creation, options, duration, eligibility, close/resolve/cancel, viewer participation, results and audit. Predictions use only non-cash loyalty points unless a separately approved legal/compliance design explicitly authorises otherwise; no wagering/gambling implication.
+- Community events: collective milestones/support events inspired by Hype Train; threshold, timed window, progress, contribution eligibility, levels/rewards, anti-abuse, event history and clear non-coercive UX. Never copy competitor names/trade dress.
+- Recognition: follower/member/founding-member/VIP/OG/moderator/top-supporter/event-attendee/verified-creator/community-champion/achievement distinctions; eligibility, grant/revoke, expiry and display policy. Badges must not imply verification or paid status unless the underlying status is true.
+- Social transfer: raids/community handoffs with creator confirmation, destination validation, viewer consent/notice, rate limits, anti-harassment controls and attributable analytics.
+
+### 9.4 Collaboration and multi-creator broadcasting
+- Guest invitations, consent, join/leave, host controls, scoped guest permissions, audio/video layout, device checks, moderation and disconnect recovery.
+- Shared chat/community mode across participating creators with clear identity/source attribution, per-channel moderation authority, blocked-user propagation policy and separation of private channel data.
+- Multi-creator broadcast layouts, participant ordering, event-host controls, invitations/links, participant roles, announcements, calls to action, shared audience experience and cross-channel clip attribution.
+- Multiview is device/capability adaptive. Do not hard-code competitor limits (for example, a fixed number of simultaneous streams); define DeGame's tested limits per client, bandwidth and device class, and degrade gracefully.
+- Collaboration, raids and shared audience features must not bypass ticket/membership entitlements, privacy, creator ownership, content rights or moderation.
+
+### 9.5 Monetisation and creator economics
+- Canonical earning catalogue: recurring memberships/subscriptions and tiers; gift memberships; interactive gifts; tips; paid live access; ticketed events; premium VOD/content; ads; sponsorships/campaigns; bounties/challenges; commerce/products/services; affiliate commissions; platform-funded rewards and approved creator programmes.
+- Gift experiences: configurable virtual goods, price/availability/region rules, on-stream animation/callout, chat notice, optional pin/leaderboard, recipient attribution, anti-fraud, refunds/chargebacks and ledger-backed settlement. Purchased virtual currency and points are distinct from tips, wallet funds and transferable cash.
+- Advertising: inventory/placement/format, eligibility, frequency caps, ad scheduling, viewer experience, ad-free entitlements, measurement, invalid-traffic controls, creator share, settlement and reporting. DeGame's first-party Ads and privacy/policy contracts remain authoritative; no mandatory third-party ad vendor.
+- Creator programmes and bounties: eligibility, application, campaign/task terms, evidence submission, review, fraud/abuse checks, approval, reward accrual, dispute and settlement. Competitor programme names, revenue shares, subscription prices, thresholds and exclusivity terms are research observations only—not DeGame pricing, guarantees or policy.
+- Creator earnings centre: gross, fees, taxes/withholding where applicable, refunds, chargebacks, reserves, pending/available/paid balances, payout eligibility, payout destination, payout history, statements, reconciliation and support/dispute state. All financial movements use the one canonical immutable ledger and approved payment adapters; never create a parallel creator wallet.
+- Financial lifecycle: viewer action → provider confirmation/webhook verification → idempotent transaction → canonical entitlement (if applicable) → ledger postings → creator earnings statement → payout eligibility → approved payout → reconciliation. No fake balance, fabricated earnings, simulated payment or unverified success.
+
+### 9.6 Content lifecycle and distribution
+- Live recording policy and consent; recording status; processing/transcoding; VOD creation; retention and visibility; creator review; replay access/entitlement; highlights; clip capture by creator/viewer subject to policy; trim/edit; portrait/vertical variants; captions/thumbnails; title/tags; approval; publish/unpublish; share links; reporting/takedown; rights and attribution.
+- Stream recap: a post-broadcast collection of eligible clips/highlights, automatically assembled only where reliable source assets exist, with creator review/edit/approve before public publication. Never fabricate a recap from missing media.
+- Stories/short-lived creator updates: expiry, visibility, replies/reactions if enabled, moderation, notification controls and archive policy. This is a DeGame product decision, not a requirement to copy Twitch Stories.
+- Distribution loop: live → recording/VOD → highlights/clips/portrait variants/recap → creator Page and Discover shelves → share → new viewers → follow/membership/event interest → next scheduled session. Preserve source lineage, rights, entitlements and analytics attribution throughout.
+- Media pipeline must use DeGame Native-first media under ADR-026, with external ingest/transcode/storage/CDN as replaceable secondary adapters only.
+
+### 9.7 Analytics, media kit and creator intelligence
+- Stream metrics: unique viewers, peak and average concurrent viewers, hours streamed/watched, stream count/duration, viewer retention, traffic/discovery source, playback quality/failures and device/network distribution where legitimately collected.
+- Community metrics: unique chatters, message rate, follows gained, returning viewers, member/subscriber growth, gifts/tips, points earned/redeemed, poll/prediction participation, raids/referrals and moderation/abuse indicators.
+- Content metrics: VOD starts/completions/retention, clip views/shares/completions, highlight performance, recap performance, category/language performance and content conversion.
+- Commercial metrics: gross/net by revenue stream, fees, taxes, refunds, chargebacks, pending/available/paid, ticket sales, membership churn/conversion, ad revenue, sponsorship/bounty/commerce and payout reconciliation.
+- Comparison and intelligence: stream-to-stream comparisons, best-performing time windows, audience return patterns, conversion funnels, creator goals, trend summaries, recommendations and exportable/shareable media kit. Every metric needs definition, time window, provenance, deduplication, privacy threshold and reconciliation to source events/ledger. No fabricated or vanity metrics.
+- Analytics must distinguish live estimates from final reconciled values and display freshness/limitations.
+
+### 9.8 Notifications and retention
+- In-app, push, email and other configured channels behind the notification provider fabric; followed creator goes live, upcoming schedule/countdown, event/ticket updates, collaboration invitation, membership/gift, moderation/safety, payout and platform announcements.
+- Per-category, per-channel, quiet-hours, digest, language and frequency preferences; unsubscribe/consent enforcement; deduplication; retries/dead-letter handling; delivery receipts and audit. No notification should override user preferences or legal consent.
+- Return loops must be user-controlled and relevant; no spam, manipulative urgency or unbounded notification fanout.
+
+### 9.9 Role, permission and failure-state coverage
+Every journey must test anonymous visitor, registered viewer, creator/organiser, Page owner, team member, moderator, collaborator/guest, support operator and platform administrator as applicable. Include allow/deny matrix, ownership/tenant isolation, privilege escalation denial, expired invitations, revoked roles, blocked users, muted users, suspended creators, removed content, expired/revoked entitlements, provider outage, ingest disconnect, chat reconnect, duplicate webhook, out-of-order event, payment pending/failure/refund/chargeback, failed media processing, notification retry, payout hold and recovery. Admin/God Mode never bypasses owning-domain authorization or audit.
+
+### 9.10 Research-specific competitive observations (not DeGame policy)
+Twitch-specific reference mechanics to evaluate: Creator Dashboard/Stream Manager, Channel Points and custom rewards, predictions, Hype-Train-like collective milestone, raids, Stream Together, Shared Chat, Bits-like interactive support, subscription gifts, Plus-program-like eligibility, clip editor/portrait suggestions, VOD/highlights/recaps, Stories and creator mobile mode. Kick-specific reference mechanics to evaluate: creator dashboard and analytics/media kit, channel points, VIP/OG/subscriber recognition, KICKs-like virtual goods and gift callouts, Bounties, clipping incentives, mobile Go Live configuration and event multiview/host controls. These are capability inspirations, not promises of identical behavior. Validate present-day public product details before publishing external competitor claims; preserve the supplied research date as a snapshot.
+
+### 9.11 Supplemental E2E acceptance journeys
+The original DG-TK-01–30 list remains intact. Add the following checks to their applicable journey evidence (do not renumber or replace the original journeys):
+- Points earn/redeem, reward fulfilment, poll lifecycle, prediction settlement and collective milestone event.
+- Raid/handoff, guest invitation/consent/revocation, shared-chat attribution and multi-creator reconnect.
+- Mobile creator start/configure/chat/moderate/health/reconnect/end on each supported OS/device class.
+- Creator-managed channel section ordering, preview/publish/revert and offline state.
+- Gift purchase/activation, virtual currency separation, gift membership delivery, campaign/bounty evidence review and dispute.
+- Recording consent, VOD generation, creator-approved recap, portrait clip edit/publish and source-lineage preservation.
+- Analytics metric provenance, media-kit export and ledger-to-earnings-to-payout reconciliation.
+- Notification preference suppression, quiet hours, deduplication, retry and unsubscribe.
+- Negative tests for every role boundary, entitlement transition, provider failure and financial state listed in 9.9.
+
+These additions expand acceptance depth; PRP-17K cannot close until every applicable check is proven alongside the original 30 DG-TK journeys, Obi 22-step journey, 17-screen audit and 82-route inventory.
