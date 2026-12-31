@@ -3870,3 +3870,9 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - **Evidence:** registry suite 16/16 PASS; targeted ESLint PASS; root typecheck PASS; production build EXIT 0; diff check PASS.
 - **Risk/evidence boundary:** no DB contracts or persistence changes (T3 NOT APPLICABLE). Authenticated Admin browser/device and assistive-technology runtime proof NOT TESTED. Error-boundary regression is static source wiring evidence, not a browser fault-injection test.
 - **Remaining:** 15 other Admin route modules retain legacy fallback markup; route-to-data/action/server-permission mapping, operational Admin E2E, authorized positive/negative roles and mobile runtime acceptance remain open. No production mutation/deployment. Public LIVE NO-GO.
+
+
+### CI result — run 53041405337
+
+- Exact run for the pushed main revision failed at the TanStack Start post-build prerender hook: Vite preview server could not start under nitro:preview. Earlier workflow steps (route generation, import inventory, lockfile validation, npm ci) passed.
+- The same source revision passed local production build in the Vercel sandbox. CI cause is unconfirmed; keep the workflow failure open rather than attributing it to the source or calling CI green.
