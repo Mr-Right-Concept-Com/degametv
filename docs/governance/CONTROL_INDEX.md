@@ -296,3 +296,8 @@ The founder-approved Twitch × Kick requirements are now controlled by:
 - [Twitch × Kick Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md) — full capability inventory, screen map, 30 DG-TK journeys and Definition of Done.
 
 Read these after the Master Product Specification, Competitor Benchmark, Unified Live Entertainment Contract, Provider Fabric and applicable domain contracts. This is additive to PRP-00–PRP-16, Obi's 22-step journey, the 17-screen audit and the 82-route inventory. It does not add Bigo Live or YouTube research scope, create parallel systems, supersede accepted ADRs or certify implementation. PRP-17 is OPEN until exact-commit ADR-017 evidence closes each capability.
+
+
+## Twitch × Kick completeness recheck — 2026-12-31
+
+The full founder research was rechecked a second time. Before executing PRP-17, read Blueprint §9.1–§9.11 for detailed sub-capability and supplemental E2E requirements, the updated implementation overlay, and the updated PRP-17 queue addendum. The original DG-TK-01–30, existing Obi 22-step, 17-screen/82-route inventory and all PRP-00–PRP-16 controls remain cumulative. PRP-17 remains OPEN until real evidence closes every applicable capability; no route map changes are permitted without verified topology.
