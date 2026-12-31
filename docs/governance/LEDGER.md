@@ -3696,3 +3696,37 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Deployed `admin-studio-management` Edge Function v1, JWT verification true, deployed bundle SHA-256 `b0b1560ab1f65f205031d0e675a317d4ddc38c298cf92454d60987fe63fb45db`; exact entrypoint/shared helper read-back passed. Unauthenticated POST returned HTTP 401.
 - T1 verification: Deno check PASS; 5/5 targeted unit/contract tests PASS; ESLint PASS; root TypeScript PASS; production build EXIT=0; diff check PASS. No migration, DDL, role grants or secret changes.
 - T2 remains PARTIAL: authenticated super/platform admin success, non-admin 403 and signed CAC document retrieval/review E2E were not executed because no authorized test JWT/session was available. Do not label LIVE-VERIFIED.
+
+## 2026-12-31 — Autonomous batch continuation: Admin control plane and auth form
+
+**Baseline:** fast-forwarded local `main` from `624a1e44` to `dafd2df6`; working tree was clean before implementation. No branch switch, reset, force-push or production deployment.
+
+### Source commits
+
+- `84d8795c` — add Admin route registry invariant tests (unique IDs, valid layout/index path pairs, route-file existence, alias targets, explicit owner/guard).
+- `900c4257` — make Admin sidebar navigation consume `ADMIN_NAVIGATION_SECTIONS` instead of a separate hardcoded section list.
+- `dba34ba0` / `04e95a91` — add canonical route-active matching and targeted tests for trailing slash and sibling-prefix behavior.
+- `df8ab55f` — use canonical route-active matching in Admin sidebar.
+- `91223cd9` — test internal navigation-to-route coverage.
+- `2196f98f` / `41416fbe` — ensure the Admin dashboard item does not become active on every nested Admin route; regression test added.
+- `89f4e89d` — test Admin/God Mode privileged guard coverage.
+- `b932976b` — add browser autofill and required-field semantics to Auth name/email/password/confirmation inputs.
+- `aede1c45` — test navigation section order and duplicate destinations.
+
+### Verification evidence
+
+- `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts`: **9 passed, 0 failed**.
+- `npx eslint src/lib/admin/adminRouteRegistry.test.ts`: PASS.
+- `npx eslint src/components/admin/AdminSidebar.tsx`: PASS.
+- `npx eslint src/pages/Auth.tsx`: PASS.
+- `npm run typecheck`: PASS after Admin sidebar and Auth changes.
+- `git diff --check`: PASS.
+- Full `npm run build`: attempted but NOT VERIFIED. The sandbox retained an orphaned local Wrangler/workerd prerender child; no `dist/server/index.mjs` artifact was produced. Do not infer build success.
+- Browser E2E and exact deployed-runtime T2: NOT RUN.
+
+### Security and release boundary
+
+- Read-only Supabase SQL against canonical project `dxijsbbdtwtbwdaajiyn` returned no `public.live_destination_%` tables and no definitions for the legacy OAuth state/provider-secret/connection-secret RPCs. No schema or migration mutation was made.
+- PRP-01 / DEG-VAULT-DP-002 remains blocked: Central Vault currently has creator-scoped secret save/resolve/revoke contracts; platform ownership for provider OAuth client credentials is not accepted. Do not use a creator UUID as a substitute platform principal.
+- No production DDL/DML, migration application, secret read/write/rotation, provider activation, Edge Function deployment, Worker deployment, payment, payout, DNS or production configuration change.
+- PRP-02A/B positive Admin E2E remains unavailable without an authorized Admin test identity. PRP-03 and PRP-04 are PARTIALLY_IMPLEMENTED / UNVERIFIED, not certified.
