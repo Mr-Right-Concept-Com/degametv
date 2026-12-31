@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
 
         const credential = await resolveCentralVaultSecret({
           apiUrl: Deno.env.get("DEGAME_API_URL"),
-          serviceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),
+          assertionKey: Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY") ?? Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),
           capability: policy.capability,
           providerKey: binding.provider_key,
           secretKind: binding.is_live ? "live" : "test",
