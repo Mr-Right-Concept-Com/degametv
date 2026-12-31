@@ -3354,3 +3354,9 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Added six Node test cases covering valid envelope, each required identifier, invalid timestamp, missing payload, and explicit null payload.
 - Evidence: `npx tsx --test src/lib/live/signaling.test.ts` PASS (6/6); targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
 - Scope: signaling envelope parsing only. No socket transport, SFU, runtime peer negotiation, database, provider, or production behavior was certified by this slice. T3 NOT APPLICABLE; runtime/E2E NOT TESTED.
+
+### SFU health attestation and broadcast readiness — 2026-12-31
+- Tightened health-contract validation: service and node identity must be nonblank; attestation TTL must be finite and within the existing 1–60 second contract.
+- Added readiness tests for valid attestation, missing identity, missing required claims, invalid TTLs, endpoint/algorithm failures, and complete/incomplete broadcast gates.
+- Evidence: focused live tests PASS (13/13 across signaling and readiness); targeted ESLint PASS; application typecheck PASS; diff check PASS.
+- Scope remains static contract validation. Does not verify HMAC signature cryptographically, contact a running SFU, establish peer transport, or certify public broadcast readiness. Runtime/E2E NOT TESTED; public broadcast remains NO-GO.
