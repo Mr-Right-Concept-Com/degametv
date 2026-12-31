@@ -109,3 +109,13 @@ export const ADMIN_NAVIGATION_SECTIONS: { title: string; items: AdminNavigationI
   })).filter((section) => section.items.length > 0),
   { title: "Links", items: [...ADMIN_EXTERNAL_LINKS] },
 ];
+
+/** Matches a navigation target without false-positive sibling prefixes or trailing-slash drift. */
+export function isAdminNavigationItemActive(pathname: string, href: string): boolean {
+  const normalize = (value: string) => value.replace(/\/+$/, "") || "/";
+  const current = normalize(pathname);
+  const target = normalize(href);
+
+  if (target === "/") return current === "/";
+  return current === target || current.startsWith(`${target}/`);
+}
