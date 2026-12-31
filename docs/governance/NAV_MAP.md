@@ -1286,3 +1286,10 @@ Target topology only. Populate actual paths, routes, tables, APIs, providers and
 ## Admin control plane registry checkpoint — 2026-12-31
 
 Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather than a separately maintained sidebar list. Registry currently covers 35 route definitions and 23 navigation entries across Overview, Live & Content, Creators & People, Commerce & Revenue, Platform, Customer Support, Settings and Links. Support Inbox is represented as an authenticated route with an active-support-agent permission check. Mobile navigation uses the AdminLayout Sheet drawer and closes on navigation. This is T1 implementation evidence only; real action permissions, data outcomes and device runtime acceptance remain open under PRP-03.
+
+## Admin mobile navigation accessibility — 2026-12-31
+
+- Both `AdminRouteShell` and the standalone `AdminLayout` mobile drawer instances in `src/components/admin/AdminLayout.tsx` now provide a screen-reader-only dialog title (`Admin navigation`) and description (`Navigate between DeGame administration sections.`).
+- Existing menu trigger remains labelled `Open menu`; selecting a sidebar destination invokes the existing close callback.
+- Regression assertion: `src/lib/admin/adminRouteRegistry.test.ts` checks both title/description instances, trigger label and close callback. Targeted suite 6/6 PASS; ESLint and application typecheck PASS.
+- Browser/mobile/assistive-technology runtime acceptance remains NOT TESTED; this is source topology, not proof of runtime behavior.
