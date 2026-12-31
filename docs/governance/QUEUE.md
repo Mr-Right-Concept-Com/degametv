@@ -1075,3 +1075,43 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Completed: inbound signaling queue awaits grant-backed participant join; rejected joins close with 4403 and queued messages are dropped. Server WebSocket frame cap is 64 KiB and compression remains disabled.
 - Evidence: native media tests 13/13 PASS; service typecheck, targeted ESLint and diff check PASS.
 - Remaining: deployed runtime ordering, transport rate limiting, distributed replay protection and runtime E2E. Public LIVE remains NO-GO.
+
+## 2026-12-31 — Native signaling transport continuation batch
+
+### DEG-LIVE-JOIN-002 / DEG-LIVE-JOIN-003 — disconnect during pending join
+- [x] If a socket closes before grant-backed participant join settles, await participant removal after join completion.
+- [x] Do not send a redundant 4403 close after the peer has already disconnected.
+- [x] Integration test gates join, disconnects the socket, releases join, and proves the peer is closed and subscriber count returns to zero.
+- Status: IMPLEMENTED / LOCALLY VERIFIED. Deployed SFU ordering remains NOT TESTED.
+
+### DEG-LIVE-RATE-001 through DEG-LIVE-RATE-008 — per-connection signaling admission control
+- [x] Add a monotonic-clock token bucket with bounded fractional refill and validated options.
+- [x] Add deterministic burst, refill, cap, backward-clock, retry-delay and invalid-config tests.
+- [x] Apply a per-authenticated-connection limiter before queuing inbound frames; close with 4429 on excess.
+- [x] Prove a real local WebSocket burst is rejected with 4429.
+- [x] Externalize burst/refill thresholds through validated runtime configuration.
+- [x] Verify default/custom/invalid configuration and document the operational controls.
+- Status: IMPLEMENTED / LOCALLY VERIFIED. This is node-local; it is not distributed or per-IP rate limiting.
+
+### DEG-LIVE-SIGNAL-003 / DEG-LIVE-SIGNAL-004 — invalid signaling fail-closed
+- [x] Close invalid or unsupported signaling messages with 4400 instead of silently ignoring protocol errors.
+- [x] Preserve 4401 for expired/inactive grants.
+- [x] Prove a validly authenticated socket with a mismatched participant envelope closes with 4400.
+- Status: IMPLEMENTED / LOCALLY VERIFIED. Runtime negotiation and deployed client compatibility remain NOT TESTED.
+
+### DEG-LIVE-QUEUE-001 through DEG-LIVE-QUEUE-005 — bounded inbound message queue
+- [x] Bound pending per-socket message work; default 128.
+- [x] Externalize and validate the bound through DEGAME_SIGNALING_MAX_PENDING_MESSAGES.
+- [x] Close overflowing sockets with 4429 and discard already queued work after socket closure.
+- [x] Prove queue overflow while join is pending and verify post-disconnect participant cleanup.
+- [x] Document configuration and node-local limitation.
+- Status: IMPLEMENTED / LOCALLY VERIFIED. Cross-node queue/admission coordination is NOT IMPLEMENTED.
+
+### Batch verification and stop line
+- Full native media suite: 19/19 PASS.
+- Native media TypeScript check: PASS.
+- Targeted ESLint across all changed TypeScript files: PASS.
+- git diff --check: PASS.
+- No database contract/schema, migration, provider, secret, payment, deployment, DNS or production runtime changed.
+- Public LIVE remains NO-GO. Durable cross-node JTI replay protection, shared room state, deployed SFU/runtime ordering, per-IP admission controls, coturn/NAT/device/OBS tests and production load/soak remain open.
+- Next eligible work: design and implement a provider-neutral shared replay/room-state capability without introducing an unapproved production DB contract; independent application work may continue. Production media deployment/runtime certification remains approval-gated.
