@@ -3460,3 +3460,12 @@ The initial DEG-LIVE-RATE-007 config-test commit (5413f7f0) exposed test-environ
 No production database or customer data changed. No migration was applied. No provider, credential, secret, payment, payout, DNS, Cloudflare deployment or media-node deployment was changed. Paystack remains disabled. Public LIVE remains NO-GO.
 
 **Next:** shared durable JTI replay and room/session state requires an approved provider-neutral persistence design and deployment/runtime access. Keep it open; do not simulate distributed guarantees with the current in-process Set. Independent product queue work remains eligible.
+
+### Exact-main CI and synchronization follow-up — 2026-12-31
+
+- Final local source and governance HEAD: 36ae6d30f51b9aa1dc50e522bcf0559156943b55.
+- Authenticated push to GitHub main succeeded; explicit fetch to refs/remotes/origin/main confirmed exact equality with local HEAD. Working tree is clean.
+- Exact-commit GitHub Actions run 53036838500 (DeGame Live CI): SUCCESS. Docker media images/Compose validation, Go SFU tests/build, Go relay tests/build, control-plane P2 contracts, application typecheck and Deno shared-contract checks all passed.
+- CI warning: actions/checkout@v4 and actions/setup-go@v5 still target Node.js 20 and are being forced to Node.js 24; this is a workflow maintenance warning, not a failed job.
+- Local exact native media suite remains 19/19 PASS; native service typecheck, root application typecheck, targeted ESLint and diff check PASS.
+- Root Vite production build was not run in this batch; changed runtime is the separately built native media service, and the exact-commit CI built both media images. No production deployment was performed.
