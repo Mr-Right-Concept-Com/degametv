@@ -3639,3 +3639,12 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 
 - Updated existing `docs/governance/QUEUE.md` to point to PRP-17A–17K and its detailed acceptance contract. Commit: `b4aba3c9670f19e21f4b6bf081610410576efd2b`.
 - This preserves the existing Obi queue and all prior tasks; it adds a linked scope extension rather than replacing or reordering historical work.
+
+
+## 2026-12-31 — Twitch × Kick second-pass completeness reconciliation (documentation only)
+
+- Re-read the complete founder-supplied Twitch × Kick research against the existing PRP-17 blueprint, overlay, queue and master controls.
+- Extended `docs/product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md` with mandatory §9.1–§9.11 detail and supplemental acceptance checks. Blueprint commit: `510d4f9b96119fb4ca5972a48e7031b86dfac7e7`.
+- Extended `docs/governance/TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md` and `PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md` with row-level completeness requirements. Commits: `6e21d6a154d69ecddc3d32d98431cfd23445391a`, `0aba4854142b4fb273da5961a89a2e9d2c2f1efe`.
+- Synchronized Master Product Specification, Competitor Benchmark, QUEUE, STATE and Control Index with the second-pass acceptance authority.
+- No source implementation, schema/migration, provider activation, secrets, payment/payout operation, deployment or runtime certification occurred. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE. NAV_MAP intentionally unchanged because no runtime topology was verified.
