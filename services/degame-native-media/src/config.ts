@@ -8,6 +8,10 @@ export interface NativeMediaConfig {
   attestationSecret: string;
   signalingPublicKey: string;
   iceServers: unknown[];
+  signalingRateLimit?: {
+    capacity: number;
+    refillPerSecond: number;
+  };
 }
 
 const NODE_ID = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
@@ -30,6 +34,16 @@ export function loadNativeMediaConfig(env: NodeJS.ProcessEnv = process.env): Nat
   const attestationSecret = env.DEGAME_SFU_ATTESTATION_SECRET ?? "";
   const signalingPublicKey = (env.DEGAME_SIGNALING_PUBLIC_KEY ?? "").replace(/\\n/g, "\n");
   const port = Number(env.DEGAME_MEDIA_PORT ?? 7888);
+  const signalingRateLimit = {
+    capacity: Number(env.DEGAME_SIGNALING_RATE_LIMIT_CAPACITY ?? 60),
+    refillPerSecond: Number(env.DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND ?? 12),
+  };
+  if (!Number.isInteger(signalingRateLimit.capacity) || signalingRateLimit.capacity < 1 || signalingRateLimit.capacity > 10_000) {
+    throw new Error("DEGAME_SIGNALING_RATE_LIMIT_CAPACITY must be an integer between 1 and 10000.");
+  }
+  if (!Number.isFinite(signalingRateLimit.refillPerSecond) || signalingRateLimit.refillPerSecond <= 0 || signalingRateLimit.refillPerSecond > 1_000) {
+    throw new Error("DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND must be greater than 0 and at most 1000.");
+  }
   if (!NODE_ID.test(nodeId)) throw new Error("DEGAME_SFU_NODE_ID is required and must be a valid node identifier.");
   if (controlSecret.length < 32) throw new Error("DEGAME_MEDIA_CONTROL_SECRET must be at least 32 characters.");
   if (attestationSecret.length < 32) throw new Error("DEGAME_SFU_ATTESTATION_SECRET must be at least 32 characters.");
@@ -52,5 +66,6 @@ export function loadNativeMediaConfig(env: NodeJS.ProcessEnv = process.env): Nat
     attestationSecret,
     signalingPublicKey,
     iceServers,
+    signalingRateLimit,
   };
 }
