@@ -462,6 +462,39 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
   assert.equal(peers.at(-1)?.closed, 1);
   assert.equal((await nativeControl.getRoomHealth({ roomId: ROOM_ID as LiveRoomId })).connectedSubscribers, 0);
 
+  const invalidToken = issueNativeMediaGrant({
+    subjectId: "viewer-invalid",
+    role: "subscriber",
+    roomId: ROOM_ID,
+    sessionId: SESSION_ID,
+    ttlSeconds: 60,
+  }, privateKey);
+  const invalidSocket = new WebSocket("ws://127.0.0.1:" + address.port + "/v1/signaling", [
+    "degame.live.v1",
+    "bearer." + invalidToken.token,
+  ]);
+  await new Promise<void>((resolve, reject) => {
+    invalidSocket.once("open", () => resolve());
+    invalidSocket.once("error", reject);
+  });
+  const invalidClose = new Promise<{ code: number; reason: string }>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("invalid signaling close timed out")), 3_000);
+    invalidSocket.once("close", (code, reason) => {
+      clearTimeout(timeout);
+      resolve({ code, reason: reason.toString() });
+    });
+  });
+  invalidSocket.send(JSON.stringify({
+    version: 1,
+    type: "ping",
+    sessionId: SESSION_ID,
+    roomId: ROOM_ID,
+    peerId: "somebody-else",
+    sentAt: new Date().toISOString(),
+    payload: {},
+  }));
+  assert.deepEqual(await invalidClose, { code: 4400, reason: "invalid_signaling_message" });
+
   await nativeControl.closeRoom({ roomId: ROOM_ID as LiveRoomId, reason: "moderation" });
   const health = await nativeControl.getRoomHealth({ roomId: ROOM_ID as LiveRoomId });
   assert.equal(health.connectedSubscribers, 0);
