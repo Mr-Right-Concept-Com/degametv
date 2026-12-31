@@ -836,3 +836,8 @@ Do not jump to UI-only parity or CMS mockups. Complete inventories and contracts
 ## Founder scope extension — PRP-17 Twitch × Kick (2026-12-31)
 
 The additive work packages and acceptance evidence are controlled by [PRP-17 Queue Addendum](./PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md), under the [Twitch × Kick Implementation Control Overlay](./TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md) and [Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md). Execute PRP-17A–17K only when the current dependency graph and existing queue gates permit. The 30 DG-TK journeys supplement all existing Obi, 17-screen and route-inventory requirements. **Status: OPEN / NOT IMPLEMENTED AS A WHOLE.** No documentation entry is completion evidence.
+
+
+## PRP-17 second-pass completeness enforcement — 2026-12-31
+
+Before any PRP-17 implementation slice is closed, use [Blueprint §9](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md#9-research-recheck--detailed-parity-items-and-previously-easy-to-miss-requirements-2026-12-31) and the [PRP-17 Queue Addendum](./PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md) as mandatory sub-capability acceptance. PRP-17A must create the row-level capability-to-source gap matrix; PRP-17B–J must close the applicable details; PRP-17K must certify original DG-TK-01–30 plus supplemental §9.11 checks, Obi 22-step, 17-screen/82-route and ADR-017 evidence. A package cannot be closed merely because its broad headline category or screen exists. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE until evidence proves otherwise.
