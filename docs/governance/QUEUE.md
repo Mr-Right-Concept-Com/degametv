@@ -1154,3 +1154,12 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Remaining PRP-03 work: four legacy route fallbacks, route-to-data/action/server-permission mapping, working real actions/data and audit, Admin CMS operational flows, authenticated positive/negative role E2E, mobile/device acceptance. Do not mark PRP-03 complete.
 - No production DB, provider, secret, payment, payout, DNS, deployment or runtime mutation. Public LIVE remains NO-GO.
 - Next eligible source work: finish the four remaining route loading fallbacks, then implement evidence-backed route/action/data/permission mapping and the next real Admin operational workflow. Do not treat static route/loading tests as authorization proof.
+
+
+### TanStack preview-port failure — recheck after PRP-03Y (2026-12-31)
+
+- GitHub Actions run 53044258588 was manually dispatched against main SHA c9b9744d3c6b9bc53301508681de02cdb238bf0e. The workflow again failed during the TanStack production build at the Vite prerender preview startup.
+- Exact nested cause: GetPortError — timeout waiting for ephemeral port 37401 after 20 retries at 500 ms intervals. The workflow's preceding checkout, route generation, React Router inventory, lockfile validation and npm ci steps passed.
+- A separate push-triggered run 53044253616 was cancelled by workflow concurrency when the manual dispatch started.
+- The same current source passed CI=true npm run build in the persistent Vercel sandbox (EXIT 0; one route prerendered). This isolates the repeatable discrepancy to GitHub runner Vite preview port acquisition; it does not prove the specific network/bind cause.
+- Next CI slice: make prerender preview binding deterministic for CI (explicit loopback host and/or deterministic available-port strategy), add a regression/config check, and rerun the workflow. Do not patch node_modules or suppress prerender failure. Keep the GitHub CI gate open until exact-main run passes.
