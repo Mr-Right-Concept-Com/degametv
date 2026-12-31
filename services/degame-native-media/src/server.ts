@@ -207,7 +207,7 @@ export function createNativeMediaServer(
         return false;
       },
     );
-    const messageRateLimiter = createSignalingMessageRateLimiter();
+    const messageRateLimiter = createSignalingMessageRateLimiter(config.signalingRateLimit);
     let queuedMessages = 0;
     let messageQueue = Promise.resolve();
 
