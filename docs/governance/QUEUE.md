@@ -1131,3 +1131,10 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - T3/PG: NOT APPLICABLE; no database contract, schema, migration, RLS or grants changed. T5: authenticated Admin browser/device and screen-reader runtime acceptance NOT TESTED.
 - Remaining: 15 other Admin route modules still use their existing fallback; route-to-data/action/server-permission mapping, page-level operational workflows, authorized positive/negative Admin browser tests and mobile/device acceptance remain open. No PRP-03 completion claim.
 - No database, provider, secret, payment, payout, DNS, deployment or production runtime mutation. Public LIVE remains NO-GO.
+
+
+### PRP-03 batch CI follow-up
+
+- GitHub Actions run 53041405337 failed in TanStack dependency preflight during tanstack-start-core:post-build / nitro:preview with "Failed to start the Vite preview server for prerendering."
+- Local production build on the same source commit completed successfully. Root cause is not yet confirmed; do not label the CI run as passed or infer that the failure is unrelated to source until reproduced.
+- Next: diagnose the CI-only preview-server startup failure, then continue the remaining 15 Admin route loading fallbacks and route-to-data/action/server-permission mapping. PRP-03 remains IN PROGRESS.
