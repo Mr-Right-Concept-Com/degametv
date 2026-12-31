@@ -65,7 +65,7 @@ if(import.meta.main)serve(async(req:Request)=>{
   if(providerMode==="test"&&!allowTestPaymentProviders)return json(403,{error:"Test-mode playback is restricted to isolated test environments."});
   const [{data:binding,error:bindingError},credential]=await Promise.all([
    db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",providerKey).maybeSingle(),
-   resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),serviceToken:Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"live_streaming",providerKey,secretKind:providerMode}).catch(()=>null)
+   resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),assertionKey:Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY")??Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"live_streaming",providerKey,secretKind:providerMode}).catch(()=>null)
   ]);
   if(bindingError||!binding||!credential)return json(503,{error:"The stream's pinned provider credentials are unavailable in DeGame Central Vault"});
   const bindingEndpoints=isJsonObject(binding.endpoints)?binding.endpoints:{};
