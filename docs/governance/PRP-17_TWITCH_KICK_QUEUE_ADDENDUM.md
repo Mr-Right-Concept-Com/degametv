@@ -36,7 +36,7 @@ PRP-17B–J must close all applicable details in §9.1–9.9. PRP-17K must prove
 - All supplemental checks in Blueprint §9.11, including negative/denial/failure/retry/race/idempotency cases.
 - Existing Obi 22-step case study, 17-screen and 82-route acceptance inventories.
 - Financial, entitlement, media-rights and provider reconciliation.
-- ADR-017 T1–T5 + PostgreSQL evidence at exact main SHA and supported-device/runtime proof.
+- applicable amended ADR-017 risk-tier evidence at exact main SHA and supported-device/runtime proof.
 
 No queue item closes from documentation, a UI screen, a source grep, mocks, build-only evidence or a competitor feature name being present.
 
