@@ -3348,3 +3348,9 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - T3/PG: NOT APPLICABLE; no database contract/schema changed. T4: source-contract regressions only, not live authorization behavior. T5: NOT TESTED; authenticated runtime identities/browser harness unavailable in this slice.
 - No production database, migration, provider, secret, payment, deployment, DNS or runtime mutation. No provider/payment activation.
 - Next: continue route/action inventory and authenticated negative/positive authorization proof where authorized runtime credentials are available; continue independent product queue items.
+
+### Live signaling envelope validation — 2026-12-31
+- Hardened `parseLiveSignal` to reject blank session/room/peer identifiers and invalid timestamps while preserving explicit `null` payloads.
+- Added six Node test cases covering valid envelope, each required identifier, invalid timestamp, missing payload, and explicit null payload.
+- Evidence: `npx tsx --test src/lib/live/signaling.test.ts` PASS (6/6); targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- Scope: signaling envelope parsing only. No socket transport, SFU, runtime peer negotiation, database, provider, or production behavior was certified by this slice. T3 NOT APPLICABLE; runtime/E2E NOT TESTED.
