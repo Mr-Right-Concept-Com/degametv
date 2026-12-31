@@ -337,3 +337,13 @@ Before implementing live, design or Admin slices, read ADR-027, the expanded com
 - Admin is a first-party WordPress-class CMS/control plane. Target ≥90% of routine content/platform configuration through persisted no-code workflows without code edits/rebuilds. Include blocks/templates, pages, menus, rich text/media, taxonomy, campaigns, metadata, preview, approval, scheduling, revisions, rollback and runtime configuration.
 - CRUD/God Mode: stable UUID resource identity while preserving canonical keys. Support create/read/update/rename/archive/restore/safe-delete/clone/recreate/import/export and dependency-aware bulk actions. God Mode is least-privilege, time-bound and audited—not a security bypass. Enforce step-up auth, tenant/object authorization, reason capture, dual approval for high-risk actions and rollback.
 - No fragmentation: one route/permission registry, one typed configuration registry, one provider fabric, one canonical data model per domain and reusable UI primitives. Never create duplicate CMS, media library, provider registry, wallet, ticket or identity engines.
+
+
+## Mandatory Twitch × Kick implementation control (2026-12-31)
+
+Before implementing any live, creator, community, monetisation, media, analytics or discovery capability, read:
+- `docs/governance/TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md`
+- `docs/governance/PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md`
+- `docs/product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md`
+
+Treat PRP-17 as additive to PRP-00–PRP-16 and all accepted DeGame contracts, not as permission to skip current queue dependencies or safety gates. Reuse canonical domain systems; no duplicate sources of truth. Implement only dependency-ready vertical slices on `main`, one file per commit with exact-main read-back. Do not claim a capability complete without real E2E and ADR-017 T1–T5 + PostgreSQL evidence. This documentation does not authorize production DDL, provider activation, money movement or deployment.
