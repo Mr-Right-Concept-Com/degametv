@@ -1251,3 +1251,14 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 ## Production-readiness topology requirements — 2026-12-31
 
 Use [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) as the acceptance contract for the whole platform. Extend this map as each PRP slice is verified: Admin route/permission registry; public/auth/viewer/creator/Page/org/Studio/Admin routes; asset upload/import/storage/delivery pipeline; provider registry and Central Vault request/response path; PWA update lifecycle; native/desktop clients; Zod form schemas and server validation; observability and test coverage. Do not add inferred routes, APIs, bindings or capabilities. Mark unverified topology UNKNOWN/NOT-CERTIFIED and cite exact source, schema, deployed version and tests for every REAL entry. In particular, map and verify the browser → authenticated Admin API → provider control service → Cloudflare API → SecretStoreAdapter path and the canonical asset identity path.
+
+## Target capability map additions — not yet verified (2026-12-31)
+Target topology only. Populate actual paths, routes, tables, APIs, providers and tests after source/schema inspection; do not invent implementation locations.
+
+| Target domain | Required capability | Canonical dependencies | Verification |
+|---|---|---|---|
+| Live parity | Creator control room, ingest, chat/moderation, polls, guests, clips, replay, gifts/memberships, analytics, mobile/IRL | Existing broadcast lifecycle, Native media, identity, moderation, wallet/ledger, notifications, provider fabric | Capability matrix + real multi-role journeys + device evidence |
+| Bento design | Shared responsive cards, typography, icons, rich text, grids, forms, tables, navigation | Existing app shell, semantic tokens, design system | Route inventory, visual regression, accessibility, viewport matrix |
+| Admin CMS | Pages, blocks, templates, menus, taxonomy, metadata, campaigns, scheduled publishing, revisions, rollback | Existing catalogue/content/media/Page services and API bridge | Persisted draft→preview→publish→rollback + public render readback |
+| UUID CRUD | Stable resource identity, create/edit/rename/archive/restore/delete/clone/import/export | Canonical resource IDs, server domain services, dependency graph | CRUD, authorization, tenant isolation, dependency and recovery tests |
+| God Mode | Time-bound elevation, sensitive action approvals, audit and break-glass | RBAC/ABAC, session assurance, immutable audit, recovery | Denial/expiry/dual-control/rollback evidence |
