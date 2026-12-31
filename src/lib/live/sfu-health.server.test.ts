@@ -50,3 +50,31 @@ test("SFU health redirect rejection fails closed", async () => {
   });
   assert.deepEqual(result, { verified: false, reason: "SFU health check could not be completed." });
 });
+
+test("SFU health response rejects an oversized declared body", async () => {
+  configure();
+  const result = await verifyConfiguredSfuHealth(async () => new Response("{}", {
+    status: 200,
+    headers: { "content-length": "20000" },
+  }));
+  assert.deepEqual(result, { verified: false, reason: "SFU health check could not be completed." });
+});
+
+test("SFU health response enforces the streaming byte limit", async () => {
+  configure();
+  const oversized = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(12 * 1024));
+      controller.enqueue(new Uint8Array(5 * 1024));
+      controller.close();
+    },
+  });
+  const result = await verifyConfiguredSfuHealth(async () => new Response(oversized, { status: 200 }));
+  assert.deepEqual(result, { verified: false, reason: "SFU health check could not be completed." });
+});
+
+test("SFU health response rejects malformed JSON", async () => {
+  configure();
+  const result = await verifyConfiguredSfuHealth(async () => new Response("{not-json", { status: 200 }));
+  assert.deepEqual(result, { verified: false, reason: "SFU health check could not be completed." });
+});
