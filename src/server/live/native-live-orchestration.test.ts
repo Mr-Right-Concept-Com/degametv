@@ -77,3 +77,70 @@ describe("provisionNativePrivateSession", () => {
     assert.deepEqual(calls, ["createSession", "createRoom:true:1", "attestRoom", "submitAttestation", "markReady", "closeRoom"]);
   });
 });
+
+import { executeEmergencyTakedown, type EmergencyTakedownDependencies, type EmergencyTakedownInput } from "./native-live-orchestration.js";
+
+function takedownDependencies(overrides: Partial<EmergencyTakedownDependencies> = {}) {
+  const calls: string[] = [];
+  const deps: EmergencyTakedownDependencies = {
+    sfu: { closeRoom: async () => { calls.push("close_room"); } },
+    revokeIngest: async () => { calls.push("revoke_ingest"); },
+    stopRelays: async () => { calls.push("stop_relays"); },
+    revokePlayback: async () => { calls.push("revoke_playback"); },
+    broadcast: async () => { calls.push("realtime_broadcast"); },
+    audit: async ({ completed, failures }) => {
+      calls.push("audit_log");
+      assert.deepEqual(completed, calls.filter((step) => step !== "audit_log"));
+      assert.deepEqual(failures, []);
+    },
+    ...overrides,
+  };
+  return { deps, calls };
+}
+
+const takedownInput: EmergencyTakedownInput = {
+  sessionId: session.sessionId,
+  roomId: session.roomId,
+  reason: "moderation",
+  eventId: "event-1",
+};
+
+describe("executeEmergencyTakedown", () => {
+  it("runs containment in order and audits the completed sequence", async () => {
+    const { deps, calls } = takedownDependencies();
+    const result = await executeEmergencyTakedown(takedownInput, deps);
+    assert.deepEqual(result, {
+      completed: ["close_room", "revoke_ingest", "stop_relays", "revoke_playback", "realtime_broadcast", "audit_log"],
+      failures: [],
+    });
+    assert.deepEqual(calls, ["close_room", "revoke_ingest", "stop_relays", "revoke_playback", "realtime_broadcast", "audit_log"]);
+  });
+
+  it("continues all containment steps after individual failures and records them", async () => {
+    const { deps, calls } = takedownDependencies({
+      sfu: { closeRoom: async () => { calls.push("close_room"); throw new Error("SFU unavailable"); } },
+      stopRelays: async () => { calls.push("stop_relays"); throw new Error("relay unavailable"); },
+      audit: async ({ completed, failures }) => {
+        calls.push("audit_log");
+        assert.deepEqual(completed, ["revoke_ingest", "revoke_playback", "realtime_broadcast"]);
+        assert.deepEqual(failures, [
+          { step: "close_room", message: "SFU unavailable" },
+          { step: "stop_relays", message: "relay unavailable" },
+        ]);
+      },
+    });
+    const result = await executeEmergencyTakedown(takedownInput, deps);
+    assert.deepEqual(result.failures, [
+      { step: "close_room", message: "SFU unavailable" },
+      { step: "stop_relays", message: "relay unavailable" },
+    ]);
+    assert.deepEqual(calls, ["close_room", "revoke_ingest", "stop_relays", "revoke_playback", "realtime_broadcast", "audit_log"]);
+  });
+
+  it("surfaces audit persistence failure as a failed final step", async () => {
+    const { deps } = takedownDependencies({ audit: async () => { throw new Error("audit store unavailable"); } });
+    const result = await executeEmergencyTakedown(takedownInput, deps);
+    assert.deepEqual(result.completed, ["close_room", "revoke_ingest", "stop_relays", "revoke_playback", "realtime_broadcast"]);
+    assert.deepEqual(result.failures, [{ step: "audit_log", message: "audit store unavailable" }]);
+  });
+});
