@@ -47,3 +47,47 @@ it("rejects non-JSON payloads", () => {
   payload.self = payload;
   assert.throws(() => parseLiveSignal({ ...valid, payload }), /Invalid signaling payload/);
 });
+
+import { LiveSignalClient, type LiveSignalClientOptions } from "./signaling";
+
+function createSendHarness(overrides: Partial<LiveSignalClientOptions> = {}) {
+  const sent: string[] = [];
+  const socket = {
+    readyState: 1,
+    onopen: null as ((event: unknown) => void) | null,
+    onmessage: null as ((event: { data: unknown }) => void) | null,
+    onerror: null as ((event: unknown) => void) | null,
+    onclose: null as ((event: unknown) => void) | null,
+    send: (data: string) => sent.push(data),
+    close: () => undefined,
+  };
+  const client = new LiveSignalClient({
+    url: "wss://signal.invalid", token: "short-lived-token", sessionId: "session-1", roomId: "room-1", peerId: "peer-1",
+    peerConnection: {} as LiveSignalClientOptions["peerConnection"],
+    createSocket: () => socket,
+    ...overrides,
+  });
+  client.connect();
+  return { client, socket, sent };
+}
+
+describe("LiveSignalClient outbound validation", () => {
+  it("rejects oversized payloads before writing to the socket", () => {
+    const { client, sent } = createSendHarness();
+    assert.throws(() => client.send("offer", { data: "x".repeat(64 * 1024) }), /size limit/);
+    assert.equal(sent.length, 0);
+  });
+
+  it("rejects invalid local identifiers before writing to the socket", () => {
+    const { client, sent } = createSendHarness({ peerId: "  " });
+    assert.throws(() => client.send("offer", { sdp: "offer" }), /Invalid signaling envelope/);
+    assert.equal(sent.length, 0);
+  });
+
+  it("sends a valid bounded envelope", () => {
+    const { client, sent } = createSendHarness();
+    client.send("offer", { sdp: "offer" });
+    assert.equal(sent.length, 1);
+    assert.deepEqual(parseLiveSignal(JSON.parse(sent[0])), { ...valid, sentAt: JSON.parse(sent[0]).sentAt });
+  });
+});
