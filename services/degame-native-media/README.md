@@ -25,6 +25,10 @@ Media node:
 - DEGAME_SFU_ATTESTATION_SECRET — HMAC key used to sign the existing live-sfu-attestation claim format.
 - DEGAME_TURN_ICE_SERVERS — optional JSON array of ICE server descriptors.
 - DEGAME_MEDIA_HOST and DEGAME_MEDIA_PORT — bind configuration.
+- DEGAME_SIGNALING_RATE_LIMIT_CAPACITY — per-connection signaling token-bucket burst capacity (default 60; valid range 1–10000).
+- DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND — per-connection token refill rate (default 12 messages/second; valid range greater than 0 and at most 1000).
+
+The signaling limiter is local to each authenticated connection. It protects the node from abusive bursts and is not a substitute for distributed/IP-level admission control or shared replay protection across multiple media nodes.
 
 Control plane only:
 - DEGAME_SIGNALING_PRIVATE_KEY — matching Ed25519 private key used to mint signaling JWTs. Never place this key on a media node.
