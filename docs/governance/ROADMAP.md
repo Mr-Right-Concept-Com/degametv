@@ -272,3 +272,8 @@ Brand rollout sequencing: (1) preserve supplied masters and source docs; (2) fin
 ## Founder-approved platform brand rollout — 2026-12-29
 
 Adopt Brand Guidelines v1.0 across the complete platform. Source defaults, runtime normalization and Admin preview are committed. Remaining work: save the new `platform.default` profile through authenticated Admin Brand Profiles (current public record is still legacy version 2), verify every runtime surface, perform the product-copy Channel→Page sweep while preserving technical legacy identifiers, and complete desktop/mobile/accessibility QA. No production brand registry write or deployment has been performed in this pass. Do not mark the rollout complete until runtime values and rendered surfaces are verified.
+
+
+## Whole-platform production readiness overlay — 2026-12-31
+
+The founder-approved [Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) adds the dependency-ordered PRP-00–PRP-13 delivery track to the existing product roadmap and Obi vertical journey. It does not remove, reorder or replace previously accepted roadmap scope. The sequence is: baseline/safety reconciliation; Vault/API stabilization; Creator permissions/RBAC; Admin control plane; public/auth/account; universal assets; responsive/accessibility; viewer; creator/Page/org/Studio; Admin operations; Zod/forms/copy; live/ticketing/commerce/provider certification; PWA/native/desktop parity; independent release certification. All phases remain OPEN until evidence meets the programme's Definition of Done. Preserve ADR-026 Native-first media, provider neutrality, canonical domain models and existing safety gates.
