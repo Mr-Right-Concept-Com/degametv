@@ -3165,3 +3165,12 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - Programme phases: PRP-00 baseline/reconciliation; PRP-01 Vault/API; PRP-02 Creator permissions/RBAC; PRP-03 Admin control plane; PRP-04 auth/account; PRP-05 universal assets; PRP-06 responsive/accessibility; PRP-07 viewer; PRP-08 creator/Studio; PRP-09 Admin operations; PRP-10 forms/copy/quality; PRP-11 live/commerce/providers; PRP-12 PWA/native/desktop; PRP-13 full release certification.
 - Provider-agnostic runtime selection, no hardcoded vendor/config/credentials, no production mocks/placeholders, Cloudflare-only production deployment, main-only execution, no Vercel deployment, no unauthorized live DDL and existing safety locks remain binding.
 - No implementation completion, live database change or deployment is implied by this status entry. Update this file only with exact new evidence and SHA.
+
+## Founder-approved scope expansion — 2026-12-31
+**Status:** DOCUMENTED; implementation NOT VERIFIED. Release remains **NO-GO**.
+
+- Live capability parity with Twitch, Kick, YouTube Live and TikTok LIVE is an explicit target (PRP-14; DEG-PRP-14A–D), additive to DeGame's event/ticket/pass, guest checkout, same-session ticket gating, replay commerce, creator business, wallet/ledger, first-party media and Ads.
+- The Premiere Night design system evolves into Monzo-inspired clarity + responsive bento, rich typography/content/cards/icons and platform-wide concise copy (PRP-15; DEG-PRP-15A–C). DeGame identity remains distinct; no competitor UI copying.
+- Admin becomes a first-party WordPress-class CMS/control plane targeting ≥90% of routine content/configuration management without code edits/rebuilds, with stable UUID resource identity, full safe CRUD lifecycle, revision/publish/rollback, provider/configuration management and governed God Mode (PRP-16; DEG-PRP-16A–C).
+- Scope only: no source implementation, production DB change, provider activation or deployment is implied. Revalidate current main and runtime before implementation.
+- God Mode is never an authorization bypass: require server-side RBAC/ABAC, tenant/object scope, step-up auth, time-bound elevation, immutable audit, reason capture, dual approval for high-risk actions and rollback.
