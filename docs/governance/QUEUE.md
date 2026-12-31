@@ -1063,3 +1063,9 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Completed: verifier rejects whitespace/empty identity claims, overlong subject/room/session/JTI values and signed grants shorter than the control-plane 60-second minimum; upper TTL bound and signature/issuer/audience checks retained.
 - Evidence: `services/degame-native-media` tests 12/12 PASS; service TypeScript check and diff check PASS.
 - Remaining: deployed SFU/key-distribution acceptance, cross-node revocation/replay semantics, runtime operations and production E2E. Public LIVE remains NO-GO.
+
+### DEG-LIVE-JOIN-ROLLBACK-001 — participant join compensation
+- Status: IMPLEMENTED / PARTIALLY VERIFIED.
+- Completed: peer negotiation/setup failure now removes participant state, clears expiry timer, closes socket/peer and keeps JTI consumed; negotiation failure propagates to join compensation instead of being swallowed.
+- Evidence: native media tests 13/13 PASS, service typecheck, targeted ESLint and diff check PASS.
+- Remaining: distributed replay protection, deployed SFU acceptance and runtime E2E. Public LIVE remains NO-GO.
