@@ -69,3 +69,12 @@ Existing canonical Obi journey, scheduled item/countdown and Event→live→repl
 Read [CONTROL_INDEX.md](./CONTROL_INDEX.md), then this overlay, [STATE.md](./STATE.md), [QUEUE.md](./QUEUE.md), [ROADMAP.md](./ROADMAP.md), [LEDGER.md](./LEDGER.md), [NAV_MAP.md](./NAV_MAP.md), the full [Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md), Product Constitution, accepted ADRs, Master Product Specification and applicable domain contracts.
 
 Begin with PRP-00 revalidation. Then PRP-01 Vault/API stabilization and PRP-02 Creator Management authorization. Do not claim implementation completion from documentation. Every queue item must close against exact-SHA, real end-to-end, security and runtime evidence. PRP-13 is the release gate; until it passes, the platform remains NO-GO.
+
+## Founder expansion reconciled — 2026-12-31
+Three binding scope expansions are now part of the canonical control set:
+
+1. **Live parity:** relevant Twitch, Kick, YouTube Live and TikTok LIVE capability parity while retaining every established DeGame feature and differentiation. See ADR-027, competitor benchmark, PRP-14 and DEG-PRP-14A–D.
+2. **Whole-platform experience:** Monzo-inspired clarity and premium interaction quality combined with responsive bento, rich typography/content/cards/icons and platform-wide removal of jargon/redundant copy. Preserve DeGame's Afro-modern cinematic Premiere Night identity. See ADR-027, design system, PRP-15 and DEG-PRP-15A–C.
+3. **Admin CMS/God Mode:** first-party WordPress-class CMS/control plane targeting ≥90% of routine content/configuration management without code edits/rebuilds; UUID-addressable safe CRUD, preview/publish/revision/rollback, provider/configuration management and governed God Mode. See ADR-027, Master Product Specification, PRP-16 and DEG-PRP-16A–C.
+
+Documentation only: these requirements are not implemented/deployed/verified by this update. Release remains NO-GO until all applicable T1/T2, security, operational and release gates pass. Preserve prior product capabilities, contracts, migration evidence and safety restrictions.
