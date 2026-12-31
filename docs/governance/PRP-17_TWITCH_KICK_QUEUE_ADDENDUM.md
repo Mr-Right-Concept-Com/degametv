@@ -1,0 +1,28 @@
+# PRP-17 Queue Addendum — Twitch × Kick Complete Product Implementation
+
+**Authority:** [Twitch × Kick Implementation Control Overlay](./TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md)  
+**Detailed acceptance:** [Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md)  
+**Status:** OPEN / NOT IMPLEMENTED AS A WHOLE.
+
+| ID | Work package | Minimum closure evidence |
+|---|---|---|
+| PRP-17A | Existing capability inventory and gap map | Exact routes/components/API/functions/tables/RLS/providers/jobs/tests; REAL/PARTIAL/BLOCKED/NOT-CERTIFIED/VERIFIED per capability |
+| PRP-17B | Viewer discovery, following, channel and watch | DG-TK-01–03, 29; real discovery, preferences, player and follow persistence |
+| PRP-17C | Creator onboarding, channel/Page and Studio | DG-TK-04–05, 30; same identity, approved capabilities, persisted Page/editor/Studio |
+| PRP-17D | Live Control Room, ingest, resilience, mobile and same-session access | DG-TK-06, 14, 20, 28; real provider-confirmed session and unchanged session ID during access transitions |
+| PRP-17E | Community, chat, moderation, points, polls, predictions and raids | DG-TK-07–11, 13; realtime persistence, role denial, audit, non-cash points |
+| PRP-17F | Guest collaboration, multi-creator and multiview | DG-TK-12, 15; consent, scoped roles, reconnect, event participant and device capability evidence |
+| PRP-17G | Memberships, gifts, tips, tickets, ads/campaigns/bounties and finance | DG-TK-16–20, 24; verified transactions, canonical entitlement, immutable ledger and reconciled payout |
+| PRP-17H | Recording, VOD, clips, portrait variants, highlights and publishing | DG-TK-21–22; source lineage, rights, persisted publication and playback |
+| PRP-17I | Analytics, intelligence and media kit | DG-TK-23, 29; metric provenance and source reconciliation |
+| PRP-17J | Notifications, Admin and cross-client parity | DG-TK-25–28; preference-aware delivery, audited Admin operation, actual supported-device tests |
+| PRP-17K | Integrated certification | All 30 DG-TK journeys plus existing Obi 22-step and 17-screen/82-route scope; exact ADR-017 evidence |
+
+## Execution discipline
+- Do not duplicate existing DeGame systems; extend the canonical owning domain.
+- Resolve the actual dependencies in current QUEUE/STATE before starting each package.
+- Main only; one file per commit; read back each write.
+- No hardcoded vendors, secrets, project IDs, URLs or fee splits.
+- No production DDL/history mutation, provider activation, money movement or deployment without the separately required approval and evidence.
+- Update STATE with the actual blocker and exact SHA; append LEDGER; update NAV_MAP only after verifying source/runtime topology.
+- A document, screen, mock, source assertion or passing build is not E2E completion.
