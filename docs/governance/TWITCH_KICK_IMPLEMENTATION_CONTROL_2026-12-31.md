@@ -12,7 +12,7 @@ Canonical detailed specification: [Twitch × Kick Complete Product Blueprint](..
 ## 2. Scope reconciliation
 The blueprint's capability families are integrated into existing DeGame domains:
 - Viewer discovery/retention → Home, Discover, search, Following, notification preferences and canonical catalogue.
-- Creator channels → canonical Pages/creator identity, public content and follow.
+- Creator public destination → canonical Page/creator identity, public content and follow.
 - Creator onboarding/Studio → existing application, verification, capability grant, Page/team and Studio.
 - Live control room → existing canonical live broadcast session, provider-neutral media engine and Unified Live Entertainment Contract.
 - Community/chat/moderation → existing chat/community, points/rewards, reports and moderation contracts.
@@ -46,8 +46,8 @@ No parallel domain model is approved. If current code/schema lacks a capability,
 
 Work packages:
 - PRP-17A: capability-by-capability code/schema/route/provider/test inventory and status classification.
-- PRP-17B: viewer discovery, following, channel and watch experience.
-- PRP-17C: creator onboarding, Page/channel editor and Studio operating workspace.
+- PRP-17B: viewer discovery, following, Page and watch experience.
+- PRP-17C: creator onboarding, Page editor and Studio operating workspace.
 - PRP-17D: Live Control Room, ingest/health/reconnect, mobile/IRL and same-session access conversion.
 - PRP-17E: chat, moderation, points, rewards, polls, predictions, community milestones and raids.
 - PRP-17F: guest collaboration, multi-creator broadcast, shared interaction and event multiview.
@@ -84,7 +84,7 @@ The blueprint is the detailed capability contract. This overlay is the reconcili
 ## 8. Second-pass founder research reconciliation — mandatory detail
 A second-pass audit of the full supplied research is recorded in Section 9 of the [Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md). This section is binding and closes the risk that a broad feature label could hide omitted sub-capabilities. PRP-17A must map each sub-capability to exact existing DeGame route, component, API, Edge Function/Worker, domain service, schema/table/view, RLS/grant, provider adapter, background job, event, test and runtime evidence.
 
-Explicitly included: discovery shelves and viewer preference/hide/block controls; complete channel/Page sections and editor lifecycle; player resilience and entitlement transitions; live preflight and Stream Manager-equivalent Live Control Room; creator mobile mode; full chat controls and automated hold-for-review moderation; non-cash points/rewards, polls, predictions, collective milestones and raids; guest/Shared Chat/multiview collaboration; all creator revenue streams and gift/virtual-currency separation; ads/campaigns/bounties and creator programme policy; canonical earnings/ledger/payout lifecycle; recording/VOD/highlights/clips/portrait edits/recaps/stories; analytics provenance/media kit; notification preferences and delivery operations; and comprehensive role-denial/failure/recovery testing.
+Explicitly included: discovery shelves and viewer preference/hide/block controls; complete Page sections and editor lifecycle; player resilience and entitlement transitions; live preflight and Stream Manager-equivalent Live Control Room; creator mobile mode; full chat controls and automated hold-for-review moderation; non-cash points/rewards, polls, predictions, collective milestones and raids; guest/Shared Chat/multiview collaboration; all creator revenue streams and gift/virtual-currency separation; ads/campaigns/bounties and creator programme policy; canonical earnings/ledger/payout lifecycle; recording/VOD/highlights/clips/portrait edits/recaps/stories; analytics provenance/media kit; notification preferences and delivery operations; and comprehensive role-denial/failure/recovery testing.
 
 Competitor-specific names, prices, revenue splits, thresholds, programme eligibility, exclusivity and device limits are reference observations only. DeGame must establish its own approved policy and tested client limits. No gambling-like real-money predictions; points remain non-cash unless separately reviewed and authorised. No competitor branding, proprietary code, trade dress or undocumented behavior is to be copied.
 
