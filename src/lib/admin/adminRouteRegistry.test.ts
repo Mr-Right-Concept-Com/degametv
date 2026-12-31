@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
-import { ADMIN_ROUTE_REGISTRY } from "./adminRouteRegistry";
+import { ADMIN_ROUTE_REGISTRY, isAdminNavigationItemActive } from "./adminRouteRegistry";
 
 const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
 
@@ -53,4 +53,13 @@ test("every Admin route has an explicit authorization guard and owner", () => {
     .map((route) => route.id);
 
   assert.deepEqual(invalid, [], "route ownership and authorization must be explicit");
+});
+
+test("navigation active state respects route boundaries and trailing slashes", () => {
+  assert.equal(isAdminNavigationItemActive("/admin/users/42", "/admin/users"), true);
+  assert.equal(isAdminNavigationItemActive("/admin/users/", "/admin/users"), true);
+  assert.equal(isAdminNavigationItemActive("/admin/user-settings", "/admin/users"), false);
+  assert.equal(isAdminNavigationItemActive("/admin/live", "/admin"), true);
+  assert.equal(isAdminNavigationItemActive("/admin/", "/admin"), true);
+  assert.equal(isAdminNavigationItemActive("/discover", "/"), false);
 });
