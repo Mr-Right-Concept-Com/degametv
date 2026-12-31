@@ -999,3 +999,11 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - [x] Add six focused parser tests; targeted lint and application typecheck pass.
 - [ ] Continue with transport-level authorization, replay/ordering, payload-size limits, and authenticated peer lifecycle tests before treating the native signaling/SFU vertical slice as verified.
 - Status: IMPLEMENTED / PARTIALLY VERIFIED (parser boundary only); runtime signaling and SFU remain NOT TESTED.
+
+## DEG-LIVE-SFU-002 — SFU health and readiness fail-closed validation (2026-12-31)
+- [x] Require nonblank SFU service and node identity.
+- [x] Require finite attestation TTL within the existing 1–60 second contract.
+- [x] Test missing attested claims, endpoint configuration, signature algorithm, and all public readiness gates.
+- [x] Focused signaling/readiness suite: 13/13; targeted lint and application typecheck pass.
+- [ ] Verify signed health response cryptographically against a running private SFU; test health endpoint failure/recovery and peer transport in authorized runtime.
+- Status: IMPLEMENTED / PARTIALLY VERIFIED (input contract only); runtime SFU and public broadcast remain NOT TESTED / NO-GO.
