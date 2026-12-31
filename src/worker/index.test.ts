@@ -47,6 +47,7 @@ const vaultEnv: DeGameWorkerEnv = {
   DEGAME_RUNTIME: "test",
   SECRET_STORE_ADAPTER: "memory",
   CENTRAL_VAULT_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  DEGAME_VAULT_RESOLVE_HMAC_KEY: "slice-one-workload-hmac-test-key",
 };
 
 function vaultAccess(role: string): DataAccessPort {
@@ -284,25 +285,94 @@ test("Data Plane in-process Vault saves, resolves and revokes creator credential
   const store = createMemorySecretStoreAdapter();
   const vault = createDataPlaneVault(store, createVaultCrypto("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="));
   const input = { capability: "live_destination_oauth" as const, providerKey: "connection_1234567890abcdef" };
-  const saved = await vault.saveCreatorCredential({ ...input, secret: "creator-access-token" });
+  const actorId = "11111111-1111-4111-8111-111111111111";
+  const saved = await vault.saveCreatorCredential({ ...input, actorId, secret: "creator-access-token" });
   assert.equal(saved.version, 1);
-  assert.deepEqual(await vault.resolve({ ...input, secretKind: "live" }), { secret: "creator-access-token", version: 1 });
-  assert.deepEqual(await vault.revokeCreatorCredential(input), { revoked: true });
-  assert.equal(await vault.resolve({ ...input, secretKind: "live" }), null);
+  assert.deepEqual(await vault.resolveCreatorCredential({ ...input, actorId }), { secret: "creator-access-token", version: 1 });
+  assert.equal(await vault.resolveCreatorCredential({ ...input, actorId: "22222222-2222-4222-8222-222222222222" }), null);
+  assert.equal(await vault.resolve({ ...input, secretKind: "live" }), null, "creator credentials cannot be resolved through the global provider scope");
+  assert.deepEqual(await vault.revokeCreatorCredential({ ...input, actorId }), { revoked: true });
+  assert.equal(await vault.resolveCreatorCredential({ ...input, actorId }), null);
 });
 
-test("Data Plane HMAC assertion accepts resolve only and rejects mutation scope and expiry", async () => {
+test("Data Plane HMAC assertion enforces short-lived scoped resolve and mutation assertions", async () => {
   const secret = "slice-one-workload-hmac-test-key";
   const now = 1_900_000_000_000;
-  const base = { aud: "degame-vault-resolve", action: "resolve", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 45 };
+  const base = { aud: "degame-vault-resolve", action: "resolve", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", actorId: "11111111-1111-4111-8111-111111111111", requestHash: "A".repeat(43), iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 45 };
   const allowed = await workloadAssertion(secret, base);
   assert.equal((await verifyVaultResolveAssertion(allowed, secret, now)).action, "resolve");
   const store = createMemorySecretStoreAdapter();
   const vault = createDataPlaneVault(store, createVaultCrypto("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="));
-  await vault.saveCreatorCredential({ capability: "live_destination_oauth", providerKey: base.providerKey, secret: "assertion-resolved-token" });
+  await vault.saveCreatorCredential({ actorId: base.actorId, capability: "live_destination_oauth", providerKey: base.providerKey, secret: "assertion-resolved-token" });
   assert.deepEqual(await resolveWithWorkloadAssertion(vault, allowed, secret, now), { secret: "assertion-resolved-token", version: 1 });
+  const unscopedResolve = await workloadAssertion(secret, { ...base, actorId: undefined });
+  await assert.rejects(() => verifyVaultResolveAssertion(unscopedResolve, secret, now), /scope denied/i);
   const mutation = await workloadAssertion(secret, { ...base, action: "save" });
-  await assert.rejects(() => verifyVaultResolveAssertion(mutation, secret, now), /scope denied/i);
+  assert.equal((await verifyVaultResolveAssertion(mutation, secret, now)).action, "save");
+  const invalidMutation = await workloadAssertion(secret, { ...base, action: "save", actorId: undefined });
+  await assert.rejects(() => verifyVaultResolveAssertion(invalidMutation, secret, now), /scope denied/i);
   const expired = await workloadAssertion(secret, { ...base, exp: Math.floor(now / 1000) - 1 });
   await assert.rejects(() => verifyVaultResolveAssertion(expired, secret, now), /expired/i);
+});
+
+
+test("legacy service-token secret is accepted only as an HMAC key alias", async () => {
+  const secret = "legacy-vault-service-token-test-key";
+  const body = JSON.stringify({ action: "save", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", secret: "creator-token" });
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)));
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await workloadAssertion(secret, {
+    aud: "degame-vault-resolve", action: "save", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live",
+    actorId: "11111111-1111-4111-8111-111111111111", requestHash: encode64(digest), iat: now, exp: now + 30,
+  });
+  const legacyKeyEnv: DeGameWorkerEnv = { ...vaultEnv, DEGAME_VAULT_RESOLVE_HMAC_KEY: undefined, DEGAME_VAULT_SERVICE_TOKEN: secret };
+  const worker = createDeGameWorker();
+  const response = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "POST", headers: { "content-type": "application/json", "x-degame-vault-assertion": assertion }, body,
+  }), legacyKeyEnv);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json() as { version: number }).version, 1);
+});
+
+test("Vault workload route accepts a body-bound signed creator credential write without a static service token", async () => {
+  const secret = "slice-one-workload-hmac-test-key";
+  const body = JSON.stringify({ action: "save", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", secret: "creator-token" });
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)));
+  const requestHash = encode64(digest);
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await workloadAssertion(secret, {
+    aud: "degame-vault-resolve", action: "save", capability: "live_destination_oauth",
+    providerKey: "connection_1234567890abcdef", secretKind: "live",
+    actorId: "11111111-1111-4111-8111-111111111111", requestHash,
+    iat: now, exp: now + 30,
+  });
+  const worker = createDeGameWorker();
+  const response = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "POST", headers: { "content-type": "application/json", "x-degame-vault-assertion": assertion }, body,
+  }), vaultEnv);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json() as { version: number }).version, 1);
+
+  const resolveBody = JSON.stringify({ action: "resolve", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live" });
+  const resolveDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(resolveBody)));
+  const resolveHash = encode64(resolveDigest);
+  const resolveAssertion = await workloadAssertion(secret, {
+    aud: "degame-vault-resolve", action: "resolve", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live",
+    actorId: "11111111-1111-4111-8111-111111111111", requestHash: resolveHash, iat: now, exp: now + 30,
+  });
+  const resolved = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "POST", headers: { "content-type": "application/json", "x-degame-vault-assertion": resolveAssertion }, body: resolveBody,
+  }), vaultEnv);
+  assert.equal(resolved.status, 200);
+  assert.deepEqual(await resolved.json(), { secret: "creator-token", version: 1 });
+
+  const otherActorAssertion = await workloadAssertion(secret, {
+    aud: "degame-vault-resolve", action: "resolve", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live",
+    actorId: "22222222-2222-4222-8222-222222222222", requestHash: resolveHash, iat: now, exp: now + 30,
+  });
+  const isolated = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "POST", headers: { "content-type": "application/json", "x-degame-vault-assertion": otherActorAssertion }, body: resolveBody,
+  }), vaultEnv);
+  assert.equal(isolated.status, 200);
+  assert.deepEqual(await isolated.json(), { secret: null, version: null });
 });
