@@ -195,9 +195,15 @@ export function createNativeMediaServer(
   websocketServer.on("connection", (socket: WebSocket, _request: IncomingMessage, claims: NativeMediaGrantClaims) => {
     const participant = { participantId: claims.sub, roomId: claims.room_id };
     const joinReady = roomManager.join(participant.roomId, claims, socket).then(
-      () => true,
+      async () => {
+        if (socket.readyState !== WebSocket.OPEN) {
+          await roomManager.removeParticipant(participant.roomId, participant.participantId, "socket_closed_during_join");
+          return false;
+        }
+        return true;
+      },
       () => {
-        socket.close(4403, "signaling_grant_rejected");
+        if (socket.readyState === WebSocket.OPEN) socket.close(4403, "signaling_grant_rejected");
         return false;
       },
     );
