@@ -1178,3 +1178,8 @@ This work item is an additive architecture-hardening task. It does not reorder e
 ### TanStack prerender preview binding follow-up
 - Commit `9272e089881e5673739f5729db31d7e08d6f5b99` sets Vite preview host to loopback. Exact-main GitHub Actions run `53044689655` still FAILED at TanStack prerender preview startup with `GetPortError: Timeout waiting for port 33901 after 20 retries with 500ms interval`. Therefore the loopback host setting did not resolve the CI failure.
 - Do not mark the CI issue resolved. Next action is to inspect the `get-port`/Vite preview ephemeral-port acquisition path and design a supported deterministic fix without patching node_modules or disabling prerender. Keep CI gate open until an exact-main workflow succeeds.
+
+
+### Exact-main CI recheck after final Admin route batch
+- Manually dispatched TanStack dependency preflight run `53046416128` against exact main SHA `685160e060cae9c201ca77477b7d97a19bd60d2a`; it FAILED in the production build step with `GetPortError: Timeout waiting for port 43619 after 20 retries with 500ms interval`. Checkout, Node setup, route generation, React Router inventory, lockfile validation and npm ci all passed.
+- A push-triggered run `53046395413` was also observed in progress at the same exact SHA when the manual run was started; it was not used as passing evidence. CI remains open. The preview host override did not fix the ephemeral port acquisition.
