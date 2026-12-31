@@ -14,8 +14,13 @@ export function parseLiveSignal(value: unknown): LiveSignalEnvelope {
   const row = value as Record<string, unknown>;
   const allowed: LiveSignalType[] = ["offer","answer","ice_candidate","ice_restart","track_added","track_removed","peer_left","ping","pong","health"];
   if (row.version !== 1 || typeof row.type !== "string" || !allowed.includes(row.type as LiveSignalType)
-    || typeof row.sessionId !== "string" || typeof row.roomId !== "string" || typeof row.peerId !== "string"
-    || typeof row.sentAt !== "string" || !("payload" in row)) throw new Error("Invalid signaling envelope");
+    || typeof row.sessionId !== "string" || !row.sessionId.trim()
+    || typeof row.roomId !== "string" || !row.roomId.trim()
+    || typeof row.peerId !== "string" || !row.peerId.trim()
+    || typeof row.sentAt !== "string" || !row.sentAt.trim()
+    || !Number.isFinite(Date.parse(row.sentAt)) || !("payload" in row)) {
+    throw new Error("Invalid signaling envelope");
+  }
   return row as unknown as LiveSignalEnvelope;
 }
 type SocketLike = {
