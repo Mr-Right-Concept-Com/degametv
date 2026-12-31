@@ -1375,3 +1375,22 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Core route modules now using AdminRouteLoading: src/routes/admin/index.tsx, analytics.tsx, creators.tsx, filmmaker-applications.tsx, studio-applications.tsx, live.tsx, screenings.tsx, ticketing.tsx, tickets.tsx, users.tsx, payouts.tsx, sales.tsx, promo-codes.tsx, gifts.tsx.
 - Regression coverage: src/lib/admin/adminRouteRegistry.test.ts (16 tests).
 - Remaining Admin route modules still require shared loading fallback adoption and page-level data/action/server-permission mapping. Browser fault injection, authenticated Admin action flows, mobile runtime and assistive-technology acceptance remain NOT TESTED.
+
+
+## PRP-03 Admin loading fallback continuation — 2026-12-31
+
+- 11 further route modules now import AdminRouteLoading from src/components/admin/AdminLayout.tsx:
+  - src/routes/admin/developer.tsx
+  - src/routes/admin/filmmaker.tsx
+  - src/routes/admin/godmode.tsx
+  - src/routes/admin/marketplace.tsx
+  - src/routes/admin/monetization.tsx
+  - src/routes/admin/ott.tsx
+  - src/routes/admin/providers.tsx
+  - src/routes/admin/settings/brand-profiles.tsx
+  - src/routes/admin/settings/branding.tsx
+  - src/routes/admin/settings/email.tsx
+  - src/routes/admin/settings/verification.tsx
+- Combined with 14 previously standardized routes, 25 Admin route modules now share the accessible loading fallback. Remaining legacy fallback modules: settings/index.tsx, support/index.tsx, support/knowledgebase.tsx and xr.tsx.
+- Regression coverage: src/lib/admin/adminRouteRegistry.test.ts (17 tests).
+- Loading feedback is a shared UI component only; it does not certify route data/action/server permission wiring or authenticated Admin runtime behavior.
