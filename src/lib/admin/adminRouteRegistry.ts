@@ -116,6 +116,6 @@ export function isAdminNavigationItemActive(pathname: string, href: string): boo
   const current = normalize(pathname);
   const target = normalize(href);
 
-  if (target === "/") return current === "/";
+  if (target === "/" || target === "/admin") return current === target;
   return current === target || current.startsWith(`${target}/`);
 }
