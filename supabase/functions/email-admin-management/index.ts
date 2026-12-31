@@ -88,7 +88,7 @@ Deno.serve(async req=>{
  for(const binding of providerBindings){
   let credential:string|null=null;
   try{
-   credential=await resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),serviceToken:Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"email",providerKey:binding.provider_key,secretKind:credentialMode});
+   credential=await resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),assertionKey:Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY")??Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"email",providerKey:binding.provider_key,secretKind:credentialMode});
   }catch{
    vaultUnavailable=true;
    continue;
