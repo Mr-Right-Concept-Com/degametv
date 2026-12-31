@@ -831,3 +831,8 @@ These items extend the existing queue and do not erase/reorder earlier obligatio
 | DEG-PRP-16C | God Mode governance | Time-bound elevation, step-up auth, reason capture, dual control, immutable audit, break-glass and recovery. | P0 | 16B; security/RBAC | Denial/expiry/dual-control/rollback evidence | TODO |
 
 Do not jump to UI-only parity or CMS mockups. Complete inventories and contracts first, then persisted workflows and real journeys. Existing main-only, one-file-commit, no-production-DDL, Cloudflare-only production deployment and safety-lock rules remain binding.
+
+
+## Founder scope extension — PRP-17 Twitch × Kick (2026-12-31)
+
+The additive work packages and acceptance evidence are controlled by [PRP-17 Queue Addendum](./PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md), under the [Twitch × Kick Implementation Control Overlay](./TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md) and [Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md). Execute PRP-17A–17K only when the current dependency graph and existing queue gates permit. The 30 DG-TK journeys supplement all existing Obi, 17-screen and route-inventory requirements. **Status: OPEN / NOT IMPLEMENTED AS A WHOLE.** No documentation entry is completion evidence.
