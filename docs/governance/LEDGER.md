@@ -3822,3 +3822,9 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Evidence: focused tests 2/2 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
 - T3 NOT APPLICABLE; no persistence/schema contract changed. T5 NOT TESTED; no live SFU contacted.
 - Commits: `faaf31295a4931bd6441fdd510b80decb312628c`, `ca9ec5beb0bef058f6f5486501d2add2ff087f5b`.
+
+### 2026-12-31 — DEG-LIVE-SFU-004
+
+- `src/lib/live/sfu-health.server.ts`: enforce 16 KiB streamed response cap and safe JSON parsing for the authenticated SFU health probe.
+- `src/lib/live/sfu-health.server.test.ts`: tests for declared oversize, streamed oversize and malformed JSON; combined live suite 18/18 PASS.
+- Targeted ESLint, application typecheck and `git diff --check` PASS. T3 NOT APPLICABLE (no persistence/schema changes); T5 NOT TESTED (no live SFU contacted).
