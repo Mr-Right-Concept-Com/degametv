@@ -3,7 +3,7 @@ import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
-import { AlertTriangle, Menu } from 'lucide-react';
+import { AlertTriangle, Loader2, Menu } from 'lucide-react';
 
 interface AdminHeaderState {
   title?: string;
@@ -67,6 +67,22 @@ export class AdminRouteErrorBoundary extends Component<
 
     return this.props.children;
   }
+}
+
+export function AdminRouteLoading() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label="Loading administration section"
+      className="grid min-h-[35vh] place-items-center bg-background text-foreground"
+    >
+      <span className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        Loading administration section…
+      </span>
+    </div>
+  );
 }
 
 export function AdminRouteShell({ children }: { children: ReactNode }) {
