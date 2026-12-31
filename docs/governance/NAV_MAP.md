@@ -1293,3 +1293,12 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Existing menu trigger remains labelled `Open menu`; selecting a sidebar destination invokes the existing close callback.
 - Regression assertion: `src/lib/admin/adminRouteRegistry.test.ts` checks both title/description instances, trigger label and close callback. Targeted suite 6/6 PASS; ESLint and application typecheck PASS.
 - Browser/mobile/assistive-technology runtime acceptance remains NOT TESTED; this is source topology, not proof of runtime behavior.
+
+## Admin route registry implementation checkpoint — 2026-12-31
+
+- Canonical inventory: `src/lib/admin/adminRouteRegistry.ts` owns Admin route IDs, route-file paths, owners, route guards, feature keys, lifecycle aliases and navigation metadata.
+- Sidebar consumer: `src/components/admin/AdminSidebar.tsx` now renders from `ADMIN_NAVIGATION_SECTIONS` and `ADMIN_EXTERNAL_LINKS`; it no longer carries an independent hardcoded navigation tree.
+- Active-route semantics: `isAdminNavigationItemActive` normalizes trailing slashes, matches nested route boundaries without matching sibling prefixes, and keeps the Admin dashboard item specific to `/admin`.
+- Source-level registry checks: `src/lib/admin/adminRouteRegistry.test.ts` verifies route IDs, TanStack layout/index pairs, route-file existence, alias targets, owner/guard presence, privileged Admin/God Mode guards, internal link coverage, navigation order and duplicate destinations.
+- Evidence: targeted suite 9/9 PASS; sidebar ESLint PASS; application typecheck PASS. This does not prove every route action has a server-side outcome, every page has complete loading/retry behavior, or mobile/browser/device parity. Those remain open under PRP-03.
+- Auth journey source: `src/pages/Auth.tsx` has name/email/password autocomplete and required field semantics. T2 browser/account/recovery verification remains open under PRP-04.

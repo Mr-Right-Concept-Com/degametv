@@ -232,6 +232,8 @@ export default function Auth() {
                   <Input
                     id="fullName"
                     type="text"
+                    autoComplete="name"
+                    required
                     placeholder="John Doe"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
@@ -249,6 +251,8 @@ export default function Auth() {
                 <Input
                   id="email"
                   type="email"
+                  autoComplete="email"
+                  required
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => {
@@ -270,6 +274,8 @@ export default function Auth() {
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete={!isLogin ? "new-password" : "current-password"}
+                  required
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => {
@@ -297,9 +303,9 @@ export default function Auth() {
               <>
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword">Confirm password</Label>
-                  <Input id="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword}
+                  <Input id="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required value={confirmPassword}
                     onChange={(e) => { setConfirmPassword(e.target.value); setErrors((prev) => ({ ...prev, confirmPassword: undefined })); }}
-                    className={errors.confirmPassword ? 'border-destructive' : ''} required />
+                    className={errors.confirmPassword ? 'border-destructive' : ''} />
                   {errors.confirmPassword && <p className="text-sm text-destructive">{errors.confirmPassword}</p>}
                 </div>
                 <div className="space-y-1">

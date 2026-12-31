@@ -919,3 +919,29 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - The local and remote trees differ across governance docs and Admin/Auth source. Do not push, reset, force-push, cherry-pick blindly, or overwrite either side. Reconcile the divergent histories and inspect overlapping files before the next implementation slice.
 - GitHub CLI authentication is absent in the resumed sandbox. This is a separate write-access limitation; remote read access works.
 - PRP-03B remains locally T1 verified, not remotely integrated. Next cursor is safe history/source reconciliation, then PRP-03C Admin route-to-action/data/permission mapping.
+
+## Batch execution checkpoint — 2026-12-31
+
+### DEG-VAULT-DP-002 / PRP-01 OAuth completion — BLOCKED at approval gate
+
+- Read-only inspection of canonical Supabase project `dxijsbbdtwtbwdaajiyn` returned no `public.live_destination_%` tables and no definitions for the legacy OAuth state/provider-secret/connection-secret RPCs. The repository migration `20261224180000_live_destination_oauth_connections.sql` is therefore not reflected in the inspected live schema.
+- No production DDL, migration application, Edge Function deployment, secret migration, provider activation or OAuth runtime mutation was performed.
+- The Central Vault data plane currently exposes actor-scoped creator credential save/resolve/revoke. A platform-scoped owner for provider-level OAuth client credentials is not yet defined by an accepted contract. Do not emulate a platform identity with a creator UUID or route these credentials through a creator namespace.
+- Resume only after the metadata-only forward migration, platform credential ownership contract, isolated PostgreSQL replay and explicit production DDL/deployment approval are ready. Keep OAuth connection activation disabled until exact deployed-runtime positive/negative tests pass.
+
+### PRP-02A/B — Creator Management and Studio review
+
+- Source implementation and T1 evidence remain as recorded above.
+- T2 remains PARTIAL: authenticated Admin positive-path tests using an authorized admin identity are not available in this workspace. Do not mark the slice VERIFIED.
+
+### PRP-03 — Admin route registry and control plane
+
+- Source progress: canonical route/owner/guard registry is now the source for Admin sidebar sections and links; route matching handles trailing slashes and sibling-prefix boundaries.
+- Added registry invariants for unique IDs, valid layout/index route pairs, existing route modules, valid aliases, explicit owners/guards, privileged Admin/God Mode guards, navigation-to-route coverage, ordered sections and duplicate destinations.
+- Targeted registry suite: 9/9 pass. Sidebar targeted ESLint and application typecheck pass.
+- Remaining: full route/action-to-server-permission audit, Admin data/action E2E, mobile drawer and device acceptance.
+
+### PRP-04 — Public/auth/account journeys
+
+- Auth form now declares browser autofill semantics and required fields for name, email, password and confirmation.
+- Targeted ESLint and application typecheck pass. Authenticated/recovery browser journeys remain unverified; no production auth setting was changed.
