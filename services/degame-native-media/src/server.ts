@@ -243,6 +243,8 @@ export function createNativeMediaServer(
             const messageText = safeError(error);
             if (messageText.includes("expired") || messageText.includes("not active")) {
               socket.close(4401, "signaling_grant_expired");
+            } else {
+              socket.close(4400, "invalid_signaling_message");
             }
           }
         } finally {
