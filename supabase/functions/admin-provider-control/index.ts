@@ -40,7 +40,7 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 async function centralVaultRequest(req: Request, payload: Record<string, unknown>) {
-  const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();
+  const apiBase = (Deno.env.get("DEGAME_API_URL") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"))?.trim();
   if (!apiBase) return { ok: false, status: 503, error: "MISSING_DEGAME_API_URL", data: null as Record<string, unknown> | null };
   try {
     const response = await fetch(new URL("/api/admin/providers/vault", apiBase), {
@@ -48,7 +48,6 @@ async function centralVaultRequest(req: Request, payload: Record<string, unknown
       headers: {
         "content-type": "application/json",
         authorization: req.headers.get("Authorization") ?? "",
-        ...(Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? { "x-degame-vault-service-token": Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")! } : {}),
       },
       body: JSON.stringify(payload),
     });
@@ -107,7 +106,7 @@ Deno.serve(async req => {
   const p=parsed.data;
   if (p.action === "vault_diagnostics") {
     const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();
-    if (!apiBase) return json({ error: "MISSING_DEGAME_API_URL", apiUrl: "MISSING", vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING", diagnosticsReachable: false }, 503);
+    if (!apiBase) return json({ error: "MISSING_DEGAME_API_URL", apiUrl: "MISSING", vaultAssertionKey: (Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY") ?? Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")) ? "PRESENT" : "MISSING", diagnosticsReachable: false }, 503);
     const runtime = await centralVaultRequest(req, { action: "diagnostics" });
     if (!runtime.ok) return json({ error: runtime.error ?? `VAULT_DIAGNOSTICS_FAILED_${runtime.status}`, apiUrl: "PRESENT", vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING", diagnosticsReachable: false }, runtime.status);
     return json({
