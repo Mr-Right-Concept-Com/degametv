@@ -272,7 +272,7 @@ Finance/accounting policy for revenue recognition, fee/FX treatment, reserves, r
 - **KICK/Twitch:** NOT IMPLEMENTED as operational integrations. They remain optional per-user OAuth destinations behind provider capability adapters; no hardcoded destination list, credentials or claims of active simulcast. External metrics must remain distinct from DeGame-native metrics.
 - **Clips, full multistream, external OAuth/token refresh/webhooks, complete moderation/rate limits, follow notification lifecycle and creator publishing parity:** OPEN. Elorae's fake AI metrics/media, unverified direct-tip completion and unverified webhook payment behavior are explicitly excluded.
 
-Do not promote this pass to VERIFIED or production-ready until T1–T5 + PG evidence is complete. Public LIVE remains NO-GO and Paystack remains disabled.
+Do not promote this pass to VERIFIED or production-ready until all applicable amended ADR-017 risk-tier evidence is complete. Public LIVE remains NO-GO and Paystack remains disabled.
 
 
 ## Founder finalization closeout workstream — ACTIVE / NOT CERTIFIED
@@ -972,3 +972,12 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Added a registry-driven test that verifies the actual route module enforces its declared Admin/God Mode guard and matching feature gate. Intentional redirects/NotFound routes and inherited Outlet layouts are accounted for.
 - Evidence: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 13/13 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
 - Remaining: route-to-data/action/server-permission mapping; Admin positive/negative authenticated browser journeys; mobile/device acceptance. Static source checks are not runtime authorization proof.
+
+
+## 2026-12-31 — ADR-017 amended: risk-proportionate verification
+
+- Founder directed amendment to remove the blanket T1–T5 + PostgreSQL stop-the-line requirement after every slice.
+- New rule: T1 for code read-back; T2 proportionate to executable changes; T3/PG mandatory only for database-affecting contracts; T4 for affected behavior/security; T5 for changed runtime journeys when available.
+- Blocked work blocks only real dependents; unrelated development continues. `VERIFIED` requires all applicable checks; `PRODUCTION-CERTIFIED` remains separate. Production DDL, deployment, financial/provider activation and destructive actions remain approval-gated.
+- Governance documents updated: ADR_REGISTER, standalone ADR-017, VERIFICATION_PROTOCOL, AGENTS, MASTER_PROMPT, ADR-024, CONTROL_INDEX and NAV_MAP.
+- This amendment changes verification workflow, not product completion status or production readiness.
