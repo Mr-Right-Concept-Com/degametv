@@ -286,3 +286,13 @@ Binding additions to the existing controls:
 - Production Readiness Programme: PRP-14–16 and queue items DEG-PRP-14A–16C.
 
 These additions do not replace existing requirements. Latest dated reconciliation remains current status authority; QUEUE remains implementation cursor. God Mode never bypasses security. Vendors remain runtime-swappable through the canonical provider fabric.
+
+
+## Founder scope reconciliation — Twitch × Kick (2026-12-31)
+
+The founder-approved Twitch × Kick requirements are now controlled by:
+- [Twitch × Kick Implementation Control Overlay](./TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md) — scope mapping, invariants, PRP-17 authority and evidence rules.
+- [PRP-17 Queue Addendum](./PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md) — ordered work packages and closure criteria.
+- [Twitch × Kick Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md) — full capability inventory, screen map, 30 DG-TK journeys and Definition of Done.
+
+Read these after the Master Product Specification, Competitor Benchmark, Unified Live Entertainment Contract, Provider Fabric and applicable domain contracts. This is additive to PRP-00–PRP-16, Obi's 22-step journey, the 17-screen audit and the 82-route inventory. It does not add Bigo Live or YouTube research scope, create parallel systems, supersede accepted ADRs or certify implementation. PRP-17 is OPEN until exact-commit ADR-017 evidence closes each capability.
