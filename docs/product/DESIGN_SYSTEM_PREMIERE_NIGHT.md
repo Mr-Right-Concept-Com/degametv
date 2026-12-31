@@ -223,3 +223,30 @@ This is a design target. Existing components and routes must be inventoried firs
 ## 2026-12-19 — Founder confirmation: 17-screen implementation baseline
 
 All 17 supplied M01–M10/D01–D07 references are required. M06/M07 are two confirmations of one canonical live-room screen, not duplicate implementations. Follow this system's semantic tokens: deep-charcoal/dark-cinema surfaces; Admin-configured `brand.primary` for primary actions; red for LIVE/critical state; restrained gold for premium/premiere/member moments. Do not hardcode a replacement primary palette. Preserve Afro-modern cinematic direction, accessibility, responsive compositions and creator-led artwork. This is target clarification, not visual-implementation evidence.
+
+## Premium bento experience — Monzo-inspired clarity, DeGame identity
+**Founder direction:** 2026-12-31. This evolves The Premiere Night; it does not replace it.
+
+### Design objective
+Combine the clarity, restraint, approachable confidence, crisp typography, hierarchy, whitespace and frictionless interaction quality associated with Monzo with a rich modular bento layout. Retain DeGame's Afro-modern cinematic premium art direction, event-led identity, time/access hierarchy and restrained live energy. Do not copy Monzo's layouts, assets, colours, icons or proprietary visual language.
+
+### Bento composition rules
+- Responsive grids of intentional cards/tiles with varied spans and clear purpose, data owner and action.
+- Combine cinematic hero cards, status cards, editorial/media cards, live activity, schedules, creator cards, ticket/pass cards, charts and contextual action panels.
+- Use rich media, meaningful iconography, restrained gradients/textures, deliberate whitespace and consistent elevation; avoid clutter and generic dashboard sameness.
+- Shared card anatomy: optional eyebrow/status, title, concise support, primary metric/media, contextual action, and loading/empty/error states.
+- Never hide key information behind hover-only interactions; support touch, keyboard and assistive technology.
+- Use real data/states only. No fabricated metrics, fake avatars or placeholder charts.
+
+### Typography, icons and rich content
+Define a controlled scale for display, page title, section heading, body, metadata, labels and numeric data. Prefer concise labels and hierarchy over explanatory paragraphs. Use one coherent icon family with consistent stroke, optical size, semantic meaning and accessible labels; no emoji as core navigation icons. Rich text supports approved headings, links, lists, quotes, embeds and media blocks with sanitization and safe rendering.
+
+### Apply across surfaces
+- Public discovery: cinematic/editorial bento, real live/upcoming/available states and adaptive schedule.
+- Viewer: watch/pass/follow activity, continue watching, notifications and account actions without dashboard clutter.
+- Creator/Studio: live health, content pipeline, audience, schedule, earnings and next actions; metrics must be real and provenance-labelled.
+- Admin: calm mission-control bento, operational alerts, queues, approvals, provider health and contextual CRUD tables.
+- Mobile: reflow to single-column/compact grids; preserve task priority and bottom navigation; no forced horizontal bento scrolling for core actions.
+
+### Acceptance
+Shared tokens/components, visual regression snapshots, accessibility checks, no overflow at mandatory viewport widths, real content states, reduced-motion support, touch/keyboard parity and usability tests for public, viewer, creator and Admin journeys. Inspiration is not implementation evidence.
