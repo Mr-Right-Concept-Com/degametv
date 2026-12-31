@@ -192,13 +192,18 @@ export function createNativeMediaServer(
 
   websocketServer.on("connection", (socket: WebSocket, _request: IncomingMessage, claims: NativeMediaGrantClaims) => {
     const participant = { participantId: claims.sub, roomId: claims.room_id };
-    void roomManager.join(participant.roomId, claims, socket).catch(() => {
-      socket.close(4403, "signaling_grant_rejected");
-    });
+    const joinReady = roomManager.join(participant.roomId, claims, socket).then(
+      () => true,
+      () => {
+        socket.close(4403, "signaling_grant_rejected");
+        return false;
+      },
+    );
     let messageQueue = Promise.resolve();
 
     socket.on("message", (raw) => {
       messageQueue = messageQueue.then(async () => {
+        if (!(await joinReady)) return;
         const text = raw.toString();
         if (text.length > MAX_SIGNAL_MESSAGE) {
           socket.close(4400, "message_too_large");
