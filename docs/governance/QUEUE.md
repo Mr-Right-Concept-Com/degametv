@@ -848,3 +848,11 @@ Before any PRP-17 implementation slice is closed, use [Blueprint §9](../product
 Read [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md). PRP-17A–K remain in force; PRP-17L owns optional external OAuth/API/webhook/EventSub/token lifecycle and outbound relay/simulcast; PRP-17M owns truthful public marketing/help/creator education; PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, creator/moderator safety, anti-fraud, legal/commercial, reliability, observability, capacity and incident/recovery evidence.
 
 The legacy DG-LIVE-EXT-01–11 work items remain cumulative acceptance IDs but map into PRP-17A–N. They are not a separate programme and must not be executed as duplicate work. Preserve their exact acceptance criteria. DeGame Page is the only user-facing destination term; “channel” is allowed only for competitor descriptions or legacy technical identifiers. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.
+
+## ADR-028 — Deployment portability implementation work item (2026-12-31)
+
+| ID | Work package | Scope / constraints | Priority | Dependencies | Exit evidence | Status |
+|---|---|---|---|---|---|---|
+| DEG-DEP-001 | Provider-neutral deployment adapter and API-first workflow | Inventory Cloudflare-specific deployment scripts/workflows/configuration; define typed deployment-provider contract, capability registry and validated runtime selection; wrap current Cloudflare target as the first adapter; isolate credentials through Central Admin Vault references; prove a second test adapter can be selected without product/domain changes; document sandbox/API selection policy and rollback. Do not disrupt the current Cloudflare release path or deploy production to Vercel. | P1 | PRP-00 baseline revalidation; current deployment topology/source evidence; ADR-017 | Exact-main read-back; provider conformance and config/secret-isolation tests; second-adapter selection test; safe dry-run; rollback evidence; ADR-017 T1–T5 + PG where applicable | TODO |
+
+This work item is an additive architecture-hardening task. It does not reorder existing production-readiness or PRP-17 dependencies and is not evidence that deployment portability has already been implemented. Follow ADR-028.
