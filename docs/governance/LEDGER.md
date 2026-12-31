@@ -3836,3 +3836,4 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - T3 NOT APPLICABLE (no persistence changes); T5 NOT TESTED (no authenticated socket runtime).
 
 | 2026-12-31 | DEG-LIVE-ORCH-001 | `src/server/live/native-live-orchestration.test.ts` | Private provisioning compensation + emergency takedown failure isolation | IMPLEMENTED / PARTIALLY VERIFIED | 30/30 focused live tests; targeted ESLint; application typecheck; diff check | T1/T2 PASS; T3 N/A; helper-level T4 PASS; T5 NOT TESTED | No running SFU, production persistence, durable idempotency proof or public broadcast certification. Public LIVE NO-GO. | `923999c2` and follow-on governance commits |
+| 2026-12-31 | DEG-LIVE-SIGNAL-002 | Outbound LiveSignalClient envelope validation | IMPLEMENTED / PARTIALLY VERIFIED | 12/12 signaling tests; ESLint, typecheck, diff check PASS; runtime transport NOT TESTED |
