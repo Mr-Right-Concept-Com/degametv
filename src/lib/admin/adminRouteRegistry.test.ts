@@ -59,7 +59,7 @@ test("navigation active state respects route boundaries and trailing slashes", (
   assert.equal(isAdminNavigationItemActive("/admin/users/42", "/admin/users"), true);
   assert.equal(isAdminNavigationItemActive("/admin/users/", "/admin/users"), true);
   assert.equal(isAdminNavigationItemActive("/admin/user-settings", "/admin/users"), false);
-  assert.equal(isAdminNavigationItemActive("/admin/live", "/admin"), true);
+  assert.equal(isAdminNavigationItemActive("/admin/live", "/admin"), false);
   assert.equal(isAdminNavigationItemActive("/admin/", "/admin"), true);
   assert.equal(isAdminNavigationItemActive("/discover", "/"), false);
 });
