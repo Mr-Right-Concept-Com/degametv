@@ -813,3 +813,21 @@ Canonical scope and acceptance: [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./P
 | PRP-13 | Independent full regression/security/performance/release certification | Gate | BLOCKED | All P0/P1 closed, exact SHA and Cloudflare version evidence, explicit GO |
 
 Do not mark a slice DONE on documentation, UI presence, mock tests or build success alone. Record affected files/routes/contracts, dependencies, real test identities, commands, exact SHA, runtime/device evidence, skipped checks and residual risks. Execute PRP-00, then PRP-01 and PRP-02 before dependent control-plane work.
+
+## Founder expansion queue — PRP-14 to PRP-16 (2026-12-31)
+These items extend the existing queue and do not erase/reorder earlier obligations. Execute after PRP-00 revalidation and dependencies; independent work only where recorded.
+
+| Queue ID | Programme | Scope | Priority | Dependencies | Exit evidence | Initial status |
+|---|---|---|---|---|---|---|
+| DEG-PRP-14A | Live parity inventory | Map Twitch/Kick/YouTube Live/TikTok LIVE capabilities to existing routes, services, schema, providers and tests; classify gaps without duplication. | P0 | PRP-00; live safety audit | Evidence-linked capability matrix | TODO |
+| DEG-PRP-14B | Live creator control room | Creator setup, preflight, ingest, session controls, health, reconnect, audience/access changes and recovery. | P0/P1 | 14A; native engine gate | Real creator→broadcast→viewer journey; safety/denial tests | TODO |
+| DEG-PRP-14C | Community interaction parity | Chat, moderation, polls/Q&A, guest/co-host, follows, notifications, clips and replay. | P1 | 14A; canonical identity/moderation/media | Multi-role/reconnect tests across supported clients | TODO |
+| DEG-PRP-14D | Monetisation and analytics parity | Memberships, gifts/tips, same-session free-to-ticketed transition, replay commerce, reconciled analytics/ledger. | P1 | 14A; canonical finance/payment gates | Provider-confirmed financial and entitlement E2E | TODO |
+| DEG-PRP-15A | Design/copy inventory | Audit all public/auth/viewer/creator/Studio/Admin routes for design, responsive defects, jargon, redundant copy and accessibility. | P0 | PRP-00; route map | Route-by-route design/copy ledger | TODO |
+| DEG-PRP-15B | Shared bento design system | Shared tokens, typography, cards, icons, grids, rich text, navigation, forms, tables and responsive primitives. | P0 | 15A; ADR-027 | Visual regression, accessibility and viewport evidence | TODO |
+| DEG-PRP-15C | Surface redesign | Apply system to public/auth, viewer, creator/Studio and Admin without breaking journeys. | P1 | 15B | Real role-based E2E; no overflow/dead controls | TODO |
+| DEG-PRP-16A | Admin CMS foundations | Typed content model, blocks/templates, page editor, preview, draft, approval, schedule, publish, revisions and rollback. | P0 | PRP-00; Admin registry; asset library | Persisted content lifecycle E2E; public render readback | TODO |
+| DEG-PRP-16B | Admin config and CRUD | UUID resource registry, safe CRUD/rename/archive/restore/delete/clone/recreate/import/export, dependencies, feature/provider config. | P0 | 16A; provider fabric/domain contracts | CRUD + authorization + rollback + audit tests | TODO |
+| DEG-PRP-16C | God Mode governance | Time-bound elevation, step-up auth, reason capture, dual control, immutable audit, break-glass and recovery. | P0 | 16B; security/RBAC | Denial/expiry/dual-control/rollback evidence | TODO |
+
+Do not jump to UI-only parity or CMS mockups. Complete inventories and contracts first, then persisted workflows and real journeys. Existing main-only, one-file-commit, no-production-DDL, Cloudflare-only production deployment and safety-lock rules remain binding.
