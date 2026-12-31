@@ -119,14 +119,18 @@ export function verifyNativeMediaGrant(
     claims.iss !== "degame-control" ||
     claims.aud !== "degame-native-media" ||
     typeof claims.sub !== "string" ||
-    !claims.sub ||
+    !claims.sub.trim() ||
+    claims.sub.length > 128 ||
     !["publisher", "subscriber", "guest"].includes(claims.role) ||
     typeof claims.room_id !== "string" ||
-    !claims.room_id ||
+    !claims.room_id.trim() ||
+    claims.room_id.length > 128 ||
     typeof claims.session_id !== "string" ||
-    !claims.session_id ||
+    !claims.session_id.trim() ||
+    claims.session_id.length > 128 ||
     typeof claims.jti !== "string" ||
-    !claims.jti ||
+    !claims.jti.trim() ||
+    claims.jti.length > 128 ||
     !Number.isInteger(claims.iat) ||
     !Number.isInteger(claims.exp)
   ) {
@@ -134,7 +138,7 @@ export function verifyNativeMediaGrant(
   }
   if (claims.iat > now + 30) throw new Error("Media token issued in the future.");
   if (claims.exp <= now) throw new Error("Media token expired.");
-  if (claims.exp <= claims.iat || claims.exp - claims.iat > MAX_TTL_SECONDS) {
+  if (claims.exp <= claims.iat || claims.exp - claims.iat < MIN_TTL_SECONDS || claims.exp - claims.iat > MAX_TTL_SECONDS) {
     throw new Error("Media token TTL is invalid.");
   }
   return claims;
