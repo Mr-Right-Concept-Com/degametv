@@ -1335,3 +1335,5 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Admin server-function authorization source contracts: `src/lib/admin/adminEdgeAuthorization.test.ts` and `src/lib/admin/adminSensitiveFunctionsAuthorization.test.ts`.
 - Covered server functions: `supabase/functions/admin-payouts`, `admin-platform-control`, `admin-provider-control`, `admin-live-session-takedown`, and `admin-creator-verification`.
 - These tests assert source-level authorization invariants only. They are not substitutes for authenticated runtime authorization evidence; see the latest STATE and QUEUE entries.
+
+- Live signaling envelope parser and focused validation tests: `src/lib/live/signaling.ts`, `src/lib/live/signaling.test.ts` (DEG-LIVE-SIGNAL-001; parser-only evidence).
