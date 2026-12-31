@@ -3504,3 +3504,11 @@ No production database or customer data changed. No migration was applied. No pr
 - Previous GitHub Actions run 53041405337 failed during Nitro prerender after Wrangler announced preview readiness. Local CI=true build now passes on the current source. This is not proof of the GitHub failure's root cause; re-run the exact workflow on the pushed source SHA.
 - T3/PG NOT APPLICABLE. T5 authenticated Admin runtime/device/screen-reader tests and role-positive/negative action E2E NOT TESTED.
 - PRP-03 remains IN_PROGRESS. Route/action/data/server-permission mapping, real Admin operational workflows, audit evidence and remaining route fallbacks are open. No production mutations/deployment. Public LIVE NO-GO.
+
+
+### CI recheck — 2026-12-31
+
+- Exact main SHA c9b9744d3c6b9bc53301508681de02cdb238bf0e: GitHub Actions run 53044258588 FAILED in TanStack Vite prerender preview startup. Cause reported: GetPortError, timeout waiting for ephemeral port 37401 after 20 × 500 ms retries. Preceding setup, route generation, import inventory, lockfile check and npm ci passed.
+- Push-triggered run 53044253616 was cancelled by workflow concurrency when the manual dispatch started.
+- Same source passed local CI=true npm run build (EXIT 0; one route prerendered). Root cause narrowed to GitHub-runner Vite preview port acquisition; exact socket/bind cause not yet proven.
+- Next: configure deterministic preview binding in the Vite/TanStack build path, add a regression check, and rerun exact-main CI. Do not patch node_modules or disable prerender. CI remains NOT PASS.
