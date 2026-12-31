@@ -347,3 +347,8 @@ Before implementing any live, creator, community, monetisation, media, analytics
 - `docs/product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md`
 
 Treat PRP-17 as additive to PRP-00–PRP-16 and all accepted DeGame contracts, not as permission to skip current queue dependencies or safety gates. Reuse canonical domain systems; no duplicate sources of truth. Implement only dependency-ready vertical slices on `main`, one file per commit with exact-main read-back. Do not claim a capability complete without real E2E and ADR-017 T1–T5 + PostgreSQL evidence. This documentation does not authorize production DDL, provider activation, money movement or deployment.
+
+
+## Final Twitch × Kick completeness reconciliation — 2026-12-31
+
+Before executing any Twitch × Kick work, read `docs/governance/TWITCH_KICK_FINAL_RECHECK_2026-12-31.md`. PRP-17 is the single integrated programme; DG-LIVE-EXT-01–11 map into PRP-17A–N. PRP-17L covers optional external OAuth/API/EventSub/relay integrations, PRP-17M public marketing/help/creator education, and PRP-17N cross-cutting assurance. Preserve the 2026-12-25 Kick/Twitch Capability Reconciliation, all 30 DG-TK journeys, Obi 22-step, 17-screen/82-route and ADR-017 evidence. Use Page as DeGame's user-facing creator destination. This remains documentation scope; PRP-17 is OPEN and implementation is not certified.
