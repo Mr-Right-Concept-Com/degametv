@@ -306,3 +306,7 @@ The full founder research was rechecked a second time. Before executing PRP-17, 
 ## Twitch × Kick final completeness reconciliation — 2026-12-31
 
 Read [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md) as the final cross-document scope audit. It resolves FRC-01–FRC-07: PRP-17 is the single integrated programme; DG-LIVE-EXT-01–11 map into PRP-17A–N; PRP-17L owns external OAuth/API/EventSub/relay, PRP-17M owns public marketing/help/creator education, and PRP-17N owns cross-cutting assurance. DeGame Page is the sole user-facing destination term. This is documentation control only; PRP-17 remains OPEN and implementation is not certified.
+
+## Deployment portability and API-first execution — ADR-028
+
+Read [ADR-028 — Provider-Agnostic Deployment and API-First Development Tooling](../architecture/ADR-028-DEPLOYMENT-PLATFORM-PORTABILITY.md) before changing deployment, release orchestration or development-tooling workflows. Cloudflare is the current temporary deployment target only; deployment must remain centralized, provider-neutral, swappable and removable. Prefer direct authorized APIs for work they can safely perform. Resume the existing Vercel sandbox associated with ogbuefiigotuk@gmail.com only when checkout/local runtime/browser/isolated testing is genuinely needed. Vercel is never a production deployment target. This ADR does not waive ADR-017 verification or production release gates.
