@@ -97,3 +97,11 @@ test("route paths are unique, with parent and index root represented as a delibe
     );
   }
 });
+
+test("Admin mobile navigation drawer exposes an accessible dialog name and description", () => {
+  const source = readFileSync(join(repositoryRoot, "src/components/admin/AdminLayout.tsx"), "utf8");
+  assert.equal((source.match(/<SheetTitle\b/g) ?? []).length, 2);
+  assert.equal((source.match(/<SheetDescription\b/g) ?? []).length, 2);
+  assert.match(source, /aria-label="Open menu"/);
+  assert.match(source, /onNavigate=\{\(\) => setOpen\(false\)\}/);
+});
