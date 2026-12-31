@@ -3384,3 +3384,9 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Added regression coverage for oversized identifiers, oversized payloads and circular/non-JSON payloads.
 - Focused signaling suite 9/9 PASS; targeted ESLint, application typecheck and `git diff --check` PASS.
 - This is parser-level input/resource validation only. It does not provide authenticated transport, sequence/replay protection, per-peer rate limits or runtime signaling acceptance.
+
+### Native private-session provisioning and emergency takedown contract tests — 2026-12-31
+- Added deterministic tests for private-only provisioning, publisher-capacity rejection, canonical room identity, attestation submission ordering, compensating room close, and preservation of provisioning plus cleanup failures.
+- Added emergency takedown tests for ordered containment, continuation after independent containment failures, accurate failure reporting, and audit persistence failure.
+- Evidence: combined focused live suite PASS (30/30 across provisioning/takedown, SFU health, readiness and signaling); targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- T1 read-back: PASS. T2 focused tests/lint/typecheck: PASS. T3 NOT APPLICABLE (no SQL/schema/RLS/grants/persistence changes). T4 covered deterministic helper contract/failure-path tests only. T5 runtime/device acceptance NOT TESTED. No live SFU or production session was contacted; public LIVE remains NO-GO.
