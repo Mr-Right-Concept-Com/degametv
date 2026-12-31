@@ -68,65 +68,45 @@ Use `docs/product/MASTER_PRODUCT_SPEC.md` section 23 as the canonical journey li
 Release is GO only when all critical gates pass and no unresolved P0/P1 blocker remains. Provider credentials, legal/rights approvals, financial reconciliation, security, backup/restore, incident response, performance and operational runbooks must be evidenced. Otherwise record NO-GO with reasons. Never claim production readiness from documentation alone.
 
 
-## 7. Founder-mandated independent verification rule — ADR-017 (mandatory until launch)
+## 7. Risk-proportionate verification rule — amended ADR-017
 
-This section is binding for every implementation slice, every contributor and every AI agent. It remains active until the founder explicitly declares DeGame launched and supersedes it through a new accepted ADR. This rule is stricter than any abbreviated T1/T2 checklist elsewhere; where they conflict, ADR-017 and this section prevail.
+Verification effort follows the actual risk and affected surfaces. The former blanket requirement to complete T1–T5 plus PostgreSQL after every change is superseded. Missing environment access blocks only checks that require that environment; it does not automatically block unrelated development.
 
-### 7.1 Required independent layers (T1–T5 + PG)
+### 7.1 Verification layers and applicability
 
-- **T1 — Exact source/repository:** establish repo/branch/HEAD/working tree; inspect baseline; read back every changed file at the exact commit SHA; inspect diff, imports, route wiring, contracts, secrets and architecture boundaries.
-- **T2 — Static/release:** execute applicable repository-local lint, typecheck, unit/integration test, production build, security/dependency/license, accessibility and architecture checks. Record exact commands, environment, exit codes and outputs. Do not treat a remote CI result as execution evidence.
-- **T3 — PostgreSQL/database (PG):** for any DB-affecting slice, independently inspect actual target schema and migration history; verify roles, grants, RLS and FORCE RLS, policies, constraints, indexes, triggers, functions, ownership and relevant data shape; execute safe behavioural tests for allowed/denied and cross-tenant paths; read back persisted results. A SQL file, generated types or claimed migration application is not proof. If no database contract is affected, state why PG is not applicable. Never mutate production without explicit founder approval.
-- **T4 — Functional:** execute focused unit/integration/API and real authenticated browser journeys as applicable, including success, invalid, denied, pending, retry, duplicate/idempotency, expiry and recovery cases. Test actual server-side authorization; UI visibility is not authorization.
-- **T5 — Runtime:** launch and exercise the changed application/service in an available local or authorized runtime. Verify real route/API/database connectivity, observable outcomes and relevant logs. If runtime access is unavailable, mark BLOCKED/UNVERIFIED; do not substitute a compile, screenshot or HTTP 200.
-- **PG — direct PostgreSQL evidence:** identify the actual database/project/environment and access mode; run read-only inspection and behavioural probes appropriate to the slice; record query intent, result counts/essential values, and independent read-back. Separate local disposable DB evidence from staging/production evidence.
+- **T1 — Source/repository (every code slice):** establish repository, branch, exact HEAD and worktree; inspect baseline and diff; read back changed files; inspect imports, route wiring, contracts and architecture boundaries.
+- **T2 — Static/release (every executable slice, proportionate):** run relevant lint, typecheck, focused tests, build, security/dependency, accessibility and architecture checks. Record exact commands and exit codes. Run the broad release suite for release candidates or broad-impact changes, not mechanically for every isolated edit.
+- **T3 / PG — Database (only when applicable):** mandatory when schema, migrations, SQL, RLS, grants, database functions, persistence semantics or DB contracts are changed or relied upon. Inspect actual target schema/history and relevant roles, grants, RLS/FORCE RLS, policies, constraints, indexes, triggers, functions and data shape; run safe allowed/denied tests and read back results. A migration file or generated type is not proof of applied schema. State `NOT APPLICABLE` with reason when no DB contract is affected. Never mutate production without explicit founder approval.
+- **T4 — Functional (affected behavior):** focused unit/integration/API tests for changed behavior. For authentication, authorization, tenant isolation, financial, moderation or other security-sensitive behavior, include positive, denied, invalid, failure/retry and relevant idempotency/cross-tenant cases; verify server-side enforcement.
+- **T5 — Runtime/E2E (when runtime behavior is affected):** launch the changed app/service in an available local or authorized runtime and exercise relevant flows. For purely static/documentation work, T5 is not applicable. A compile, screenshot or remote deployment status is not runtime proof.
 
-### 7.2 CI and deployment status are not acceptance authority
+### 7.2 Risk tiers and minimum gates
 
-GitHub Actions, GitHub OIDC bootstrap, Vercel checks/builds/deployments, and other third-party CI/deployment statuses are supplementary telemetry only. They do not establish acceptance and must not replace independent T1–T5/PG evidence. A failed external check does not, by itself, prove source is defective; a green external check does not, by itself, prove the slice works. Diagnose the underlying source, environment, database and runtime directly. Report external statuses only as context.
+| Tier | Work | Minimum evidence before marking VERIFIED |
+|---|---|---|
+| R0 | Documentation, copy, governance-only changes | T1 read-back, link/reference consistency, diff check |
+| R1 | Isolated UI, styling, static client presentation | T1, relevant lint/typecheck, focused component or unit tests; build when feasible; browser check when runtime behavior materially changes |
+| R2 | Application logic, API, workflow, inactive provider adapter | T1, relevant T2, T4; T5 for changed runtime journeys; PG only if DB contract is affected |
+| R3 | Authentication, authorization, tenant boundaries, secrets, moderation enforcement | T1/T2/T4 including positive and negative server-side cases; T5 where runtime is affected; PG if DB policies/roles/contracts are involved |
+| R4 | Schema, migrations, RLS, grants, persistence semantics | T1/T2/T3-PG/T4; production application remains separately approval-gated |
+| R5 | Payments, payouts, provider activation, production infrastructure or release | Applicable T1–T5/PG plus security, operational, rollback/recovery and explicit approval gates |
 
-### 7.3 Stop-the-line slice gate
+### 7.3 Progression and dispositions
 
-Do not begin another implementation slice until the current slice has an explicit evidence-backed disposition. A slice may be marked VERIFIED only when every applicable T1–T5/PG gate passes. Otherwise mark PARTIALLY IMPLEMENTED, BLOCKED, UNVERIFIED or NOT TESTED and list the exact missing evidence. No assumed pass, no skipped layer hidden in a summary, no false runtime/database claim, and no weakening security/migration controls to manufacture success.
+- A slice may be `IMPLEMENTED`, `PARTIALLY VERIFIED`, `BLOCKED`, `UNVERIFIED` or `NOT TESTED` while development continues.
+- `VERIFIED` is allowed only when every applicable gate passes. Record `NOT APPLICABLE` for layers that do not touch the slice, with a brief reason.
+- `PRODUCTION-CERTIFIED` is a distinct release-level status and must not be inferred from a local build or slice verification.
+- A blocked slice blocks dependent work only when that work relies on the missing contract or unsafe behavior. Independent slices may continue.
+- Stop the line for evidence of a security regression, data corruption, unsafe migration, credential exposure, financial-integrity defect or other systemic release risk. Contain and resolve that risk before affected work or promotion proceeds.
+- Never weaken authorization, RLS, migration integrity, payment controls or safety checks to manufacture a pass.
 
-### 7.4 Mandatory evidence record
+### 7.4 Evidence record
 
-For every slice, record:
-- slice ID, scope, risk and affected surfaces;
-- repository, branch, exact commit SHA and exact-commit source read-back;
-- changed paths and concise diff disposition;
-- T1–T5 and PG applicability, commands/queries, environment, exit codes, test IDs, logs and results;
-- direct DB schema/migration/RLS/grant and behavioural read-back when applicable;
-- authenticated/negative-path and runtime results;
-- CI/deployment telemetry separately labelled non-authoritative;
-- skipped/blocked checks, precise reason, unresolved risks and next action.
+For each slice record: risk tier; exact base and resulting commit; changed paths; applicable T1–T5/PG layers; checks marked PASS/FAIL/BLOCKED/NOT APPLICABLE; exact commands and exit codes; test IDs/logs; database evidence only when applicable; runtime/environment identity when applicable; limitations; dependencies; disposition; next action. Do not claim checks that were not run.
 
-Use only honest labels: [SUPABASE-VERIFIED], [STATIC-VERIFIED], [RUNTIME-LOCAL], [UNVERIFIED], BLOCKED and NOT TESTED. This protocol is an acceptance gate, not an aspirational checklist.
+### 7.5 Independent CI and production safety
 
-
-## Founder mandate — canonical Supabase runtime, replaceable provider adapter
-
-- DeGame already has its canonical Supabase project and authentication. Reuse the existing project and existing Supabase Auth; do not create a second cloud Supabase project, paid branch, duplicate identity store, or replacement auth system as a prerequisite for development or ordinary authenticated verification.
-- Current canonical runtime project is `dxijsbbdtwtbwdaajiyn` (Supabase project `degametv`, ACTIVE_HEALTHY, PostgreSQL 17). Treat this identifier as deployment/configuration metadata only; never hardcode project IDs, URLs, keys, vendor names or credentials in product/domain logic.
-- Supabase is the current configured implementation behind the database/auth provider boundary. Keep provider-specific SDKs and configuration confined to the adapter/integration layer; domain features consume stable application ports/contracts. Preserve the existing Supabase Auth user/session lifecycle and existing database/RLS contracts. A future self-hosted PostgreSQL or another provider must be swappable by replacing adapter/configuration, not rewriting product modules.
-- Runtime app configuration must be injected through environment/configuration and secret adapters. Public publishable keys may be client-side; service-role/database credentials remain server-side only. Never commit secrets or place privileged credentials in browser bundles.
-- Verification policy: use the existing canonical Supabase project for read-only schema/auth/config inspection and explicitly non-destructive integration smoke tests. Run migration replay, SQL security suites and destructive/lifecycle fixtures against the repository's ephemeral local Supabase/PostgreSQL stack (the same Supabase engine and migration contracts), not against production and not against a newly provisioned paid cloud project. Authenticated browser fixtures should use Supabase Auth in that isolated local stack unless a separately approved non-production fixture on the canonical project is available. Do not mutate real user, wallet, payment, ticket, identity or creator data to satisfy tests.
-- The GitHub OIDC remote-test-environment control plane and `DEGAME_CI_CONTROL_*` variables are not prerequisites for the normal local-Supabase verification path. Do not configure them to point tests at the canonical production project: the existing `ci-test-environment` function explicitly rejects using its own project as the disposable test target. Reconcile/remove that unnecessary remote-target dependency only after local migration replay and equivalent verification are working; do not weaken safety checks.
-- No new Supabase project/branch, database migration, production setting change, or auth mutation is authorized by this mandate. This is an architecture and verification direction, not permission to alter production data.
-
-## Unified live-platform verification additions
-
-For each applicable slice, use ADR-017 T1–T5 + PG and verify:
-1. Event lifecycle: draft/publish/schedule/pre-show/live-open/live-gated/ended/processing/VOD-ready/archive plus cancel/postpone/failure, invalid/replayed commands and scheduler failures.
-2. Commerce: capacity/seat race, guest and signed-in checkout, reservation expiry, pending/failure/timeout, duplicate/out-of-order webhook, idempotent pass, receipt failure, claim, refund/chargeback/reversal and ledger reconciliation.
-3. Playback: allowed/denied, expiry/revocation, territory/age/device, concurrent sessions, stale lease, cache failure, signed-token expiry, network reconnect and background/foreground.
-4. Simulcast: OAuth scope, connect, bounded retry/backoff, quota/revocation, teaser cutoff and destination-failure isolation.
-5. VOD: recording finalization, transcode/QC failure, rights hold, delayed ready state, included replay, standalone purchase and expiry.
-6. Engagement/settlement: role-scoped moderation, abuse/rate limits, truthful metrics, gifts ledger, split snapshot, fees/taxes/refunds/chargebacks/payout.
-7. Native: physical iOS/Android purchase return/deep links, protected player, remote push, session revocation, OTA compatibility/rollback and binary upgrade.
-
-Illustrative table names/status enums, Redis scripts, heartbeat values, 4K/DRM claims and provider availability are not acceptance contracts. A mock stream, static QR, client gate, redirect or source-only test cannot pass T4/T5.
-
+GitHub Actions, OIDC, Vercel and other CI/deployment statuses are supplementary telemetry, not sole acceptance authority. Their failure does not automatically prove source is defective; their success does not prove the product works. This amendment changes verification applicability and development progression only. It does not authorize production DDL, migration-history mutation, production deployment, payment/payout activation, provider activation, DNS/secrets changes or destructive/data-mutating operations.
 
 ## 8. Founder-approved live-database-first verification override — ADR-021
 
