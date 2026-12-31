@@ -301,3 +301,8 @@ Read these after the Master Product Specification, Competitor Benchmark, Unified
 ## Twitch × Kick completeness recheck — 2026-12-31
 
 The full founder research was rechecked a second time. Before executing PRP-17, read Blueprint §9.1–§9.11 for detailed sub-capability and supplemental E2E requirements, the updated implementation overlay, and the updated PRP-17 queue addendum. The original DG-TK-01–30, existing Obi 22-step, 17-screen/82-route inventory and all PRP-00–PRP-16 controls remain cumulative. PRP-17 remains OPEN until real evidence closes every applicable capability; no route map changes are permitted without verified topology.
+
+
+## Twitch × Kick final completeness reconciliation — 2026-12-31
+
+Read [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md) as the final cross-document scope audit. It resolves FRC-01–FRC-07: PRP-17 is the single integrated programme; DG-LIVE-EXT-01–11 map into PRP-17A–N; PRP-17L owns external OAuth/API/EventSub/relay, PRP-17M owns public marketing/help/creator education, and PRP-17N owns cross-cutting assurance. DeGame Page is the sole user-facing destination term. This is documentation control only; PRP-17 remains OPEN and implementation is not certified.
