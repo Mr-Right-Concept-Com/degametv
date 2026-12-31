@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
+import { AdminRouteLoading } from '@/components/admin/AdminLayout';
 
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 export const Route = createFileRoute("/admin/settings/")({
   component: () => (
-    <Suspense fallback={<div className="grid min-h-[35vh] place-items-center bg-background text-foreground"><span className="text-sm text-muted-foreground">Loading…</span></div>}>
+    <Suspense fallback={<AdminRouteLoading />}>
       <NotFound />
     </Suspense>
   ),
