@@ -3876,3 +3876,22 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 
 - Exact run for the pushed main revision failed at the TanStack Start post-build prerender hook: Vite preview server could not start under nitro:preview. Earlier workflow steps (route generation, import inventory, lockfile validation, npm ci) passed.
 - The same source revision passed local production build in the Vercel sandbox. CI cause is unconfirmed; keep the workflow failure open rather than attributing it to the source or calling CI green.
+
+
+## PRP-03 Admin loading continuation — DEG-PRP-03Y01–03Y12 (2026-12-31)
+
+- 5d9d30a9 — src/routes/admin/developer.tsx — shared AdminRouteLoading adoption.
+- 6fdedc2c — src/routes/admin/filmmaker.tsx — shared AdminRouteLoading adoption.
+- b03f6596 — src/routes/admin/godmode.tsx — shared AdminRouteLoading adoption.
+- add0cd74 — src/routes/admin/marketplace.tsx — shared AdminRouteLoading adoption.
+- 72482750 — src/routes/admin/monetization.tsx — shared AdminRouteLoading adoption.
+- a35a9667 — src/routes/admin/ott.tsx — shared AdminRouteLoading adoption.
+- 076f72cd — src/routes/admin/providers.tsx — shared AdminRouteLoading adoption.
+- d67919fa — src/routes/admin/settings/brand-profiles.tsx — shared AdminRouteLoading adoption.
+- ffc4a297 — src/routes/admin/settings/branding.tsx — shared AdminRouteLoading adoption.
+- 22a59728 — src/routes/admin/settings/email.tsx — shared AdminRouteLoading adoption.
+- e0031002 — src/routes/admin/settings/verification.tsx — shared AdminRouteLoading adoption.
+- 339df287 — src/lib/admin/adminRouteRegistry.test.ts — regression coverage for all 11 route integrations.
+- Verification at source HEAD 339df2874807ef9bace4b903174996c5250337aa: Admin registry suite 17/17 PASS; targeted ESLint PASS; npm run typecheck PASS; CI=true npm run build EXIT 0; git diff --check PASS.
+- T3/PG NOT APPLICABLE; no DB contract changed. T5 authenticated Admin browser/device, screen-reader and action authorization E2E NOT TESTED. Four legacy route modules remain. PRP-03 remains IN_PROGRESS.
+- CI run 53041405337 previously failed during Nitro prerender after Wrangler preview reported ready. Local CI=true build passes; root cause of the GitHub-only failure remains unconfirmed pending rerun.
