@@ -3260,3 +3260,8 @@ The existing ordered `QUEUE.md` now links the PRP-17 addendum (commit `b4aba3c96
 - Supabase function is ACTIVE version 1, `verify_jwt=true`, deployed SHA-256 `b0b1560ab1f65f205031d0e675a317d4ddc38c298cf92454d60987fe63fb45db`. Source read-back confirmed entrypoint and shared helper. Unauthenticated POST probe returned 401. No authenticated admin JWT was available, so positive-path and non-admin 403 runtime E2E remain unverified.
 - T1 passed: Deno check; 5/5 tests; targeted ESLint; root TypeScript; production build EXIT=0; `git diff --check`. No schema migration or production DDL was applied. Public LIVE remains NO-GO.
 - Next: acquire/establish an authorized test identity for positive/negative admin E2E; continue identity/Page/team RBAC. PRP-01 OAuth migration validation remains separately gated on an isolated PostgreSQL rehearsal. A Supabase branch quote is USD 0.01344/hour; branch creation requires explicit confirmation of this recurring cost.
+
+
+## 2026-12-31 — PRP-03A Admin route registry checkpoint
+
+A canonical Admin route registry and registry-driven sidebar are implemented on the resumed local main worktree. Scope: 35 route definitions, 23 navigation entries, ownership/guard/feature metadata, support-agent permission metadata, and regression coverage for route coverage, navigation mapping, path collisions and mobile drawer behaviour. T1 checks passed in the prior execution: registry tests 5/5, Studio Admin contract tests 5/5, targeted ESLint, root typecheck, production build and diff check. Local commits a3416ca2, a32345e7, d3197d44 and 6859562b are not yet synchronized to GitHub main. PRP-03 remains in progress; page action/data/permission and device runtime proof remain open.
