@@ -227,3 +227,22 @@ A passing build alone is not feature acceptance. A test double is permitted only
 Start with PRP-00 revalidation, then PRP-01 Vault/API stabilization and PRP-02 Creator Management access. Do not jump to visual polish while runtime/control-plane defects remain. In parallel only, independent responsive inventory and Admin route inventory may proceed if they do not mutate live systems or bypass dependencies. Then proceed strictly by dependencies through PRP-13.
 
 **Current status at document creation: all PRP items are PLANNED/OPEN except audit findings explicitly marked confirmed at the stated baseline. No implementation completion is implied by this document.**
+
+## Founder expansion — competitor parity, design evolution and Admin CMS (2026-12-31)
+This extends PRP-00–PRP-13; it does not replace any earlier domain acceptance.
+
+### PRP-14 — Live capability parity with Twitch, Kick, YouTube Live and TikTok LIVE
+Reconcile existing DeGame live, media, community, creator, commerce and event capabilities against the expanded matrix in the competitor benchmark. Inspect and reuse broadcast lifecycle, Native media engine, chat, moderation, guests, clips, VOD, follows, memberships, gifts, wallet/ledger, analytics and notifications. Implement missing journeys end-to-end across supported clients: creator control room, ingest/health/reconnect, discovery, scheduling, interactive live, moderation, multi-guest, clips, replay, monetisation, mobile/IRL and optional external distribution. Preserve one-ticket-everywhere, guest checkout, event/premiere/screening, same-session free-to-paid gating, replay commerce, Pages/teams, first-party media and Ads. Native live engine and public live creation remain independently gated.
+**Exit:** no critical parity family left unclassified; each supported capability has real journey tests, platform status, authorization/security tests, provider/policy notes, exact-SHA evidence and honest blockers.
+
+### PRP-15 — Unified premium bento design system and global copy/accessibility pass
+Evolve the Premiere Night system into Monzo-inspired clarity + responsive bento while preserving DeGame identity. Audit/redesign public, auth, viewer, creator, Studio and Admin shells; typography, rich text, cards, icons, grids, navigation, tables, forms, overlays, empty/error/loading states and responsive behavior. Remove jargon, duplicate explanations and unnecessary copy while retaining legal, rights, safety, financial and consent disclosures.
+**Exit:** shared tokens/components, visual regression, content/copy review, accessibility and responsive tests across mandatory viewports and real device classes. No placeholder metrics/cards or dead actions.
+
+### PRP-16 — WordPress-class Admin CMS, resource CRUD and governed God Mode
+Build on the central Admin route/permission registry and canonical DeGame services. Provide a first-party CMS/page builder, reusable blocks/templates, rich text/media, navigation/menu manager, taxonomy, metadata/SEO, campaigns/announcements, scheduled publishing, preview/approval/revisions/rollback, localization where supported and asset library. Add runtime management for feature flags, branding/tokens, modules, workflows, notification templates, provider bindings and platform settings. Provide UUID-addressable resource CRUD, rename, archive/restore, safe delete, clone/recreate, bulk operations, import/export and dependency previews. Target ≥90% of routine content/configuration/platform administration without code edits or rebuilds.
+**Security:** God Mode is explicit, time-bound and audited; server-side RBAC/ABAC, tenant/object scope, step-up auth, reason capture, immutable logs, dual control for high-risk actions and rollback are mandatory. CMS cannot override payment/entitlement/ledger/live safety invariants or write arbitrary SQL.
+**Exit:** real persisted page/content/config CRUD, preview→approval→publish→rollback, version history, UUID lookup, safe delete/dependency checks, audit, authorization-denial tests and cross-client rendering pass.
+
+### Shared acceptance for PRP-14–16
+Inspect existing code/schema/API dependencies before adding systems; reuse canonical domains; use versioned typed contracts; keep vendors configurable/removable; use isolated test fixtures only in tests; update queue/state/ledger/navigation; pass exact-commit T1 and real T2. No production DDL or deployment is implied by this scope update.
