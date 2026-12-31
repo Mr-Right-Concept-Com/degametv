@@ -3377,3 +3377,10 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Focused live suite: 18/18 PASS (SFU health 5, readiness 7, signaling 6); targeted ESLint PASS; application typecheck PASS; `git diff --check` PASS.
 - This is health endpoint input hardening only; no cryptographic HMAC attestation verification, peer transport or SFU runtime acceptance is claimed. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
 - Source commit: `$(git log -2 --format='%h %s' | tail -1)`; test commit: `$(git log -1 --format='%h')`.
+
+## 2026-12-31 — DEG-LIVE-SIGNAL-002 signaling envelope resource bounds
+
+- `parseLiveSignal` now rejects session/room/peer identifiers over 256 characters, payloads over 64 KiB (UTF-8 JSON byte count), and payloads that cannot be serialized as JSON. Explicit `null` remains valid.
+- Added regression coverage for oversized identifiers, oversized payloads and circular/non-JSON payloads.
+- Focused signaling suite 9/9 PASS; targeted ESLint, application typecheck and `git diff --check` PASS.
+- This is parser-level input/resource validation only. It does not provide authenticated transport, sequence/replay protection, per-peer rate limits or runtime signaling acceptance.
