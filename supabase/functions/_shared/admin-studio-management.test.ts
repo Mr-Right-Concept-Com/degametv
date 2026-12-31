@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   hasPlatformAdminRole,
   toCreatorAccountSummary,
@@ -43,4 +44,25 @@ test("Studio application summaries return temporary document URLs, never storage
   assert.equal("bank_account_number" in result, false);
   assert.equal("tax_id" in result, false);
   assert.equal(result.payout_bank_suffix, "4321");
+});
+
+test("all Admin studio-account readers use the authenticated server boundary", () => {
+  const paths = [
+    "../../../src/pages/admin/filmmaker/CreatorManagement.tsx",
+    "../../../src/pages/admin/StudioApplications.tsx",
+    "../../../src/pages/admin/Payouts.tsx",
+    "../../../src/pages/admin/Godmode.tsx",
+  ];
+  for (const path of paths) {
+    const source = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.match(source, /admin-studio-management/);
+    assert.doesNotMatch(source, /from\(['"]studio_accounts['"]\)/);
+  }
+});
+
+test("Payouts uses the audited Studio review RPC rather than direct status mutation", () => {
+  const source = readFileSync(new URL("../../../src/pages/admin/Payouts.tsx", import.meta.url), "utf8");
+  assert.match(source, /review_studio_account/);
+  assert.doesNotMatch(source, /from\(['"]studio_accounts['"]\)\.update/);
+  assert.match(source, /reason\.trim\(\)\.length < 10/);
 });
