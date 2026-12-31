@@ -491,3 +491,9 @@ Page authenticity remains owner-requested and gated by relevant KYB/company revi
 Use one category-aware public Page shell. Core destinations may include Home, Videos, Live, Events and About; Shorts, podcasts, films/series, replays, collections and premieres are contextual to content and capability, not fixed silo tabs. Preserve Home, Discover, Create, Inbox, You; My Seats, Studio and Admin. Unified Create supports upload/publish, short/clip, format metadata, live/schedule, replay/VOD, podcast and event/screening/premiere.
 
 Reconcile Obi and controls to cover Creator approval → same-account Page creation → content classification → free/paid upload → scheduled paid screening → live broadcast → recording/replay → paid VOD → ticket purchase/entitlement/refund → seller-of-record disclosure → payout eligibility. This scope decision does not authorize production DB/payment/credential changes or deployment.
+
+## 2026-12-31 — Cross-program Admin accessibility checkpoint
+
+- PRP-03B added accessible title/description semantics to both Admin mobile navigation drawers and a source regression test. Commits: `6eed43bc`, `6cff3e55`.
+- This is a cross-cutting Admin control-plane improvement; it does not complete or advance any Obi journey step. All existing J1–J22 statuses and acceptance requirements remain unchanged.
+- T1 source checks passed (Admin suite 6/6, targeted ESLint, root typecheck). Mobile/browser/device T2 acceptance remains NOT TESTED; no Obi step is marked DONE.
