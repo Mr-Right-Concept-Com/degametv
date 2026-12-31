@@ -289,6 +289,25 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
       return peer;
     },
   });
+  let releaseSlowJoin: () => void = () => {};
+  let markSlowJoinStarted: () => void = () => {};
+  let markSlowCleanup: () => void = () => {};
+  const slowJoinGate = new Promise<void>((resolve) => { releaseSlowJoin = resolve; });
+  const slowJoinStarted = new Promise<void>((resolve) => { markSlowJoinStarted = resolve; });
+  const slowCleanup = new Promise<void>((resolve) => { markSlowCleanup = resolve; });
+  const originalJoin = manager.join.bind(manager);
+  manager.join = async (roomId, grant, socket) => {
+    if (grant.sub === "viewer-slow") {
+      markSlowJoinStarted();
+      await slowJoinGate;
+    }
+    return originalJoin(roomId, grant, socket);
+  };
+  const originalRemoveParticipant = manager.removeParticipant.bind(manager);
+  manager.removeParticipant = async (roomId, participantId, reason) => {
+    await originalRemoveParticipant(roomId, participantId, reason);
+    if (participantId === "viewer-slow" && reason === "socket_closed_during_join") markSlowCleanup();
+  };
   const config = {
     nodeId: "degame-sfu-test-01",
     host: "127.0.0.1",
@@ -418,6 +437,30 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
   });
   for (let index = 0; index < 61; index += 1) burstSocket.send(ping);
   assert.deepEqual(await rateLimited, { code: 4429, reason: "signaling_rate_limited" });
+
+  const slowToken = issueNativeMediaGrant({
+    subjectId: "viewer-slow",
+    role: "subscriber",
+    roomId: ROOM_ID,
+    sessionId: SESSION_ID,
+    ttlSeconds: 60,
+  }, privateKey);
+  const slowSocket = new WebSocket("ws://127.0.0.1:" + address.port + "/v1/signaling", [
+    "degame.live.v1",
+    "bearer." + slowToken.token,
+  ]);
+  await new Promise<void>((resolve, reject) => {
+    slowSocket.once("open", () => resolve());
+    slowSocket.once("error", reject);
+  });
+  await slowJoinStarted;
+  const slowSocketClosed = new Promise<void>((resolve) => slowSocket.once("close", () => resolve()));
+  slowSocket.close();
+  await slowSocketClosed;
+  releaseSlowJoin();
+  await slowCleanup;
+  assert.equal(peers.at(-1)?.closed, 1);
+  assert.equal((await nativeControl.getRoomHealth({ roomId: ROOM_ID as LiveRoomId })).connectedSubscribers, 0);
 
   await nativeControl.closeRoom({ roomId: ROOM_ID as LiveRoomId, reason: "moderation" });
   const health = await nativeControl.getRoomHealth({ roomId: ROOM_ID as LiveRoomId });
