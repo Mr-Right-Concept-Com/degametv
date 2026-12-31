@@ -3834,3 +3834,5 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - `src/lib/live/signaling.ts`: enforce 256-character identifiers and 64 KiB JSON payload limit; reject non-serializable payloads.
 - `src/lib/live/signaling.test.ts`: added oversized identifier/payload and circular payload regression tests. Focused signaling suite 9/9 PASS; targeted ESLint, app typecheck and diff check PASS.
 - T3 NOT APPLICABLE (no persistence changes); T5 NOT TESTED (no authenticated socket runtime).
+
+| 2026-12-31 | DEG-LIVE-ORCH-001 | `src/server/live/native-live-orchestration.test.ts` | Private provisioning compensation + emergency takedown failure isolation | IMPLEMENTED / PARTIALLY VERIFIED | 30/30 focused live tests; targeted ESLint; application typecheck; diff check | T1/T2 PASS; T3 N/A; helper-level T4 PASS; T5 NOT TESTED | No running SFU, production persistence, durable idempotency proof or public broadcast certification. Public LIVE NO-GO. | `923999c2` and follow-on governance commits |
