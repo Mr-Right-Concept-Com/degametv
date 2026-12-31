@@ -3336,3 +3336,15 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Blocked work blocks only real dependents; unrelated development continues. `VERIFIED` requires all applicable checks; `PRODUCTION-CERTIFIED` remains separate. Production DDL, deployment, financial/provider activation and destructive actions remain approval-gated.
 - Governance documents updated: ADR_REGISTER, standalone ADR-017, VERIFICATION_PROTOCOL, AGENTS, MASTER_PROMPT, ADR-024, CONTROL_INDEX and NAV_MAP.
 - This amendment changes verification workflow, not product completion status or production readiness.
+
+
+## 2026-12-31 continuation — Admin server authorization evidence
+
+- **Execution branch:** `main`; implementation commits: `0cde67b5`, `4a3b96b3`.
+- **PRP-03 disposition:** PARTIALLY VERIFIED (static source-contract coverage added; live authenticated browser proof and complete route-to-action inventory remain open).
+- Added `src/lib/admin/adminEdgeAuthorization.test.ts`: asserts the payout endpoint validates the bearer token server-side, checks persisted `super_admin` role before parsing actions, fails closed on missing role, and validates the action schema. Result: 3/3 PASS.
+- Added `src/lib/admin/adminSensitiveFunctionsAuthorization.test.ts`: covers persisted-role boundaries for platform control, provider control, live takedown, and creator verification. Result: 4/4 PASS.
+- Both slices: targeted ESLint PASS, application typecheck PASS, `git diff --check` PASS; one-file-per-commit discipline preserved.
+- T3/PG: NOT APPLICABLE; no database contract/schema changed. T4: source-contract regressions only, not live authorization behavior. T5: NOT TESTED; authenticated runtime identities/browser harness unavailable in this slice.
+- No production database, migration, provider, secret, payment, deployment, DNS or runtime mutation. No provider/payment activation.
+- Next: continue route/action inventory and authenticated negative/positive authorization proof where authorized runtime credentials are available; continue independent product queue items.
