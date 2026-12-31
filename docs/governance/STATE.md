@@ -3327,3 +3327,12 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - This is a static route configuration check only. It does not prove server-side authorization of page queries/mutations, data/action ownership, runtime feature flag behavior, or authenticated browser flows.
 - Verification: Admin registry tests 13/13 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
 - PRP-03 remains IN PROGRESS; T2/T5 and route-to-data/action/server-permission audit remain open. No database, migration, provider, secret, payment, deployment or production runtime mutation.
+
+
+## 2026-12-31 — ADR-017 amended: risk-proportionate verification
+
+- Founder directed amendment to remove the blanket T1–T5 + PostgreSQL stop-the-line requirement after every slice.
+- New rule: T1 for code read-back; T2 proportionate to executable changes; T3/PG mandatory only for database-affecting contracts; T4 for affected behavior/security; T5 for changed runtime journeys when available.
+- Blocked work blocks only real dependents; unrelated development continues. `VERIFIED` requires all applicable checks; `PRODUCTION-CERTIFIED` remains separate. Production DDL, deployment, financial/provider activation and destructive actions remain approval-gated.
+- Governance documents updated: ADR_REGISTER, standalone ADR-017, VERIFICATION_PROTOCOL, AGENTS, MASTER_PROMPT, ADR-024, CONTROL_INDEX and NAV_MAP.
+- This amendment changes verification workflow, not product completion status or production readiness.
