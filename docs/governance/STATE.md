@@ -3183,3 +3183,10 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - The blueprint adds 30 DG-TK end-to-end certification journeys. These compose with, and do not replace, Obi's 22-step journey, the existing 17-screen audit and 82-route inventory.
 - **Status:** DOCUMENTATION RECONCILED; PRODUCT IMPLEMENTATION NOT VERIFIED. No source feature implementation, database migration, provider activation, payment/payout operation, deployment or runtime certification was performed by this documentation update.
 - Existing current-state release verdict and blockers above remain authoritative. Do not mark PRP-17 capabilities REAL/VERIFIED based on these documents.
+
+
+## Final documentation read-back — 2026-12-31
+
+All ten new/updated Twitch × Kick control files were fetched from GitHub `main` after writing. The blueprint, control overlay, queue addendum, Control Index, STATE, ROADMAP, LEDGER, Master Product Specification, Competitor Benchmark and Master Prompt all contain the expected references. The final read-back confirmed the 30 DG-TK journey blueprint and PRP-17A–17K package map.
+
+This is documentation-level verification only. No application source was changed, no test/build was run, no database/provider/payment operation occurred and no deployment was performed. PRP-17 remains OPEN; product capabilities remain unverified until real implementation and ADR-017 evidence.
