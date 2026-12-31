@@ -3276,3 +3276,8 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - T2: browser/mobile device test NOT RUN. PRP-03 remains IN PROGRESS; action/data/permission runtime coverage and authorized positive/denied Admin test identity remain outstanding.
 - GitHub push attempt failed because the resumed sandbox has no authenticated GitHub CLI host (`gh auth status`: not logged in; `git push`: could not read Username). The persistent sandbox's mounted GitHub auth drive contained no host credentials. No token was printed or changed. No GitHub API workaround or history rewrite was attempted.
 - Production database, Edge Functions, secrets, provider bindings, payments, Cloudflare deployment and live settings were not changed.
+
+## 2026-12-31 — PRP-03B build verification follow-up
+
+- `npm run build` completed successfully with exit code 0 on local HEAD `3d27c5ec8d0eceaab24e15ae679f77429e4f9f15`; the resulting `dist/server/index.mjs` exists and is 80 KB.
+- This is T1 build evidence only. It does not satisfy browser/device T2, screen-reader runtime acceptance, or Admin authenticated positive/denied action testing. PRP-03 remains IN PROGRESS.
