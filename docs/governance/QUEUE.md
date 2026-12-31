@@ -1023,3 +1023,10 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Health probe now streams and caps the response at 16 KiB, rejects oversized declared bodies, missing bodies and malformed JSON, and fails closed on response read errors.
 - Regression coverage includes declared and streamed oversize bodies and malformed JSON. Combined live suite: 18/18 PASS; targeted ESLint, app typecheck and diff check PASS.
 - Does not close cryptographic HMAC attestation verification, authenticated signaling transport, replay/order/payload limits or private SFU runtime acceptance. Public LIVE remains NO-GO.
+
+### DEG-LIVE-SIGNAL-002 — Signaling envelope resource bounds
+
+- **Status:** IMPLEMENTED / T1 + T2 VERIFIED; transport runtime NOT TESTED.
+- Parser rejects identifiers >256 chars, JSON payloads >64 KiB and non-JSON/circular payloads; explicit null payload remains supported.
+- Regression tests and focused checks pass (9/9 signaling tests; ESLint, typecheck, diff check).
+- Remaining: authenticated socket handshake/peer binding, sequence and replay protection, rate limiting, transport-level byte limits and runtime peer lifecycle acceptance.
