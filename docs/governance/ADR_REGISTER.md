@@ -230,3 +230,9 @@ The [Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.m
 **Rejected:** competitor UI copying; WordPress as a runtime dependency; arbitrary browser SQL/CRUD; God Mode bypass; business rules stored as editable page content; provider logic scattered through screens.
 
 **Consequences:** Extend product spec, benchmark, design system, Admin route/permission registry, Provider Fabric and CMS/domain contracts. Existing identity, ticket, entitlement, wallet/ledger, media, provider and event systems remain canonical. This ADR alone authorizes no production activation or schema mutation.
+
+## ADR-028 — Provider-agnostic deployment and API-first development tooling
+**Status:** Accepted — founder confirmed 2026-12-31.  
+**Decision:** Deployment is a DeGame-owned, typed, centrally configured, replaceable capability. Cloudflare is the current temporary deployment target/adapter, not a hardcoded platform dependency. Provider-specific deployment behavior must be isolated behind adapters; product/domain code and generic workflows must not scatter Cloudflare/Vercel assumptions, IDs, URLs or credentials. Prefer authorized GitHub/database/Cloudflare/other APIs for tasks they can safely perform. Resume the existing Vercel sandbox associated with ogbuefiigotuk@gmail.com only when a checked-out filesystem, local toolchain, browser/device runtime or isolated execution is genuinely required. Vercel is development/testing only and must never receive production deployments. Batch work and minimize unnecessary checkout, API calls, builds and deployments without weakening verification.  
+**Consequences:** Implement the provider-neutral deployment contract and migrate the current Cloudflare path behind its adapter without disrupting current operations. This decision does not certify implementation.  
+**Full decision:** [ADR-028 — Deployment Platform Portability](../architecture/ADR-028-DEPLOYMENT-PLATFORM-PORTABILITY.md).
