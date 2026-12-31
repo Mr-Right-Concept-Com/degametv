@@ -3811,3 +3811,5 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Risk/disposition: application authorization-sensitive static regression coverage; PARTIALLY VERIFIED only. No live identity tests or runtime calls performed. T3/PG NOT APPLICABLE. No production mutation, provider activation, payment activation or deployment.
 
 | 2026-12-31 | Live signaling envelope validation | Hardened required identifiers and timestamp parsing; explicit null payload remains valid. | `src/lib/live/signaling.ts`, `src/lib/live/signaling.test.ts` | 6/6 tests; targeted ESLint; app typecheck; diff check PASS | Parser-only; runtime transport/SFU NOT TESTED |
+
+| 2026-12-31 | SFU health/readiness fail-closed validation | Reject blank identity and non-finite/out-of-range TTL; test readiness gates and health contract. | `src/lib/live/readiness.ts`, `src/lib/live/readiness.test.ts` | 13/13 focused live tests; targeted ESLint; app typecheck; diff check PASS | Runtime SFU/signature verification NOT TESTED |
