@@ -150,3 +150,35 @@ Never use “Twitch parity”, “Kick parity”, “Netflix parity” or “Spi
 ## Expanded Kick and Twitch benchmark — 2026-12-25
 
 The detailed, current capability extraction and DeGame-specific acceptance mapping now lives in [KICK_TWITCH_CAPABILITY_RECONCILIATION.md](./KICK_TWITCH_CAPABILITY_RECONCILIATION.md). That document supersedes any implication that this high-level benchmark alone is a complete integration specification. It covers channel/page anatomy, live discovery and schedules, creator control rooms, chat/moderation, VODs/clips, analytics, monetization patterns, OAuth/API/EventSub/webhooks, multistream boundaries and marketing/education surfaces. Treat all third-party capabilities as reference patterns subject to current API, policy, region, eligibility and terms checks; do not claim parity or copy competitor branding. Implementation remains governed by QUEUE.md and the T1–T5 + PG protocol.
+
+## Expanded live capability parity — Twitch, Kick, YouTube Live and TikTok LIVE
+**Founder direction:** 2026-12-31. This extends—not replaces—the earlier benchmark. It is a target matrix, not a claim of current parity.
+
+### Capability families to match
+- **Live creation and ingest:** creator dashboard start, supported browser/mobile capture and external encoders through capability adapters, preflight, stream-key lifecycle, health, reconnect and recovery.
+- **Live control room:** preview, title/category/tags, audience/access mode, stream health, latency, bitrate, audio/video, moderation, destinations and incident controls.
+- **Scheduling:** scheduled live/content, timezone-safe countdowns, reminders and creator-confirmed LIVE state; scheduled time alone never fabricates a live broadcast.
+- **Discovery and channels:** live directory, categories, search, creator/channel pages, follows, notifications, permitted recommendations and labelled promoted placements.
+- **Realtime interaction:** low-latency chat, reactions/emotes, pinned messages, policy-appropriate slow/follower/member modes, polls, Q&A, moderation queues, bans/timeouts, reports and reconnect recovery.
+- **Guests and collaboration:** invited guests, co-host/multi-guest sessions, permissions, consent, safety controls and disconnect/rejoin.
+- **Clips/highlights:** timestamped live/replay clipping, trim, title, rights/visibility, creator review, sharing and discovery.
+- **Replay/VOD:** recording/ingest, processing, publishing, chapters where supported, clips, access windows, rights, retention, deletion and paid/free replay.
+- **Monetisation:** tips, gifts, paid reactions where lawful, memberships/subscriptions, gifted memberships and perks, reconciled through DeGame's canonical wallet/immutable ledger.
+- **Ticketed access:** DeGame differentiator—free/open live can transition to ticketed/gated during the same session without ending/restarting; existing eligible ticket/pass remains canonical; enforce entitlements server-side.
+- **Analytics:** real viewers/concurrency/watch-time/retention/chat/engagement/revenue with provenance, time window, privacy and reconciliation; never fabricate.
+- **Notifications:** follow/live/schedule/reminder/creator updates with preferences, deduplication and delivery evidence.
+- **Mobile/IRL:** mobile camera/mic permissions, background/reconnect, vertical/landscape presentation, safe-area controls and device checks.
+- **Safety/governance:** age/region/content policy, rights, reporting, moderation, appeals, trust/safety cases, incident controls and audit.
+- **External distribution:** optional multistream/destination adapters with external metrics kept distinct and failure isolation; never depend on competitor APIs/accounts.
+
+### Platform-specific benchmark lenses
+- **Twitch:** channel/community culture, live directory, chat/moderation depth, creator control room, clips, channel subscriptions, discovery and optional integrations.
+- **Kick:** low-friction creator live workflows, clear channel identity, creator monetisation and straightforward audience participation.
+- **YouTube Live:** scheduled and instant live, discovery/search, live chat, replay/VOD continuity, clips, analytics, moderation and external encoder workflows.
+- **TikTok LIVE:** vertical/mobile-first live, discovery/feed entry, creator/audience interaction, guest/co-host workflows, gifts/reactions, moderation and mobile production ergonomics. Native equivalents are first-class; third-party API/distribution remains optional and policy-bound.
+
+### Parity scoring and evidence
+For each capability × reference platform × DeGame client (web/PWA, Android, iOS, desktop), record status: NOT_SCOPED, PLANNED, IN_PROGRESS, IMPLEMENTED_T1, VERIFIED_E2E, PROVIDER_BLOCKED, POLICY_RESTRICTED or INTENTIONALLY_DIFFERENT. Evidence includes exact commit, tests, real journey, role/tenant denial tests, device matrix, provider/policy constraints and telemetry. Never use one aggregate percentage to conceal critical missing journeys.
+
+### DeGame remains additive
+Parity must not remove DeGame's event-first and creator-business value: one canonical ticket/pass, guest-first purchase, event/premiere/screening lifecycle, scheduled-item countdowns, ticketed live access, free-to-paid transition during an active broadcast, replay/VOD commerce, creator/business Pages, teams, wallet/ledger/settlement, first-party media and first-party Ads.
