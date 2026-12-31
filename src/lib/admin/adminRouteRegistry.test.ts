@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
-import { ADMIN_ROUTE_REGISTRY, isAdminNavigationItemActive } from "./adminRouteRegistry";
+import { ADMIN_NAVIGATION_SECTIONS, ADMIN_ROUTE_REGISTRY, isAdminNavigationItemActive } from "./adminRouteRegistry";
 
 const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
 
@@ -62,4 +62,14 @@ test("navigation active state respects route boundaries and trailing slashes", (
   assert.equal(isAdminNavigationItemActive("/admin/live", "/admin"), true);
   assert.equal(isAdminNavigationItemActive("/admin/", "/admin"), true);
   assert.equal(isAdminNavigationItemActive("/discover", "/"), false);
+});
+
+test("internal Admin navigation entries resolve to registered route paths", () => {
+  const registeredPaths = new Set(ADMIN_ROUTE_REGISTRY.map((route) => normalizePath(route.path)));
+  const unresolved = ADMIN_NAVIGATION_SECTIONS
+    .flatMap((section) => section.items)
+    .filter((item) => !item.external && !registeredPaths.has(normalizePath(item.href)))
+    .map((item) => item.href);
+
+  assert.deepEqual(unresolved, [], "internal navigation must not point to unregistered routes");
 });
