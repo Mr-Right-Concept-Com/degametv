@@ -895,3 +895,14 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - T1 evidence from the resumed sandbox: registry tests 5/5, Studio Admin contract tests 5/5, targeted ESLint, root typecheck, production build and git diff --check passed.
 - Local commits: a3416ca2, a32345e7, d3197d44. GitHub push/connector synchronization is still pending; do not treat these commits as remotely integrated.
 - PRP-03 remains IN PROGRESS: audit page-level server actions/data contracts, permission enforcement, loading/error/retry and mobile runtime acceptance.
+
+### PRP-03B — Admin mobile drawer accessibility (2026-12-31)
+
+- **Status:** SOURCE IMPLEMENTED / T1 VERIFIED; T2 NOT TESTED. PRP-03 remains IN PROGRESS.
+- Added accessible dialog title and description to both Admin shell mobile navigation drawers; preserved the labelled menu trigger and close-on-navigation behavior.
+- Added a regression assertion for both drawer instances and their accessible naming/description semantics.
+- Source commits: `6eed43bc` (`AdminLayout.tsx`), `6cff3e55` (`adminRouteRegistry.test.ts`).
+- T1: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 6/6 PASS; targeted ESLint — PASS; `npm run typecheck` — PASS; `git diff --check` — PASS.
+- T2: no browser/device session executed. Do not treat static source assertions as mobile runtime acceptance.
+- Next eligible PRP-03 work: map every Admin route to its actual data source, server action/API, authorization boundary, and loading/empty/error/retry behavior; close real Admin positive/denied workflows with an authorized test identity. Do not mark PRP-03 complete from registry or drawer work alone.
+- GitHub sync: local main is ahead of the last confirmed remote main; this resumed sandbox has no GitHub CLI credentials. Push/read-back remains BLOCKED until authenticated GitHub write access is restored. No force-push or branch rewrite.
