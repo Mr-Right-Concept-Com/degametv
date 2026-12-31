@@ -3786,3 +3786,9 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Verification: targeted ESLint PASS; `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 12/12 PASS; `npm run typecheck` PASS; `git diff --check` PASS. Production build from preceding PRP-03C source baseline passed; not rerun after this isolated guard UI change.
 - No schema/RLS/policy change, no database mutation, no provider/payment/secret/deployment change. The client role lookup is still not a substitute for server-side authorization on each protected operation; that mapping remains open.
 - T1: PARTIAL PASS. T2: NOT TESTED. Next: PRP-03D remaining route-to-data/action/server-authorization mapping and positive/negative browser proof.
+
+### PRP-03E — Admin route guard/feature-gate parity — 2026-12-31
+
+- Added a registry-driven regression test to `src/lib/admin/adminRouteRegistry.test.ts` that checks each registered route module for its declared `ProtectedAdminRoute`/`ProtectedGodmodeRoute` boundary and matching `FeatureGate` key. Redirect/NotFound routes and inherited Outlet layouts are explicitly treated as such.
+- Verification: targeted test 13/13 PASS; targeted ESLint PASS; application typecheck PASS; `git diff --check` PASS.
+- Scope limitation: no page-level data/action/server authorization proof or authenticated browser journey was produced. PRP-03 remains IN PROGRESS. No DB, migration, provider, secret, payment, deployment or production mutation.

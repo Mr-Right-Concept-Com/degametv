@@ -3320,3 +3320,10 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Verification: targeted ESLint PASS; `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 12/12 PASS; `npm run typecheck` PASS; `git diff --check` PASS. Production build from preceding PRP-03C source baseline passed; not rerun after this isolated guard UI change.
 - No schema/RLS/policy change, no database mutation, no provider/payment/secret/deployment change. The client role lookup is still not a substitute for server-side authorization on each protected operation; that mapping remains open.
 - T1: PARTIAL PASS. T2: NOT TESTED. Next: PRP-03D remaining route-to-data/action/server-authorization mapping and positive/negative browser proof.
+
+## 2026-12-31 — PRP-03E Admin route guard/feature-gate parity
+
+- Added a source-level invariant to `src/lib/admin/adminRouteRegistry.test.ts`: every registered Admin route module must enforce the guard recorded in `ADMIN_ROUTE_REGISTRY` (`ProtectedAdminRoute` or `ProtectedGodmodeRoute`) and every feature-key route must apply the matching `FeatureGate` key. Intentional redirect/NotFound entries and inherited Outlet layouts are handled explicitly.
+- This is a static route configuration check only. It does not prove server-side authorization of page queries/mutations, data/action ownership, runtime feature flag behavior, or authenticated browser flows.
+- Verification: Admin registry tests 13/13 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- PRP-03 remains IN PROGRESS; T2/T5 and route-to-data/action/server-permission audit remain open. No database, migration, provider, secret, payment, deployment or production runtime mutation.

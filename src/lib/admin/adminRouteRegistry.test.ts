@@ -144,3 +144,29 @@ test("Admin mobile navigation drawer exposes an accessible dialog name and descr
   assert.match(source, /aria-label="Open menu"/);
   assert.match(source, /onNavigate=\{\(\) => setOpen\(false\)\}/);
 });
+
+test("Admin route modules enforce the guard declared by the canonical registry", () => {
+  const violations = ADMIN_ROUTE_REGISTRY.flatMap((route) => {
+    const source = readFileSync(resolve(repositoryRoot, route.routeFile), "utf8");
+    if (route.lifecycle === "redirect" || route.guard === "public_redirect" || source.includes("<Navigate") || source.includes("<NotFound")) return [];
+
+    const requiredGuard = route.guard === "godmode"
+      ? "ProtectedGodmodeRoute"
+      : route.guard === "admin" || route.guard === "inherited_admin"
+        ? "ProtectedAdminRoute"
+        : null;
+
+    const isGuardedLayout = route.guard === "inherited_admin" && source.includes("component: Outlet");
+    if (requiredGuard && !source.includes(requiredGuard) && !isGuardedLayout) {
+      return [`${route.id}: registry requires ${requiredGuard}, but ${route.routeFile} does not declare it`];
+    }
+
+    if (route.featureKey && !source.includes(`featureKey="${route.featureKey}"`) && !source.includes(`featureKey='${route.featureKey}'`)) {
+      return [`${route.id}: registry feature ${route.featureKey} is not enforced by ${route.routeFile}`];
+    }
+
+    return [];
+  });
+
+  assert.deepEqual(violations, [], violations.join("\n"));
+});

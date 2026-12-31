@@ -965,3 +965,10 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Verification: targeted ESLint PASS; `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 12/12 PASS; `npm run typecheck` PASS; `git diff --check` PASS. Production build from preceding PRP-03C source baseline passed; not rerun after this isolated guard UI change.
 - No schema/RLS/policy change, no database mutation, no provider/payment/secret/deployment change. The client role lookup is still not a substitute for server-side authorization on each protected operation; that mapping remains open.
 - T1: PARTIAL PASS. T2: NOT TESTED. Next: PRP-03D remaining route-to-data/action/server-authorization mapping and positive/negative browser proof.
+
+### PRP-03E — Admin route guard and feature-gate parity (2026-12-31)
+
+- **Status:** T1 STATIC CHECK COMPLETE; PRP-03 remains IN PROGRESS.
+- Added a registry-driven test that verifies the actual route module enforces its declared Admin/God Mode guard and matching feature gate. Intentional redirects/NotFound routes and inherited Outlet layouts are accounted for.
+- Evidence: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 13/13 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- Remaining: route-to-data/action/server-permission mapping; Admin positive/negative authenticated browser journeys; mobile/device acceptance. Static source checks are not runtime authorization proof.
