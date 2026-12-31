@@ -1346,3 +1346,5 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Bounded SFU health response parsing and regression tests: `src/lib/live/sfu-health.server.ts`, `src/lib/live/sfu-health.server.test.ts` (DEG-LIVE-SFU-004; 16 KiB streaming response cap and fail-closed JSON parsing).
 
 - Live signaling envelope bounds and regression tests: `src/lib/live/signaling.ts`, `src/lib/live/signaling.test.ts` (DEG-LIVE-SIGNAL-002; identifier and payload resource limits).
+
+- **DEG-LIVE-ORCH-001 — Private provisioning and emergency takedown contract tests:** `src/server/live/native-live-orchestration.test.ts`; evidence and limitations in `docs/governance/STATE.md`, `QUEUE.md`, and `LEDGER.md` (2026-12-31). Public LIVE remains NO-GO; runtime SFU and durable idempotency acceptance remain open.
