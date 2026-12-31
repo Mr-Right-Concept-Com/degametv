@@ -307,7 +307,9 @@ export class NativeSfuRoomManager {
               }
             } else {
               subscriber.peer.removeTrack?.(sender);
-              void this.queueOffer(subscriber, "track_removed");
+              void this.queueOffer(subscriber, "track_removed").catch(() =>
+                this.removeParticipant(room.session.roomId, subscriber.id, "negotiation_failed"),
+              );
             }
             subscriber.senders.delete(key);
             subscriber.attachedTracks.delete(key);
