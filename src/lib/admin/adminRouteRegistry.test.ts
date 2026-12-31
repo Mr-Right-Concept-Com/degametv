@@ -88,3 +88,22 @@ test("God Mode route is explicitly protected by the God Mode guard", () => {
   assert.ok(godmode, "God Mode route must be registered");
   assert.equal(godmode.guard, "godmode");
 });
+
+test("Admin navigation sections are ordered and do not duplicate destinations", () => {
+  const titles = ADMIN_NAVIGATION_SECTIONS.map((section) => section.title);
+  const expectedOrder = [
+    "Overview",
+    "Live & Content",
+    "Creators & People",
+    "Commerce & Revenue",
+    "Platform",
+    "Customer Support",
+    "Settings",
+    "Links",
+  ];
+  const orderedExpected = expectedOrder.filter((title) => titles.includes(title));
+  assert.deepEqual(titles, orderedExpected);
+
+  const hrefs = ADMIN_NAVIGATION_SECTIONS.flatMap((section) => section.items.map((item) => item.href));
+  assert.equal(new Set(hrefs).size, hrefs.length, "navigation destinations must not be duplicated");
+});
