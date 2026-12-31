@@ -3648,3 +3648,13 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Extended `docs/governance/TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md` and `PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md` with row-level completeness requirements. Commits: `6e21d6a154d69ecddc3d32d98431cfd23445391a`, `0aba4854142b4fb273da5961a89a2e9d2c2f1efe`.
 - Synchronized Master Product Specification, Competitor Benchmark, QUEUE, STATE and Control Index with the second-pass acceptance authority.
 - No source implementation, schema/migration, provider activation, secrets, payment/payout operation, deployment or runtime certification occurred. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE. NAV_MAP intentionally unchanged because no runtime topology was verified.
+
+
+## 2026-12-31 — Twitch × Kick final completeness recheck (documentation only)
+
+- Added `docs/governance/TWITCH_KICK_FINAL_RECHECK_2026-12-31.md` with final findings FRC-01–FRC-07 and the DG-LIVE-EXT-01–11 → PRP-17A–N crosswalk.
+- Extended the PRP-17 addendum with PRP-17L external integrations, PRP-17M public marketing/help/creator education and PRP-17N cross-cutting assurance.
+- Updated the blueprint with final cross-document precedence and Page terminology; synchronized QUEUE, ROADMAP, STATE and CONTROL_INDEX.
+- Preserved all DG-TK-01–30 journeys, Obi 22-step, 17-screen/82-route, PRP-00–PRP-16, accepted ADRs, integration security requirements and release gates. Bigo Live and YouTube research unchanged.
+- No application source, schema/migration, provider/secret, payment, production data, runtime or deployment changed. NAV_MAP intentionally unchanged because no verified topology change occurred.
+- **Status:** documentation gaps FRC-01–FRC-07 resolved; product implementation remains NOT CERTIFIED and PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.
