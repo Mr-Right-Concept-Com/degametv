@@ -3633,3 +3633,9 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Finalized overlay cross-reference (commit `e5fcb6f40e7e6af5f761f4a0234bf1c5787db3d6`).
 - Read back all ten changed/new control files from `main`; all expected blueprint/PRP-17 references are present. The final write in this pass is the overlay commit above; later state/ledger writes will advance main again.
 - No source implementation or runtime verification was performed.
+
+
+## 2026-12-31 — Existing ordered queue cross-link
+
+- Updated existing `docs/governance/QUEUE.md` to point to PRP-17A–17K and its detailed acceptance contract. Commit: `b4aba3c9670f19e21f4b6bf081610410576efd2b`.
+- This preserves the existing Obi queue and all prior tasks; it adds a linked scope extension rather than replacing or reordering historical work.
