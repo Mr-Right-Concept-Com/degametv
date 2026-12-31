@@ -226,3 +226,28 @@ test("core Admin routes share the accessible lazy-loading fallback", () => {
       `${routeFile} must expose the shared loading state while its page chunk loads`);
   }
 });
+
+
+test("remaining Admin route modules use the shared accessible loading fallback", () => {
+  const routeFiles = [
+    "src/routes/admin/developer.tsx",
+    "src/routes/admin/filmmaker.tsx",
+    "src/routes/admin/godmode.tsx",
+    "src/routes/admin/marketplace.tsx",
+    "src/routes/admin/monetization.tsx",
+    "src/routes/admin/ott.tsx",
+    "src/routes/admin/providers.tsx",
+    "src/routes/admin/settings/brand-profiles.tsx",
+    "src/routes/admin/settings/branding.tsx",
+    "src/routes/admin/settings/email.tsx",
+    "src/routes/admin/settings/verification.tsx",
+  ];
+
+  for (const routeFile of routeFiles) {
+    const source = readFileSync(resolve(repositoryRoot, routeFile), "utf8");
+    assert.match(source, /import \{ AdminRouteLoading \} from ['"]@\/components\/admin\/AdminLayout['"]/,
+      routeFile + " must use the shared Admin loading component");
+    assert.match(source, /<Suspense fallback=\{<AdminRouteLoading \/>}>/,
+      routeFile + " must show the shared loading state while its page chunk loads");
+  }
+});
