@@ -21,7 +21,8 @@ function resolveFromRuntimeEnvironment(input: { capability: string; providerKey:
   };
   return resolveCentralVaultSecret({
     apiUrl: runtime.Deno?.env?.get("DEGAME_API_URL"),
-    serviceToken: runtime.Deno?.env?.get("DEGAME_VAULT_SERVICE_TOKEN"),
+    // The old env name is a temporary HMAC-key alias only; raw service-token headers are rejected.
+    assertionKey: runtime.Deno?.env?.get("DEGAME_VAULT_RESOLVE_HMAC_KEY") ?? runtime.Deno?.env?.get("DEGAME_VAULT_SERVICE_TOKEN"),
     ...input,
   });
 }
