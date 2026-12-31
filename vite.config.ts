@@ -24,6 +24,11 @@ export default defineConfig(() => ({
     host: "::",
     port: 8080,
   },
+  // TanStack prerender starts Vite preview on an ephemeral port. Pin the
+  // preview host to loopback so CI and local builds resolve the same address.
+  preview: {
+    host: "127.0.0.1",
+  },
   // Use Vite's built-in esbuild JSX transform. This avoids a platform-specific
   // SWC native binary dependency in the Cloudflare Workers Build image.
   esbuild: {
