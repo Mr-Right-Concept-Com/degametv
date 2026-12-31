@@ -132,25 +132,20 @@ The final response must end with this exact line:
 Live site check: founder to confirm the site loads.
 
 
-## 12. Founder-mandated independent verification constitution — ADR-017 (overrides conflicting execution shortcuts)
+## 12. Risk-proportionate verification constitution — amended ADR-017
 
-**ADR-017 is mandatory for every implementation slice and every agent until the founder explicitly declares DeGame launched and supersedes it through a new accepted ADR.** Read `docs/governance/ADR_REGISTER.md` (ADR-017) and the complete `docs/governance/VERIFICATION_PROTOCOL.md` before work.
+Read `docs/governance/ADR_REGISTER.md` (amended ADR-017) and `docs/governance/VERIFICATION_PROTOCOL.md`. Verification is proportional to the slice's risk and affected surfaces; the former blanket T1–T5 + PostgreSQL gate after every slice is superseded.
 
-The T1/T2 wording elsewhere in this prompt is a minimum, not a ceiling. ADR-017 requires the complete independent **T1–T5 + PG** verification model for every slice, scaled to the slice's actual risk and affected surfaces:
+- T1 source/repository read-back applies to every code slice.
+- T2 static checks apply to executable changes, with broad release checks reserved for release candidates and broad-impact changes.
+- T3/PG is mandatory only when database schema, migrations, SQL, RLS, grants, database functions, persistence semantics or DB contracts are affected.
+- T4 functional checks cover changed behavior. Security-sensitive changes require positive and negative server-side authorization tests.
+- T5 runtime/E2E applies when runtime behavior or user journeys are changed and an authorized runtime is available.
+- Mark inapplicable layers `NOT APPLICABLE` with a reason. Missing evidence is never a pass.
 
-- T1 source/repository and exact-commit verification.
-- T2 static/release verification: lint, typecheck, tests, build, security, dependency and architecture guards as applicable.
-- T3 direct PostgreSQL/database verification: schema, migration history, grants, roles, RLS/FORCE RLS, policies, constraints, triggers, functions and behavioural isolation tests when DB is touched; explicitly mark not applicable only when no DB contract is affected.
-- T4 functional verification: unit/integration/API/authenticated workflows, denied and failure paths, cross-tenant and role boundaries.
-- T5 runtime verification: execute the app/service locally or in an authorized real runtime and exercise the actual journey. A compile or screenshot is not runtime proof.
-- PG means direct PostgreSQL evidence, not merely a migration file, generated type, dashboard status or mocked repository.
+A slice may proceed as `IMPLEMENTED`, `PARTIALLY VERIFIED`, `BLOCKED` or `UNVERIFIED`; unrelated work may continue. A blocked slice blocks only dependent work that relies on its unresolved contract. `VERIFIED` requires every applicable gate to pass; `PRODUCTION-CERTIFIED` remains a separate release-level decision. Stop the line for security regressions, data corruption, unsafe migrations, credential exposure, financial-integrity defects or systemic release risks.
 
-**Independent evidence rule:** GitHub Actions, GitHub OIDC, Vercel checks/builds/deployments, and any third-party CI are supplementary signals only. They are never the acceptance authority and cannot replace independent source read-backs, locally executed checks, direct PostgreSQL verification or actual runtime tests. Do not use their green/red status to declare a slice accepted/rejected. Report them as context only.
-
-**Slice gate:** Do not begin the next slice until the current slice has a recorded, evidence-backed disposition. A slice is VERIFIED only when every applicable T1–T5/PG gate passes. If a check cannot be performed, mark it BLOCKED, UNVERIFIED or NOT TESTED with the precise reason; do not convert absence of evidence into success. No false claims, inferred passes, or silent omissions.
-
-For each slice, preserve exact commit SHA and read back changed files from that exact SHA; record commands, exit codes, test IDs, logs, database queries/read-backs, runtime observations, skipped checks, environment/toolchain and remaining risks in `LEDGER.md` and `STATE.md`. Keep database changes read-only unless separately approved. Never weaken RLS, migration guards, grants or safety checks to get a green result.
-
+CI/deployment statuses are supplementary, not sole acceptance evidence. Record exact SHA, changed paths, risk tier, applicable checks, commands/results, evidence, limitations and next action. This amendment does not authorize production DDL, data mutation, deployment, payment/payout or provider activation, DNS/secrets changes or other separately approval-gated operations. See the Verification Protocol for the risk matrix.
 
 ## Founder mandate — canonical Supabase runtime, replaceable provider adapter
 
@@ -172,7 +167,7 @@ Read `docs/governance/ADR-021-LIVE-DATABASE-FIRST-DEVELOPMENT.md`. This accepted
 - Use direct read-only PostgreSQL inspection and safe non-destructive live probes. Never mutate real customer, identity, wallet, payment, ticket, entitlement, creator or financial records for test fixtures. Destructive/irreversible operations still require specific approval and a recovery plan.
 - If a DB-dependent operation is unsafe or blocked, stop only that operation; continue independent UI/API/product work using existing contracts. No blanket baseline/A2/mobile blocker.
 - Start the 17-screen + Obi programme now, in dependency order. Keep M06/M07 one live-room implementation. No fake behavior, guessed contracts, hardcoded providers, or false verification claims.
-- ADR-017 T1–T5 + PG remains binding. PG evidence is read-only/non-destructive against the canonical live database. Destructive fixture checks are NOT TESTED/BLOCKED, not silently moved to a disposable DB.
+- Amended ADR-017 risk-tier verification remains binding. PG evidence is read-only/non-destructive against the canonical live database when DB contracts are affected. Destructive fixture checks are NOT TESTED/BLOCKED, not silently moved to a disposable DB.
 - Preserve single-file commits, exact-SHA read-back and per-slice STATE/QUEUE/LEDGER/NAV_MAP evidence.
 
 
@@ -186,7 +181,7 @@ Read and obey [ADR-022 — Build Real, Test Isolated, Promote and Verify Real](.
 - Use realistic isolated staging/temporary environments for seeded demos, destructive/experimental tests, lifecycle testing, payment sandbox, wallets, tickets, creator earnings, live events, subscriptions and mobile journeys. Keep their data, identities, storage, queues, credentials and financial activity separate from production.
 - Mirror production architecture, schema, RLS/RBAC, provider capability contracts, runtime configuration and client journeys. Clearly label fixtures and any mocked external boundary.
 - Reconcile and unify every tested fix into current main. If first prototyped in isolation, port it into canonical source and rerun the relevant checks against that exact canonical commit before promotion.
-- Once ADR-017 T1–T5 + PG and release/safety gates pass, promote that exact tested artifact through the next eligible controlled release. Do not strand verified fixes in staging. Do not bypass required approvals, migration safety, legal/rights, provider-readiness, backup/recovery or financial controls.
+- Once applicable amended ADR-017 risk-tier and release/safety gates pass, promote that exact tested artifact through the next eligible controlled release. Do not strand verified fixes in staging. Do not bypass required approvals, migration safety, legal/rights, provider-readiness, backup/recovery or financial controls.
 - After promotion, independently read back the deployed build/source, live configuration, database schema/migration state, permissions and relevant real user journey. Staging and CI passes are not production proof.
 - Destroy short-lived test isolation after evidence capture and promotion disposition; remove demo data and temporary accounts, revoke temporary credentials and verify cleanup. Retain audit evidence. Never destroy the permanent staging environment.
 - Establish permanent production-architecture-mirroring DeGame staging as a required roadmap capability. Do not claim it exists until all required isolated services and promotion/cleanup controls are implemented and verified.
@@ -218,7 +213,7 @@ Read and obey [ADR-024 — DeGame Continuous Full-Stack Engineering DNA Until La
 
 Follow DeGame's accepted Premiere Night design system with clear Monzo-inspired interaction and Bento-style modular layouts; verify adaptive phone/tablet/desktop behavior and accessibility as part of each relevant slice. Keep provider integrations vendor-neutral behind the existing Provider Fabric/Vault. Implement adapter contracts and conformance tests before credentials arrive where feasible; request operator selection when a real provider choice is needed; never invent credentials or activate a provider without approval. Prepare reviewed forward-only migrations alongside feature code, but production application remains governed by exact migration reconciliation, ADR-017/021/022/023, backup/recovery and release approvals. Do not bypass unresolved migration blockers.
 
-Use bounded diagnosis, avoid speculative retry loops and unnecessary GitHub Actions/deployment fan-out, preserve one-file-per-commit discipline, and stop at each evidence checkpoint under ADR-017 T1–T5 + PG. Record exact source SHA, checks, database/runtime evidence and limitations. Canonical DeGame `main` is the implementation authority; isolation is test-only and never a production dependency. This ADR applies only to DeGame's own repository and systems. The connected Lovable project must remain completely untouched and must not be opened, edited, built, deployed, configured, queried or used as a dependency. Binding until the founder declares DeGame launched or supersedes the ADR.
+Use bounded diagnosis, avoid speculative retry loops and unnecessary GitHub Actions/deployment fan-out, preserve one-file-per-commit discipline, and stop at applicable evidence checkpoints under amended ADR-017 risk-tier verification. Record exact source SHA, checks, database/runtime evidence and limitations. Canonical DeGame `main` is the implementation authority; isolation is test-only and never a production dependency. This ADR applies only to DeGame's own repository and systems. The connected Lovable project must remain completely untouched and must not be opened, edited, built, deployed, configured, queried or used as a dependency. Binding until the founder declares DeGame launched or supersedes the ADR.
 
 
 ## Founder scope overlay — 2026-12-29 (mandatory)
@@ -346,7 +341,7 @@ Before implementing any live, creator, community, monetisation, media, analytics
 - `docs/governance/PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md`
 - `docs/product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md`
 
-Treat PRP-17 as additive to PRP-00–PRP-16 and all accepted DeGame contracts, not as permission to skip current queue dependencies or safety gates. Reuse canonical domain systems; no duplicate sources of truth. Implement only dependency-ready vertical slices on `main`, one file per commit with exact-main read-back. Do not claim a capability complete without real E2E and ADR-017 T1–T5 + PostgreSQL evidence. This documentation does not authorize production DDL, provider activation, money movement or deployment.
+Treat PRP-17 as additive to PRP-00–PRP-16 and all accepted DeGame contracts, not as permission to skip current queue dependencies or safety gates. Reuse canonical domain systems; no duplicate sources of truth. Implement only dependency-ready vertical slices on `main`, one file per commit with exact-main read-back. Do not claim a capability complete without real E2E and applicable amended ADR-017 risk-tier evidence. This documentation does not authorize production DDL, provider activation, money movement or deployment.
 
 
 ## Final Twitch × Kick completeness reconciliation — 2026-12-31
