@@ -7,8 +7,8 @@
 | ID | Work package | Minimum closure evidence |
 |---|---|---|
 | PRP-17A | Existing capability inventory and gap map | Exact routes/components/API/functions/tables/RLS/providers/jobs/tests; REAL/PARTIAL/BLOCKED/NOT-CERTIFIED/VERIFIED per capability |
-| PRP-17B | Viewer discovery, following, channel and watch | DG-TK-01–03, 29; real discovery, preferences, player and follow persistence |
-| PRP-17C | Creator onboarding, channel/Page and Studio | DG-TK-04–05, 30; same identity, approved capabilities, persisted Page/editor/Studio |
+| PRP-17B | Viewer discovery, following, Page and watch | DG-TK-01–03, 29; real discovery, preferences, player and follow persistence |
+| PRP-17C | Creator onboarding, Page and Studio | DG-TK-04–05, 30; same identity, approved capabilities, persisted Page/editor/Studio |
 | PRP-17D | Live Control Room, ingest, resilience, mobile and same-session access | DG-TK-06, 14, 20, 28; real provider-confirmed session and unchanged session ID during access transitions |
 | PRP-17E | Community, chat, moderation, points, polls, predictions and raids | DG-TK-07–11, 13; realtime persistence, role denial, audit, non-cash points |
 | PRP-17F | Guest collaboration, multi-creator and multiview | DG-TK-12, 15; consent, scoped roles, reconnect, event participant and device capability evidence |
