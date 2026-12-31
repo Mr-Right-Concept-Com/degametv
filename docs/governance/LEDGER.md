@@ -3801,3 +3801,11 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Blocked work blocks only real dependents; unrelated development continues. `VERIFIED` requires all applicable checks; `PRODUCTION-CERTIFIED` remains separate. Production DDL, deployment, financial/provider activation and destructive actions remain approval-gated.
 - Governance documents updated: ADR_REGISTER, standalone ADR-017, VERIFICATION_PROTOCOL, AGENTS, MASTER_PROMPT, ADR-024, CONTROL_INDEX and NAV_MAP.
 - This amendment changes verification workflow, not product completion status or production readiness.
+
+
+## 2026-12-31 — Admin authorization source-contract slices
+
+- `0cde67b5` — `test(admin): enforce payout endpoint authorization contract`; added three source-contract tests for bearer authentication, persisted super_admin lookup ordering/fail-closed behavior, and Zod action validation. 3/3 pass.
+- `4a3b96b3` — `test(admin): cover sensitive function role boundaries`; added four source-contract tests covering platform control, provider control, live takedown and creator verification. 4/4 pass.
+- Verification for both commits: targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- Risk/disposition: application authorization-sensitive static regression coverage; PARTIALLY VERIFIED only. No live identity tests or runtime calls performed. T3/PG NOT APPLICABLE. No production mutation, provider activation, payment activation or deployment.
