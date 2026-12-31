@@ -3369,3 +3369,11 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Evidence from the resumed sandbox: `npx tsx --test src/lib/live/sfu-health.server.test.ts` 2/2 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
 - Scope is outbound health-probe transport hardening only. It does not cryptographically verify the SFU's HMAC room/session attestation, establish peer transport, or certify SFU runtime/public broadcast. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
 - Source commit: `faaf31295a4931bd6441fdd510b80decb312628c`; test commit: `ca9ec5beb0bef058f6f5486501d2add2ff087f5b`.
+
+## 2026-12-31 — DEG-LIVE-SFU-004 bounded health response parsing
+
+- SFU `/healthz` response parsing now enforces a 16 KiB maximum while streaming the response body, rejects oversized declared content lengths, missing bodies and malformed JSON, and fails closed on read/parse errors.
+- Existing redirect refusal and `cache: no-store` protections remain in place.
+- Focused live suite: 18/18 PASS (SFU health 5, readiness 7, signaling 6); targeted ESLint PASS; application typecheck PASS; `git diff --check` PASS.
+- This is health endpoint input hardening only; no cryptographic HMAC attestation verification, peer transport or SFU runtime acceptance is claimed. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
+- Source commit: `$(git log -2 --format='%h %s' | tail -1)`; test commit: `$(git log -1 --format='%h')`.
