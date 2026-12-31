@@ -1045,3 +1045,9 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Completed: client-generated envelopes are passed through `parseLiveSignal` before socket transmission; invalid identifiers and oversized/non-serializable payloads cannot be sent. Contract tests cover rejected and accepted send paths.
 - Evidence: 12/12 signaling tests, targeted ESLint, application typecheck and diff check PASS.
 - Remaining: server-side token/session binding, authenticated peer lifecycle, replay/ordering controls, per-peer rate limits, runtime signaling transport acceptance and E2E. Public LIVE remains NO-GO.
+
+### DEG-LIVE-TOKEN-001 — signaling grant adapter preflight
+- Status: IMPLEMENTED / PARTIALLY VERIFIED.
+- Completed: adapter rejects malformed identity, unsupported role and invalid TTL before authorization; denial prevents token signing and audit persistence.
+- Evidence: focused live suite, ESLint, application typecheck and diff check PASS.
+- Remaining: authoritative route/RPC integration tests, SFU-side EdDSA signature and claims verification, token revocation/replay enforcement, runtime signaling transport and E2E. Public LIVE remains NO-GO.
