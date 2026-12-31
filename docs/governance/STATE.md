@@ -3265,3 +3265,14 @@ The existing ordered `QUEUE.md` now links the PRP-17 addendum (commit `b4aba3c96
 ## 2026-12-31 — PRP-03A Admin route registry checkpoint
 
 A canonical Admin route registry and registry-driven sidebar are implemented on the resumed local main worktree. Scope: 35 route definitions, 23 navigation entries, ownership/guard/feature metadata, support-agent permission metadata, and regression coverage for route coverage, navigation mapping, path collisions and mobile drawer behaviour. T1 checks passed in the prior execution: registry tests 5/5, Studio Admin contract tests 5/5, targeted ESLint, root typecheck, production build and diff check. Local commits a3416ca2, a32345e7, d3197d44 and 6859562b are not yet synchronized to GitHub main. PRP-03 remains in progress; page action/data/permission and device runtime proof remain open.
+
+## 2026-12-31 — DEG-PRP-03B Admin mobile drawer accessibility
+
+- Resumed the existing persistent `degame-main-workspace` snapshot; local `main` was clean and already contained seven committed PRP-03A source/governance commits beyond the last confirmed GitHub `main` (`a81ed4df`). No existing local commits or user changes were reset or overwritten.
+- Added accessible `SheetTitle` and `SheetDescription` to both mobile drawer instances in `src/components/admin/AdminLayout.tsx`; the existing menu trigger label and close-on-navigation callback remain intact.
+- Added a regression test to `src/lib/admin/adminRouteRegistry.test.ts` asserting accessible title/description presence in both shells, the labelled trigger and close-on-navigation behavior.
+- Commits: `6eed43bc` source; `6cff3e55` test; `DEG-PRP-03B` tracking commit follows.
+- T1: Admin registry/drawer suite 6/6 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- T2: browser/mobile device test NOT RUN. PRP-03 remains IN PROGRESS; action/data/permission runtime coverage and authorized positive/denied Admin test identity remain outstanding.
+- GitHub push attempt failed because the resumed sandbox has no authenticated GitHub CLI host (`gh auth status`: not logged in; `git push`: could not read Username). The persistent sandbox's mounted GitHub auth drive contained no host credentials. No token was printed or changed. No GitHub API workaround or history rewrite was attempted.
+- Production database, Edge Functions, secrets, provider bindings, payments, Cloudflare deployment and live settings were not changed.
