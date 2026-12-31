@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBranding } from '@/components/branding/BrandingProvider';
 import { Button } from '@/components/ui/button';
 
-import { ADMIN_NAVIGATION_SECTIONS, type AdminNavigationItem } from "@/lib/admin/adminRouteRegistry";
+import { ADMIN_NAVIGATION_SECTIONS, isAdminNavigationItemActive, type AdminNavigationItem } from "@/lib/admin/adminRouteRegistry";
 
 interface AdminSidebarProps {
   onNavigate?: () => void;
@@ -17,10 +17,7 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   const { signOut, user } = useAuth();
   const { platformName, markUrl } = useBranding();
 
-  const isActive = (href: string) => {
-    if (href === '/admin') return location.pathname === '/admin';
-    return location.pathname.startsWith(href);
-  };
+  const isActive = (href: string) => isAdminNavigationItemActive(location.pathname, href);
 
   const handleSignOut = () => {
     void signOut().catch((error: unknown) => {
