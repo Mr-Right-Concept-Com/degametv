@@ -911,3 +911,11 @@ This work item is an additive architecture-hardening task. It does not reorder e
 
 - `npm run build` completed with exit code 0 on local HEAD `3d27c5ec8d0eceaab24e15ae679f77429e4f9f15`; `dist/server/index.mjs` was confirmed present (80 KB).
 - This strengthens T1 release verification only. Browser/mobile runtime T2 and authenticated Admin action/data proof remain NOT TESTED; PRP-03 remains IN PROGRESS.
+
+### Git synchronization reconciliation gate — 2026-12-31
+
+- **Status: BLOCKED.** The resumed local `main` is not a fast-forward of the current GitHub `main`.
+- GitHub API read-back reports remote `main` at `a81ed4dfae786e1f0d237ee92a075520c13a2520`. Local `HEAD` is `513c3f0e5d8da2ddf51fa0411c5ea8500029f928`; common ancestor is `e9f42e5939a1075cc63d76f38907ac08e5102f10`; graph comparison reports 18 remote-only and 17 local-only commits.
+- The local and remote trees differ across governance docs and Admin/Auth source. Do not push, reset, force-push, cherry-pick blindly, or overwrite either side. Reconcile the divergent histories and inspect overlapping files before the next implementation slice.
+- GitHub CLI authentication is absent in the resumed sandbox. This is a separate write-access limitation; remote read access works.
+- PRP-03B remains locally T1 verified, not remotely integrated. Next cursor is safe history/source reconciliation, then PRP-03C Admin route-to-action/data/permission mapping.
