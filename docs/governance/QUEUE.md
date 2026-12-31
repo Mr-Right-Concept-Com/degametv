@@ -1138,3 +1138,19 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - GitHub Actions run 53041405337 failed in TanStack dependency preflight during tanstack-start-core:post-build / nitro:preview with "Failed to start the Vite preview server for prerendering."
 - Local production build on the same source commit completed successfully. Root cause is not yet confirmed; do not label the CI run as passed or infer that the failure is unrelated to source until reproduced.
 - Next: diagnose the CI-only preview-server startup failure, then continue the remaining 15 Admin route loading fallbacks and route-to-data/action/server-permission mapping. PRP-03 remains IN PROGRESS.
+
+
+## 2026-12-31 — PRP-03 Admin loading continuation (DEG-PRP-03Y01–03Y12)
+
+- **Status:** 12 source/test slices implemented; T1/T2 local verification PASS. PRP-03 remains IN_PROGRESS.
+- Standardized the shared accessible AdminRouteLoading fallback on 11 further route modules: Developer, Creator Management alias, God Mode, Marketplace, Monetization, OTT, Providers, Brand Profiles, Branding alias, Email Settings and Verification/Test Environment.
+- Added regression coverage for all 11 new route integrations. Combined Admin route registry suite now 17/17 PASS.
+- The prior batch had standardized 14 routes; 25 route modules now use the shared fallback. Four route modules still retain legacy loading markup: src/routes/admin/settings/index.tsx, src/routes/admin/support/index.tsx, src/routes/admin/support/knowledgebase.tsx, and src/routes/admin/xr.tsx.
+- Source/test commit IDs: 5d9d30a9, 6fdedc2c, b03f6596, add0cd74, 72482750, a35a9667, 076f72cd, d67919fa, ffc4a297, 22a59728, e0031002, 339df287.
+- Exact source/test HEAD: 339df2874807ef9bace4b903174996c5250337aa.
+- Evidence: npx tsx --test src/lib/admin/adminRouteRegistry.test.ts 17/17 PASS; ESLint run per each changed route and test PASS; npm run typecheck PASS; CI=true npm run build EXIT 0 (1 route prerendered); git diff --check PASS.
+- The previous GitHub Actions run 53041405337 failed after Wrangler preview reported ready, during Nitro prerender. The same CI=true npm run build now passes locally; this does not explain or erase the earlier GitHub failure. Re-run the exact workflow against the pushed batch SHA and retain its actual result.
+- T3/PG NOT APPLICABLE; no database contract/schema/migration/RLS/grant changed. T5 authenticated Admin browser/device/screen-reader and real role/action flows NOT TESTED.
+- Remaining PRP-03 work: four legacy route fallbacks, route-to-data/action/server-permission mapping, working real actions/data and audit, Admin CMS operational flows, authenticated positive/negative role E2E, mobile/device acceptance. Do not mark PRP-03 complete.
+- No production DB, provider, secret, payment, payout, DNS, deployment or runtime mutation. Public LIVE remains NO-GO.
+- Next eligible source work: finish the four remaining route loading fallbacks, then implement evidence-backed route/action/data/permission mapping and the next real Admin operational workflow. Do not treat static route/loading tests as authorization proof.
