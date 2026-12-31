@@ -70,7 +70,7 @@ Canonical public name: **DeGame**. Canonical public origin: `https://degame.tv`.
 - Preserve one canonical wallet and immutable financial ledger; no duplicate ticket, identity, provider or lifecycle systems.
 - No production DDL, `db push`, migration repair/history mutation, production reset or destructive operation without a separately approved, evidence-backed ADR and explicit authorization.
 - Preserve historical migration files. Current migration recovery uses isolated evidence/replay; do not choose an old baseline/archive proposal over the later A2 replay mandate without resolving the conflict explicitly.
-- ADR-017 T1–T5 + PG is mandatory until launch. CI/deployment statuses are supplementary, never acceptance authority.
+- Amended ADR-017 risk-proportionate verification applies. PostgreSQL evidence is mandatory for DB-affecting work; unrelated slices may proceed when another slice is blocked. CI/deployment statuses are supplementary, never sole acceptance authority.
 - Avoid unnecessary GitHub Actions runs, deployments, paid infrastructure and provider activation.
 
 ## Change control and document synchronization
@@ -134,7 +134,7 @@ Read [Obi — Canonical DeGame End-to-End Creator Case Study](../product/OBI_END
 
 ## Founder confirmation — 17-screen + Obi E2E programme (2026-12-19)
 
-All 17 supplied reference screens are required implementation scope and must be tackled end to end with Obi's 22-step cross-product case study. Read the [17-screen route audit](../product/DEGAME_17_SCREEN_ROUTE_AUDIT.md), [Obi case study](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md) and [Premiere Night design system](../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md). M06/M07 are one canonical live-room implementation. This is an integrated target over existing DeGame contracts, not parallel architecture. QUEUE and current source-of-truth reconciliation retain authority: `DEG-BASE-002`, then ordered mobile/A2 safety dependencies, then eligible programme slices. ADR-017 T1–T5 + PG remains mandatory. Scope confirmation is not completion evidence.
+All 17 supplied reference screens are required implementation scope and must be tackled end to end with Obi's 22-step cross-product case study. Read the [17-screen route audit](../product/DEGAME_17_SCREEN_ROUTE_AUDIT.md), [Obi case study](../product/OBI_END_TO_END_CREATOR_CASE_STUDY.md) and [Premiere Night design system](../product/DESIGN_SYSTEM_PREMIERE_NIGHT.md). M06/M07 are one canonical live-room implementation. This is an integrated target over existing DeGame contracts, not parallel architecture. QUEUE and current source-of-truth reconciliation retain authority: `DEG-BASE-002`, then ordered mobile/A2 safety dependencies, then eligible programme slices. Amended ADR-017 risk-proportionate verification applies. Scope confirmation is not completion evidence.
 
 
 ## Founder-approved live-database-first development — ADR-021
@@ -164,7 +164,7 @@ This clarification takes precedence over any wording in ADR-022, ADR-021, the ma
 
 ## Founder-mandated continuous full-stack engineering DNA — ADR-024
 
-[ADR-024 — DeGame Continuous Full-Stack Engineering DNA Until Launch](./ADR-024-CONTINUOUS-FULL-STACK-ENGINEERING-DNA.md) is accepted and binding until the founder declares DeGame launched or supersedes it. Every feature must be built as a coordinated vertical full-stack slice, continuously reconciling UI/routes, typed APIs, backend/domain services, schema/migrations, RLS/RBAC, events/providers, notifications, mobile clients and real user journeys. It mandates bounded root-cause repair, responsive accessible Premiere Night UX, provider-neutral adapters with credentials/activation separately gated, and ADR-017 T1–T5 + PG evidence. It applies to DeGame's repository only; the connected Lovable project must remain untouched and is not a dependency. This ADR does not bypass ADR-017/021/022/023, migration-history blockers, production approvals or one-file-per-commit discipline.
+[ADR-024 — DeGame Continuous Full-Stack Engineering DNA Until Launch](./ADR-024-CONTINUOUS-FULL-STACK-ENGINEERING-DNA.md) is accepted and binding until the founder declares DeGame launched or supersedes it. Every feature must be built as a coordinated vertical full-stack slice, continuously reconciling UI/routes, typed APIs, backend/domain services, schema/migrations, RLS/RBAC, events/providers, notifications, mobile clients and real user journeys. It mandates bounded root-cause repair, responsive accessible Premiere Night UX, provider-neutral adapters with credentials/activation separately gated, and amended ADR-017 risk-proportionate evidence. It applies to DeGame's repository only; the connected Lovable project must remain untouched and is not a dependency. This ADR follows amended ADR-017 and does not bypass ADR-021/022/023, migration-history blockers, production approvals or one-file-per-commit discipline.
 
 ## Current connected database advisor evidence
 
