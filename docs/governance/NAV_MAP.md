@@ -1246,3 +1246,8 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 - Deno service client: supabase/functions/_shared/central-vault.ts exports saveCentralVaultSecret and revokeCentralVaultSecret.
 - Unit coverage: src/worker/index.test.ts and supabase/functions/_shared/central-vault.test.ts.
 - Supported scoped namespaces: live_destination_oauth state_/connection_; live_destination_relay relay_; live_destination_session target_. These actions are groundwork and are not yet wired into live-destination-oauth.
+
+
+## Production-readiness topology requirements — 2026-12-31
+
+Use [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) as the acceptance contract for the whole platform. Extend this map as each PRP slice is verified: Admin route/permission registry; public/auth/viewer/creator/Page/org/Studio/Admin routes; asset upload/import/storage/delivery pipeline; provider registry and Central Vault request/response path; PWA update lifecycle; native/desktop clients; Zod form schemas and server validation; observability and test coverage. Do not add inferred routes, APIs, bindings or capabilities. Mark unverified topology UNKNOWN/NOT-CERTIFIED and cite exact source, schema, deployed version and tests for every REAL entry. In particular, map and verify the browser → authenticated Admin API → provider control service → Cloudflare API → SecretStoreAdapter path and the canonical asset identity path.
