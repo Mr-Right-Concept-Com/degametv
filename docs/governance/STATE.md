@@ -3416,3 +3416,10 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Native SFU EdDSA verifier now rejects blank/whitespace subject, room, session and JTI claims, identifiers longer than 128 characters, and signed grants whose lifetime is below the 60-second minting minimum (the 120-second maximum remains enforced).
 - Regression coverage signs deliberately malformed claims with the test Ed25519 key, proving rejection occurs after valid signature verification rather than relying on malformed/tampered token rejection.
 - Evidence: native media service tests 12/12 PASS; service TypeScript check PASS; diff check PASS. T1/T2 PASS; T3 NOT APPLICABLE. SFU verifier code is present and tested locally, but deployed service/key distribution, revocation across multiple nodes and production runtime remain NOT TESTED. Public LIVE remains NO-GO.
+
+## 2026-12-31 — DEG-LIVE-JOIN-ROLLBACK-001 participant setup compensation
+
+- Native SFU participant join now compensates if peer setup, track attachment, or initial offer negotiation fails: remove room membership, clear the grant-expiry timer, close the socket and peer transport, and preserve the consumed JTI so a failed grant cannot be replayed.
+- Negotiation failures are no longer silently swallowed. `queueOffer` emits the existing failure signal and propagates the error to the join path so compensation runs.
+- Regression test forces initial offer creation to fail and asserts transport closure, zero connected publishers, and rejection of the same JTI on retry.
+- Evidence: native media tests 13/13 PASS; service typecheck, targeted ESLint and diff check PASS. T1/T2 PASS; T3 N/A. Local service only; multi-node replay persistence and deployed runtime remain NOT TESTED. Public LIVE remains NO-GO.
