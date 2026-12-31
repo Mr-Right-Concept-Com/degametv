@@ -3704,3 +3704,11 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Added route inventory and mobile drawer regression tests. T1 results recorded in QUEUE.md.
 - Local main commits: a3416ca2, a32345e7, d3197d44, 6859562b.
 - Remote synchronization is unconfirmed and must be completed before treating this work as integrated. No deployment or production schema change was performed in this slice.
+
+## 2026-12-31 — DEG-PRP-03B Admin mobile drawer accessibility
+
+- `6eed43bc` — `src/components/admin/AdminLayout.tsx`: both mobile Admin drawer dialogs now include screen-reader-only `SheetTitle` and `SheetDescription`; existing menu trigger and close-on-navigation behavior preserved.
+- `6cff3e55` — `src/lib/admin/adminRouteRegistry.test.ts`: regression test covers both drawer instances, accessible dialog naming/description, menu trigger label and navigation close callback.
+- T1 evidence: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` (6 passed, 0 failed); `npx eslint src/components/admin/AdminLayout.tsx src/lib/admin/adminRouteRegistry.test.ts` (PASS); `npm run typecheck` (PASS); `git diff --check` (PASS).
+- T2: browser/mobile runtime and assistive-technology verification NOT TESTED. No claim of full mobile acceptance.
+- GitHub push is BLOCKED by missing GitHub CLI credentials in the resumed sandbox. Local commits preserved; remote main not mutated by this attempt. No production or database action.
