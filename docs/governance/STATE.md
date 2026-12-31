@@ -3397,3 +3397,10 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Added outbound client contract tests for oversized payload rejection, invalid local identity rejection and valid bounded transmission.
 - Evidence: signaling tests 12/12 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
 - T1/T2 PASS; T3 NOT APPLICABLE (no database contract changed); T4 helper/client contract PASS. T5 runtime transport/E2E NOT TESTED. This does not provide server-side authentication, replay/ordering protection, rate limiting or SFU runtime acceptance. Public LIVE remains NO-GO.
+
+## 2026-12-31 — DEG-LIVE-TOKEN-001 signaling grant adapter preflight
+
+- `NativeSignalingTokenAdapter.issue` now rejects blank/oversized subject, room and session identifiers, unsupported runtime roles, and TTL values outside 60–120 seconds before invoking authorization/signing dependencies.
+- Added adapter contract tests proving invalid grants do not invoke the authoritative authorizer and denied authorization does not reach audit persistence.
+- Evidence: focused live suite (including adapter, orchestration, SFU health, readiness and signaling) PASS; targeted ESLint PASS; application typecheck PASS; diff check PASS.
+- T1/T2 PASS; T3 NOT APPLICABLE. This validates adapter preflight and denial ordering, not route-level Supabase authorization, cryptographic token verification by the SFU, revocation, or runtime transport. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
