@@ -906,3 +906,8 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - T2: no browser/device session executed. Do not treat static source assertions as mobile runtime acceptance.
 - Next eligible PRP-03 work: map every Admin route to its actual data source, server action/API, authorization boundary, and loading/empty/error/retry behavior; close real Admin positive/denied workflows with an authorized test identity. Do not mark PRP-03 complete from registry or drawer work alone.
 - GitHub sync: local main is ahead of the last confirmed remote main; this resumed sandbox has no GitHub CLI credentials. Push/read-back remains BLOCKED until authenticated GitHub write access is restored. No force-push or branch rewrite.
+
+### PRP-03B verification follow-up — production build (2026-12-31)
+
+- `npm run build` completed with exit code 0 on local HEAD `3d27c5ec8d0eceaab24e15ae679f77429e4f9f15`; `dist/server/index.mjs` was confirmed present (80 KB).
+- This strengthens T1 release verification only. Browser/mobile runtime T2 and authenticated Admin action/data proof remain NOT TESTED; PRP-03 remains IN PROGRESS.
