@@ -622,6 +622,11 @@ test("media node rejects Supabase and control-plane private credentials", () => 
   const config = loadNativeMediaConfig(env);
   assert.equal(config.nodeId, "degame-sfu-config-test");
   assert.deepEqual(config.signalingRateLimit, { capacity: 60, refillPerSecond: 12 });
+  assert.equal(config.maxPendingSignalMessages, 128);
+
+  env.DEGAME_SIGNALING_MAX_PENDING_MESSAGES = "32";
+  assert.equal(loadNativeMediaConfig(env).maxPendingSignalMessages, 32);
+  delete env.DEGAME_SIGNALING_MAX_PENDING_MESSAGES;
 
   env.DEGAME_SIGNALING_RATE_LIMIT_CAPACITY = "24";
   env.DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND = "6";
@@ -634,6 +639,9 @@ test("media node rejects Supabase and control-plane private credentials", () => 
     ["DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND", "0"],
     ["DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND", "1001"],
     ["DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND", "not-a-number"],
+    ["DEGAME_SIGNALING_MAX_PENDING_MESSAGES", "0"],
+    ["DEGAME_SIGNALING_MAX_PENDING_MESSAGES", "1.5"],
+    ["DEGAME_SIGNALING_MAX_PENDING_MESSAGES", "10001"],
   ]) {
     env[name] = value;
     assert.throws(() => loadNativeMediaConfig(env), new RegExp(name));
