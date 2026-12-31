@@ -981,3 +981,13 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Blocked work blocks only real dependents; unrelated development continues. `VERIFIED` requires all applicable checks; `PRODUCTION-CERTIFIED` remains separate. Production DDL, deployment, financial/provider activation and destructive actions remain approval-gated.
 - Governance documents updated: ADR_REGISTER, standalone ADR-017, VERIFICATION_PROTOCOL, AGENTS, MASTER_PROMPT, ADR-024, CONTROL_INDEX and NAV_MAP.
 - This amendment changes verification workflow, not product completion status or production readiness.
+
+
+## 2026-12-31 continuation — PRP-03 server authorization contract coverage
+
+- **PRP-03 status:** PARTIALLY VERIFIED; this does not close the Admin control-plane queue item.
+- Completed two bounded implementation slices: payout authorization contract tests (3/3) and sensitive-function role-boundary tests (4/4).
+- Covered endpoints: `admin-payouts` (super_admin), `admin-platform-control` (super_admin), `admin-provider-control` (super_admin), `admin-live-session-takedown` (super_admin/platform_admin/moderator), and `admin-creator-verification` (super_admin/platform_admin).
+- T1 read-back and targeted source-contract tests pass. Targeted ESLint, application typecheck and diff check pass.
+- Remaining: all registered Admin route-to-data/action ownership mapping; positive/negative authenticated runtime tests; mobile/device acceptance. Static source tests do not certify runtime authorization.
+- No production or database mutation. No credentials or privileged runtime identity were provisioned.
