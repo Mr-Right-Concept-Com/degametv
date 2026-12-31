@@ -2,7 +2,7 @@
 
 **Status:** CURRENT AUTHORITATIVE STATUS OVERLAY  
 **Repository:** `Mr-Right-Concept-Com/degametv` · **Branch:** `main`  
-**Documentation update HEAD:** `ae21ad78fc177571ad6111c7496ce0ef68327464`  
+**Documentation control sequence:** 2026-12-31 additive updates on `main`; read the live branch head for the current exact SHA.  
 **Application audit baseline:** `317317a827811014509f290253587448651e461b`  
 **Release verdict:** **NO-GO — NOT PRODUCTION READY.**
 
