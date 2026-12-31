@@ -3404,3 +3404,9 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Added adapter contract tests proving invalid grants do not invoke the authoritative authorizer and denied authorization does not reach audit persistence.
 - Evidence: focused live suite (including adapter, orchestration, SFU health, readiness and signaling) PASS; targeted ESLint PASS; application typecheck PASS; diff check PASS.
 - T1/T2 PASS; T3 NOT APPLICABLE. This validates adapter preflight and denial ordering, not route-level Supabase authorization, cryptographic token verification by the SFU, revocation, or runtime transport. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
+
+## 2026-12-31 — DEG-LIVE-TOKEN-002 EdDSA grant signing evidence
+
+- Added a deterministic contract test using an ephemeral Ed25519 key pair. The test verifies the JWT signature independently and asserts the protected header, issuer, audience, subject, role, room/session binding, unique JTI, exact TTL and expiry representation.
+- The test also asserts authorization completes before audit persistence. Focused adapter tests: 5/5 PASS; targeted ESLint, application typecheck and diff check PASS.
+- T1/T2 PASS; T3 NOT APPLICABLE. This proves the control-plane signer emits a verifiable EdDSA token under the tested key, **not** that the deployed SFU validates signature/claims, enforces JTI revocation/replay protection, or accepts authenticated transport. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
