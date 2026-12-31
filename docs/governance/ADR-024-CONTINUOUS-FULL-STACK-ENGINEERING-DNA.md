@@ -93,7 +93,7 @@ A successful compile, rendered screen, HTTP 200, mocked response or present data
 
 ### 8. Mandatory verification and honest status
 
-ADR-017 remains binding until launch. Every slice must follow the complete T1–T5 + PostgreSQL (PG) protocol in `VERIFICATION_PROTOCOL.md`, scaled to its actual impact:
+Amended ADR-017 remains binding. Every slice follows the risk-proportionate verification matrix in `VERIFICATION_PROTOCOL.md`; the applicable T1–T5/PG layers are selected by actual impact:
 - **T1:** exact repository/source and commit read-back;
 - **T2:** independently executed static, security, dependency, test and build checks;
 - **T3/PG:** actual PostgreSQL schema, migration, grants, roles, RLS and behavior when the database contract is affected;
