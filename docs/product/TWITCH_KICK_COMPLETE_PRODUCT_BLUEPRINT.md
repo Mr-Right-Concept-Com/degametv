@@ -10,7 +10,7 @@ This is an additive product-control document. It supplements, and never replaces
 
 The existing controls remain authoritative for identity, domain truth, architecture, data, money, security, execution order and verification. If this blueprint conflicts with an existing invariant, the invariant wins and the discrepancy must be recorded for founder resolution. This blueprint is not permission to create parallel systems.
 
-**Mandatory reuse rule:** inspect → reuse → reconcile → extend → refactor only where justified → verify. Reuse canonical identity/Auth, Creator/Studio/Page, organisation/team, catalogue/content/media, event/scheduling/countdown, live broadcast session, ingest/playback, chat/community, moderation, follow/membership, payment/order, ticket/entitlement, wallet/immutable ledger, settlement/payout, notification, analytics, provider registry/Vault, Admin/CMS and audit systems. No duplicate channels, live sessions, chat engines, tickets, entitlements, wallets, ledgers, creator accounts, content catalogues or provider registries.
+**Mandatory reuse rule:** inspect → reuse → reconcile → extend → refactor only where justified → verify. Reuse canonical identity/Auth, Creator/Studio/Page, organisation/team, catalogue/content/media, event/scheduling/countdown, live broadcast session, ingest/playback, chat/community, moderation, follow/membership, payment/order, ticket/entitlement, wallet/immutable ledger, settlement/payout, notification, analytics, provider registry/Vault, Admin/CMS and audit systems. No duplicate Page destinations, live sessions, chat engines, tickets, entitlements, wallets, ledgers, creator accounts, content catalogues or provider registries.
 
 ## 2. Product outcome
 
@@ -23,8 +23,8 @@ The product combines Twitch's community depth and mature live interaction patter
 Every capability below must be mapped to existing routes, components, API contracts, domain services, tables/views, RLS/RBAC, provider adapters, jobs/events, tests and client support. Status must be one of DOCUMENTED, REAL, PARTIAL, BLOCKED, NOT-CERTIFIED or VERIFIED. A UI element or mock is not implementation evidence.
 
 ### 3.1 Viewer, discovery and retention
-- Home surfaces: personalised live channels, followed creators, recommended creators, trending and emerging creators, categories, clips, VODs, upcoming broadcasts, premieres/events, recently active channels and editorial/curated shelves.
-- Browse/search: creators, Pages/channels, live broadcasts, categories, tags, languages, clips, VODs, events and scheduled items; filter by language, category, live/upcoming/replay, region where appropriate, and content labels.
+- Home surfaces: personalised live Pages, followed creators, recommended creators, trending and emerging creators, categories, clips, VODs, upcoming broadcasts, premieres/events, recently active Pages and editorial/curated shelves.
+- Browse/search: creators, Pages, live broadcasts, categories, tags, languages, clips, VODs, events and scheduled items; filter by language, category, live/upcoming/replay, region where appropriate, and content labels.
 - Personalisation: explicit preferences, follows, watch history, watch duration/retention, category/language affinity, clip interactions, event interest, hidden/not-interested feedback and notification choices. Explain and respect privacy controls; do not infer sensitive traits.
 - Following: followed creators, live-now status, upcoming schedule, recent VODs/clips and notification preferences.
 - Watch experience: responsive player, quality selection where supported, captions where available, playback recovery, reconnect state, accessible controls, theatre/fullscreen modes, chat visibility/collapse, stream metadata and clear access state.
@@ -46,7 +46,7 @@ Acceptance: owner edits persist and render publicly; non-owners cannot edit; tea
 
 ### 3.3 Creator onboarding and operating workspace
 Preserve the established progression: canonical account → creator application/verification where required → review/approval → capability grant on the same identity → Page ownership/team → Studio access. No duplicate creator identity.
-- Creator setup: profile, channel, category, language, branding, social links, content labels and policy acknowledgements.
+- Creator setup: profile, Page, category, language, branding, social links, content labels and policy acknowledgements.
 - Streaming setup: supported encoder/RTMP or other ingest configuration through provider adapters; issue, rotate and revoke credentials securely; explain ingest URL/key without exposing secrets in logs or client diagnostics.
 - Readiness: provider/ingest status, configuration validation, permissions, moderation coverage, scheduled metadata and actionable errors. Readiness must be measured, not a decorative green badge.
 - Stream preparation: title, description, category, tags, language, thumbnail/artwork, schedule, audience/content labels, access mode, monetisation options, chat/moderation settings, notification settings and collaborators.
@@ -54,7 +54,7 @@ Preserve the established progression: canonical account → creator application/
 - Searchable command/settings navigation and quick actions are required where they improve operational efficiency.
 - All operations work on responsive web; native/mobile capabilities are declared by platform capability and verified on devices.
 
-Acceptance: a newly approved creator can configure a channel, test ingest, start a real broadcast, moderate it, end it, access resulting content and understand next steps without leaving DeGame for routine tasks.
+Acceptance: a newly approved creator can configure a Page, test ingest, start a real broadcast, moderate it, end it, access resulting content and understand next steps without leaving DeGame for routine tasks.
 
 ### 3.4 Live Control Room and broadcast lifecycle
 A single canonical broadcast session and lifecycle must power all live surfaces. Preserve the existing canonical live session contract and provider-neutral Native media engine rules.
@@ -72,8 +72,8 @@ A single canonical broadcast session and lifecycle must power all live surfaces.
 Acceptance: real ingest and playback; verified state transitions; session ID remains identical during access changes; unauthorized viewers are denied; entitled viewers continue according to policy; access tokens expire/revalidate; no stream restart; full audit trail and race/idempotency tests.
 
 ### 3.5 Community, chat and recognition
-- Real-time channel chat with identity, timestamps, badges, emotes, mentions, supported replies/threads, pinned messages and system announcements.
-- Channel-scoped roles: owner, admin/manager, moderator, VIP/special community role, subscriber/member and viewer. Roles are capabilities, not decorative labels.
+- Real-time Page chat with identity, timestamps, badges, emotes, mentions, supported replies/threads, pinned messages and system announcements.
+- Page-scoped roles: owner, admin/manager, moderator, VIP/special community role, subscriber/member and viewer. Roles are capabilities, not decorative labels.
 - Modes: slow, followers-only, members/subscribers-only, emote-only, restricted/approved users and account-age restrictions where policy permits.
 - Moderation: delete message, timeout, ban/unban, block, purge, banned terms, spam/rate limiting, suspicious link handling, AutoMod-style risk scoring/hold-for-review, moderator queue, reports, escalation and appeals.
 - Moderator dashboard: live chat queue, user context limited to permitted data, quick actions, audit trail, handoff and creator escalation.
@@ -91,7 +91,7 @@ Acceptance: message delivery/reconnect/order/rate limits, moderation positive an
 - Host/guest permissions, backstage/waiting room, preview, mic/camera controls, layout/split-screen, participant status, moderator handoff and remove participant.
 - Multi-creator broadcast and shared audience/chat experiences without conflating creator identities or payout ownership.
 - Event-based multiview with participant invitations, event host, participant ordering, announcements, CTA, shared event page and supported concurrent streams. Web/mobile limits are capability-configured and tested; never claim a universal count.
-- Cross-channel raids/handoffs and collaboration attribution.
+- Cross-Page raids/handoffs and collaboration attribution.
 - Consent, recording notice, rights and safety policies for all participants.
 - Failure handling when a participant disconnects, withdraws consent, is suspended or loses entitlement.
 
@@ -126,7 +126,7 @@ Acceptance: complete viewer purchase/support → verified transaction → entitl
 - Copyright/rights, territory, term, consent, music/audio restrictions, reporting, takedown and appeal.
 - Content analytics: views, unique viewers, watch time, retention, completion, shares, clip conversion and discovery source with metric provenance.
 
-Acceptance: broadcast creates real recording/VOD; clip points to source time and canonical media; published content appears on channel/discovery; access and rights policies apply; takedown removes/restricts distribution and preserves audit evidence.
+Acceptance: broadcast creates real recording/VOD; clip points to source time and canonical media; published content appears on the Page/discovery; access and rights policies apply; takedown removes/restricts distribution and preserves audit evidence.
 
 ### 3.9 Analytics and creator intelligence
 - Stream metrics: peak/average concurrent, unique viewers, hours watched, duration, stream count, chatters/messages/rate, follows gained, audience retention and provider health.
@@ -142,7 +142,7 @@ Acceptance: every displayed metric has definition, source, aggregation window, u
 
 ### 3.10 Notifications and return loops
 - Live-now, scheduled reminder/countdown, followed creator update, membership/gift receipt, event/ticket updates, collaboration invite, moderation/security and transaction notifications.
-- Channel preferences, quiet hours, device/channel opt-ins, unsubscribe, deduplication, delivery retry and status.
+- Page notification preferences, quiet hours, device/channel opt-ins, unsubscribe, deduplication, delivery retry and status.
 - Notifications originate from domain events and a single orchestration service; they are not transaction truth.
 - Respect muted/blocked creators, user preferences and legal consent.
 
@@ -150,7 +150,7 @@ Acceptance: event-driven notification delivered once or safely retried; preferen
 
 ### 3.11 Admin and platform operations
 Extend the existing Admin/God Mode/CMS and provider control plane; do not build a separate operator app.
-- Manage creators/channels, verification, restrictions, appeals, content, live sessions, event participants, reports, moderation escalations and safety incidents.
+- Manage creators/Pages, verification, restrictions, appeals, content, live sessions, event participants, reports, moderation escalations and safety incidents.
 - Configure capability/feature flags, discovery shelves/categories/tags, policies, monetisation fee schedules, creator programmes, gift catalogue, ad policy and notification templates.
 - Provider capability registry for ingest, video, storage, CDN, chat/realtime, email, push, payments, payouts, analytics and anti-abuse. Runtime-selectable adapters; secrets exclusively through the central Vault/secret references; no hardcoded provider or credential.
 - Operational dashboards: stream health, processing queues, provider health, webhook lag, payment reconciliation, ledger variance, payout status, abuse queues and notification delivery.
@@ -219,9 +219,9 @@ Each journey must include success, denial, invalid input, timeout, retry, duplic
 - DG-TK-24 Creator reviews earnings and payout; holds, fees, refunds, chargebacks, settlement and statement reconcile.
 - DG-TK-25 Viewer receives relevant live/event/transaction notifications; preferences, quiet hours and deduplication are enforced.
 - DG-TK-26 Admin configures provider through registry/Vault; rotate/rollback/health/failover without rebuild; secrets never exposed.
-- DG-TK-27 Admin manages channel/content/live incident and appeal; permission, step-up, reason and immutable audit work.
+- DG-TK-27 Admin manages Page/content/live incident and appeal; permission, step-up, reason and immutable audit work.
 - DG-TK-28 Cross-device web/PWA/native continuity for account, Page, live playback, chat, entitlement, notifications and creator controls within supported capabilities.
-- DG-TK-29 Discovery → clip → channel → live → follow/member → return visit funnel is measurable and privacy compliant.
+- DG-TK-29 Discovery → clip → Page → live → follow/member → return visit funnel is measurable and privacy compliant.
 - DG-TK-30 Full creator lifecycle from first setup through broadcast, collaboration, VOD/clip publishing, monetisation, analytics and next scheduled broadcast.
 
 ## 6. Non-functional and security requirements
@@ -254,7 +254,7 @@ This section is a second-pass reconciliation against the founder's complete Twit
 ### 9.1 Viewer discovery, Page and watch experience
 - Discovery shelves and modes: personalised live recommendations; trending/popular live; category/game/topic browse; language and regional filters; emerging/new creators; followed creators; recommended creators; clips/highlights; upcoming broadcasts, premieres and events; recently active creators; cross-format search over creators, Pages, categories, live sessions, VODs, clips, events and releases.
 - Viewer controls: hide/not-interested, block, mute, report, content preferences, language preferences, watch history, continue watching, favourites/saved content, followed Pages, upcoming schedule and notification preferences. Recommendation signals must be explainable at a policy level, privacy-minimised and controllable; hidden/blocked content must be excluded.
-- Channel/Page: creator identity, avatar, banner/offline artwork, live/offline state, player, chat, title/category/tags/language/content labels, viewer information, follow, membership/subscribe, support/gift/tip, About/bio, panels, social links, schedule, trailer/featured content, VODs, clips, highlights, stories/updates, events, community, memberships and creator offerings/store. Support creator-managed section ordering, drag/drop, preview, responsive rendering and safe publish/revert using the existing Page/CMS/Media Library systems.
+- Page: creator identity, avatar, banner/offline artwork, live/offline state, player, chat, title/category/tags/language/content labels, viewer information, follow, membership/subscribe, support/gift/tip, About/bio, panels, social links, schedule, trailer/featured content, VODs, clips, highlights, stories/updates, events, community, memberships and creator offerings/store. Support creator-managed section ordering, drag/drop, preview, responsive rendering and safe publish/revert using the existing Page/CMS/Media Library systems.
 - Player: adaptive quality where supported, quality selection, captions where available, playback error/retry/reconnect, low-bandwidth behavior, theatre/fullscreen, picture-in-picture where supported, chat visibility/collapse, playback access-state changes, age/content gates, replay availability and clear entitlement denial. Do not claim a feature on a client that cannot support it.
 
 ### 9.2 Live preparation, operations and creator control
@@ -264,9 +264,9 @@ This section is a second-pass reconciliation against the founder's complete Twit
 - Creator mobile mode must be a real creator surface, not merely viewer mode: start/end stream, configure metadata, preview, camera switch, screen share where supported, interact with chat, moderate, view audience/health, receive alerts, recover from network interruption and create post-stream recap. If a mobile OS/provider capability is unsupported, show an explicit capability boundary and supported alternative rather than a dead control.
 
 ### 9.3 Community, social mechanics and recognition
-- Chat: realtime messages, usernames, badges, emotes, mentions, replies/thread context where supported, pinned messages, message deletion, timeout, ban, moderator roles, chat history/activity, slow mode, followers-only, members-only/subscribers-only, emote-only, account-age restrictions, blocked terms, spam controls and channel/platform reporting.
+- Chat: realtime messages, usernames, badges, emotes, mentions, replies/thread context where supported, pinned messages, message deletion, timeout, ban, moderator roles, chat history/activity, slow mode, followers-only, members-only/subscribers-only, emote-only, account-age restrictions, blocked terms, spam controls and Page/platform reporting.
 - Automated moderation: configurable risk categories and thresholds; hold-for-review queue; spam/bot/raid-abuse detection; custom banned words; suspicious-account signals; escalation to platform safety; moderator action logs; appeals and false-positive review. Human moderators retain accountable control; automated decisions must be observable and reversible where safe.
-- Points and rewards: non-cash, non-transferable channel loyalty points earned through eligible viewing/participation actions; creator-defined reward catalogue, redemption request/fulfilment, cooldown/limits, queue, cancellation/expiry and audit. Points must never be represented as wallet funds or cash-equivalent balances.
+- Points and rewards: non-cash, non-transferable Page loyalty points earned through eligible viewing/participation actions; creator-defined reward catalogue, redemption request/fulfilment, cooldown/limits, queue, cancellation/expiry and audit. Points must never be represented as wallet funds or cash-equivalent balances.
 - Polls and predictions: creator/moderator creation, options, duration, eligibility, close/resolve/cancel, viewer participation, results and audit. Predictions use only non-cash loyalty points unless a separately approved legal/compliance design explicitly authorises otherwise; no wagering/gambling implication.
 - Community events: collective milestones/support events inspired by Hype Train; threshold, timed window, progress, contribution eligibility, levels/rewards, anti-abuse, event history and clear non-coercive UX. Never copy competitor names/trade dress.
 - Recognition: follower/member/founding-member/VIP/OG/moderator/top-supporter/event-attendee/verified-creator/community-champion/achievement distinctions; eligibility, grant/revoke, expiry and display policy. Badges must not imply verification or paid status unless the underlying status is true.
@@ -274,8 +274,8 @@ This section is a second-pass reconciliation against the founder's complete Twit
 
 ### 9.4 Collaboration and multi-creator broadcasting
 - Guest invitations, consent, join/leave, host controls, scoped guest permissions, audio/video layout, device checks, moderation and disconnect recovery.
-- Shared chat/community mode across participating creators with clear identity/source attribution, per-channel moderation authority, blocked-user propagation policy and separation of private channel data.
-- Multi-creator broadcast layouts, participant ordering, event-host controls, invitations/links, participant roles, announcements, calls to action, shared audience experience and cross-channel clip attribution.
+- Shared chat/community mode across participating creators with clear identity/source attribution, per-Page moderation authority, blocked-user propagation policy and separation of private Page data.
+- Multi-creator broadcast layouts, participant ordering, event-host controls, invitations/links, participant roles, announcements, calls to action, shared audience experience and cross-Page clip attribution.
 - Multiview is device/capability adaptive. Do not hard-code competitor limits (for example, a fixed number of simultaneous streams); define DeGame's tested limits per client, bandwidth and device class, and degrade gracefully.
 - Collaboration, raids and shared audience features must not bypass ticket/membership entitlements, privacy, creator ownership, content rights or moderation.
 
@@ -318,7 +318,7 @@ The original DG-TK-01–30 list remains intact. Add the following checks to thei
 - Points earn/redeem, reward fulfilment, poll lifecycle, prediction settlement and collective milestone event.
 - Raid/handoff, guest invitation/consent/revocation, shared-chat attribution and multi-creator reconnect.
 - Mobile creator start/configure/chat/moderate/health/reconnect/end on each supported OS/device class.
-- Creator-managed channel section ordering, preview/publish/revert and offline state.
+- Creator-managed Page section ordering, preview/publish/revert and offline state.
 - Gift purchase/activation, virtual currency separation, gift membership delivery, campaign/bounty evidence review and dispute.
 - Recording consent, VOD generation, creator-approved recap, portrait clip edit/publish and source-lineage preservation.
 - Analytics metric provenance, media-kit export and ledger-to-earnings-to-payout reconciliation.
