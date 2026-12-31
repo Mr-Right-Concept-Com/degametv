@@ -277,3 +277,13 @@ Adopt Brand Guidelines v1.0 across the complete platform. Source defaults, runti
 ## Whole-platform production readiness overlay — 2026-12-31
 
 The founder-approved [Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) adds the dependency-ordered PRP-00–PRP-13 delivery track to the existing product roadmap and Obi vertical journey. It does not remove, reorder or replace previously accepted roadmap scope. The sequence is: baseline/safety reconciliation; Vault/API stabilization; Creator permissions/RBAC; Admin control plane; public/auth/account; universal assets; responsive/accessibility; viewer; creator/Page/org/Studio; Admin operations; Zod/forms/copy; live/ticketing/commerce/provider certification; PWA/native/desktop parity; independent release certification. All phases remain OPEN until evidence meets the programme's Definition of Done. Preserve ADR-026 Native-first media, provider neutrality, canonical domain models and existing safety gates.
+
+## Strategic extension — live parity, bento product system and Admin CMS (2026-12-31)
+Additive to the existing roadmap; no established milestone is removed.
+
+1. **Live capability parity:** evidence-backed Twitch, Kick, YouTube Live and TikTok LIVE capability families across creation/ingest, creator studio, discovery, chat/moderation, collaboration, clips, replay/VOD, monetisation, analytics, notifications, mobile/IRL and safety—while retaining DeGame event/ticket/pass, guest checkout, same-session gating, replay commerce, creator business, wallet/ledger and first-party media/Ads.
+2. **One premium design language:** evolve The Premiere Night into Monzo-inspired clarity plus responsive bento composition, rich content, deliberate typography, meaningful iconography and concise copy. Preserve DeGame's own brand and event-led experience.
+3. **Admin as platform CMS/control plane:** target ≥90% routine content/configuration management through first-party no-code Admin workflows, including pages/blocks/templates, rich media, menus, taxonomy, metadata, campaigns, scheduling, preview/approval/publish, revisions/rollback, feature/runtime configuration, provider controls and UUID resource CRUD.
+4. **Governed God Mode:** explicit time-bound elevation, step-up authentication, audit, dual control and recovery; never bypass domain, tenant, financial, legal or safety controls.
+
+Delivery is tracked by PRP-14, PRP-15 and PRP-16 and queue items DEG-PRP-14A–16C. Completion requires exact-commit T1 and real T2 evidence.
