@@ -12,29 +12,40 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { PageVerificationReviewQueue } from '@/features/pages/PageVerificationReviewQueue';
 import { WithdrawalCenter } from '@/features/finance/WithdrawalCenter';
 
-type SA = Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'company_name' | 'cac_number' | 'tax_id' | 'seats' | 'created_at'>;
+type SA = Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'company_name' | 'cac_number' | 'seats' | 'created_at'> & { tax_identifier_suffix: string | null };
 
 export default function Payouts() {
   usePageTitle('Admin: Payouts & Studio Tiers');
   const [accts, setAccts] = useState<SA[]>([]);
 
   const load = async () => {
-    const { data, error } = await supabase.from('studio_accounts')
-      .select('id,user_id,tier,status,company_name,cac_number,tax_id,seats,created_at')
-      .order('created_at', { ascending: false });
-    if (error) toast.error(error.message);
-    setAccts(data ?? []);
+    const { data, error } = await supabase.functions.invoke('admin-studio-management', {
+      body: { action: 'list_studio_applications', limit: 250 },
+    });
+    if (error) toast.error('Studio applications could not be loaded. Check administrator access and retry.');
+    setAccts((data?.applications ?? []) as SA[]);
   };
   useEffect(() => { load(); }, []);
 
-  const setA = async (id: string, status: string) => {
-    if (!window.confirm(`Confirm ${status} of this Studio application? This changes the application status and must be supported by reviewed verification evidence.`)) return;
-    const { error } = await supabase.from('studio_accounts').update({ status }).eq('id', id);
-    if (error) {
-      toast.error(error.message);
+  const setA = async (id: string, status: 'approved' | 'rejected') => {
+    const reason = window.prompt(`Enter the evidence-based reason for ${status} (minimum 10 characters).`);
+    if (reason === null) return;
+    if (reason.trim().length < 10) {
+      toast.error('Enter a review reason of at least 10 characters.');
       return;
     }
-    toast.success(`Tier ${status}`);
+    const { error } = await supabase.rpc('review_studio_account', {
+      p_account_id: id,
+      p_decision: status,
+      p_reason: reason.trim(),
+    });
+    if (error) {
+      toast.error(error.message.includes('business_evidence_required')
+        ? 'Business approval requires reviewed identity, rights declaration and CAC evidence.'
+        : 'Studio review was not saved. Check the application status and administrator permissions.');
+      return;
+    }
+    toast.success(`Studio application ${status}.`);
     await load();
   };
 
@@ -58,7 +69,7 @@ export default function Payouts() {
                   <TableRow key={a.id}>
                     <TableCell className="capitalize">{a.tier}</TableCell>
                     <TableCell>{a.company_name || '—'}</TableCell>
-                    <TableCell className="text-xs">{a.cac_number || '—'} / {a.tax_id || '—'}</TableCell>
+                    <TableCell className="text-xs">{a.cac_number || '—'} / {a.tax_identifier_suffix ? `••••${a.tax_identifier_suffix}` : '—'}</TableCell>
                     <TableCell>{a.seats}</TableCell>
                     <TableCell><Badge variant="secondary">{a.status}</Badge></TableCell>
                     <TableCell className="space-x-1 whitespace-nowrap">
