@@ -105,13 +105,14 @@ Deno.serve(async req => {
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
   const p=parsed.data;
   if (p.action === "vault_diagnostics") {
-    const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();
+    const apiBase = (Deno.env.get("DEGAME_API_URL") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"))?.trim();
+    const vaultAssertionKeyConfigured = Boolean(Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY")?.trim() || Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")?.trim());
     if (!apiBase) return json({ error: "MISSING_DEGAME_API_URL", apiUrl: "MISSING", vaultAssertionKey: (Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY") ?? Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")) ? "PRESENT" : "MISSING", diagnosticsReachable: false }, 503);
     const runtime = await centralVaultRequest(req, { action: "diagnostics" });
-    if (!runtime.ok) return json({ error: runtime.error ?? `VAULT_DIAGNOSTICS_FAILED_${runtime.status}`, apiUrl: "PRESENT", vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING", diagnosticsReachable: false }, runtime.status);
+    if (!runtime.ok) return json({ error: runtime.error ?? `VAULT_DIAGNOSTICS_FAILED_${runtime.status}`, apiUrl: "PRESENT", vaultAssertionKey: vaultAssertionKeyConfigured ? "PRESENT" : "MISSING", diagnosticsReachable: false }, runtime.status);
     return json({
       apiUrl: "PRESENT",
-      vaultServiceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN") ? "PRESENT" : "MISSING",
+      vaultAssertionKey: vaultAssertionKeyConfigured ? "PRESENT" : "MISSING",
       secretStoreAdapter: runtime.data?.secretStoreAdapter ?? "MISSING",
       secretStoreConfigured: runtime.data?.secretStoreConfigured ?? "MISSING",
       encryptionKey: runtime.data?.encryptionKey ?? "MISSING",
@@ -119,7 +120,7 @@ Deno.serve(async req => {
     });
   }
   if (p.action === "vault_self_test" || p.action === "send_test_email") {
-    const apiBase = Deno.env.get("DEGAME_API_URL")?.trim();
+    const apiBase = (Deno.env.get("DEGAME_API_URL") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"))?.trim();
     if (!apiBase) {
       return json({ success: false, stage: "configuration", error: "MISSING_DEGAME_API_URL" }, 503);
     }
