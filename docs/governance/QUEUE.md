@@ -1069,3 +1069,9 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Completed: peer negotiation/setup failure now removes participant state, clears expiry timer, closes socket/peer and keeps JTI consumed; negotiation failure propagates to join compensation instead of being swallowed.
 - Evidence: native media tests 13/13 PASS, service typecheck, targeted ESLint and diff check PASS.
 - Remaining: distributed replay protection, deployed SFU acceptance and runtime E2E. Public LIVE remains NO-GO.
+
+### DEG-LIVE-SOCKET-JOIN-ORDER-001 — serialize signaling behind authenticated join
+- Status: IMPLEMENTED / PARTIALLY VERIFIED.
+- Completed: inbound signaling queue awaits grant-backed participant join; rejected joins close with 4403 and queued messages are dropped. Server WebSocket frame cap is 64 KiB and compression remains disabled.
+- Evidence: native media tests 13/13 PASS; service typecheck, targeted ESLint and diff check PASS.
+- Remaining: deployed runtime ordering, transport rate limiting, distributed replay protection and runtime E2E. Public LIVE remains NO-GO.
