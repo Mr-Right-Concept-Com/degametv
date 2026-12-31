@@ -3410,3 +3410,9 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Added a deterministic contract test using an ephemeral Ed25519 key pair. The test verifies the JWT signature independently and asserts the protected header, issuer, audience, subject, role, room/session binding, unique JTI, exact TTL and expiry representation.
 - The test also asserts authorization completes before audit persistence. Focused adapter tests: 5/5 PASS; targeted ESLint, application typecheck and diff check PASS.
 - T1/T2 PASS; T3 NOT APPLICABLE. This proves the control-plane signer emits a verifiable EdDSA token under the tested key, **not** that the deployed SFU validates signature/claims, enforces JTI revocation/replay protection, or accepts authenticated transport. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
+
+## 2026-12-31 — DEG-LIVE-SFU-TOKEN-001 verifier claim hardening
+
+- Native SFU EdDSA verifier now rejects blank/whitespace subject, room, session and JTI claims, identifiers longer than 128 characters, and signed grants whose lifetime is below the 60-second minting minimum (the 120-second maximum remains enforced).
+- Regression coverage signs deliberately malformed claims with the test Ed25519 key, proving rejection occurs after valid signature verification rather than relying on malformed/tampered token rejection.
+- Evidence: native media service tests 12/12 PASS; service TypeScript check PASS; diff check PASS. T1/T2 PASS; T3 NOT APPLICABLE. SFU verifier code is present and tested locally, but deployed service/key distribution, revocation across multiple nodes and production runtime remain NOT TESTED. Public LIVE remains NO-GO.
