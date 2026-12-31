@@ -5,10 +5,12 @@ import { signSfuNodeAttestation } from "./attestation.js";
 import { loadNativeMediaConfig, type NativeMediaConfig } from "./config.js";
 import { ControlRequestVerifier } from "./control-auth.js";
 import { NativeSfuRoomManager, type NativeSignalEnvelope, type RoomCloseReason, type RoomSession } from "./room-manager.js";
+import { createSignalingMessageRateLimiter } from "./signaling-rate-limit.js";
 import { verifyNativeMediaGrant, type NativeMediaGrantClaims } from "./tokens.js";
 
 const MAX_CONTROL_BODY = 64 * 1024;
 const MAX_SIGNAL_MESSAGE = 64 * 1024;
+const MAX_PENDING_SIGNAL_MESSAGES = 128;
 
 function sendJson(response: ServerResponse, status: number, value: unknown): void {
   const body = JSON.stringify(value);
@@ -199,31 +201,46 @@ export function createNativeMediaServer(
         return false;
       },
     );
+    const messageRateLimiter = createSignalingMessageRateLimiter();
+    let queuedMessages = 0;
     let messageQueue = Promise.resolve();
 
     socket.on("message", (raw) => {
+      if (!messageRateLimiter.consume().allowed) {
+        socket.close(4429, "signaling_rate_limited");
+        return;
+      }
+      if (queuedMessages >= MAX_PENDING_SIGNAL_MESSAGES) {
+        socket.close(4429, "signaling_queue_full");
+        return;
+      }
+      queuedMessages += 1;
       messageQueue = messageQueue.then(async () => {
-        if (!(await joinReady)) return;
-        const text = raw.toString();
-        if (text.length > MAX_SIGNAL_MESSAGE) {
-          socket.close(4400, "message_too_large");
-          return;
-        }
-        let message: NativeSignalEnvelope;
         try {
-          message = JSON.parse(text) as NativeSignalEnvelope;
-        } catch {
-          socket.close(4400, "invalid_json");
-          return;
-        }
-
-        try {
-          await roomManager.handleSignal(participant.roomId, participant.participantId, message);
-        } catch (error) {
-          const messageText = safeError(error);
-          if (messageText.includes("expired") || messageText.includes("not active")) {
-            socket.close(4401, "signaling_grant_expired");
+          if (socket.readyState !== WebSocket.OPEN || !(await joinReady)) return;
+          const text = raw.toString();
+          if (Buffer.byteLength(text, "utf8") > MAX_SIGNAL_MESSAGE) {
+            socket.close(4400, "message_too_large");
+            return;
           }
+          let message: NativeSignalEnvelope;
+          try {
+            message = JSON.parse(text) as NativeSignalEnvelope;
+          } catch {
+            socket.close(4400, "invalid_json");
+            return;
+          }
+
+          try {
+            await roomManager.handleSignal(participant.roomId, participant.participantId, message);
+          } catch (error) {
+            const messageText = safeError(error);
+            if (messageText.includes("expired") || messageText.includes("not active")) {
+              socket.close(4401, "signaling_grant_expired");
+            }
+          }
+        } finally {
+          queuedMessages = Math.max(0, queuedMessages - 1);
         }
       }).catch(() => {
         socket.close(1011, "signaling_internal_error");
