@@ -186,3 +186,15 @@ test("Admin shell contains route render failures without removing navigation", (
   assert.match(source, /AdminSidebar/);
   assert.doesNotMatch(source, /\{error\.message\}/);
 });
+
+
+test("Admin lazy-route loading state is announced accessibly", () => {
+  const source = readFileSync(resolve(repositoryRoot, "src/components/admin/AdminLayout.tsx"), "utf8");
+
+  assert.match(source, /export function AdminRouteLoading/);
+  assert.match(source, /role="status"/);
+  assert.match(source, /aria-live="polite"/);
+  assert.match(source, /aria-label="Loading administration section"/);
+  assert.match(source, /Loading administration section…/);
+  assert.match(source, /Loader2/);
+});
