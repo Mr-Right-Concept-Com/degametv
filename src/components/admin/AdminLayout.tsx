@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
 
 interface AdminHeaderState {
@@ -25,7 +25,7 @@ export function AdminRouteShell({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-background">
         <div className="hidden md:block"><AdminSidebar /></div>
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent side="left" className="w-64 p-0"><AdminSidebar onNavigate={() => setOpen(false)} /></SheetContent>
+          <SheetContent side="left" className="w-64 p-0"><SheetTitle className="sr-only">Admin navigation</SheetTitle><SheetDescription className="sr-only">Navigate between DeGame administration sections.</SheetDescription><AdminSidebar onNavigate={() => setOpen(false)} /></SheetContent>
         </Sheet>
         <div className="md:pl-64">
           <AdminHeader title={header.title} description={header.description} actions={header.actions}>
@@ -63,7 +63,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
     <div className="min-h-screen bg-background">
       <div className="hidden md:block"><AdminSidebar /></div>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-64 p-0"><AdminSidebar onNavigate={() => setOpen(false)} /></SheetContent>
+        <SheetContent side="left" className="w-64 p-0"><SheetTitle className="sr-only">Admin navigation</SheetTitle><SheetDescription className="sr-only">Navigate between DeGame administration sections.</SheetDescription><AdminSidebar onNavigate={() => setOpen(false)} /></SheetContent>
       </Sheet>
       <div className="md:pl-64">
         <AdminHeader title={title} description={description} actions={actions}>
