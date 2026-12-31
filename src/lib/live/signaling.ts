@@ -97,7 +97,9 @@ export class LiveSignalClient {
     if (!this.socket || this.socket.readyState !== 1 || this.closed) return;
     const envelope: LiveSignalEnvelope = { version: 1, type, sessionId: this.options.sessionId, roomId: this.options.roomId,
       peerId: this.options.peerId, sentAt: new Date().toISOString(), payload };
-    this.socket.send(JSON.stringify(envelope));
+    // Apply the same envelope and resource limits to locally generated messages as inbound data.
+    const validated = parseLiveSignal(envelope);
+    this.socket.send(JSON.stringify(validated));
   }
   async receive(raw: unknown): Promise<void> {
     if (this.closed) return;
