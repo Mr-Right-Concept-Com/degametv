@@ -1051,3 +1051,9 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Completed: adapter rejects malformed identity, unsupported role and invalid TTL before authorization; denial prevents token signing and audit persistence.
 - Evidence: focused live suite, ESLint, application typecheck and diff check PASS.
 - Remaining: authoritative route/RPC integration tests, SFU-side EdDSA signature and claims verification, token revocation/replay enforcement, runtime signaling transport and E2E. Public LIVE remains NO-GO.
+
+### DEG-LIVE-TOKEN-002 — EdDSA grant signing contract
+- Status: IMPLEMENTED / PARTIALLY VERIFIED.
+- Completed: ephemeral-key regression test independently verifies JWT Ed25519 signature, protected header, issuer/audience, subject/role/room/session claims, JTI, exact 60–120 second TTL representation, expiry and authorization-before-audit ordering.
+- Evidence: `native-signaling-token-adapter.test.ts` 5/5 PASS; targeted ESLint, application typecheck and diff check PASS.
+- Remaining: deployed SFU signature/claim verification, issuer/audience/key-rotation policy at verifier, JTI revocation/replay enforcement, authenticated runtime transport and E2E. Public LIVE remains NO-GO.
