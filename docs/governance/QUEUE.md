@@ -801,7 +801,7 @@ Canonical scope and acceptance: [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./P
 | PRP-00 | Revalidate baseline, main SHA, live services, CI and safety gates | P0 | OPEN | Exact current evidence and confirmed/stale finding labels |
 | PRP-01 | Vault/API runtime, transport, schema and self-test E2E | P0 | OPEN | Authenticated save/resolve/rotate/rollback/retire, denial and secret redaction |
 | PRP-02 | Creator Management permissions and identity/RBAC | P0 | OPEN | Least privilege, RLS/tenant isolation, real creator actions and audit |
-| PRP-03 | Admin route/permission registry and operational control plane | P0 | OPEN | Every visible route/action has real server outcome and device acceptance |
+| PRP-03 | Admin route/permission registry and operational control plane | P0 | IN PROGRESS | 03A registry/navigation T1 complete locally; remaining action/data/runtime proof and GitHub sync |
 | PRP-04 | Public/auth/account and recovery journeys | P0 | OPEN | Real E2E, Zod client/server validation and session tests |
 | PRP-05 | Universal asset uploader/library and secure optional URL ingestion | P0 | OPEN | Real upload/import/storage/render/playback/rights/retry proof |
 | PRP-06 | Global responsive and accessibility remediation | P0 | OPEN | All route classes at 320–1920px test widths; no critical overflow |
@@ -887,3 +887,11 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - [ ] T2 positive-path: authenticated super_admin/platform_admin list calls, authenticated non-admin 403, Studio CAC signed-URL retrieval and reviewed approval/rejection E2E require an authenticated test identity/session; none was available in this execution. Do not claim the Creator Management flow LIVE-VERIFIED.
 - [ ] Continue PRP-02 identity/Page/team RBAC and tenant/row ownership audit after the admin positive-path fixture is available.
 - [ ] PRP-01 Live Destination OAuth remains in progress. Isolated PostgreSQL migration rehearsal is still required; the available Supabase branch quote is USD 0.01344/hour and requires explicit cost confirmation before branch creation. Do not apply production DDL or deploy the OAuth function before validation.
+
+
+### PRP-03 execution checkpoint — DEG-PRP-03A (local main only)
+- Implemented canonical Admin route/permission/navigation registry; 35 route definitions and 23 navigation entries.
+- Sidebar now renders from the registry; route inventory and mobile drawer regression tests added.
+- T1 evidence from the resumed sandbox: registry tests 5/5, Studio Admin contract tests 5/5, targeted ESLint, root typecheck, production build and git diff --check passed.
+- Local commits: a3416ca2, a32345e7, d3197d44. GitHub push/connector synchronization is still pending; do not treat these commits as remotely integrated.
+- PRP-03 remains IN PROGRESS: audit page-level server actions/data contracts, permission enforcement, loading/error/retry and mobile runtime acceptance.
