@@ -216,7 +216,7 @@ export function createNativeMediaServer(
         socket.close(4429, "signaling_rate_limited");
         return;
       }
-      if (queuedMessages >= MAX_PENDING_SIGNAL_MESSAGES) {
+      if (queuedMessages >= (config.maxPendingSignalMessages ?? MAX_PENDING_SIGNAL_MESSAGES)) {
         socket.close(4429, "signaling_queue_full");
         return;
       }
