@@ -237,6 +237,25 @@ test("room creation, publisher/subscriber authorization, track forwarding and id
   assert.equal((await manager.getRoomHealth({ roomId: ROOM_ID })).connectedPublishers, 0);
 });
 
+test("failed participant negotiation rolls back room membership and closes transport", async () => {
+  const peer = new FakePeer();
+  peer.createOffer = async () => { throw new Error("offer negotiation failed"); };
+  const manager = new NativeSfuRoomManager({ now: () => NOW, peerConnectionFactory: () => peer });
+  manager.createRoom({ session: session(), maxPublishers: 2, privateRoom: true });
+  const socket = new FakeSocket();
+  await assert.rejects(
+    () => manager.join(ROOM_ID, claims("publisher", "failed-peer", "failed-join-jti"), socket),
+    /offer negotiation failed/i,
+  );
+  assert.equal(peer.closed, 1);
+  assert.equal(socket.closeCalls.length, 1);
+  assert.equal((await manager.getRoomHealth({ roomId: ROOM_ID })).connectedPublishers, 0);
+  await assert.rejects(
+    () => manager.join(ROOM_ID, claims("publisher", "failed-peer", "failed-join-jti"), new FakeSocket()),
+    /already been used/i,
+  );
+});
+
 test("room rejects wrong session bindings, replayed grants and excess publishers", async () => {
   const peers: FakePeer[] = [];
   const manager = new NativeSfuRoomManager({
