@@ -3522,3 +3522,9 @@ No production database or customer data changed. No migration was applied. No pr
 - The Vite preview loopback-host change (`9272e089`) did not resolve the exact-main TanStack workflow failure. Run `53044689655` failed with `GetPortError: Timeout waiting for port 33901 after 20 retries with 500ms interval`. CI remains failed/open; local build pass is not a substitute for exact-main GitHub CI.
 - PRP-03 remains IN_PROGRESS. Loading fallback subtask is complete for the 29 enumerated routes only. Route-to-data/action/authorization mapping, actual Admin operational workflows, runtime role-positive/negative E2E, device and screen-reader acceptance remain open.
 - No production DB, provider, secret, payment, payout, DNS, deployment or runtime mutation. Paystack disabled; Public LIVE NO-GO.
+
+
+### Exact-main CI result — 2026-12-31
+- TanStack dependency preflight run `53046416128` on `685160e060cae9c201ca77477b7d97a19bd60d2a` FAILED at Vite prerender preview startup: `GetPortError: Timeout waiting for port 43619 after 20 retries with 500ms interval`. Preceding checkout, route generation, import inventory, lockfile validation and npm ci passed.
+- A push-triggered run `53046395413` was concurrently observed in progress; no passing exact-main CI evidence exists. The loopback preview host configuration did not resolve the failure.
+- Local `npm run typecheck` and `CI=true npm run build` passed on the source batch. Keep the GitHub CI gate open.
