@@ -1354,3 +1354,14 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - DEG-LIVE-SFU-TOKEN-001 native SFU grant claim validation: `services/degame-native-media/src/tokens.ts`, `services/degame-native-media/tests/native-media.test.ts`; evidence and limitations in governance STATE/QUEUE/LEDGER.
 - DEG-LIVE-JOIN-ROLLBACK-001 participant join compensation: `services/degame-native-media/src/room-manager.ts`, regression in `services/degame-native-media/tests/native-media.test.ts`; evidence and limitations in governance STATE/QUEUE/LEDGER.
 - DEG-LIVE-SOCKET-JOIN-ORDER-001 WebSocket join ordering: `services/degame-native-media/src/server.ts`; state, queue and verification evidence indexed in governance records.
+
+## Native signaling transport hardening — 2026-12-31
+
+- WebSocket admission and participant lifecycle: services/degame-native-media/src/server.ts.
+- Per-connection token-bucket limiter: services/degame-native-media/src/signaling-rate-limit.ts.
+- Runtime policy parsing and validation: services/degame-native-media/src/config.ts.
+- Native service regression and integration coverage: services/degame-native-media/tests/native-media.test.ts and services/degame-native-media/tests/signaling-rate-limit.test.ts.
+- Runtime settings: DEGAME_SIGNALING_RATE_LIMIT_CAPACITY, DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND and DEGAME_SIGNALING_MAX_PENDING_MESSAGES.
+- Local behavior: 64 KiB WebSocket/application frame limit, no compression, 4429 rate/queue close, 4400 invalid-message close, 4401 expired/inactive grant close, and cleanup after disconnect during pending join.
+- Evidence: final native media suite 19/19 PASS; native service typecheck, targeted ESLint and diff check PASS.
+- Boundary: local per-connection only. No distributed rate limiting, shared durable JTI store, cross-node room state, deployed SFU runtime or production LIVE certification is implied.
