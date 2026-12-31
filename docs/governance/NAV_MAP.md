@@ -1394,3 +1394,16 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Combined with 14 previously standardized routes, 25 Admin route modules now share the accessible loading fallback. Remaining legacy fallback modules: settings/index.tsx, support/index.tsx, support/knowledgebase.tsx and xr.tsx.
 - Regression coverage: src/lib/admin/adminRouteRegistry.test.ts (17 tests).
 - Loading feedback is a shared UI component only; it does not certify route data/action/server permission wiring or authenticated Admin runtime behavior.
+
+## 2026-12-31 — Admin loading fallback route map continuation
+
+The shared `AdminRouteLoading` fallback is now adopted across all 29 Admin route modules in the current Admin route inventory and is enforced by `src/lib/admin/adminRouteRegistry.test.ts` (18 tests passing). The final four routes covered in this continuation are:
+
+| Route module | Route | Page / guard behavior | Loading fallback |
+|---|---|---|---|
+| `src/routes/admin/settings/index.tsx` | `/admin/settings/` | NotFound route retained | `AdminRouteLoading` |
+| `src/routes/admin/support/index.tsx` | `/admin/support/` | SupportAdmin behind `ProtectedAdminRoute` | `AdminRouteLoading` |
+| `src/routes/admin/support/knowledgebase.tsx` | `/admin/support/knowledgebase` | SupportKnowledgebase behind `ProtectedAdminRoute` | `AdminRouteLoading` |
+| `src/routes/admin/xr.tsx` | `/admin/xr` | XRManagement behind `ProtectedAdminRoute` and `FeatureGate(admin.xr)` | `AdminRouteLoading` |
+
+This map records route-level loading UI only. It does not certify route data completeness, server-side action authorization, audit logging, mobile/device behavior, screen-reader runtime behavior, or authenticated positive/negative workflows. PRP-03 remains IN_PROGRESS.
