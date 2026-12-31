@@ -3792,3 +3792,12 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Added a registry-driven regression test to `src/lib/admin/adminRouteRegistry.test.ts` that checks each registered route module for its declared `ProtectedAdminRoute`/`ProtectedGodmodeRoute` boundary and matching `FeatureGate` key. Redirect/NotFound routes and inherited Outlet layouts are explicitly treated as such.
 - Verification: targeted test 13/13 PASS; targeted ESLint PASS; application typecheck PASS; `git diff --check` PASS.
 - Scope limitation: no page-level data/action/server authorization proof or authenticated browser journey was produced. PRP-03 remains IN PROGRESS. No DB, migration, provider, secret, payment, deployment or production mutation.
+
+
+## 2026-12-31 — ADR-017 amended: risk-proportionate verification
+
+- Founder directed amendment to remove the blanket T1–T5 + PostgreSQL stop-the-line requirement after every slice.
+- New rule: T1 for code read-back; T2 proportionate to executable changes; T3/PG mandatory only for database-affecting contracts; T4 for affected behavior/security; T5 for changed runtime journeys when available.
+- Blocked work blocks only real dependents; unrelated development continues. `VERIFIED` requires all applicable checks; `PRODUCTION-CERTIFIED` remains separate. Production DDL, deployment, financial/provider activation and destructive actions remain approval-gated.
+- Governance documents updated: ADR_REGISTER, standalone ADR-017, VERIFICATION_PROTOCOL, AGENTS, MASTER_PROMPT, ADR-024, CONTROL_INDEX and NAV_MAP.
+- This amendment changes verification workflow, not product completion status or production readiness.
