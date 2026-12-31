@@ -3423,3 +3423,9 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Negotiation failures are no longer silently swallowed. `queueOffer` emits the existing failure signal and propagates the error to the join path so compensation runs.
 - Regression test forces initial offer creation to fail and asserts transport closure, zero connected publishers, and rejection of the same JTI on retry.
 - Evidence: native media tests 13/13 PASS; service typecheck, targeted ESLint and diff check PASS. T1/T2 PASS; T3 N/A. Local service only; multi-node replay persistence and deployed runtime remain NOT TESTED. Public LIVE remains NO-GO.
+
+## 2026-12-31 — DEG-LIVE-SOCKET-JOIN-ORDER-001
+
+- WebSocket signaling messages are now held behind the participant join promise. The server will not dispatch client signaling into the room manager until grant-backed participant registration and initial negotiation have completed; a rejected join closes the socket and queued messages are discarded.
+- The existing server-side WebSocket `maxPayload` cap remains 64 KiB with compression disabled, matching the application envelope ceiling.
+- Evidence: native media suite 13/13 PASS; native service typecheck and targeted ESLint PASS; diff check PASS. T1/T2 PASS. No DB contract changed. Runtime ordering under a deployed SFU remains NOT TESTED; Public LIVE remains NO-GO.
