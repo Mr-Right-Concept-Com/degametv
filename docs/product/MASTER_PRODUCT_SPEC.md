@@ -766,3 +766,20 @@ Pages, modules, providers, integrations, themes, workflows, notification templat
 
 ### F. Acceptance
 A permitted Admin user can create/edit/preview/publish/revert a page and blocks, change navigation, update campaign/metadata, configure a feature/provider binding, manage resource lifecycle and inspect audit history without source changes or rebuilds. Privileged operations pass positive/negative authorization, tenant isolation, audit and rollback tests. Public changes render from persisted content; no mock CMS or demo data in production.
+
+## Admin CMS operating model — complete platform management surface
+The 90% target is measured against an inventoried catalogue of routine operational/content/configuration tasks, not an unbounded promise to replace software engineering. Create that catalogue, define the denominator and report coverage by task family. Code-level changes, new domain algorithms, security-critical migrations and infrastructure operations that require engineering approval remain governed release operations.
+
+The CMS/control plane must include:
+- **Site/page composition:** page types, reusable blocks/sections, templates, global headers/footers, navigation/menu trees, landing pages, creator/Page storefronts and campaign microsites; preview at real breakpoints before publishing.
+- **Content operations:** rich text, media library, taxonomy/categories/tags, metadata/SEO, structured content, scheduled publishing, drafts, review/approval, revisions, compare, rollback, archive and localization where supported.
+- **Forms and workflows:** schema-driven form builder, conditional fields, validation, submission routing, approval queues, notification templates, workflow states, assignment and escalation. Sensitive identity/payment forms remain owned by secure domain services.
+- **Platform configuration:** feature/module registry, capability bindings, runtime settings, theme/design tokens, navigation visibility, role/permission assignments, domain/redirect settings, email/notification templates, policy-managed configuration and release/maintenance notices.
+- **Module lifecycle:** discover registered modules/extensions; inspect manifest, version, dependencies, permissions and health; configure, enable, disable, stage, activate, upgrade, rollback and remove through controlled lifecycle actions. Only signed/approved manifests and prebuilt trusted extensions may execute; Admin must not become an arbitrary code execution console.
+- **Operational management:** user/creator/Page/content queues, moderation, support cases, scheduled programming, campaigns, announcements, operational dashboards, incident runbooks and audit search.
+- **Data/resource operations:** global search, UUID lookup, filters, saved views, bulk actions, schema-aware import/export, dependency graph, soft-delete/restore where allowed, retention-aware deletion and export logs. No arbitrary SQL editor or unscoped database table editor in ordinary God Mode.
+- **Governance:** draft/preview/approval/publish, change impact preview, version history, audit trail, permission review, two-person approval for high-risk changes, maintenance windows and rollback.
+
+Every managed resource exposes a typed contract, stable identity, owner/domain, lifecycle state, permission policy, dependency map, audit policy and recovery strategy. Admin operations call the owning DeGame domain service; they do not bypass it. Provider configuration is resolved through the central Provider Fabric and Vault. A setting is not considered runtime-configurable if changing it secretly requires a rebuild or manual database edit.
+
+**90% acceptance measurement:** inventory all routine Admin task families; mark each task as fully self-service, approval-gated, engineering-only or unsupported; prove at least 90% of routine tasks are completable in Admin with real persisted outcomes and audit evidence. Publish the measured numerator/denominator and exceptions. Do not inflate the score by counting trivial settings while excluding major routine workflows.
