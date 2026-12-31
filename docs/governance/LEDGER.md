@@ -3605,3 +3605,13 @@ Added [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./PRODUCTION_READINESS_PROGRA
 ## 2026-12-31 — Control index and current source-of-truth overlay synchronized
 
 Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md) as the current status overlay and updated [CONTROL_INDEX.md](./CONTROL_INDEX.md) to point to it. Reaffirmed the application audit baseline SHA `317317a827811014509f290253587448651e461b` and distinguished it from documentation-only commits. The production-readiness programme and existing controls remain additive; no application code, DB, provider or deployment changes were made. Source overlay commit: `406be27d3e7d7bfbcc1b335efefaa18dab59ea64`; index synchronization commit: `ae844016ac3488e24e99a828e54ee715a68ce081`; overlay metadata correction commit: `16457f2c9fd78a2d3aa206b3875cd4653af7b716`.
+
+## GOV-PRP-EXPANSION-2026-12-31 — Founder scope expansion
+- **Date:** 2026-12-31.
+- **Status:** CONTROL DOCUMENTATION UPDATED; application implementation NOT VERIFIED.
+- **Requirements:** Twitch/Kick/YouTube Live/TikTok LIVE capability parity while retaining DeGame's existing features; Monzo-inspired premium clarity with responsive bento UI/UX and platform-wide copy cleanup; WordPress-class first-party Admin CMS/control plane targeting ≥90% routine no-code management; UUID-addressable CRUD/resource lifecycle; governed God Mode.
+- **Artifacts extended:** ADR_REGISTER (ADR-027), COMPETITOR_BENCHMARK, DESIGN_SYSTEM_PREMIERE_NIGHT, MASTER_PRODUCT_SPEC, PRODUCTION_READINESS_PROGRAM (PRP-14–16), MASTER_PROMPT, QUEUE (DEG-PRP-14A–16C), ROADMAP, CONTROL_INDEX, SOURCE_OF_TRUTH_RECONCILIATION, STATE and NAV_MAP.
+- **Preservation:** prior requirements, history, domain contracts, audit evidence, migration evidence and release gates retained. No production DDL/data mutation, provider activation, secret change, source implementation or deployment is claimed.
+- **Architecture:** one canonical system per domain; vendors/providers/database/hosting behind DeGame-owned typed runtime-swappable adapters; no hardcoded vendors, credentials, URLs, IDs or environment endpoints; no duplicate CMS/provider/media/identity/wallet/ticket systems.
+- **Security:** God Mode is not a bypass; server-side RBAC/ABAC, tenant/object scope, step-up auth, time-bound elevation, reason capture, immutable audit, dual control and rollback.
+- **Next cursor:** re-read current main; PRP-00 revalidation, then existing PRP-01/02 runtime and Creator Management stabilization. PRP-14–16 are dependency-ordered and do not bypass safety gates. Production remains NO-GO.
