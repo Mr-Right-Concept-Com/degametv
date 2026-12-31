@@ -1349,3 +1349,4 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 
 - **DEG-LIVE-ORCH-001 — Private provisioning and emergency takedown contract tests:** `src/server/live/native-live-orchestration.test.ts`; evidence and limitations in `docs/governance/STATE.md`, `QUEUE.md`, and `LEDGER.md` (2026-12-31). Public LIVE remains NO-GO; runtime SFU and durable idempotency acceptance remain open.
 - DEG-LIVE-SIGNAL-002 outbound signaling envelope validation: `src/lib/live/signaling.ts`, `src/lib/live/signaling.test.ts`, `docs/governance/STATE.md`, `docs/governance/QUEUE.md`, `docs/governance/LEDGER.md`.
+- DEG-LIVE-TOKEN-001 signaling grant adapter preflight: `src/server/live/native-media-adapters.ts`, `src/server/live/native-signaling-token-adapter.test.ts`, `docs/governance/STATE.md`, `docs/governance/QUEUE.md`, `docs/governance/LEDGER.md`.
