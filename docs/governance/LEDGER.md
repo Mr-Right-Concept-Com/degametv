@@ -3919,3 +3919,8 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 ### DEG-PRP-03Y preview host experiment
 - `9272e089881e5673739f5729db31d7e08d6f5b99` — `vite.config.ts`: set Vite preview host to `127.0.0.1` for TanStack prerender's ephemeral preview server.
 - Exact-main workflow run `53044689655` FAILED with `GetPortError: Timeout waiting for port 33901 after 20 retries with 500ms interval`. This experiment did not resolve the failure; do not claim CI recovery. Further diagnosis of TanStack/Vite ephemeral-port acquisition remains required.
+
+
+### Exact-main TanStack CI run after PRP-03Z
+- Run `53046416128` on exact SHA `685160e060cae9c201ca77477b7d97a19bd60d2a`: FAILED at `Verify TanStack production build and generate route tree`; nested cause `GetPortError: Timeout waiting for port 43619 after 20 retries with 500ms interval`.
+- Checkout, Node setup, route generation, React Router import inventory, lockfile validation and npm ci passed. The loopback host setting did not resolve the failure. Local typecheck and CI build passed, but do not substitute for GitHub exact-main CI.
