@@ -89,3 +89,10 @@ Explicitly included: discovery shelves and viewer preference/hide/block controls
 Competitor-specific names, prices, revenue splits, thresholds, programme eligibility, exclusivity and device limits are reference observations only. DeGame must establish its own approved policy and tested client limits. No gambling-like real-money predictions; points remain non-cash unless separately reviewed and authorised. No competitor branding, proprietary code, trade dress or undocumented behavior is to be copied.
 
 The original DG-TK-01–30 and PRP-17A–17K are preserved. The supplemental acceptance checks in Blueprint §9.11 are mandatory additions to the relevant journey evidence, not a replacement journey set. PRP-17K closure requires all original and supplemental checks plus Obi, 17-screen/82-route and ADR-017 evidence.
+
+
+## Final cross-document gap closure — FRC-01–FRC-07 (2026-12-31)
+
+The final audit is [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md). It is binding and additive. PRP-17 is the single integrated programme; legacy DG-LIVE-EXT-01–11 map into PRP-17A–N and are not a parallel programme. PRP-17L owns optional external OAuth/API/webhook/EventSub/token lifecycle and relay/simulcast; PRP-17M owns truthful public marketing/help/creator education; PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, safety, anti-fraud, legal/commercial, reliability, observability, capacity and incident/recovery evidence.
+
+The existing 2026-12-25 [Kick/Twitch Capability Reconciliation](../product/KICK_TWITCH_CAPABILITY_RECONCILIATION.md) remains binding for integration-specific requirements. DeGame's user-facing creator/organisation destination is **Page**; “channel” is reserved for competitor descriptions or legacy technical identifiers. Existing DG-TK-01–30, §9.11 supplemental checks, Obi 22-step, 17-screen/82-route, PRP-00–PRP-16 and ADR-017 remain cumulative. No implementation or release status is implied; PRP-17 remains OPEN.
