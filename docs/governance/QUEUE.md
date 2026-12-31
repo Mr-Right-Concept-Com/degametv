@@ -1039,3 +1039,9 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - [x] Cover audit persistence failure as an explicit failed final step.
 - Evidence: `src/server/live/native-live-orchestration.test.ts`; focused live suite 30/30 PASS; targeted ESLint, application typecheck and diff check PASS.
 - T3 NOT APPLICABLE. Runtime SFU, durable event deduplication/idempotency, production audit persistence and full runtime takedown acceptance remain NOT TESTED. Public LIVE remains NO-GO.
+
+### DEG-LIVE-SIGNAL-002 — outbound signaling envelope validation
+- Status: IMPLEMENTED / PARTIALLY VERIFIED.
+- Completed: client-generated envelopes are passed through `parseLiveSignal` before socket transmission; invalid identifiers and oversized/non-serializable payloads cannot be sent. Contract tests cover rejected and accepted send paths.
+- Evidence: 12/12 signaling tests, targeted ESLint, application typecheck and diff check PASS.
+- Remaining: server-side token/session binding, authenticated peer lifecycle, replay/ordering controls, per-peer rate limits, runtime signaling transport acceptance and E2E. Public LIVE remains NO-GO.
