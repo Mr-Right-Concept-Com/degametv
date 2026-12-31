@@ -296,3 +296,8 @@ This additive phase extends existing Phases 1–14 and PRP-00–PRP-16; it does 
 Scope: viewer discovery/following/channel/watch; creator onboarding/Page/Studio; Live Control Room and same-session access conversion; chat/community/moderation/points/polls/predictions/raids; collaboration and event multiview; memberships/gifts/tips/ticketing/ads/campaigns/bounties on canonical finance; recording/VOD/clips/recaps; analytics; notifications; Admin operations and supported-client parity.
 
 **Exit:** all DG-TK-01–30 journeys pass with real persisted state, server-side authorization, provider-confirmed live/media/payment behavior where applicable, canonical ledger/entitlement reconciliation, supported-device evidence and ADR-017 T1–T5 + PostgreSQL records. Documentation and UI presence alone do not close this phase. Bigo Live and YouTube research are explicitly outside this phase's new scope; all pre-existing DeGame scope remains.
+
+
+## Final scope reconciliation — PRP-17L–N (2026-12-31)
+
+The [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md) resolves cross-document ownership gaps. PRP-17 is the single integrated programme; DG-LIVE-EXT-01–11 map into PRP-17A–N as cumulative traceability requirements, not a parallel programme. PRP-17L owns optional external platform integrations, PRP-17M public marketing/help/creator education, and PRP-17N cross-cutting privacy, accessibility, localisation, age/content assurance, rights, anti-fraud, legal/commercial, reliability and incident assurance. This does not alter phase dependencies, release gates or the OPEN / NOT IMPLEMENTED status.
