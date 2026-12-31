@@ -3153,3 +3153,15 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - Added Deno client helpers saveCentralVaultSecret/revokeCentralVaultSecret and worker-route authorization tests.
 - Verification at main SHA bce87c463e1ff73d7550b8cbcf8b3418a7f65bee: worker + Central Vault tests 18/18 PASS; targeted ESLint PASS; Deno check PASS; root TypeScript PASS; production build PASS (exit 0; prerender / HTTP 200); diff check PASS; clean main worktree.
 - This is infrastructure groundwork only. live-destination-oauth has not yet been migrated to these helpers; its deployed version still calls legacy secret-returning RPCs. No Cloudflare or Supabase deployment occurred, and public live remains disabled/not_ready.
+
+
+## Authoritative production-readiness baseline — 2026-12-31
+
+**Release verdict: NO-GO — NOT PRODUCTION READY.** The full founder-approved scope and acceptance gates are in [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md). This entry supersedes conflicting older status statements only for the 2026-12-31 audit baseline; historical entries remain intact.
+
+- Audit baseline SHA: `317317a827811014509f290253587448651e461b`; re-read current main before execution.
+- Confirmed screenshot/runtime findings at that baseline: Creator Management `studio_accounts` permission denied; Provider Control Plane Zod contract omits `secret_kind` in nested secret-version metadata; deployed `admin-provider-control` reports missing `DEGAME_API_URL`; Vault refresh/self-test transport/readiness fails (`Failed to fetch`, UNKNOWN, FAIL / NOT RUN). Revalidate each against current deployed versions before changing code/configuration.
+- Broader readiness gaps: complete Admin route/action wiring; public/auth/viewer/creator journeys; universal upload with optional secure URL ingestion; global responsive overflow; complete client/server Zod forms and copy cleanup; role-aware PWA update lifecycle; Android/iOS/desktop parity; security and release certification.
+- Programme phases: PRP-00 baseline/reconciliation; PRP-01 Vault/API; PRP-02 Creator permissions/RBAC; PRP-03 Admin control plane; PRP-04 auth/account; PRP-05 universal assets; PRP-06 responsive/accessibility; PRP-07 viewer; PRP-08 creator/Studio; PRP-09 Admin operations; PRP-10 forms/copy/quality; PRP-11 live/commerce/providers; PRP-12 PWA/native/desktop; PRP-13 full release certification.
+- Provider-agnostic runtime selection, no hardcoded vendor/config/credentials, no production mocks/placeholders, Cloudflare-only production deployment, main-only execution, no Vercel deployment, no unauthorized live DDL and existing safety locks remain binding.
+- No implementation completion, live database change or deployment is implied by this status entry. Update this file only with exact new evidence and SHA.
