@@ -3190,3 +3190,6 @@ The provider-control configure path now saves supplied credentials/webhook secre
 All ten new/updated Twitch × Kick control files were fetched from GitHub `main` after writing. The blueprint, control overlay, queue addendum, Control Index, STATE, ROADMAP, LEDGER, Master Product Specification, Competitor Benchmark and Master Prompt all contain the expected references. The final read-back confirmed the 30 DG-TK journey blueprint and PRP-17A–17K package map.
 
 This is documentation-level verification only. No application source was changed, no test/build was run, no database/provider/payment operation occurred and no deployment was performed. PRP-17 remains OPEN; product capabilities remain unverified until real implementation and ADR-017 evidence.
+
+
+The existing ordered `QUEUE.md` now links the PRP-17 addendum (commit `b4aba3c9670f19e21f4b6bf081610410576efd2b`). PRP-17 is additive and remains OPEN / NOT IMPLEMENTED AS A WHOLE.
