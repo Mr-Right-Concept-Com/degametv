@@ -3658,3 +3658,11 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Preserved all DG-TK-01–30 journeys, Obi 22-step, 17-screen/82-route, PRP-00–PRP-16, accepted ADRs, integration security requirements and release gates. Bigo Live and YouTube research unchanged.
 - No application source, schema/migration, provider/secret, payment, production data, runtime or deployment changed. NAV_MAP intentionally unchanged because no verified topology change occurred.
 - **Status:** documentation gaps FRC-01–FRC-07 resolved; product implementation remains NOT CERTIFIED and PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.
+
+## 2026-12-31 — ADR-028 deployment portability and API-first execution rule
+
+- Added accepted ADR-028 at `docs/architecture/ADR-028-DEPLOYMENT-PLATFORM-PORTABILITY.md` (commit `edb7af232544430338743ed3da69d32e5198a87d`).
+- Registered the decision in `ADR_REGISTER.md` (commit `106902552aae397bb7a2495ca02354e546793c69`), linked it from `CONTROL_INDEX.md` (commit `2d00c2932deb07f81b8c96fbb1e1bbfd6de9170a`) and made it binding in `docs/MASTER_PROMPT.md` (commit `e649f038cbc85df6ea4e78aba02b54374827848`).
+- Added DEG-DEP-001 as a TODO implementation item in `QUEUE.md`; its implementation remains open and must follow ADR-017 evidence requirements.
+- Exact-main read-back verified the ADR and its references in the four control documents. No application source, runtime, database, credentials, provider activation or deployment was changed. No tests/builds were run because this was a governance-only change.
+- Vercel sandbox was intentionally not resumed: GitHub API access was sufficient, and no filesystem/local-runtime task required checkout.
