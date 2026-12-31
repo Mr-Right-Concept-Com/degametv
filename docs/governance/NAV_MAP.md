@@ -1339,3 +1339,6 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Live signaling envelope parser and focused validation tests: `src/lib/live/signaling.ts`, `src/lib/live/signaling.test.ts` (DEG-LIVE-SIGNAL-001; parser-only evidence).
 
 - SFU health attestation contract and public-broadcast readiness decision: `src/lib/live/readiness.ts`, `src/lib/live/readiness.test.ts` (DEG-LIVE-SFU-002; input-contract evidence only).
+
+
+- SFU health probe transport hardening and regression coverage: `src/lib/live/sfu-health.server.ts`, `src/lib/live/sfu-health.server.test.ts` (DEG-LIVE-SFU-003; redirect-token-leak and cache safety; no runtime SFU certification).
