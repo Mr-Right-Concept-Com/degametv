@@ -170,3 +170,19 @@ test("Admin route modules enforce the guard declared by the canonical registry",
 
   assert.deepEqual(violations, [], violations.join("\n"));
 });
+
+
+test("Admin shell contains route render failures without removing navigation", () => {
+  const source = readFileSync(resolve(repositoryRoot, "src/components/admin/AdminLayout.tsx"), "utf8");
+
+  assert.match(source, /export class AdminRouteErrorBoundary/);
+  assert.match(source, /static getDerivedStateFromError/);
+  assert.match(source, /componentDidCatch/);
+  assert.match(source, /<AdminRouteErrorBoundary>\{children\}<\/AdminRouteErrorBoundary>/);
+  assert.match(source, /role="alert"/);
+  assert.match(source, /aria-live="assertive"/);
+  assert.match(source, /Reload section/);
+  assert.match(source, /window\.location\.reload\(\)/);
+  assert.match(source, /AdminSidebar/);
+  assert.doesNotMatch(source, /\{error\.message\}/);
+});
