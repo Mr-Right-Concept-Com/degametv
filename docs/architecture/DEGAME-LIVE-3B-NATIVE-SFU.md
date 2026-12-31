@@ -100,6 +100,19 @@ Additional checks:
 
 ## 5. Explicit remaining work
 
+### Local signaling transport hardening — 2026-12-31
+
+The native signaling endpoint now adds the following local, per-connection protections:
+
+- A token-bucket limiter defaults to a 60-message burst and refills at 12 messages/second. Both thresholds are validated runtime configuration (DEGAME_SIGNALING_RATE_LIMIT_CAPACITY, DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND).
+- The inbound promise queue is bounded per socket (default 128 pending messages; DEGAME_SIGNALING_MAX_PENDING_MESSAGES).
+- Rate-limit and queue overflow close with 4429; invalid signaling envelopes close with 4400; expired/inactive grants close with 4401.
+- UTF-8 message size is checked against the 64 KiB application ceiling; WebSocket maxPayload remains 64 KiB and compression remains disabled.
+- Inbound signaling remains serialized behind grant-backed participant join. A socket that disconnects while join is pending is removed immediately after the join settles, preventing an orphaned participant.
+- Local native media tests cover burst rejection, queue overflow, invalid-envelope denial and disconnect-during-join cleanup.
+
+These are node-local controls only. They do not provide shared per-IP admission control, cross-node rate limiting, durable JTI replay protection, distributed room state or deployed runtime certification.
+
 Stage 3B is not production complete:
 
 - Room state and consumed-token replay state are in-process only. Add shared durable state and multi-node placement/revocation before horizontal scale.
