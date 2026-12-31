@@ -1007,3 +1007,12 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - [x] Focused signaling/readiness suite: 13/13; targeted lint and application typecheck pass.
 - [ ] Verify signed health response cryptographically against a running private SFU; test health endpoint failure/recovery and peer transport in authorized runtime.
 - Status: IMPLEMENTED / PARTIALLY VERIFIED (input contract only); runtime SFU and public broadcast remain NOT TESTED / NO-GO.
+
+
+### DEG-LIVE-SFU-003 — Health probe redirect and cache safety
+
+- **Status:** IMPLEMENTED / T1 VERIFIED; runtime SFU acceptance NOT TESTED.
+- Health probe fetch now refuses redirects to prevent bearer-token forwarding and disables intermediary caching for readiness responses.
+- Regression tests cover canonical `/healthz` target, bearer header, `redirect: error`, `cache: no-store`, successful health contract and fail-closed redirect errors (2/2 PASS).
+- Targeted ESLint, application typecheck and `git diff --check` PASS.
+- Does not close cryptographic HMAC attestation verification, authenticated signaling transport, replay/order/payload limits or private SFU runtime acceptance. Public LIVE remains NO-GO.
