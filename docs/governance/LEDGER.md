@@ -3904,3 +3904,18 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Run 53044253616 (push-triggered) was cancelled by concurrency when the manual run started.
 - Local CI=true npm run build on the same source completed with exit 0 and prerendered one route. This does not satisfy GitHub CI.
 - Root socket/bind cause remains unconfirmed. Next action: deterministic preview host/port configuration plus regression and exact-main rerun. CI gate remains open.
+
+
+## 2026-12-31 — PRP-03 final Admin loading route slices
+
+- `fad35ec9` — `src/routes/admin/settings/index.tsx`: shared AdminRouteLoading fallback.
+- `c27ff687` — `src/routes/admin/support/index.tsx`: shared AdminRouteLoading fallback; ProtectedAdminRoute preserved.
+- `91898dab` — `src/routes/admin/support/knowledgebase.tsx`: shared AdminRouteLoading fallback; ProtectedAdminRoute preserved.
+- `d3d27ab4` — `src/routes/admin/xr.tsx`: shared AdminRouteLoading fallback; ProtectedAdminRoute and FeatureGate preserved.
+- `442e59fc` — `src/lib/admin/adminRouteRegistry.test.ts`: regression coverage for the four final routes; Admin route registry suite 18/18 PASS.
+- Four route ESLint checks PASS; test ESLint PASS; application typecheck PASS; CI=true production build EXIT 0; diff check PASS. Build reports memory working set >=90% of 4 GiB container, but exits successfully.
+- T3/PG NOT APPLICABLE. T5 authenticated Admin runtime/device/screen-reader/action authorization NOT TESTED. This is route loading UI only.
+
+### DEG-PRP-03Y preview host experiment
+- `9272e089881e5673739f5729db31d7e08d6f5b99` — `vite.config.ts`: set Vite preview host to `127.0.0.1` for TanStack prerender's ephemeral preview server.
+- Exact-main workflow run `53044689655` FAILED with `GetPortError: Timeout waiting for port 33901 after 20 retries with 500ms interval`. This experiment did not resolve the failure; do not claim CI recovery. Further diagnosis of TanStack/Vite ephemeral-port acquisition remains required.
