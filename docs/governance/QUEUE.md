@@ -1016,3 +1016,10 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Regression tests cover canonical `/healthz` target, bearer header, `redirect: error`, `cache: no-store`, successful health contract and fail-closed redirect errors (2/2 PASS).
 - Targeted ESLint, application typecheck and `git diff --check` PASS.
 - Does not close cryptographic HMAC attestation verification, authenticated signaling transport, replay/order/payload limits or private SFU runtime acceptance. Public LIVE remains NO-GO.
+
+### DEG-LIVE-SFU-004 — Bounded SFU health response parsing
+
+- **Status:** IMPLEMENTED / T1 + T2 VERIFIED; runtime SFU acceptance NOT TESTED.
+- Health probe now streams and caps the response at 16 KiB, rejects oversized declared bodies, missing bodies and malformed JSON, and fails closed on response read errors.
+- Regression coverage includes declared and streamed oversize bodies and malformed JSON. Combined live suite: 18/18 PASS; targeted ESLint, app typecheck and diff check PASS.
+- Does not close cryptographic HMAC attestation verification, authenticated signaling transport, replay/order/payload limits or private SFU runtime acceptance. Public LIVE remains NO-GO.
