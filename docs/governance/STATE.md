@@ -3193,3 +3193,12 @@ This is documentation-level verification only. No application source was changed
 
 
 The existing ordered `QUEUE.md` now links the PRP-17 addendum (commit `b4aba3c9670f19e21f4b6bf081610410576efd2b`). PRP-17 is additive and remains OPEN / NOT IMPLEMENTED AS A WHOLE.
+
+
+## Second-pass Twitch × Kick control-document recheck — 2026-12-31
+
+- Re-read the founder's full Twitch × Kick research against the existing blueprint, overlay, PRP-17 addendum, Master Product Specification, Competitor Benchmark and existing queue authority.
+- Added Blueprint §9.1–§9.11 to make previously easy-to-miss sub-capabilities and acceptance checks explicit: discovery and viewer controls; channel editor/player resilience; live preflight/Live Control Room/mobile creator mode; detailed community and automated moderation; points/rewards/polls/predictions/collective milestones/raids; guest/shared-chat/multiview collaboration; complete monetisation and canonical payout lifecycle; recording/VOD/clips/portrait/highlights/recaps/stories; metric provenance/media kit; preference-aware notification operations; and role-denial/failure/recovery testing.
+- Extended the implementation overlay and PRP-17 queue addendum with row-level completeness requirements. Existing DG-TK-01–30, Obi 22-step, 17-screen/82-route, PRP-00–PRP-16 and all established DeGame contracts remain intact.
+- Documentation commits: blueprint `510d4f9b96119fb4ca5972a48e7031b86dfac7e7`; overlay `6e21d6a154d69ecddc3d32d98431cfd23445391a`; PRP-17 addendum `0aba4854142b4fb273da5961a89a2e9d2c2f1efe`.
+- **Status remains DOCUMENTATION ONLY.** No application source, schema, migration, provider, secrets, payment, deployment or runtime was changed or certified. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE. Do not infer any capability is implemented from this reconciliation.
