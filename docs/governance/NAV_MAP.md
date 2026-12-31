@@ -1281,3 +1281,8 @@ Target topology only. Populate actual paths, routes, tables, APIs, providers and
 - POST actions: `list_creator_accounts` and `list_studio_applications`; request schemas are strict and bounded to 250 records. Function verifies JWT, resolves the user, checks current `user_roles` for `super_admin` or `platform_admin`, then uses service_role server-side. Responses are allowlisted; CAC storage paths and full payout/tax identifiers are not returned. Studio CAC files are temporary signed URLs (300 seconds).
 - Creator Management and Studio Applications retain existing server-authorized action RPCs. Payouts now uses `review_studio_account` rather than a direct table status update. Godmode's tier list uses the same creator summary.
 - Database objects/schema/ACL/RLS were not modified. Runtime function v1 deployed with `verify_jwt=true`; unauthenticated probe returned 401. Authenticated role-positive/negative E2E remains pending test identity availability.
+
+
+## Admin control plane registry checkpoint — 2026-12-31
+
+Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather than a separately maintained sidebar list. Registry currently covers 35 route definitions and 23 navigation entries across Overview, Live & Content, Creators & People, Commerce & Revenue, Platform, Customer Support, Settings and Links. Support Inbox is represented as an authenticated route with an active-support-agent permission check. Mobile navigation uses the AdminLayout Sheet drawer and closes on navigation. This is T1 implementation evidence only; real action permissions, data outcomes and device runtime acceptance remain open under PRP-03.
