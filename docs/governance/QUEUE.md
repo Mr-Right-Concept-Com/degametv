@@ -789,3 +789,27 @@ Source foundation: COMMITTED. Remaining: verify live registry/capability migrati
 - Security scope: service token required; capability-to-key-prefix mapping enforced; actor UUID required; live-only secrets; 64 KiB maximum save payload; Vault encryption/versioning and redacted audit events reused. Invalid scope/actor/key requests fail closed.
 - VERIFIED: worker and Central Vault suites 18/18; targeted ESLint; Deno check; root typecheck; production build exit 0; diff check; clean worktree at bce87c463e1ff73d7550b8cbcf8b3418a7f65bee.
 - OPEN: integrate the new helpers into live-destination-oauth and move PKCE verifier, creator OAuth access/refresh tokens, relay credentials, and session-target ingest/stream-key bundles to Central Vault. Replace secret-bearing RPC calls with metadata-only PostgreSQL operations and a reviewed new migration. No migration or production deployment without explicit approval.
+
+
+## Production Readiness Programme queue — 2026-12-31
+
+Canonical scope and acceptance: [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md). Preserve the existing Obi vertical journey queue and all earlier items; this is a platform-wide overlay, not a replacement. Add/maintain actionable queue items with stable IDs and dependencies for:
+
+| ID | Slice | Priority | Initial status | Dependency / exit evidence |
+|---|---|---:|---|---|
+| PRP-00 | Revalidate baseline, main SHA, live services, CI and safety gates | P0 | OPEN | Exact current evidence and confirmed/stale finding labels |
+| PRP-01 | Vault/API runtime, transport, schema and self-test E2E | P0 | OPEN | Authenticated save/resolve/rotate/rollback/retire, denial and secret redaction |
+| PRP-02 | Creator Management permissions and identity/RBAC | P0 | OPEN | Least privilege, RLS/tenant isolation, real creator actions and audit |
+| PRP-03 | Admin route/permission registry and operational control plane | P0 | OPEN | Every visible route/action has real server outcome and device acceptance |
+| PRP-04 | Public/auth/account and recovery journeys | P0 | OPEN | Real E2E, Zod client/server validation and session tests |
+| PRP-05 | Universal asset uploader/library and secure optional URL ingestion | P0 | OPEN | Real upload/import/storage/render/playback/rights/retry proof |
+| PRP-06 | Global responsive and accessibility remediation | P0 | OPEN | All route classes at 320–1920px test widths; no critical overflow |
+| PRP-07 | Viewer/public journeys | P1 | OPEN | Real discovery, entitlement, watch, follow and account proof |
+| PRP-08 | Creator/Page/org/Studio journeys | P1 | OPEN | Application→approval→capability→Page→Studio→publish E2E |
+| PRP-09 | Admin operational domains | P1 | OPEN | All admin domains operate real workflows with audit and authorization |
+| PRP-10 | Zod coverage, field minimization, copy and accessibility | P1 | OPEN | All production forms schema-validated server/client; copy audit |
+| PRP-11 | Live/ticketing/commerce/provider certification | P1 | OPEN | Existing canonical lifecycle and safety-gated E2E certification |
+| PRP-12 | PWA, Android, iOS and desktop parity | P1 | OPEN | Exact device/build matrix and safe update lifecycle |
+| PRP-13 | Independent full regression/security/performance/release certification | Gate | BLOCKED | All P0/P1 closed, exact SHA and Cloudflare version evidence, explicit GO |
+
+Do not mark a slice DONE on documentation, UI presence, mock tests or build success alone. Record affected files/routes/contracts, dependencies, real test identities, commands, exact SHA, runtime/device evidence, skipped checks and residual risks. Execute PRP-00, then PRP-01 and PRP-02 before dependent control-plane work.
