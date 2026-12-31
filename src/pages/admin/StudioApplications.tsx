@@ -21,7 +21,6 @@ interface StudioApplication {
   base_currency: string | null;
   bank_name: string | null;
 
-  cac_doc_path: string | null;
   rights_declared: boolean;
   seats: number;
   status: string;
@@ -29,6 +28,7 @@ interface StudioApplication {
   review_notes: string | null;
   applicant_name?: string | null;
   applicant_email?: string | null;
+  cac_document_available: boolean;
   cac_document_url?: string | null;
 }
 
@@ -41,29 +41,16 @@ export default function StudioApplications() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase.from('studio_accounts')
-      .select('id,user_id,tier,company_name,cac_number,tax_identifier_suffix,payout_bank_suffix,payout_account_name,base_currency,bank_name,cac_doc_path,rights_declared,seats,status,created_at,review_notes')
-      .order('created_at', { ascending: false });
+    const { data, error } = await supabase.functions.invoke('admin-studio-management', {
+      body: { action: 'list_studio_applications', limit: 250 },
+    });
     if (error) {
-      toast.error('Studio applications could not be loaded.');
+      toast.error('Studio applications could not be loaded. Check administrator access and retry.');
       setRows([]);
       setLoading(false);
       return;
     }
-    const accounts = (data ?? []) as StudioApplication[];
-    const ids = [...new Set(accounts.map(row => row.user_id))];
-    const { data: profiles } = ids.length
-      ? await supabase.from('profiles').select('user_id,full_name,email').in('user_id', ids)
-      : { data: [] };
-    const people = new Map((profiles ?? []).map(profile => [profile.user_id, profile]));
-    const hydrated = await Promise.all(accounts.map(async row => {
-      const person = people.get(row.user_id);
-      const signed = row.cac_doc_path
-        ? await supabase.storage.from('kyb-docs').createSignedUrl(row.cac_doc_path, 300)
-        : null;
-      return { ...row, applicant_name: person?.full_name ?? null, applicant_email: person?.email ?? null, cac_document_url: signed?.data?.signedUrl ?? null };
-    }));
-    setRows(hydrated);
+    setRows((data?.applications ?? []) as StudioApplication[]);
     setLoading(false);
   }, []);
 
@@ -131,16 +118,16 @@ export default function StudioApplications() {
                   <div><span className="text-muted-foreground">Team seats:</span> {row.seats}</div>
                   <div><span className="text-muted-foreground">Rights declared:</span> {row.rights_declared ? 'Yes' : 'No'}</div>
                 </div>
-                {row.cac_doc_path && (row.cac_document_url
+                {row.cac_document_url
                   ? <a className="inline-flex items-center gap-2 text-sm text-primary underline" href={row.cac_document_url} target="_blank" rel="noopener noreferrer"><FileText className="h-4 w-4" />View private CAC certificate</a>
-                  : <p className="text-xs text-destructive">Private CAC evidence could not be opened.</p>)}
+                  : row.cac_number ? <p className="text-xs text-destructive">Private CAC evidence could not be opened.</p> : null}
                 {row.review_notes && <p className="text-xs text-muted-foreground">Previous review: {row.review_notes}</p>}
                 {row.status !== 'approved' && (
                   <div className="space-y-2 border-t pt-4">
                     <Label htmlFor={'reason-' + row.id}>Review reason (required)</Label>
                     <Textarea id={'reason-' + row.id} value={notes[row.id] ?? ''} onChange={event => setNotes(current => ({ ...current, [row.id]: event.target.value }))} rows={2} placeholder="Record the basis for approval or rejection." />
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" onClick={() => void review(row, 'approved')} disabled={working === row.id || row.status === 'approved' || (row.tier === 'business' && (!row.cac_doc_path || !row.rights_declared))}>
+                      <Button size="sm" onClick={() => void review(row, 'approved')} disabled={working === row.id || row.status === 'approved' || (row.tier === 'business' && (!row.cac_document_available || !row.rights_declared))}>
                         {working === row.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}Approve studio
                       </Button>
                       <Button size="sm" variant="destructive" onClick={() => void review(row, 'rejected')} disabled={working === row.id}>Reject</Button>
