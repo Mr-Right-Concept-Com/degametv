@@ -3174,3 +3174,12 @@ The provider-control configure path now saves supplied credentials/webhook secre
 - Admin becomes a first-party WordPress-class CMS/control plane targeting ≥90% of routine content/configuration management without code edits/rebuilds, with stable UUID resource identity, full safe CRUD lifecycle, revision/publish/rollback, provider/configuration management and governed God Mode (PRP-16; DEG-PRP-16A–C).
 - Scope only: no source implementation, production DB change, provider activation or deployment is implied. Revalidate current main and runtime before implementation.
 - God Mode is never an authorization bypass: require server-side RBAC/ABAC, tenant/object scope, step-up auth, time-bound elevation, immutable audit, reason capture, dual approval for high-risk actions and rollback.
+
+
+## Documentation reconciliation update — Twitch × Kick (2026-12-31)
+
+- Added [Twitch × Kick Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md), [Implementation Control Overlay](./TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md) and [PRP-17 Queue Addendum](./PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md).
+- PRP-17A–17K now define capability inventory, viewer/discovery, creator/Studio, live control and same-session access conversion, community/moderation, collaboration/multiview, monetisation/finance, VOD/clips, analytics, notifications/Admin/client parity and integrated certification.
+- The blueprint adds 30 DG-TK end-to-end certification journeys. These compose with, and do not replace, Obi's 22-step journey, the existing 17-screen audit and 82-route inventory.
+- **Status:** DOCUMENTATION RECONCILED; PRODUCT IMPLEMENTATION NOT VERIFIED. No source feature implementation, database migration, provider activation, payment/payout operation, deployment or runtime certification was performed by this documentation update.
+- Existing current-state release verdict and blockers above remain authoritative. Do not mark PRP-17 capabilities REAL/VERIFIED based on these documents.
