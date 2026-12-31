@@ -3895,3 +3895,12 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Verification at source HEAD 339df2874807ef9bace4b903174996c5250337aa: Admin registry suite 17/17 PASS; targeted ESLint PASS; npm run typecheck PASS; CI=true npm run build EXIT 0; git diff --check PASS.
 - T3/PG NOT APPLICABLE; no DB contract changed. T5 authenticated Admin browser/device, screen-reader and action authorization E2E NOT TESTED. Four legacy route modules remain. PRP-03 remains IN_PROGRESS.
 - CI run 53041405337 previously failed during Nitro prerender after Wrangler preview reported ready. Local CI=true build passes; root cause of the GitHub-only failure remains unconfirmed pending rerun.
+
+
+### TanStack prerender preview-port CI recheck — 2026-12-31
+
+- GitHub Actions 53044258588 — exact main source c9b9744d3c6b9bc53301508681de02cdb238bf0e — FAILED at Vite prerender preview startup.
+- Failure detail: GetPortError; timeout waiting for ephemeral port 37401 after 20 retries at 500 ms. Setup, route generation, import inventory, lockfile check and npm ci passed.
+- Run 53044253616 (push-triggered) was cancelled by concurrency when the manual run started.
+- Local CI=true npm run build on the same source completed with exit 0 and prerendered one route. This does not satisfy GitHub CI.
+- Root socket/bind cause remains unconfirmed. Next action: deterministic preview host/port configuration plus regression and exact-main rerun. CI gate remains open.
