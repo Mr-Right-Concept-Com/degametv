@@ -3213,3 +3213,11 @@ The existing ordered `QUEUE.md` now links the PRP-17 addendum (commit `b4aba3c96
 - Resolved FRC-01–FRC-07: merged legacy DG-LIVE-EXT traceability into single PRP-17A–N programme; assigned external OAuth/API/EventSub/relay to 17L; public marketing/help/Creator Academy to 17M; cross-cutting privacy/accessibility/localisation/age-content assurance/rights/safety/reliability/legal controls to 17N; clarified Page terminology and canonical integration-contract precedence.
 - No source code, schema, migration, provider binding, secret, payment, production data, runtime or deployment was changed or certified. NAV_MAP remains unchanged because no topology was verified.
 - **PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.** Next action is PRP-17A row-level capability-to-source evidence mapping; do not infer implementation from documentation or screens.
+
+## 2026-12-31 — ADR-028 deployment portability decision recorded
+
+- Accepted and registered ADR-028: deployment is a DeGame-owned, provider-neutral, typed and centrally configured capability. Cloudflare is the current temporary deployment adapter/target only; it must remain swappable, replaceable and removable without scattered vendor coupling.
+- API-first execution is mandatory where authorized APIs can safely complete the task. Resume the existing Vercel sandbox associated with ogbuefiigotuk@gmail.com only when checkout/local toolchain/browser/device/isolated execution is genuinely required. Vercel is development/testing only, never production deployment.
+- Governance commits: ADR document `de7754277a41106ad7f4a009eb9afe56f4e89577`; ADR register `106902552aae397bb7a2495ca02354e546793c69`; Control Index `2d00c2932deb07f81b8c96fbb1e1bbfd6de9170a`; Master Prompt `e649f038cbc85df6ea4e78aba02b54374827848`.
+- Added DEG-DEP-001 to QUEUE as TODO. This is a future implementation task; no deployment adapter/source implementation, test, database change, provider activation or deployment occurred in this documentation pass.
+- Vercel sandbox was not resumed because this documentation work was safely completed through direct GitHub API access; no checkout or local runtime was required.
