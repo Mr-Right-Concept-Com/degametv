@@ -27,6 +27,7 @@ Media node:
 - DEGAME_MEDIA_HOST and DEGAME_MEDIA_PORT — bind configuration.
 - DEGAME_SIGNALING_RATE_LIMIT_CAPACITY — per-connection signaling token-bucket burst capacity (default 60; valid range 1–10000).
 - DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND — per-connection token refill rate (default 12 messages/second; valid range greater than 0 and at most 1000).
+- DEGAME_SIGNALING_MAX_PENDING_MESSAGES — maximum queued inbound messages per authenticated socket (default 128; valid range 1–10000).
 
 The signaling limiter is local to each authenticated connection. It protects the node from abusive bursts and is not a substitute for distributed/IP-level admission control or shared replay protection across multiple media nodes.
 
