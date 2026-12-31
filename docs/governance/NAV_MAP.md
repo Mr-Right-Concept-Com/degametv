@@ -1353,3 +1353,4 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - DEG-LIVE-TOKEN-002 EdDSA grant signing contract: `src/server/live/native-signaling-token-adapter.test.ts`; evidence and limitations in `docs/governance/STATE.md`, `QUEUE.md`, and `LEDGER.md`.
 - DEG-LIVE-SFU-TOKEN-001 native SFU grant claim validation: `services/degame-native-media/src/tokens.ts`, `services/degame-native-media/tests/native-media.test.ts`; evidence and limitations in governance STATE/QUEUE/LEDGER.
 - DEG-LIVE-JOIN-ROLLBACK-001 participant join compensation: `services/degame-native-media/src/room-manager.ts`, regression in `services/degame-native-media/tests/native-media.test.ts`; evidence and limitations in governance STATE/QUEUE/LEDGER.
+- DEG-LIVE-SOCKET-JOIN-ORDER-001 WebSocket join ordering: `services/degame-native-media/src/server.ts`; state, queue and verification evidence indexed in governance records.
