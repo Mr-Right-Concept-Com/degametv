@@ -13,7 +13,7 @@ import { invalidateCreatorAdminQueries } from '@/services/realtimeUpdateService'
 import { toast } from 'sonner';
 import { CheckCircle2, RefreshCw, Search, ShieldCheck, Users, Video, Loader2, Star, Ban, RotateCcw } from 'lucide-react';
 
-type StudioAccount = Tables<'studio_accounts'> & { instant_live_enabled?: boolean };
+type StudioAccount = Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'verification_status' | 'entity_type' | 'company_name' | 'rights_declared' | 'created_at'> & { instant_live_enabled: boolean; business_evidence_complete: boolean };
 type CreatorContent = Pick<Tables<'content'>, 'id' | 'creator_id' | 'title' | 'status' | 'lifecycle_state' | 'is_featured' | 'created_at'>;
 type ProfileSummary = Pick<Tables<'profiles'>, 'user_id' | 'full_name' | 'display_name' | 'email'>;
 type RpcResult = { error: { message: string } | null; data: unknown };
@@ -33,9 +33,7 @@ function displayTier(value: string) {
   return TIERS.find((tier) => tier.toLowerCase() === normalized) ?? value;
 }
 function hasBusinessEvidence(account: StudioAccount) {
-  return account.verification_status === 'APPROVED'
-    && account.rights_declared === true
-    && Boolean(account.cac_doc_path);
+  return account.business_evidence_complete;
 }
 
 export default function CreatorManagement() {
@@ -53,20 +51,15 @@ export default function CreatorManagement() {
   const refresh = useCallback(async () => {
     setLoading(true);
     const [accountResult, contentResult] = await Promise.all([
-      supabase.from('studio_accounts').select('*').order('created_at', { ascending: false }).limit(250),
+      supabase.functions.invoke('admin-studio-management', { body: { action: 'list_creator_accounts', limit: 250 } }),
       supabase.from('content').select('id,creator_id,title,status,lifecycle_state,is_featured,created_at').order('created_at', { ascending: false }).limit(150),
     ]);
-    if (accountResult.error) toast.error(`Could not load creator accounts: ${accountResult.error.message}`);
+    if (accountResult.error) toast.error('Could not load creator accounts. Check administrator access and retry.');
     if (contentResult.error) toast.error(`Could not load creator content: ${contentResult.error.message}`);
-    const nextAccounts = (accountResult.data ?? []) as StudioAccount[];
+    const nextAccounts = (accountResult.data?.accounts ?? []) as StudioAccount[];
     setAccounts(nextAccounts);
+    setProfiles((accountResult.data?.profiles ?? []) as ProfileSummary[]);
     setContent((contentResult.data ?? []) as CreatorContent[]);
-    const userIds = [...new Set(nextAccounts.map((row) => row.user_id))];
-    if (userIds.length) {
-      const profileResult = await supabase.from('profiles').select('user_id,full_name,display_name,email').in('user_id', userIds);
-      if (profileResult.error) toast.error(`Could not load creator profiles: ${profileResult.error.message}`);
-      setProfiles((profileResult.data ?? []) as ProfileSummary[]);
-    } else setProfiles([]);
     setLoading(false);
   }, []);
 
