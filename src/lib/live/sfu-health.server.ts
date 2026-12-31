@@ -18,7 +18,7 @@ export async function verifyConfiguredSfuHealth(fetcher: typeof fetch = fetch) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3000);
   try {
-    const response = await fetcher(new URL("/healthz", url.origin), { method: "GET", headers: { Authorization: "Bearer " + token }, signal: controller.signal });
+    const response = await fetcher(new URL("/healthz", url.origin), { method: "GET", headers: { Authorization: "Bearer " + token }, redirect: "error", cache: "no-store", signal: controller.signal });
     if (!response.ok) return { verified: false as const, reason: "SFU health endpoint is not healthy." };
     const parsed = Health.safeParse(await response.json());
     if (!parsed.success) return { verified: false as const, reason: "SFU health response is not ready." };
