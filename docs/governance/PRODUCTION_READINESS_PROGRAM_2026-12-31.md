@@ -246,3 +246,12 @@ Build on the central Admin route/permission registry and canonical DeGame servic
 
 ### Shared acceptance for PRP-14–16
 Inspect existing code/schema/API dependencies before adding systems; reuse canonical domains; use versioned typed contracts; keep vendors configurable/removable; use isolated test fixtures only in tests; update queue/state/ledger/navigation; pass exact-commit T1 and real T2. No production DDL or deployment is implied by this scope update.
+
+### PRP-16 additional acceptance detail — measurable 90% operating coverage
+The Admin CMS must cover site/page composition, content and media, menus/navigation, taxonomy, SEO/metadata, campaigns/announcements, scheduled publishing, form builder, workflow/approval queues, notification templates, feature/module registry, design tokens, runtime settings, provider capability bindings, domain configuration, support/moderation queues, operational dashboards, UUID search, bulk actions, import/export, dependency-aware archive/restore/delete and audit/revision history.
+
+Create an Admin Operations Catalogue covering every routine task family and publish a measured coverage result. At least 90% of the inventoried routine tasks must be completed end-to-end inside Admin without source edits, rebuilds or manual database changes. Classify the remainder explicitly as approval-gated, engineering-only, legally restricted or unsupported. Do not game the denominator.
+
+Module/extension management must be manifest-based, versioned, dependency-aware, permission-scoped and restricted to signed/approved code. Admin may configure and operate modules; it must not execute arbitrary code or provide an unscoped SQL console. Every action calls the owning domain service and preserves canonical identity, finance, entitlement, media, live and security invariants.
+
+Test the full lifecycle: create → draft → preview → review/approve → publish/schedule → observe public/runtime effect → revise → rollback → archive/restore; plus resource create/edit/rename/clone/export/import and dependency-aware deletion. Verify role/tenant denial, step-up, dual approval, audit completeness and failure recovery.
