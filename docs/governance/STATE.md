@@ -3484,3 +3484,12 @@ No production database or customer data changed. No migration was applied. No pr
 - **PRP-03 remains IN PROGRESS.** 15 other Admin route modules still have the older loading fallback. Route-to-data/action/server-permission mapping, page-level operational workflows, authorized Admin positive/negative browser journeys and mobile/device acceptance remain open. Do not claim PRP-03 complete.
 - No production DB, customer data, provider, credential, secret, payment, payout, DNS, deployment or runtime mutation. Public LIVE remains NO-GO.
 - **Next eligible source work:** continue PRP-03 route-to-data/action/server-permission mapping and improve the next operational Admin workflow with explicit data/error/retry contracts. Do not treat static route/loading checks as runtime authorization evidence.
+
+
+### CI follow-up — 2026-12-31
+
+- GitHub Actions run 53041405337 (TanStack dependency preflight) was triggered by the governance push at main SHA 616b4d2ede53ac87da6c6b640f9ddfd252ab5c97.
+- The workflow passed route-tree generation, React Router import inventory and lockfile validation, then failed during the TanStack production-build post-build prerender step: tanstack-start-core:post-build / nitro:preview — "Failed to start the Vite preview server for prerendering."
+- The same source revision completed npm run build successfully in the resumed Vercel sandbox, including Nitro Cloudflare-module output and local prerender of /.
+- Treat this as CI PREVIEW-SERVER FAILURE / ROOT CAUSE NOT YET CONFIRMED, not a clean CI pass and not yet evidence of a source regression. The exact workflow is: https://github.com/Mr-Right-Concept-Com/degametv/actions/runs/53041405337
+- The CI issue remains open for follow-up; no production deployment or runtime change was attempted.
