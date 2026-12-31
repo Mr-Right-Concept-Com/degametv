@@ -33,7 +33,7 @@ Every capability below must be mapped to existing routes, components, API contra
 
 Acceptance: a new visitor reaches a relevant playable public stream quickly; a returning viewer resumes their followed/upcoming/recent content; hidden content is not re-recommended; all shelves represent real persisted or provider-confirmed data, including honest empty/error states.
 
-### 3.2 Public creator channel / Page
+### 3.2 Public creator Page
 One canonical creator Page is the creator's public entertainment destination. Reuse existing Page ownership, handle, follow, catalogue and permission contracts.
 - Identity: avatar, banner/offline artwork, display name, handle, bio/about, creator category, language, social links, verification/trust state and live/offline/scheduled status.
 - Primary actions: follow, membership/subscribe, gift membership, support/tip, share, notifications and report.
@@ -164,15 +164,15 @@ Acceptance: real Admin action changes canonical service state, appears in audit,
 Map each item to an existing route before creating one. Preserve established five destinations (Home, Messages/Inbox, Create, Discover, You), the shared shell, Creator Studio, Pages and Admin.
 1. Home/discovery landing.
 2. Browse/category and search results.
-3. Live discovery and recommended channels.
-4. Following and followed-channel live/upcoming list.
-5. Channel home/live/videos/clips/events/schedule/community/about.
+3. Live discovery and recommended Pages.
+4. Following and followed-Page live/upcoming list.
+5. Page home/live/videos/clips/events/schedule/community/about.
 6. Live player + chat (desktop/tablet/mobile layouts).
 7. Clip capture/editor/share.
 8. VOD/replay player and library.
 9. Viewer profile, history, saved content and preferences.
 10. Creator onboarding/application/status.
-11. Creator channel editor and media library.
+11. Creator Page editor and media library.
 12. Creator dashboard/overview.
 13. Live Control Room/pre-live readiness.
 14. Live Control Room/in-session monitoring and quick actions.
@@ -205,7 +205,7 @@ Each journey must include success, denial, invalid input, timeout, retry, duplic
 - DG-TK-10 Viewer earns/redeems points; reward inventory/eligibility and ledger of non-cash points reconcile.
 - DG-TK-11 Creator runs poll/prediction/community milestone; settlement is deterministic and non-cash.
 - DG-TK-12 Creator invites guest/collaborator; consent, join, removal, disconnect/reconnect and permissions work.
-- DG-TK-13 Creator raids/hands off audience to another channel; destination and abuse policy enforced.
+- DG-TK-13 Creator raids/hands off audience to another creator Page; destination and abuse policy enforced.
 - DG-TK-14 Creator creates/schedules broadcast/event; countdown and reminder operate for any scheduled item under existing DeGame rule.
 - DG-TK-15 Event organiser invites multiple creators; participant controls, announcements and multiview work on supported clients.
 - DG-TK-16 Viewer purchases membership/subscription; payment confirmation, benefit and renewal/cancel/reversal work.
@@ -251,9 +251,9 @@ A capability is complete only when its actual user journey is implemented across
 
 This section is a second-pass reconciliation against the founder's complete Twitch × Kick research submission. It is intentionally additive to Sections 1–8. The capability contract below is mandatory even where a feature is currently absent from the first-pass summary or is only partially represented in an existing DeGame domain. PRP-17A must map every row to the canonical implementation owner and assign REAL / PARTIAL / BLOCKED / NOT-CERTIFIED / VERIFIED; no row is implicitly complete.
 
-### 9.1 Viewer discovery, channel and watch experience
+### 9.1 Viewer discovery, Page and watch experience
 - Discovery shelves and modes: personalised live recommendations; trending/popular live; category/game/topic browse; language and regional filters; emerging/new creators; followed creators; recommended creators; clips/highlights; upcoming broadcasts, premieres and events; recently active creators; cross-format search over creators, Pages, categories, live sessions, VODs, clips, events and releases.
-- Viewer controls: hide/not-interested, block, mute, report, content preferences, language preferences, watch history, continue watching, favourites/saved content, followed channels, upcoming schedule and notification preferences. Recommendation signals must be explainable at a policy level, privacy-minimised and controllable; hidden/blocked content must be excluded.
+- Viewer controls: hide/not-interested, block, mute, report, content preferences, language preferences, watch history, continue watching, favourites/saved content, followed Pages, upcoming schedule and notification preferences. Recommendation signals must be explainable at a policy level, privacy-minimised and controllable; hidden/blocked content must be excluded.
 - Channel/Page: creator identity, avatar, banner/offline artwork, live/offline state, player, chat, title/category/tags/language/content labels, viewer information, follow, membership/subscribe, support/gift/tip, About/bio, panels, social links, schedule, trailer/featured content, VODs, clips, highlights, stories/updates, events, community, memberships and creator offerings/store. Support creator-managed section ordering, drag/drop, preview, responsive rendering and safe publish/revert using the existing Page/CMS/Media Library systems.
 - Player: adaptive quality where supported, quality selection, captions where available, playback error/retry/reconnect, low-bandwidth behavior, theatre/fullscreen, picture-in-picture where supported, chat visibility/collapse, playback access-state changes, age/content gates, replay availability and clear entitlement denial. Do not claim a feature on a client that cannot support it.
 
@@ -326,3 +326,16 @@ The original DG-TK-01–30 list remains intact. Add the following checks to thei
 - Negative tests for every role boundary, entitlement transition, provider failure and financial state listed in 9.9.
 
 These additions expand acceptance depth; PRP-17K cannot close until every applicable check is proven alongside the original 30 DG-TK journeys, Obi 22-step journey, 17-screen audit and 82-route inventory.
+
+
+## 10. Final cross-document completeness closure — 2026-12-31
+
+The final audit is controlled by [Twitch × Kick Final Completeness Recheck](../governance/TWITCH_KICK_FINAL_RECHECK_2026-12-31.md). Its findings FRC-01–FRC-07 are binding additions to this blueprint and Sections 1–9 remain intact.
+
+- PRP-17 is the single integrated execution programme. Legacy DG-LIVE-EXT-01–11 remain cumulative traceability and acceptance IDs, mapped to PRP-17A–N; do not execute them as a duplicate programme.
+- PRP-17L owns optional Kick/Twitch OAuth/API/event/webhook/EventSub/token lifecycle and outbound relay/simulcast. PRP-17M owns public marketing/help/creator education. PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, safety, anti-fraud, legal/commercial, reliability, observability, capacity and incident/recovery assurance.
+- The 2026-12-25 [Kick/Twitch Capability Reconciliation](./KICK_TWITCH_CAPABILITY_RECONCILIATION.md) remains binding for external API/security specifics. PRP-17L maps it into execution; it does not replace it.
+- DeGame's public destination is a **Page**. Use Page in product UI, routes, onboarding, navigation, marketing and DeGame requirements. “Channel” is reserved for competitor descriptions or legacy technical identifiers; do not create a second Channel model.
+- No route or screen is required merely because it appears in this inventory. Map each requirement to the canonical implementation owner first. No screen, mock, adapter declaration, build or documentation entry proves implementation.
+- DG-TK-01–30, §9.11 supplemental checks, Obi 22-step, 17-screen/82-route, PRP-00–PRP-16, accepted ADRs and ADR-017 T1–T5 + PostgreSQL remain cumulative and unchanged.
+- All FRC-01–FRC-07 findings and their open implementation evidence are listed in the final recheck document. PRP-17 remains OPEN until real implementation and exact-commit evidence close each applicable requirement.
