@@ -1365,3 +1365,13 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Local behavior: 64 KiB WebSocket/application frame limit, no compression, 4429 rate/queue close, 4400 invalid-message close, 4401 expired/inactive grant close, and cleanup after disconnect during pending join.
 - Evidence: final native media suite 19/19 PASS; native service typecheck, targeted ESLint and diff check PASS.
 - Boundary: local per-connection only. No distributed rate limiting, shared durable JTI store, cross-node room state, deployed SFU runtime or production LIVE certification is implied.
+
+
+## Admin route resilience and loading topology — 2026-12-31
+
+- Shared Admin shell and recovery: src/components/admin/AdminLayout.tsx.
+- AdminRouteErrorBoundary contains render/lazy-import failures within the page-content region, preserving AdminSidebar/AdminHeader. Its fallback uses role=alert and provides a reload action; diagnostic logging stays client-side and raw error text is not shown.
+- AdminRouteLoading is the shared role=status, aria-live=polite loading presentation for lazy Admin page modules.
+- Core route modules now using AdminRouteLoading: src/routes/admin/index.tsx, analytics.tsx, creators.tsx, filmmaker-applications.tsx, studio-applications.tsx, live.tsx, screenings.tsx, ticketing.tsx, tickets.tsx, users.tsx, payouts.tsx, sales.tsx, promo-codes.tsx, gifts.tsx.
+- Regression coverage: src/lib/admin/adminRouteRegistry.test.ts (16 tests).
+- Remaining Admin route modules still require shared loading fallback adoption and page-level data/action/server-permission mapping. Browser fault injection, authenticated Admin action flows, mobile runtime and assistive-technology acceptance remain NOT TESTED.
