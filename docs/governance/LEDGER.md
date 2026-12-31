@@ -3718,3 +3718,10 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Exact local HEAD at build: `3d27c5ec8d0eceaab24e15ae679f77429e4f9f15`.
 - Command: `npm run build` — exit code 0. Read-back: `dist/server/index.mjs` exists (80 KB).
 - Scope: T1 build evidence for the current Admin shell changes. Browser/mobile T2 and authenticated Admin positive/negative workflows remain NOT TESTED; no runtime deployment or production change.
+
+## 2026-12-31 — Main divergence read-back and sync gate
+
+- GitHub API `branches/main` read-back: `a81ed4dfae786e1f0d237ee92a075520c13a2520`.
+- Local `main` before correction: `513c3f0e5d8da2ddf51fa0411c5ea8500029f928`; common ancestor `e9f42e5939a1075cc63d76f38907ac08e5102f10`; `git rev-list --left-right --count <remote>...<local>` = `18 17`.
+- Diff summary against remote main: 10 files differ across governance, Admin registry/sidebar/tests, Auth and the local Obi tracker. Do not assume local commits are already remote or that local is a safe fast-forward push.
+- Push attempt failed because GitHub CLI has no authenticated host in this resumed sandbox. No force-push, reset, history rewrite or blind cherry-pick was performed. Remote write and PRP-03B integration remain BLOCKED pending deliberate reconciliation and authenticated write access.
