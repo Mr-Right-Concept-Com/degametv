@@ -266,3 +266,22 @@ test("final Admin route modules use the shared accessible loading fallback", () 
     assert.match(source, /<Suspense fallback=\{<AdminRouteLoading \/>\}>/, `${routeFile} must use the shared loading fallback`);
   }
 });
+
+test("registered Admin page routes resolve their concrete page component imports", () => {
+  const unresolved = ADMIN_ROUTE_REGISTRY.flatMap((route) => {
+    const source = readFileSync(resolve(repositoryRoot, route.routeFile), "utf8");
+    const pageImports = [...source.matchAll(/import\(\s*["'](@\/pages\/[^"']+)["']\s*\)/g)].map((match) => match[1]);
+    if (route.lifecycle === "redirect" || route.guard === "public_redirect" || /<Navigate\b/.test(source)) return [];
+    if (route.routeFile.endsWith("/route.tsx") || route.routeFile.endsWith("/index.tsx") && pageImports.length === 0) return [];
+    if (pageImports.length === 0) {
+      return [`${route.id}: route module does not expose a concrete page import/component (${route.routeFile})`];
+    }
+    for (const pageImport of pageImports) {
+      const base = resolve(repositoryRoot, `src/${pageImport.slice(2)}.tsx`);
+      const index = resolve(repositoryRoot, `src/${pageImport.slice(2)}/index.tsx`);
+      if (!existsSync(base) && !existsSync(index)) return [`${route.id}: unresolved page import ${pageImport}`];
+    }
+    return [];
+  });
+  assert.deepEqual(unresolved, [], unresolved.join("\n"));
+});
