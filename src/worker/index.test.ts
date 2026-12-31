@@ -33,4 +33,276 @@ function accessWith(row: { database_role: string; user_id: string | null }): Dat
       };
       return operation(transaction, identity());
     },
-    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>¶»§q«^
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      const transaction: PgTransaction = {
+        async query<Row>() { return { rows: [row as Row], rowCount: 1 }; },
+      };
+      return operation(transaction);
+    },
+  };
+}
+
+const vaultEnv: DeGameWorkerEnv = {
+  ...env,
+  DEGAME_RUNTIME: "test",
+  SECRET_STORE_ADAPTER: "memory",
+  CENTRAL_VAULT_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+};
+
+function vaultAccess(role: string): DataAccessPort {
+  return {
+    async withUserTransaction<T>(_token: string, operation: (transaction: PgTransaction, identity: VerifiedSupabaseIdentity) => Promise<T>): Promise<T> {
+      const transaction: PgTransaction = {
+        async query<Row>() { const rows = role === "super_admin" ? [{ role } as Row] : []; return { rows, rowCount: rows.length }; },
+      };
+      return operation(transaction, identity());
+    },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      const transaction: PgTransaction = { async query<Row>() { return { rows: [] as Row[], rowCount: 0 }; } };
+      return operation(transaction);
+    },
+  };
+}
+
+function vaultRequest(action: string, authorization?: string): Request {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (authorization) headers.authorization = authorization;
+  return new Request("https://worker.example/api/admin/providers/vault", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      action,
+      capability: "vault_test",
+      providerKey: "provider_test",
+      secretKind: "test",
+      secret: "rotated-secret-value",
+    }),
+  });
+}
+
+test("health endpoint reports configuration only and never exposes connection details", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const response = await worker.fetch(new Request("https://worker.example/healthz"), env);
+  const body = await response.json() as Record<string, unknown>;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.databaseConfigured, true);
+  assert.equal(body.publicLive, "NO-GO");
+  assert.equal("connectionString" in body, false);
+});
+
+test("database diagnostic is disabled unless explicitly enabled", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer token" } }),
+    { ...env, DEGAME_DB_DIAGNOSTICS_ENABLED: "false" },
+  );
+  assert.equal(response.status, 404);
+});
+
+test("database diagnostic requires a bearer token", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const response = await worker.fetch(new Request("https://worker.example/internal/db-check"), env);
+  assert.equal(response.status, 401);
+});
+
+test("database diagnostic confirms authenticated role and auth.uid without returning user data", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer valid-token" } }),
+    env,
+  );
+  const body = await response.json() as Record<string, unknown>;
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(body, {
+    ok: true,
+    databaseRole: "authenticated",
+    authenticatedIdentityBound: true,
+  });
+});
+
+test("database diagnostic fails closed if the effective role or auth.uid is wrong", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "degame_hyperdrive_app", user_id: null }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer valid-token" } }),
+    env,
+  );
+  assert.equal(response.status, 503);
+});
+
+test("database diagnostic rejects an auth.uid() that does not match the verified token subject", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "different-user" }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/internal/db-check", { headers: { authorization: "Bearer valid-token" } }),
+    env,
+  );
+  assert.equal(response.status, 503);
+});
+
+test("Slice A profile endpoints require a verified bearer token and do not call the database unauthenticated", async () => {
+  let called = false;
+  const worker = createDeGameWorker(() => { called = true; return accessWith({ database_role: "authenticated", user_id: "user-123" }); });
+  const response = await worker.fetch(new Request("https://worker.example/api/me/profile"), env);
+  assert.equal(response.status, 401);
+  assert.equal(called, false);
+});
+
+test("Slice A public event discovery uses the anon transaction and projects no playback manifest", async () => {
+  const statements: string[] = [];
+  const access: DataAccessPort = {
+    async withUserTransaction<T>(): Promise<T> { throw new Error("public event discovery must not require auth"); },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      const tx: PgTransaction = { async query<Row>(sql: string) { statements.push(sql); return { rows: [] as Row[], rowCount: 0 }; } };
+      return operation(tx);
+    },
+  };
+  const worker = createDeGameWorker(() => access);
+  const response = await worker.fetch(new Request("https://worker.example/api/discovery/events"), env);
+  assert.equal(response.status, 200);
+  assert.match(statements[0], /select id,legacy_screening_id/);
+  assert.doesNotMatch(statements[0], /playback_manifest/);
+});
+
+test("Slice A profile updates are allowlisted and never write KYC or role fields", async () => {
+  let statement = "";
+  let values: readonly unknown[] = [];
+  const access: DataAccessPort = {
+    async withUserTransaction<T>(_token: string, operation: (transaction: PgTransaction, identity: VerifiedSupabaseIdentity) => Promise<T>): Promise<T> {
+      const tx: PgTransaction = { async query<Row>(sql: string, params: readonly unknown[] = []) { statement = sql; values = params; return { rows: [] as Row[], rowCount: 0 }; } };
+      return operation(tx, identity());
+    },
+    async withPublicTransaction<T>(): Promise<T> { throw new Error("profile update must remain authenticated"); },
+  };
+  const worker = createDeGameWorker(() => access);
+  const response = await worker.fetch(new Request("https://worker.example/api/me/profile", {
+    method: "PATCH", headers: { authorization: "Bearer verified-token", "content-type": "application/json" },
+    body: JSON.stringify({ display_name: "Right", kyc_status: "verified", user_id: "attacker" }),
+  }), env);
+  assert.equal(response.status, 200);
+  assert.match(statement, /"display_name" = \$1/);
+  assert.doesNotMatch(statement, /kyc_status|set[^]*?"user_id"/);
+  assert.deepEqual(values, ["Right", "user-123"]);
+});
+
+test("domain resolution is a public RLS-bound read and does not require a bearer token", async () => {
+  const domain = { content_id: "content-1", content_slug: "premiere", content_title: "Premiere", content_type: "film", screening_id: null, domain_branding: {} };
+  const worker = createDeGameWorker(() => ({
+    async withUserTransaction<T>(): Promise<T> { throw new Error("public domain resolution must not require auth"); },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      return operation({ async query<Row>() { return { rows: [domain as Row], rowCount: 1 }; } });
+    },
+  }));
+  const response = await worker.fetch(new Request("https://worker.example/api/domains/resolve?hostname=degametv.com"), env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json() as Record<string, unknown>).content_slug, "premiere");
+});
+
+test("public event discovery uses the anon transaction and excludes private playback manifests", async () => {
+  let sql = "";
+  const event = { id: "event-1", title: "Public event", status: "SCHEDULED" };
+  const worker = createDeGameWorker(() => ({
+    async withUserTransaction<T>(): Promise<T> { throw new Error("public event discovery must not require auth"); },
+    async withPublicTransaction<T>(operation: (transaction: PgTransaction) => Promise<T>): Promise<T> {
+      return operation({ async query<Row>(text: string) { sql = text; return { rows: [event as Row], rowCount: 1 }; } });
+    },
+  }));
+  const response = await worker.fetch(new Request("https://worker.example/api/discovery/events"), env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json() as Array<Record<string, unknown>>)[0]?.title, "Public event");
+  assert.match(sql, /from public\.events/);
+  assert.doesNotMatch(sql, /playback_manifest/i);
+});
+
+ 
+test("legacy static service-token Vault actions are rejected", async () => {
+  const worker = createDeGameWorker(() => accessWith({ database_role: "authenticated", user_id: "user-123" }));
+  const vaultEnv: DeGameWorkerEnv = {
+    ...env, DEGAME_RUNTIME: "test", SECRET_STORE_ADAPTER: "memory",
+    CENTRAL_VAULT_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  };
+  for (const action of ["service_save", "service_delete", "diagnostics"]) {
+    const response = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-degame-vault-service-token": "legacy-token" },
+      body: JSON.stringify({ action, capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", secret: "opaque" }),
+    }), vaultEnv);
+    assert.equal(response.status, 401, action);
+  }
+});
+
+test("Control Plane Vault diagnostics rejects unauthenticated and legacy service-token requests", async () => {
+  const worker = createDeGameWorker(() => vaultAccess("super_admin"));
+  const noAuth = await worker.fetch(vaultRequest("diagnostics"), vaultEnv);
+  assert.equal(noAuth.status, 401);
+  const legacy = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "POST", headers: { "content-type": "application/json", "x-degame-vault-service-token": "legacy-token" },
+    body: JSON.stringify({ action: "diagnostics" }),
+  }), vaultEnv);
+  assert.equal(legacy.status, 401);
+});
+
+test("Control Plane Vault denies non-admin and permits super_admin diagnostics", async () => {
+  const nonAdmin = createDeGameWorker(() => vaultAccess("creator"));
+  assert.equal((await nonAdmin.fetch(vaultRequest("diagnostics", "Bearer valid-token"), vaultEnv)).status, 403);
+  const admin = createDeGameWorker(() => vaultAccess("super_admin"));
+  const response = await admin.fetch(vaultRequest("diagnostics", "Bearer valid-token"), vaultEnv);
+  assert.equal(response.status, 200);
+  const body = await response.json() as Record<string, unknown>;
+  assert.equal(body.secretStoreAdapter, "memory");
+});
+
+test("Control Plane Vault rotate is available only to super_admin and writes a new version", async () => {
+  const denied = createDeGameWorker(() => vaultAccess("creator"));
+  assert.equal((await denied.fetch(vaultRequest("rotate", "Bearer valid-token"), vaultEnv)).status, 403);
+  const admin = createDeGameWorker(() => vaultAccess("super_admin"));
+  const response = await admin.fetch(vaultRequest("rotate", "Bearer valid-token"), vaultEnv);
+  assert.equal(response.status, 200);
+  const body = await response.json() as Record<string, unknown>;
+  assert.equal(body.version, 1);
+});
+
+test("Control Plane Vault self_test performs isolated save-resolve-delete round trip", async () => {
+  const worker = createDeGameWorker(() => vaultAccess("super_admin"));
+  const response = await worker.fetch(vaultRequest("self_test", "Bearer valid-token"), vaultEnv);
+  assert.equal(response.status, 200);
+  const body = await response.json() as Record<string, unknown>;
+  assert.equal(body.ok, true);
+  assert.equal(body.roundTrip, true);
+  assert.equal(body.cleanup, "completed");
+});
+
+function encode64(value: Uint8Array) { return btoa(String.fromCharCode(...value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, ""); }
+async function workloadAssertion(secret: string, scope: Record<string, unknown>) {
+  const encoded = encode64(new TextEncoder().encode(JSON.stringify(scope)));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(encoded));
+  return `${encoded}.${encode64(new Uint8Array(signature))}`;
+}
+
+test("Data Plane in-process Vault saves, resolves and revokes creator credentials without admin actor", async () => {
+  const store = createMemorySecretStoreAdapter();
+  const vault = createDataPlaneVault(store, createVaultCrypto("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="));
+  const input = { capability: "live_destination_oauth" as const, providerKey: "connection_1234567890abcdef" };
+  const saved = await vault.saveCreatorCredential({ ...input, secret: "creator-access-token" });
+  assert.equal(saved.version, 1);
+  assert.deepEqual(await vault.resolve({ ...input, secretKind: "live" }), { secret: "creator-access-token", version: 1 });
+  assert.deepEqual(await vault.revokeCreatorCredential(input), { revoked: true });
+  assert.equal(await vault.resolve({ ...input, secretKind: "live" }), null);
+});
+
+test("Data Plane HMAC assertion accepts resolve only and rejects mutation scope and expiry", async () => {
+  const secret = "slice-one-workload-hmac-test-key";
+  const now = 1_900_000_000_000;
+  const base = { aud: "degame-vault-resolve", action: "resolve", capability: "live_destination_oauth", providerKey: "connection_1234567890abcdef", secretKind: "live", iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 45 };
+  const allowed = await workloadAssertion(secret, base);
+  assert.equal((await verifyVaultResolveAssertion(allowed, secret, now)).action, "resolve");
+  const store = createMemorySecretStoreAdapter();
+  const vault = createDataPlaneVault(store, createVaultCrypto("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="));
+  await vault.saveCreatorCredential({ capability: "live_destination_oauth", providerKey: base.providerKey, secret: "assertion-resolved-token" });
+  assert.deepEqual(await resolveWithWorkloadAssertion(vault, allowed, secret, now), { secret: "assertion-resolved-token", version: 1 });
+  const mutation = await workloadAssertion(secret, { ...base, action: "save" });
+  await assert.rejects(() => verifyVaultResolveAssertion(mutation, secret, now), /scope denied/i);
+  const expired = await workloadAssertion(secret, { ...base, exp: Math.floor(now / 1000) - 1 });
+  await assert.rejects(() => verifyVaultResolveAssertion(expired, secret, now), /expired/i);
+});
