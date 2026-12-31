@@ -39,3 +39,8 @@ PRP-17B–J must close all applicable details in §9.1–9.9. PRP-17K must prove
 - ADR-017 T1–T5 + PostgreSQL evidence at exact main SHA and supported-device/runtime proof.
 
 No queue item closes from documentation, a UI screen, a source grep, mocks, build-only evidence or a competitor feature name being present.
+
+
+## Final cross-document reconciliation pointer — 2026-12-31
+
+The final recheck is recorded in `TWITCH_KICK_FINAL_RECHECK_2026-12-31.md`. PRP-17 is the single integrated execution programme; legacy DG-LIVE-EXT-01–11 remain binding traceability/acceptance IDs and map into PRP-17A–N, not a parallel queue. PRP-17L owns optional Kick/Twitch OAuth, API, webhook/EventSub, token lifecycle and outbound relay/simulcast; PRP-17M owns truthful public marketing/help/creator education; PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, reliability, observability, anti-abuse and legal/compliance acceptance. DeGame Page is the sole user-facing term; “channel” is reserved for competitor descriptions or legacy technical identifiers. These additions are cumulative; DG-TK-01–30, Obi, 17-screen/82-route and ADR-017 acceptance remain unchanged. Status remains OPEN / NOT IMPLEMENTED AS A WHOLE.
