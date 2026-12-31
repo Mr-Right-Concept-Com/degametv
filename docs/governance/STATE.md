@@ -3390,3 +3390,10 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Added emergency takedown tests for ordered containment, continuation after independent containment failures, accurate failure reporting, and audit persistence failure.
 - Evidence: combined focused live suite PASS (30/30 across provisioning/takedown, SFU health, readiness and signaling); targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
 - T1 read-back: PASS. T2 focused tests/lint/typecheck: PASS. T3 NOT APPLICABLE (no SQL/schema/RLS/grants/persistence changes). T4 covered deterministic helper contract/failure-path tests only. T5 runtime/device acceptance NOT TESTED. No live SFU or production session was contacted; public LIVE remains NO-GO.
+
+## 2026-12-31 — DEG-LIVE-SIGNAL-002 outbound envelope validation
+
+- `LiveSignalClient.send` now validates locally constructed envelopes through the same parser used for inbound messages before serializing to the socket. Invalid local identifiers, invalid timestamps, non-JSON payloads and payloads above 64 KiB fail closed without socket writes.
+- Added outbound client contract tests for oversized payload rejection, invalid local identity rejection and valid bounded transmission.
+- Evidence: signaling tests 12/12 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- T1/T2 PASS; T3 NOT APPLICABLE (no database contract changed); T4 helper/client contract PASS. T5 runtime transport/E2E NOT TESTED. This does not provide server-side authentication, replay/ordering protection, rate limiting or SFU runtime acceptance. Public LIVE remains NO-GO.
