@@ -78,3 +78,8 @@ Three binding scope expansions are now part of the canonical control set:
 3. **Admin CMS/God Mode:** first-party WordPress-class CMS/control plane targeting ≥90% of routine content/configuration management without code edits/rebuilds; UUID-addressable safe CRUD, preview/publish/revision/rollback, provider/configuration management and governed God Mode. See ADR-027, Master Product Specification, PRP-16 and DEG-PRP-16A–C.
 
 Documentation only: these requirements are not implemented/deployed/verified by this update. Release remains NO-GO until all applicable T1/T2, security, operational and release gates pass. Preserve prior product capabilities, contracts, migration evidence and safety restrictions.
+
+
+## Final Twitch × Kick scope reconciliation — 2026-12-31
+
+The [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md) is the final cross-document scope audit for this competitor-research workstream. PRP-17 is the single integrated execution programme; legacy DG-LIVE-EXT-01–11 map into PRP-17A–N as cumulative acceptance IDs, not a parallel queue. PRP-17L owns optional external OAuth/API/webhook/EventSub/token lifecycle and relay/simulcast; PRP-17M owns truthful public marketing/help/creator education; PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, safety, anti-fraud, legal/commercial, reliability and incident assurance. DeGame uses Page as its only user-facing creator destination. The earlier Kick/Twitch Capability Reconciliation remains binding for integration security details. This is documentation only; PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE, no source/runtime implementation is certified, and the existing release NO-GO remains unchanged.
