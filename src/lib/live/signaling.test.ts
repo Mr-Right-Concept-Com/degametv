@@ -33,3 +33,17 @@ describe("parseLiveSignal", () => {
     assert.equal(parseLiveSignal({ ...valid, payload: null }).payload, null);
   });
 });
+
+it("rejects oversized identifiers", () => {
+  assert.throws(() => parseLiveSignal({ ...valid, peerId: "p".repeat(257) }), /Invalid signaling envelope/);
+});
+
+it("rejects payloads above 64 KiB", () => {
+  assert.throws(() => parseLiveSignal({ ...valid, payload: { data: "x".repeat(64 * 1024) } }), /size limit/);
+});
+
+it("rejects non-JSON payloads", () => {
+  const payload: Record<string, unknown> = {};
+  payload.self = payload;
+  assert.throws(() => parseLiveSignal({ ...valid, payload }), /Invalid signaling payload/);
+});
