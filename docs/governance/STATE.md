@@ -3360,3 +3360,12 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - Added readiness tests for valid attestation, missing identity, missing required claims, invalid TTLs, endpoint/algorithm failures, and complete/incomplete broadcast gates.
 - Evidence: focused live tests PASS (13/13 across signaling and readiness); targeted ESLint PASS; application typecheck PASS; diff check PASS.
 - Scope remains static contract validation. Does not verify HMAC signature cryptographically, contact a running SFU, establish peer transport, or certify public broadcast readiness. Runtime/E2E NOT TESTED; public broadcast remains NO-GO.
+
+
+## 2026-12-31 — DEG-LIVE-SFU-003 health-probe redirect hardening
+
+- SFU health probes now set `redirect: "error"` so the configured bearer token cannot be forwarded through an HTTP redirect, and `cache: "no-store"` so readiness responses are not served from an intermediary cache.
+- Added focused tests for request URL, bearer header, redirect refusal, no-store behavior and fail-closed handling.
+- Evidence from the resumed sandbox: `npx tsx --test src/lib/live/sfu-health.server.test.ts` 2/2 PASS; targeted ESLint PASS; `npm run typecheck` PASS; `git diff --check` PASS.
+- Scope is outbound health-probe transport hardening only. It does not cryptographically verify the SFU's HMAC room/session attestation, establish peer transport, or certify SFU runtime/public broadcast. Runtime/E2E NOT TESTED; Public LIVE remains NO-GO.
+- Source commit: `faaf31295a4931bd6441fdd510b80decb312628c`; test commit: `ca9ec5beb0bef058f6f5486501d2add2ff087f5b`.
