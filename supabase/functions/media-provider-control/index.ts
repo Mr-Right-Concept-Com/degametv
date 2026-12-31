@@ -126,7 +126,7 @@ Deno.serve(async req=>{
    if(mode!=="live"&&mode!=="test"){await restoreLiveState();return json({error:"Broadcast has no valid provider credential mode."},503);}
    const [{data:binding},credential]=await Promise.all([
     db.from("service_provider_bindings").select("provider_key,base_url,endpoints,settings").eq("capability","live_streaming").eq("provider_key",stream.metadata?.provider).maybeSingle(),
-    resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),serviceToken:Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"live_streaming",providerKey:stream.metadata?.provider,secretKind:mode}).catch(()=>null)
+    resolveCentralVaultSecret({apiUrl:Deno.env.get("DEGAME_API_URL"),assertionKey:Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY")??Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),capability:"live_streaming",providerKey:stream.metadata?.provider,secretKind:mode}).catch(()=>null)
    ]);
    const stopProviderValue=binding&&credential?{...binding,credential}:null;
    if(!isMediaProvider(stopProviderValue)||typeof stopProviderValue.endpoints.live_stop!=="string"){
