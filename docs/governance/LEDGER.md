@@ -3712,3 +3712,9 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - T1 evidence: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` (6 passed, 0 failed); `npx eslint src/components/admin/AdminLayout.tsx src/lib/admin/adminRouteRegistry.test.ts` (PASS); `npm run typecheck` (PASS); `git diff --check` (PASS).
 - T2: browser/mobile runtime and assistive-technology verification NOT TESTED. No claim of full mobile acceptance.
 - GitHub push is BLOCKED by missing GitHub CLI credentials in the resumed sandbox. Local commits preserved; remote main not mutated by this attempt. No production or database action.
+
+## 2026-12-31 — PRP-03B production build verification
+
+- Exact local HEAD at build: `3d27c5ec8d0eceaab24e15ae679f77429e4f9f15`.
+- Command: `npm run build` — exit code 0. Read-back: `dist/server/index.mjs` exists (80 KB).
+- Scope: T1 build evidence for the current Admin shell changes. Browser/mobile T2 and authenticated Admin positive/negative workflows remain NOT TESTED; no runtime deployment or production change.
