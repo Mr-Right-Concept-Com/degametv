@@ -1,0 +1,71 @@
+# DeGame Source-of-Truth Reconciliation — 2026-12-31
+
+**Status:** CURRENT AUTHORITATIVE STATUS OVERLAY  
+**Repository:** `Mr-Right-Concept-Com/degametv` · **Branch:** `main`  
+**Documentation update HEAD:** `ae21ad78fc177571ad6111c7496ce0ef68327464`  
+**Application audit baseline:** `317317a827811014509f290253587448651e461b`  
+**Release verdict:** **NO-GO — NOT PRODUCTION READY.**
+
+This overlay is the current status authority and supersedes earlier dated status overlays only where their current-state statements conflict. It preserves all historical audit evidence and product/architecture scope. The full implementation scope is [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md).
+
+## 1. What changed in this update
+
+The founder requested that the complete 2026-12-31 screenshot-led audit and all related requirements be integrated into the existing control system as the only implementation source of truth. The following existing documents were extended, not replaced:
+- `CONTROL_INDEX.md`
+- `STATE.md`
+- `QUEUE.md`
+- `ROADMAP.md`
+- `NAV_MAP.md`
+- `LEDGER.md`
+- `ADR_REGISTER.md`
+- `../product/MASTER_PRODUCT_SPEC.md`
+- `../MASTER_PROMPT.md`
+
+A dedicated full programme was added with PRP-00 through PRP-13, required end-to-end journeys, provider-neutral architecture, no-hardcoding requirements, real-functionality rules, detailed acceptance criteria and release Definition of Done.
+
+**This was a documentation/control-plane update only.** No application source code, database schema/data, migration history, provider activation, secrets, Cloudflare deployment or production runtime was changed in this update.
+
+## 2. Audited application baseline
+
+The 2026-12-31 screenshot-led audit was performed against application commit `317317a827811014509f290253587448651e461b`, not the documentation-only HEAD above. Current main must be re-read before implementation; if application code changed after the audit baseline, revalidate findings rather than assuming they remain current.
+
+### Confirmed defects at the audit baseline
+1. Creator Management reported `permission denied for table studio_accounts`; audit read-back found an administrator RLS policy but no `authenticated` table privilege. Correct through a secure server-side admin path or a reviewed least-privilege grant while preserving RLS/tenant isolation.
+2. Provider Control Plane Zod contract failure: nested `providers[].secretVersions[].secret_kind` missing after response sanitization, despite frontend schema requiring it. Allowlist non-secret metadata; never expose secret material.
+3. Deployed `admin-provider-control` expected runtime `DEGAME_API_URL` and returned `MISSING_DEGAME_API_URL`; browser `VITE_DEGAME_API_URL` does not configure Edge Function runtime.
+4. Vault refresh/self-test screenshots showed `Failed to fetch`, UNKNOWN readiness fields, and failed self-test with Save/Resolve/Delete/Unauthenticated steps NOT RUN. Complete authenticated browser-to-Worker-to-adapter verification remains open.
+5. Provider control frontend, Edge Function and Worker contracts were not fully aligned.
+
+All five findings require revalidation against current source and deployed versions before remediation. Do not infer that any are fixed by this documentation update.
+
+## 3. Broader product readiness status
+
+The following remain OPEN / NOT-CERTIFIED until evidence is recorded:
+- Full Admin route registry, sidebar grouping, role-aware page access, functional server actions and operational workflows.
+- Public pages, signup/signin/recovery/verification, viewer, creator, Page/org, Studio and Admin end-to-end journeys.
+- Upload-first universal asset experience, Media Library and secure optional URL ingestion/import.
+- Global responsive overflow and accessibility across public/auth/viewer/creator/Studio/Admin and all supported clients.
+- Complete client/server Zod schema coverage, context-aware minimal forms and copy/jargon cleanup.
+- Safe role-aware PWA update behavior and update controls for authenticated viewer, creator and Admin.
+- Android, iOS and desktop parity with real device/build evidence.
+- Security, permissions, migration reconciliation, performance, observability, backup/restore and independent release certification.
+
+Existing canonical Obi journey, scheduled item/countdown and Event→live→replay rules, one identity, Page/org/team ownership, canonical wallet/ledger, tickets/entitlements, Native-first media, first-party Ads and provider fabric remain binding. This overlay adds platform-wide production acceptance; it does not replace domain contracts.
+
+## 4. Non-negotiable execution constraints
+
+- Work in the existing repository on `main`; preserve commit discipline and existing work.
+- Cloudflare is production deployment. Vercel is development/sandbox only; never deploy to Vercel and do not create CI deployment workflows.
+- Vendors/providers must be typed, runtime-configurable, swappable, replaceable, disableable and removable without rebuilding wherever architecture permits. No hardcoded vendors, credentials, project IDs, provider endpoints or environment-specific values in product/domain logic.
+- DeGame Central Vault and provider registry govern runtime secrets and selection. Never expose secret values in browser, DB rows, logs or source.
+- DeGame Native media remains primary under ADR-026; external providers are optional secondary adapters.
+- No production mocks, placeholder buttons, fake data, fabricated metrics or pretend success.
+- Live DB and migration history remain protected. No production DDL, migration replay/history mutation, reset or destructive change without reconciliation, approved plan and explicit authorization.
+- Existing safety locks remain binding: native engine disabled/not-ready, public live-creation guard retained, Paystack disabled, Resend inactive until separately certified and approved.
+- Do not touch `degame-slice2-workspace`.
+
+## 5. Execution authority and next cursor
+
+Read [CONTROL_INDEX.md](./CONTROL_INDEX.md), then this overlay, [STATE.md](./STATE.md), [QUEUE.md](./QUEUE.md), [ROADMAP.md](./ROADMAP.md), [LEDGER.md](./LEDGER.md), [NAV_MAP.md](./NAV_MAP.md), the full [Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md), Product Constitution, accepted ADRs, Master Product Specification and applicable domain contracts.
+
+Begin with PRP-00 revalidation. Then PRP-01 Vault/API stabilization and PRP-02 Creator Management authorization. Do not claim implementation completion from documentation. Every queue item must close against exact-SHA, real end-to-end, security and runtime evidence. PRP-13 is the release gate; until it passes, the platform remains NO-GO.
