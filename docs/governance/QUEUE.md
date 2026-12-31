@@ -1030,3 +1030,12 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - Parser rejects identifiers >256 chars, JSON payloads >64 KiB and non-JSON/circular payloads; explicit null payload remains supported.
 - Regression tests and focused checks pass (9/9 signaling tests; ESLint, typecheck, diff check).
 - Remaining: authenticated socket handshake/peer binding, sequence and replay protection, rate limiting, transport-level byte limits and runtime peer lifecycle acceptance.
+
+## DEG-LIVE-ORCH-001 — Private provisioning and emergency takedown contract verification (2026-12-31)
+- [x] Cover private-only provisioning and invalid publisher-capacity rejection before session creation.
+- [x] Cover canonical room identity enforcement and compensating close after post-allocation failures.
+- [x] Preserve both primary provisioning and cleanup failures for diagnosis.
+- [x] Cover ordered emergency containment and ensure all containment steps continue after individual failures.
+- [x] Cover audit persistence failure as an explicit failed final step.
+- Evidence: `src/server/live/native-live-orchestration.test.ts`; focused live suite 30/30 PASS; targeted ESLint, application typecheck and diff check PASS.
+- T3 NOT APPLICABLE. Runtime SFU, durable event deduplication/idempotency, production audit persistence and full runtime takedown acceptance remain NOT TESTED. Public LIVE remains NO-GO.
