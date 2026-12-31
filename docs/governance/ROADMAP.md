@@ -287,3 +287,12 @@ Additive to the existing roadmap; no established milestone is removed.
 4. **Governed God Mode:** explicit time-bound elevation, step-up authentication, audit, dual control and recovery; never bypass domain, tenant, financial, legal or safety controls.
 
 Delivery is tracked by PRP-14, PRP-15 and PRP-16 and queue items DEG-PRP-14A–16C. Completion requires exact-commit T1 and real T2 evidence.
+
+
+## Phase 15 — Twitch × Kick complete live-entertainment capability programme (PRP-17)
+
+This additive phase extends existing Phases 1–14 and PRP-00–PRP-16; it does not replace or reorder current dependency/safety gates. The detailed target is [Twitch × Kick Complete Product Blueprint](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md), the governance authority is [Twitch × Kick Implementation Control Overlay](./TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md), and the ordered work packages are in [PRP-17 Queue Addendum](./PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md).
+
+Scope: viewer discovery/following/channel/watch; creator onboarding/Page/Studio; Live Control Room and same-session access conversion; chat/community/moderation/points/polls/predictions/raids; collaboration and event multiview; memberships/gifts/tips/ticketing/ads/campaigns/bounties on canonical finance; recording/VOD/clips/recaps; analytics; notifications; Admin operations and supported-client parity.
+
+**Exit:** all DG-TK-01–30 journeys pass with real persisted state, server-side authorization, provider-confirmed live/media/payment behavior where applicable, canonical ledger/entitlement reconciliation, supported-device evidence and ADR-017 T1–T5 + PostgreSQL records. Documentation and UI presence alone do not close this phase. Bigo Live and YouTube research are explicitly outside this phase's new scope; all pre-existing DeGame scope remains.
