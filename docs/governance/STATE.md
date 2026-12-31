@@ -3469,3 +3469,18 @@ No production database or customer data changed. No migration was applied. No pr
 - CI warning: actions/checkout@v4 and actions/setup-go@v5 still target Node.js 20 and are being forced to Node.js 24; this is a workflow maintenance warning, not a failed job.
 - Local exact native media suite remains 19/19 PASS; native service typecheck, root application typecheck, targeted ESLint and diff check PASS.
 - Root Vite production build was not run in this batch; changed runtime is the separately built native media service, and the exact-commit CI built both media images. No production deployment was performed.
+
+
+## 2026-12-31 — PRP-03 Admin route resilience batch (DEG-PRP-03F–03X)
+
+- **Source HEAD:** 0450d0d669fc0f508de67460f564ffe03c87fbeb. **Governance follow-up:** c96306bb.
+- Completed 19 one-file source/test slices after resuming the existing persistent sandbox on main.
+- Added a shared AdminRouteErrorBoundary in AdminLayout. Route render/lazy import failures now produce an accessible alert fallback while preserving the Admin shell/navigation; raw exception text is not shown to the operator; a reload action is provided and diagnostics are logged.
+- Added AdminRouteLoading with role=status, aria-live=polite, accessible label and visible progress indicator.
+- Standardized the loading fallback across 14 core Admin routes: dashboard, analytics, creators, creator applications, Studio applications, live, screenings, ticketing, tickets, users, payouts, sales, promo codes and gifts.
+- Added regression coverage for error containment, accessible loading semantics and adoption across the 14 routes.
+- **Verification:** Admin registry suite 16/16 PASS; targeted ESLint across all changed paths PASS; npm run typecheck PASS; npm run build EXIT 0; git diff --check PASS. Build emitted existing chunk-size and upstream TanStack module-level use-client warnings.
+- **T1/T2:** T1 source/test/build PASS. T3/PG NOT APPLICABLE (no DB contracts/schema/migrations/RLS/grants changed). T5 authenticated Admin browser/device and screen-reader runtime NOT TESTED.
+- **PRP-03 remains IN PROGRESS.** 15 other Admin route modules still have the older loading fallback. Route-to-data/action/server-permission mapping, page-level operational workflows, authorized Admin positive/negative browser journeys and mobile/device acceptance remain open. Do not claim PRP-03 complete.
+- No production DB, customer data, provider, credential, secret, payment, payout, DNS, deployment or runtime mutation. Public LIVE remains NO-GO.
+- **Next eligible source work:** continue PRP-03 route-to-data/action/server-permission mapping and improve the next operational Admin workflow with explicit data/error/retry contracts. Do not treat static route/loading checks as runtime authorization evidence.
