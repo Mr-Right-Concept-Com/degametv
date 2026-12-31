@@ -73,3 +73,18 @@ test("internal Admin navigation entries resolve to registered route paths", () =
 
   assert.deepEqual(unresolved, [], "internal navigation must not point to unregistered routes");
 });
+
+test("Admin routes cannot fall back to ordinary authenticated-only guards", () => {
+  const weaklyGuarded = ADMIN_ROUTE_REGISTRY
+    .filter((route) => route.path.startsWith("/admin"))
+    .filter((route) => !["admin", "inherited_admin", "godmode"].includes(route.guard))
+    .map((route) => route.id);
+
+  assert.deepEqual(weaklyGuarded, [], "Admin paths must inherit an Admin or God Mode guard");
+});
+
+test("God Mode route is explicitly protected by the God Mode guard", () => {
+  const godmode = ADMIN_ROUTE_REGISTRY.find((route) => route.path === "/admin/godmode");
+  assert.ok(godmode, "God Mode route must be registered");
+  assert.equal(godmode.guard, "godmode");
+});
