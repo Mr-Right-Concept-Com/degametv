@@ -3429,3 +3429,34 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - WebSocket signaling messages are now held behind the participant join promise. The server will not dispatch client signaling into the room manager until grant-backed participant registration and initial negotiation have completed; a rejected join closes the socket and queued messages are discarded.
 - The existing server-side WebSocket `maxPayload` cap remains 64 KiB with compression disabled, matching the application envelope ceiling.
 - Evidence: native media suite 13/13 PASS; native service typecheck and targeted ESLint PASS; diff check PASS. T1/T2 PASS. No DB contract changed. Runtime ordering under a deployed SFU remains NOT TESTED; Public LIVE remains NO-GO.
+
+## 2026-12-31 — Native signaling transport continuation batch
+
+**Disposition:** 17 distinct implementation slices delivered across 18 one-file implementation commits. The existing DEG-LIVE-SOCKET-JOIN-ORDER-001 continuation was extended with disconnect-race cleanup, bounded per-connection admission and fail-closed protocol handling. This is local service verification, not deployed SFU certification.
+
+### Delivered
+- DEG-LIVE-JOIN-002/003: if a WebSocket closes while grant-backed join is pending, await participant cleanup after join settles; test verifies peer closure and zero connected subscribers.
+- DEG-LIVE-RATE-001–008: monotonic token-bucket limiter; default burst 60/refill 12 messages per second; validated environment configuration; real WebSocket burst closes with 4429.
+- DEG-LIVE-SIGNAL-003/004: invalid/unsupported signaling messages now close with 4400; expired/inactive grants retain 4401; integration test proves participant/session mismatch is rejected.
+- DEG-LIVE-QUEUE-001–005: per-socket pending queue default 128; validated runtime configuration; overflow closes with 4429; queued work is discarded after close; integration test proves queue overflow while join is pending and confirms join cleanup.
+- UTF-8 message length is checked against the 64 KiB application ceiling; WebSocket maxPayload remains 64 KiB and compression remains disabled.
+
+### Source commits
+3e67ebe7, 42cd6761, 66cfad0c, c5aac975, 01ddf850, 8869eae0, 7fc0ec3d, de1c73a2, 5413f7f0, 92f41cd5, 9cc99a4c, 938e23f1, 227915b2, f170e8b6, d829b6d3, f99a4713, 8c86ca88, 93a48ef9.
+
+The initial DEG-LIVE-RATE-007 config-test commit (5413f7f0) exposed test-environment leakage between invalid-input cases; the test was corrected in 92f41cd5 and the final complete suite passed.
+
+### Verification
+- Exact local native media test suite: 19/19 PASS.
+- Native media TypeScript check: PASS.
+- Targeted ESLint across all changed TypeScript files: PASS.
+- git diff --check: PASS.
+- Local WebSocket integration exercised successful join, rate-limit close, invalid-envelope close, queue-overflow close, and disconnect-during-pending-join cleanup.
+- T1 source read-back and local T2 service integration: PASS for the covered contracts.
+- T3/PG: NOT APPLICABLE; no SQL, schema, migration, RLS, grants or persistence contract changed.
+- Deployed SFU, browser/mobile/OBS interop, multi-node placement, distributed replay/revocation, IP-level admission, network impairment, load/soak and production runtime: NOT TESTED.
+
+### Safety / release boundary
+No production database or customer data changed. No migration was applied. No provider, credential, secret, payment, payout, DNS, Cloudflare deployment or media-node deployment was changed. Paystack remains disabled. Public LIVE remains NO-GO.
+
+**Next:** shared durable JTI replay and room/session state requires an approved provider-neutral persistence design and deployment/runtime access. Keep it open; do not simulate distributed guarantees with the current in-process Set. Independent product queue work remains eligible.
