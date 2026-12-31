@@ -385,6 +385,40 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
   }
   assert.equal(socket.readyState, WebSocket.CLOSED);
 
+  const burstToken = issueNativeMediaGrant({
+    subjectId: "viewer-2",
+    role: "subscriber",
+    roomId: ROOM_ID,
+    sessionId: SESSION_ID,
+    ttlSeconds: 60,
+  }, privateKey);
+  const burstSocket = new WebSocket("ws://127.0.0.1:" + address.port + "/v1/signaling", [
+    "degame.live.v1",
+    "bearer." + burstToken.token,
+  ]);
+  await new Promise<void>((resolve, reject) => {
+    burstSocket.once("open", () => resolve());
+    burstSocket.once("error", reject);
+  });
+  const rateLimited = new Promise<{ code: number; reason: string }>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("signaling rate-limit close timed out")), 3_000);
+    burstSocket.once("close", (code, reason) => {
+      clearTimeout(timeout);
+      resolve({ code, reason: reason.toString() });
+    });
+  });
+  const ping = JSON.stringify({
+    version: 1,
+    type: "ping",
+    sessionId: SESSION_ID,
+    roomId: ROOM_ID,
+    peerId: "viewer-2",
+    sentAt: new Date().toISOString(),
+    payload: {},
+  });
+  for (let index = 0; index < 61; index += 1) burstSocket.send(ping);
+  assert.deepEqual(await rateLimited, { code: 4429, reason: "signaling_rate_limited" });
+
   await nativeControl.closeRoom({ roomId: ROOM_ID as LiveRoomId, reason: "moderation" });
   const health = await nativeControl.getRoomHealth({ roomId: ROOM_ID as LiveRoomId });
   assert.equal(health.connectedSubscribers, 0);
