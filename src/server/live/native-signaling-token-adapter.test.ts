@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { generateKeyPairSync, verify as verifySignature } from "node:crypto";
 import { NativeSignalingTokenAdapter } from "./native-media-adapters";
 
 const key = "-----BEGIN PRIVATE KEY-----\\ninvalid-for-signing\\n-----END PRIVATE KEY-----";
@@ -26,6 +27,44 @@ describe("NativeSignalingTokenAdapter grant preflight", () => {
     const adapter = new NativeSignalingTokenAdapter(key, async () => { authorized = true; return true; }, async () => undefined);
     await assert.rejects(adapter.issue({ ...grant, role: "owner" as typeof grant.role }), /role is invalid/);
     assert.equal(authorized, false);
+  });
+
+
+  it("issues a verifiable EdDSA grant with bounded claims after authorization", async () => {
+    const pair = generateKeyPairSync("ed25519");
+    const privateKeyPem = pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+    const publicKey = pair.publicKey;
+    const calls: string[] = [];
+    const adapter = new NativeSignalingTokenAdapter(
+      privateKeyPem,
+      async () => { calls.push("authorize"); return true; },
+      async () => { calls.push("audit"); },
+    );
+
+    const issued = await adapter.issue(grant);
+    const [headerPart, payloadPart, signaturePart] = issued.token.split(".");
+    assert.ok(headerPart && payloadPart && signaturePart);
+    const header = JSON.parse(Buffer.from(headerPart, "base64url").toString("utf8"));
+    const claims = JSON.parse(Buffer.from(payloadPart, "base64url").toString("utf8"));
+    const valid = verifySignature(
+      null,
+      Buffer.from(`${headerPart}.${payloadPart}`),
+      publicKey,
+      Buffer.from(signaturePart, "base64url"),
+    );
+
+    assert.equal(valid, true);
+    assert.deepEqual(header, { alg: "EdDSA", typ: "JWT" });
+    assert.equal(claims.iss, "degame-control");
+    assert.equal(claims.aud, "degame-native-media");
+    assert.equal(claims.sub, grant.subjectId);
+    assert.equal(claims.role, grant.role);
+    assert.equal(claims.room_id, grant.roomId);
+    assert.equal(claims.session_id, grant.sessionId);
+    assert.equal(claims.jti, issued.jti);
+    assert.equal(claims.exp - claims.iat, grant.ttlSeconds);
+    assert.equal(Date.parse(issued.expiresAt), claims.exp * 1000);
+    assert.deepEqual(calls, ["authorize", "audit"]);
   });
 
   it("does not sign or audit when authoritative authorization denies", async () => {
