@@ -31,6 +31,19 @@ test("Admin route registry has unique route IDs and canonical paths", () => {
   }
 });
 
+test("registered Admin paths match their actual TanStack route declarations", () => {
+  const mismatches = ADMIN_ROUTE_REGISTRY.flatMap((route) => {
+    const source = readFileSync(resolve(repositoryRoot, route.routeFile), "utf8");
+    const declared = source.match(/createFileRoute\(\s*(['"])([^'"]+)\1\s*\)/)?.[2];
+    if (!declared) return [`${route.id}: no literal createFileRoute declaration in ${route.routeFile}`];
+    return normalizePath(declared) === normalizePath(route.path)
+      ? []
+      : [`${route.id}: registry=${route.path}, route=${declared}`];
+  });
+
+  assert.deepEqual(mismatches, [], "Admin route registry must describe the actual TanStack route tree");
+});
+
 test("every registered Admin route points to an existing route module", () => {
   const missing = ADMIN_ROUTE_REGISTRY
     .filter((route) => !existsSync(resolve(process.cwd(), route.routeFile)))

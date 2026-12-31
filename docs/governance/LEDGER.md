@@ -3766,3 +3766,14 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Remote read-back matched local HEAD at `4046fa14d257c3ab1cb003f7bff9b6ab6c1e07b1`; branch was clean and equal to `origin/main` at verification time.
 - A subsequent STATE correction commit records the successful push and exact read-back. No matching GitHub Actions run was returned for the batch HEAD; latest visible DeGame Live CI runs were on earlier commits. Exact-commit CI remains outstanding.
 - No production deployment or database/provider mutation occurred.
+
+
+### PRP-03C — Admin registry-to-router parity guard (2026-12-31)
+
+- **Status:** PARTIALLY_COMPLETED. T1 static regression evidence passes; T2 authenticated Admin workflow and real runtime authorization are NOT TESTED. PRP-03 remains IN_PROGRESS.
+- Added a regression test that reads every registered Admin route module, extracts its literal TanStack `createFileRoute` path, and compares it with the canonical registry path after trailing-slash normalization. This prevents registry/route-tree drift; it does not certify page data/actions or server authorization.
+- Changed: `src/lib/admin/adminRouteRegistry.test.ts`.
+- Evidence: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 12/12 PASS; targeted ESLint — PASS; `npm run typecheck` — PASS; `npm run build` — exit 0; `git diff --check` — PASS. Existing build warnings: chunk size and upstream TanStack module-level directives.
+- T3/PG: NOT APPLICABLE; no database contract/schema changed. T4: static route declaration regression test only. T5: authenticated browser/runtime journey NOT TESTED.
+- No database, migration, provider, secret, payment, deployment or production runtime changes.
+- Next: PRP-03D — route-to-data/action/authorization and loading/empty/error/retry evidence for operational Admin routes.

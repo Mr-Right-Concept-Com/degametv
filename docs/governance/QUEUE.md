@@ -945,3 +945,14 @@ This work item is an additive architecture-hardening task. It does not reorder e
 
 - Auth form now declares browser autofill semantics and required fields for name, email, password and confirmation.
 - Targeted ESLint and application typecheck pass. Authenticated/recovery browser journeys remain unverified; no production auth setting was changed.
+
+
+### PRP-03C — Admin registry-to-router parity guard (2026-12-31)
+
+- **Status:** PARTIALLY_COMPLETED. T1 static regression evidence passes; T2 authenticated Admin workflow and real runtime authorization are NOT TESTED. PRP-03 remains IN_PROGRESS.
+- Added a regression test that reads every registered Admin route module, extracts its literal TanStack `createFileRoute` path, and compares it with the canonical registry path after trailing-slash normalization. This prevents registry/route-tree drift; it does not certify page data/actions or server authorization.
+- Changed: `src/lib/admin/adminRouteRegistry.test.ts`.
+- Evidence: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 12/12 PASS; targeted ESLint — PASS; `npm run typecheck` — PASS; `npm run build` — exit 0; `git diff --check` — PASS. Existing build warnings: chunk size and upstream TanStack module-level directives.
+- T3/PG: NOT APPLICABLE; no database contract/schema changed. T4: static route declaration regression test only. T5: authenticated browser/runtime journey NOT TESTED.
+- No database, migration, provider, secret, payment, deployment or production runtime changes.
+- Next: PRP-03D — route-to-data/action/authorization and loading/empty/error/retry evidence for operational Admin routes.

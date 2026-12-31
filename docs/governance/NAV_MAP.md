@@ -1302,3 +1302,14 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 - Source-level registry checks: `src/lib/admin/adminRouteRegistry.test.ts` verifies route IDs, TanStack layout/index pairs, route-file existence, alias targets, owner/guard presence, privileged Admin/God Mode guards, internal link coverage, navigation order and duplicate destinations.
 - Evidence: targeted suite 9/9 PASS; sidebar ESLint PASS; application typecheck PASS. This does not prove every route action has a server-side outcome, every page has complete loading/retry behavior, or mobile/browser/device parity. Those remain open under PRP-03.
 - Auth journey source: `src/pages/Auth.tsx` has name/email/password autocomplete and required field semantics. T2 browser/account/recovery verification remains open under PRP-04.
+
+
+### PRP-03C — Admin registry-to-router parity guard (2026-12-31)
+
+- **Status:** PARTIALLY_COMPLETED. T1 static regression evidence passes; T2 authenticated Admin workflow and real runtime authorization are NOT TESTED. PRP-03 remains IN_PROGRESS.
+- Added a regression test that reads every registered Admin route module, extracts its literal TanStack `createFileRoute` path, and compares it with the canonical registry path after trailing-slash normalization. This prevents registry/route-tree drift; it does not certify page data/actions or server authorization.
+- Changed: `src/lib/admin/adminRouteRegistry.test.ts`.
+- Evidence: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 12/12 PASS; targeted ESLint — PASS; `npm run typecheck` — PASS; `npm run build` — exit 0; `git diff --check` — PASS. Existing build warnings: chunk size and upstream TanStack module-level directives.
+- T3/PG: NOT APPLICABLE; no database contract/schema changed. T4: static route declaration regression test only. T5: authenticated browser/runtime journey NOT TESTED.
+- No database, migration, provider, secret, payment, deployment or production runtime changes.
+- Next: PRP-03D — route-to-data/action/authorization and loading/empty/error/retry evidence for operational Admin routes.
