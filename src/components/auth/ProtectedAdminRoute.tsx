@@ -34,6 +34,27 @@ export function ProtectedAdminRoute({ children }: ProtectedAdminRouteProps) {
   }
 
   if (!user) return <Navigate to="/auth" replace />;
-  if (access.isError || !access.data) return <Navigate to="/" replace />;
+  if (access.isError) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-background px-6" role="alert">
+        <section className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 text-center">
+          <h1 className="text-lg font-semibold text-foreground">Administrator access could not be checked</h1>
+          <p className="text-sm text-muted-foreground">
+            The access service did not respond successfully. Your access has not been granted.
+            Retry the check before continuing.
+          </p>
+          <button
+            type="button"
+            onClick={() => void access.refetch()}
+            disabled={access.isFetching}
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {access.isFetching ? 'Checking access…' : 'Retry access check'}
+          </button>
+        </section>
+      </main>
+    );
+  }
+  if (!access.data) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

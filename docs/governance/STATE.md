@@ -3311,3 +3311,12 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 - T3/PG: NOT APPLICABLE; no database contract/schema changed. T4: static route declaration regression test only. T5: authenticated browser/runtime journey NOT TESTED.
 - No database, migration, provider, secret, payment, deployment or production runtime changes.
 - Next: PRP-03D — route-to-data/action/authorization and loading/empty/error/retry evidence for operational Admin routes.
+
+
+### PRP-03D — Admin authorization lookup recovery state (2026-12-31)
+
+- **Status:** PARTIALLY_COMPLETED. T1 source/lint/typecheck evidence passes; T2 authenticated role-denial and transient-service-failure browser tests NOT TESTED. PRP-03 remains IN_PROGRESS.
+- Changed `src/components/auth/ProtectedAdminRoute.tsx`: distinguish a failed administrator-role lookup from a confirmed non-admin result. A failed lookup now renders an accessible fail-closed alert with a retry action; it does not silently redirect the administrator away. Retry re-runs the same server-backed Supabase role query, disables while fetching, and does not grant access. Confirmed non-admin remains redirected.
+- Verification: targeted ESLint PASS; `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 12/12 PASS; `npm run typecheck` PASS; `git diff --check` PASS. Production build from preceding PRP-03C source baseline passed; not rerun after this isolated guard UI change.
+- No schema/RLS/policy change, no database mutation, no provider/payment/secret/deployment change. The client role lookup is still not a substitute for server-side authorization on each protected operation; that mapping remains open.
+- T1: PARTIAL PASS. T2: NOT TESTED. Next: PRP-03D remaining route-to-data/action/server-authorization mapping and positive/negative browser proof.
