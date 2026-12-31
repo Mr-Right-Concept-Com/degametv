@@ -3615,3 +3615,13 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - **Architecture:** one canonical system per domain; vendors/providers/database/hosting behind DeGame-owned typed runtime-swappable adapters; no hardcoded vendors, credentials, URLs, IDs or environment endpoints; no duplicate CMS/provider/media/identity/wallet/ticket systems.
 - **Security:** God Mode is not a bypass; server-side RBAC/ABAC, tenant/object scope, step-up auth, time-bound elevation, reason capture, immutable audit, dual control and rollback.
 - **Next cursor:** re-read current main; PRP-00 revalidation, then existing PRP-01/02 runtime and Creator Management stabilization. PRP-14–16 are dependency-ordered and do not bypass safety gates. Production remains NO-GO.
+
+
+## 2026-12-31 — Twitch × Kick product-control reconciliation (documentation only)
+
+- Added `docs/product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md` — complete capability inventory, screen inventory, 30 DG-TK E2E journeys and acceptance rules.
+- Added `docs/governance/TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md` — additive scope/architecture reconciliation and PRP-17 control authority.
+- Added `docs/governance/PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md` — PRP-17A–17K implementation work packages.
+- Added cross-links to CONTROL_INDEX, STATE and ROADMAP. The NAV_MAP was intentionally not changed because no new route/API/schema/provider/runtime topology was verified.
+- GitHub main commits: blueprint `e889d059da471ce92e99f513e076f5a6133c9e0d`; control overlay `ff44f98e2d6032f0c26b2e047209c864fcb86c5c`; queue addendum `79633ea98a11971955062118906a8f1848f3fd72`.
+- Status: documentation and scope reconciliation only. No product source code, schema, migration, provider, secret, payment, deployment or runtime was changed or certified. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.
