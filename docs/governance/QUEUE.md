@@ -869,3 +869,21 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - [x] Verify exact main source with Deno check (8 Edge Functions), Central Vault tests (10/10), targeted ESLint, root TypeScript and `git diff --check`.
 - [ ] **Still open — PRP-01 OAuth:** migrate `live-destination-oauth` off legacy secret-returning Supabase Vault RPCs; store OAuth client credentials, PKCE verifiers, creator tokens and session destination credentials only in Central Vault; add metadata-only RPCs and a forward-only migration; validate against an isolated PostgreSQL runtime before any production DDL; then deploy and run authenticated positive/negative E2E.
 - [ ] Keep Edge Function deployment and production schema mutation gated on migration validation and exact deployed-runtime evidence. No deployment or production DDL was performed in this slice.
+
+ 
+## DEG-PRP-02A/B — Creator Management access boundary and Studio review hardening (2026-12-31)
+
+**Status: SOURCE IMPLEMENTED; T1 PASS; T2 PARTIAL / ADMIN POSITIVE-PATH UNVERIFIED.**
+
+- [x] Read-only live-schema reconciliation confirmed `studio_accounts` has RLS enabled, no FORCE RLS, no table-level authenticated SELECT/INSERT/UPDATE/DELETE privileges, and service_role SELECT/UPDATE privileges. Existing owner policies and super_admin/platform_admin review policies remain in place.
+- [x] Add `admin-studio-management` Edge Function with JWT verification enabled, `auth.getUser()`, fresh DB role lookup for `super_admin` or `platform_admin`, strict Zod request union, bounded list size, and server-side allowlisted responses.
+- [x] Keep raw CAC storage paths and full tax/bank identifiers out of API responses. Return a five-minute signed CAC document URL to verified admins and only tax/payout suffixes.
+- [x] Route Creator Management, Studio Applications, Payouts and Godmode studio-account reads through the server boundary; no Admin page in `src/pages/admin` now directly queries `studio_accounts`.
+- [x] Replace Payouts' direct status update with the existing `review_studio_account` audited RPC. Live definition confirms role gate, reason length, self-review denial, creator identity prerequisite, business evidence and object ownership checks, state transition guard, and audit-log insertion.
+- [x] Add regression tests for admin role allowlist, response redaction, all four Admin read paths and Payouts review RPC usage.
+- [x] Deploy `admin-studio-management` to the canonical Supabase project as active version 1 with `verify_jwt=true`; deployed source was read back and both entrypoint/shared helper were present.
+- [x] Unauthenticated endpoint probe returned HTTP 401 (`UNAUTHORIZED_NO_AUTH_HEADER`).
+- [x] T1: Deno check, 5/5 targeted tests, targeted ESLint, root typecheck, production build EXIT=0 and `git diff --check` all pass at main HEAD `094c5d3743d601dc4fb2ba7ef81cc6b719728db2`.
+- [ ] T2 positive-path: authenticated super_admin/platform_admin list calls, authenticated non-admin 403, Studio CAC signed-URL retrieval and reviewed approval/rejection E2E require an authenticated test identity/session; none was available in this execution. Do not claim the Creator Management flow LIVE-VERIFIED.
+- [ ] Continue PRP-02 identity/Page/team RBAC and tenant/row ownership audit after the admin positive-path fixture is available.
+- [ ] PRP-01 Live Destination OAuth remains in progress. Isolated PostgreSQL migration rehearsal is still required; the available Supabase branch quote is USD 0.01344/hour and requires explicit cost confirmation before branch creation. Do not apply production DDL or deploy the OAuth function before validation.
