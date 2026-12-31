@@ -13,9 +13,9 @@
 
 ## Mandatory current-status authority
 
-**Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-26](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-26.md).
+**Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-31](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md).
 
-That overlay supersedes the 2026-12-24 overlay for current execution status. It records the verified source snapshot, current 17-screen route and interaction evidence, unresolved live migration divergence, the critical Supabase Auth/Data API/PostgreSQL service-health incident, Cloudflare Worker readiness, and the release blockers. Historical evidence in older overlays remains unchanged. This is the authoritative current status until a newer dated overlay is committed.
+That overlay supersedes the 2026-12-26 overlay for current execution status. It records the screenshot-led application audit baseline, confirmed runtime defects requiring revalidation, full production-readiness NO-GO verdict and the current PRP-00–PRP-13 execution authority. Historical evidence in older overlays remains unchanged. The [Full Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) defines scope and acceptance; STATE, QUEUE, ROADMAP, LEDGER and NAV_MAP remain their respective status/execution authorities.
 
 ## Mandatory reading order before implementation
 
