@@ -3666,3 +3666,12 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - Added DEG-DEP-001 as a TODO implementation item in `QUEUE.md`; its implementation remains open and must follow ADR-017 evidence requirements.
 - Exact-main read-back verified the ADR and its references in the four control documents. No application source, runtime, database, credentials, provider activation or deployment was changed. No tests/builds were run because this was a governance-only change.
 - Vercel sandbox was intentionally not resumed: GitHub API access was sufficient, and no filesystem/local-runtime task required checkout.
+
+## 2026-12-31 — DEG-VAULT-DP-001: signed Central Vault workload access and creator isolation
+
+- Reconciled the resumed existing `degame-main-workspace` sandbox with current GitHub `main`; preserved the existing in-progress changes and used one-file-per-commit discipline.
+- GitHub main commits: `405923a61e521e6613900245bb43c3dad5daaeb4` (actor-bound HMAC worker route/storage isolation), `6867074a99c8aae2d28ea53bbf6864420dd8c3be` (actor-isolation and compatibility tests), `ff71bbe024753258347a4661f283b493ac718fdf` (HMAC Deno client), `66a86fd01fc2ad221aafe4483ae182e414a65fa7` (signed creator-resolution tests), and `35d4a7bc5eb40f5a3bb64d6d36ab10922b847db8` (runtime HMAC-key selection). Each commit changes one file and carries `[skip vercel]`.
+- HMAC assertions bind the exact request-body hash, action, capability, provider key, secret kind, actor UUID, audience and short expiry. Creator-scoped storage keys include actor UUID. Cross-actor reads return no secret; global resolve cannot access creator namespaces. Raw static service-token header remains rejected. The old env name is only an HMAC-key alias.
+- Evidence: `npx tsx --test src/worker/index.test.ts supabase/functions/_shared/central-vault.test.ts` — 27/27; targeted ESLint — pass; `npm run typecheck` — pass; targeted `tsc` for shared Central Vault client — pass; `npm run build` — EXIT=0; `git diff --check` — pass.
+- Cloudflare API read-only secret inventory for `degame-api` returned `CENTRAL_VAULT_KEY` and `DEGAME_VAULT_SERVICE_TOKEN`; secret values were not accessed. Supabase API read-only inventory reported `live-destination-oauth` ACTIVE version 49; its secret metadata was not exposed by the connector.
+- No migrations, database writes, secrets, provider modes, payments, Edge Functions, Workers or production deployments were changed. Next step remains live-destination-oauth metadata-only migration and integration, which requires explicit approval.
