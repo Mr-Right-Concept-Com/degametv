@@ -1240,12 +1240,15 @@ Apply the DeGame Brand Guidelines v1.0 to the persistent global shell and all na
 - Release gate: source/static checks pass, but runtime env configuration and authenticated Vault self-test are not yet certified. No Edge Function or Cloudflare deployment occurred.
 - Exception: `live-destination-oauth` remains blocked because its staged migration and Edge Function still use Supabase Vault for PKCE, OAuth connection tokens, relay credentials, and ingest URL/stream-key secrets. The canonical database does not have its tables/functions and the migration is not applied. Do not deploy until redesigned around Central Vault.
 
-## Central Vault server-side secret mutation path — 2026-12-30
+## Central Vault server-side secret workload path — 2026-12-31 (source-verified)
 
-- Worker service-token route: src/worker/index.ts, /api/admin/providers/vault actions service_save and service_delete.
-- Deno service client: supabase/functions/_shared/central-vault.ts exports saveCentralVaultSecret and revokeCentralVaultSecret.
-- Unit coverage: src/worker/index.test.ts and supabase/functions/_shared/central-vault.test.ts.
-- Supported scoped namespaces: live_destination_oauth state_/connection_; live_destination_relay relay_; live_destination_session target_. These actions are groundwork and are not yet wired into live-destination-oauth.
+- Worker route: `POST /api/admin/providers/vault` in `src/worker/index.ts`. Internal workload calls use `x-degame-vault-assertion`, not a static service-token or Authorization bearer header.
+- Assertion: HMAC-SHA256, audience `degame-vault-resolve`, 30-second client expiry, request-body SHA-256 binding, and explicit action/capability/providerKey/secretKind/actorId scope. Worker verification rejects expired, overlong, mismatched, invalid-actor and unscoped mutation assertions.
+- Creator-scoped namespaces: `live_destination_oauth` (`state_` / `connection_`), `live_destination_relay` (`relay_`), and `live_destination_session` (`target_`). The actor UUID participates in the Central Vault storage key as well as the signed resolve/save/revoke scope. Global provider resolution cannot read creator-scoped keys.
+- Deno service client: `supabase/functions/_shared/central-vault.ts` exports `resolveCentralVaultSecret`, `saveCentralVaultSecret` and `revokeCentralVaultSecret`; `service-provider-runtime.ts` prefers `DEGAME_VAULT_RESOLVE_HMAC_KEY` and temporarily falls back to `DEGAME_VAULT_SERVICE_TOKEN` strictly as an HMAC key.
+- Memory adapter is cached per Worker environment only for `local`/`test`; production remains restricted to configured persistent adapters.
+- Unit coverage: `src/worker/index.test.ts` and `supabase/functions/_shared/central-vault.test.ts` (27/27 passing in the latest verified run). Root typecheck, targeted helper TypeScript check, ESLint and production build also pass.
+- This workload path is not yet wired into `live-destination-oauth`. The deployed Edge Function remains version 49; no migration or runtime deployment occurred. Migration and deployment remain approval-gated.
 
 
 ## Production-readiness topology requirements — 2026-12-31
