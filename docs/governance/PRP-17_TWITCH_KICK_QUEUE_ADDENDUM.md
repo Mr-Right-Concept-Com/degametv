@@ -44,3 +44,20 @@ No queue item closes from documentation, a UI screen, a source grep, mocks, buil
 ## Final cross-document reconciliation pointer — 2026-12-31
 
 The final recheck is recorded in `TWITCH_KICK_FINAL_RECHECK_2026-12-31.md`. PRP-17 is the single integrated execution programme; legacy DG-LIVE-EXT-01–11 remain binding traceability/acceptance IDs and map into PRP-17A–N, not a parallel queue. PRP-17L owns optional Kick/Twitch OAuth, API, webhook/EventSub, token lifecycle and outbound relay/simulcast; PRP-17M owns truthful public marketing/help/creator education; PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, reliability, observability, anti-abuse and legal/compliance acceptance. DeGame Page is the sole user-facing term; “channel” is reserved for competitor descriptions or legacy technical identifiers. These additions are cumulative; DG-TK-01–30, Obi, 17-screen/82-route and ADR-017 acceptance remain unchanged. Status remains OPEN / NOT IMPLEMENTED AS A WHOLE.
+
+
+## Final package ownership additions — PRP-17L–N (2026-12-31)
+
+These packages are additive to PRP-17A–K and are required to close the gaps recorded in [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md).
+
+| ID | Work package | Minimum closure evidence |
+|---|---|---|
+| PRP-17L | Optional external platform integrations | DG-LIVE-EXT-07–09; explicit OAuth consent/scopes, token refresh/expiry/revoke/unlink, API operation and quota tests, webhook/EventSub signature/challenge verification, replay protection, idempotency, external event provenance, outbound relay/simulcast and failure recovery |
+| PRP-17M | Public marketing, help and creator education | DG-LIVE-EXT-10; truthful Live, Creators, Clips, Community, Studio, Monetization, Integrations, Safety/Trust, Help and Creator Academy surfaces using existing DeGame site/CMS/design system |
+| PRP-17N | Cross-cutting platform assurance | Privacy, accessibility, localisation, age/content assurance, rights, creator/moderator safety, anti-fraud, legal/payment/tax review, reliability, observability, capacity and incident/recovery evidence across every package |
+
+### Legacy workstream mapping
+
+DG-LIVE-EXT-01–11 remain binding traceability and acceptance IDs, not a second execution programme: 01→17A; 02→17B–C; 03→17D; 04→17E/17N; 05→17H; 06→17I/17M; 07→17L; 08→17L; 09→17J/17L; 10→17M; 11→17K. Preserve every criterion in the original [Kick/Twitch Capability Reconciliation](../product/KICK_TWITCH_CAPABILITY_RECONCILIATION.md).
+
+PRP-17L–N do not renumber or replace DG-TK-01–30. PRP-17K remains the integrated certification owner and must include these new package requirements. DeGame uses **Page** as the only user-facing creator destination term; “channel” is reserved for competitor descriptions or legacy technical identifiers. Overall status remains OPEN / NOT IMPLEMENTED AS A WHOLE.
