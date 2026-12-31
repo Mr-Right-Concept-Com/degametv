@@ -3512,3 +3512,13 @@ No production database or customer data changed. No migration was applied. No pr
 - Push-triggered run 53044253616 was cancelled by workflow concurrency when the manual dispatch started.
 - Same source passed local CI=true npm run build (EXIT 0; one route prerendered). Root cause narrowed to GitHub-runner Vite preview port acquisition; exact socket/bind cause not yet proven.
 - Next: configure deterministic preview binding in the Vite/TanStack build path, add a regression check, and rerun exact-main CI. Do not patch node_modules or disable prerender. CI remains NOT PASS.
+
+
+## 2026-12-31 — PRP-03 final Admin loading route continuation
+
+- Four remaining Admin route modules now use shared `AdminRouteLoading`: `src/routes/admin/settings/index.tsx`, `src/routes/admin/support/index.tsx`, `src/routes/admin/support/knowledgebase.tsx`, and `src/routes/admin/xr.tsx`.
+- Regression suite now covers all 29 Admin route modules in this workstream: `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` — 18/18 PASS. Four changed route ESLint checks and test-file ESLint PASS. `npm run typecheck` PASS. `CI=true npm run build` EXIT 0. `git diff --check` PASS.
+- Source commits: `fad35ec9`, `c27ff687`, `91898dab`, `d3d27ab4`; regression test `442e59fc`. Governance commit `768a6cd0`.
+- The Vite preview loopback-host change (`9272e089`) did not resolve the exact-main TanStack workflow failure. Run `53044689655` failed with `GetPortError: Timeout waiting for port 33901 after 20 retries with 500ms interval`. CI remains failed/open; local build pass is not a substitute for exact-main GitHub CI.
+- PRP-03 remains IN_PROGRESS. Loading fallback subtask is complete for the 29 enumerated routes only. Route-to-data/action/authorization mapping, actual Admin operational workflows, runtime role-positive/negative E2E, device and screen-reader acceptance remain open.
+- No production DB, provider, secret, payment, payout, DNS, deployment or runtime mutation. Paystack disabled; Public LIVE NO-GO.
