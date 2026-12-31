@@ -604,6 +604,7 @@ test("media node rejects Supabase and control-plane private credentials", () => 
   ]) {
     env[name] = value;
     assert.throws(() => loadNativeMediaConfig(env), new RegExp(name));
+    delete env[name];
   }
 });
 
