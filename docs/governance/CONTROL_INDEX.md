@@ -276,3 +276,13 @@ Source of truth: `docs/brand/DEGAME_BRAND_GUIDELINES_v1.0.md`; implementation co
 The founder-approved [Full Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) is now the canonical execution scope for the screenshot-led, whole-platform readiness work. It extends all prior controls; it does not replace the Constitution, accepted ADRs, Master Product Specification, domain contracts, migration controls, provider fabric, media sovereignty or verification protocol. Read it after this index and the current dated source-of-truth reconciliation. It establishes PRP-00 through PRP-13, the provider-agnostic/no-hardcoding mandate, real-functionality-only rule, Admin control plane, universal upload/optional URL ingestion, responsive/accessibility, Zod/forms/copy, PWA update behavior, cross-platform parity and release gates. Current baseline verdict: NO-GO. Revalidate the recorded defects against live services before implementation.
 
 **Document synchronization:** QUEUE owns actionable slices; ROADMAP owns phase sequencing; STATE owns current facts/blockers; LEDGER is append-only; NAV_MAP contains verified topology only. Do not mark scope implemented from documentation alone.
+
+## Founder-approved product expansion — 2026-12-31
+Binding additions to the existing controls:
+- ADR-027: live capability parity, unified premium experience, WordPress-class Admin CMS, UUID CRUD and governed God Mode.
+- Competitor benchmark: Twitch, Kick, YouTube Live and TikTok LIVE capability parity without imitation or blanket claims.
+- Design system: Monzo-inspired clarity + bento composition, preserving DeGame's Premiere Night identity.
+- Master Product Specification: first-party CMS/control plane and ≥90% routine management target.
+- Production Readiness Programme: PRP-14–16 and queue items DEG-PRP-14A–16C.
+
+These additions do not replace existing requirements. Latest dated reconciliation remains current status authority; QUEUE remains implementation cursor. God Mode never bypasses security. Vendors remain runtime-swappable through the canonical provider fabric.
