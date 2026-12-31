@@ -1163,3 +1163,18 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - A separate push-triggered run 53044253616 was cancelled by workflow concurrency when the manual dispatch started.
 - The same current source passed CI=true npm run build in the persistent Vercel sandbox (EXIT 0; one route prerendered). This isolates the repeatable discrepancy to GitHub runner Vite preview port acquisition; it does not prove the specific network/bind cause.
 - Next CI slice: make prerender preview binding deterministic for CI (explicit loopback host and/or deterministic available-port strategy), add a regression/config check, and rerun the workflow. Do not patch node_modules or suppress prerender failure. Keep the GitHub CI gate open until exact-main run passes.
+
+
+## 2026-12-31 — PRP-03 final Admin loading route continuation (DEG-PRP-03Z01–03Z05)
+
+- **Status:** Shared loading fallback adoption is complete across the 29 Admin route modules inventoried in this workstream. PRP-03 remains IN_PROGRESS.
+- Four final route modules now use `AdminRouteLoading`: Settings index (NotFound route), Support Inbox, Support Knowledgebase and XR. Their existing route guards/feature gate and page ownership remain unchanged.
+- Added regression coverage for these four routes; Admin route registry suite is now 18/18 PASS.
+- Commits: `fad35ec9`, `c27ff687`, `91898dab`, `d3d27ab4`, `442e59fc`.
+- Verification: four per-file ESLint checks PASS; `npx tsx --test src/lib/admin/adminRouteRegistry.test.ts` 18/18 PASS; test-file ESLint PASS; `npm run typecheck` PASS; `CI=true npm run build` EXIT 0; `git diff --check` PASS. Build emitted a cgroup memory warning near the 4 GiB limit; the build still exited successfully.
+- T3/PG NOT APPLICABLE. T5 authenticated Admin browser/device/screen-reader and positive/negative action authorization E2E NOT TESTED. This closes only the route loading fallback subtask, not PRP-03.
+- Next: route-by-route evidence mapping for Admin data sources, server actions/API handlers, authorization checks, and loading/empty/error/retry behavior; then implement the next real Admin workflow. Static route metadata is not runtime authorization proof.
+
+### TanStack prerender preview binding follow-up
+- Commit `9272e089881e5673739f5729db31d7e08d6f5b99` sets Vite preview host to loopback. Exact-main GitHub Actions run `53044689655` still FAILED at TanStack prerender preview startup with `GetPortError: Timeout waiting for port 33901 after 20 retries with 500ms interval`. Therefore the loopback host setting did not resolve the CI failure.
+- Do not mark the CI issue resolved. Next action is to inspect the `get-port`/Vite preview ephemeral-port acquisition path and design a supported deterministic fix without patching node_modules or disabling prerender. Keep CI gate open until an exact-main workflow succeeds.
