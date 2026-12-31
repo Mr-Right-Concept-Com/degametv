@@ -44,7 +44,7 @@ export default function Godmode() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [roles, setRoles] = useState<{ user_id: string; role: string }[]>([]);
-  const [tiers, setTiers] = useState<Tables<'studio_accounts'>[]>([]);
+  const [tiers, setTiers] = useState<Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'company_name' | 'created_at'>[]>([]);
   const [screenings, setScreenings] = useState<Pick<Tables<'screenings'>, 'id' | 'title' | 'lifecycle'>[]>([]);
   const [audit, setAudit] = useState<Pick<Tables<'audit_logs'>, 'id' | 'user_id' | 'action' | 'entity_type' | 'entity_id' | 'created_at'>[]>([]);
   const [banners, setBanners] = useState<Tables<'promo_banners'>[]>([]);
@@ -66,7 +66,7 @@ export default function Godmode() {
         supabase.from('platform_settings').select('setting_key, setting_value, description').neq('setting_key','email_provider').neq('setting_key','currency_rates').neq('setting_key','escrow_hold_days').order('setting_key'),
         supabase.from('profiles').select('user_id, email, full_name').order('created_at', { ascending: false }).limit(500),
         supabase.from('user_roles').select('user_id, role'),
-        supabase.from('studio_accounts').select('*').order('created_at', { ascending: false }),
+        supabase.functions.invoke('admin-studio-management', { body: { action: 'list_creator_accounts', limit: 250 } }),
         supabase.from('screenings').select('id, title, lifecycle').order('created_at', { ascending: false }).limit(200),
         supabase.from('audit_logs').select('id,user_id,action,entity_type,entity_id,created_at').order('created_at', { ascending: false }).limit(100),
         supabase.from('country_currency_rules').select('currency_code,currency_symbol').eq('enabled', true).order('currency_code'),
@@ -85,7 +85,7 @@ export default function Godmode() {
       setDrafts(Object.fromEntries(editableSettings.map(x => [x.setting_key, JSON.stringify(x.setting_value, null, 2)])));
       setProfiles(p.data || []);
       setRoles(r.data || []);
-      setTiers(t.data || []);
+      setTiers((t.data?.accounts || []) as Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'company_name' | 'created_at'>[]);
       setScreenings(sc.data || []);
       setAudit(a.data || []);
       setCurrencyOptions(Array.from(new Map((currencies.data || []).map(row => [row.currency_code, row])).values()));
