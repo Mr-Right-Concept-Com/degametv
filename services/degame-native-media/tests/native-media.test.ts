@@ -292,14 +292,24 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
   let releaseSlowJoin: () => void = () => {};
   let markSlowJoinStarted: () => void = () => {};
   let markSlowCleanup: () => void = () => {};
+  let releaseQueueJoin: () => void = () => {};
+  let markQueueJoinStarted: () => void = () => {};
+  let markQueueCleanup: () => void = () => {};
   const slowJoinGate = new Promise<void>((resolve) => { releaseSlowJoin = resolve; });
   const slowJoinStarted = new Promise<void>((resolve) => { markSlowJoinStarted = resolve; });
   const slowCleanup = new Promise<void>((resolve) => { markSlowCleanup = resolve; });
+  const queueJoinGate = new Promise<void>((resolve) => { releaseQueueJoin = resolve; });
+  const queueJoinStarted = new Promise<void>((resolve) => { markQueueJoinStarted = resolve; });
+  const queueCleanup = new Promise<void>((resolve) => { markQueueCleanup = resolve; });
   const originalJoin = manager.join.bind(manager);
   manager.join = async (roomId, grant, socket) => {
     if (grant.sub === "viewer-slow") {
       markSlowJoinStarted();
       await slowJoinGate;
+    }
+    if (grant.sub === "viewer-queue") {
+      markQueueJoinStarted();
+      await queueJoinGate;
     }
     return originalJoin(roomId, grant, socket);
   };
@@ -307,6 +317,7 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
   manager.removeParticipant = async (roomId, participantId, reason) => {
     await originalRemoveParticipant(roomId, participantId, reason);
     if (participantId === "viewer-slow" && reason === "socket_closed_during_join") markSlowCleanup();
+    if (participantId === "viewer-queue" && reason === "socket_closed_during_join") markQueueCleanup();
   };
   const config = {
     nodeId: "degame-sfu-test-01",
@@ -316,6 +327,7 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
     attestationSecret: ATTESTATION_SECRET,
     signalingPublicKey: publicPem,
     iceServers: [],
+    maxPendingSignalMessages: 128,
   };
   const { server } = createNativeMediaServer(config, manager);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -461,6 +473,47 @@ test("HTTP control API authenticates requests, issues attestation and closes roo
   await slowCleanup;
   assert.equal(peers.at(-1)?.closed, 1);
   assert.equal((await nativeControl.getRoomHealth({ roomId: ROOM_ID as LiveRoomId })).connectedSubscribers, 0);
+
+  config.maxPendingSignalMessages = 1;
+  const queueToken = issueNativeMediaGrant({
+    subjectId: "viewer-queue",
+    role: "subscriber",
+    roomId: ROOM_ID,
+    sessionId: SESSION_ID,
+    ttlSeconds: 60,
+  }, privateKey);
+  const queueSocket = new WebSocket("ws://127.0.0.1:" + address.port + "/v1/signaling", [
+    "degame.live.v1",
+    "bearer." + queueToken.token,
+  ]);
+  await new Promise<void>((resolve, reject) => {
+    queueSocket.once("open", () => resolve());
+    queueSocket.once("error", reject);
+  });
+  await queueJoinStarted;
+  const queueClosed = new Promise<{ code: number; reason: string }>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("signaling queue close timed out")), 3_000);
+    queueSocket.once("close", (code, reason) => {
+      clearTimeout(timeout);
+      resolve({ code, reason: reason.toString() });
+    });
+  });
+  const queuedPing = JSON.stringify({
+    version: 1,
+    type: "ping",
+    sessionId: SESSION_ID,
+    roomId: ROOM_ID,
+    peerId: "viewer-queue",
+    sentAt: new Date().toISOString(),
+    payload: {},
+  });
+  queueSocket.send(queuedPing);
+  queueSocket.send(queuedPing);
+  assert.deepEqual(await queueClosed, { code: 4429, reason: "signaling_queue_full" });
+  releaseQueueJoin();
+  await queueCleanup;
+  assert.equal(peers.at(-1)?.closed, 1);
+  config.maxPendingSignalMessages = 128;
 
   const invalidToken = issueNativeMediaGrant({
     subjectId: "viewer-invalid",
