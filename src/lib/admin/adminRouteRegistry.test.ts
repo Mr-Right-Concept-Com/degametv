@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import test from "node:test";
+import { ADMIN_ROUTE_REGISTRY } from "./adminRouteRegistry";
+
+const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
+
+test("Admin route registry has unique route IDs and canonical paths", () => {
+  const ids = ADMIN_ROUTE_REGISTRY.map((route) => route.id);
+  const groups = new Map<string, typeof ADMIN_ROUTE_REGISTRY[number][]>();
+  for (const route of ADMIN_ROUTE_REGISTRY) {
+    const path = normalizePath(route.path);
+    groups.set(path, [...(groups.get(path) ?? []), route]);
+  }
+
+  assert.equal(new Set(ids).size, ids.length, "route IDs must be unique");
+  for (const [path, routes] of groups) {
+    if (routes.length === 1) continue;
+
+    const hasLayoutAndIndexPair =
+      routes.length === 2 &&
+      routes.some((route) => route.routeFile.endsWith("/route.tsx")) &&
+      routes.some((route) => route.routeFile.endsWith("/index.tsx")) &&
+      routes.some((route) => !route.path.endsWith("/")) &&
+      routes.some((route) => route.path.endsWith("/"));
+
+    assert.ok(hasLayoutAndIndexPair, `duplicate route path is not a valid TanStack layout/index pair: ${path}`);
+  }
+});
+
+test("every registered Admin route points to an existing route module", () => {
+  const missing = ADMIN_ROUTE_REGISTRY
+    .filter((route) => !existsSync(resolve(process.cwd(), route.routeFile)))
+    .map((route) => `${route.id}: ${route.routeFile}`);
+
+  assert.deepEqual(missing, [], "registry must not advertise missing route modules");
+});
+
+test("legacy aliases resolve to a registered canonical route", () => {
+  const ids = new Set(ADMIN_ROUTE_REGISTRY.map((route) => route.id));
+  const invalidAliases = ADMIN_ROUTE_REGISTRY
+    .filter((route) => route.lifecycle === "legacy_alias")
+    .filter((route) => !route.aliasOf || !ids.has(route.aliasOf))
+    .map((route) => route.id);
+
+  assert.deepEqual(invalidAliases, [], "every legacy alias must identify its canonical route");
+});
+
+test("every Admin route has an explicit authorization guard and owner", () => {
+  const invalid = ADMIN_ROUTE_REGISTRY
+    .filter((route) => !route.owner.trim() || !route.guard)
+    .map((route) => route.id);
+
+  assert.deepEqual(invalid, [], "route ownership and authorization must be explicit");
+});
