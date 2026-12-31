@@ -251,3 +251,18 @@ test("remaining Admin route modules use the shared accessible loading fallback",
       routeFile + " must show the shared loading state while its page chunk loads");
   }
 });
+
+test("final Admin route modules use the shared accessible loading fallback", () => {
+  const routeFiles = [
+    "src/routes/admin/settings/index.tsx",
+    "src/routes/admin/support/index.tsx",
+    "src/routes/admin/support/knowledgebase.tsx",
+    "src/routes/admin/xr.tsx",
+  ];
+
+  for (const routeFile of routeFiles) {
+    const source = readFileSync(resolve(repositoryRoot, routeFile), "utf8");
+    assert.match(source, /import \{ AdminRouteLoading \} from ['"]@\/components\/admin\/AdminLayout['"]/, `${routeFile} must use the shared Admin loading component`);
+    assert.match(source, /<Suspense fallback=\{<AdminRouteLoading \/>\}>/, `${routeFile} must use the shared loading fallback`);
+  }
+});
