@@ -297,6 +297,17 @@ export class NativeSignalingTokenAdapter implements SignalingTokenPort {
     sessionId: string;
     ttlSeconds: number;
   }): Promise<{ token: string; jti: string; expiresAt: string }> {
+    // Reject malformed grants before invoking authorization or signing dependencies.
+    const identifiers = [input.subjectId, input.roomId, input.sessionId];
+    if (identifiers.some((value) => typeof value !== "string" || !value.trim() || value.length > 256)) {
+      throw new Error("Signaling grant identity is invalid.");
+    }
+    if (!["publisher", "subscriber", "guest"].includes(input.role)) {
+      throw new Error("Signaling grant role is invalid.");
+    }
+    if (!Number.isInteger(input.ttlSeconds) || input.ttlSeconds < 60 || input.ttlSeconds > 120) {
+      throw new Error("Signaling token TTL must be between 60 and 120 seconds.");
+    }
     // The injected authorizer must call the existing live_authorize_signaling RPC
     // using the authoritative Supabase identity/session/entitlement context.
     if (!await this.authorize(input)) throw new Error("Live signaling authorization denied.");
