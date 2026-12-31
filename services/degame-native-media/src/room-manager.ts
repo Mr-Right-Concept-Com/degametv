@@ -197,6 +197,7 @@ export class NativeSfuRoomManager {
     this.consumedJtis.set(claims.jti, claims.exp);
     room.participants.set(participant.id, participant);
 
+    try {
     if (peer.addTransceiver) {
       const direction = participant.role === "subscriber" ? "sendonly" : "recvonly";
       for (const kind of ["audio", "video"] as const) {
@@ -232,6 +233,10 @@ export class NativeSfuRoomManager {
     this.sendEnvelope(participant, "health", { status: "ok", signalingReady: true });
     await this.queueOffer(participant, "initial");
     return { participantId: participant.id, role: participant.role };
+    } catch (error) {
+      await this.removeParticipant(roomId, participant.id, "join_setup_failed");
+      throw error;
+    }
   }
 
   async handleSignal(roomId: string, participantId: string, message: unknown): Promise<void> {
@@ -444,8 +449,9 @@ export class NativeSfuRoomManager {
         description: participant.peer.localDescription ?? offer,
         reason: pendingReason,
       });
-    }).catch(() => {
+    }).catch((error: unknown) => {
       this.sendEnvelope(participant, "peer_left", { reason: "negotiation_failed" });
+      throw error;
     });
     return participant.negotiationQueue;
   }
