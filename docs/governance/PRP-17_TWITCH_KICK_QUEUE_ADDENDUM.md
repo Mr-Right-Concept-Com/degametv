@@ -26,3 +26,16 @@
 - No production DDL/history mutation, provider activation, money movement or deployment without the separately required approval and evidence.
 - Update STATE with the actual blocker and exact SHA; append LEDGER; update NAV_MAP only after verifying source/runtime topology.
 - A document, screen, mock, source assertion or passing build is not E2E completion.
+
+
+## Second-pass completeness gate — mandatory (2026-12-31)
+PRP-17A must perform a row-by-row reconciliation of Blueprint §3 and §9, including every sub-capability and supplemental acceptance check in §9.11. Broad labels such as “community”, “monetisation”, “analytics” or “mobile” are not sufficient coverage evidence. Each row must identify canonical owner and exact implementation/evidence pointers, with REAL / PARTIAL / BLOCKED / NOT-CERTIFIED / VERIFIED status. Do not duplicate an existing DeGame system.
+
+PRP-17B–J must close all applicable details in §9.1–9.9. PRP-17K must prove:
+- Original DG-TK-01–30 journeys unchanged.
+- All supplemental checks in Blueprint §9.11, including negative/denial/failure/retry/race/idempotency cases.
+- Existing Obi 22-step case study, 17-screen and 82-route acceptance inventories.
+- Financial, entitlement, media-rights and provider reconciliation.
+- ADR-017 T1–T5 + PostgreSQL evidence at exact main SHA and supported-device/runtime proof.
+
+No queue item closes from documentation, a UI screen, a source grep, mocks, build-only evidence or a competitor feature name being present.
