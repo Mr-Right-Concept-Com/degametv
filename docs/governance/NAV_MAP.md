@@ -1327,3 +1327,11 @@ Admin navigation is now sourced from src/lib/admin/adminRouteRegistry.ts rather 
 
 - `src/lib/admin/adminRouteRegistry.test.ts` now statically checks that registered Admin route modules enforce their declared authorization guard and feature gate.
 - Route topology and navigation destinations are unchanged. This adds source-level guard/feature-gate parity evidence only; it does not certify server-side data/action authorization or runtime journeys.
+
+
+## 2026-12-31 continuation — Admin authorization evidence navigation
+
+- Admin route and navigation registry tests: `src/lib/admin/adminRouteRegistry.test.ts`.
+- Admin server-function authorization source contracts: `src/lib/admin/adminEdgeAuthorization.test.ts` and `src/lib/admin/adminSensitiveFunctionsAuthorization.test.ts`.
+- Covered server functions: `supabase/functions/admin-payouts`, `admin-platform-control`, `admin-provider-control`, `admin-live-session-takedown`, and `admin-creator-verification`.
+- These tests assert source-level authorization invariants only. They are not substitutes for authenticated runtime authorization evidence; see the latest STATE and QUEUE entries.
