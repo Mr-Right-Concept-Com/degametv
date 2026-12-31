@@ -3202,3 +3202,14 @@ The existing ordered `QUEUE.md` now links the PRP-17 addendum (commit `b4aba3c96
 - Extended the implementation overlay and PRP-17 queue addendum with row-level completeness requirements. Existing DG-TK-01–30, Obi 22-step, 17-screen/82-route, PRP-00–PRP-16 and all established DeGame contracts remain intact.
 - Documentation commits: blueprint `510d4f9b96119fb4ca5972a48e7031b86dfac7e7`; overlay `6e21d6a154d69ecddc3d32d98431cfd23445391a`; PRP-17 addendum `0aba4854142b4fb273da5961a89a2e9d2c2f1efe`.
 - **Status remains DOCUMENTATION ONLY.** No application source, schema, migration, provider, secrets, payment, deployment or runtime was changed or certified. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE. Do not infer any capability is implemented from this reconciliation.
+
+
+## Final Twitch × Kick completeness recheck — 2026-12-31
+
+**Status:** DOCUMENTATION RECONCILIATION UPDATED; implementation NOT VERIFIED. Existing production NO-GO and safety gates remain unchanged.
+
+- Final audit: [TWITCH_KICK_FINAL_RECHECK_2026-12-31.md](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md).
+- Re-read the complete Twitch × Kick control set, Master Product Specification, Competitor Benchmark, existing QUEUE/STATE/ROADMAP/LEDGER/CONTROL_INDEX/ADR_REGISTER/MASTER_PROMPT/NAV_MAP and the earlier DG-LIVE-EXT-01–11 capability contract.
+- Resolved FRC-01–FRC-07: merged legacy DG-LIVE-EXT traceability into single PRP-17A–N programme; assigned external OAuth/API/EventSub/relay to 17L; public marketing/help/Creator Academy to 17M; cross-cutting privacy/accessibility/localisation/age-content assurance/rights/safety/reliability/legal controls to 17N; clarified Page terminology and canonical integration-contract precedence.
+- No source code, schema, migration, provider binding, secret, payment, production data, runtime or deployment was changed or certified. NAV_MAP remains unchanged because no topology was verified.
+- **PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.** Next action is PRP-17A row-level capability-to-source evidence mapping; do not infer implementation from documentation or screens.
