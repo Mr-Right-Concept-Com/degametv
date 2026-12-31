@@ -1115,3 +1115,19 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - No database contract/schema, migration, provider, secret, payment, deployment, DNS or production runtime changed.
 - Public LIVE remains NO-GO. Durable cross-node JTI replay protection, shared room state, deployed SFU/runtime ordering, per-IP admission controls, coturn/NAT/device/OBS tests and production load/soak remain open.
 - Next eligible work: design and implement a provider-neutral shared replay/room-state capability without introducing an unapproved production DB contract; independent application work may continue. Production media deployment/runtime certification remains approval-gated.
+
+
+### PRP-03F–03X — Admin route loading and render-failure resilience (2026-12-31)
+
+- **Status:** SOURCE IMPLEMENTED / T1 VERIFIED for the covered Admin shell and 14 core routes; PRP-03 remains IN PROGRESS.
+- DEG-PRP-03F: shared Admin shell now contains lazy-page/render failures inside AdminRouteErrorBoundary. The Admin navigation/header remain mounted; the fallback is accessible, does not expose raw exception text, logs a bounded diagnostic and offers an explicit reload action.
+- DEG-PRP-03G: regression coverage verifies boundary wiring, alert semantics, safe error presentation and retained navigation.
+- DEG-PRP-03H/I: added AdminRouteLoading with role=status, polite live announcement, accessible name and visible progress indicator; added semantic regression coverage.
+- DEG-PRP-03J–03W: standardized the shared loading fallback on Dashboard, Analytics, Creators, Creator Applications, Studio Applications, Live, Screenings, Ticketing, Tickets, Users, Payouts, Sales, Promo Codes and Gifts route modules (14 routes; one file per commit).
+- DEG-PRP-03X: regression test enforces shared loading fallback adoption across the 14 covered core Admin routes.
+- Source commits: 561be8fa, e2ac1d93, 81309abc, 65a8dcab, 5b0455a5, 8bb9dd93, de0420e3, 8c2c58e4, 9de12848, 0c047f88, f6d64897, 0b72218f, c9921563, 6bdb221f, 41d4aefc, 23fe104f, 59cce32d, 9e86987b, 0450d0d6.
+- Verification on exact source HEAD 0450d0d669fc0f508de67460f564ffe03c87fbeb: Admin registry suite 16/16 PASS; targeted ESLint across all 16 changed source/test paths PASS; npm run typecheck PASS; npm run build EXIT 0; git diff --check PASS.
+- Build emitted existing large-chunk and upstream TanStack use-client directive warnings; build still completed successfully.
+- T3/PG: NOT APPLICABLE; no database contract, schema, migration, RLS or grants changed. T5: authenticated Admin browser/device and screen-reader runtime acceptance NOT TESTED.
+- Remaining: 15 other Admin route modules still use their existing fallback; route-to-data/action/server-permission mapping, page-level operational workflows, authorized positive/negative Admin browser tests and mobile/device acceptance remain open. No PRP-03 completion claim.
+- No database, provider, secret, payment, payout, DNS, deployment or production runtime mutation. Public LIVE remains NO-GO.
