@@ -182,3 +182,8 @@ For each capability × reference platform × DeGame client (web/PWA, Android, iO
 
 ### DeGame remains additive
 Parity must not remove DeGame's event-first and creator-business value: one canonical ticket/pass, guest-first purchase, event/premiere/screening lifecycle, scheduled-item countdowns, ticketed live access, free-to-paid transition during an active broadcast, replay/VOD commerce, creator/business Pages, teams, wallet/ledger/settlement, first-party media and first-party Ads.
+
+
+## Founder-approved Twitch × Kick product research expansion — 2026-12-31
+
+The founder-supplied Twitch × Kick research is operationalised in [Twitch × Kick Complete Product Blueprint](./TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md) and [Twitch × Kick Implementation Control Overlay](../governance/TWITCH_KICK_IMPLEMENTATION_CONTROL_2026-12-31.md). The blueprint translates competitor patterns into DeGame-native acceptance requirements across discovery, channel identity, creator operations, live streaming, community, moderation, collaboration, monetisation, content lifecycle, analytics, mobile and Admin. Competitor commercial terms, product limits and proprietary naming are not DeGame commitments. Do not copy protected assets/algorithms or promise competitor revenue splits. This addition does not include new Bigo Live or YouTube research scope and does not remove any earlier benchmark or DeGame requirements.
