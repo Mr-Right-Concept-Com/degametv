@@ -588,6 +588,23 @@ test("media node rejects Supabase and control-plane private credentials", () => 
   }
   const config = loadNativeMediaConfig(env);
   assert.equal(config.nodeId, "degame-sfu-config-test");
+  assert.deepEqual(config.signalingRateLimit, { capacity: 60, refillPerSecond: 12 });
+
+  env.DEGAME_SIGNALING_RATE_LIMIT_CAPACITY = "24";
+  env.DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND = "6";
+  assert.deepEqual(loadNativeMediaConfig(env).signalingRateLimit, { capacity: 24, refillPerSecond: 6 });
+
+  for (const [name, value] of [
+    ["DEGAME_SIGNALING_RATE_LIMIT_CAPACITY", "0"],
+    ["DEGAME_SIGNALING_RATE_LIMIT_CAPACITY", "1.5"],
+    ["DEGAME_SIGNALING_RATE_LIMIT_CAPACITY", "10001"],
+    ["DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND", "0"],
+    ["DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND", "1001"],
+    ["DEGAME_SIGNALING_RATE_LIMIT_REFILL_PER_SECOND", "not-a-number"],
+  ]) {
+    env[name] = value;
+    assert.throws(() => loadNativeMediaConfig(env), new RegExp(name));
+  }
 });
 
 test("user-scoped Supabase callbacks authorize and audit signaling grants through existing RPCs", async () => {
