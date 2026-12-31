@@ -1281,3 +1281,12 @@ Target topology only. Populate actual paths, routes, tables, APIs, providers and
 - POST actions: `list_creator_accounts` and `list_studio_applications`; request schemas are strict and bounded to 250 records. Function verifies JWT, resolves the user, checks current `user_roles` for `super_admin` or `platform_admin`, then uses service_role server-side. Responses are allowlisted; CAC storage paths and full payout/tax identifiers are not returned. Studio CAC files are temporary signed URLs (300 seconds).
 - Creator Management and Studio Applications retain existing server-authorized action RPCs. Payouts now uses `review_studio_account` rather than a direct table status update. Godmode's tier list uses the same creator summary.
 - Database objects/schema/ACL/RLS were not modified. Runtime function v1 deployed with `verify_jwt=true`; unauthenticated probe returned 401. Authenticated role-positive/negative E2E remains pending test identity availability.
+
+## Admin route registry implementation checkpoint — 2026-12-31
+
+- Canonical inventory: `src/lib/admin/adminRouteRegistry.ts` owns Admin route IDs, route-file paths, owners, route guards, feature keys, lifecycle aliases and navigation metadata.
+- Sidebar consumer: `src/components/admin/AdminSidebar.tsx` now renders from `ADMIN_NAVIGATION_SECTIONS` and `ADMIN_EXTERNAL_LINKS`; it no longer carries an independent hardcoded navigation tree.
+- Active-route semantics: `isAdminNavigationItemActive` normalizes trailing slashes, matches nested route boundaries without matching sibling prefixes, and keeps the Admin dashboard item specific to `/admin`.
+- Source-level registry checks: `src/lib/admin/adminRouteRegistry.test.ts` verifies route IDs, TanStack layout/index pairs, route-file existence, alias targets, owner/guard presence, privileged Admin/God Mode guards, internal link coverage, navigation order and duplicate destinations.
+- Evidence: targeted suite 9/9 PASS; sidebar ESLint PASS; application typecheck PASS. This does not prove every route action has a server-side outcome, every page has complete loading/retry behavior, or mobile/browser/device parity. Those remain open under PRP-03.
+- Auth journey source: `src/pages/Auth.tsx` has name/email/password autocomplete and required field semantics. T2 browser/account/recovery verification remains open under PRP-04.
