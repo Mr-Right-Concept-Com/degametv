@@ -17,6 +17,8 @@ export interface DeGameWorkerEnv {
   DEGAME_CENTRAL_VAULT?: CentralVaultKv;
   CENTRAL_VAULT_KEY?: string;
   DEGAME_VAULT_RESOLVE_HMAC_KEY?: string;
+  /** Legacy secret name accepted only as an HMAC signing key; never as a bearer token. */
+  DEGAME_VAULT_SERVICE_TOKEN?: string;
   SECRET_STORE_ADAPTER?: "cloudflare_kv" | "http_vault" | "memory";
   SECRET_STORE_HTTP_URL?: string;
   SECRET_STORE_HTTP_TOKEN?: string;
@@ -25,10 +27,12 @@ export interface DeGameWorkerEnv {
 interface DbIdentityRow { readonly database_role: string; readonly user_id: string | null }
 export type VaultResolveScope = {
   aud: "degame-vault-resolve";
-  action: "resolve";
+  action: "resolve" | "save" | "revoke";
   capability: string;
   providerKey: string;
   secretKind: "test" | "live";
+  actorId?: string;
+  requestHash: string;
   iat: number;
   exp: number;
 };
@@ -44,20 +48,32 @@ export async function verifyVaultResolveAssertion(assertion: string, secret: str
   if (!scope || typeof scope !== "object" || Array.isArray(scope)) throw new HttpError(401, "Invalid workload assertion");
   const validSignature = await crypto.subtle.verify("HMAC", await hmacKey(secret), fromBase64Url(signature), new TextEncoder().encode(encoded));
   if (!validSignature || !Number.isSafeInteger(scope.iat) || !Number.isSafeInteger(scope.exp) || scope.exp * 1000 <= now || scope.iat * 1000 > now + 5000) throw new HttpError(401, "Expired or invalid workload assertion");
-  if (scope.aud !== "degame-vault-resolve" || scope.action !== "resolve" || scope.exp <= scope.iat || scope.exp - scope.iat > 60
+  const creatorScope = (scope.capability === "live_destination_oauth" && /^(state|connection)_[a-z0-9_-]{8,58}$/.test(scope.providerKey))
+    || (scope.capability === "live_destination_relay" && /^relay_[a-z0-9_-]{8,58}$/.test(scope.providerKey))
+    || (scope.capability === "live_destination_session" && /^target_[a-z0-9_-]{8,58}$/.test(scope.providerKey));
+  const actorValid = typeof scope.actorId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(scope.actorId);
+  const actorProvided = scope.actorId !== undefined;
+  const actionScopeValid = scope.action === "resolve"
+    ? (creatorScope ? actorValid && scope.secretKind === "live" : !actorProvided)
+    : creatorScope && actorValid && scope.secretKind === "live";
+  if (scope.aud !== "degame-vault-resolve" || !["resolve", "save", "revoke"].includes(scope.action) || scope.exp <= scope.iat || scope.exp - scope.iat > 60
     || !/^[a-z][a-z0-9_-]{1,63}$/.test(scope.capability) || !/^[a-z][a-z0-9_-]{1,63}$/.test(scope.providerKey)
-    || (scope.secretKind !== "test" && scope.secretKind !== "live")) throw new HttpError(403, "Workload assertion scope denied");
+    || !/^[A-Za-z0-9_-]{43}$/.test(scope.requestHash)
+    || (scope.secretKind !== "test" && scope.secretKind !== "live") || !actionScopeValid) throw new HttpError(403, "Workload assertion scope denied");
   return scope;
 }
 
 export interface DataPlaneVault {
   resolve(input: Pick<VaultResolveScope, "capability" | "providerKey" | "secretKind">): Promise<{ secret: string; version: number } | null>;
-  saveCreatorCredential(input: { capability: "live_destination_oauth" | "live_destination_relay" | "live_destination_session"; providerKey: string; secret: string }): Promise<{ version: number }>;
-  revokeCreatorCredential(input: { capability: "live_destination_oauth" | "live_destination_relay" | "live_destination_session"; providerKey: string }): Promise<{ revoked: true }>;
+  resolveCreatorCredential(input: { actorId: string; capability: "live_destination_oauth" | "live_destination_relay" | "live_destination_session"; providerKey: string }): Promise<{ secret: string; version: number } | null>;
+  saveCreatorCredential(input: { actorId: string; capability: "live_destination_oauth" | "live_destination_relay" | "live_destination_session"; providerKey: string; secret: string }): Promise<{ version: number }>;
+  revokeCreatorCredential(input: { actorId: string; capability: "live_destination_oauth" | "live_destination_relay" | "live_destination_session"; providerKey: string }): Promise<{ revoked: true }>;
 }
 /** In-process data-plane interface. It uses the adapter directly and never fabricates an admin actor. */
 export async function resolveWithWorkloadAssertion(vault: DataPlaneVault, assertion: string, hmacSecret: string, now = Date.now()) {
   const scope = await verifyVaultResolveAssertion(assertion, hmacSecret, now);
+  if (scope.action !== "resolve") throw new HttpError(403, "Resolve-only assertion required");
+  if (scope.actorId) return vault.resolveCreatorCredential({ actorId: scope.actorId, capability: scope.capability as "live_destination_oauth" | "live_destination_relay" | "live_destination_session", providerKey: scope.providerKey });
   return vault.resolve({ capability: scope.capability, providerKey: scope.providerKey, secretKind: scope.secretKind });
 }
 
@@ -66,28 +82,38 @@ export function createDataPlaneVault(store: SecretStoreAdapter, cryptoAdapter: R
     (capability === "live_destination_oauth" && /^(state|connection)_[a-z0-9_-]{8,58}$/.test(providerKey))
     || (capability === "live_destination_relay" && /^relay_[a-z0-9_-]{8,58}$/.test(providerKey))
     || (capability === "live_destination_session" && /^target_[a-z0-9_-]{8,58}$/.test(providerKey));
+  const validActor = (actorId: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(actorId);
+  const scopedStorageKey = (actorId: string, providerKey: string) => `${actorId.replace(/-/g, "")}_${providerKey}`;
   return {
     async resolve(input) {
       const records = await store.list(input.capability, input.providerKey, input.secretKind);
       const active = records.filter(record => record.active).sort((a,b) => b.version-a.version)[0];
       return active ? { secret: await cryptoAdapter.decrypt(active.ciphertext, active.iv), version: active.version } : null;
     },
+    async resolveCreatorCredential(input) {
+      if (!validScope(input.capability, input.providerKey) || !validActor(input.actorId)) throw new HttpError(400, "Invalid creator credential scope");
+      const records = await store.list(input.capability, scopedStorageKey(input.actorId, input.providerKey), "live");
+      const active = records.filter(record => record.active).sort((a,b) => b.version-a.version)[0];
+      return active ? { secret: await cryptoAdapter.decrypt(active.ciphertext, active.iv), version: active.version } : null;
+    },
     async saveCreatorCredential(input) {
-      if (!validScope(input.capability, input.providerKey) || !input.secret.trim() || input.secret.length > 65536) throw new HttpError(400, "Invalid creator credential scope");
-      const records = await store.list(input.capability, input.providerKey, "live");
+      if (!validScope(input.capability, input.providerKey) || !validActor(input.actorId) || !input.secret.trim() || input.secret.length > 65536) throw new HttpError(400, "Invalid creator credential scope");
+      const storageKey = scopedStorageKey(input.actorId, input.providerKey);
+      const records = await store.list(input.capability, storageKey, "live");
       const version = Math.max(0, ...records.map(record => record.version)) + 1;
       const encrypted = await cryptoAdapter.encrypt(input.secret);
-      await store.deactivate(input.capability, input.providerKey, "live");
-      await store.put({ id: crypto.randomUUID(), capability: input.capability, providerKey: input.providerKey, secretKind: "live", version, ...encrypted, active: true, createdAt: new Date().toISOString(), createdBy: "degame-data-plane" });
-      await store.appendAudit({ id: crypto.randomUUID(), actorId: "degame-data-plane", action: "secret_saved", capability: input.capability, providerKey: input.providerKey, secretKind: "live", version, occurredAt: new Date().toISOString() });
+      await store.deactivate(input.capability, storageKey, "live");
+      await store.put({ id: crypto.randomUUID(), capability: input.capability, providerKey: storageKey, secretKind: "live", version, ...encrypted, active: true, createdAt: new Date().toISOString(), createdBy: input.actorId });
+      await store.appendAudit({ id: crypto.randomUUID(), actorId: input.actorId, action: "secret_saved", capability: input.capability, providerKey: input.providerKey, secretKind: "live", version, occurredAt: new Date().toISOString() });
       return { version };
     },
     async revokeCreatorCredential(input) {
-      if (!validScope(input.capability, input.providerKey)) throw new HttpError(400, "Invalid creator credential scope");
-      await store.deactivate(input.capability, input.providerKey, "live");
-      const records = await store.list(input.capability, input.providerKey, "live");
+      if (!validScope(input.capability, input.providerKey) || !validActor(input.actorId)) throw new HttpError(400, "Invalid creator credential scope");
+      const storageKey = scopedStorageKey(input.actorId, input.providerKey);
+      await store.deactivate(input.capability, storageKey, "live");
+      const records = await store.list(input.capability, storageKey, "live");
       const version = Math.max(0, ...records.map(record => record.version));
-      await store.appendAudit({ id: crypto.randomUUID(), actorId: "degame-data-plane", action: "secret_revoked", capability: input.capability, providerKey: input.providerKey, secretKind: "live", version, occurredAt: new Date().toISOString() });
+      await store.appendAudit({ id: crypto.randomUUID(), actorId: input.actorId, action: "secret_revoked", capability: input.capability, providerKey: input.providerKey, secretKind: "live", version, occurredAt: new Date().toISOString() });
       return { revoked: true };
     },
   };
@@ -146,6 +172,8 @@ async function authenticated<T>(
 }
 
 
+const memoryVaultStores = new WeakMap<object, SecretStoreAdapter>();
+
 function createVaultStore(env: DeGameWorkerEnv, adapterType: "cloudflare_kv" | "http_vault" | "memory"): SecretStoreAdapter {
   if (adapterType === "cloudflare_kv") {
     if (!env.DEGAME_CENTRAL_VAULT) throw new Error("VAULT_ADAPTER_NOT_CONFIGURED");
@@ -156,7 +184,11 @@ function createVaultStore(env: DeGameWorkerEnv, adapterType: "cloudflare_kv" | "
     return createSecretStoreAdapter({ type: "http_vault", endpoint: env.SECRET_STORE_HTTP_URL, token: env.SECRET_STORE_HTTP_TOKEN });
   }
   if (env.DEGAME_RUNTIME !== "local" && env.DEGAME_RUNTIME !== "test") throw new Error("MEMORY_ADAPTER_NOT_ALLOWED");
-  return createSecretStoreAdapter({ type: "memory" });
+  const cached = memoryVaultStores.get(env);
+  if (cached) return cached;
+  const store = createSecretStoreAdapter({ type: "memory" });
+  memoryVaultStores.set(env, store);
+  return store;
 }
 
 export function createDeGameWorker(createDataAccess: DataAccessFactory = defaultDataAccessFactory) {
@@ -186,13 +218,41 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
       }
       try {
         if (path === "/api/admin/providers/vault" && request.method === "POST") {
-          const payload = readJsonObject(await request.json().catch(() => null));
+          const rawBody = await request.text();
+          let parsedBody: unknown = null;
+          try { parsedBody = JSON.parse(rawBody); } catch { /* rejected below */ }
+          const payload = readJsonObject(parsedBody);
           if (!payload || typeof payload.action !== "string") throw new HttpError(400, "A valid Vault action is required");
           const action = payload.action;
           const capability = String(payload.capability ?? "");
           const providerKey = String(payload.providerKey ?? "");
           const secretKind = payload.secretKind === "live" ? "live" : "test";
           const selectedAdapter = env.SECRET_STORE_ADAPTER ?? "cloudflare_kv";
+          const assertion = request.headers.get("x-degame-vault-assertion");
+          if (assertion) {
+            const assertionKey = env.DEGAME_VAULT_RESOLVE_HMAC_KEY || env.DEGAME_VAULT_SERVICE_TOKEN;
+            if (!assertionKey || !env.CENTRAL_VAULT_KEY) throw new HttpError(503, "Vault workload authentication is not configured");
+            const scope = await verifyVaultResolveAssertion(assertion, assertionKey);
+            const bodyHash = base64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawBody))));
+            if (scope.requestHash !== bodyHash || scope.action !== action || scope.capability !== capability || scope.providerKey !== providerKey || scope.secretKind !== secretKind) {
+              throw new HttpError(403, "Vault workload request scope mismatch");
+            }
+            let store: SecretStoreAdapter;
+            try { store = createVaultStore(env, selectedAdapter); } catch { throw new HttpError(503, "SecretStoreAdapter initialization failed"); }
+            const vault = createDataPlaneVault(store, createVaultCrypto(env.CENTRAL_VAULT_KEY));
+            if (scope.action === "resolve") {
+              const result = scope.actorId
+                ? await vault.resolveCreatorCredential({ actorId: scope.actorId, capability: scope.capability as "live_destination_oauth" | "live_destination_relay" | "live_destination_session", providerKey })
+                : await vault.resolve({ capability, providerKey, secretKind });
+              return json(result ?? { secret: null, version: null });
+            }
+            if (!scope.actorId) throw new HttpError(403, "Vault actor is required");
+            if (scope.action === "save" && typeof payload.secret === "string" && payload.secret.length > 0 && payload.secret.length <= 65536) {
+              return json(await vault.saveCreatorCredential({ actorId: scope.actorId, capability: scope.capability as "live_destination_oauth" | "live_destination_relay" | "live_destination_session", providerKey, secret: payload.secret }));
+            }
+            if (scope.action === "revoke") return json(await vault.revokeCreatorCredential({ actorId: scope.actorId, capability: scope.capability as "live_destination_oauth" | "live_destination_relay" | "live_destination_session", providerKey }));
+            throw new HttpError(400, "Invalid Vault workload action payload");
+          }
 
           const adminResult = await authenticated(request, env, createDataAccess, async (tx, userId) => {
             const roles = await rows<{ role: string }>(tx, "select role from public.user_roles where user_id = $1 and role = 'super_admin' limit 1", [userId]);
