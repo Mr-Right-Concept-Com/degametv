@@ -1273,3 +1273,11 @@ Target topology only. Populate actual paths, routes, tables, APIs, providers and
 - Internal Edge Function credential resolution now uses the existing DeGame API Central Vault endpoint through the shared signed HMAC client. Admin control-plane calls continue through the same endpoint with the authenticated admin JWT.
 - `dispatch-email` no longer accepts a caller-selected API-base header. Runtime API origin remains centrally configured and provider-neutral.
 - Live destination OAuth still has an unverified legacy Supabase Vault path and missing database metadata tables. Do not map that path as operational until the forward migration, Central Vault integration, deployed function and authenticated E2E are verified.
+
+ 
+## 2026-12-31 — Creator Management server-side access boundary
+
+- Admin surfaces: `/admin/filmmaker/creators` (Creator Management), `/admin/studio-applications`, `/admin/payouts`, and `/admin/godmode` now obtain `studio_accounts` summaries through Supabase Edge Function `/functions/v1/admin-studio-management`.
+- POST actions: `list_creator_accounts` and `list_studio_applications`; request schemas are strict and bounded to 250 records. Function verifies JWT, resolves the user, checks current `user_roles` for `super_admin` or `platform_admin`, then uses service_role server-side. Responses are allowlisted; CAC storage paths and full payout/tax identifiers are not returned. Studio CAC files are temporary signed URLs (300 seconds).
+- Creator Management and Studio Applications retain existing server-authorized action RPCs. Payouts now uses `review_studio_account` rather than a direct table status update. Godmode's tier list uses the same creator summary.
+- Database objects/schema/ACL/RLS were not modified. Runtime function v1 deployed with `verify_jwt=true`; unauthenticated probe returned 401. Authenticated role-positive/negative E2E remains pending test identity availability.
