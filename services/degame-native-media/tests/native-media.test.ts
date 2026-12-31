@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHmac, generateKeyPairSync } from "node:crypto";
+import { createHmac, generateKeyPairSync, sign as signEd25519 } from "node:crypto";
 import { MediaStreamTrack } from "werift";
 import test from "node:test";
 import { WebSocket } from "ws";
@@ -138,6 +138,21 @@ test("EdDSA signaling grants are scoped, short-lived and signature verified", ()
     subjectId: "creator-1", role: "publisher", roomId: ROOM_ID, sessionId: SESSION_ID, ttlSeconds: 301,
   }, privateKey, NOW), /TTL/i);
   assert.throws(() => verifyNativeMediaGrant(issued.token + "x", publicKey, NOW), /signature/i);
+
+  const [header, payload] = issued.token.split(".");
+  const claimsWithShortTtl = JSON.parse(Buffer.from(payload!, "base64url").toString("utf8"));
+  claimsWithShortTtl.exp = claimsWithShortTtl.iat + 1;
+  const shortPayload = Buffer.from(JSON.stringify(claimsWithShortTtl)).toString("base64url");
+  const shortInput = `${header}.${shortPayload}`;
+  const shortSignature = signEd25519(null, Buffer.from(shortInput), privateKey).toString("base64url");
+  assert.throws(() => verifyNativeMediaGrant(`${shortInput}.${shortSignature}`, publicKey, NOW), /TTL/i);
+
+  const claimsWithBlankSubject = JSON.parse(Buffer.from(payload!, "base64url").toString("utf8"));
+  claimsWithBlankSubject.sub = "   ";
+  const blankPayload = Buffer.from(JSON.stringify(claimsWithBlankSubject)).toString("base64url");
+  const blankInput = `${header}.${blankPayload}`;
+  const blankSignature = signEd25519(null, Buffer.from(blankInput), privateKey).toString("base64url");
+  assert.throws(() => verifyNativeMediaGrant(`${blankInput}.${blankSignature}`, publicKey, NOW), /claims/i);
 });
 
 test("Native SFU attestation is accepted by the existing live-sfu-attestation verifier", async () => {
