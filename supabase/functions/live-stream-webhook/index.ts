@@ -50,7 +50,7 @@ Deno.serve(async req => {
         .eq("capability", "live_streaming").eq("provider_key", providerKey).maybeSingle(),
       resolveCentralVaultSecret({
         apiUrl: Deno.env.get("DEGAME_API_URL"),
-        serviceToken: Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),
+        assertionKey: Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY") ?? Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN"),
         capability: "live_streaming_webhook",
         providerKey,
         secretKind: providerMode,
