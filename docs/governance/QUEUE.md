@@ -857,3 +857,15 @@ The legacy DG-LIVE-EXT-01–11 work items remain cumulative acceptance IDs but m
 | DEG-DEP-001 | Provider-neutral deployment adapter and API-first workflow | Inventory Cloudflare-specific deployment scripts/workflows/configuration; define typed deployment-provider contract, capability registry and validated runtime selection; wrap current Cloudflare target as the first adapter; isolate credentials through Central Admin Vault references; prove a second test adapter can be selected without product/domain changes; document sandbox/API selection policy and rollback. Do not disrupt the current Cloudflare release path or deploy production to Vercel. | P1 | PRP-00 baseline revalidation; current deployment topology/source evidence; ADR-017 | Exact-main read-back; provider conformance and config/secret-isolation tests; second-adapter selection test; safe dry-run; rollback evidence; ADR-017 T1–T5 + PG where applicable | TODO |
 
 This work item is an additive architecture-hardening task. It does not reorder existing production-readiness or PRP-17 dependencies and is not evidence that deployment portability has already been implemented. Follow ADR-028.
+
+
+## Queue — DEG-VAULT-DP-002 Central Vault workload consumer cutover (2026-12-31)
+
+- [x] Migrate the six remaining shared Central Vault resolver consumers to body-bound HMAC assertions, preferring `DEGAME_VAULT_RESOLVE_HMAC_KEY`; the legacy `DEGAME_VAULT_SERVICE_TOKEN` environment name is accepted only as a temporary signing-key alias.
+- [x] Remove the static `x-degame-vault-service-token` header from the admin JWT control-plane path; admin requests continue to use the authenticated administrator JWT.
+- [x] Migrate `dispatch-email` to `resolveCentralVaultSecret`; it no longer accepts a caller-supplied `x-degame-api-base` and fails closed when the configured Central Vault resolver is unavailable.
+- [x] Correct the nullable template sender type exposed by Deno checking and consume the shared resolver's string result.
+- [x] Add regression tests for all seven workload consumers, static bearer-header removal and configured API-base selection.
+- [x] Verify exact main source with Deno check (8 Edge Functions), Central Vault tests (10/10), targeted ESLint, root TypeScript and `git diff --check`.
+- [ ] **Still open — PRP-01 OAuth:** migrate `live-destination-oauth` off legacy secret-returning Supabase Vault RPCs; store OAuth client credentials, PKCE verifiers, creator tokens and session destination credentials only in Central Vault; add metadata-only RPCs and a forward-only migration; validate against an isolated PostgreSQL runtime before any production DDL; then deploy and run authenticated positive/negative E2E.
+- [ ] Keep Edge Function deployment and production schema mutation gated on migration validation and exact deployed-runtime evidence. No deployment or production DDL was performed in this slice.
