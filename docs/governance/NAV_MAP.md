@@ -1265,3 +1265,11 @@ Target topology only. Populate actual paths, routes, tables, APIs, providers and
 | Admin CMS | Pages, blocks, templates, menus, taxonomy, metadata, campaigns, scheduled publishing, revisions, rollback | Existing catalogue/content/media/Page services and API bridge | Persisted draft→preview→publish→rollback + public render readback |
 | UUID CRUD | Stable resource identity, create/edit/rename/archive/restore/delete/clone/import/export | Canonical resource IDs, server domain services, dependency graph | CRUD, authorization, tenant isolation, dependency and recovery tests |
 | God Mode | Time-bound elevation, sensitive action approvals, audit and break-glass | RBAC/ABAC, session assurance, immutable audit, recovery | Denial/expiry/dual-control/rollback evidence |
+
+
+## 2026-12-31 — Central Vault workload consumer cutover
+
+- No public route, API route, database object, provider topology or deployment target changed in this source slice; the verified navigation/runtime topology remains unchanged.
+- Internal Edge Function credential resolution now uses the existing DeGame API Central Vault endpoint through the shared signed HMAC client. Admin control-plane calls continue through the same endpoint with the authenticated admin JWT.
+- `dispatch-email` no longer accepts a caller-selected API-base header. Runtime API origin remains centrally configured and provider-neutral.
+- Live destination OAuth still has an unverified legacy Supabase Vault path and missing database metadata tables. Do not map that path as operational until the forward migration, Central Vault integration, deployed function and authenticated E2E are verified.
