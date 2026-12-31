@@ -3828,3 +3828,9 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - `src/lib/live/sfu-health.server.ts`: enforce 16 KiB streamed response cap and safe JSON parsing for the authenticated SFU health probe.
 - `src/lib/live/sfu-health.server.test.ts`: tests for declared oversize, streamed oversize and malformed JSON; combined live suite 18/18 PASS.
 - Targeted ESLint, application typecheck and `git diff --check` PASS. T3 NOT APPLICABLE (no persistence/schema changes); T5 NOT TESTED (no live SFU contacted).
+
+### 2026-12-31 — DEG-LIVE-SIGNAL-002
+
+- `src/lib/live/signaling.ts`: enforce 256-character identifiers and 64 KiB JSON payload limit; reject non-serializable payloads.
+- `src/lib/live/signaling.test.ts`: added oversized identifier/payload and circular payload regression tests. Focused signaling suite 9/9 PASS; targeted ESLint, app typecheck and diff check PASS.
+- T3 NOT APPLICABLE (no persistence changes); T5 NOT TESTED (no authenticated socket runtime).
