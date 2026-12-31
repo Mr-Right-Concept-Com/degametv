@@ -3281,3 +3281,11 @@ A canonical Admin route registry and registry-driven sidebar are implemented on 
 
 - `npm run build` completed successfully with exit code 0 on local HEAD `3d27c5ec8d0eceaab24e15ae679f77429e4f9f15`; the resulting `dist/server/index.mjs` exists and is 80 KB.
 - This is T1 build evidence only. It does not satisfy browser/device T2, screen-reader runtime acceptance, or Admin authenticated positive/denied action testing. PRP-03 remains IN PROGRESS.
+
+## 2026-12-31 — Corrected main synchronization disposition
+
+- A direct GitHub API branch read-back and local graph comparison supersede the earlier assumption that the local PRP-03A checkpoint was simply ahead of remote `main`.
+- Remote GitHub `main`: `a81ed4dfae786e1f0d237ee92a075520c13a2520`. Local `HEAD` before this correction: `513c3f0e5d8da2ddf51fa0411c5ea8500029f928`. Common ancestor: `e9f42e5939a1075cc63d76f38907ac08e5102f10`. Graph comparison: 18 remote-only commits and 17 local-only commits.
+- The divergent changes overlap `docs/governance/{LEDGER,NAV_MAP,QUEUE,STATE}.md`, `src/lib/admin/adminRouteRegistry.ts`, `src/lib/admin/adminRouteRegistry.test.ts`, `src/components/admin/AdminSidebar.tsx`, and `src/pages/Auth.tsx`; local PRP-03B also changes AdminLayout and the Obi tracker.
+- No history rewrite, reset, force-push, blind cherry-pick or remote write was attempted. GitHub CLI auth is absent. Preserve both sides and perform a deliberate file/commit reconciliation before more source implementation or pushing.
+- PRP-03B code and tests are committed locally on `main`; T1 passes and build artifact exists. It is not yet integrated into remote `main`. No production system was changed.
