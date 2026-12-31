@@ -9,6 +9,9 @@ export const EMPTY_LIVE_READINESS: LiveReadiness = Object.freeze({ signalingRead
 export function canActivatePublicBroadcast(r: LiveReadiness): boolean {
   return r.signalingReady && r.peerReady && r.mediaReady && r.sfuHealthVerified;
 }
+const MAX_SIGNAL_IDENTIFIER_LENGTH = 256;
+const MAX_SIGNAL_PAYLOAD_BYTES = 64 * 1024;
+
 export function parseLiveSignal(value: unknown): LiveSignalEnvelope {
   if (!value || typeof value !== "object") throw new Error("Invalid signaling envelope");
   const row = value as Record<string, unknown>;
@@ -18,9 +21,21 @@ export function parseLiveSignal(value: unknown): LiveSignalEnvelope {
     || typeof row.roomId !== "string" || !row.roomId.trim()
     || typeof row.peerId !== "string" || !row.peerId.trim()
     || typeof row.sentAt !== "string" || !row.sentAt.trim()
-    || !Number.isFinite(Date.parse(row.sentAt)) || !("payload" in row)) {
+    || !Number.isFinite(Date.parse(row.sentAt)) || !("payload" in row)
+    || row.sessionId.length > MAX_SIGNAL_IDENTIFIER_LENGTH
+    || row.roomId.length > MAX_SIGNAL_IDENTIFIER_LENGTH
+    || row.peerId.length > MAX_SIGNAL_IDENTIFIER_LENGTH) {
     throw new Error("Invalid signaling envelope");
   }
+  let payloadBytes: number;
+  try {
+    const serialized = JSON.stringify(row.payload);
+    if (serialized === undefined) throw new Error("Payload is not JSON serializable");
+    payloadBytes = new TextEncoder().encode(serialized).byteLength;
+  } catch {
+    throw new Error("Invalid signaling payload");
+  }
+  if (payloadBytes > MAX_SIGNAL_PAYLOAD_BYTES) throw new Error("Signaling payload exceeds the size limit");
   return row as unknown as LiveSignalEnvelope;
 }
 type SocketLike = {
