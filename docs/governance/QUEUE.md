@@ -841,3 +841,10 @@ The additive work packages and acceptance evidence are controlled by [PRP-17 Que
 ## PRP-17 second-pass completeness enforcement — 2026-12-31
 
 Before any PRP-17 implementation slice is closed, use [Blueprint §9](../product/TWITCH_KICK_COMPLETE_PRODUCT_BLUEPRINT.md#9-research-recheck--detailed-parity-items-and-previously-easy-to-miss-requirements-2026-12-31) and the [PRP-17 Queue Addendum](./PRP-17_TWITCH_KICK_QUEUE_ADDENDUM.md) as mandatory sub-capability acceptance. PRP-17A must create the row-level capability-to-source gap matrix; PRP-17B–J must close the applicable details; PRP-17K must certify original DG-TK-01–30 plus supplemental §9.11 checks, Obi 22-step, 17-screen/82-route and ADR-017 evidence. A package cannot be closed merely because its broad headline category or screen exists. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE until evidence proves otherwise.
+
+
+## Final Twitch × Kick cross-document gap closure — 2026-12-31
+
+Read [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md). PRP-17A–K remain in force; PRP-17L owns optional external OAuth/API/webhook/EventSub/token lifecycle and outbound relay/simulcast; PRP-17M owns truthful public marketing/help/creator education; PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, creator/moderator safety, anti-fraud, legal/commercial, reliability, observability, capacity and incident/recovery evidence.
+
+The legacy DG-LIVE-EXT-01–11 work items remain cumulative acceptance IDs but map into PRP-17A–N. They are not a separate programme and must not be executed as duplicate work. Preserve their exact acceptance criteria. DeGame Page is the only user-facing destination term; “channel” is allowed only for competitor descriptions or legacy technical identifiers. PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE.
