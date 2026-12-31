@@ -991,3 +991,11 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - T1 read-back and targeted source-contract tests pass. Targeted ESLint, application typecheck and diff check pass.
 - Remaining: all registered Admin route-to-data/action ownership mapping; positive/negative authenticated runtime tests; mobile/device acceptance. Static source tests do not certify runtime authorization.
 - No production or database mutation. No credentials or privileged runtime identity were provisioned.
+
+## DEG-LIVE-SIGNAL-001 — Signaling envelope validation (2026-12-31)
+- [x] Reject empty session, room, and peer identifiers.
+- [x] Reject invalid `sentAt` values.
+- [x] Preserve explicit `null` payloads while rejecting a missing payload property.
+- [x] Add six focused parser tests; targeted lint and application typecheck pass.
+- [ ] Continue with transport-level authorization, replay/ordering, payload-size limits, and authenticated peer lifecycle tests before treating the native signaling/SFU vertical slice as verified.
+- Status: IMPLEMENTED / PARTIALLY VERIFIED (parser boundary only); runtime signaling and SFU remain NOT TESTED.
