@@ -117,3 +117,18 @@ test("Live Operations reads use the server-side admin boundary and report bounde
   assert.match(endpoint, /admin\.from\("tickets"\)/);
   assert.match(endpoint, /truncated: totalStreams > streamLimit \|\| totalTickets > ticketLimit/);
 });
+
+test("live operations reads use the authenticated platform-admin service boundary", () => {
+  const page = readFileSync(new URL("../../../src/pages/admin/live/StreamManagement.tsx", import.meta.url), "utf8");
+  const endpoint = readFileSync(new URL("../admin-studio-management/index.ts", import.meta.url), "utf8");
+  assert.match(page, /action: 'list_live_operations'/);
+  assert.doesNotMatch(page, /supabase\.from\(['"](?:live_streams|tickets)['"]\)/);
+  assert.match(endpoint, /action: z\.literal\("list_live_operations"\)/);
+  assert.match(endpoint, /admin\.from\("live_streams"\)/);
+  assert.match(endpoint, /admin\.from\("tickets"\)/);
+  assert.match(endpoint, /caller\.auth\.getUser\(\)/);
+  assert.match(endpoint, /hasPlatformAdminRole\(roles \?\? \[\]\)/);
+  assert.match(endpoint, /streamLimit: z\.number\(\)\.int\(\)\.min\(1\)\.max\(1000\)/);
+  assert.match(endpoint, /ticketLimit: z\.number\(\)\.int\(\)\.min\(1\)\.max\(10000\)/);
+  assert.match(endpoint, /truncated: totalStreams > streamLimit \|\| totalTickets > ticketLimit/);
+});
