@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-const migration = read("../../supabase/migrations/20261224180000_live_destination_oauth_connections.sql");
-const registryMigration = read("../../supabase/migrations/20261224150000_add_live_destinations_provider_capability.sql");
+const migration = read("../../supabase/migrations/20270101210810_live_destination_oauth_connections.sql");
+const registryMigration = read("../../supabase/migrations/20270101210522_add_live_destinations_provider_capability.sql");
 const handler = read("../../supabase/functions/live-destination-oauth/index.ts");
 const admin = read("../../supabase/functions/admin-provider-control/index.ts");
 
