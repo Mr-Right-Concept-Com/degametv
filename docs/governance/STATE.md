@@ -1,5 +1,31 @@
 # DeGame Development State
 
+## Authoritative continuation update — 2027-01-01
+
+**Release verdict remains NO-GO.** Current repository head after the continuation's governance synchronization is `dfd8c80a` on `main`; the three-file PRP-01 implementation is at `325be4db10dea53a0ad34ccf7ce42be2e97de544` and is pushed.
+
+- PRP-00 baseline revalidation remains OPEN: local worktree was clean before this batch, main was synchronized to GitHub, but no new exact-SHA GitHub Actions run was returned for `325be4db`; the last successful full TanStack CI remains run `53158543916` at `fb2c533e`. Current deployed service/version and safety evidence still requires a fresh consolidated revalidation.
+- PRP-01 has a new source-hardening slice: shared Zod contracts validate Central Vault diagnostics and self-test responses; Admin Provider Registry fails closed on invalid payloads and does not trust unchecked response casts. Contract + Worker tests 26/26 PASS; targeted ESLint PASS; app typecheck PASS; production build EXIT 0; diff check PASS.
+- PRP-01 is still IN_PROGRESS, not complete: deployed authenticated Admin→Worker→Vault lifecycle E2E, deployed Edge Function/runtime configuration and parity, denied-role browser tests, and deployed log redaction are NOT TESTED. Central Vault runtime configuration/OAuth secret migration remains an approval/configuration gate. No production database, migration, provider, secret or deployment mutation occurred.
+- PRP-02 remains OPEN. `studio_accounts` server-side admin service approach and prior read-only permission evidence do not certify full creator lifecycle authorization, tenant isolation or audit E2E.
+- PRP-03 remains IN_PROGRESS but dependent execution is held behind PRP-00/01/02 as required by the programme. Existing route registry/loading work is not full control-plane certification.
+- Paystack remains disabled; Public LIVE remains NO-GO. `NAV_MAP.md` was not changed because no route or navigation topology changed in this slice.
+
+### Exact implementation commits
+- `c7f835f9` — shared Central Vault response schemas.
+- `a1320640` — Admin Provider Registry response validation and fail-closed UI handling.
+- `325be4db` — diagnostics/self-test response contract regression tests.
+- Governance evidence: `dfd8c80a`.
+
+### Verification on implementation SHA `325be4db`
+- `npx tsx --test src/lib/admin/providerVaultContracts.test.ts src/worker/index.test.ts`: **26/26 PASS**.
+- Targeted ESLint for all three changed source/test files: **PASS**.
+- `npm run typecheck`: **PASS**.
+- `npm run build`: **EXIT 0**.
+- `git diff --check`: **PASS**.
+- Exact-SHA GitHub Actions run: **NOT OBSERVED**; do not infer CI certification from the prior run at `fb2c533e`.
+
+
 ## Authoritative current update — 2027-01-01
 
 **Overall release status remains NO-GO.** This update records the CI recovery and supersedes the 2026-12-31 CI failure status below.
