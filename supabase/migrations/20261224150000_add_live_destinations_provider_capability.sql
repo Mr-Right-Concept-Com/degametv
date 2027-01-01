@@ -1,7 +1,7 @@
 -- Additive provider capability registration only.
--- This migration is committed for review; it has NOT been applied to production.
--- The live_destinations capability uses the existing central provider registry
--- and Vault secret-rotation path; no creator OAuth tokens are stored in this table.
+-- Run before the live-destination OAuth and relay persistence migration.
+-- Provider definitions remain registry-driven; this migration enables capabilities
+-- only and does not enable any provider or store creator OAuth tokens.
 
 ALTER TABLE public.service_provider_bindings
   DROP CONSTRAINT IF EXISTS service_provider_bindings_capability_check;
