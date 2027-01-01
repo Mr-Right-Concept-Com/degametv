@@ -75,6 +75,10 @@ test("creator action failures expose stable authorization, validation, state and
   assert.deepEqual(mapCreatorActionFailure("creator_not_approvable_from_current_state", "23514"), { status: 409, code: "CREATOR_STATE_CONFLICT" });
   assert.deepEqual(mapCreatorActionFailure("creator_account_not_found", "P0002"), { status: 404, code: "CREATOR_RESOURCE_NOT_FOUND" });
   assert.deepEqual(mapCreatorActionFailure("unexpected database failure", "XX000"), { status: 503, code: "CREATOR_ACTION_UNAVAILABLE" });
+  assert.deepEqual(mapCreatorActionFailure("self_review_forbidden"), { status: 403, code: "CREATOR_SELF_ACTION_FORBIDDEN" });
+  assert.deepEqual(mapCreatorActionFailure("creator_identity_role_required"), { status: 409, code: "CREATOR_IDENTITY_REQUIRED" });
+  assert.deepEqual(mapCreatorActionFailure("business_document_missing"), { status: 409, code: "CREATOR_BUSINESS_DOCUMENT_MISSING" });
+  assert.deepEqual(mapCreatorActionFailure("review_reason_required"), { status: 400, code: "CREATOR_ACTION_INVALID" });
 });
 
 test("creator and Studio mutations use the authenticated admin Edge Function boundary", () => {
