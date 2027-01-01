@@ -21,6 +21,7 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list_creator_accounts"), limit: z.number().int().min(1).max(250).optional() }).strict(),
   z.object({ action: z.literal("list_creator_content"), limit: z.number().int().min(1).max(250).optional(), creatorId: z.string().uuid().optional() }).strict(),
+  z.object({ action: z.literal("list_live_operations"), streamLimit: z.number().int().min(1).max(1000).optional(), ticketLimit: z.number().int().min(1).max(10000).optional() }).strict(),
   z.object({ action: z.literal("list_studio_applications"), limit: z.number().int().min(1).max(250).optional(), status: z.enum(["pending", "rejected", "approved"]).optional() }).strict(),
   z.object({ action: z.literal("review_studio_application"), accountId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), reason: z.string().trim().min(10).max(1000) }).strict(),
   z.object({ action: z.literal("manage_creator"), userId: z.string().uuid(), creatorAction: z.enum(["approve", "reject", "suspend", "update_tier"]), tier: z.enum(["Viewer", "Emerging Creator", "Professional Creator", "Entertainment Organisation"]).optional(), reason: z.string().trim().max(1000).optional() }).strict(),
@@ -88,6 +89,27 @@ Deno.serve(async (req) => {
     });
     if (error) { const failure = mapCreatorActionFailure(error.message, error.code); return json(failure.status, { error: failure.code }); }
     return json(200, { ok: true, result: data });
+  }
+
+  if (action.action === "list_live_operations") {
+    const streamLimit = action.streamLimit ?? 500;
+    const ticketLimit = action.ticketLimit ?? 5000;
+    const [streamsResult, ticketsResult] = await Promise.all([
+      admin.from("live_streams")
+        .select("id,title,description,thumbnail_url,banner_url,status,viewer_count,is_ticketed,ticket_price,currency,scheduled_start,recording_enabled,chat_enabled,lifecycle_status,actual_started_at,actual_ended_at,vod_replay_asset_url,provider_stream_id", { count: "exact" })
+        .order("created_at", { ascending: false }).range(0, streamLimit - 1),
+      admin.from("tickets").select("stream_id,price,currency", { count: "exact" })
+        .not("stream_id", "is", null).is("revoked_at", null).range(0, ticketLimit - 1),
+    ]);
+    if (streamsResult.error || ticketsResult.error) return json(503, { error: "Live operations data could not be loaded." });
+    const totalStreams = streamsResult.count ?? 0;
+    const totalTickets = ticketsResult.count ?? 0;
+    return json(200, {
+      streams: streamsResult.data ?? [],
+      ticketRows: ticketsResult.data ?? [],
+      totals: { streams: totalStreams, tickets: totalTickets },
+      truncated: totalStreams > streamLimit || totalTickets > ticketLimit,
+    });
   }
 
   if (action.action === "list_creator_content") {
