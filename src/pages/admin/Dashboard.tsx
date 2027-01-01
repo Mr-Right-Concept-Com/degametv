@@ -11,9 +11,10 @@ import {
 import { Link } from "@/lib/routing/router-compat";
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { supabase } from '@/integrations/supabase/client';
+import { AdminAnalyticsOverviewSchema } from '@/lib/api-schemas/admin-analytics';
 
-type RecentTicket = { id: string; email: string | null; price: number | null; currency: string | null; payment_status: string | null; screening: { title: string } | null };
-type RecentSubmission = { id: string; project_title: string; submitter_name: string; status: string; created_at: string };
+type RecentTicket = { id: string; email: string | null; price: number | null; currency: string | null; payment_status: string | null; screening: { title: string | null } | null };
+type RecentSubmission = { id: string; project_title: string | null; submitter_name: string | null; status: string; created_at: string };
 type DashboardMetrics = { revenueByCurrency: Record<string, number> | null; totalTickets: number | null; totalScreenings: number | null; completedTickets: number | null };
 const formatMoney = (amount: number, currency: string) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount); } catch { return currency + ' ' + amount.toLocaleString(); } };
 
@@ -24,19 +25,24 @@ export default function AdminDashboard() {
   const [recentSubmissions, setRecentSubmissions] = useState<RecentSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [loadWarning, setLoadWarning] = useState<string | null>(null);
 
   const fetchDashboard = useCallback(async () => {
-    setLoading(true); setLoadErrors([]);
+    setLoading(true); setLoadErrors([]); setLoadWarning(null);
     try {
       const { data, error } = await supabase.functions.invoke('admin-analytics-overview', { body: { range: '30d' } });
       if (error) throw error;
-      const dashboard = data?.dashboard;
-      if (!dashboard) throw new Error('The analytics service returned an incomplete dashboard contract.');
-      setMetrics({ revenueByCurrency: dashboard.revenueByCurrency ?? {}, totalTickets: dashboard.totalTickets ?? 0, totalScreenings: dashboard.totalScreenings ?? 0, completedTickets: dashboard.completedTickets ?? 0 });
-      setRecentTickets((dashboard.recentTickets ?? []) as RecentTicket[]);
-      setRecentSubmissions((dashboard.recentSubmissions ?? []) as RecentSubmission[]);
+      const parsed = AdminAnalyticsOverviewSchema.safeParse(data);
+      if (!parsed.success) throw new Error('The analytics service returned data outside its published contract.');
+      const dashboard = parsed.data.dashboard;
+      setMetrics({ revenueByCurrency: dashboard.revenueByCurrency, totalTickets: dashboard.totalTickets, totalScreenings: dashboard.totalScreenings, completedTickets: dashboard.completedTickets });
+      setRecentTickets(dashboard.recentTickets as RecentTicket[]);
+      setRecentSubmissions(dashboard.recentSubmissions as RecentSubmission[]);
+      if (dashboard.truncated || parsed.data.truncated) {
+        setLoadWarning('Some analytics data reached the safe query limit. Revenue is withheld when its full source set cannot be confirmed.');
+      }
     } catch (err) {
-      console.error('admin_dashboard_load_failed', err); setLoadErrors(['Dashboard data']);
+      console.error('admin_dashboard_load_failed', err); setLoadErrors(['Dashboard data']); setLoadWarning(null);
       setMetrics({ revenueByCurrency: null, totalTickets: null, totalScreenings: null, completedTickets: null }); setRecentTickets([]); setRecentSubmissions([]);
     } finally { setLoading(false); }
   }, []);;
@@ -48,6 +54,7 @@ export default function AdminDashboard() {
   return (
     <AdminLayout title="Dashboard" description="Platform overview & latest metrics">
       {loadErrors.length > 0 && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p className="text-destructive">Some administration data is unavailable ({loadErrors.join(', ')}). Unavailable values are not reported as zero.</p><Button type="button" size="sm" variant="outline" onClick={retryDashboard}>Retry</Button></div>}
+      {loadWarning && <div role="status" className="mb-5 rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm text-warning-foreground">{loadWarning}</div>}
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard title="Gross ticket sales" value={loading ? '...' : revenueLabel} icon={<DollarSign className="h-5 w-5" />} variant="primary" />
