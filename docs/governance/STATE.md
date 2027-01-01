@@ -1,5 +1,17 @@
 # DeGame Development State
 
+## Authoritative current update — 2027-01-01
+
+**Overall release status remains NO-GO.** This update records the CI recovery and supersedes the 2026-12-31 CI failure status below.
+
+- Canonical repository: `Mr-Right-Concept-Com/degametv`, branch `main`. Local `main` and `origin/main` are synchronized at `fb2c533e3e60e51ca50b5857198734e3820a8e4a`; working tree was clean at read-back.
+- CI recovery: GitHub Actions run `53158543916` (run 461), exact pushed main commit `fb2c533e3e60e51ca50b5857198734e3820a8e4a`, completed SUCCESS. Verified steps: native route generation, React Router import inventory (0 remaining direct imports), lockfile consistency, `npm ci`, pinned Wrangler installation, preview-host regression contract, production build/prerender, TypeScript, viewer contract tests, Nitro SSR/PWA smoke, Playwright Chromium install and TanStack navigation E2E.
+- Root cause of the remaining Nitro prerender timeout: CI invoked `npx wrangler` during preview startup, causing an on-demand Wrangler download that completed after Nitro's ephemeral-port readiness timeout. The workflow now preinstalls pinned `wrangler@4.177.0`, sets `HOST=localhost` for the build, and runs a regression contract before prerender. The contract test is included in the workflow path filters.
+- Source commits on `main`: `34997709` (preview-host regression test), `43eaf327` (localhost build host), `dddb7977` (pinned Wrangler regression coverage), `06222485` (preinstall Wrangler), `e4252381` (lint-safe test extraction and install contract), `fb2c533e` (run CI when the contract test changes), and `f17c3d35` (Admin page component-resolution regression test).
+- PRP-03 remains IN_PROGRESS. The Admin route-component regression suite was previously verified 19/19 and typecheck passed; this does not certify authenticated positive/negative Admin actions, audit trails, complete route-to-data permission mapping, device/accessibility acceptance, or operational workflows.
+- No production DDL/DML, migration-history mutation, Supabase/Cloudflare deployment, provider activation, payment activation or public LIVE enablement occurred. Paystack remains disabled; Public LIVE remains NO-GO.
+
+
 
 ## Authoritative current update — 2026-12-26
 
