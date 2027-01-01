@@ -88,7 +88,7 @@ export type CreatorActionFailure = { status: 400 | 403 | 404 | 409 | 503; code: 
 /** Convert database RPC failures to stable, non-sensitive API contracts. */
 export function mapCreatorActionFailure(message: string, code?: string): CreatorActionFailure {
   const normalized = message.toLowerCase();
-  if (code === "42501" || /forbidden|required$/.test(normalized) || normalized.includes("platform_admin_required")) {
+  if (code === "42501" || normalized.includes("forbidden") || normalized.includes("platform_admin_required")) {
     return { status: 403, code: "ADMIN_ACTION_FORBIDDEN" };
   }
   if (code === "P0002" || normalized.includes("not_found")) {
