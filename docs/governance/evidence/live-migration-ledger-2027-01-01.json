@@ -1,0 +1,681 @@
+{
+  "capturedAt": "2027-01-01",
+  "projectRef": "dxijsbbdtwtbwdaajiyn",
+  "source": "supabase_migrations.schema_migrations.statements[1]",
+  "liveLedgerRows": 348,
+  "priorExactBodyManifestRows": 283,
+  "additionalRows": 65,
+  "statementCount": 65,
+  "summary": {
+    "exact_body": 43,
+    "normalized": 2,
+    "body_mismatch_candidate": 17,
+    "no_source_candidate": 3
+  },
+  "method": "PostgreSQL md5(statements[1]) compared against raw SQL files under supabase/migrations and supabase/migrations_legacy_archive; normalized comparison removes only leading -- comment lines and surrounding whitespace. Filename/version matches are candidates, not proof of body identity.",
+  "secretScan": {
+    "scope": "20 rows classified as body mismatches",
+    "patterns": [
+      "Paystack/Stripe-style live or test secret prefixes",
+      "webhook secret prefixes",
+      "private-key PEM markers",
+      "long bearer tokens",
+      "literal API-key/password assignments"
+    ],
+    "secretPatternMatches": 0,
+    "emailPatternMatches": 0,
+    "limitation": "Targeted pattern screen only; not a substitute for a full secret scanner."
+  },
+  "entries": [
+    {
+      "version": "20261220010000",
+      "name": "canonical_pages_and_follow_graph",
+      "statementCount": 1,
+      "statementLength": 14442,
+      "statementMd5": "be559f649afe2e7e6eb616f57a248fb7",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261220010000_canonical_pages_and_follow_graph.sql"
+    },
+    {
+      "version": "20261220020000",
+      "name": "seat_hold_read_and_release",
+      "statementCount": 1,
+      "statementLength": 7717,
+      "statementMd5": "f79a517e7084dc8d341a43bc64961646",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220020000_seat_hold_read_and_release.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220030000",
+      "name": "payment_provider_fabric",
+      "statementCount": 1,
+      "statementLength": 9333,
+      "statementMd5": "8ea1cdb0e5ec95a8c6adb688af9fa8e5",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220030000_payment_provider_fabric.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220050000",
+      "name": "platform_branding_capabilities",
+      "statementCount": 1,
+      "statementLength": 11891,
+      "statementMd5": "378bdc62a6eb6136f518a297048913c6",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220050000_platform_branding_capabilities.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220050100",
+      "name": "platform_test_environment_control_plane",
+      "statementCount": 1,
+      "statementLength": 9900,
+      "statementMd5": "9d9226868c1d2debe546cde875b68256",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220050100_platform_test_environment_control_plane.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220051500",
+      "name": "isolated_payment_sandbox_and_wallet_refund",
+      "statementCount": 1,
+      "statementLength": 8141,
+      "statementMd5": "55be8d814190f807069d257bb787168b",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220051500_isolated_payment_sandbox_and_wallet_refund.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220103000",
+      "name": "harden_viewer_payment_and_creator_privileges",
+      "statementCount": 1,
+      "statementLength": 22606,
+      "statementMd5": "f0f70e00e55ec40193031b5e81972a6f",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261220103000_harden_viewer_payment_and_creator_privileges.sql"
+    },
+    {
+      "version": "20261220140000",
+      "name": "fix_personal_wallet_ticket_service_role_claim",
+      "statementCount": 1,
+      "statementLength": 6110,
+      "statementMd5": "693c949743a2a907f98bb903d2f08d38",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220140000_fix_personal_wallet_ticket_service_role_claim.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220142000",
+      "name": "fix_service_role_claims_for_playback_and_live_wallet",
+      "statementCount": 1,
+      "statementLength": 12370,
+      "statementMd5": "ded6a9b4eae5924f0608e9cad4a7e9b6",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220142000_fix_service_role_claims_for_playback_and_live_wallet.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220143000",
+      "name": "restore_authenticated_live_playback_rpc",
+      "statementCount": 1,
+      "statementLength": 624,
+      "statementMd5": "388ccc237e8ca11c09830557bc1bda37",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220143000_restore_authenticated_live_playback_rpc.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220145000",
+      "name": "normalize_service_role_claim_checks",
+      "statementCount": 1,
+      "statementLength": 2085,
+      "statementMd5": "740efe67b9c18e0c70cf657393548bc9",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220145000_normalize_service_role_claim_checks.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220151000",
+      "name": "restore_public_rls_helper_execution",
+      "statementCount": 1,
+      "statementLength": 315,
+      "statementMd5": "caec3ea7ce4d3784705548724420d86c",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220151000_restore_public_rls_helper_execution.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220152000",
+      "name": "register_media_provider_capabilities",
+      "statementCount": 1,
+      "statementLength": 708,
+      "statementMd5": "0c96c7860b8345703d6df148261944ef",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220152000_register_media_provider_capabilities.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220153000",
+      "name": "add_push_device_and_delivery_outbox",
+      "statementCount": 1,
+      "statementLength": 5354,
+      "statementMd5": "0b92c1ca86058c71a55ed16eb786b5dc",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220153000_add_push_device_and_delivery_outbox.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220154000",
+      "name": "allow_push_token_reassignment",
+      "statementCount": 1,
+      "statementLength": 428,
+      "statementMd5": "d0455a5bdd43bc7da5085f70b769e8ed",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220154000_allow_push_token_reassignment.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220155000",
+      "name": "add_push_delivery_attempts",
+      "statementCount": 1,
+      "statementLength": 1287,
+      "statementMd5": "030bd9a1f34c987e52a6bd4b4204ea85",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220155000_add_push_delivery_attempts.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220156000",
+      "name": "schedule_push_notification_worker",
+      "statementCount": 1,
+      "statementLength": 1056,
+      "statementMd5": "d95a2c1f43c2825e09c50ee457c8e44e",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220156000_schedule_push_notification_worker.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261220157000",
+      "name": "enqueue_push_payloads",
+      "statementCount": 1,
+      "statementLength": 4243,
+      "statementMd5": "c5cd64991e7a9d83d57890c579c7ddc4",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261220157000_enqueue_push_payloads.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221004815",
+      "name": "harden_page_and_entitlement_grants",
+      "statementCount": 1,
+      "statementLength": 1781,
+      "statementMd5": "99f5a6dff4dc70d6aa427f9dddbad81c",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221004815_harden_page_and_entitlement_grants.sql"
+    },
+    {
+      "version": "20261221004916",
+      "name": "challenge_lifecycle",
+      "statementCount": 1,
+      "statementLength": 12081,
+      "statementMd5": "2cae5e433361e0e7addc9ff6998246ca",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221004916_challenge_lifecycle.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221004938",
+      "name": "harden_challenge_client_grants",
+      "statementCount": 1,
+      "statementLength": 410,
+      "statementMd5": "63ac3618793bf61adcd52f87dad3d853",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221004938_harden_challenge_client_grants.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221005958",
+      "name": "challenge_wallet_rewards",
+      "statementCount": 1,
+      "statementLength": 7727,
+      "statementMd5": "56f2a6da59b342c8a63af0324021f59a",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221005010_challenge_wallet_rewards.sql"
+    },
+    {
+      "version": "20261221010105",
+      "name": "harden_challenge_reward_retry",
+      "statementCount": 1,
+      "statementLength": 3651,
+      "statementMd5": "20a6f6bf7d47068d9241f798f87f3b1b",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221005011_harden_challenge_reward_retry.sql"
+    },
+    {
+      "version": "20261221010416",
+      "name": "20261221110000_payment_webhook_event_idempotency",
+      "statementCount": 1,
+      "statementLength": 5726,
+      "statementMd5": "b217edc346c0c4d6ee6ee2ad8e1f5dba",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221110000_payment_webhook_event_idempotency.sql"
+    },
+    {
+      "version": "20261221010918",
+      "name": "challenge_atomic_result_publication",
+      "statementCount": 1,
+      "statementLength": 3973,
+      "statementMd5": "11b7a49c239f02f757f238c6ec3ad276",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221120000_challenge_atomic_result_publication.sql"
+    },
+    {
+      "version": "20261221011040",
+      "name": "payment_reconciliation_job_queue",
+      "statementCount": 1,
+      "statementLength": 7462,
+      "statementMd5": "9946b80a041e8b434f12c2a65de02d73",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221121000_payment_reconciliation_job_queue.sql"
+    },
+    {
+      "version": "20261221011141",
+      "name": "harden_payment_reconciliation_leases",
+      "statementCount": 1,
+      "statementLength": 3186,
+      "statementMd5": "d329d5681b8c653de43edbc672c0cacc",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221121500_harden_payment_reconciliation_leases.sql"
+    },
+    {
+      "version": "20261221011223",
+      "name": "reset_reconciliation_retry_on_requeue",
+      "statementCount": 1,
+      "statementLength": 2460,
+      "statementMd5": "6b9e8c5a5ab4240add0bd9f10f0a80cb",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221122000_reset_reconciliation_retry_on_requeue.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221011653",
+      "name": "challenge_non_wallet_reward_fulfillment",
+      "statementCount": 1,
+      "statementLength": 2966,
+      "statementMd5": "6e2f5e4a5214de34c2ce950c38a68b6d",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221130000_challenge_non_wallet_reward_fulfillment.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221011731",
+      "name": "harden_payout_separation_of_duties",
+      "statementCount": 1,
+      "statementLength": 7184,
+      "statementMd5": "72bf5dd1c0463f8df2bcd14da9d33706",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221131000_harden_payout_separation_of_duties.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221011820",
+      "name": "page_invitation_lifecycle",
+      "statementCount": 1,
+      "statementLength": 6503,
+      "statementMd5": "7d208674c2c48b0cfc804908e7759fe1",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221140000_page_invitation_lifecycle.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221011831",
+      "name": "subscription_cancellation_lifecycle",
+      "statementCount": 1,
+      "statementLength": 1709,
+      "statementMd5": "4862e5b5a88c8b9fda9ecb1787300cb8",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221150000_subscription_cancellation_lifecycle.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221011858",
+      "name": "harden_page_membership_lifecycle",
+      "statementCount": 1,
+      "statementLength": 4210,
+      "statementMd5": "7d6532a66dab73466c26d329b7d3681e",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221141000_harden_page_membership_lifecycle.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221011917",
+      "name": "page_verification_storefront",
+      "statementCount": 1,
+      "statementLength": 9319,
+      "statementMd5": "a28dd6bc7b5f57ce693b8c6956425eed",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221160000_page_verification_storefront.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221011927",
+      "name": "page_team_read_contract",
+      "statementCount": 1,
+      "statementLength": 2236,
+      "statementMd5": "110ed69deb588a7f6e18a5bf2e0f676d",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221142000_page_team_read_contract.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221012004",
+      "name": "page_storefront_owner_read",
+      "statementCount": 1,
+      "statementLength": 359,
+      "statementMd5": "f2b030a63ed65e32b2729023e0437cdd",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221161000_page_storefront_owner_read.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221012103",
+      "name": "harden_non_wallet_reward_fulfillment",
+      "statementCount": 1,
+      "statementLength": 3457,
+      "statementMd5": "92509b9d62b64789537d8b20c8fae304",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221130500_harden_non_wallet_reward_fulfillment.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221012212",
+      "name": "page_invitation_pending_unique",
+      "statementCount": 1,
+      "statementLength": 258,
+      "statementMd5": "6de16823f1f3c3393fb173aefd5fdb8e",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221140500_page_invitation_pending_unique.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221012313",
+      "name": "harden_page_verification_lifecycle",
+      "statementCount": 1,
+      "statementLength": 4208,
+      "statementMd5": "2375664fc16c92a7f8b2f5b2c3f33bd3",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221162000_harden_page_verification_lifecycle.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221012408",
+      "name": "challenge_loyalty_reward_reversal",
+      "statementCount": 1,
+      "statementLength": 3175,
+      "statementMd5": "0d71b52cd6eee268d716c36e1dcfe559",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221130700_challenge_loyalty_reward_reversal.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221012434",
+      "name": "remove_service_actor_assumption_from_loyalty_reversal",
+      "statementCount": 1,
+      "statementLength": 2349,
+      "statementMd5": "2e89a62084bacd70375087b584586b9c",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221130800_remove_service_actor_assumption_from_loyalty_reversal.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221012803",
+      "name": "challenge_non_wallet_reward_reversal",
+      "statementCount": 1,
+      "statementLength": 2677,
+      "statementMd5": "9ee60f2770ecfdadb24ae21fe4e7c2b6",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221170000_challenge_non_wallet_reward_reversal.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221013121",
+      "name": "harden_non_wallet_reward_reversal",
+      "statementCount": 1,
+      "statementLength": 2923,
+      "statementMd5": "84cccd0c941b183320ada00dc4baf776",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221170500_harden_non_wallet_reward_reversal.sql"
+    },
+    {
+      "version": "20261221013129",
+      "name": "correct_non_wallet_reward_actor_check",
+      "statementCount": 1,
+      "statementLength": 2883,
+      "statementMd5": "054b14890ca5f71ccda6bb3664fa9369",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261221171000_correct_non_wallet_reward_actor_check.sql"
+    },
+    {
+      "version": "20261221050815",
+      "name": "bridge_canonical_events_and_double_entry_ledger",
+      "statementCount": 1,
+      "statementLength": 13802,
+      "statementMd5": "9f550e7a6ee3e31f5160e8c4c3e7ee59",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221050815_bridge_canonical_events_and_double_entry_ledger.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221050820",
+      "name": "deferred_balanced_ledger_constraint",
+      "statementCount": 1,
+      "statementLength": 1742,
+      "statementMd5": "dc64aaf8deced11586baf46914c8b992",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221050820_deferred_balanced_ledger_constraint.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261221051057",
+      "name": "harden_ledger_trigger_function_grants",
+      "statementCount": 1,
+      "statementLength": 438,
+      "statementMd5": "2cb6a763404236430dbd8d49401f1c1a",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261221051057_harden_ledger_trigger_function_grants.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261222020057",
+      "name": "degame_live_p2_sessions",
+      "statementCount": 1,
+      "statementLength": 24008,
+      "statementMd5": "527b7bc92981c74329b63e831dde2772",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261222100000_degame_live_p2_sessions.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261222081648",
+      "name": "degame_live_private_invites",
+      "statementCount": 1,
+      "statementLength": 5209,
+      "statementMd5": "778eecb27ced1616a4b09ebc48078670",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261222120000_degame_live_private_invites.sql"
+    },
+    {
+      "version": "20261222172247",
+      "name": "restore_owner_scoped_live_payment_entitlement_status",
+      "statementCount": 1,
+      "statementLength": 669,
+      "statementMd5": "1fbd1af3db37f8b2ec611ccc496f1db6",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261222172247_restore_owner_scoped_live_payment_entitlement_status.sql"
+    },
+    {
+      "version": "20261224132322",
+      "name": "generic_provider_webhook_ledger",
+      "statementCount": 1,
+      "statementLength": 10597,
+      "statementMd5": "a919468a8f4ed0892ba1cac19f970537",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261224132322_generic_provider_webhook_ledger.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261224134402",
+      "name": "provider_event_dispatch",
+      "statementCount": 1,
+      "statementLength": 6769,
+      "statementMd5": "5af12b357bb6105436d16b8d57a12e05",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261224134402_provider_event_dispatch.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261224144327",
+      "name": "degame_hyperdrive_public_anon_read",
+      "statementCount": 1,
+      "statementLength": 362,
+      "statementMd5": "43d3631b7dde5c49eae0fd4519fcdd52",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261224144327_degame_hyperdrive_public_anon_read.sql"
+    },
+    {
+      "version": "20261225121524",
+      "name": "degame_sovereign_email_template_schema",
+      "statementCount": 1,
+      "statementLength": 3467,
+      "statementMd5": "be116e93b191a5d8617aea1da2ca3040",
+      "matchType": "no_source_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261225121554",
+      "name": "degame_seed_sovereign_email_templates",
+      "statementCount": 1,
+      "statementLength": 5939,
+      "statementMd5": "70ef0acc11b7cde5f8797879adca7ff2",
+      "matchType": "no_source_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261225123526",
+      "name": "degame_email_delivery_attempt_ledger",
+      "statementCount": 1,
+      "statementLength": 1692,
+      "statementMd5": "97a0dca613c628079a311340c700a79c",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261225140000_degame_email_delivery_attempt_ledger.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261225124705",
+      "name": "degame_seed_sovereign_email_templates",
+      "statementCount": 1,
+      "statementLength": 5996,
+      "statementMd5": "7f6fd9bd184eccd1eb21188e7cebb4af",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261225131600_seed_degame_email_templates.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261225211144",
+      "name": "creator_onboarding_drafts_owner_scoped",
+      "statementCount": 1,
+      "statementLength": 1771,
+      "statementMd5": "c7f85f3a2381d1b0c57696b8e7cec417",
+      "matchType": "no_source_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261227132258",
+      "name": "atomic_service_provider_secret_rollback",
+      "statementCount": 1,
+      "statementLength": 4116,
+      "statementMd5": "b3f77b7b3b3b7c64ea26ad2150206e2b",
+      "matchType": "normalized_leading_comment_whitespace",
+      "matchedSourceFile": "supabase/migrations/20261227120000_atomic_service_provider_secret_rollback.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261228060552",
+      "name": "phase2b_creator_admin_authoritative_rpcs",
+      "statementCount": 1,
+      "statementLength": 12405,
+      "statementMd5": "2f07de091647820d8dbbb6c2e5b6f977",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261228060552_phase2b_creator_admin_authoritative_rpcs.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261228060621",
+      "name": "phase2b_creator_admin_rpc_guardrails",
+      "statementCount": 1,
+      "statementLength": 11203,
+      "statementMd5": "06f4d2bea5ff833d39be1950da5cf5ac",
+      "matchType": "exact_body",
+      "matchedSourceFile": "supabase/migrations/20261228060621_phase2b_creator_admin_rpc_guardrails.sql",
+      "candidateSourceFile": null
+    },
+    {
+      "version": "20261228124953",
+      "name": "enable_realtime_for_subscribed_public_tables",
+      "statementCount": 1,
+      "statementLength": 1180,
+      "statementMd5": "6694163ffe433c03673ee277e2e4f441",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261228124953_enable_realtime_for_subscribed_public_tables.sql"
+    },
+    {
+      "version": "20261228130133",
+      "name": "reconcile_creator_content_published_lifecycle",
+      "statementCount": 1,
+      "statementLength": 4841,
+      "statementMd5": "3b6c578cd9fe23ec9ec543c4d4e85e67",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261228130015_reconcile_creator_content_published_lifecycle.sql"
+    },
+    {
+      "version": "20261228131034",
+      "name": "align_creator_publish_with_lifecycle_guard",
+      "statementCount": 1,
+      "statementLength": 1707,
+      "statementMd5": "48f049e5550fbedbf6d660882e46ab31",
+      "matchType": "body_mismatch_candidate",
+      "matchedSourceFile": null,
+      "candidateSourceFile": "supabase/migrations/20261228130711_align_creator_publish_with_lifecycle_guard.sql"
+    },
+    {
+      "version": "20261228185957",
+      "name": "degame_native_media_engine_and_durable_takedowns",
+      "statementCount": 1,
+      "statementLength": 3075,
+      "statementMd5": "6f176d79a878fee6bfd1dab22220b88f",
+      "matchType": "normalized_leading_comment_whitespace",
+      "matchedSourceFile": "supabase/migrations/20261228185957_degame_native_media_engine_and_durable_takedowns.sql",
+      "candidateSourceFile": null
+    }
+  ]
+}
