@@ -6,14 +6,14 @@
   "statement_array_index": 1,
   "hash_algorithm": "git blob SHA-1 over exact UTF-8 statement bytes",
   "counts": {
-    "ledger_rows": 350,
+    "ledger_rows": 351,
     "prior_exact_body_manifest_rows": 283,
-    "additional_rows": 67,
-    "additional_exact_body_matches": 45,
+    "additional_rows": 68,
+    "additional_exact_body_matches": 46,
     "additional_exact_bodies_archived": 22,
-    "review_dispositions_for_additional_rows": 56
+    "review_dispositions_for_additional_rows": 57
   },
-  "safety": "Evidence archive only. Two additive migrations were applied to the canonical live project under founder approval and are represented by their exact deployed versions. No historical migration bodies were rewritten; no payment/provider activation, secret value, funds, or customer data was changed.",
+  "safety": "Evidence archive only. Three additive migrations were applied to the canonical live project under founder approval and are represented by exact deployed versions. No historical migration bodies were rewritten; no payment/provider activation, secret value, funds, or customer data was changed. The ingest-key table stores only one-way SHA-256 hashes.",
   "review_dispositions": [
     {
       "version": "20261118050806",
@@ -350,6 +350,12 @@
       "classification": "founder_approved_forward_migration_applied",
       "risk": "low",
       "summary": "Additive migration live_destination_oauth_connections applied to canonical project dxijsbbdtwtbwdaajiyn under founder approval on 2027-01-01; exact source body retained at supabase/migrations/20270101210810_live_destination_oauth_connections.sql. No provider activation or secret/customer data mutation."
+    },
+    {
+      "version": "20270101211029",
+      "classification": "founder_approved_forward_migration_applied",
+      "risk": "low",
+      "summary": "Additive server-only stream-key hash persistence migration live_ingest_stream_keys applied to canonical project dxijsbbdtwtbwdaajiyn under founder approval on 2027-01-01; exact source body retained at supabase/migrations/20270101211029_live_ingest_stream_keys.sql. Only one-way SHA-256 hashes are stored; no raw stream key is persisted."
     }
   ],
   "records": [
@@ -3908,6 +3914,15 @@
       "git_blob_sha": "b40056a0e2a6357500722ec0fea47a3113872e6a",
       "exact_local_paths": [
         "supabase/migrations/20270101210810_live_destination_oauth_connections.sql"
+      ],
+      "candidate_local_paths": []
+    },
+    {
+      "version": "20270101211029",
+      "name": "live_ingest_stream_keys",
+      "git_blob_sha": "a4134d52c7eb4ba96b20bdca04a196ce8aa788e9",
+      "exact_local_paths": [
+        "supabase/migrations/20270101211029_live_ingest_stream_keys.sql"
       ],
       "candidate_local_paths": []
     }
