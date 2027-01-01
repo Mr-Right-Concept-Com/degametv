@@ -798,8 +798,8 @@ Canonical scope and acceptance: [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./P
 
 | ID | Slice | Priority | Initial status | Dependency / exit evidence |
 |---|---|---:|---|---|
-| PRP-00 | Revalidate baseline, main SHA, live services, CI and safety gates | P0 | OPEN | Exact current evidence and confirmed/stale finding labels |
-| PRP-01 | Vault/API runtime, transport, schema and self-test E2E | P0 | OPEN | Authenticated save/resolve/rotate/rollback/retire, denial and secret redaction |
+| PRP-00 | Revalidate baseline, main SHA, live services, CI and safety gates | P0 | IN PROGRESS | Exact current evidence and confirmed/stale finding labels |
+| PRP-01 | Vault/API runtime, transport, schema and self-test E2E | P0 | IN PROGRESS | Authenticated save/resolve/rotate/rollback/retire, denial and secret redaction |
 | PRP-02 | Creator Management permissions and identity/RBAC | P0 | OPEN | Least privilege, RLS/tenant isolation, real creator actions and audit |
 | PRP-03 | Admin route/permission registry and operational control plane | P0 | IN PROGRESS | 03A registry/navigation T1 complete locally; remaining action/data/runtime proof and GitHub sync |
 | PRP-04 | Public/auth/account and recovery journeys | P0 | OPEN | Real E2E, Zod client/server validation and session tests |
@@ -814,6 +814,8 @@ Canonical scope and acceptance: [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./P
 | PRP-13 | Independent full regression/security/performance/release certification | Gate | BLOCKED | All P0/P1 closed, exact SHA and Cloudflare version evidence, explicit GO |
 
 Do not mark a slice DONE on documentation, UI presence, mock tests or build success alone. Record affected files/routes/contracts, dependencies, real test identities, commands, exact SHA, runtime/device evidence, skipped checks and residual risks. Execute PRP-00, then PRP-01 and PRP-02 before dependent control-plane work.
+
+**2027-01-01 continuation checkpoint:** PRP-01 source response-contract hardening is pushed at implementation SHA `325be4db` and locally verified (26/26 contract+Worker tests, targeted ESLint, typecheck and production build). PRP-00 remains active because no exact-SHA GitHub Actions run or consolidated fresh deployed-service revalidation is recorded. PRP-01 remains active because deployed Vault lifecycle E2E and the required Central Vault runtime/OAuth migration approval gate remain outstanding. PRP-02 remains next and OPEN; PRP-03 stays IN PROGRESS but dependent work must not bypass PRP-00/01/02. Paystack disabled; Public LIVE NO-GO.
 
 ## Founder expansion queue — PRP-14 to PRP-16 (2026-12-31)
 These items extend the existing queue and do not erase/reorder earlier obligations. Execute after PRP-00 revalidation and dependencies; independent work only where recorded.
