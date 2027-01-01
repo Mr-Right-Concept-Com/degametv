@@ -84,7 +84,7 @@ test("Home and cinema discovery switches between the full catalogue and live eve
   await page.goto("/cinema", { waitUntil: "domcontentloaded" });
 
   const browse = page.locator('[aria-label="Browse cinema"]');
-  const catalogueHeading = page.getByRole("heading", { name: "Explore the catalogue" });
+  const catalogueHeading = page.getByRole("heading", { name: "Explore content" });
   await expect(browse.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "page");
   await expect(catalogueHeading).toBeVisible();
 
