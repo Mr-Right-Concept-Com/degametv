@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import {
   hasPlatformAdminRole,
+  mapCreatorActionFailure,
   toCreatorAccountSummary,
   toStudioApplicationSummary,
 } from "./admin-studio-management.ts";
@@ -65,4 +66,13 @@ test("Payouts uses the audited Studio review RPC rather than direct status mutat
   assert.match(source, /review_studio_account/);
   assert.doesNotMatch(source, /from\(['"]studio_accounts['"]\)\.update/);
   assert.match(source, /reason\.trim\(\)\.length < 10/);
+});
+
+
+test("creator action failures expose stable authorization, validation, state and availability codes", () => {
+  assert.deepEqual(mapCreatorActionFailure("platform_admin_required", "42501"), { status: 403, code: "ADMIN_ACTION_FORBIDDEN" });
+  assert.deepEqual(mapCreatorActionFailure("admin_reason_required", "22023"), { status: 400, code: "CREATOR_ACTION_INVALID" });
+  assert.deepEqual(mapCreatorActionFailure("creator_not_approvable_from_current_state", "23514"), { status: 409, code: "CREATOR_STATE_CONFLICT" });
+  assert.deepEqual(mapCreatorActionFailure("creator_account_not_found", "P0002"), { status: 404, code: "CREATOR_RESOURCE_NOT_FOUND" });
+  assert.deepEqual(mapCreatorActionFailure("unexpected database failure", "XX000"), { status: 503, code: "CREATOR_ACTION_UNAVAILABLE" });
 });
