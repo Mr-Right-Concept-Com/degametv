@@ -3,6 +3,17 @@ import { expect, test } from "@playwright/test";
 const creatorEmail = process.env.DEGAMETV_E2E_CREATOR_EMAIL;
 const creatorPassword = process.env.DEGAMETV_E2E_CREATOR_PASSWORD;
 
+async function navigateForLayout(page: import("@playwright/test").Page, route: string) {
+  const previousUrl = page.url();
+  try {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+  } catch (error) {
+    if (!String(error).includes("ERR_ABORTED")) throw error;
+    await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+    if (page.url() === previousUrl) await page.goto(route, { waitUntil: "domcontentloaded" });
+  }
+}
+
 const screenRoutes = [
   { screen: 1, route: "/" },
   { screen: 1, route: "/cinema" },
@@ -333,7 +344,7 @@ test("17-screen routes remain horizontally contained at mobile, tablet and deskt
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
     for (const item of screenRoutes) {
-      await page.goto(item.route, { waitUntil: "domcontentloaded" });
+      await navigateForLayout(page, item.route);
       await expect(page.locator("body")).toBeVisible();
       await page.evaluate(
         () => new Promise<void>(resolve => {
