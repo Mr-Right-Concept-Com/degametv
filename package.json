@@ -29,7 +29,8 @@
     "test:e2e:17": "playwright test tests/e2e/17-screen-and-creation-flow.spec.ts",
     "test:native-media": "tsx --test services/degame-native-media/tests/*.test.ts",
     "typecheck:native-media": "tsc --noEmit -p services/degame-native-media/tsconfig.json",
-    "start:native-media": "tsx services/degame-native-media/src/server.ts"
+    "start:native-media": "tsx services/degame-native-media/src/server.ts",
+    "verify:migrations:live-ledger": "node scripts/migrations/verify-live-ledger-2027-01-01.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
