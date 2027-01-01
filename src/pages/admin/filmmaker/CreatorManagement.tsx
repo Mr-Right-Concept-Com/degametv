@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
+import { runCreatorAdminAction, type CreatorAdminAction } from '@/lib/admin/creatorAdminActions';
 import type { Tables } from '@/integrations/supabase/types';
 import { invalidateCreatorAdminQueries } from '@/services/realtimeUpdateService';
 import { toast } from 'sonner';
@@ -16,8 +17,6 @@ import { CheckCircle2, RefreshCw, Search, ShieldCheck, Users, Video, Loader2, St
 type StudioAccount = Pick<Tables<'studio_accounts'>, 'id' | 'user_id' | 'tier' | 'status' | 'verification_status' | 'entity_type' | 'company_name' | 'rights_declared' | 'created_at'> & { instant_live_enabled: boolean; business_evidence_complete: boolean };
 type CreatorContent = Pick<Tables<'content'>, 'id' | 'creator_id' | 'title' | 'status' | 'lifecycle_state' | 'is_featured' | 'created_at'>;
 type ProfileSummary = Pick<Tables<'profiles'>, 'user_id' | 'full_name' | 'display_name' | 'email'>;
-type RpcResult = { error: { message: string } | null; data: unknown };
-const rpc = supabase.rpc as unknown as (name: string, args: Record<string, unknown>) => Promise<RpcResult>;
 const TIERS = ['Viewer', 'Emerging Creator', 'Professional Creator', 'Entertainment Organisation'] as const;
 
 function isBusinessAccount(account: StudioAccount) {
@@ -82,8 +81,19 @@ export default function CreatorManagement() {
   const runRpc = async (key: string, name: string, args: Record<string, unknown>) => {
     setWorking(key);
     try {
-      const result = await rpc(name, args);
-      if (result.error) throw new Error(result.error.message);
+      let payload: CreatorAdminAction;
+      if (name === 'review_studio_account') {
+        payload = { action: 'review_studio_application', accountId: String(args.p_account_id), decision: args.p_decision as 'approved' | 'rejected', reason: String(args.p_reason ?? '') };
+      } else if (name === 'admin_manage_creator') {
+        payload = { action: 'manage_creator', userId: String(args.p_user_id), creatorAction: args.p_action as 'approve' | 'reject' | 'suspend' | 'update_tier', ...(typeof args.p_tier === 'string' ? { tier: args.p_tier as 'Viewer' | 'Emerging Creator' | 'Professional Creator' | 'Entertainment Organisation' } : {}), ...(typeof args.p_reason === 'string' ? { reason: args.p_reason } : {}) };
+      } else if (name === 'admin_moderate_creator_content') {
+        payload = { action: 'moderate_creator_content', contentId: String(args.p_content_id), contentAction: args.p_action as 'feature' | 'unfeature' | 'takedown' | 'restore', ...(typeof args.p_reason === 'string' ? { reason: args.p_reason } : {}) };
+      } else if (name === 'admin_set_creator_live_permission') {
+        payload = { action: 'set_creator_live_permission', userId: String(args.p_user_id), enabled: args.p_action === 'enable', ...(typeof args.p_reason === 'string' ? { reason: args.p_reason } : {}) };
+      } else {
+        throw new Error('Unsupported creator management action.');
+      }
+      await runCreatorAdminAction(payload);
       invalidateCreatorAdminQueries(queryClient);
       await refresh();
       toast.success('Creator management action completed.');
