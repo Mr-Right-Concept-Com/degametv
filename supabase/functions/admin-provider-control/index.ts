@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { defaultCorsHeaders as corsHeaders } from "../_shared/cors.ts";
 import { z } from "npm:zod@3";
+import { resolveRuntimeApiBase } from "../_shared/runtime-api-config.ts";
 import { isPaymentCheckoutAdapterKey } from "../_shared/payment-checkout-adapter.ts";
 import { isPaymentProtocolAdapterKey, isPaymentSignatureAlgorithm } from "../_shared/payment-verification-adapter.ts";
 import { isPaymentRefundAdapterKey } from "../_shared/payment-refund-adapter.ts";
@@ -39,9 +40,8 @@ const schema = z.discriminatedUnion("action", [
   }),
 ]);
 
-async function centralVaultRequest(req: Request, payload: Record<string, unknown>) {
-  const apiBase = (Deno.env.get("DEGAME_API_URL") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"))?.trim();
-  if (!apiBase) return { ok: false, status: 503, error: "MISSING_DEGAME_API_URL", data: null as Record<string, unknown> | null };
+async function centralVaultRequest(req: Request, payload: Record<string, unknown>, apiBase: string | null, configurationError: string) {
+  if (!apiBase) return { ok: false, status: 503, error: configurationError, data: null as Record<string, unknown> | null };
   try {
     const response = await fetch(new URL("/api/admin/providers/vault", apiBase), {
       method: "POST",
@@ -103,12 +103,37 @@ Deno.serve(async req => {
   const {data:adminRole,error:roleError}=await admin.from("user_roles").select("user_id")
     .eq("user_id",user.id).eq("role","super_admin").maybeSingle();
   if(roleError||!adminRole)return json({error:"Super administrator access required."},403);
+  let runtimeApiBase: string | null | undefined;
+  let runtimeApiError = "MISSING_DEGAME_API_URL";
+  const getRuntimeApiBase = async (): Promise<string | null> => {
+    if (runtimeApiBase !== undefined) return runtimeApiBase;
+    const environmentValue = Deno.env.get("DEGAME_API_URL") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL");
+    if (environmentValue?.trim()) {
+      const resolved = resolveRuntimeApiBase(environmentValue, null);
+      runtimeApiBase = resolved.ok ? resolved.url : null;
+      runtimeApiError = resolved.ok ? "" : "INVALID_DEGAME_API_URL";
+      return runtimeApiBase;
+    }
+    const { data: runtimeSetting, error: runtimeSettingError } = await admin.from("platform_settings")
+      .select("setting_value").eq("setting_key", "degame_api_endpoint").eq("is_public", false).maybeSingle();
+    if (runtimeSettingError) {
+      runtimeApiBase = null;
+      runtimeApiError = "RUNTIME_ENDPOINT_CONFIG_UNAVAILABLE";
+      return null;
+    }
+    const resolved = resolveRuntimeApiBase(null, runtimeSetting?.setting_value);
+    runtimeApiBase = resolved.ok ? resolved.url : null;
+    runtimeApiError = resolved.ok ? "" : resolved.reason === "invalid" ? "INVALID_DEGAME_API_URL" : "MISSING_DEGAME_API_URL";
+    return runtimeApiBase;
+  };
+  const vaultRequest = async (payload: Record<string, unknown>) =>
+    centralVaultRequest(req, payload, await getRuntimeApiBase(), runtimeApiError);
   const p=parsed.data;
   if (p.action === "vault_diagnostics") {
-    const apiBase = (Deno.env.get("DEGAME_API_URL") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"))?.trim();
+    const apiBase = await getRuntimeApiBase();
     const vaultAssertionKeyConfigured = Boolean(Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY")?.trim() || Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")?.trim());
-    if (!apiBase) return json({ error: "MISSING_DEGAME_API_URL", apiUrl: "MISSING", vaultAssertionKey: (Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY") ?? Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")) ? "PRESENT" : "MISSING", diagnosticsReachable: false }, 503);
-    const runtime = await centralVaultRequest(req, { action: "diagnostics" });
+    if (!apiBase) return json({ error: runtimeApiError, apiUrl: "MISSING", vaultAssertionKey: (Deno.env.get("DEGAME_VAULT_RESOLVE_HMAC_KEY") ?? Deno.env.get("DEGAME_VAULT_SERVICE_TOKEN")) ? "PRESENT" : "MISSING", diagnosticsReachable: false }, 503);
+    const runtime = await vaultRequest({ action: "diagnostics" });
     if (!runtime.ok) return json({ error: runtime.error ?? `VAULT_DIAGNOSTICS_FAILED_${runtime.status}`, apiUrl: "PRESENT", vaultAssertionKey: vaultAssertionKeyConfigured ? "PRESENT" : "MISSING", diagnosticsReachable: false }, runtime.status);
     return json({
       apiUrl: "PRESENT",
@@ -120,9 +145,9 @@ Deno.serve(async req => {
     });
   }
   if (p.action === "vault_self_test" || p.action === "send_test_email") {
-    const apiBase = (Deno.env.get("DEGAME_API_URL") ?? Deno.env.get("DEGAME_CANONICAL_RUNTIME_URL"))?.trim();
+    const apiBase = await getRuntimeApiBase();
     if (!apiBase) {
-      return json({ success: false, stage: "configuration", error: "MISSING_DEGAME_API_URL" }, 503);
+      return json({ success: false, stage: "configuration", error: runtimeApiError }, 503);
     }
     const capability = "admin_vault_self_test";
     const providerKey = "diagnostics";
@@ -135,18 +160,18 @@ Deno.serve(async req => {
     let error = "";
     try {
       cleanupNeeded = true;
-      const save = await centralVaultRequest(req, { action: "save", capability, providerKey, secretKind: "test", secret });
+      const save = await vaultRequest({ action: "save", capability, providerKey, secretKind: "test", secret });
       if (!save.ok) throw new Error(`save_failed_${save.status}`);
       saved = true;
-      const resolve = await centralVaultRequest(req, { action: "resolve", capability, providerKey, secretKind: "test" });
+      const resolve = await vaultRequest({ action: "resolve", capability, providerKey, secretKind: "test" });
       if (!resolve.ok || resolve.data?.secret !== secret) throw new Error(`resolve_failed_${resolve.status}`);
       resolved = true;
     } catch (cause) {
       error = cause instanceof Error ? cause.message : "vault_self_test_failed";
     } finally {
       if (cleanupNeeded) {
-        let remove = await centralVaultRequest(req, { action: "delete", capability, providerKey, secretKind: "test" });
-        if (!remove.ok) remove = await centralVaultRequest(req, { action: "delete", capability, providerKey, secretKind: "test" });
+        let remove = await vaultRequest({ action: "delete", capability, providerKey, secretKind: "test" });
+        if (!remove.ok) remove = await vaultRequest({ action: "delete", capability, providerKey, secretKind: "test" });
         deleted = remove.ok;
         if (!remove.ok && !error) error = `delete_failed_${remove.status}`;
       }
@@ -185,7 +210,7 @@ Deno.serve(async req => {
     return json({ success: response.ok, vaultSelfTest: "PASS", delivery: response.ok ? "ACCEPTED" : "FAILED", error: response.ok ? undefined : delivery?.error ?? "Email dispatch failed." }, response.ok ? 200 : 502);
   }
   if (p.action === "rollback") {
-    const result = await centralVaultRequest(req, { action: "rollback", capability: p.capability, providerKey: p.providerKey, secretKind: p.secretKind, targetVersion: p.targetVersion });
+    const result = await vaultRequest({ action: "rollback", capability: p.capability, providerKey: p.providerKey, secretKind: p.secretKind, targetVersion: p.targetVersion });
     if (!result.ok) return json({ error: "Provider credential rollback failed in Central Vault." }, result.status);
     return json(result.data ?? { ok: false }, 200);
   }
@@ -303,7 +328,7 @@ Deno.serve(async req => {
   if(p.action==="test"){
     const [{data:binding,error:bindingError},secretResult]=await Promise.all([
       admin.from("service_provider_bindings").select("base_url,endpoints,settings,is_live").eq("capability",p.capability).eq("provider_key",p.providerKey).is("removed_at",null).maybeSingle(),
-      centralVaultRequest(req, { action: "resolve", capability: p.capability, providerKey: p.providerKey, secretKind: "test" })
+      vaultRequest({ action: "resolve", capability: p.capability, providerKey: p.providerKey, secretKind: "test" })
     ]);
     const vault = secretResult.data;
     // Sandbox tests must never exercise live credentials. The binding's base_url
@@ -360,19 +385,19 @@ Deno.serve(async req => {
     const suppliedCredential = p.live ? p.liveCredential : p.testCredential;
     const suppliedWebhook = p.live ? p.liveWebhookSecret : p.testWebhookSecret;
     if (suppliedCredential) {
-      const saved = await centralVaultRequest(req, { action: "save", capability: p.capability, providerKey: p.providerKey, secretKind, secret: suppliedCredential });
+      const saved = await vaultRequest({ action: "save", capability: p.capability, providerKey: p.providerKey, secretKind, secret: suppliedCredential });
       if (!saved.ok) return json({ error: "Credential could not be saved to DeGame Central Vault." }, saved.status);
     }
     if (suppliedWebhook) {
-      const saved = await centralVaultRequest(req, { action: "save", capability: `${p.capability}_webhook`, providerKey: p.providerKey, secretKind, secret: suppliedWebhook });
+      const saved = await vaultRequest({ action: "save", capability: `${p.capability}_webhook`, providerKey: p.providerKey, secretKind, secret: suppliedWebhook });
       if (!saved.ok) return json({ error: "Webhook secret could not be saved to DeGame Central Vault." }, saved.status);
     }
   }
   if(p.action==="configure"&&p.enabled){
     const secretKind = p.live ? "live" : "test";
     const [credentialResult, webhookResult] = await Promise.all([
-      centralVaultRequest(req, { action: "resolve", capability: p.capability, providerKey: p.providerKey, secretKind }),
-      centralVaultRequest(req, { action: "resolve", capability: `${p.capability}_webhook`, providerKey: p.providerKey, secretKind }),
+      vaultRequest({ action: "resolve", capability: p.capability, providerKey: p.providerKey, secretKind }),
+      vaultRequest({ action: "resolve", capability: `${p.capability}_webhook`, providerKey: p.providerKey, secretKind }),
     ]);
     if (!credentialResult.ok || !webhookResult.ok) return json({ error: "Central Vault credential lookup failed." }, 503);
     const credential = typeof credentialResult.data?.secret === "string" ? credentialResult.data.secret : undefined;
