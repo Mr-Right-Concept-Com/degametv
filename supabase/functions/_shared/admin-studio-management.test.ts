@@ -105,3 +105,15 @@ test("Creator Management content reads stay behind the admin service-role bounda
   assert.match(endpoint, /action: z\.literal\("list_creator_content"\)/);
   assert.match(endpoint, /admin\.from\("content"\)/);
 });
+
+test("Live Operations reads use the server-side admin boundary and report bounded results", () => {
+  const live = readFileSync(new URL("../../../src/pages/admin/live/StreamManagement.tsx", import.meta.url), "utf8");
+  const endpoint = readFileSync(new URL("../admin-studio-management/index.ts", import.meta.url), "utf8");
+  assert.match(live, /action: 'list_live_operations'/);
+  assert.doesNotMatch(live, /supabase\.from\(['"]live_streams['"]\)/);
+  assert.doesNotMatch(live, /supabase\.from\(['"]tickets['"]\)/);
+  assert.match(endpoint, /action: z\.literal\("list_live_operations"\)/);
+  assert.match(endpoint, /admin\.from\("live_streams"\)/);
+  assert.match(endpoint, /admin\.from\("tickets"\)/);
+  assert.match(endpoint, /truncated: totalStreams > streamLimit \|\| totalTickets > ticketLimit/);
+});
