@@ -1,5 +1,6 @@
 import {
   aggregatePlaybackAnalytics,
+  resolveAnalyticsAccessScope,
   type PlaybackSessionRow,
   type ScreeningAnalyticsRow,
 } from "./admin-analytics.ts";
@@ -36,6 +37,38 @@ const screening: ScreeningAnalyticsRow = {
   max_streams_per_ticket: 1,
   max_concurrent_streams: 2,
 };
+
+Deno.test("admin analytics grants platform scope only to an unscoped super administrator", () => {
+  const scope = resolveAnalyticsAccessScope([
+    { role: "platform_admin", tenant_id: "tenant-a" },
+    { role: "super_admin", tenant_id: null },
+  ]);
+  assert(scope.kind === "platform", "an unscoped super administrator must have platform scope");
+});
+
+Deno.test("admin analytics confines scoped administrators to unique assigned tenants", () => {
+  const scope = resolveAnalyticsAccessScope([
+    { role: "platform_admin", tenant_id: "tenant-a" },
+    { role: "super_admin", tenant_id: "tenant-b" },
+    { role: "platform_admin", tenant_id: "tenant-a" },
+    { role: "creator", tenant_id: "tenant-c" },
+  ]);
+  assert(scope.kind === "tenant", "scoped administrators must receive tenant scope");
+  assert(scope.tenantIds.length === 2, "tenant scope must deduplicate repeated assignments");
+  assert(scope.tenantIds.includes("tenant-a") && scope.tenantIds.includes("tenant-b"), "only assigned admin tenants must be returned");
+});
+
+Deno.test("admin analytics denies unscoped platform roles and non-administrators", () => {
+  const unscopedPlatformAdmin = resolveAnalyticsAccessScope([{ role: "platform_admin", tenant_id: null }]);
+  const nonAdmin = resolveAnalyticsAccessScope([
+    { role: "creator", tenant_id: null },
+    { role: "viewer", tenant_id: "tenant-a" },
+  ]);
+  const noRoles = resolveAnalyticsAccessScope([]);
+  assert(unscopedPlatformAdmin.kind === "denied", "platform admin without an explicit tenant must fail closed");
+  assert(nonAdmin.kind === "denied", "creator and viewer roles must not grant analytics access");
+  assert(noRoles.kind === "denied", "missing role assignments must fail closed");
+});
 
 Deno.test("admin analytics aggregates playback starts, unique viewers and observed duration", () => {
   const rows = [
