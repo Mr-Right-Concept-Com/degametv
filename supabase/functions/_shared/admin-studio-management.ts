@@ -88,6 +88,27 @@ export type CreatorActionFailure = { status: 400 | 403 | 404 | 409 | 503; code: 
 /** Convert database RPC failures to stable, non-sensitive API contracts. */
 export function mapCreatorActionFailure(message: string, code?: string): CreatorActionFailure {
   const normalized = message.toLowerCase();
+  if (normalized.includes("self_review_forbidden") || normalized.includes("self_management_forbidden")) {
+    return { status: 403, code: "CREATOR_SELF_ACTION_FORBIDDEN" };
+  }
+  if (normalized.includes("creator_identity_role_required")) {
+    return { status: 409, code: "CREATOR_IDENTITY_REQUIRED" };
+  }
+  if (normalized.includes("business_evidence_required")) {
+    return { status: 409, code: "CREATOR_BUSINESS_EVIDENCE_REQUIRED" };
+  }
+  if (normalized.includes("business_document_missing")) {
+    return { status: 409, code: "CREATOR_BUSINESS_DOCUMENT_MISSING" };
+  }
+  if (normalized.includes("studio_application_not_pending")) {
+    return { status: 409, code: "STUDIO_APPLICATION_STATE_CONFLICT" };
+  }
+  if (normalized.includes("review_reason_required") || normalized.includes("moderation_reason_required")
+      || normalized.includes("admin_reason_required") || normalized.includes("invalid_decision")
+      || normalized.includes("invalid_creator_action") || normalized.includes("invalid_creator_tier")
+      || normalized.includes("invalid_content_moderation_action") || normalized.includes("invalid_live_permission_action")) {
+    return { status: 400, code: "CREATOR_ACTION_INVALID" };
+  }
   if (code === "42501" || normalized.includes("forbidden") || normalized.includes("platform_admin_required")) {
     return { status: 403, code: "ADMIN_ACTION_FORBIDDEN" };
   }
@@ -97,7 +118,10 @@ export function mapCreatorActionFailure(message: string, code?: string): Creator
   if (code === "22023" || normalized.includes("reason_required") || normalized.includes("invalid_")) {
     return { status: 400, code: "CREATOR_ACTION_INVALID" };
   }
-  if (code === "23514" || normalized.includes("not_approvable") || normalized.includes("not_rejectable") || normalized.includes("not_restorable")) {
+  if (code === "23514" || normalized.includes("not_approvable") || normalized.includes("not_rejectable")
+      || normalized.includes("not_restorable") || normalized.includes("not_takedown_eligible")
+      || normalized.includes("only_approved") || normalized.includes("only_published")
+      || normalized.includes("approved_non_viewer")) {
     return { status: 409, code: "CREATOR_STATE_CONFLICT" };
   }
   return { status: 503, code: "CREATOR_ACTION_UNAVAILABLE" };
