@@ -30,3 +30,14 @@ test("runtime API resolver fails closed for missing or unsafe URLs", () => {
     assert.deepEqual(resolveRuntimeApiBase(value, { url: "https://fallback.example.test" }), { ok: false, reason: "invalid" });
   }
 });
+
+test("Admin Provider Control resolves the API origin from private runtime settings without hardcoding a host", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../admin-provider-control/index.ts", import.meta.url), "utf8");
+  assert.match(source, /setting_key", "degame_api_endpoint"/);
+  assert.match(source, /is_public", false/);
+  assert.match(source, /resolveRuntimeApiBase\(null, runtimeSetting\?\.setting_value\)/);
+  assert.match(source, /centralVaultRequest\(req, payload, await getRuntimeApiBase\(\), runtimeApiError\)/);
+  assert.doesNotMatch(source, /new URL\("https:\/\//);
+  assert.doesNotMatch(source, /centralVaultRequest\(req, \{/);
+});
