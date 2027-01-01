@@ -20,6 +20,7 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
 });
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list_creator_accounts"), limit: z.number().int().min(1).max(250).optional() }).strict(),
+  z.object({ action: z.literal("list_creator_content"), limit: z.number().int().min(1).max(250).optional(), creatorId: z.string().uuid().optional() }).strict(),
   z.object({ action: z.literal("list_studio_applications"), limit: z.number().int().min(1).max(250).optional(), status: z.enum(["pending", "rejected", "approved"]).optional() }).strict(),
   z.object({ action: z.literal("review_studio_application"), accountId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), reason: z.string().trim().min(10).max(1000) }).strict(),
   z.object({ action: z.literal("manage_creator"), userId: z.string().uuid(), creatorAction: z.enum(["approve", "reject", "suspend", "update_tier"]), tier: z.enum(["Viewer", "Emerging Creator", "Professional Creator", "Entertainment Organisation"]).optional(), reason: z.string().trim().max(1000).optional() }).strict(),
@@ -87,6 +88,16 @@ Deno.serve(async (req) => {
     });
     if (error) { const failure = mapCreatorActionFailure(error.message, error.code); return json(failure.status, { error: failure.code }); }
     return json(200, { ok: true, result: data });
+  }
+
+  if (action.action === "list_creator_content") {
+    let contentQuery = admin.from("content")
+      .select("id,creator_id,title,status,lifecycle_state,is_featured,created_at")
+      .order("created_at", { ascending: false }).limit(action.limit ?? 150);
+    if (action.creatorId) contentQuery = contentQuery.eq("creator_id", action.creatorId);
+    const { data: rows, error } = await contentQuery;
+    if (error) return json(503, { error: "Creator content could not be loaded." });
+    return json(200, { content: rows ?? [] });
   }
 
   if (action.action === "list_creator_accounts") {
