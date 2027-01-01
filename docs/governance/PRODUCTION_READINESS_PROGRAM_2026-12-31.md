@@ -255,3 +255,37 @@ Create an Admin Operations Catalogue covering every routine task family and publ
 Module/extension management must be manifest-based, versioned, dependency-aware, permission-scoped and restricted to signed/approved code. Admin may configure and operate modules; it must not execute arbitrary code or provide an unscoped SQL console. Every action calls the owning domain service and preserves canonical identity, finance, entitlement, media, live and security invariants.
 
 Test the full lifecycle: create → draft → preview → review/approve → publish/schedule → observe public/runtime effect → revise → rollback → archive/restore; plus resource create/edit/rename/clone/export/import and dependency-aware deletion. Verify role/tenant denial, step-up, dual approval, audit completeness and failure recovery.
+
+## 10. Implementation reconciliation — 2027-01-01
+
+This section records verified implementation progress after the baseline audit. It does not relax the Definition of Done in section 7 or convert static/unauthenticated checks into end-to-end acceptance.
+
+### Exact source and CI baseline
+
+- Code baseline: `0c6042e6818840ddca3e5dac5d2920af56c5f10a`, pushed to `main`.
+- Exact-SHA GitHub Actions run: `53194621688` — PASS. Its lockfile/build job completed generated-route checks, lockfile validation, pinned Wrangler installation, production build/prerender, TypeScript, viewer contract tests, Nitro/PWA smoke and TanStack navigation E2E.
+- Local evidence: 39 targeted Node tests PASS across Admin route registry, analytics contracts/aggregation/endpoint and Creator Management boundaries; targeted ESLint PASS; application typecheck PASS; production build EXIT 0; local navigation-stability Playwright 1/1 PASS.
+
+### PRP-00 — Baseline and release-safety revalidation
+
+**Status: IN PROGRESS.** Main SHA, exact-SHA CI, current Admin Edge Function versions, Cloudflare API Worker health/unauthenticated denial and provider-disablement state have been revalidated. The live migration ledger contains 348 rows; the 2026-12-20 audited manifest covers 283 canonical rows. `scripts/migrations/verify-live-ledger-archive.mjs` confirms 283 exact executed-body matches, zero unmatched bodies, 32 reviewed token-different dispositions and 75 exact executed-body archive additions. The 65 ledger rows outside that manifest and 37 current-root timestamp versions absent from the live ledger remain to be classified against exact source/body evidence. No production DDL, replay, reset or migration-history mutation is authorized by this status update.
+
+### PRP-01 — Central Vault and API runtime
+
+**Status: IN PROGRESS.** `admin-provider-control` v554 is active with JWT verification and exact source parity. The private `platform_settings.degame_api_endpoint` setting resolves to the API Worker; Cloudflare `/healthz` returns 200 and the protected Vault route returns 401 without authentication. Full authenticated Admin → Provider Control → Worker → Vault save, resolve, rotate, rollback, retire, denied-role and secret-redaction E2E remains NOT TESTED. No provider was activated.
+
+### PRP-02 — Creator Management permissions and identity/RBAC
+
+**Status: IN PROGRESS.** `admin-studio-management` v10 is active with JWT verification and exact source parity. Creator content and live operations are read through the authenticated platform-admin service boundary; domain failures are mapped to actionable API errors. Full positive/negative authenticated creator lifecycle, identity/business-evidence workflow, audit-log proof and permission acceptance remain NOT TESTED. No production schema or RLS change was made.
+
+### PRP-03 — Admin route registry and operational control plane
+
+**Status: IN PROGRESS.** The Admin route registry covers 32 route definitions and references all 33 modules under `src/routes/admin`; route import/guard tests pass. `admin-analytics-overview` v107 and `admin-studio-management` v10 are active with source parity. Analytics uses the platform-admin role contract, bounded real-data aggregation, live+combo ticket coverage and safe truncation behavior. Live Operations reads are server-side. Local navigation E2E and exact-SHA CI navigation E2E pass. Authenticated Admin route/action acceptance, complete route-to-data/permission mapping, responsive device matrix and screen-reader accessibility remain open.
+
+### Release gates and execution order
+
+- Live service-provider bindings remain disabled: Resend, Flutterwave, mobile money, Paystack and Stripe. Paystack remains disabled.
+- Public LIVE remains NO-GO. No payment, refund, payout or external transaction was initiated.
+- A private runtime-origin setting was upserted and three Supabase Edge Functions were deployed; these are the only live configuration/deployment changes recorded in this continuation. No DDL or migration-history change occurred.
+- No dedicated DeGame admin E2E credentials/session were available; no production admin account was impersonated or created. Authenticated positive-path tests remain explicit blockers.
+- Continue in dependency order: finish PRP-00 source/migration reconciliation, then PRP-01 authenticated Vault lifecycle, PRP-02 creator identity/RBAC acceptance and PRP-03 authenticated Admin control-plane acceptance. PRP-04 onward remains queued behind the P0 gates.
