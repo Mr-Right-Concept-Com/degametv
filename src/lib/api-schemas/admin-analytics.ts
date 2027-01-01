@@ -3,6 +3,21 @@ export const AnalyticsRange = z.enum(["24h", "7d", "30d", "90d"]);
 const NonNegativeCount = z.number().int().nonnegative();
 export const AdminAnalyticsOverviewSchema = z.object({
   range: AnalyticsRange, generatedAt: z.iso.datetime({ offset: true }), windowStart: z.iso.datetime({ offset: true }), truncated: z.boolean(),
+  scope: z.enum(["platform", "tenant"]),
+  dashboard: z.object({
+    revenueByCurrency: z.record(z.string().regex(/^[A-Z]{3}$/), z.number().nonnegative()),
+    totalTickets: NonNegativeCount, completedTickets: NonNegativeCount, totalScreenings: NonNegativeCount,
+    recentTickets: z.array(z.object({
+      id: z.uuid(), email: z.string().nullable(), price: z.coerce.number().nullable(),
+      currency: z.string().nullable(), payment_status: z.string().nullable(),
+      screening: z.object({ title: z.string().nullable() }).nullable(),
+    })),
+    recentSubmissions: z.array(z.object({
+      id: z.uuid(), project_title: z.string().nullable(), submitter_name: z.string().nullable(),
+      status: z.string(), created_at: z.iso.datetime({ offset: true }),
+    })),
+    truncated: z.boolean(),
+  }),
   summary: z.object({
     newAccounts: NonNegativeCount, paidScreeningTickets: NonNegativeCount, livePassesIssued: NonNegativeCount,
     playbackStarts: NonNegativeCount, uniqueViewers: NonNegativeCount, activeSessions: NonNegativeCount,
