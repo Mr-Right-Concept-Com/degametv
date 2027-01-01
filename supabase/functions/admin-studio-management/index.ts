@@ -23,7 +23,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list_studio_applications"), limit: z.number().int().min(1).max(250).optional(), status: z.enum(["pending", "rejected", "approved"]).optional() }).strict(),
   z.object({ action: z.literal("review_studio_application"), accountId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), reason: z.string().trim().min(10).max(1000) }).strict(),
   z.object({ action: z.literal("manage_creator"), userId: z.string().uuid(), creatorAction: z.enum(["approve", "reject", "suspend", "update_tier"]), tier: z.enum(["Viewer", "Emerging Creator", "Professional Creator", "Entertainment Organisation"]).optional(), reason: z.string().trim().max(1000).optional() }).strict(),
-  z.object({ action: z.literal("moderate_creator_content"), contentId: z.string().uuid(), contentAction: z.enum(["feature", "unfeature", "takedown", "restore"]), reason: z.string().trim().max(1000).optional() }).strict().refine((value) => !["takedown", "restore"].includes(value.contentAction) || (value.reason?.length ?? 0) >= 10),
+  z.object({ action: z.literal("moderate_creator_content"), contentId: z.string().uuid(), contentAction: z.enum(["feature", "unfeature", "takedown", "restore"]), reason: z.string().trim().max(1000).optional() }).strict(),
   z.object({ action: z.literal("set_creator_live_permission"), userId: z.string().uuid(), enabled: z.boolean(), reason: z.string().trim().max(1000).optional() }).strict(),
 ]);
 
@@ -47,6 +47,11 @@ Deno.serve(async (req) => {
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json(400, { error: "Invalid request.", issues: parsed.error.issues.map(({ path, message }) => ({ path, message })) });
+  if (parsed.data.action === "moderate_creator_content"
+      && ["takedown", "restore"].includes(parsed.data.contentAction)
+      && (parsed.data.reason?.trim().length ?? 0) < 10) {
+    return json(400, { error: "CREATOR_ACTION_INVALID" });
+  }
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: roles, error: roleError } = await admin.from("user_roles")
