@@ -51,14 +51,14 @@ export default function CreatorManagement() {
     setLoading(true);
     const [accountResult, contentResult] = await Promise.all([
       supabase.functions.invoke('admin-studio-management', { body: { action: 'list_creator_accounts', limit: 250 } }),
-      supabase.from('content').select('id,creator_id,title,status,lifecycle_state,is_featured,created_at').order('created_at', { ascending: false }).limit(150),
+      supabase.functions.invoke('admin-studio-management', { body: { action: 'list_creator_content', limit: 150 } }),
     ]);
     if (accountResult.error) toast.error('Could not load creator accounts. Check administrator access and retry.');
-    if (contentResult.error) toast.error(`Could not load creator content: ${contentResult.error.message}`);
+    if (contentResult.error) toast.error('Could not load creator content. Check administrator access and retry.');
     const nextAccounts = (accountResult.data?.accounts ?? []) as StudioAccount[];
     setAccounts(nextAccounts);
     setProfiles((accountResult.data?.profiles ?? []) as ProfileSummary[]);
-    setContent((contentResult.data ?? []) as CreatorContent[]);
+    setContent((contentResult.data?.content ?? []) as CreatorContent[]);
     setLoading(false);
   }, []);
 
