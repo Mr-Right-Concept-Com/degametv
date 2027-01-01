@@ -1,5 +1,32 @@
 # DeGame Development State
 
+## Authoritative continuation update — 2027-01-01 (PRP-00–03 implementation batch)
+
+**Release verdict remains NO-GO.** Code baseline `0c6042e6818840ddca3e5dac5d2920af56c5f10a` is pushed to `main`; exact-SHA GitHub Actions run `53194621688` completed successfully. This update supersedes earlier current-state statements below where they conflict; earlier entries remain historical evidence.
+
+### Verified implementation and deployment
+
+- Local verification at the code baseline: 39 targeted Node tests PASS across Admin route registry, analytics contracts/aggregation/endpoint, and Creator Management; targeted ESLint PASS; application typecheck PASS; production build EXIT 0; `git diff --check` PASS.
+- Local Playwright `navigation-stability.spec.ts`: 1/1 PASS after correcting the expected navigation label from `Originals` to the actual `Discover` destination. Exact-SHA GitHub Actions run `53194621688` also passed lockfile/build, generated-route checks, TypeScript, viewer contract tests, Nitro/PWA smoke and TanStack navigation E2E.
+- `admin-provider-control` is active at version 554 (`verify_jwt=true`); deployed entrypoint and runtime-config helper exactly match the pushed source. It resolves the Worker origin from the private `platform_settings.degame_api_endpoint` setting when the server environment value is absent.
+- `admin-studio-management` is active at version 10 (`verify_jwt=true`); deployed entrypoint and shared helper exactly match the pushed source. The live operations and creator-content reads remain behind the authenticated platform-admin Edge Function boundary.
+- `admin-analytics-overview` is active at version 107 (`verify_jwt=true`); deployed entrypoint, analytics helper and CORS dependency exactly match the pushed source. Analytics access follows the platform-admin role contract; ticket analytics include both `live` and `combo` entitlements and exclude revoked/refunded rows.
+- Both newly deployed admin functions return successful CORS preflight responses and reject unauthenticated POST requests with 401. Cloudflare API Worker `/healthz` returns 200; the protected Vault route rejects unauthenticated requests with 401 rather than the former 501 readiness-shell response.
+- The private `degame_api_endpoint` platform setting points to the deployed API Worker and remains `is_public=false`. This is a configuration-row upsert; no production DDL or migration-history mutation was made.
+- Live `service_provider_bindings` currently show Resend and every payment provider binding (Flutterwave, mobile money, Paystack and Stripe) disabled. Paystack remains disabled; Public LIVE remains NO-GO.
+
+### Reconciled blockers and remaining proof
+
+- PRP-00 remains IN PROGRESS. The live migration ledger contains 348 rows; the current `supabase/migrations` directory contains 76 files and the legacy archive 403. `node scripts/migrations/verify-live-ledger-archive.mjs` passes with 283 canonical ledger rows, 283 exact executed-body matches, zero unmatched bodies, 32 reviewed token-different dispositions and 75 exact executed-body archive additions. The 65 live ledger rows beyond that 283-row manifest are not yet covered by that verifier; timestamp-only comparison also identifies 37 current-root migration versions absent from the live ledger. These require exact-body/source classification before any migration action. No DDL, migration replay, reset or history mutation was performed.
+- PRP-01 remains IN PROGRESS: Worker health, private runtime-origin resolution and unauthenticated denial are verified, but authenticated Admin → Provider Control → Worker → Vault save/resolve/rotate/rollback/retire, denied-role browser tests and secret-redaction E2E are NOT TESTED.
+- PRP-02 remains IN PROGRESS: Creator Management server-side account/content/live-operations reads and domain-error mapping are deployed. Full positive/negative authenticated creator lifecycle, identity/business evidence, audit-log and tenant-policy E2E remain NOT TESTED.
+- PRP-03 remains IN PROGRESS: registry/navigation coverage, route import tests, live operations, analytics and navigation E2E are verified at the code/CI level. Authenticated admin route/action acceptance, full route-to-permission/data mapping, device matrix and accessibility acceptance remain NOT TESTED.
+- No dedicated DeGame admin E2E credentials/session are present in the sandbox; no production admin identity was impersonated or created. Do not claim authenticated admin E2E completion from unauthenticated 401 checks or static tests.
+
+### Current execution order
+
+Continue PRP-00 migration/source-of-truth reconciliation, then PRP-01 authenticated Vault lifecycle, PRP-02 creator identity/RBAC/action acceptance, and PRP-03 authenticated Admin control-plane acceptance. Keep PRP-04 onward queued behind these gates. Preserve provider disablement and Public LIVE NO-GO until the full release Definition of Done is evidenced.
+
 ## Authoritative continuation update — 2027-01-01
 
 **Release verdict remains NO-GO.** The three-file PRP-01 implementation is at `325be4db10dea53a0ad34ccf7ce42be2e97de544` and is pushed to `main`; its governance synchronization is recorded in `dfd8c80a`, `6aacdff5` and `57e04c06`.
