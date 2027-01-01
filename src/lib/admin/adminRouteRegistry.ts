@@ -36,6 +36,7 @@ export type AdminNavigationItem = {
   href: string;
   icon: ComponentType<{ className?: string }>;
   external?: boolean;
+  featureKey?: AdminFeatureKey | null;
 };
 
 type NavigationMetadata = AdminNavigationItem & { section: string };
@@ -105,10 +106,21 @@ export const ADMIN_NAVIGATION_SECTIONS: { title: string; items: AdminNavigationI
       href: navigation!.href,
       icon: navigation!.icon,
       external: navigation!.external,
+      featureKey,
     })),
   })).filter((section) => section.items.length > 0),
   { title: "Links", items: [...ADMIN_EXTERNAL_LINKS] },
 ];
+
+/** Hide feature-gated Admin destinations unless their live runtime flag is explicitly enabled. */
+export function getVisibleAdminNavigationSections(enabledFeatureKeys: ReadonlySet<string>) {
+  return ADMIN_NAVIGATION_SECTIONS
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => !item.featureKey || enabledFeatureKeys.has(item.featureKey)),
+    }))
+    .filter((section) => section.items.length > 0);
+}
 
 /** Matches a navigation target without false-positive sibling prefixes or trailing-slash drift. */
 export function isAdminNavigationItemActive(pathname: string, href: string): boolean {
