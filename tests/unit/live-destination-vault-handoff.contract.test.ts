@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync(new URL("../../supabase/migrations/20261224180000_live_destination_oauth_connections.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../../supabase/migrations/20270101210810_live_destination_oauth_connections.sql", import.meta.url), "utf8");
 const handler = readFileSync(new URL("../../supabase/functions/live-destination-oauth/index.ts", import.meta.url), "utf8");
 
 test("external ingest URL and stream key are Vault references, never client-readable", () => {
