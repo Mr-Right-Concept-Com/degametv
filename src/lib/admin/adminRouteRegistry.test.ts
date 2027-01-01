@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ADMIN_EXTERNAL_LINKS, ADMIN_NAVIGATION_SECTIONS, ADMIN_ROUTE_REGISTRY, isAdminNavigationItemActive } from "./adminRouteRegistry";
+import { ADMIN_EXTERNAL_LINKS, ADMIN_NAVIGATION_SECTIONS, ADMIN_ROUTE_REGISTRY, getVisibleAdminNavigationSections, isAdminNavigationItemActive } from "./adminRouteRegistry";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
@@ -284,4 +284,18 @@ test("registered Admin page routes resolve their concrete page component imports
     return [];
   });
   assert.deepEqual(unresolved, [], unresolved.join("\n"));
+});
+
+
+test("Admin navigation hides missing or disabled feature destinations and keeps un-gated links", () => {
+  const visible = getVisibleAdminNavigationSections(new Set(["admin.dashboard", "admin.live", "admin.providers"]));
+  const hrefs = visible.flatMap((section) => section.items.map((item) => item.href));
+  assert.ok(hrefs.includes("/admin"));
+  assert.ok(hrefs.includes("/admin/live"));
+  assert.ok(hrefs.includes("/admin/providers"));
+  assert.ok(hrefs.includes("/support/agent"));
+  assert.ok(hrefs.includes("/"));
+  assert.ok(!hrefs.includes("/admin/marketplace"));
+  assert.ok(!hrefs.includes("/admin/developer"));
+  assert.ok(!hrefs.includes("/admin/xr"));
 });

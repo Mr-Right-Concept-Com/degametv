@@ -101,7 +101,7 @@ const sectionOrder = ["Overview", "Live & Content", "Creators & People", "Commer
 export const ADMIN_NAVIGATION_SECTIONS: { title: string; items: AdminNavigationItem[] }[] = [
   ...sectionOrder.map((title) => ({
     title,
-    items: ADMIN_ROUTE_REGISTRY.filter((route) => route.navigation?.section === title).map(({ navigation }) => ({
+    items: ADMIN_ROUTE_REGISTRY.filter((route) => route.navigation?.section === title).map(({ navigation, featureKey }) => ({
       label: navigation!.label,
       href: navigation!.href,
       icon: navigation!.icon,
