@@ -3924,3 +3924,14 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 ### Exact-main TanStack CI run after PRP-03Z
 - Run `53046416128` on exact SHA `685160e060cae9c201ca77477b7d97a19bd60d2a`: FAILED at `Verify TanStack production build and generate route tree`; nested cause `GetPortError: Timeout waiting for port 43619 after 20 retries with 500ms interval`.
 - Checkout, Node setup, route generation, React Router import inventory, lockfile validation and npm ci passed. The loopback host setting did not resolve the failure. Local typecheck and CI build passed, but do not substitute for GitHub exact-main CI.
+
+
+## 2027-01-01 — TanStack/Nitro CI recovery and main synchronization
+
+- **Cause:** exact-main run `53157314271` showed the preview worker could not acquire its ephemeral port within Nitro's retry window because `npx wrangler` was downloading Wrangler on demand during prerender. The log showed the preview process became ready only after the port wait had timed out.
+- **Fixes committed directly to `main`, one file per commit:** `349977097495ece310155361523464fecc40c078` (`tests/tanstack-preview-host.test.ts`); `43eaf327d376cf7d5b586c618f68a3c254e4d915` (workflow pins `HOST=localhost`); `dddb7977e339078713d96b754f53e02671ff32eb` (test covers pinned Wrangler); `06222485359255dce998cbcc1b194a5af0869435` (workflow preinstalls `wrangler@4.177.0` before prerender); `e425238172617845064967f9216921db0beebb3b` (lint-safe contract test and deterministic extraction); `fb2c533e3e60e51ca50b5857198734e3820a8e4a` (workflow reruns when the regression test changes).
+- **Admin registry test:** commit `f17c3d35` adds a route-component resolution regression test to `src/lib/admin/adminRouteRegistry.test.ts`. Prior local evidence: 19/19 registry tests passed and TypeScript passed. This is static component resolution coverage only; PRP-03 remains IN_PROGRESS.
+- **CI certification:** run `53158543916` (run 461), exact pushed main SHA `fb2c533e3e60e51ca50b5857198734e3820a8e4a`, SUCCESS. All configured stages passed: route generation, zero remaining direct React Router imports, lockfile validation, `npm ci`, pinned Wrangler install, preview-host contract, production build/prerender, typecheck, public viewer tests, Nitro SSR/PWA smoke, and TanStack navigation E2E.
+- An earlier attempt `53157314271` failed at the build because Wrangler was not preinstalled; it is retained as historical failure evidence. The successful run after the fix is the current CI certification.
+- Governance follow-up commits: `30e75049` updates `STATE.md`; `3290ca2b` updates `QUEUE.md`. NAV_MAP was not changed because this CI/runtime correction does not alter user-facing routes or navigation topology.
+- **Safety:** no production DDL/DML, migration application/history repair, Supabase or Cloudflare deployment, payment/provider activation, or Public LIVE enablement. Overall release remains NO-GO; Paystack remains disabled.
