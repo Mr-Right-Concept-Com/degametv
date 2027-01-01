@@ -82,3 +82,23 @@ export function toStudioApplicationSummary(
     cac_document_url: cacDocumentUrl,
   };
 }
+
+export type CreatorActionFailure = { status: 400 | 403 | 404 | 409 | 503; code: string };
+
+/** Convert database RPC failures to stable, non-sensitive API contracts. */
+export function mapCreatorActionFailure(message: string, code?: string): CreatorActionFailure {
+  const normalized = message.toLowerCase();
+  if (code === "42501" || /forbidden|required$/.test(normalized) || normalized.includes("platform_admin_required")) {
+    return { status: 403, code: "ADMIN_ACTION_FORBIDDEN" };
+  }
+  if (code === "P0002" || normalized.includes("not_found")) {
+    return { status: 404, code: "CREATOR_RESOURCE_NOT_FOUND" };
+  }
+  if (code === "22023" || normalized.includes("reason_required") || normalized.includes("invalid_")) {
+    return { status: 400, code: "CREATOR_ACTION_INVALID" };
+  }
+  if (code === "23514" || normalized.includes("not_approvable") || normalized.includes("not_rejectable") || normalized.includes("not_restorable")) {
+    return { status: 409, code: "CREATOR_STATE_CONFLICT" };
+  }
+  return { status: 503, code: "CREATOR_ACTION_UNAVAILABLE" };
+}
