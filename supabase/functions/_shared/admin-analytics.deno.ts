@@ -38,34 +38,21 @@ const screening: ScreeningAnalyticsRow = {
   max_concurrent_streams: 2,
 };
 
-Deno.test("admin analytics grants platform scope only to an unscoped super administrator", () => {
-  const scope = resolveAnalyticsAccessScope([
-    { role: "platform_admin", tenant_id: "tenant-a" },
-    { role: "super_admin", tenant_id: null },
-  ]);
-  assert(scope.kind === "platform", "an unscoped super administrator must have platform scope");
+Deno.test("platform admins receive platform-wide analytics regardless of tenant assignment", () => {
+  const superAdmin = resolveAnalyticsAccessScope([{ role: "super_admin", tenant_id: null }]);
+  const platformAdmin = resolveAnalyticsAccessScope([{ role: "platform_admin", tenant_id: "tenant-a" }]);
+  assert(superAdmin.kind === "platform", "super administrator must receive platform analytics scope");
+  assert(platformAdmin.kind === "platform", "platform administrator role is platform-wide, not tenant-scoped");
 });
 
-Deno.test("admin analytics confines scoped administrators to unique assigned tenants", () => {
-  const scope = resolveAnalyticsAccessScope([
-    { role: "platform_admin", tenant_id: "tenant-a" },
-    { role: "super_admin", tenant_id: "tenant-b" },
-    { role: "platform_admin", tenant_id: "tenant-a" },
-    { role: "creator", tenant_id: "tenant-c" },
-  ]);
-  assert(scope.kind === "tenant", "scoped administrators must receive tenant scope");
-  assert(scope.tenantIds.length === 2, "tenant scope must deduplicate repeated assignments");
-  assert(scope.tenantIds.includes("tenant-a") && scope.tenantIds.includes("tenant-b"), "only assigned admin tenants must be returned");
-});
-
-Deno.test("admin analytics denies unscoped platform roles and non-administrators", () => {
-  const unscopedPlatformAdmin = resolveAnalyticsAccessScope([{ role: "platform_admin", tenant_id: null }]);
+Deno.test("analytics denies tenant-only roles, non-administrators and missing assignments", () => {
+  const licenseeAdmin = resolveAnalyticsAccessScope([{ role: "licensee_admin", tenant_id: "tenant-a" }]);
   const nonAdmin = resolveAnalyticsAccessScope([
     { role: "creator", tenant_id: null },
     { role: "viewer", tenant_id: "tenant-a" },
   ]);
   const noRoles = resolveAnalyticsAccessScope([]);
-  assert(unscopedPlatformAdmin.kind === "denied", "platform admin without an explicit tenant must fail closed");
+  assert(licenseeAdmin.kind === "denied", "tenant licensee admin must not enter the platform control plane");
   assert(nonAdmin.kind === "denied", "creator and viewer roles must not grant analytics access");
   assert(noRoles.kind === "denied", "missing role assignments must fail closed");
 });
