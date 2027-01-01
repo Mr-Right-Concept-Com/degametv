@@ -78,6 +78,8 @@ jobs:
           node -e "const p=require('./package.json');const l=require('./package-lock.json');const sorted=o=>JSON.stringify(Object.fromEntries(Object.entries(o||{}).sort(([a],[b])=>a.localeCompare(b))));if(l.lockfileVersion!==3)throw new Error('Unexpected lockfile version');if(sorted(p.dependencies)!==sorted(l.packages[''].dependencies)||sorted(p.devDependencies)!==sorted(l.packages[''].devDependencies))throw new Error('package.json and package-lock.json root dependency manifests differ');"
       - name: Install exactly from committed lockfile
         run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Install pinned Wrangler runtime for Cloudflare prerender
+        run: npm install --no-save --package-lock=false wrangler@4.177.0
       - name: Verify preview-host regression contract
         run: node --import tsx --test tests/tanstack-preview-host.test.ts
       - name: Verify TanStack production build and generate route tree
