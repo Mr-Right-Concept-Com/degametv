@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import {
   hasPlatformAdminRole,
+  mapCreatorActionFailure,
   toCreatorAccountSummary,
   toStudioApplicationSummary,
   type CreatorAccountRecord,
@@ -20,6 +21,10 @@ const json = (status: number, body: Record<string, unknown>) => new Response(JSO
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list_creator_accounts"), limit: z.number().int().min(1).max(250).optional() }).strict(),
   z.object({ action: z.literal("list_studio_applications"), limit: z.number().int().min(1).max(250).optional(), status: z.enum(["pending", "rejected", "approved"]).optional() }).strict(),
+  z.object({ action: z.literal("review_studio_application"), accountId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), reason: z.string().trim().min(10).max(1000) }).strict(),
+  z.object({ action: z.literal("manage_creator"), userId: z.string().uuid(), creatorAction: z.enum(["approve", "reject", "suspend", "update_tier"]), tier: z.enum(["Viewer", "Emerging Creator", "Professional Creator", "Entertainment Organisation"]).optional(), reason: z.string().trim().max(1000).optional() }).strict(),
+  z.object({ action: z.literal("moderate_creator_content"), contentId: z.string().uuid(), contentAction: z.enum(["feature", "unfeature", "takedown", "restore"]), reason: z.string().trim().max(1000).optional() }).strict().refine((value) => !["takedown", "restore"].includes(value.contentAction) || (value.reason?.length ?? 0) >= 10),
+  z.object({ action: z.literal("set_creator_live_permission"), userId: z.string().uuid(), enabled: z.boolean(), reason: z.string().trim().max(1000).optional() }).strict(),
 ]);
 
 Deno.serve(async (req) => {
@@ -49,7 +54,37 @@ Deno.serve(async (req) => {
   if (roleError) return json(503, { error: "Administrator permissions could not be verified." });
   if (!hasPlatformAdminRole(roles ?? [])) return json(403, { error: "Platform administrator access required." });
 
-  if (parsed.data.action === "list_creator_accounts") {
+  const action = parsed.data;
+  if (action.action === "review_studio_application") {
+    const { data, error } = await caller.rpc("review_studio_account", {
+      p_account_id: action.accountId, p_decision: action.decision, p_reason: action.reason,
+    });
+    if (error) { const failure = mapCreatorActionFailure(error.message, error.code); return json(failure.status, { error: failure.code }); }
+    return json(200, { ok: true, result: data });
+  }
+  if (action.action === "manage_creator") {
+    const { data, error } = await caller.rpc("admin_manage_creator", {
+      p_user_id: action.userId, p_action: action.creatorAction, p_tier: action.tier ?? null, p_reason: action.reason ?? null,
+    });
+    if (error) { const failure = mapCreatorActionFailure(error.message, error.code); return json(failure.status, { error: failure.code }); }
+    return json(200, { ok: true, result: data });
+  }
+  if (action.action === "moderate_creator_content") {
+    const { data, error } = await caller.rpc("admin_moderate_creator_content", {
+      p_content_id: action.contentId, p_action: action.contentAction, p_reason: action.reason ?? null,
+    });
+    if (error) { const failure = mapCreatorActionFailure(error.message, error.code); return json(failure.status, { error: failure.code }); }
+    return json(200, { ok: true, result: data });
+  }
+  if (action.action === "set_creator_live_permission") {
+    const { data, error } = await caller.rpc("admin_set_creator_live_permission", {
+      p_user_id: action.userId, p_action: action.enabled ? "enable" : "disable", p_reason: action.reason ?? null,
+    });
+    if (error) { const failure = mapCreatorActionFailure(error.message, error.code); return json(failure.status, { error: failure.code }); }
+    return json(200, { ok: true, result: data });
+  }
+
+  if (action.action === "list_creator_accounts") {
     const { data: rows, error } = await admin.from("studio_accounts")
       .select("id,user_id,tier,status,verification_status,entity_type,company_name,rights_declared,cac_doc_path,instant_live_enabled,created_at")
       .order("created_at", { ascending: false }).limit(parsed.data.limit ?? 250);
