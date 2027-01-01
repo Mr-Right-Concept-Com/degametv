@@ -13,8 +13,16 @@ test('TanStack production build pins Nitro preview host to localhost', () => {
   )?.[0];
 
   assert.ok(buildStep, 'production build step must exist');
-  assert.match(buildStep, /run:\s*npm run build/);
-  assert.match(buildStep, /HOST:\s*localhost/);
+  assert.ok(buildStep.includes('run: npm run build'));
+  assert.ok(buildStep.includes('HOST: localhost'));
+});
+
+test('CI installs the pinned Wrangler runtime before prerendering', () => {
+  const installStep = workflow.indexOf('npm install --no-save --package-lock=false wrangler@4.177.0');
+  const buildStep = workflow.indexOf('- name: Verify TanStack production build');
+
+  assert.notEqual(installStep, -1, 'CI must install the pinned Wrangler runtime');
+  assert.ok(buildStep > installStep, 'Wrangler must be installed before production prerender');
 });
 
 test('CI runs the preview-host regression test before the production build', () => {
