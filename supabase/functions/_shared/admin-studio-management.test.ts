@@ -96,3 +96,12 @@ test("creator and Studio mutations use the authenticated admin Edge Function bou
   assert.match(endpoint, /caller\.rpc\("admin_moderate_creator_content"/);
   assert.match(endpoint, /caller\.rpc\("admin_set_creator_live_permission"/);
 });
+
+test("Creator Management content reads stay behind the admin service-role boundary", () => {
+  const creator = readFileSync(new URL("../../../src/pages/admin/filmmaker/CreatorManagement.tsx", import.meta.url), "utf8");
+  const endpoint = readFileSync(new URL("../admin-studio-management/index.ts", import.meta.url), "utf8");
+  assert.match(creator, /action: 'list_creator_content'/);
+  assert.doesNotMatch(creator, /supabase\.from\(['"]content['"]\)/);
+  assert.match(endpoint, /action: z\.literal\("list_creator_content"\)/);
+  assert.match(endpoint, /admin\.from\("content"\)/);
+});
