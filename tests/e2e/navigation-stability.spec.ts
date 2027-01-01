@@ -20,7 +20,7 @@ test("primary navigation remains mounted and stable across public route transiti
   const transitions = [
     { label: "Live", url: /\/live(?:\?.*)?$/ },
     { label: "Schedule", url: /\/cinema\?view=schedule$/ },
-    { label: "Originals", url: /\/cinema#catalogue$/ },
+    { label: "Discover", url: /\/cinema#catalogue$/ },
     { label: "Creators", url: /\/creators(?:\?.*)?$/ },
     { label: "Demos", url: /\/demos(?:\?.*)?$/ },
     { label: "Home", url: /\/$/ },
