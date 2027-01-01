@@ -10,6 +10,7 @@ import { invokeFn } from '@/lib/invokeFn';
 import { fetchDeGameApi } from '@/lib/degameApi';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { vaultDiagnosticsSchema, vaultSelfTestSuccessSchema } from '@/lib/admin/providerVaultContracts';
 import { Loader2, RefreshCw, Trash2, ShieldCheck, Mail } from 'lucide-react';
 
 type Capability = 'payments'|'identity'|'bank_verification'|'video_delivery'|'email'|'live_streaming'|'fx_rates'|'storage'|'cdn'|'drm'|'sms'|'push'|'geolocation'|'analytics'|'ai_text'|'ai_moderation'|'ai_embeddings'|'dns_resolution'|'domain_ssl'|'media_storage'|'media_scanner'|'media_transcoder'|'live_destinations'|'live_relay';
@@ -32,9 +33,13 @@ function VaultDiagnosticsPanel() {
         method: 'POST',
         body: JSON.stringify({ action: 'diagnostics' }),
       });
-      const result = await response.json() as Record<string, unknown>;
-      if (!response.ok) throw new Error(String(result.error ?? 'Vault diagnostics unavailable'));
-      setDiagnostics(result);
+      const payload: unknown = await response.json().catch(() => null);
+      const parsed = vaultDiagnosticsSchema.safeParse(payload);
+      if (!response.ok || !parsed.success) {
+        setDiagnostics(null);
+        throw new Error('Vault diagnostics unavailable or returned an invalid response.');
+      }
+      setDiagnostics(parsed.data);
     } catch (error) {
       toast.error(errorMessage(error, 'Vault diagnostics unavailable'));
     } finally { setLoading(false); }
@@ -47,9 +52,14 @@ function VaultDiagnosticsPanel() {
         method: 'POST',
         body: JSON.stringify({ action: 'self_test' }),
       });
-      const data = await response.json() as Record<string, unknown>;
+      const payload: unknown = await response.json().catch(() => null);
+      const parsed = vaultSelfTestSuccessSchema.safeParse(payload);
+      if (!response.ok || !parsed.success) {
+        setSelfTest({ ok: false, error: 'Vault self-test did not return a valid success contract.' });
+        throw new Error('Vault self-test failed. Check runtime readiness and retry.');
+      }
+      const data = parsed.data;
       setSelfTest(data);
-      if (!response.ok || data.ok !== true || data.roundTrip !== true || data.cleanup !== 'completed') throw new Error(String(data.error ?? 'Vault self-test failed'));
       toast.success('Central Vault self-test passed. Dummy secret was removed.');
       await refresh();
     } catch (error) {
