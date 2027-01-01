@@ -102,7 +102,7 @@ test("Supabase stream-key adapter maps the hashed credential contract to the bac
 });
 
 test("stream-key migration enforces server-only hash storage and session lifecycle", async () => {
-  const migration = await readFile("supabase/migrations/20261230180002_live_ingest_stream_keys.sql", "utf8");
+  const migration = await readFile("supabase/migrations/20270101211029_live_ingest_stream_keys.sql", "utf8");
   assert.match(migration, /create table public\.live_ingest_stream_keys/);
   assert.match(migration, /session_id uuid not null[\s\S]*references public\.live_broadcast_sessions\(id\) on delete cascade/);
   assert.match(migration, /key_hash text not null[\s\S]*check \(key_hash ~ '\^\[0-9a-f\]\{64\}\$'\)/);
