@@ -798,10 +798,10 @@ Canonical scope and acceptance: [PRODUCTION_READINESS_PROGRAM_2026-12-31.md](./P
 
 | ID | Slice | Priority | Initial status | Dependency / exit evidence |
 |---|---|---:|---|---|
-| PRP-00 | Revalidate baseline, main SHA, live services, CI and safety gates | P0 | IN PROGRESS | Exact current evidence and confirmed/stale finding labels |
+| PRP-00 | Revalidate baseline, main SHA, live services, CI and safety gates | P0 | IN PROGRESS | Code SHA `0c6042e6` pushed; exact-SHA CI PASS; live migration ledger now 348 rows versus 283-row exact-body manifest, with 65 additional rows requiring source reconciliation |
 | PRP-01 | Vault/API runtime, transport, schema and self-test E2E | P0 | IN PROGRESS | Authenticated save/resolve/rotate/rollback/retire, denial and secret redaction |
-| PRP-02 | Creator Management permissions and identity/RBAC | P0 | OPEN | Least privilege, RLS/tenant isolation, real creator actions and audit |
-| PRP-03 | Admin route/permission registry and operational control plane | P0 | IN PROGRESS | 03A registry/navigation T1 complete locally; remaining action/data/runtime proof and GitHub sync |
+| PRP-02 | Creator Management permissions and identity/RBAC | P0 | IN PROGRESS | Creator Management v10 deployed with service-side creator-content/live-operations reads and domain error mapping; authenticated lifecycle, identity evidence and audit E2E remain open |
+| PRP-03 | Admin route/permission registry and operational control plane | P0 | IN PROGRESS | Registry/navigation, analytics, live-operations service boundary and exact-SHA CI/E2E pass; authenticated Admin route/action, device and accessibility acceptance remain open |
 | PRP-04 | Public/auth/account and recovery journeys | P0 | OPEN | Real E2E, Zod client/server validation and session tests |
 | PRP-05 | Universal asset uploader/library and secure optional URL ingestion | P0 | OPEN | Real upload/import/storage/render/playback/rights/retry proof |
 | PRP-06 | Global responsive and accessibility remediation | P0 | OPEN | All route classes at 320–1920px test widths; no critical overflow |
@@ -1192,3 +1192,13 @@ This work item is an additive architecture-hardening task. It does not reorder e
 - [x] Exact-main workflow run `53158543916` (run 461) on `fb2c533e3e60e51ca50b5857198734e3820a8e4a` passed all configured stages: route generation/import inventory, lockfile check, npm ci, Wrangler setup, contract test, production build, TypeScript, unit tests, Nitro SSR/PWA smoke, and TanStack navigation E2E.
 - [ ] PRP-03 Admin control-plane completeness remains IN_PROGRESS. Continue route-to-data/action/server-permission mapping, real operational workflows, audit evidence, authenticated positive/negative authorization E2E, and browser/mobile/accessibility acceptance. The route-component resolution regression is not a substitute for these requirements.
 - Release remains NO-GO; no production DB/schema/migration, provider/payment activation, deployment, or Public LIVE action is authorized by this CI recovery.
+
+## Current continuation checkpoint — 2027-01-01
+
+**Code baseline:** `0c6042e6818840ddca3e5dac5d2920af56c5f10a` — pushed to `main`; exact-SHA GitHub Actions run `53194621688` PASS. Local verification: 39 targeted Node tests PASS, targeted ESLint PASS, typecheck PASS, production build EXIT 0, local navigation-stability Playwright 1/1 PASS.
+
+**Live service state:** `admin-provider-control` v554, `admin-studio-management` v10 and `admin-analytics-overview` v107 are active with `verify_jwt=true` and deployed-source parity. Cloudflare API Worker `/healthz` returns 200; protected Vault route and both admin Edge Function POST endpoints reject unauthenticated requests with 401. The private Worker-origin setting is configured. Resend, Flutterwave, mobile money, Paystack and Stripe bindings remain disabled; Public LIVE remains NO-GO.
+
+**Migration safety:** live ledger 348 rows; current migration directory 76 SQL files; legacy archive 403. The archive verifier confirms 283 canonical rows and 283 exact executed-body matches, zero unmatched bodies, 32 reviewed token-different dispositions and 75 exact executed-body archive additions. The 65 ledger rows outside that manifest and 37 current-root timestamp versions absent from the live ledger still require exact-source classification. No production DDL, replay or migration-history mutation.
+
+**Next execution order:** PRP-00 complete migration/source-of-truth reconciliation without mutating history; PRP-01 authenticated Vault lifecycle and redaction; PRP-02 authenticated creator identity/RBAC and action acceptance; PRP-03 authenticated Admin route/action, permission, device and accessibility acceptance. Do not mark these P0 items complete from static tests or unauthenticated denial checks alone.
