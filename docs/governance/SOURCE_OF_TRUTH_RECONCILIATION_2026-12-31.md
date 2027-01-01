@@ -99,7 +99,7 @@ This dated supplement supersedes the earlier current-state claims above where th
 ### Migration and provider state
 
 - Live migration ledger: 348 rows. Current migration directory: 76 files. Legacy archive: 403 files.
-- The audited 283-row migration manifest verifies 283 exact executed-body matches, zero unmatched bodies, 32 reviewed token-different dispositions and 75 exact executed-body archive additions. Sixty-five live ledger rows are outside that manifest and remain to be reconciled. Timestamp-only comparison also finds 37 current-root migration versions absent from the live ledger; do not classify or apply these from timestamp comparison alone.
+- The audited 283-row migration manifest verifies 283 exact executed-body matches, zero unmatched bodies, 32 reviewed token-different dispositions and 75 exact executed-body archive additions. The 65 additional live rows include 18 entries separately reconciled on 2026-12-20 and 47 later entries. Body-hash comparison finds 43 exact file-body matches, 2 limited normalized matches, 17 candidate-file/body mismatches and 3 rows with no direct source candidate; 18 of the 20 body mismatches are later entries. See `MIGRATION_DRIFT_AUDIT_2027-01-01.md` and `evidence/live-migration-ledger-2027-01-01.json`. Timestamp-only differences are not proof of pending migrations.
 - No production DDL, migration replay, reset or migration-history mutation occurred.
 - Live service-provider bindings for Resend, Flutterwave, mobile money, Paystack and Stripe are disabled. No payment, refund or payout was initiated. Public LIVE remains NO-GO.
 
