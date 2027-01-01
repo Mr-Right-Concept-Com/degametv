@@ -2,7 +2,7 @@
 
 ## Authoritative continuation update — 2027-01-01
 
-**Release verdict remains NO-GO.** Current repository head after the continuation's governance synchronization is `dfd8c80a` on `main`; the three-file PRP-01 implementation is at `325be4db10dea53a0ad34ccf7ce42be2e97de544` and is pushed.
+**Release verdict remains NO-GO.** The three-file PRP-01 implementation is at `325be4db10dea53a0ad34ccf7ce42be2e97de544` and is pushed to `main`; its governance synchronization is recorded in `dfd8c80a`, `6aacdff5` and `57e04c06`.
 
 - PRP-00 baseline revalidation remains OPEN: local worktree was clean before this batch, main was synchronized to GitHub, but no new exact-SHA GitHub Actions run was returned for `325be4db`; the last successful full TanStack CI remains run `53158543916` at `fb2c533e`. Current deployed service/version and safety evidence still requires a fresh consolidated revalidation.
 - PRP-01 has a new source-hardening slice: shared Zod contracts validate Central Vault diagnostics and self-test responses; Admin Provider Registry fails closed on invalid payloads and does not trust unchecked response casts. Contract + Worker tests 26/26 PASS; targeted ESLint PASS; app typecheck PASS; production build EXIT 0; diff check PASS.
