@@ -1183,3 +1183,10 @@ This work item is an additive architecture-hardening task. It does not reorder e
 ### Exact-main CI recheck after final Admin route batch
 - Manually dispatched TanStack dependency preflight run `53046416128` against exact main SHA `685160e060cae9c201ca77477b7d97a19bd60d2a`; it FAILED in the production build step with `GetPortError: Timeout waiting for port 43619 after 20 retries with 500ms interval`. Checkout, Node setup, route generation, React Router inventory, lockfile validation and npm ci all passed.
 - A push-triggered run `53046395413` was also observed in progress at the same exact SHA when the manual run was started; it was not used as passing evidence. CI remains open. The preview host override did not fix the ephemeral port acquisition.
+
+## CI recovery — 2027-01-01
+
+- [x] Resolve the TanStack/Nitro prerender readiness failure on GitHub Actions: set `HOST=localhost`, preinstall pinned `wrangler@4.177.0` before prerender, add a regression contract test, and include that test in the workflow path filters.
+- [x] Exact-main workflow run `53158543916` (run 461) on `fb2c533e3e60e51ca50b5857198734e3820a8e4a` passed all configured stages: route generation/import inventory, lockfile check, npm ci, Wrangler setup, contract test, production build, TypeScript, unit tests, Nitro SSR/PWA smoke, and TanStack navigation E2E.
+- [ ] PRP-03 Admin control-plane completeness remains IN_PROGRESS. Continue route-to-data/action/server-permission mapping, real operational workflows, audit evidence, authenticated positive/negative authorization E2E, and browser/mobile/accessibility acceptance. The route-component resolution regression is not a substitute for these requirements.
+- Release remains NO-GO; no production DB/schema/migration, provider/payment activation, deployment, or Public LIVE action is authorized by this CI recovery.
