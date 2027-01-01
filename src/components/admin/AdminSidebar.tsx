@@ -4,9 +4,10 @@ import { cn } from '@/lib/utils';
 import { ExternalLink, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useBranding } from '@/components/branding/BrandingProvider';
+import { useRuntimeConfig } from '@/contexts/RuntimeConfigContext';
 import { Button } from '@/components/ui/button';
 
-import { ADMIN_NAVIGATION_SECTIONS, isAdminNavigationItemActive, type AdminNavigationItem } from "@/lib/admin/adminRouteRegistry";
+import { getVisibleAdminNavigationSections, ADMIN_NAVIGATION_SECTIONS, isAdminNavigationItemActive, type AdminNavigationItem } from "@/lib/admin/adminRouteRegistry";
 
 interface AdminSidebarProps {
   onNavigate?: () => void;
@@ -16,6 +17,9 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   const location = useLocation();
   const { signOut, user } = useAuth();
   const { platformName, markUrl } = useBranding();
+  const { config } = useRuntimeConfig();
+  const enabledFeatureKeys = new Set(config?.features.filter((feature) => feature.enabled).map((feature) => feature.key) ?? []);
+  const visibleNavigationSections = getVisibleAdminNavigationSections(enabledFeatureKeys);
 
   const isActive = (href: string) => isAdminNavigationItemActive(location.pathname, href);
 
@@ -36,7 +40,7 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
       </div>
 
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-5" aria-label="Admin navigation">
-        {ADMIN_NAVIGATION_SECTIONS.map((section) => (
+        {visibleNavigationSections.map((section) => (
           <div key={section.title} className="space-y-1">
             <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {section.title}
