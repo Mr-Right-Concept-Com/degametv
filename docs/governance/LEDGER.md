@@ -3935,3 +3935,13 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - An earlier attempt `53157314271` failed at the build because Wrangler was not preinstalled; it is retained as historical failure evidence. The successful run after the fix is the current CI certification.
 - Governance follow-up commits: `30e75049` updates `STATE.md`; `3290ca2b` updates `QUEUE.md`. NAV_MAP was not changed because this CI/runtime correction does not alter user-facing routes or navigation topology.
 - **Safety:** no production DDL/DML, migration application/history repair, Supabase or Cloudflare deployment, payment/provider activation, or Public LIVE enablement. Overall release remains NO-GO; Paystack remains disabled.
+
+## 2027-01-01 — PRP-01 Central Vault response-contract hardening
+
+- **Implementation SHA:** `325be4db10dea53a0ad34ccf7ce42be2e97de544` (pushed to `main`).
+- Added shared Zod contracts for Central Vault diagnostics and successful self-test responses; wired the Admin Provider Registry panel to validate unknown API payloads before rendering or unlocking test-email actions. Invalid/partial responses now fail closed with generic UI errors rather than being trusted through casts or exposing raw response text.
+- Added contract tests for the Worker readiness shape, missing/unknown readiness values, and the self-test round-trip/cleanup requirements.
+- **Commits:** `c7f835f9` (`src/lib/admin/providerVaultContracts.ts`), `a1320640` (`src/components/admin/ProviderRegistryPanel.tsx`), `325be4db` (`src/lib/admin/providerVaultContracts.test.ts`); one file per commit.
+- **Verification:** contract + Worker suites **26/26 PASS**; targeted ESLint PASS; `npm run typecheck` PASS; `npm run build` EXIT 0; `git diff --check` PASS.
+- **T1 disposition:** source-level response validation verified. No database, migration, provider, secret, deployment or production runtime mutation.
+- **Not certified:** no exact-SHA GitHub Actions run was observed for `325be4db`; authenticated deployed Admin→Worker→Vault save/resolve/rotate/rollback/retire E2E, deployed Edge Function parity/configuration, unauthenticated browser denial and secret redaction in deployed logs remain NOT TESTED. `DEGAME_API_URL`/Central Vault runtime configuration and OAuth secret migration remain an explicit approval/configuration gate. PRP-01 remains IN_PROGRESS; PRP-00 baseline revalidation remains open. Paystack remains disabled; Public LIVE remains NO-GO.
