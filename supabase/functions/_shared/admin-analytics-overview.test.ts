@@ -52,3 +52,19 @@ test("Admin Analytics endpoint reads live data only behind authenticated adminis
   assert.match(source, /truncated/);
   assert.doesNotMatch(source, /new URL\("https:\/\//);
 });
+
+test("analytics truncation is set only when result limits actually omit rows", () => {
+  const rows = Array.from({ length: 100 }, (_, index) => ({
+    screening_id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    ticket_id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    user_id: `20000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    country_code: null,
+    started_at: "2027-01-01T10:00:00.000Z",
+    last_seen_at: "2027-01-01T10:01:00.000Z",
+  }));
+  const exactlyAtLimit = aggregatePlaybackAnalytics(rows, [], []);
+  const beyondLimit = aggregatePlaybackAnalytics([...rows, { ...rows[0], screening_id: "30000000-0000-4000-8000-000000000001" }], [], []);
+  assert.equal(exactlyAtLimit.truncated, false);
+  assert.equal(beyondLimit.truncated, true);
+  assert.equal(beyondLimit.contentPerformance.length, 100);
+});

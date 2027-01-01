@@ -57,7 +57,7 @@ export function aggregatePlaybackAnalytics(
     activeByTicket.set(session.ticket_id, ticket);
   }
 
-  const contentPerformance = [...performance.entries()].map(([screeningId, item]) => {
+  const performanceRows = [...performance.entries()].map(([screeningId, item]) => {
     const screening = screeningById.get(screeningId);
     return {
       screeningId,
@@ -67,7 +67,8 @@ export function aggregatePlaybackAnalytics(
       uniqueViewers: item.viewers.size,
       activeSessions: activeByScreening.get(screeningId) ?? 0,
     };
-  }).sort((a, b) => b.plays - a.plays).slice(0, 100);
+  }).sort((a, b) => b.plays - a.plays);
+  const contentPerformance = performanceRows.slice(0, 100);
 
   const overTicketConcurrency = [...activeByTicket.entries()].flatMap(([ticketId, item]) => {
     const screening = screeningById.get(item.screeningId);
@@ -110,7 +111,7 @@ export function aggregatePlaybackAnalytics(
     ...overTicketConcurrency.map((item) => item.ticketId),
     ...multiCountry.map((item) => item.ticketId),
   ]);
-  const truncated = contentPerformance.length === 100
+  const truncated = performanceRows.length > 100
     || overTicketConcurrency.length > 100
     || overScreeningConcurrency.length > 100
     || multiCountry.length > 100;
