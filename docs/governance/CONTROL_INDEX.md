@@ -6,16 +6,23 @@
 **Execution branch:** `main` only  
 **Control authority:** This index + accepted governance/product contracts + the current reconciliation overlay linked below.
 
-## Latest current-state supplement — 2026-12-26
+## Latest current-state supplement — 2027-01-01
 
-- [Current migration drift audit — 2026-12-26](./MIGRATION_DRIFT_AUDIT_2026-12-26.md) supersedes the older migration-count/reconciliation snapshot for current release decisions. It records 32 local-only and 30 live-only migration versions; no production DDL or history mutation was made.
-- [Current development state](./STATE.md) and [current finalization queue](./QUEUE.md) record the latest verification results and open release gates.
+- Code baseline `0c6042e6818840ddca3e5dac5d2920af56c5f10a` is pushed to `main`; exact-SHA GitHub Actions run `53194621688` passed build, typecheck, viewer contracts, Nitro/PWA smoke and TanStack navigation E2E.
+- Current Supabase Admin Edge Functions: `admin-provider-control` v554, `admin-studio-management` v10 and `admin-analytics-overview` v107, all JWT-verified and source-matched to the pushed code. Cloudflare API Worker health is 200; protected Vault route denies unauthenticated requests.
+- Current live migration ledger has 348 rows. The 283-row audited manifest verifies 283 exact executed-body matches; 65 newer ledger rows remain outside that manifest and require reconciliation. No production DDL or migration-history mutation was made.
+- Payment provider bindings (Resend, Flutterwave, mobile money, Paystack and Stripe) remain disabled; Public LIVE remains NO-GO.
+- [Current development state](./STATE.md), [finalization queue](./QUEUE.md), [implementation ledger](./LEDGER.md), [navigation map](./NAV_MAP.md) and [Full Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) contain the latest evidence and open gates.
+
+## Historical supplement — 2026-12-26
+
+- [Migration drift audit — 2026-12-26](./MIGRATION_DRIFT_AUDIT_2026-12-26.md) records the then-current 32 local-only and 30 live-only migration versions. The 2027-01-01 live ledger/manifest comparison above supersedes that snapshot for current execution decisions; preserve the historical audit unchanged.
 
 ## Mandatory current-status authority
 
 **Read first:** [Authoritative Source-of-Truth Reconciliation — 2026-12-31](./SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md).
 
-That overlay supersedes the 2026-12-26 overlay for current execution status. It records the screenshot-led application audit baseline, confirmed runtime defects requiring revalidation, full production-readiness NO-GO verdict and the current PRP-00–PRP-13 execution authority. Historical evidence in older overlays remains unchanged. The [Full Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) defines scope and acceptance; STATE, QUEUE, ROADMAP, LEDGER and NAV_MAP remain their respective status/execution authorities.
+That overlay supersedes the 2026-12-26 overlay for current execution status. It records the screenshot-led application audit baseline, confirmed runtime defects requiring revalidation, full production-readiness NO-GO verdict and the current PRP-00–PRP-17 execution authority. Historical evidence in older overlays remains unchanged. The [Full Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) defines scope and acceptance; STATE, QUEUE, ROADMAP, LEDGER and NAV_MAP remain their respective status/execution authorities.
 
 ## Mandatory reading order before implementation
 
