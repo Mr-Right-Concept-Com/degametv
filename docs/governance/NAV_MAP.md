@@ -1,10 +1,10 @@
 # DeGame — Product Navigation and Implementation Map
 
-**Product:** DeGame  
-**Primary domain:** `degame.tv`  
-**Repository:** `Mr-Right-Concept-Com/degametv`  
-**Audited code-source SHA:** `b585aa2fcb45fe0c382a9e329a98594a3829a0d5` (later commits through 2026-12-20 update governance/CI evidence only; route behavior remains partially verified)  
-**Status:** TanStack route inventory refreshed at 2026-12-20; 82 route files enumerated. The map below is historical topology and is not a claim that every route/component journey was retested. See the current 17-screen + Obi inventory for exact current gaps. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md) and [ADR-018](../architecture/ADR-018-TANSTACK-START-MIGRATION.md).
+**Product:** DeGame
+**Primary domain:** `degame.tv`
+**Repository:** `Mr-Right-Concept-Com/degametv`
+**Audited code-source SHA:** `0c6042e6818840ddca3e5dac5d2920af56c5f10a` (pushed to `main`; exact-SHA GitHub Actions run `53194621688` passed)
+**Status:** TanStack inventory refreshed 2027-01-01; 103 route files enumerated, including 33 Admin route modules. The map records registered topology and verified navigation contracts, not blanket functional acceptance of every route/action. See the current 17-screen + Obi inventory for remaining journey gaps. See [Baseline Audit](../audits/2026-12-15-degame-baseline-audit.md) and [ADR-018](../architecture/ADR-018-TANSTACK-START-MIGRATION.md).
 
 ## Authoritative target documents
 
@@ -68,27 +68,24 @@
 | `/studio/profile` | `StudioProfile` | Existing |
 | `/studio/fan-blast` | `StudioFanBlast` | Existing promotion surface |
 
-### Admin
-| Route | Component / behavior | Status |
-|---|---|---|
-| `/admin` | `Dashboard` | Existing |
-| `/admin/users` | `Users` | Existing |
-| `/admin/screenings` | `Screenings` | Existing |
-| `/admin/tickets` | `TicketManagement` | Existing |
-| `/admin/promo-codes` | `PromoCodes` | Existing |
-| `/admin/sales` | `ProducerDashboard` | Existing |
-| `/admin/payouts` | `Payouts` | Existing |
-| `/admin/gifts` | `GiftCatalog` | Existing |
-| `/admin/support`, `/admin/support/knowledgebase` | Support admin pages | Existing |
-| `/admin/godmode` | `Godmode` | Existing Mission Control foundations |
-| `/admin/filmmaker` | `FilmmakerPortal` | Separate review surface |
-| `/admin/filmmaker-applications` | `FilmmakerApplications` | Separate review surface |
-| `/admin/studio-applications` | `StudioApplications` | Separate review surface |
-| `/admin/settings/payment-gateways` | `PaymentGatewaySettings` | Legacy/provider configuration surface |
-| `/admin/settings/email` | `EmailSettings` | Email provider settings |
-| `/admin/settings/branding` | `WhiteLabel` | Existing branding settings |
+### Admin — registered route inventory
 
-**Unrouted candidates requiring dependency inspection:** admin analytics, live `StreamManagement`, marketplace, OTT, XR, tenants, modules and `DeveloperPlatform`. Some may be embedded or feature-gated. Do not delete before inspecting imports and navigation.
+The current source of truth is `src/lib/admin/adminRouteRegistry.ts`. It contains 32 route definitions and 35 route-file references; all 33 modules under `src/routes/admin` are represented (aliases/layout references account for the additional references). The registry regression suite verifies concrete route-module imports and guards. The grouped route inventory is:
+
+| Admin section | Registered paths |
+|---|---|
+| Overview | `/admin`, `/admin/`, `/admin/analytics` |
+| Live & Distribution | `/admin/live`, `/admin/ott`, `/admin/screenings`, `/admin/ticketing` |
+| Commerce & Revenue | `/admin/tickets`, `/admin/promo-codes`, `/admin/gifts`, `/admin/marketplace`, `/admin/monetization`, `/admin/sales`, `/admin/payouts` |
+| Creators & People | `/admin/creators`, `/admin/users`, `/admin/filmmaker-applications`, `/admin/studio-applications` |
+| Platform | `/admin/developer`, `/admin/xr`, `/admin/providers`, `/admin/godmode` |
+| Support | `/admin/support`, `/admin/support/`, `/admin/support/knowledgebase` |
+| Settings | `/admin/settings`, `/admin/settings/`, `/admin/settings/email`, `/admin/settings/payment-gateways`, `/admin/settings/brand-profiles`, `/admin/settings/verification` |
+| Adjacent review portal | `/filmmaker` |
+
+**Verification boundary:** Admin route registry/import tests, local `navigation-stability.spec.ts` (1/1) and exact-SHA CI navigation E2E passed. This does not prove authenticated Admin actions, server-side permission outcomes, route-to-data/action completeness, tenant isolation for every workflow, mobile/tablet acceptance or screen-reader accessibility. Those remain PRP-02/03 gates.
+
+**Previously flagged candidates now registered:** Admin analytics, live `StreamManagement`, marketplace, OTT, XR and Developer Platform. Any remaining tenants/modules candidates still require dependency and permission inspection before route removal or consolidation.
 
 ## 2. Frontend architecture and domain entry points
 
@@ -1274,7 +1271,7 @@ Target topology only. Populate actual paths, routes, tables, APIs, providers and
 - `dispatch-email` no longer accepts a caller-selected API-base header. Runtime API origin remains centrally configured and provider-neutral.
 - Live destination OAuth still has an unverified legacy Supabase Vault path and missing database metadata tables. Do not map that path as operational until the forward migration, Central Vault integration, deployed function and authenticated E2E are verified.
 
- 
+
 ## 2026-12-31 — Creator Management server-side access boundary
 
 - Admin surfaces: `/admin/filmmaker/creators` (Creator Management), `/admin/studio-applications`, `/admin/payouts`, and `/admin/godmode` now obtain `studio_accounts` summaries through Supabase Edge Function `/functions/v1/admin-studio-management`.
