@@ -29,22 +29,26 @@ export default function StreamManagement() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadWarning, setLoadWarning] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     const load = async () => {
       setLoading(true);
       setLoadError(null);
-      const [streamsResult, ticketsResult] = await Promise.all([
-        supabase.from('live_streams').select('id,title,description,thumbnail_url,banner_url,status,viewer_count,is_ticketed,ticket_price,currency,scheduled_start,recording_enabled,chat_enabled,lifecycle_status,actual_started_at,actual_ended_at,vod_replay_asset_url,provider_stream_id').order('created_at', { ascending: false }).limit(500),
-        supabase.from('tickets').select('stream_id,price,currency').not('stream_id', 'is', null).is('revoked_at', null).limit(5000),
-      ]);
+      setLoadWarning(null);
+      const { data, error } = await supabase.functions.invoke('admin-studio-management', {
+        body: { action: 'list_live_operations', streamLimit: 500, ticketLimit: 5000 },
+      });
       if (!active) return;
-      if (streamsResult.error || ticketsResult.error) {
-        setLoadError('Live stream data could not be loaded with the current admin permissions.');
+      if (error || !data || !Array.isArray(data.streams) || !Array.isArray(data.ticketRows)) {
+        setLoadError('Live operations data could not be loaded. Check administrator access and retry.');
       } else {
-        setStreams(streamsResult.data ?? []);
-        setTicketRows(ticketsResult.data ?? []);
+        setStreams(data.streams as StreamRow[]);
+        setTicketRows(data.ticketRows as StreamTicketRow[]);
+        if (data.truncated === true) {
+          setLoadWarning('The safe result limit was reached. Displayed totals include the returned records only; narrow the dataset before making operational decisions.');
+        }
       }
       setLoading(false);
     };
@@ -80,6 +84,7 @@ export default function StreamManagement() {
         </div>
         <div className="relative max-w-md"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><Input placeholder="Search streams..." value={searchQuery} onChange={event => setSearchQuery(event.target.value)} className="pl-10"/></div>
         {loadError && <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{loadError}</div>}
+        {loadWarning && <div role="status" className="rounded-lg border border-warning/30 bg-warning/5 p-4 text-sm text-warning-foreground">{loadWarning}</div>}
         <div className="overflow-hidden rounded-xl border border-border bg-card">
           <Table><TableHeader><TableRow><TableHead>Stream</TableHead><TableHead>Status</TableHead><TableHead>Viewers</TableHead><TableHead>Monetization</TableHead><TableHead>Scheduled</TableHead></TableRow></TableHeader>
             <TableBody>
