@@ -8,9 +8,12 @@ const workflow = readFileSync(
 );
 
 test('TanStack production build pins Nitro preview host to localhost', () => {
-  const buildStep = workflow.match(
-    /- name: Verify TanStack production build[\s\S]*?(?=\n      - name:|\n  [a-zA-Z_-]+:|$)/,
-  )?.[0];
+  const buildStepStart = workflow.indexOf('- name: Verify TanStack production build');
+  const nextStepStart = workflow.indexOf('\n      - name:', buildStepStart + 1);
+  const buildStep = workflow.slice(
+    buildStepStart,
+    nextStepStart === -1 ? undefined : nextStepStart,
+  );
 
   assert.ok(buildStep, 'production build step must exist');
   assert.ok(buildStep.includes('run: npm run build'));
