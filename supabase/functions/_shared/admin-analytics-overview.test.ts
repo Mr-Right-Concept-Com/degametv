@@ -37,3 +37,18 @@ test("playback analytics aggregates viewers, active sessions and concurrency ano
   assert.deepEqual(result.playbackIntegrity.multiCountry[0]?.countries, ["GB", "US"]);
   assert.equal(result.truncated, false);
 });
+
+test("Admin Analytics endpoint reads live data only behind authenticated administrator authorization", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../admin-analytics-overview/index.ts", import.meta.url), "utf8");
+  assert.match(source, /auth\.getUser\(\)/);
+  assert.match(source, /hasPlatformAdminRole\(roles/);
+  assert.match(source, /from\("profiles"\)/);
+  assert.match(source, /from\("screening_tickets"\)/);
+  assert.match(source, /from\("tickets"\)/);
+  assert.match(source, /from\("screening_playback_sessions"\)/);
+  assert.match(source, /from\("screenings"\)/);
+  assert.match(source, /limit\(1000\)/);
+  assert.match(source, /truncated/);
+  assert.doesNotMatch(source, /new URL\("https:\/\//);
+});
