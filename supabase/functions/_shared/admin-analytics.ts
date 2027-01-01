@@ -1,26 +1,17 @@
 export interface AnalyticsRoleAssignment {
   role: string;
-  tenant_id: string | null;
+  tenant_id?: string | null;
 }
 
 export type AnalyticsAccessScope =
-  | { kind: "platform"; tenantIds: string[] }
-  | { kind: "tenant"; tenantIds: string[] }
-  | { kind: "denied"; tenantIds: [] };
+  | { kind: "platform" }
+  | { kind: "denied" };
 
-/** Resolve analytics visibility only from persisted role assignments and tenant scope. */
+/** Admin Analytics is a platform control-plane surface; only platform roles can read it. */
 export function resolveAnalyticsAccessScope(roles: readonly AnalyticsRoleAssignment[]): AnalyticsAccessScope {
-  if (roles.some((row) => row.role === "super_admin" && row.tenant_id === null)) {
-    return { kind: "platform", tenantIds: [] };
-  }
-
-  const tenantIds = [...new Set(roles
-    .filter((row) => (row.role === "super_admin" || row.role === "platform_admin") && row.tenant_id !== null)
-    .map((row) => row.tenant_id as string))];
-
-  return tenantIds.length > 0
-    ? { kind: "tenant", tenantIds }
-    : { kind: "denied", tenantIds: [] };
+  return roles.some((row) => row.role === "super_admin" || row.role === "platform_admin")
+    ? { kind: "platform" }
+    : { kind: "denied" };
 }
 
 export interface PlaybackSessionRow {
