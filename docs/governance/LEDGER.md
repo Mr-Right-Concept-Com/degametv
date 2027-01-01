@@ -3945,3 +3945,37 @@ Published [SOURCE_OF_TRUTH_RECONCILIATION_2026-12-31.md](./SOURCE_OF_TRUTH_RECON
 - **Verification:** contract + Worker suites **26/26 PASS**; targeted ESLint PASS; `npm run typecheck` PASS; `npm run build` EXIT 0; `git diff --check` PASS.
 - **T1 disposition:** source-level response validation verified. No database, migration, provider, secret, deployment or production runtime mutation.
 - **Not certified:** no exact-SHA GitHub Actions run was observed for `325be4db`; authenticated deployed Admin→Worker→Vault save/resolve/rotate/rollback/retire E2E, deployed Edge Function parity/configuration, unauthenticated browser denial and secret redaction in deployed logs remain NOT TESTED. `DEGAME_API_URL`/Central Vault runtime configuration and OAuth secret migration remain an explicit approval/configuration gate. PRP-01 remains IN_PROGRESS; PRP-00 baseline revalidation remains open. Paystack remains disabled; Public LIVE remains NO-GO.
+
+## 2027-01-01 — PRP-00–03 continuation, deployed Admin services and source reconciliation
+
+**Pushed code baseline:** `0c6042e6818840ddca3e5dac5d2920af56c5f10a` (`main`). Exact-SHA GitHub Actions run `53194621688` passed its lockfile/build job, generated route checks, TypeScript, viewer contracts, Nitro/PWA smoke and TanStack navigation E2E.
+
+### Implementation commits in this continuation
+
+- `01ae1289` — stabilized uncommitted E2E layout navigation checks.
+- `521d18e4` — aligned navigation-stability E2E with the shipped `Discover` label.
+- `294fc3b5`, `0d0dc2f0`, `460b7a9f`, `0ae9a024` — introduced analytics role-scope contracts, regression tests, server-side live aggregation and tenant-scope checks; subsequent review aligned the global Admin Analytics surface with the app's platform-admin role contract.
+- `58ccca2f`, `618311d7`, `fafd20ea`, `c694c1b1` — aligned platform-admin role semantics, tested denial and aggregation contracts, and simplified bounded analytics reads.
+- `0c6042e6` — added the Creator/Live Operations server-boundary regression test.
+
+### Verification
+
+- 39 targeted Node tests PASS across Admin route registry, analytics schemas/aggregation/endpoint and Creator Management service boundaries.
+- Targeted ESLint PASS; application typecheck PASS; production build EXIT 0; `git diff --check` PASS.
+- Local Playwright navigation-stability journey: 1/1 PASS. Exact-SHA GitHub Actions navigation E2E also PASS.
+- Admin analytics aggregates real playback rows with bounded pagination, includes `live` and `combo` ticket types, and does not return partial revenue as a complete total when the row cap is reached. Admin Live Operations and Creator Management reads are routed through authenticated service-role Edge Functions rather than direct browser table reads.
+
+### Live deployment and runtime evidence
+
+- Supabase `admin-provider-control` v554, `admin-studio-management` v10 and `admin-analytics-overview` v107 are active with JWT verification enabled. Deployed entrypoints/shared dependencies were read back and matched the pushed source exactly.
+- CORS preflight succeeded and unauthenticated POSTs returned 401 for the deployed admin functions. Cloudflare API Worker `/healthz` returned 200; its protected Vault route returned 401 without credentials.
+- Private `platform_settings.degame_api_endpoint` is configured to the API Worker with `is_public=false`. This was a configuration-row upsert; it did not change schema or migration history.
+- Live provider bindings remain disabled: Resend, Flutterwave, mobile money, Paystack and Stripe. No payment, refund or payout action was initiated. Public LIVE remains NO-GO.
+
+### Migration and release-safety evidence
+
+- Live `supabase_migrations.schema_migrations`: 348 rows. Current `supabase/migrations`: 76 files; `supabase/migrations_legacy_archive`: 403 files.
+- `node scripts/migrations/verify-live-ledger-archive.mjs` PASS: 283 canonical ledger rows, 283 exact executed-body matches, zero unmatched bodies, 32 reviewed token-different dispositions, 75 exact executed-body archive additions.
+- The current live ledger has 65 rows beyond the 283-row audited manifest. Timestamp-only comparison also shows 37 current-root migration versions absent from the live ledger; these need exact source/body classification. No production DDL, migration replay, reset or migration-history mutation was made.
+- Authenticated positive/negative Admin browser E2E and the complete Vault lifecycle remain NOT TESTED because no dedicated DeGame admin E2E session/credentials were available. Do not treat unauthenticated 401 checks or static tests as authenticated acceptance.
+- Release remains NO-GO; PRP-00, PRP-01, PRP-02 and PRP-03 remain IN PROGRESS.
