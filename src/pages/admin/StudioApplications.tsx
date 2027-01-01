@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Loader2, RefreshCw, Building2, UserRound, ShieldCheck, FileText } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { runCreatorAdminAction } from '@/lib/admin/creatorAdminActions';
 import { toast } from 'sonner';
 
 interface StudioApplication {
@@ -63,23 +64,15 @@ export default function StudioApplications() {
       return;
     }
     setWorking(row.id);
-    const { error } = await supabase.rpc('review_studio_account', {
-      p_account_id: row.id,
-      p_decision: decision,
-      p_reason: reason,
-    });
-    if (error) {
-      const message = error.message.includes('self_review_forbidden') ? 'You cannot approve your own studio.'
-        : error.message.includes('creator_identity_role_required') ? 'The applicant must complete identity approval first.'
-        : error.message.includes('business_evidence_required') ? 'Business approval requires a rights declaration and CAC document.'
-        : error.message.includes('business_document_missing') ? 'The private CAC document is missing or does not belong to this applicant.'
-        : 'Studio review was not saved. Check your permissions and the application status.';
-      toast.error(message);
-    } else {
+    try {
+      await runCreatorAdminAction({ action: 'review_studio_application', accountId: row.id, decision, reason });
       toast.success(decision === 'approved' ? 'Studio approved. Creator Studio access is now unlocked.' : 'Studio application rejected.');
       await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Studio review could not be completed.');
+    } finally {
+      setWorking(null);
     }
-    setWorking(null);
   };
 
   const visible = rows.filter(row => row.status === filter);
