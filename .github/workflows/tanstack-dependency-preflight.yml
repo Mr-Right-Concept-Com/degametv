@@ -18,6 +18,7 @@ on:
       - src/lib/api-schemas/**
       - tests/phone-api-rules.test.ts
       - tests/whats-on.test.ts
+      - tests/tanstack-preview-host.test.ts
       - src/hooks/useAuth.tsx
       - src/App.tsx
       - src/pages/Index.tsx
