@@ -10,7 +10,7 @@
 
 - Code baseline `0c6042e6818840ddca3e5dac5d2920af56c5f10a` is pushed to `main`; exact-SHA GitHub Actions run `53194621688` passed build, typecheck, viewer contracts, Nitro/PWA smoke and TanStack navigation E2E.
 - Current Supabase Admin Edge Functions: `admin-provider-control` v554, `admin-studio-management` v10 and `admin-analytics-overview` v107, all JWT-verified and source-matched to the pushed code. Cloudflare API Worker health is 200; protected Vault route denies unauthenticated requests.
-- Current live migration ledger has 348 rows. The 283-row audited manifest verifies 283 exact executed-body matches; 65 newer ledger rows remain outside that manifest and require reconciliation. No production DDL or migration-history mutation was made.
+- [Current migration drift audit — 2027-01-01](./MIGRATION_DRIFT_AUDIT_2027-01-01.md) records 348 live ledger rows, 283 prior manifest rows and the body-level disposition of the 65 additional rows (43 exact, 2 normalized, 17 candidate/body mismatches, 3 no-source candidates). No production DDL or migration-history mutation was made.
 - Payment provider bindings (Resend, Flutterwave, mobile money, Paystack and Stripe) remain disabled; Public LIVE remains NO-GO.
 - [Current development state](./STATE.md), [finalization queue](./QUEUE.md), [implementation ledger](./LEDGER.md), [navigation map](./NAV_MAP.md) and [Full Production Readiness Programme](./PRODUCTION_READINESS_PROGRAM_2026-12-31.md) contain the latest evidence and open gates.
 
