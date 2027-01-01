@@ -7,7 +7,7 @@ import { useBranding } from '@/components/branding/BrandingProvider';
 import { useRuntimeConfig } from '@/contexts/RuntimeConfigContext';
 import { Button } from '@/components/ui/button';
 
-import { getVisibleAdminNavigationSections, ADMIN_NAVIGATION_SECTIONS, isAdminNavigationItemActive, type AdminNavigationItem } from "@/lib/admin/adminRouteRegistry";
+import { getVisibleAdminNavigationSections, isAdminNavigationItemActive, type AdminNavigationItem } from "@/lib/admin/adminRouteRegistry";
 
 interface AdminSidebarProps {
   onNavigate?: () => void;
