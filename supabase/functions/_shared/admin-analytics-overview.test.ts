@@ -7,11 +7,14 @@ const source = readFileSync(new URL("../admin-analytics-overview/index.ts", impo
 test("Admin Analytics authenticates callers and enforces platform or tenant scope", () => {
   assert.match(source, /caller\.auth\.getUser\(accessToken\)/);
   assert.match(source, /from\("user_roles"\)\.select\("role,tenant_id"\)/);
-  assert.match(source, /hasUnscopedSuperAdmin/);
+  assert.match(source, /resolveAnalyticsAccessScope/);
   assert.match(source, /allowedTenantIds/);
-  assert.match(source, /accountsQuery\.in\("user_id", tenantUserIds\)/);
+  assert.match(source, /MAX_TENANT_ROLE_ROWS = 50_000/);
+  assert.match(source, /tenantUserIdSet/);
+  assert.doesNotMatch(source, /00000000-0000-4000-8000-000000000000/);
+  assert.match(source, /loadAccounts/);
   assert.match(source, /livePassesQuery\.in\("tenant_id", allowedTenantIds\)/);
-  assert.match(source, /query\.in\("screening\.tenant_id", allowedTenantIds\)/);
+  assert.ok(source.includes('query.in("tenant_id", allowedTenantIds)'));
   assert.match(source, /dashboardSubmissionsQuery\.in\("tenant_id", allowedTenantIds\)/);
 });
 
@@ -20,6 +23,8 @@ test("Admin Analytics uses canonical records, excludes refunded tickets and boun
     assert.ok(source.includes(`from("${table}")`), `expected canonical ${table} query`);
   }
   assert.match(source, /is\("refunded_at", null\)/);
+  assert.ok(source.includes('.in("ticket_type", ["live", "combo"])'));
+  assert.ok(source.includes("tenantUserIds.slice(offset, offset + 500)"));
   assert.match(source, /MAX_SESSION_ROWS = 50_000/);
   assert.match(source, /PAGE_SIZE = 1_000/);
   assert.match(source, /loadRevenueTickets/);
