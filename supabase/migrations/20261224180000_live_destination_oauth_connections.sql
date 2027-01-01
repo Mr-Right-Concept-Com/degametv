@@ -1,5 +1,5 @@
 -- Secure per-creator OAuth connection state and token references for external live destinations.
--- Commit-only: do not apply to production until the migration ledger and rollout approval are reconciled.
+-- Requires the live_destinations/live_relay capability migration to run first.
 -- Raw OAuth tokens and PKCE verifiers are stored only in Supabase Vault; browser roles have no table access.
 
 CREATE TABLE IF NOT EXISTS public.live_destination_oauth_states (
@@ -350,7 +350,7 @@ $$;
 REVOKE ALL ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text,text,text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.list_my_live_destination_session_targets(uuid) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.update_live_destination_session_target(uuid,uuid,text,text) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.save_live_destination_session_target(uuid,uuid,uuid,text,text,text,text,text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.list_my_live_destination_session_targets(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.update_live_destination_session_target(uuid,uuid,text,text) TO service_role;
 REVOKE ALL ON FUNCTION public.get_live_destination_session_target_secrets(uuid) FROM PUBLIC,anon,authenticated;
