@@ -12,6 +12,11 @@ export type CreatorAdminAction =
 export function creatorAdminFailureMessage(code: unknown): string {
   switch (code) {
     case 'ADMIN_ACTION_FORBIDDEN': return 'Your administrator role does not permit this action.';
+    case 'CREATOR_SELF_ACTION_FORBIDDEN': return 'You cannot review or change your own creator account.';
+    case 'CREATOR_IDENTITY_REQUIRED': return 'The applicant must complete identity approval first.';
+    case 'CREATOR_BUSINESS_EVIDENCE_REQUIRED': return 'Business approval requires a rights declaration and CAC document.';
+    case 'CREATOR_BUSINESS_DOCUMENT_MISSING': return 'The private CAC document is missing or does not belong to this applicant.';
+    case 'STUDIO_APPLICATION_STATE_CONFLICT': return 'This application is no longer pending. Refresh the list before retrying.';
     case 'CREATOR_RESOURCE_NOT_FOUND': return 'The creator or content record no longer exists. Refresh and retry.';
     case 'CREATOR_ACTION_INVALID': return 'The action details are invalid. Check the reason and selected values.';
     case 'CREATOR_STATE_CONFLICT': return 'The creator or content has changed state. Refresh before retrying.';
