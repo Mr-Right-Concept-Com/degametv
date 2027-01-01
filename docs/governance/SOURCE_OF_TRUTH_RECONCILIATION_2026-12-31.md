@@ -83,3 +83,31 @@ Documentation only: these requirements are not implemented/deployed/verified by 
 ## Final Twitch × Kick scope reconciliation — 2026-12-31
 
 The [Twitch × Kick Final Completeness Recheck](./TWITCH_KICK_FINAL_RECHECK_2026-12-31.md) is the final cross-document scope audit for this competitor-research workstream. PRP-17 is the single integrated execution programme; legacy DG-LIVE-EXT-01–11 map into PRP-17A–N as cumulative acceptance IDs, not a parallel queue. PRP-17L owns optional external OAuth/API/webhook/EventSub/token lifecycle and relay/simulcast; PRP-17M owns truthful public marketing/help/creator education; PRP-17N owns cross-cutting privacy, accessibility, localisation, age/content assurance, rights, safety, anti-fraud, legal/commercial, reliability and incident assurance. DeGame uses Page as its only user-facing creator destination. The earlier Kick/Twitch Capability Reconciliation remains binding for integration security details. This is documentation only; PRP-17 remains OPEN / NOT IMPLEMENTED AS A WHOLE, no source/runtime implementation is certified, and the existing release NO-GO remains unchanged.
+
+## 5. Current implementation supplement — 2027-01-01
+
+This dated supplement supersedes the earlier current-state claims above where they conflict. The original 2026-12-31 audit baseline and findings remain historical evidence.
+
+### Source, CI and Admin runtime
+
+- Current code baseline: `0c6042e6818840ddca3e5dac5d2920af56c5f10a`, pushed to `main`.
+- Exact-SHA GitHub Actions run `53194621688` passed the lockfile/build job, route generation and import checks, production build/prerender, TypeScript, viewer contract tests, Nitro/PWA smoke and TanStack navigation E2E.
+- Local targeted verification: 39 Node tests PASS, targeted ESLint PASS, typecheck PASS, production build EXIT 0, local navigation-stability Playwright 1/1 PASS.
+- Supabase Admin Edge Functions are active and source-matched: `admin-provider-control` v554, `admin-studio-management` v10, `admin-analytics-overview` v107. All have JWT verification enabled. CORS preflight succeeded; unauthenticated POSTs returned 401.
+- Cloudflare API Worker `/healthz` returned 200; the protected Vault route returned 401 without credentials. The private `degame_api_endpoint` platform setting points to the Worker and remains non-public.
+
+### Migration and provider state
+
+- Live migration ledger: 348 rows. Current migration directory: 76 files. Legacy archive: 403 files.
+- The audited 283-row migration manifest verifies 283 exact executed-body matches, zero unmatched bodies, 32 reviewed token-different dispositions and 75 exact executed-body archive additions. Sixty-five live ledger rows are outside that manifest and remain to be reconciled. Timestamp-only comparison also finds 37 current-root migration versions absent from the live ledger; do not classify or apply these from timestamp comparison alone.
+- No production DDL, migration replay, reset or migration-history mutation occurred.
+- Live service-provider bindings for Resend, Flutterwave, mobile money, Paystack and Stripe are disabled. No payment, refund or payout was initiated. Public LIVE remains NO-GO.
+
+### Current P0 execution status
+
+- **PRP-00 — IN PROGRESS:** exact-SHA CI and service inventory revalidated; migration/source reconciliation remains open.
+- **PRP-01 — IN PROGRESS:** private Worker-origin configuration and deployed Provider Control are verified; authenticated Vault lifecycle, denied-role and secret-redaction E2E remain NOT TESTED.
+- **PRP-02 — IN PROGRESS:** Creator Management server-side content/live operations and domain-error mapping are deployed; authenticated creator lifecycle, identity/business evidence and audit E2E remain NOT TESTED.
+- **PRP-03 — IN PROGRESS:** Admin route registry, analytics, live operations and navigation CI/E2E are verified; authenticated route/action, complete permission/data mapping, device and accessibility acceptance remain NOT TESTED.
+
+No dedicated DeGame admin E2E credentials/session were available; no production admin identity was impersonated or created. Do not claim authenticated acceptance from static tests or unauthenticated 401 checks. The release verdict remains **NO-GO** until the programme Definition of Done is evidenced.
