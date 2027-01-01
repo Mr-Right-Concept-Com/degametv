@@ -71,7 +71,8 @@ export function aggregatePlaybackAnalytics(
 
   const overTicketConcurrency = [...activeByTicket.entries()].flatMap(([ticketId, item]) => {
     const screening = screeningById.get(item.screeningId);
-    const allowedSessions = screening?.max_streams_per_ticket ?? 1;
+    if (!screening) return [];
+    const allowedSessions = screening.max_streams_per_ticket;
     return item.count > allowedSessions ? [{
       ticketId,
       screeningId: item.screeningId,
@@ -83,7 +84,8 @@ export function aggregatePlaybackAnalytics(
 
   const overScreeningConcurrency = [...activeByScreening.entries()].flatMap(([screeningId, count]) => {
     const screening = screeningById.get(screeningId);
-    const allowedSessions = screening?.max_concurrent_streams ?? 1;
+    if (!screening) return [];
+    const allowedSessions = screening.max_concurrent_streams;
     return count > allowedSessions ? [{
       screeningId,
       screeningTitle: screening?.title ?? null,
