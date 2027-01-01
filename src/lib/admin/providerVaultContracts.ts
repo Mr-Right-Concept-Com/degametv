@@ -1,0 +1,22 @@
+import { z } from 'zod';
+
+const presenceSchema = z.enum(['PRESENT', 'MISSING']);
+
+export const vaultDiagnosticsSchema = z.object({
+  secretStoreAdapter: z.string().min(1),
+  secretStoreConfigured: presenceSchema,
+  encryptionKey: presenceSchema,
+  apiUrl: presenceSchema.optional(),
+  vaultAssertionKey: presenceSchema.optional(),
+  diagnosticsReachable: z.boolean().optional(),
+}).passthrough();
+
+export const vaultSelfTestSuccessSchema = z.object({
+  ok: z.literal(true),
+  adapter: z.string().min(1),
+  roundTrip: z.literal(true),
+  cleanup: z.literal('completed'),
+}).passthrough();
+
+export type VaultDiagnostics = z.infer<typeof vaultDiagnosticsSchema>;
+export type VaultSelfTestSuccess = z.infer<typeof vaultSelfTestSuccessSchema>;
