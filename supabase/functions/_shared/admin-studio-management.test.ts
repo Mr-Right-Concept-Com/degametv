@@ -76,3 +76,19 @@ test("creator action failures expose stable authorization, validation, state and
   assert.deepEqual(mapCreatorActionFailure("creator_account_not_found", "P0002"), { status: 404, code: "CREATOR_RESOURCE_NOT_FOUND" });
   assert.deepEqual(mapCreatorActionFailure("unexpected database failure", "XX000"), { status: 503, code: "CREATOR_ACTION_UNAVAILABLE" });
 });
+
+test("creator and Studio mutations use the authenticated admin Edge Function boundary", () => {
+  const studio = readFileSync(new URL("../../../src/pages/admin/StudioApplications.tsx", import.meta.url), "utf8");
+  const creator = readFileSync(new URL("../../../src/pages/admin/filmmaker/CreatorManagement.tsx", import.meta.url), "utf8");
+  const endpoint = readFileSync(new URL("../admin-studio-management/index.ts", import.meta.url), "utf8");
+  assert.match(studio, /runCreatorAdminAction\(\{ action: 'review_studio_application'/);
+  assert.doesNotMatch(studio, /supabase\.rpc\(['"]review_studio_account/);
+  assert.match(creator, /runCreatorAdminAction\(payload\)/);
+  assert.doesNotMatch(creator, /const rpc = supabase\.rpc/);
+  for (const action of ["review_studio_application", "manage_creator", "moderate_creator_content", "set_creator_live_permission"]) {
+    assert.match(endpoint, new RegExp(`action: z\\.literal\\("${action}"\\)`));
+  }
+  assert.match(endpoint, /caller\.rpc\("admin_manage_creator"/);
+  assert.match(endpoint, /caller\.rpc\("admin_moderate_creator_content"/);
+  assert.match(endpoint, /caller\.rpc\("admin_set_creator_live_permission"/);
+});
