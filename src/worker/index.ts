@@ -133,7 +133,16 @@ async function verifyDatabaseIdentity(transaction: PgTransaction): Promise<DbIde
   const result = await transaction.query<DbIdentityRow>("SELECT current_user::text AS database_role, auth.uid()::text AS user_id");
   return result.rows[0];
 }
-const noStore = { "cache-control": "no-store" };
+const noStore = {
+  "cache-control": "no-store",
+  // The API is bearer-token authenticated and does not use browser cookies.
+  // Wildcard CORS keeps the Worker portable across configured DeGame web origins.
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+  "access-control-allow-headers": "Authorization, Content-Type, Apikey, X-Client-Info, X-Request-Id, X-Idempotency-Key, X-Requested-With",
+  "access-control-max-age": "86400",
+  "vary": "Origin",
+};
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore });
 const PROFILE_SELECT = "user_id,full_name,display_name,email,avatar_url,bio,country,timezone,language,company_name,preferred_currency,preferred_country,locale_code,preferred_locale";
 const PAGE_SELECT = "id,handle,display_name,page_type,description,logo_url,cover_url,verification,visibility,owner_user_id,studio_account_id,created_at,updated_at";
@@ -196,6 +205,17 @@ export function createDeGameWorker(createDataAccess: DataAccessFactory = default
     async fetch(request: Request, env: DeGameWorkerEnv): Promise<Response> {
       const url = new URL(request.url);
       const path = url.pathname.replace(/\/+$/, "") || "/";
+      if (request.method === "OPTIONS") {
+        const requestedMethod = request.headers.get("Access-Control-Request-Method")?.toUpperCase();
+        const allowedMethods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]);
+        const requestedHeaders = (request.headers.get("Access-Control-Request-Headers") ?? "")
+          .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+        const allowedHeaders = new Set(["authorization", "content-type", "apikey", "x-client-info", "x-request-id", "x-idempotency-key", "x-requested-with"]);
+        if ((requestedMethod && !allowedMethods.has(requestedMethod)) || requestedHeaders.some(header => !allowedHeaders.has(header))) {
+          return new Response(null, { status: 403, headers: noStore });
+        }
+        return new Response(null, { status: 204, headers: noStore });
+      }
       if (path === "/healthz") return json({
         service: "degame-api", runtime: env.DEGAME_RUNTIME, status: "ready", publicLive: "NO-GO",
         databaseConfigured: Boolean(env.DEGAME_HYPERDRIVE?.connectionString),
