@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 
 const migration = readFileSync(new URL("../../supabase/migrations/20270101210810_live_destination_oauth_connections.sql", import.meta.url), "utf8");
 const handler = readFileSync(new URL("../../supabase/functions/live-destination-oauth/index.ts", import.meta.url), "utf8");
+const adminPanel = readFileSync(new URL("../../src/components/admin/ProviderRegistryPanel.tsx", import.meta.url), "utf8");
 const centralMigrationName = readdirSync("supabase/migrations").find((name) => name.endsWith("_live_destination_central_vault_handoff.sql"));
 assert.ok(centralMigrationName);
 const centralMigration = readFileSync(new URL(`../../supabase/migrations/${centralMigrationName}`, import.meta.url), "utf8");
@@ -39,4 +40,15 @@ test("destination provisioning persists credentials server-side and redacts them
   assert.doesNotMatch(handler, /return json\(\{ result \}\)/);
   assert.doesNotMatch(handler, /return json\(\{[^}]*ingestUrl/);
   assert.doesNotMatch(handler, /return json\(\{[^}]*streamKey/);
+});
+
+test("super-admin UI can verify the signed Supabase Edge Function to Central Vault data-plane lifecycle", () => {
+  assert.ok(handler.includes('body.action === "vault_data_plane_self_test"'));
+  assert.ok(handler.includes('.eq("user_id", user.id).eq("role", "super_admin").maybeSingle()'));
+  assert.ok(handler.includes('const providerKey = scopeKey("connection", crypto.randomUUID());'));
+  assert.ok(handler.includes('saveCreatorSecret("live_destination_oauth", providerKey, user.id, secret)'));
+  assert.ok(handler.includes('resolveCreatorSecret("live_destination_oauth", providerKey, user.id)'));
+  assert.ok(handler.includes('retryRevoke("live_destination_oauth", providerKey, user.id)'));
+  assert.ok(handler.includes('stages: { save: saved, resolve: resolved, revoke: revoked, cleanup: revoked }'));
+  assert.ok(adminPanel.includes("invokeFn<unknown>('live-destination-oauth', { action: 'vault_data_plane_self_test' })"));
 });
