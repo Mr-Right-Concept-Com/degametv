@@ -10,7 +10,7 @@ import { invokeFn } from '@/lib/invokeFn';
 import { fetchDeGameApi } from '@/lib/degameApi';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { vaultDiagnosticsSchema, vaultSelfTestSuccessSchema } from '@/lib/admin/providerVaultContracts';
+import { vaultDataPlaneSelfTestSuccessSchema, vaultDiagnosticsSchema, vaultSelfTestSuccessSchema } from '@/lib/admin/providerVaultContracts';
 import { Loader2, RefreshCw, Trash2, ShieldCheck, Mail } from 'lucide-react';
 
 type Capability = 'payments'|'identity'|'bank_verification'|'video_delivery'|'email'|'live_streaming'|'fx_rates'|'storage'|'cdn'|'drm'|'sms'|'push'|'geolocation'|'analytics'|'ai_text'|'ai_moderation'|'ai_embeddings'|'dns_resolution'|'domain_ssl'|'media_storage'|'media_scanner'|'media_transcoder'|'live_destinations'|'live_relay';
@@ -24,20 +24,18 @@ function VaultDiagnosticsPanel() {
   const [loading, setLoading] = useState(false);
   const [diagnostics, setDiagnostics] = useState<Record<string, unknown> | null>(null);
   const [selfTest, setSelfTest] = useState<Record<string, unknown> | null>(null);
+  const [dataPlaneSelfTest, setDataPlaneSelfTest] = useState<Record<string, unknown> | null>(null);
+  const [dataPlaneTesting, setDataPlaneTesting] = useState(false);
   const [recipient, setRecipient] = useState('');
   const [sending, setSending] = useState(false);
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetchDeGameApi('/api/admin/providers/vault', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'diagnostics' }),
-      });
-      const payload: unknown = await response.json().catch(() => null);
-      const parsed = vaultDiagnosticsSchema.safeParse(payload);
-      if (!response.ok || !parsed.success) {
+      const result = await invokeFn<unknown>('admin-provider-control', { action: 'vault_diagnostics' });
+      const parsed = vaultDiagnosticsSchema.safeParse(result.data);
+      if (!result.ok || !parsed.success) {
         setDiagnostics(null);
-        throw new Error('Vault diagnostics unavailable or returned an invalid response.');
+        throw new Error('Supabase-to-Worker Vault diagnostics unavailable or returned an invalid response.');
       }
       setDiagnostics(parsed.data);
     } catch (error) {
@@ -66,8 +64,27 @@ function VaultDiagnosticsPanel() {
       toast.error(errorMessage(error, 'Vault self-test failed'));
     } finally { setLoading(false); }
   };
+  const runDataPlaneSelfTest = async () => {
+    setDataPlaneTesting(true);
+    setDataPlaneSelfTest(null);
+    try {
+      const result = await invokeFn<unknown>('live-destination-oauth', { action: 'vault_data_plane_self_test' });
+      const parsed = vaultDataPlaneSelfTestSuccessSchema.safeParse(result.data);
+      if (!result.ok || !parsed.success) {
+        setDataPlaneSelfTest({ success: false, error: 'Supabase data-plane self-test did not pass all stages.' });
+        throw new Error('Supabase-to-Central Vault self-test failed. Check the runtime URL and HMAC assertion key.');
+      }
+      setDataPlaneSelfTest(parsed.data);
+      toast.success('Supabase-to-Central Vault data-plane self-test passed. Temporary secret was deleted.');
+      await refresh();
+    } catch (error) {
+      toast.error(errorMessage(error, 'Supabase-to-Central Vault self-test failed'));
+    } finally {
+      setDataPlaneTesting(false);
+    }
+  };
   const sendTestEmail = async () => {
-    if (!recipient.trim() || selfTest?.ok !== true) return;
+    if (!recipient.trim() || selfTest?.ok !== true || dataPlaneSelfTest?.success !== true) return;
     setSending(true);
     try {
       const result = await invokeFn<unknown>('admin-provider-control', { action: 'send_test_email', recipient });
@@ -80,10 +97,13 @@ function VaultDiagnosticsPanel() {
   const status = (value: unknown) => value === 'PRESENT' ? 'PRESENT' : value === 'MISSING' ? 'MISSING' : 'UNKNOWN';
   return <Card>
     <CardHeader><CardTitle className="text-base">Central Vault Diagnostics</CardTitle>
-      <CardDescription>Runtime configuration status, authenticated storage self-test, and one-message email verification. Secret values are never displayed.</CardDescription></CardHeader>
+      <CardDescription>Supabase-to-Worker runtime diagnostics, Worker control-plane self-test, Edge Function data-plane Vault round-trip, and one-message email verification. Secret values are never displayed.</CardDescription></CardHeader>
     <CardContent className="space-y-4">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {([
+          ['Supabase API URL', diagnostics?.apiUrl],
+          ['Vault HMAC assertion key', diagnostics?.vaultAssertionKey],
+          ['Worker diagnostics reachable', diagnostics?.diagnosticsReachable === true ? 'PRESENT' : diagnostics?.diagnosticsReachable === false ? 'MISSING' : 'UNKNOWN'],
           ['Secret store configured', diagnostics?.secretStoreConfigured],
           ['Encryption key', diagnostics?.encryptionKey],
         ] as Array<[string, unknown]>).map(([label,value]) => <div key={label} className="flex items-center justify-between rounded-md border p-3 text-sm">
@@ -95,16 +115,25 @@ function VaultDiagnosticsPanel() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" onClick={() => void refresh()} disabled={loading}><RefreshCw className="mr-2 h-4 w-4"/>Refresh readiness</Button>
-        <Button type="button" onClick={() => void runSelfTest()} disabled={loading}><ShieldCheck className="mr-2 h-4 w-4"/>Vault Self-Test</Button>
-        {selfTest && <Badge variant={selfTest.ok === true ? 'default' : 'destructive'}>{selfTest.ok === true ? 'PASS' : 'FAIL'}</Badge>}
+        <Button type="button" onClick={() => void runSelfTest()} disabled={loading || dataPlaneTesting}><ShieldCheck className="mr-2 h-4 w-4"/>Worker Vault Self-Test</Button>
+        {selfTest && <Badge variant={selfTest.ok === true ? 'default' : 'destructive'}>{selfTest.ok === true ? 'WORKER PASS' : 'WORKER FAIL'}</Badge>}
+        <Button type="button" variant="secondary" onClick={() => void runDataPlaneSelfTest()} disabled={loading || dataPlaneTesting}>
+          {dataPlaneTesting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <ShieldCheck className="mr-2 h-4 w-4"/>}
+          Supabase → Worker HMAC Self-Test
+        </Button>
+        {dataPlaneSelfTest && <Badge variant={dataPlaneSelfTest.success === true ? 'default' : 'destructive'}>{dataPlaneSelfTest.success === true ? 'DATA PLANE PASS' : 'DATA PLANE FAIL'}</Badge>}
       </div>
       {selfTest && <div className="rounded-md border p-3 text-sm">
-        <div>Adapter: {String(selfTest.adapter ?? 'UNKNOWN')} · Round-trip: {selfTest.roundTrip === true ? 'PASS' : 'FAIL'} · Cleanup: {String(selfTest.cleanup ?? 'NOT RUN')}</div>
+        <div>Worker adapter: {String(selfTest.adapter ?? 'UNKNOWN')} · Round-trip: {selfTest.roundTrip === true ? 'PASS' : 'FAIL'} · Cleanup: {String(selfTest.cleanup ?? 'NOT RUN')}</div>
         {typeof selfTest.error === 'string' && <p className="mt-2 text-destructive">{selfTest.error}</p>}
+      </div>}
+      {dataPlaneSelfTest && <div className="rounded-md border p-3 text-sm">
+        <div>Supabase Edge Function HMAC → Central Vault: Save {dataPlaneSelfTest.stages && (dataPlaneSelfTest.stages as Record<string, unknown>).save === true ? 'PASS' : 'FAIL'} · Resolve {dataPlaneSelfTest.stages && (dataPlaneSelfTest.stages as Record<string, unknown>).resolve === true ? 'PASS' : 'FAIL'} · Revoke {dataPlaneSelfTest.stages && (dataPlaneSelfTest.stages as Record<string, unknown>).revoke === true ? 'PASS' : 'FAIL'} · Cleanup {dataPlaneSelfTest.stages && (dataPlaneSelfTest.stages as Record<string, unknown>).cleanup === true ? 'PASS' : 'FAIL'}</div>
+        {typeof dataPlaneSelfTest.error === 'string' && <p className="mt-2 text-destructive">{dataPlaneSelfTest.error}</p>}
       </div>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input type="email" value={recipient} onChange={event => setRecipient(event.target.value)} placeholder="Verification email recipient" aria-label="Verification email recipient"/>
-        <Button type="button" variant="secondary" onClick={() => void sendTestEmail()} disabled={sending || selfTest?.ok !== true || !recipient.trim()}><Mail className="mr-2 h-4 w-4"/>{sending ? 'Sending…' : 'Send Test Email'}</Button>
+        <Button type="button" variant="secondary" onClick={() => void sendTestEmail()} disabled={sending || selfTest?.ok !== true || dataPlaneSelfTest?.success !== true || !recipient.trim()}><Mail className="mr-2 h-4 w-4"/>{sending ? 'Sending…' : 'Send Test Email'}</Button>
       </div>
       <p className="text-xs text-muted-foreground">Test email remains locked until this session records a successful Vault self-test. The server repeats the Vault test before dispatch.</p>
     </CardContent>
