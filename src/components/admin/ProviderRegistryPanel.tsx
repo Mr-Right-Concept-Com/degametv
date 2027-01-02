@@ -97,7 +97,7 @@ function VaultDiagnosticsPanel() {
   const status = (value: unknown) => value === 'PRESENT' ? 'PRESENT' : value === 'MISSING' ? 'MISSING' : 'UNKNOWN';
   return <Card>
     <CardHeader><CardTitle className="text-base">Central Vault Diagnostics</CardTitle>
-      <CardDescription>Supabase-to-Worker runtime diagnostics, Worker control-plane self-test, Edge Function data-plane Vault round-trip, and one-message email verification. Secret values are never displayed.</CardDescription></CardHeader>
+      <CardDescription>Supabase-to-Worker runtime diagnostics, Worker control-plane self-test, signed Edge Function data-plane Vault round-trip, and one-message email verification. The HMAC test uses a random temporary credential and revokes it immediately; it creates no provider connection or database row. Secret values are never displayed.</CardDescription></CardHeader>
     <CardContent className="space-y-4">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {([
