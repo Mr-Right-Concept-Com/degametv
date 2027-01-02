@@ -243,6 +243,34 @@ test("Control Plane Vault diagnostics rejects unauthenticated and legacy service
   assert.equal(legacy.status, 401);
 });
 
+test("browser preflight supports bearer-authenticated API calls without cookie credentials", async () => {
+  const worker = createDeGameWorker();
+  const preflight = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://degametv.com",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization,content-type",
+    },
+  }), env);
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+  assert.match(preflight.headers.get("access-control-allow-methods") ?? "", /POST/);
+  assert.match(preflight.headers.get("access-control-allow-headers") ?? "", /authorization/i);
+  assert.match(preflight.headers.get("access-control-allow-headers") ?? "", /content-type/i);
+  assert.equal(preflight.headers.get("access-control-allow-credentials"), null);
+
+  const denied = await worker.fetch(new Request("https://worker.example/api/admin/providers/vault", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://degametv.com",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization,x-unregistered-header",
+    },
+  }), env);
+  assert.equal(denied.status, 403);
+});
+
 test("Control Plane Vault denies non-admin and permits super_admin diagnostics", async () => {
   const nonAdmin = createDeGameWorker(() => vaultAccess("creator"));
   assert.equal((await nonAdmin.fetch(vaultRequest("diagnostics", "Bearer valid-token"), vaultEnv)).status, 403);
