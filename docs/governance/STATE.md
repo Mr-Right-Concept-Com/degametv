@@ -2,7 +2,7 @@
 
 ## Authoritative continuation update — 2027-01-02 (PRP-00 closed; PRP-01 in progress)
 
-**Release verdict remains NO-GO.** Implementation code SHA `986c072640b9da0f4bf2318f8f174dce7b59d2dc` is pushed to `main`. Exact-SHA GitHub Actions run `53246910359` (run 117) completed **SUCCESS** across control-plane/P2 contracts, TypeScript and Deno checks, Go SFU and relay tests/builds, and Docker media image/Compose validation.
+**Release verdict remains NO-GO.** Current `main` HEAD is `90955b2047968c05c090670bb0b74fa11312a8c1`; latest source implementation commit is `26724f216ad52410b2bff86087f3b2cd2d050cf2`. Exact-SHA GitHub Actions certification for `26724f21` has **NOT BEEN OBSERVED**. Local verification at that source commit: migration ledger **352/352** exact matches; live-destination suite **44/44**; Vault contract suite **4/4**; native-ingest suite **7/7**; Worker suite **21/21**; targeted ESLint, application typecheck, production build (exit 0) and `git diff --check` all **PASS**.
 
 ### PRP-00 — COMPLETE
 
@@ -12,15 +12,16 @@
 
 ### PRP-01 — IN PROGRESS
 
-- `live-destination-oauth` is ACTIVE at **version 61** (`verify_jwt=false` by design; the handler validates bearer tokens and users itself). `admin-provider-control` is ACTIVE at **version 556** (`verify_jwt=true`). Both deployed entrypoints were read back and matched to the pushed source. Public PKCE (`none`) is accepted by both the OAuth runtime and Admin provider registry; public-client revocation inherits the token-auth method unless explicitly overridden.
+- `live-destination-oauth` is ACTIVE at **version 63** (`verify_jwt=false` by design; the handler validates bearer tokens and users itself). `admin-provider-control` remains ACTIVE at **version 556** (`verify_jwt=true`). The v63 entrypoint was read back and matched to `main`. Public PKCE (`none`) is accepted by both the OAuth runtime and Admin provider registry; public-client revocation inherits the token-auth method unless explicitly overridden.
 - The four live-destination persistence tables are server-only. RLS is enabled on all; OAuth state, connection and session-target tables FORCE RLS. Authenticated users have no direct table grants; only the two owner-scoped list RPCs are granted to `authenticated`. Legacy SQL functions that returned secret material were retired.
 - Runtime probes: OAuth callback without state returns 400; unauthenticated OAuth and Admin provider POSTs return 401; Admin preflight returns 200.
-- Verification: live-destination/Vault/relay suite **43/43 PASS**; native-ingest suite **7/7 PASS**; Worker Vault suite **20/20 PASS**; targeted ESLint PASS; application typecheck and production build PASS; exact-SHA GitHub Actions run 117 PASS.
+- Verification on source SHA `26724f21`: live-destination/Vault/relay suite **44/44 PASS**; Vault contract suite **4/4 PASS**; native-ingest suite **7/7 PASS**; Worker suite **21/21 PASS**; targeted ESLint, application typecheck, production build and migration-ledger verifier PASS. Exact-SHA CI for this source SHA is **NOT OBSERVED**.
 - Cloudflare `degame-api` is deployed with the Central Vault KV binding and the `DEGAME_VAULT_SERVICE_TOKEN` secret binding name. The private `platform_settings.degame_api_endpoint` resolves to the Worker. Secret values were not read or exposed.
 
 ### Remaining PRP-01 proof and blockers
 
-- Supabase Edge Function HMAC-key presence/value parity with the Cloudflare Worker is **NOT VERIFIED** by the connected Supabase tooling. The Worker binding name exists; this does not prove the Edge Function has the same key.
+- A super-admin-only `vault_data_plane_self_test` action is deployed in `live-destination-oauth` v63. It writes, resolves, revokes and confirms cleanup of a random actor-scoped temporary Vault credential through the signed HMAC path; it creates no provider connection or database row. The unauthenticated probe returns 401. The authenticated action has **NOT YET BEEN RUN**, so actual Supabase Edge Function ↔ Worker HMAC-key parity remains **UNVERIFIED**.
+- `ProviderRegistryPanel` source contains the `Supabase → Worker HMAC Self-Test` control and clears stale pass status after a manual diagnostics refresh. This UI is **NOT LIVE** yet: production `degame-site` still serves the previous asset bundle; the current build's `ProviderRegistryPanel-Qy1qR47t.js` returned 404. The production programme explicitly prohibits CI deployment workflows; the temporary workflow was removed. Manual Cloudflare deployment is required from an authenticated environment after `npm ci --legacy-peer-deps && npm run build`, using `npx wrangler@4.177.0 deploy --config dist/server/wrangler.json --keep-vars`.
 - Authenticated Central Vault save/resolve/revoke/rotate/rollback/retire E2E, denied-role checks, and secret-redacted deployed-log checks remain NOT TESTED. No authenticated creator/admin session was available to exercise the protected paths.
 - Live `service_provider_bindings` contains **zero** `live_destinations` / `live_relay` provider rows. Real OAuth client IDs/secrets and provider manifests are not configured. Provider OAuth callback/refresh, destination create/status/delete, relay and native-ingest provider E2E remain NOT TESTED. No provider was fabricated or enabled.
 - Live OAuth states, connections, targets and ingest stream-key rows remain at zero. Public LIVE remains NO-GO; Paystack remains disabled.
