@@ -37,3 +37,11 @@ A targeted scan of the 20 mismatched statement bodies found no matches for the l
 5. Keep production DDL, `supabase db push`, migration repair, reset and migration-history mutation blocked until this reconciliation is complete and the approved release gate permits it.
 
 **Decision:** PRP-00 remains **IN PROGRESS**. The migration ledger is not yet source-reconciled for release. Public LIVE remains NO-GO and payment providers remain disabled.
+
+## Follow-up — 2027-01-02 live ledger reconciliation
+
+The 348-row count and 65-row delta above are the historical 2027-01-01 audit snapshot, not the current live ledger count. The subsequent PRP-01 rollout applied four forward-only migrations and brought the canonical live ledger to **352 unique rows**. The current reconciliation manifest now verifies **352/352 exact executed-body matches with zero unmatched bodies** using `npm run verify:migrations:live-ledger`.
+
+The four new live migration versions are `20270101210522` (provider capability), `20270101210810` (live-destination OAuth state/connections), `20270101211029` (native ingest stream keys), and `20270101213107` (Central Vault handoff). The source file for the last migration is named with the exact live ledger version to prevent a duplicate pending migration during future `supabase db push`. Its stored statement MD5 and byte length match the source file. No migration history was rewritten and no production user/creator/payment data was seeded.
+
+See `STATE.md`, `QUEUE.md`, and the 2027-01-02 entry in `LEDGER.md` for the remaining PRP-00/01 acceptance gates. Exact-body coverage does not by itself close the historical drift review or certify production readiness.
