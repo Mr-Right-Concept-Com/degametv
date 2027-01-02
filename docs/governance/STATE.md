@@ -1,5 +1,29 @@
 # DeGame Development State
 
+## Authoritative continuation update — 2027-01-02 (PRP-00 / PRP-01 live migration and Vault handoff)
+
+**Release verdict remains NO-GO.** Current code SHA `33498528a2eebb3f9798535cd575bf9d45aa9597` is pushed to `main`. Exact-SHA GitHub Actions run `53246524498` was in progress when this checkpoint was written; the preceding run `53244304619` failed only in Deno type-checking on public OAuth client typing, and the correction is included in the current SHA. This update supersedes older current-state counts below; those entries remain historical evidence.
+
+### Verified implementation and production changes
+
+- Canonical live migration ledger reconciliation now contains **352 unique versions** and the exact-body verifier reports **352/352 exact executed-body matches, zero unmatched bodies**. The 2027-01-02 follow-up record is `20270101213107_live_destination_central_vault_handoff`; its deployed SQL body matches the source file by MD5 and byte length. `npm run verify:migrations:live-ledger` PASS.
+- Four forward-only migrations were applied to the authoritative Supabase project `dxijsbbdtwtbwdaajiyn`: provider capability registration (`20270101210522`), OAuth connection/state persistence (`20270101210810`), native ingest stream-key persistence (`20270101211029`), and Central Vault handoff (`20270101213107`). No user, creator, payment, wallet, ticket, entitlement or financial rows were created or modified.
+- The four live-destination persistence tables are server-only. RLS is enabled on all; OAuth state, connection and session-target tables also FORCE RLS. Authenticated users have no direct table grants; only the two owner-scoped listing RPCs are granted to `authenticated`. Service-role functions perform writes and secret-reference handoff. Legacy SQL functions that returned secret material were retired.
+- `live-destination-oauth` is deployed and ACTIVE at **version 57** (`verify_jwt=false`; the handler performs its own bearer-token/user validation). Runtime unauthenticated probes returned the expected OAuth callback rejection (400) and API authentication denial (401).
+- The deployed Cloudflare `degame-api` Worker is live with its Central Vault KV binding; the `DEGAME_VAULT_SERVICE_TOKEN` secret binding name is present. The private `platform_settings.degame_api_endpoint` resolves to the deployed Worker. Secret values were not read or exposed.
+- Verification: live-destination suite **41/41 PASS**; native-ingest suite **7/7 PASS**; Worker Vault suite **20/20 PASS**; targeted ESLint PASS; application typecheck PASS; production build EXIT 0; `git diff --check` PASS.
+
+### Remaining PRP-00 / PRP-01 proof and blockers
+
+- PRP-00 remains IN PROGRESS until the exact-SHA GitHub Actions run completes successfully and the remaining historical drift dispositions are carried through the approved reconciliation protocol. Do not confuse exact executed-body coverage with identical timestamp/file counts.
+- PRP-01 remains IN PROGRESS. The connected Supabase tooling does not expose Edge Function secret names, so the presence and value parity of `DEGAME_VAULT_RESOLVE_HMAC_KEY` / `DEGAME_VAULT_SERVICE_TOKEN` in the Supabase Edge Function environment is **NOT VERIFIED**. Cloudflare's Worker secret binding name alone does not prove the Supabase-side key matches it.
+- Live `service_provider_bindings` contains **zero** `live_destinations` / `live_relay` provider rows. Real OAuth client IDs/secrets, provider-specific configuration, and an authenticated creator session are not present. Therefore OAuth callback, refresh, destination create/status/delete, relay, stream-key retrieval, and authenticated Vault save/resolve/revoke/rotation E2E remain NOT TESTED. No provider was fabricated or enabled.
+- Live OAuth states, connections, targets and native ingest stream-key rows remain at zero. No fake production fixtures were inserted. Public LIVE remains NO-GO; Paystack remains disabled.
+
+### Current execution order
+
+Finish exact-SHA CI and authenticated Central Vault runtime proof, then PRP-02 Creator Management identity/RBAC acceptance, PRP-03 authenticated Admin control-plane acceptance, and continue the production-readiness programme in dependency order. Preserve all provider/payment disablement and Public LIVE safety gates until independently verified.
+
 ## Authoritative continuation update — 2027-01-01 (PRP-00–03 implementation batch)
 
 **Release verdict remains NO-GO.** Code baseline `0c6042e6818840ddca3e5dac5d2920af56c5f10a` is pushed to `main`; exact-SHA GitHub Actions run `53194621688` completed successfully. This update supersedes earlier current-state statements below where they conflict; earlier entries remain historical evidence.
