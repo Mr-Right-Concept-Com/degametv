@@ -7,6 +7,37 @@
 **Release verdict at baseline:** **NO-GO — NOT PRODUCTION READY.**  
 **Purpose:** turn the full 2026-12-31 production-readiness audit and founder requirements into one dependency-ordered, evidence-gated implementation programme for the entire DeGame platform: public web, authentication, viewer, creator, Page/organisation, Studio, Admin, PWA, Android, iOS and desktop.
 
+## Execution checkpoint — 2027-01-02 (PRP-00 / PRP-01)
+
+**Current release verdict: NO-GO.** This checkpoint updates execution evidence without changing the programme's scope, safety rules or release Definition of Done. Current pushed `main` SHA: `33498528a2eebb3f9798535cd575bf9d45aa9597`.
+
+### Implemented and applied
+
+- Reconciled the canonical live migration ledger to **352 unique rows** with **352 exact executed-body matches** and zero unmatched bodies. Repeatable verification: `npm run verify:migrations:live-ledger`.
+- Applied four forward-only migrations to the authoritative Supabase project `dxijsbbdtwtbwdaajiyn`: provider capability registration, OAuth state/connection persistence, native ingest stream-key persistence, and Central Vault handoff. Source migration `20270101213107_live_destination_central_vault_handoff.sql` matches the live ledger statement by MD5 and byte length.
+- Retired the live-destination SQL secret-returning getters. OAuth verifier, provider access/refresh tokens, ingest URL, stream key and relay credentials are now represented in Postgres only by scoped Central Vault references. Persistence tables are server-only and RLS protected; owner-scoped list RPCs are the only authenticated access path.
+- Deployed `live-destination-oauth` Edge Function v57. The function authenticates its own bearer token and delegates credential save/resolve/revoke to Central Vault. OAuth token exchange/refresh now supports confidential (`client_secret_post`, `client_secret_basic`) and public PKCE (`none`) clients without leaking secrets.
+- Cloudflare `degame-api` is deployed with the Central Vault KV binding and its `DEGAME_VAULT_SERVICE_TOKEN` secret binding name. The private Supabase runtime endpoint points to this Worker.
+
+### Verification evidence
+
+- Migration ledger verifier: 352/352 exact bodies; zero unmatched.
+- Live-destination/OAuth/Vault/relay contract suite: 41/41 PASS.
+- Native ingest/stream-key suite: 7/7 PASS.
+- Cloudflare Worker/Vault suite: 20/20 PASS.
+- Targeted ESLint, application typecheck, production build and diff check: PASS.
+- Deployed Edge Function unauthenticated probes: OAuth callback 400 and protected POST 401 as expected.
+- Exact-SHA GitHub Actions run `53246524498` is the current CI gate for the pushed SHA; its final result must be recorded before PRP-00 can close.
+
+### Explicit remaining acceptance gates
+
+- PRP-00 remains IN PROGRESS pending exact-SHA CI success and closure of historical drift dispositions under the approved reconciliation protocol.
+- PRP-01 remains IN PROGRESS pending proof that the Supabase Edge Function Vault HMAC assertion key is configured and matches the Worker key, authenticated Central Vault save/resolve/revoke/rotation/rollback/retire E2E, denied-role checks, and secret-redacted logs.
+- The live database currently has zero `live_destinations` / `live_relay` provider bindings and zero OAuth connections, targets or ingest keys. No real provider OAuth client credentials or authenticated creator session are configured. Real Twitch/Kick OAuth callback, refresh, destination, relay and native-ingest provider E2E are therefore NOT TESTED; provider activation must remain disabled until real credentials and verified provider manifests are configured.
+- PRP-02 Creator Management identity/RBAC acceptance and PRP-03 authenticated Admin control-plane acceptance remain IN PROGRESS. PRP-04 onward remain queued behind their dependencies.
+- Public LIVE remains NO-GO and Paystack remains disabled. No production customer/creator/payment/wallet/ticket/entitlement data was used as test fixtures.
+
+
 ## 1. Authority, preservation and precedence
 
 This programme is the canonical execution scope for the new platform-wide production-readiness work. Existing controls remain authoritative for their original domains:
