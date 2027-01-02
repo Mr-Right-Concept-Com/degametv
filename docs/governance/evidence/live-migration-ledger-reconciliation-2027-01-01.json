@@ -1,15 +1,15 @@
 {
   "schema": "degame.live-migration-ledger-reconciliation.v2",
-  "captured_at": "2027-01-01",
+  "captured_at": "2027-01-02T03:48:34.920041+00:00",
   "canonical_project_ref": "dxijsbbdtwtbwdaajiyn",
   "source": "read-only supabase_migrations.schema_migrations statement bodies; 2026-12-20 exact-body baseline plus 2027-01-01 additional live ledger rows",
   "statement_array_index": 1,
   "hash_algorithm": "git blob SHA-1 over exact UTF-8 statement bytes",
   "counts": {
-    "ledger_rows": 351,
+    "ledger_rows": 352,
     "prior_exact_body_manifest_rows": 283,
-    "additional_rows": 68,
-    "additional_exact_body_matches": 46,
+    "additional_rows": 69,
+    "additional_exact_body_matches": 47,
     "additional_exact_bodies_archived": 22,
     "review_dispositions_for_additional_rows": 57
   },
@@ -3923,6 +3923,15 @@
       "git_blob_sha": "a4134d52c7eb4ba96b20bdca04a196ce8aa788e9",
       "exact_local_paths": [
         "supabase/migrations/20270101211029_live_ingest_stream_keys.sql"
+      ],
+      "candidate_local_paths": []
+    },
+    {
+      "version": "20270101213107",
+      "name": "live_destination_central_vault_handoff",
+      "git_blob_sha": "04391439195f40797323c225e5b32713689d7b8f",
+      "exact_local_paths": [
+        "supabase/migrations/20270101213107_live_destination_central_vault_handoff.sql"
       ],
       "candidate_local_paths": []
     }
