@@ -10,7 +10,7 @@ export type OAuthProviderConfig = {
   client_id: string;
   redirect_uri: string;
   scopes: string[];
-  token_auth_method: "client_secret_post" | "client_secret_basic";
+  token_auth_method: "client_secret_post" | "client_secret_basic" | "none";
   revoke_auth_method?: "client_secret_post" | "client_secret_basic" | "none";
 };
 export type OAuthTokenSet = {
@@ -77,16 +77,20 @@ function parseTokenSet(value: unknown): OAuthTokenSet {
     ...(typeof row.id_token === "string" ? { id_token: row.id_token } : {}),
   };
 }
-async function oauthPost(config: OAuthProviderConfig, body: URLSearchParams, clientSecret: string, fetcher: typeof fetch): Promise<OAuthTokenSet> {
+async function oauthPost(config: OAuthProviderConfig, body: URLSearchParams, clientSecret: string | undefined, fetcher: typeof fetch): Promise<OAuthTokenSet> {
   const endpoint = safeHttpsUrl(config.token_url);
   const headers: Record<string,string> = { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" };
   if (config.token_auth_method === "client_secret_basic") {
+    if (!clientSecret?.trim()) throw new Error("OAUTH_CLIENT_SECRET_REQUIRED");
     // RFC 6749 §2.3.1: form-encode each credential before joining with a colon.
     const formEncode = (value: string) => new URLSearchParams([["credential", value]]).toString().slice("credential=".length);
     headers.Authorization = "Basic " + btoa(formEncode(config.client_id) + ":" + formEncode(clientSecret));
   } else {
     body.set("client_id", config.client_id);
-    body.set("client_secret", clientSecret);
+    if (config.token_auth_method === "client_secret_post") {
+      if (!clientSecret?.trim()) throw new Error("OAUTH_CLIENT_SECRET_REQUIRED");
+      body.set("client_secret", clientSecret);
+    }
   }
   const response = await fetcher(endpoint.toString(), { method: "POST", headers, body, redirect: "error", signal: AbortSignal.timeout(12000) }).catch(() => null);
   if (!response) throw new Error("OAUTH_PROVIDER_UNAVAILABLE");
@@ -95,9 +99,9 @@ async function oauthPost(config: OAuthProviderConfig, body: URLSearchParams, cli
   return parseTokenSet(payload);
 }
 export async function exchangeOAuthCode(config: OAuthProviderConfig, input: {
-  code: string; verifier: string; clientSecret: string;
+  code: string; verifier: string; clientSecret?: string;
 }, fetcher: typeof fetch = fetch): Promise<OAuthTokenSet> {
-  if (!input.code.trim() || !input.clientSecret.trim()) throw new Error("OAUTH_REQUEST_INVALID");
+  if (!input.code.trim() || (config.token_auth_method !== "none" && !input.clientSecret?.trim())) throw new Error("OAUTH_REQUEST_INVALID");
   await createOAuthChallenge(input.verifier);
   const body = new URLSearchParams({
     grant_type: "authorization_code", code: input.code, redirect_uri: safeHttpsUrl(config.redirect_uri).toString(),
@@ -106,9 +110,9 @@ export async function exchangeOAuthCode(config: OAuthProviderConfig, input: {
   return oauthPost(config, body, input.clientSecret, fetcher);
 }
 export async function refreshOAuthToken(config: OAuthProviderConfig, input: {
-  refreshToken: string; clientSecret: string;
+  refreshToken: string; clientSecret?: string;
 }, fetcher: typeof fetch = fetch): Promise<OAuthTokenSet> {
-  if (!input.refreshToken.trim() || !input.clientSecret.trim()) throw new Error("OAUTH_REQUEST_INVALID");
+  if (!input.refreshToken.trim() || (config.token_auth_method !== "none" && !input.clientSecret?.trim())) throw new Error("OAUTH_REQUEST_INVALID");
   return oauthPost(config, new URLSearchParams({ grant_type: "refresh_token", refresh_token: input.refreshToken }), input.clientSecret, fetcher);
 }
 export async function revokeOAuthToken(config: OAuthProviderConfig, input: {
