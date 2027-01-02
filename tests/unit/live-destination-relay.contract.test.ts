@@ -20,8 +20,8 @@ test("simulcast relay provider is Vault-backed and separate from social destinat
 });
 
 test("Admin provider registry accepts public PKCE token authentication without relaxing revocation policy", () => {
-  assert.match(admin, /!\[\"client_secret_post\",\"client_secret_basic\",\"none\"\]\.includes\(String\(p\.settings\.oauth_token_auth_method\)\)/);
-  assert.match(admin, /oauth_revoke_auth_method!==undefined&&!\[\"client_secret_post\",\"client_secret_basic\",\"none\"\]\.includes/);
+  assert.ok(admin.includes('if(!["client_secret_post","client_secret_basic","none"].includes(String(p.settings.oauth_token_auth_method)))'));
+  assert.ok(admin.includes('oauth_revoke_auth_method!==undefined&&!["client_secret_post","client_secret_basic","none"].includes'));
 });
 
 test("creator simulcast requires a live source, Vault destination credentials and relay provider confirmation", () => {
