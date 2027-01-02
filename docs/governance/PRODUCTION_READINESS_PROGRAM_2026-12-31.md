@@ -7,35 +7,33 @@
 **Release verdict at baseline:** **NO-GO — NOT PRODUCTION READY.**  
 **Purpose:** turn the full 2026-12-31 production-readiness audit and founder requirements into one dependency-ordered, evidence-gated implementation programme for the entire DeGame platform: public web, authentication, viewer, creator, Page/organisation, Studio, Admin, PWA, Android, iOS and desktop.
 
-## Execution checkpoint — 2027-01-02 (PRP-00 / PRP-01)
+## Execution checkpoint — 2027-01-02 (PRP-00 complete; PRP-01 in progress)
 
-**Current release verdict: NO-GO.** This checkpoint updates execution evidence without changing the programme's scope, safety rules or release Definition of Done. Current pushed `main` SHA: `33498528a2eebb3f9798535cd575bf9d45aa9597`.
+**Current release verdict: NO-GO.** This checkpoint updates execution evidence without changing the programme's scope, safety rules or release Definition of Done. Current implementation code SHA: `986c072640b9da0f4bf2318f8f174dce7b59d2dc` on `main`. Exact-SHA GitHub Actions run `53246910359` (run 117) completed **SUCCESS**.
 
-### Implemented and applied
+### PRP-00 — complete
 
-- Reconciled the canonical live migration ledger to **352 unique rows** with **352 exact executed-body matches** and zero unmatched bodies. Repeatable verification: `npm run verify:migrations:live-ledger`.
-- Applied four forward-only migrations to the authoritative Supabase project `dxijsbbdtwtbwdaajiyn`: provider capability registration, OAuth state/connection persistence, native ingest stream-key persistence, and Central Vault handoff. Source migration `20270101213107_live_destination_central_vault_handoff.sql` matches the live ledger statement by MD5 and byte length.
-- Retired the live-destination SQL secret-returning getters. OAuth verifier, provider access/refresh tokens, ingest URL, stream key and relay credentials are now represented in Postgres only by scoped Central Vault references. Persistence tables are server-only and RLS protected; owner-scoped list RPCs are the only authenticated access path.
-- Deployed `live-destination-oauth` Edge Function v57. The function authenticates its own bearer token and delegates credential save/resolve/revoke to Central Vault. OAuth token exchange/refresh now supports confidential (`client_secret_post`, `client_secret_basic`) and public PKCE (`none`) clients without leaking secrets.
-- Cloudflare `degame-api` is deployed with the Central Vault KV binding and its `DEGAME_VAULT_SERVICE_TOKEN` secret binding name. The private Supabase runtime endpoint points to this Worker.
+- Canonical live migration ledger: **352 unique versions**, **352/352 exact executed-body matches**, zero unmatched bodies. `npm run verify:migrations:live-ledger` passes.
+- All 65 rows outside the original 283-row manifest are now mapped to one exact local executed-body file and matching Git blob hash. The original 17 body-mismatch candidates, 3 no-source candidates and 2 normalized-only candidates were resolved by recovering the exact executed SQL bodies. Twenty-two exact bodies are preserved in `supabase/migrations_legacy_archive/reconciled/2027-01-01/executed/`. No migration history was rewritten.
+- Four forward-only migrations are applied to authoritative Supabase project `dxijsbbdtwtbwdaajiyn`: provider capability registration (`20270101210522`), OAuth state/connection persistence (`20270101210810`), native ingest stream-key persistence (`20270101211029`), and Central Vault handoff (`20270101213107`). No production user, creator, payment, wallet, ticket, entitlement or financial data was seeded or modified.
 
-### Verification evidence
+### PRP-01 — in progress
 
-- Migration ledger verifier: 352/352 exact bodies; zero unmatched.
-- Live-destination/OAuth/Vault/relay contract suite: 41/41 PASS.
-- Native ingest/stream-key suite: 7/7 PASS.
-- Cloudflare Worker/Vault suite: 20/20 PASS.
-- Targeted ESLint, application typecheck, production build and diff check: PASS.
-- Deployed Edge Function unauthenticated probes: OAuth callback 400 and protected POST 401 as expected.
-- Exact-SHA GitHub Actions run `53246524498` is the current CI gate for the pushed SHA; its final result must be recorded before PRP-00 can close.
+- `live-destination-oauth` is ACTIVE at **version 61** (`verify_jwt=false` intentionally; the handler performs bearer-token/user validation). `admin-provider-control` is ACTIVE at **version 556** (`verify_jwt=true`). Both deployed entrypoints were read back and matched the pushed source.
+- Provider-neutral OAuth supports `client_secret_post`, `client_secret_basic` and public PKCE `none`; public-client revocation inherits the token-auth method unless an explicit override is configured. The Admin provider registry accepts the same public-client token method.
+- Four live-destination persistence tables are server-only and RLS protected. The OAuth state, connection and session-target tables FORCE RLS. Authenticated users have no direct table grants; only owner-scoped listing RPCs are granted to `authenticated`. SQL secret-returning getters were retired.
+- Runtime probes: OAuth callback without state returns 400; unauthenticated OAuth and Admin provider POSTs return 401; Admin preflight returns 200.
+- Verification: live-destination/Vault/relay suite **43/43 PASS**; native-ingest suite **7/7 PASS**; Worker Vault suite **20/20 PASS**; targeted ESLint, application typecheck and production build PASS; exact-SHA GitHub Actions run 117 PASS, including Deno type-check, Go SFU/relay tests and builds, and Docker media image/Compose validation.
+- Cloudflare `degame-api` is deployed with Central Vault KV and the `DEGAME_VAULT_SERVICE_TOKEN` secret binding name. The private Supabase runtime endpoint resolves to that Worker. Secret values were not read or exposed.
 
-### Explicit remaining acceptance gates
+### Remaining PRP-01 acceptance gates
 
-- PRP-00 remains IN PROGRESS pending exact-SHA CI success and closure of historical drift dispositions under the approved reconciliation protocol.
-- PRP-01 remains IN PROGRESS pending proof that the Supabase Edge Function Vault HMAC assertion key is configured and matches the Worker key, authenticated Central Vault save/resolve/revoke/rotation/rollback/retire E2E, denied-role checks, and secret-redacted logs.
-- The live database currently has zero `live_destinations` / `live_relay` provider bindings and zero OAuth connections, targets or ingest keys. No real provider OAuth client credentials or authenticated creator session are configured. Real Twitch/Kick OAuth callback, refresh, destination, relay and native-ingest provider E2E are therefore NOT TESTED; provider activation must remain disabled until real credentials and verified provider manifests are configured.
-- PRP-02 Creator Management identity/RBAC acceptance and PRP-03 authenticated Admin control-plane acceptance remain IN PROGRESS. PRP-04 onward remain queued behind their dependencies.
-- Public LIVE remains NO-GO and Paystack remains disabled. No production customer/creator/payment/wallet/ticket/entitlement data was used as test fixtures.
+- Supabase Edge Function HMAC-key presence/value parity with the Cloudflare Worker is **NOT VERIFIED** by the connected Supabase tooling. The Worker secret binding name exists; this does not prove the Edge Function has the same key.
+- Authenticated Central Vault save/resolve/revoke/rotate/rollback/retire E2E, denied-role checks and secret-redacted deployed-log checks remain NOT TESTED; no authenticated creator/admin session was available to exercise protected paths.
+- The live provider registry contains zero `live_destinations` / `live_relay` bindings. Real OAuth client IDs/secrets and provider manifests are not configured. Provider OAuth callback/refresh, destination create/status/delete, relay and native-ingest provider E2E remain NOT TESTED. No provider was fabricated or enabled.
+- Live OAuth states, connections, targets and ingest stream-key rows remain at zero. Public LIVE remains NO-GO; Paystack remains disabled.
+
+PRP-00 is closed. Complete the authenticated Central Vault and real provider-configuration acceptance gates in PRP-01 before starting PRP-02 Creator Management identity/RBAC and PRP-03 Admin control-plane acceptance. Continue the remaining programme in dependency order and preserve all payment/provider disablement and Public LIVE safety gates until independently verified.
 
 
 ## 1. Authority, preservation and precedence
