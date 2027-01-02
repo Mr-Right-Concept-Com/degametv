@@ -272,6 +272,48 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body || typeof body.action !== "string") return json({ error: "Invalid request." }, 400);
 
+  if (body.action === "vault_data_plane_self_test") {
+    const { data: adminRole, error: adminRoleError } = await service.from("user_roles").select("user_id")
+      .eq("user_id", user.id).eq("role", "super_admin").maybeSingle();
+    if (adminRoleError || !adminRole) return json({ error: "Super administrator access required." }, 403);
+    if (!vaultApiUrl) return json({ success: false, error: "MISSING_DEGAME_API_URL" }, 503);
+    if (!vaultAssertionKey?.trim()) return json({ success: false, error: "MISSING_DEGAME_VAULT_ASSERTION_KEY" }, 503);
+
+    const providerKey = scopeKey("connection", crypto.randomUUID());
+    const secret = `degame-vault-data-plane-self-test:${crypto.randomUUID()}`;
+    let saved = false;
+    let resolved = false;
+    let revoked = false;
+    let cleanupNeeded = false;
+    let failure = "";
+    try {
+      cleanupNeeded = true;
+      await saveCreatorSecret("live_destination_oauth", providerKey, user.id, secret);
+      saved = true;
+      const roundTrip = await resolveCreatorSecret("live_destination_oauth", providerKey, user.id);
+      if (roundTrip !== secret) throw new Error("CENTRAL_VAULT_SELF_TEST_RESOLVE_MISMATCH");
+      resolved = true;
+    } catch (error) {
+      failure = error instanceof Error ? error.message : "VAULT_DATA_PLANE_SELF_TEST_FAILED";
+    } finally {
+      if (cleanupNeeded) {
+        try {
+          await retryRevoke("live_destination_oauth", providerKey, user.id);
+          revoked = true;
+        } catch {
+          failure = failure || "VAULT_DATA_PLANE_SELF_TEST_CLEANUP_FAILED";
+          console.error("CENTRAL_VAULT_DATA_PLANE_SELF_TEST_CLEANUP_PENDING", { providerKey });
+        }
+      }
+    }
+    const success = saved && resolved && revoked;
+    return json({
+      success,
+      stages: { save: saved, resolve: resolved, revoke: revoked, cleanup: revoked },
+      ...(success ? {} : { error: failure || "VAULT_DATA_PLANE_SELF_TEST_FAILED" }),
+    }, success ? 200 : 503);
+  }
+
   if (body.action === "catalog") {
     const [providers, connections, targets, sessions, relayProviders] = await Promise.all([
       service.from("service_provider_bindings").select("provider_key,settings").eq("capability", "live_destinations").eq("enabled", true).is("removed_at", null),
