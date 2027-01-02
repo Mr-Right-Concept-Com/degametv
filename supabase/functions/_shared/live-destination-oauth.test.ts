@@ -79,6 +79,47 @@ test("client_secret_basic form-encodes both credentials before Basic authenticat
 });
 
 
+test("public PKCE clients exchange and refresh without a client secret", async () => {
+  const publicConfig = { ...config, token_auth_method: "none" as const };
+  const requests: Array<{ body: URLSearchParams; authorization: string | null }> = [];
+  const fetcher: typeof fetch = async (_url, init) => {
+    requests.push({
+      body: new URLSearchParams(String(init?.body ?? "")),
+      authorization: new Headers(init?.headers).get("Authorization"),
+    });
+    return new Response(JSON.stringify({ access_token: "access", token_type: "Bearer", refresh_token: "refresh" }), { status: 200 });
+  };
+
+  await exchangeOAuthCode(publicConfig, { code: "authorization-code", verifier: createOAuthVerifier() }, fetcher);
+  await refreshOAuthToken(publicConfig, { refreshToken: "refresh" }, fetcher);
+
+  assert.equal(requests.length, 2);
+  for (const request of requests) {
+    assert.equal(request.body.get("client_id"), publicConfig.client_id);
+    assert.equal(request.body.has("client_secret"), false);
+    assert.equal(request.authorization, null);
+  }
+  assert.equal(requests[0].body.get("grant_type"), "authorization_code");
+  assert.equal(requests[1].body.get("grant_type"), "refresh_token");
+});
+
+test("confidential PKCE clients reject missing client secrets before network access", async () => {
+  let called = false;
+  const fetcher: typeof fetch = async () => {
+    called = true;
+    return new Response(JSON.stringify({ access_token: "access", token_type: "Bearer" }), { status: 200 });
+  };
+  await assert.rejects(
+    () => exchangeOAuthCode(config, { code: "authorization-code", verifier: createOAuthVerifier() }, fetcher),
+    /OAUTH_REQUEST_INVALID/,
+  );
+  await assert.rejects(
+    () => refreshOAuthToken(config, { refreshToken: "refresh" }, fetcher),
+    /OAUTH_REQUEST_INVALID/,
+  );
+  assert.equal(called, false);
+});
+
 test("provider token responses may express granted scopes as an array", async () => {
   const tokens = await exchangeOAuthCode(config, { code: "authorization-code", verifier: createOAuthVerifier(), clientSecret: "secret" }, async () =>
     new Response(JSON.stringify({ access_token: "access", token_type: "Bearer", scope: ["channel:read", "channel:manage"] }), { status: 200 }));
