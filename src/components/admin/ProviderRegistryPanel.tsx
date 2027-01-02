@@ -28,7 +28,8 @@ function VaultDiagnosticsPanel() {
   const [dataPlaneTesting, setDataPlaneTesting] = useState(false);
   const [recipient, setRecipient] = useState('');
   const [sending, setSending] = useState(false);
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (invalidateDataPlaneTest = true) => {
+    if (invalidateDataPlaneTest) setDataPlaneSelfTest(null);
     setLoading(true);
     try {
       const result = await invokeFn<unknown>('admin-provider-control', { action: 'vault_diagnostics' });
@@ -76,7 +77,7 @@ function VaultDiagnosticsPanel() {
       }
       setDataPlaneSelfTest(parsed.data);
       toast.success('Supabase-to-Central Vault data-plane self-test passed. Temporary secret was deleted.');
-      await refresh();
+      await refresh(false);
     } catch (error) {
       toast.error(errorMessage(error, 'Supabase-to-Central Vault self-test failed'));
     } finally {
