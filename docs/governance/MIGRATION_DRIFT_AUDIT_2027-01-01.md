@@ -45,3 +45,14 @@ The 348-row count and 65-row delta above are the historical 2027-01-01 audit sna
 The four new live migration versions are `20270101210522` (provider capability), `20270101210810` (live-destination OAuth state/connections), `20270101211029` (native ingest stream keys), and `20270101213107` (Central Vault handoff). The source file for the last migration is named with the exact live ledger version to prevent a duplicate pending migration during future `supabase db push`. Its stored statement MD5 and byte length match the source file. No migration history was rewritten and no production user/creator/payment data was seeded.
 
 See `STATE.md`, `QUEUE.md`, and the 2027-01-02 entry in `LEDGER.md` for the remaining PRP-00/01 acceptance gates. Exact-body coverage does not by itself close the historical drift review or certify production readiness.
+
+## Resolution and closure — 2027-01-02
+
+The five required reconciliation actions above are now complete and superseded by the following verified evidence:
+
+- The 65 additional rows from the original 348-row live-ledger snapshot were all reconciled to **one exact local executed-body file and matching Git blob hash (65/65)**. The original 43 exact-body rows remained exact; the 2 normalized-only rows and 17 body-mismatch candidates were resolved by recovering their exact executed bodies; the 3 no-source candidates were recovered from the read-only live ledger and preserved. The exact bodies for the 22 recovered rows are stored only in `supabase/migrations_legacy_archive/reconciled/2027-01-01/executed/`.
+- The 2027-01-02 follow-up applied four forward-only migrations. The live ledger now has **352 unique versions** and the current verifier reports **352/352 exact executed-body matches, zero unmatched bodies**. The final Central Vault handoff migration source filename is aligned to its exact live ledger version `20270101213107`.
+- Evidence is recorded in `evidence/live-migration-ledger-reconciliation-2027-01-01.json`; the repeatable command is `npm run verify:migrations:live-ledger`. It checks each ledger version's exact local source path and Git blob SHA; it does not infer application state from filenames alone.
+- Exact-SHA GitHub Actions run `53246910359` (run 117) on implementation SHA `986c072640b9da0f4bf2318f8f174dce7b59d2dc` completed SUCCESS.
+
+**Disposition: PRP-00 migration baseline reconciliation is COMPLETE.** No migration history was rewritten, repaired or reset. No production user/creator/payment data was seeded. Production DDL remains forward-only and requires a separately approved migration. The historical 2027-01-01 counts above remain as the original audit snapshot, not current counts.
