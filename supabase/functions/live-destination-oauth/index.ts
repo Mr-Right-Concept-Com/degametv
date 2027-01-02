@@ -225,7 +225,7 @@ Deno.serve(async (req) => {
         || typeof settings.oauth_identity_id_path !== "string" || !settings.oauth_identity_id_path.trim()) throw new Error("LIVE_DESTINATION_IDENTITY_NOT_CONFIGURED");
       const verifier = await resolveCreatorSecret("live_destination_oauth", verifierScope, stateRow.user_id);
       if (!verifier) throw new Error("LIVE_DESTINATION_VERIFIER_MISSING");
-      const clientSecret = config.token_auth_method === "none" ? undefined : await resolveProviderSecret("live_destinations", stateRow.provider_key);
+      const clientSecret = config.token_auth_method === "none" ? undefined : (await resolveProviderSecret("live_destinations", stateRow.provider_key)) ?? undefined;
       if (config.token_auth_method !== "none" && !clientSecret) throw new Error("LIVE_DESTINATION_CLIENT_SECRET_MISSING");
       const tokens = await exchangeOAuthCode(config, { code, verifier, clientSecret });
       const identityResponse = await fetch(settings.oauth_identity_url, {
