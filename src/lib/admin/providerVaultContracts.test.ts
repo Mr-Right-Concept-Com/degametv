@@ -36,20 +36,19 @@ test('Central Vault self-test requires round-trip and cleanup confirmation', () 
   assert.equal(vaultSelfTestSuccessSchema.safeParse({ ok: true, roundTrip: true, cleanup: 'completed' }).success, false);
 });
 
-test('Supabase data-plane Vault self-test requires save, resolve, delete and denied anonymous access', () => {
+test('Supabase data-plane Vault self-test requires signed save, resolve, revoke and cleanup', () => {
   const success = {
     success: true,
-    stages: { save: true, resolve: true, delete: true, unauthenticated: true },
-    unauthenticatedStatus: 401,
+    stages: { save: true, resolve: true, revoke: true, cleanup: true },
   };
   assert.equal(vaultDataPlaneSelfTestSuccessSchema.safeParse(success).success, true);
   assert.equal(vaultDataPlaneSelfTestSuccessSchema.safeParse({
     ...success,
-    stages: { ...success.stages, delete: false },
+    stages: { ...success.stages, revoke: false },
   }).success, false);
   assert.equal(vaultDataPlaneSelfTestSuccessSchema.safeParse({
     ...success,
-    unauthenticatedStatus: 200,
+    stages: { ...success.stages, cleanup: false },
   }).success, false);
   assert.equal(vaultDataPlaneSelfTestSuccessSchema.safeParse({ success: true, stages: {} }).success, false);
 });
