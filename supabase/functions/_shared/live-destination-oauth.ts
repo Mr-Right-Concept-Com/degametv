@@ -120,7 +120,7 @@ export async function revokeOAuthToken(config: OAuthProviderConfig, input: {
 }, fetcher: typeof fetch = fetch): Promise<void> {
   if (!config.revoke_url) throw new Error("OAUTH_REVOCATION_NOT_CONFIGURED");
   const endpoint = safeHttpsUrl(config.revoke_url);
-  const method = config.revoke_auth_method ?? "client_secret_post";
+  const method = config.revoke_auth_method ?? config.token_auth_method;
   if (!input.token.trim() || (method !== "none" && !input.clientSecret?.trim())) throw new Error("OAUTH_REQUEST_INVALID");
   const body = new URLSearchParams({ token: input.token, client_id: config.client_id });
   const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" };
