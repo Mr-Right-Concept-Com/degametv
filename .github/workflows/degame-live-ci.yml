@@ -17,7 +17,19 @@ on:
       - "supabase/functions/live-destination-oauth/**"
       - "supabase/functions/_shared/live-destination-*.ts"
       - "supabase/functions/_shared/live-destination-*.test.ts"
+      - "supabase/functions/_shared/central-vault.ts"
+      - "supabase/functions/_shared/runtime-api-config.ts"
+      - "supabase/functions/_shared/service-provider-fabric.ts"
+      - "supabase/functions/_shared/simulcast-relay-adapter.ts"
+      - "supabase/functions/_shared/providers/runtime.ts"
       - "supabase/functions/admin-provider-control/**"
+      - "src/worker/**"
+      - "wrangler.degame.jsonc"
+      - "tests/unit/live-destination-*.contract.test.ts"
+      - "tests/unit/native-ingest.stage3c.test.ts"
+      - "supabase/migrations/202701*"
+      - "scripts/migrations/**"
+      - "docs/governance/evidence/live-migration-ledger-reconciliation-2027-01-01.json"
       - "supabase/migrations/20261224180000_live_destination_oauth_connections.sql"
       - "supabase/functions/_shared/live-sfu-attestation*"
       - "src/lib/live/**"
@@ -47,6 +59,16 @@ jobs:
           cache: npm
       - name: Install locked Node dependencies
         run: npm ci --legacy-peer-deps
+      - name: Verify live migration ledger evidence
+        run: npm run verify:migrations:live-ledger
+      - name: Run live destination and Central Vault contracts
+        run: npm run test:live-destinations
+      - name: Run native ingest contracts
+        run: npx tsx --test tests/unit/native-ingest.stage3c.test.ts
+      - name: Test Cloudflare API Worker
+        run: npx tsx --test src/worker/index.test.ts
+      - name: Bundle Cloudflare API Worker
+        run: npx wrangler deploy --config wrangler.degame.jsonc --dry-run --outdir /tmp/degame-worker-bundle
       - run: npm run test:live-attestation
       - run: npm run test:live-p2
       - run: npm run typecheck
