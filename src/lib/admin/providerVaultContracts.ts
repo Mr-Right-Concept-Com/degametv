@@ -23,10 +23,9 @@ export const vaultDataPlaneSelfTestSuccessSchema = z.object({
   stages: z.object({
     save: z.literal(true),
     resolve: z.literal(true),
-    delete: z.literal(true),
-    unauthenticated: z.literal(true),
+    revoke: z.literal(true),
+    cleanup: z.literal(true),
   }),
-  unauthenticatedStatus: z.literal(401),
 }).passthrough();
 
 export type VaultDiagnostics = z.infer<typeof vaultDiagnosticsSchema>;
